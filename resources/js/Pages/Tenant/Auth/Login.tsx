@@ -1,0 +1,59 @@
+import { useForm } from '@inertiajs/react';
+import React from 'react';
+
+export default function TenantLogin() {
+    const form = useForm({ email: '', password: '', remember: false });
+
+    return (
+        <div className="d-flex align-items-center justify-content-center" style={{ minHeight: '100vh', background: '#f8f9fa' }}>
+            <div className="card shadow-sm" style={{ width: 420 }}>
+                <div className="card-body p-5">
+                    <h4 className="mb-3">School Admin Login</h4>
+                    <p className="text-muted">Use tenant administrator credentials to continue.</p>
+                    <form
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            form.post(route('tenant.login'));
+                        }}
+                    >
+                        <div className="mb-3">
+                            <label className="form-label">Email</label>
+                            <input
+                                className="form-control"
+                                type="email"
+                                required
+                                value={form.data.email}
+                                onChange={(event) => form.setData('email', event.target.value)}
+                            />
+                        </div>
+                        <div className="mb-3">
+                            <label className="form-label">Password</label>
+                            <input
+                                className="form-control"
+                                type="password"
+                                required
+                                value={form.data.password}
+                                onChange={(event) => form.setData('password', event.target.value)}
+                            />
+                        </div>
+                        <div className="form-check mb-3">
+                            <input
+                                className="form-check-input"
+                                type="checkbox"
+                                id="remember"
+                                checked={form.data.remember}
+                                onChange={(event) => form.setData('remember', event.target.checked)}
+                            />
+                            <label className="form-check-label" htmlFor="remember">
+                                Remember me
+                            </label>
+                        </div>
+                        <button type="submit" className="btn btn-primary w-100" disabled={form.processing}>
+                            Login
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    );
+}
