@@ -3,6 +3,7 @@ import AdminLayout from '@/Layouts/AdminLayout';
 import DataTable from '@/Components/DataTable';
 import FormCard from '@/Components/FormCard';
 import React from 'react';
+import admin from '@/routes/admin';
 
 type Plan = {
     id: number;
@@ -34,7 +35,12 @@ export default function PlanIndex({ plans }: PlanIndexProps) {
             </div>
             <div className="col-lg-4">
                 <FormCard title="New plan">
-                    <form onSubmit={(event) => { event.preventDefault(); form.post(route('admin.plans.store')); }}>
+                    <form
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            form.post(admin.plans.store().url);
+                        }}
+                    >
                         <div className="mb-3">
                             <label className="form-label">Name</label>
                             <input

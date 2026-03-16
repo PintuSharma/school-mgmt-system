@@ -3,14 +3,14 @@ import clsx from 'clsx';
 import React from 'react';
 
 const navLinks = [
-    { href: route('tenant.dashboard'), label: 'Dashboard' },
-    { href: route('tenant.students.index'), label: 'Students' },
-    { href: route('tenant.teachers.index'), label: 'Teachers' },
-    { href: route('tenant.classes.index'), label: 'Classes' },
-    { href: route('tenant.subjects.index'), label: 'Subjects' },
-    { href: route('tenant.attendance.index'), label: 'Attendance' },
-    { href: route('tenant.fees.index'), label: 'Fees' },
-    { href: route('tenant.exams.index'), label: 'Exams' },
+    { href: '/dashboard', label: 'Dashboard' },
+    { href: '/students', label: 'Students' },
+    { href: '/teachers', label: 'Teachers' },
+    { href: '/classes', label: 'Classes' },
+    { href: '/subjects', label: 'Subjects' },
+    { href: '/attendance', label: 'Attendance' },
+    { href: '/fees', label: 'Fees' },
+    { href: '/exams', label: 'Exams' },
 ];
 
 type TenantLayoutProps = {
@@ -31,7 +31,7 @@ export default function TenantLayout({ children, title = 'School Admin' }: Tenan
                         <h5 className="mb-0">{title}</h5>
                         <small className="text-muted">{host}</small>
                     </div>
-                    <form method="POST" action={route('tenant.logout')}>
+                    <form method="POST" action="/logout">
                         <button className="btn btn-outline-danger btn-sm" type="submit">
                             Logout
                         </button>

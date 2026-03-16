@@ -5,7 +5,7 @@ import React from 'react';
 type AdminDashboardProps = {
     totalTenants: number;
     activeSubscriptions: number;
-    plans: { id: number; name: string; price: string }[];
+    plans: { name: string; slug: string; price: string }[];
     planTotals: Record<string, number>;
 };
 
@@ -27,7 +27,7 @@ export default function AdminDashboard({ totalTenants, activeSubscriptions, plan
                         <h5 className="card-title">Plan usage</h5>
                         <div className="row g-3">
                             {plans.map((plan) => (
-                                <div key={plan.id} className="col-md-4">
+                                <div key={plan.slug} className="col-md-4">
                                     <div className="border rounded-3 p-3 h-100">
                                         <p className="text-muted mb-1">{plan.name}</p>
                                         <h3 className="mb-0">{planTotals[plan.slug] ?? 0}</h3>

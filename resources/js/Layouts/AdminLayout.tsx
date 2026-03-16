@@ -1,11 +1,14 @@
 import { Link } from '@inertiajs/react';
 import clsx from 'clsx';
 import React from 'react';
+import { toUrl } from '@/lib/utils';
+import { logout } from '@/routes';
+import admin from '@/routes/admin';
 
 const navLinks = [
-    { href: route('admin.dashboard'), label: 'Dashboard' },
-    { href: route('admin.tenants.index'), label: 'Tenants' },
-    { href: route('admin.plans.index'), label: 'Plans' },
+    { href: admin.dashboard(), label: 'Dashboard' },
+    { href: admin.tenants.index(), label: 'Tenants' },
+    { href: admin.plans.index(), label: 'Plans' },
 ];
 
 type AdminLayoutProps = {
@@ -28,11 +31,11 @@ export default function AdminLayout({ children, title = 'Super Admin Panel' }: A
                 <nav className="nav flex-column px-3">
                     {navLinks.map((link) => (
                         <Link
-                            key={link.href}
+                            key={toUrl(link.href)}
                             href={link.href}
                             className={clsx('nav-link px-3 py-2 rounded-3', {
                                 'fw-bold border-start border-3 border-primary text-primary': currentPath.startsWith(
-                                    new URL(link.href, window.location.origin).pathname,
+                                    new URL(toUrl(link.href), window.location.origin).pathname,
                                 ),
                             })}
                         >
@@ -47,7 +50,7 @@ export default function AdminLayout({ children, title = 'Super Admin Panel' }: A
                     <div className="container-fluid">
                         <span className="fs-5 fw-semibold">{title}</span>
                         <div>
-                            <form method="POST" action={route('logout')}>
+                            <form method="POST" action={logout().url}>
                                 <button type="submit" className="btn btn-outline-secondary btn-sm">
                                     Logout
                                 </button>

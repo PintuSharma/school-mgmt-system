@@ -3,6 +3,7 @@ import AdminLayout from '@/Layouts/AdminLayout';
 import DataTable from '@/Components/DataTable';
 import FormCard from '@/Components/FormCard';
 import React from 'react';
+import admin from '@/routes/admin';
 
 type Tenant = {
     id: string;
@@ -44,7 +45,12 @@ export default function TenantIndex({ tenants, plans }: IndexProps) {
             </div>
             <div className="col-lg-5">
                 <FormCard title="Create school" description="One click tenant provisioning.">
-                    <form onSubmit={(event) => { event.preventDefault(); form.post(route('admin.tenants.store')); }}>
+                    <form
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            form.post(admin.tenants.store().url);
+                        }}
+                    >
                         <div className="mb-3">
                             <label className="form-label">School name</label>
                             <input

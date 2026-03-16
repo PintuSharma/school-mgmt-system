@@ -13,7 +13,7 @@ export default function TenantLogin() {
                     <form
                         onSubmit={(event) => {
                             event.preventDefault();
-                            form.post(route('tenant.login'));
+                            form.post('/login');
                         }}
                     >
                         <div className="mb-3">
