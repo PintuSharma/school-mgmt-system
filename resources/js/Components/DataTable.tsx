@@ -2,7 +2,7 @@ import React from 'react';
 
 type Column<T> = {
     label: string;
-    key: keyof T;
+    key: keyof T | string;
     render?: (row: T) => React.ReactNode;
 };
 
@@ -29,7 +29,9 @@ export default function DataTable<T extends Record<string, unknown>>({ columns, 
                         <tr key={index}>
                             {columns.map((column) => (
                                 <td key={String(column.key)}>
-                                    {column.render ? column.render(row) : (row[column.key] as React.ReactNode)}
+                                    {column.render
+                                        ? column.render(row)
+                                        : (row[column.key as keyof T] as React.ReactNode)}
                                 </td>
                             ))}
                         </tr>

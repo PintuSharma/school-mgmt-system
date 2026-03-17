@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import clsx from 'clsx';
 import React from 'react';
 import { toUrl } from '@/lib/utils';
@@ -11,6 +11,13 @@ const navLinks = [
     { href: admin.plans.index(), label: 'Plans' },
 ];
 
+type FlashProps = {
+    flash?: {
+        success?: string;
+        error?: string;
+    };
+};
+
 type AdminLayoutProps = {
     children: React.ReactNode;
     title?: string;
@@ -18,6 +25,7 @@ type AdminLayoutProps = {
 
 export default function AdminLayout({ children, title = 'Super Admin Panel' }: AdminLayoutProps) {
     const currentPath = typeof window === 'undefined' ? '/' : window.location.pathname;
+    const { flash } = usePage<FlashProps>().props;
 
     return (
         <div className="d-flex bg-light" style={{ minHeight: '100vh' }}>
@@ -59,7 +67,11 @@ export default function AdminLayout({ children, title = 'Super Admin Panel' }: A
                     </div>
                 </header>
 
-                <div className="container-fluid p-4">{children}</div>
+                <div className="container-fluid p-4">
+                    {flash?.success && <div className="alert alert-success">{flash.success}</div>}
+                    {flash?.error && <div className="alert alert-danger">{flash.error}</div>}
+                    {children}
+                </div>
             </main>
         </div>
     );

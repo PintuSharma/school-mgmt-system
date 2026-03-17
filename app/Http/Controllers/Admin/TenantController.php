@@ -19,6 +19,7 @@ class TenantController extends Controller
     {
         $tenants = Tenant::with('domains')->orderBy('created_at', 'desc')->get();
         $plans = Plan::pluck('name', 'id');
+        $plansBySlug = Plan::pluck('name', 'slug');
 
         return Inertia::render('Admin/Tenants/Index', [
             'tenants' => $tenants->map(fn (Tenant $tenant) => [
@@ -26,9 +27,30 @@ class TenantController extends Controller
                 'name' => $tenant->data['name'] ?? $tenant->id,
                 'created_at' => $tenant->created_at?->toDateTimeString(),
                 'domains' => $tenant->domains->pluck('domain'),
-                'plan' => $tenant->data['plan'] ?? null,
+                'plan' => ($plansBySlug[$tenant->data['plan'] ?? ''] ?? null)
+                    ?? ($tenant->data['plan'] ?? null),
             ]),
             'plans' => $plans,
+        ]);
+    }
+
+    public function edit(Tenant $tenant)
+    {
+        $tenant->load('domains');
+
+        $subscription = Subscription::where('tenant_id', $tenant->id)
+            ->where('status', 'active')
+            ->latest('starts_at')
+            ->first();
+
+        return Inertia::render('Admin/Tenants/Edit', [
+            'tenant' => [
+                'id' => $tenant->id,
+                'name' => $tenant->data['name'] ?? $tenant->id,
+                'domain' => $tenant->domains->first()?->domain,
+                'plan_id' => $subscription?->plan_id,
+            ],
+            'plans' => Plan::pluck('name', 'id'),
         ]);
     }
 
@@ -78,5 +100,61 @@ class TenantController extends Controller
 
         return Redirect::route('admin.tenants.index')
             ->with('success', 'Tenant created and tenant database bootstrapped.');
+    }
+
+    public function update(Request $request, Tenant $tenant)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'domain' => 'required|url',
+            'plan_id' => 'required|exists:plans,id',
+        ]);
+
+        $plan = Plan::findOrFail($data['plan_id']);
+
+        $tenantData = $tenant->data ?? [];
+        $tenantData['name'] = $data['name'];
+        $tenantData['plan'] = $plan->slug;
+
+        $tenant->update([
+            'data' => $tenantData,
+        ]);
+
+        $domain = $tenant->domains()->where('is_primary', true)->first()
+            ?? $tenant->domains()->first();
+
+        if ($domain) {
+            $domain->update([
+                'domain' => $data['domain'],
+                'is_primary' => true,
+            ]);
+        } else {
+            $tenant->domains()->create([
+                'domain' => $data['domain'],
+                'is_primary' => true,
+            ]);
+        }
+
+        $subscription = Subscription::where('tenant_id', $tenant->id)
+            ->where('status', 'active')
+            ->latest('starts_at')
+            ->first();
+
+        if ($subscription) {
+            $subscription->update([
+                'plan_id' => $plan->id,
+            ]);
+        }
+
+        return Redirect::route('admin.tenants.index')->with('success', 'Tenant updated.');
+    }
+
+    public function destroy(Tenant $tenant)
+    {
+        Subscription::where('tenant_id', $tenant->id)->delete();
+        $tenant->domains()->delete();
+        $tenant->delete();
+
+        return Redirect::route('admin.tenants.index')->with('success', 'Tenant deleted.');
     }
 }

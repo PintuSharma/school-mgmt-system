@@ -1,4 +1,4 @@
-import { useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import DataTable from '@/Components/DataTable';
 import FormCard from '@/Components/FormCard';
@@ -29,6 +29,34 @@ export default function PlanIndex({ plans }: PlanIndexProps) {
                         { label: 'Slug', key: 'slug' },
                         { label: 'Price', key: 'price' },
                         { label: 'Description', key: 'description' },
+                        {
+                            label: 'Actions',
+                            key: 'actions',
+                            render: (plan: Plan) => (
+                                <div className="d-flex gap-2">
+                                    <Link
+                                        href={admin.plans.edit({ plan: plan.id }).url}
+                                        className="btn btn-sm btn-outline-primary"
+                                    >
+                                        Edit
+                                    </Link>
+                                    <Link
+                                        href={admin.plans.destroy({ plan: plan.id }).url}
+                                        method="delete"
+                                        as="button"
+                                        className="btn btn-sm btn-outline-danger"
+                                        type="button"
+                                        onClick={(event) => {
+                                            if (!confirm(`Delete plan "${plan.name}"?`)) {
+                                                event.preventDefault();
+                                            }
+                                        }}
+                                    >
+                                        Delete
+                                    </Link>
+                                </div>
+                            ),
+                        },
                     ]}
                     rows={plans}
                 />

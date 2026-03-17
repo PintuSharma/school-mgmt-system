@@ -1,4 +1,4 @@
-import { useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import DataTable from '@/Components/DataTable';
 import FormCard from '@/Components/FormCard';
@@ -39,6 +39,34 @@ export default function TenantIndex({ tenants, plans }: IndexProps) {
                         },
                         { label: 'Plan', key: 'plan' },
                         { label: 'Created', key: 'created_at' },
+                        {
+                            label: 'Actions',
+                            key: 'actions',
+                            render: (tenant: Tenant) => (
+                                <div className="d-flex gap-2">
+                                    <Link
+                                        href={admin.tenants.edit({ tenant: tenant.id }).url}
+                                        className="btn btn-sm btn-outline-primary"
+                                    >
+                                        Edit
+                                    </Link>
+                                    <Link
+                                        href={admin.tenants.destroy({ tenant: tenant.id }).url}
+                                        method="delete"
+                                        as="button"
+                                        className="btn btn-sm btn-outline-danger"
+                                        type="button"
+                                        onClick={(event) => {
+                                            if (!confirm(`Delete tenant "${tenant.name}"?`)) {
+                                                event.preventDefault();
+                                            }
+                                        }}
+                                    >
+                                        Delete
+                                    </Link>
+                                </div>
+                            ),
+                        },
                     ]}
                     rows={tenants}
                 />
@@ -85,6 +113,7 @@ export default function TenantIndex({ tenants, plans }: IndexProps) {
                                 className="form-select"
                                 value={form.data.plan_id}
                                 onChange={(event) => form.setData('plan_id', event.target.value)}
+                                required
                             >
                                 <option value="">Select a plan</option>
                                 {Object.entries(plans).map(([id, label]) => (
