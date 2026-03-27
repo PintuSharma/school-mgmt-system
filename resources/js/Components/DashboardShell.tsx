@@ -6,10 +6,13 @@ import {
     Bell,
     ChevronLeft,
     ChevronRight,
+    Eye,
     LogOut,
     Menu,
     MonitorCog,
+    Moon,
     PencilLine,
+    SunMedium,
     UserCircle2,
     X,
 } from 'lucide-react';
@@ -23,6 +26,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useAppearance } from '@/hooks/use-appearance';
 import { useInitials } from '@/hooks/use-initials';
 import { toUrl } from '@/lib/utils';
 import { edit as editProfile } from '@/routes/profile';
@@ -68,21 +72,32 @@ export default function DashboardShell({
     const [showNotifications, setShowNotifications] = React.useState(false);
     const currentPath =
         typeof window === 'undefined' ? '/' : window.location.pathname;
+    const logoutUrl = currentPath.startsWith('/admin')
+        ? '/admin/logout'
+        : '/logout';
     const host =
         typeof window === 'undefined' ? 'localhost' : window.location.host;
     const { auth, flash } = usePage<FlashProps>().props;
     const user = auth?.user;
     const getInitials = useInitials();
+    const { resolvedAppearance, updateAppearance } = useAppearance();
 
     const handleLogout = () => {
         setMobileNavOpen(false);
         router.flushAll();
+        router.post(logoutUrl);
     };
 
     const notificationItems = [
         '2 new school website requests need review.',
         'Profile settings are ready for an update.',
         'System activity summary refreshed just now.',
+    ];
+
+    const appearanceOptions = [
+        { label: 'Normal', value: 'light' as const, icon: SunMedium },
+        { label: 'Dark', value: 'dark' as const, icon: Moon },
+        { label: 'Eye', value: 'eye-protection' as const, icon: Eye },
     ];
 
     return (
@@ -306,15 +321,83 @@ export default function DashboardShell({
                                         </div>
                                     </div>
 
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setShowNotifications(
+                                                (value) => !value,
+                                            )
+                                        }
+                                        className="inline-flex size-11 items-center justify-center rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] transition hover:border-[var(--dashboard-line)]/80"
+                                        aria-label="Open notifications"
+                                    >
+                                        <Bell className="size-5" />
+                                    </button>
+
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <button
+                                                type="button"
+                                                className="inline-flex size-11 items-center justify-center rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] transition hover:border-[var(--dashboard-line)]/80"
+                                                aria-label="Open appearance menu"
+                                            >
+                                                {resolvedAppearance ===
+                                                'dark' ? (
+                                                    <Moon className="size-5" />
+                                                ) : resolvedAppearance ===
+                                                  'eye-protection' ? (
+                                                    <Eye className="size-5" />
+                                                ) : (
+                                                    <SunMedium className="size-5" />
+                                                )}
+                                            </button>
+                                        </DropdownMenuTrigger>
+
+                                        <DropdownMenuContent
+                                            align="end"
+                                            className="w-52 rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-2 shadow-[0_20px_60px_rgba(15,23,42,0.16)]"
+                                        >
+                                            <DropdownMenuLabel className="px-3 py-2 text-[var(--dashboard-heading)]">
+                                                Appearance
+                                            </DropdownMenuLabel>
+                                            <DropdownMenuSeparator />
+                                            {appearanceOptions.map(
+                                                ({
+                                                    label,
+                                                    value,
+                                                    icon: Icon,
+                                                }) => (
+                                                    <DropdownMenuItem
+                                                        key={value}
+                                                        className={clsx(
+                                                            'cursor-pointer rounded-xl px-3 py-2 text-[var(--dashboard-heading)]',
+                                                            resolvedAppearance ===
+                                                                value &&
+                                                                'bg-[var(--dashboard-chip)] font-semibold',
+                                                        )}
+                                                        onClick={() =>
+                                                            updateAppearance(
+                                                                value,
+                                                            )
+                                                        }
+                                                    >
+                                                        <Icon className="mr-2 size-4" />
+                                                        {label}
+                                                    </DropdownMenuItem>
+                                                ),
+                                            )}
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+
                                     {user && (
                                         <DropdownMenu>
                                             <DropdownMenuTrigger asChild>
                                                 <button
                                                     type="button"
-                                                    className="flex items-center gap-3 rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] transition hover:border-[var(--dashboard-line)]/80"
+                                                    className="inline-flex size-11 items-center justify-center rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] transition hover:border-[var(--dashboard-line)]/80"
                                                     aria-label="Open profile menu"
                                                 >
-                                                    <Avatar className="size-10 ring-2 ring-white/40">
+                                                    <Avatar className="size-9 ring-2 ring-white/40">
                                                         <AvatarImage
                                                             src={
                                                                 user.avatar as
@@ -330,14 +413,6 @@ export default function DashboardShell({
                                                             )}
                                                         </AvatarFallback>
                                                     </Avatar>
-                                                    <div className="hidden text-left sm:block">
-                                                        <div className="max-w-32 truncate text-sm font-semibold text-[var(--dashboard-heading)]">
-                                                            {user.name}
-                                                        </div>
-                                                        <div className="max-w-32 truncate text-xs text-[var(--dashboard-muted)]">
-                                                            {user.email}
-                                                        </div>
-                                                    </div>
                                                 </button>
                                             </DropdownMenuTrigger>
 
@@ -398,30 +473,16 @@ export default function DashboardShell({
                                                         Update Profile
                                                     </Link>
                                                 </DropdownMenuItem>
-                                                <DropdownMenuItem
-                                                    className="cursor-pointer rounded-xl px-3 py-2 text-[var(--dashboard-heading)]"
-                                                    onSelect={(event) => {
-                                                        event.preventDefault();
-                                                        setShowNotifications(
-                                                            (value) => !value,
-                                                        );
-                                                    }}
-                                                >
-                                                    <Bell className="mr-2 size-4" />
-                                                    Notification Details
-                                                </DropdownMenuItem>
                                                 <DropdownMenuSeparator />
                                                 <DropdownMenuItem asChild>
-                                                    <Link
-                                                        href="/logout"
-                                                        as="button"
-                                                        method="post"
+                                                    <button
+                                                        type="button"
                                                         onClick={handleLogout}
-                                                        className="cursor-pointer rounded-xl px-3 py-2 text-red-600 dark:text-red-300"
+                                                        className="w-full cursor-pointer rounded-xl px-3 py-2 text-left text-red-600 dark:text-red-300"
                                                     >
                                                         <LogOut className="mr-2 size-4" />
                                                         Logout
-                                                    </Link>
+                                                    </button>
                                                 </DropdownMenuItem>
                                             </DropdownMenuContent>
                                         </DropdownMenu>
