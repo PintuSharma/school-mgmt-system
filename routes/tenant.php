@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Tenant\AttendanceController;
 use App\Http\Controllers\Tenant\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Tenant\BlogController;
 use App\Http\Controllers\Tenant\ClassController;
 use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\ExamController;
@@ -56,5 +57,20 @@ Route::middleware([
         Route::get('attendance', [AttendanceController::class, 'index'])->name('tenant.attendance.index');
         Route::get('fees', [FeeController::class, 'index'])->name('tenant.fees.index');
         Route::get('exams', [ExamController::class, 'index'])->name('tenant.exams.index');
+        Route::get('blogs/manage', [BlogController::class, 'index'])->name('tenant.blogs.index');
+        Route::get('blogs/manage/create', [BlogController::class, 'create'])->name('tenant.blogs.create');
+        Route::post('blogs/manage', [BlogController::class, 'store'])->name('tenant.blogs.store');
+        Route::get('blogs/manage/{blogPost}/edit', [BlogController::class, 'edit'])->name('tenant.blogs.edit');
+        Route::patch('blogs/manage/{blogPost}', [BlogController::class, 'update'])->name('tenant.blogs.update');
+        Route::delete('blogs/manage/{blogPost}', [BlogController::class, 'destroy'])->name('tenant.blogs.destroy');
+        Route::post('blogs/manage/categories', [BlogController::class, 'storeCategory'])->name('tenant.blogs.categories.store');
+        Route::patch('blogs/manage/categories/{blogCategory}', [BlogController::class, 'updateCategory'])->name('tenant.blogs.categories.update');
+        Route::delete('blogs/manage/categories/{blogCategory}', [BlogController::class, 'destroyCategory'])->name('tenant.blogs.categories.destroy');
+        Route::post('blogs/manage/tags', [BlogController::class, 'storeTag'])->name('tenant.blogs.tags.store');
+        Route::patch('blogs/manage/tags/{blogTag}', [BlogController::class, 'updateTag'])->name('tenant.blogs.tags.update');
+        Route::delete('blogs/manage/tags/{blogTag}', [BlogController::class, 'destroyTag'])->name('tenant.blogs.tags.destroy');
+        Route::post('blogs/manage/comments/{blogComment}/approve', [BlogController::class, 'approveComment'])->name('tenant.blogs.comments.approve');
+        Route::post('blogs/manage/comments/{blogComment}/reject', [BlogController::class, 'rejectComment'])->name('tenant.blogs.comments.reject');
+        Route::delete('blogs/manage/comments/{blogComment}', [BlogController::class, 'destroyComment'])->name('tenant.blogs.comments.destroy');
     });
 });

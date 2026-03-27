@@ -49,6 +49,10 @@ class DemoTenantSeeder extends Seeder
                 'password' => Hash::make('password'),
                 'role' => 'admin',
             ]);
+
+            $this->call([
+                TenantBlogSeeder::class,
+            ]);
         });
 
         Subscription::updateOrCreate([

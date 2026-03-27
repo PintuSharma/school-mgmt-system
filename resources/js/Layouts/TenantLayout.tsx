@@ -1,5 +1,6 @@
 import {
     BookOpenCheck,
+    BookText,
     CalendarCheck2,
     CreditCard,
     GraduationCap,
@@ -13,6 +14,7 @@ import DashboardShell from '@/Components/DashboardShell';
 const navLinks = [
     { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { href: '/website-settings', label: 'Website Settings', icon: Settings2 },
+    { href: '/blogs/manage', label: 'Blogs', icon: BookText },
     { href: '/students', label: 'Students', icon: GraduationCap },
     { href: '/teachers', label: 'Teachers', icon: Users },
     { href: '/classes', label: 'Classes', icon: BookOpenCheck },

@@ -15,9 +15,13 @@ export type SchoolStep = {
 
 export type SchoolBlogPost = {
     title: string;
+    slug: string;
     category: string;
     excerpt: string;
     date: string;
+    author: string;
+    image: string | null;
+    tags: string[];
 };
 
 export type SchoolTheme = {

@@ -21,7 +21,15 @@ export default function TenantWebsiteBlogs(props: SchoolWebsiteProps) {
                         </div>
                         <div className="px-6 py-6">
                             <div className="text-sm text-slate-500">{post.date}</div>
+                            <div className="mt-1 text-xs uppercase tracking-[0.18em] text-slate-400">{post.author}</div>
                             <p className="mt-3 text-sm leading-6 text-slate-600">{post.excerpt}</p>
+                            <div className="mt-4 flex flex-wrap gap-2">
+                                {post.tags.map((tag) => (
+                                    <span key={`${post.slug}-${tag}`} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+                                        {tag}
+                                    </span>
+                                ))}
+                            </div>
                         </div>
                     </Card>
                 ))}

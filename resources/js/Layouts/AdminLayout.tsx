@@ -1,4 +1,4 @@
-import { ClipboardList, Globe2, LayoutDashboard, Users } from 'lucide-react';
+import { BookText, ClipboardList, Globe2, LayoutDashboard, Users } from 'lucide-react';
 import React from 'react';
 import DashboardShell from '@/Components/DashboardShell';
 import admin from '@/routes/admin';
@@ -11,6 +11,7 @@ const navLinks = [
         icon: Globe2,
     },
     { href: admin.tenants.index(), label: 'Tenants', icon: Users },
+    { href: '/admin/blogs', label: 'Blogs', icon: BookText },
     { href: admin.plans.index(), label: 'Plans', icon: ClipboardList },
 ];
 

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\BlogController;
 use App\Http\Controllers\Admin\PlanController;
 use App\Http\Controllers\Admin\SchoolWebsiteRequestController;
 use App\Http\Controllers\Admin\TenantController;
@@ -27,4 +28,19 @@ Route::middleware(['web', 'central.domain', 'auth'])
         Route::get('plans/{plan}/edit', [PlanController::class, 'edit'])->name('plans.edit');
         Route::patch('plans/{plan}', [PlanController::class, 'update'])->name('plans.update');
         Route::delete('plans/{plan}', [PlanController::class, 'destroy'])->name('plans.destroy');
+        Route::get('blogs', [BlogController::class, 'index'])->name('blogs.index');
+        Route::get('blogs/create', [BlogController::class, 'create'])->name('blogs.create');
+        Route::post('blogs', [BlogController::class, 'store'])->name('blogs.store');
+        Route::get('blogs/{blogPost}/edit', [BlogController::class, 'edit'])->name('blogs.edit');
+        Route::patch('blogs/{blogPost}', [BlogController::class, 'update'])->name('blogs.update');
+        Route::delete('blogs/{blogPost}', [BlogController::class, 'destroy'])->name('blogs.destroy');
+        Route::post('blogs/categories', [BlogController::class, 'storeCategory'])->name('blogs.categories.store');
+        Route::patch('blogs/categories/{blogCategory}', [BlogController::class, 'updateCategory'])->name('blogs.categories.update');
+        Route::delete('blogs/categories/{blogCategory}', [BlogController::class, 'destroyCategory'])->name('blogs.categories.destroy');
+        Route::post('blogs/tags', [BlogController::class, 'storeTag'])->name('blogs.tags.store');
+        Route::patch('blogs/tags/{blogTag}', [BlogController::class, 'updateTag'])->name('blogs.tags.update');
+        Route::delete('blogs/tags/{blogTag}', [BlogController::class, 'destroyTag'])->name('blogs.tags.destroy');
+        Route::post('blogs/comments/{blogComment}/approve', [BlogController::class, 'approveComment'])->name('blogs.comments.approve');
+        Route::post('blogs/comments/{blogComment}/reject', [BlogController::class, 'rejectComment'])->name('blogs.comments.reject');
+        Route::delete('blogs/comments/{blogComment}', [BlogController::class, 'destroyComment'])->name('blogs.comments.destroy');
     });

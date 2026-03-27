@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Central\Tenant;
+use App\Models\Tenant\BlogPost;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
@@ -237,27 +238,62 @@ class SchoolWebsiteData
      */
     protected function resolveBlogPosts(array $profile): array
     {
+        $livePosts = BlogPost::query()
+            ->with(['category', 'author', 'tags'])
+            ->published()
+            ->publiclyVisible()
+            ->latest('published_at')
+            ->limit(6)
+            ->get()
+            ->map(fn (BlogPost $post) => [
+                'title' => $post->title,
+                'slug' => $post->slug,
+                'category' => $post->category?->name ?? 'General',
+                'excerpt' => $post->excerpt ?? Str::limit(strip_tags($post->content), 180),
+                'date' => $post->published_at?->format('d M Y') ?? $post->created_at?->format('d M Y'),
+                'author' => $post->author?->name ?? 'School Team',
+                'image' => $post->featured_image_path,
+                'tags' => $post->tags->pluck('name')->all(),
+            ])
+            ->all();
+
+        if ($livePosts !== []) {
+            return $livePosts;
+        }
+
         $shortName = $profile['short_name'];
         $location = $profile['location'];
 
         return [
             [
                 'title' => 'How '.$shortName.' uses one domain for school communication',
+                'slug' => 'school-communication-domain',
                 'category' => 'Campus Update',
                 'excerpt' => 'Parents, staff, and students can find notices, admissions information, and portal access without switching systems.',
                 'date' => 'March 2026',
+                'author' => 'School Team',
+                'image' => null,
+                'tags' => ['Campus Update'],
             ],
             [
                 'title' => 'Academic planning and digital visibility for families in '.$location,
+                'slug' => 'academic-planning-visibility',
                 'category' => 'Academics',
                 'excerpt' => 'Timetables, assessments, and school highlights are now presented through a cleaner multi-domain website experience.',
                 'date' => 'February 2026',
+                'author' => 'Academic Team',
+                'image' => null,
+                'tags' => ['Academics'],
             ],
             [
                 'title' => 'Why package-based school websites matter for growing campuses',
+                'slug' => 'package-based-school-websites',
                 'category' => 'School Operations',
                 'excerpt' => 'Each plan can support a branded public website while the tenant database stays separated for the school.',
                 'date' => 'January 2026',
+                'author' => 'Platform Desk',
+                'image' => null,
+                'tags' => ['Operations'],
             ],
         ];
     }
