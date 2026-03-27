@@ -1,0 +1,125 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Central\Plan;
+use App\Models\Central\SchoolWebsiteRequest;
+use App\Services\TenantProvisioner;
+use App\Support\SchoolThemeCatalog;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Str;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class SchoolWebsiteRequestController extends Controller
+{
+    public function __construct(protected TenantProvisioner $tenantProvisioner)
+    {
+    }
+
+    public function index(): Response
+    {
+        $requests = SchoolWebsiteRequest::query()
+            ->with(['approver', 'tenant.domains'])
+            ->latest()
+            ->get();
+
+        return Inertia::render('Admin/SchoolWebsiteRequests/Index', [
+            'requests' => $requests->map(fn (SchoolWebsiteRequest $websiteRequest) => [
+                'id' => $websiteRequest->id,
+                'status' => $websiteRequest->status,
+                'requester_name' => $websiteRequest->requester_name,
+                'requester_email' => $websiteRequest->requester_email,
+                'school_name' => $websiteRequest->school_name,
+                'location' => $websiteRequest->location,
+                'desired_domain' => $websiteRequest->desired_domain,
+                'created_at' => $websiteRequest->created_at?->toDateTimeString(),
+                'approved_at' => $websiteRequest->approved_at?->toDateTimeString(),
+                'approved_by' => $websiteRequest->approver?->name,
+                'tenant_id' => $websiteRequest->approved_tenant_id,
+                'tenant_domain' => $websiteRequest->tenant?->domains->first()?->domain,
+            ]),
+        ]);
+    }
+
+    public function edit(SchoolWebsiteRequest $schoolWebsiteRequest): Response
+    {
+        $plans = Plan::orderBy('price')->get(['id', 'name', 'slug', 'price', 'description', 'features']);
+
+        return Inertia::render('Admin/SchoolWebsiteRequests/Edit', [
+            'request' => [
+                'id' => $schoolWebsiteRequest->id,
+                'status' => $schoolWebsiteRequest->status,
+                'requester_name' => $schoolWebsiteRequest->requester_name,
+                'requester_email' => $schoolWebsiteRequest->requester_email,
+                'requester_phone' => $schoolWebsiteRequest->requester_phone,
+                'school_name' => $schoolWebsiteRequest->school_name,
+                'school_email' => $schoolWebsiteRequest->school_email,
+                'school_phone' => $schoolWebsiteRequest->school_phone,
+                'board' => $schoolWebsiteRequest->board,
+                'location' => $schoolWebsiteRequest->location,
+                'desired_domain' => $schoolWebsiteRequest->desired_domain,
+                'message' => $schoolWebsiteRequest->message,
+                'approved_tenant_id' => $schoolWebsiteRequest->approved_tenant_id,
+            ],
+            'defaults' => [
+                'name' => $schoolWebsiteRequest->school_name,
+                'slug' => Str::slug($schoolWebsiteRequest->school_name),
+                'domain' => $schoolWebsiteRequest->desired_domain,
+                'board' => $schoolWebsiteRequest->board,
+                'location' => $schoolWebsiteRequest->location,
+                'phone' => $schoolWebsiteRequest->school_phone,
+                'email' => $schoolWebsiteRequest->school_email ?: $schoolWebsiteRequest->requester_email,
+                'tenant_admin_email' => $schoolWebsiteRequest->school_email ?: $schoolWebsiteRequest->requester_email,
+                'tenant_admin_name' => $schoolWebsiteRequest->requester_name,
+                'hero_title' => $schoolWebsiteRequest->school_name,
+                'hero_description' => 'Official school website, admissions, academics, notices, and portal access.',
+            ],
+            'plans' => $plans->map(fn (Plan $plan) => [
+                'id' => $plan->id,
+                'name' => $plan->name,
+                'slug' => $plan->slug,
+                'price' => $plan->price,
+                'description' => $plan->description,
+                'features' => $plan->features ?? [],
+            ]),
+            'themes' => SchoolThemeCatalog::labels(),
+            'databaseTemplate' => [
+                'prefix' => config('tenancy.database.prefix', 'school_'),
+                'suffix' => config('tenancy.database.suffix', ''),
+            ],
+        ]);
+    }
+
+    public function approve(Request $request, SchoolWebsiteRequest $schoolWebsiteRequest)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'slug' => 'required|string|max:255|alpha_dash|unique:tenants,id',
+            'domain' => 'required|string|max:255|unique:domains,domain',
+            'plan_id' => 'required|exists:plans,id',
+            'theme_key' => 'required|string|in:'.implode(',', array_keys(SchoolThemeCatalog::labels())),
+            'board' => 'nullable|string|max:255',
+            'location' => 'nullable|string|max:255',
+            'principal' => 'nullable|string|max:255',
+            'phone' => 'nullable|string|max:255',
+            'email' => 'nullable|email|max:255',
+            'slogan' => 'nullable|string|max:255',
+            'established' => 'nullable|string|max:255',
+            'overview' => 'nullable|string|max:1000',
+            'hero_title' => 'nullable|string|max:255',
+            'hero_description' => 'nullable|string|max:1000',
+            'admission_note' => 'nullable|string|max:1000',
+            'tenant_admin_name' => 'nullable|string|max:255',
+            'tenant_admin_email' => 'nullable|email|max:255',
+            'tenant_admin_password' => 'nullable|string|max:255',
+        ]);
+
+        $this->tenantProvisioner->provision($data, $schoolWebsiteRequest, $request->user()?->id);
+
+        return Redirect::route('admin.school-website-requests.index')
+            ->with('success', 'School request approved and tenant website provisioned.');
+    }
+}

@@ -6,22 +6,25 @@ use App\Http\Controllers\Controller;
 use App\Models\Central\Plan;
 use App\Models\Central\Subscription;
 use App\Models\Central\Tenant;
-use App\Models\Tenant\User as TenantUser;
+use App\Services\TenantProvisioner;
+use App\Support\SchoolThemeCatalog;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Redirect;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Throwable;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class TenantController extends Controller
 {
+    public function __construct(protected TenantProvisioner $tenantProvisioner)
+    {
+    }
+
     public function index()
     {
         $tenants = Tenant::with('domains')->orderBy('created_at', 'desc')->get();
         $plansBySlug = Plan::pluck('name', 'slug');
+        $themeLabels = SchoolThemeCatalog::labels();
 
         return Inertia::render('Admin/Tenants/Index', [
             'tenants' => $tenants->map(fn (Tenant $tenant) => [
@@ -32,6 +35,7 @@ class TenantController extends Controller
                 'database_name' => $tenant->getInternal('db_name'),
                 'plan' => ($plansBySlug[$tenant->data['plan'] ?? ''] ?? null)
                     ?? ($tenant->data['plan'] ?? null),
+                'theme' => $themeLabels[$tenant->data['theme_key'] ?? ''] ?? 'Default',
             ]),
         ]);
     }
@@ -54,6 +58,7 @@ class TenantController extends Controller
                 'prefix' => config('tenancy.database.prefix', 'school_'),
                 'suffix' => config('tenancy.database.suffix', ''),
             ],
+            'themes' => SchoolThemeCatalog::labels(),
         ]);
     }
 
@@ -81,9 +86,13 @@ class TenantController extends Controller
                 'slogan' => $tenant->data['slogan'] ?? '',
                 'established' => $tenant->data['established'] ?? '',
                 'overview' => $tenant->data['overview'] ?? '',
+                'hero_title' => $tenant->data['hero_title'] ?? '',
+                'hero_description' => $tenant->data['hero_description'] ?? '',
                 'admission_note' => $tenant->data['admission_note'] ?? '',
+                'theme_key' => $tenant->data['theme_key'] ?? 'ocean',
             ],
             'plans' => Plan::pluck('name', 'id'),
+            'themes' => SchoolThemeCatalog::labels(),
         ]);
     }
 
@@ -102,69 +111,13 @@ class TenantController extends Controller
             'slogan' => 'nullable|string|max:255',
             'established' => 'nullable|string|max:255',
             'overview' => 'nullable|string|max:1000',
+            'hero_title' => 'nullable|string|max:255',
+            'hero_description' => 'nullable|string|max:1000',
             'admission_note' => 'nullable|string|max:1000',
+            'theme_key' => 'required|string|in:'.implode(',', array_keys(SchoolThemeCatalog::labels())),
         ]);
 
-        $domain = $this->normalizeDomainInput($data['domain']);
-
-        if (DB::table('domains')->where('domain', $domain)->exists()) {
-            throw ValidationException::withMessages([
-                'domain' => 'This domain is already assigned to another tenant.',
-            ]);
-        }
-
-        $plan = Plan::findOrFail($data['plan_id']);
-        $databaseName = $this->buildTenantDatabaseName($data['slug']);
-        $tenant = null;
-
-        try {
-            $tenant = Tenant::create([
-                'id' => $data['slug'],
-                'tenancy_db_name' => $databaseName,
-                'data' => [
-                    'name' => $data['name'],
-                    'plan' => $plan->slug,
-                    'board' => $data['board'] ?? null,
-                    'location' => $data['location'] ?? null,
-                    'principal' => $data['principal'] ?? null,
-                    'phone' => $data['phone'] ?? null,
-                    'email' => $data['email'] ?? null,
-                    'slogan' => $data['slogan'] ?? null,
-                    'established' => $data['established'] ?? null,
-                    'overview' => $data['overview'] ?? null,
-                    'admission_note' => $data['admission_note'] ?? null,
-                ],
-            ]);
-
-            $tenant->domains()->create([
-                'domain' => $domain,
-                'is_primary' => true,
-            ]);
-
-            $tenant->run(function () use ($domain) {
-                TenantUser::updateOrCreate([
-                    'email' => 'admin@'.$domain,
-                ], [
-                    'name' => 'Admin',
-                    'password' => Hash::make('password'),
-                    'role' => 'admin',
-                ]);
-            });
-
-            Subscription::create([
-                'tenant_id' => $tenant->id,
-                'plan_id' => $plan->id,
-                'status' => 'active',
-                'starts_at' => now(),
-                'is_active' => true,
-            ]);
-        } catch (Throwable $exception) {
-            $this->cleanupFailedProvisioning($tenant);
-
-            throw ValidationException::withMessages([
-                'provisioning' => 'Tenant provisioning failed: '.$exception->getMessage(),
-            ]);
-        }
+        $this->tenantProvisioner->provision($data);
 
         return Redirect::route('admin.tenants.index')
             ->with('success', 'Tenant created and tenant database bootstrapped.');
@@ -184,15 +137,29 @@ class TenantController extends Controller
             'slogan' => 'nullable|string|max:255',
             'established' => 'nullable|string|max:255',
             'overview' => 'nullable|string|max:1000',
+            'hero_title' => 'nullable|string|max:255',
+            'hero_description' => 'nullable|string|max:1000',
             'admission_note' => 'nullable|string|max:1000',
+            'theme_key' => 'required|string|in:'.implode(',', array_keys(SchoolThemeCatalog::labels())),
         ]);
 
         $plan = Plan::findOrFail($data['plan_id']);
-        $domainInput = $this->normalizeDomainInput($data['domain']);
+        $domainInput = $this->tenantProvisioner->normalizeDomainInput($data['domain']);
+        $domainRule = Rule::unique('domains', 'domain');
+        $primaryDomain = $tenant->domains()->where('is_primary', true)->first() ?? $tenant->domains()->first();
+
+        if ($primaryDomain) {
+            $domainRule->ignore($primaryDomain->id);
+        }
+
+        validator(['domain' => $domainInput], [
+            'domain' => ['required', 'string', 'max:255', $domainRule],
+        ])->validate();
 
         $tenantData = $tenant->data ?? [];
         $tenantData['name'] = $data['name'];
         $tenantData['plan'] = $plan->slug;
+        $tenantData['theme_key'] = $data['theme_key'];
         $tenantData['board'] = $data['board'] ?? null;
         $tenantData['location'] = $data['location'] ?? null;
         $tenantData['principal'] = $data['principal'] ?? null;
@@ -201,14 +168,15 @@ class TenantController extends Controller
         $tenantData['slogan'] = $data['slogan'] ?? null;
         $tenantData['established'] = $data['established'] ?? null;
         $tenantData['overview'] = $data['overview'] ?? null;
+        $tenantData['hero_title'] = $data['hero_title'] ?? null;
+        $tenantData['hero_description'] = $data['hero_description'] ?? null;
         $tenantData['admission_note'] = $data['admission_note'] ?? null;
 
         $tenant->update([
             'data' => $tenantData,
         ]);
 
-        $domain = $tenant->domains()->where('is_primary', true)->first()
-            ?? $tenant->domains()->first();
+        $domain = $primaryDomain;
 
         if ($domain) {
             $domain->update([
@@ -243,40 +211,5 @@ class TenantController extends Controller
         $tenant->delete();
 
         return Redirect::route('admin.tenants.index')->with('success', 'Tenant deleted.');
-    }
-
-    protected function normalizeDomainInput(string $domain): string
-    {
-        $candidate = trim(Str::lower($domain));
-
-        if (! str_contains($candidate, '://')) {
-            $candidate = 'http://'.$candidate;
-        }
-
-        return parse_url($candidate, PHP_URL_HOST) ?: trim(Str::lower($domain));
-    }
-
-    protected function buildTenantDatabaseName(string $slug): string
-    {
-        return config('tenancy.database.prefix', 'school_')
-            .$slug
-            .config('tenancy.database.suffix', '');
-    }
-
-    protected function cleanupFailedProvisioning(?Tenant $tenant): void
-    {
-        if (! $tenant) {
-            return;
-        }
-
-        try {
-            DB::connection(config('tenancy.database.central_connection', config('database.default')))
-                ->transaction(function () use ($tenant) {
-                    Subscription::where('tenant_id', $tenant->id)->delete();
-                    $tenant->domains()->delete();
-                    $tenant->delete();
-                });
-        } catch (Throwable) {
-        }
     }
 }

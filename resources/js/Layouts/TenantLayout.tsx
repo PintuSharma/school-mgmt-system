@@ -1,9 +1,10 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import clsx from 'clsx';
 import React from 'react';
 
 const navLinks = [
     { href: '/dashboard', label: 'Dashboard' },
+    { href: '/website-settings', label: 'Website Settings' },
     { href: '/students', label: 'Students' },
     { href: '/teachers', label: 'Teachers' },
     { href: '/classes', label: 'Classes' },
@@ -18,21 +19,37 @@ type TenantLayoutProps = {
     title?: string;
 };
 
-export default function TenantLayout({ children, title = 'School Admin' }: TenantLayoutProps) {
-    const currentPath = typeof window === 'undefined' ? '/' : window.location.pathname;
-    const host = typeof window === 'undefined' ? 'tenant' : window.location.host;
+type FlashProps = {
+    flash?: {
+        success?: string;
+        error?: string;
+    };
+};
+
+export default function TenantLayout({
+    children,
+    title = 'School Admin',
+}: TenantLayoutProps) {
+    const currentPath =
+        typeof window === 'undefined' ? '/' : window.location.pathname;
+    const host =
+        typeof window === 'undefined' ? 'tenant' : window.location.host;
     const origin = typeof window === 'undefined' ? '' : window.location.origin;
+    const { flash } = usePage<FlashProps>().props;
 
     return (
-        <div className="d-flex flex-column min-vh-100 bg-secondary bg-opacity-10">
-            <header className="bg-white border-bottom py-3">
+        <div className="d-flex flex-column min-vh-100 bg-opacity-10 bg-secondary">
+            <header className="border-bottom bg-white py-3">
                 <div className="container-fluid d-flex align-items-center justify-content-between">
                     <div>
                         <h5 className="mb-0">{title}</h5>
                         <small className="text-muted">{host}</small>
                     </div>
                     <form method="POST" action="/logout">
-                        <button className="btn btn-outline-danger btn-sm" type="submit">
+                        <button
+                            className="btn btn-outline-danger btn-sm"
+                            type="submit"
+                        >
                             Logout
                         </button>
                     </form>
@@ -40,8 +57,8 @@ export default function TenantLayout({ children, title = 'School Admin' }: Tenan
             </header>
 
             <div className="d-flex flex-grow-1">
-                <nav className="bg-white border-end" style={{ width: 240 }}>
-                    <div className="p-3 border-bottom">
+                <nav className="border-end bg-white" style={{ width: 240 }}>
+                    <div className="border-bottom p-3">
                         <strong className="text-muted">School Panel</strong>
                     </div>
                     <div className="nav flex-column">
@@ -50,9 +67,13 @@ export default function TenantLayout({ children, title = 'School Admin' }: Tenan
                                 key={link.href}
                                 href={link.href}
                                 className={clsx('nav-link px-3 py-2', {
-                                    'text-primary fw-semibold bg-primary bg-opacity-10': currentPath.startsWith(
-                                        new URL(link.href, origin || 'http://localhost').pathname,
-                                    ),
+                                    'fw-semibold bg-opacity-10 bg-primary text-primary':
+                                        currentPath.startsWith(
+                                            new URL(
+                                                link.href,
+                                                origin || 'http://localhost',
+                                            ).pathname,
+                                        ),
                                 })}
                             >
                                 {link.label}
@@ -61,7 +82,17 @@ export default function TenantLayout({ children, title = 'School Admin' }: Tenan
                     </div>
                 </nav>
 
-                <main className="flex-grow-1 p-4">{children}</main>
+                <main className="flex-grow-1 p-4">
+                    {flash?.success && (
+                        <div className="alert alert-success">
+                            {flash.success}
+                        </div>
+                    )}
+                    {flash?.error && (
+                        <div className="alert alert-danger">{flash.error}</div>
+                    )}
+                    {children}
+                </main>
             </div>
         </div>
     );

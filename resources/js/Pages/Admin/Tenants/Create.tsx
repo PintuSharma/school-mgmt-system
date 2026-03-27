@@ -20,6 +20,7 @@ type CreateProps = {
         prefix: string;
         suffix: string;
     };
+    themes: Record<string, string>;
 };
 
 const steps = [
@@ -29,8 +30,14 @@ const steps = [
     { id: 4, title: 'Details' },
 ] as const;
 
-export default function TenantCreate({ plans, planDetails, databaseTemplate }: CreateProps) {
-    const [currentStep, setCurrentStep] = React.useState<(typeof steps)[number]['id']>(1);
+export default function TenantCreate({
+    plans,
+    planDetails,
+    databaseTemplate,
+    themes,
+}: CreateProps) {
+    const [currentStep, setCurrentStep] =
+        React.useState<(typeof steps)[number]['id']>(1);
     const form = useForm({
         name: '',
         slug: '',
@@ -44,16 +51,30 @@ export default function TenantCreate({ plans, planDetails, databaseTemplate }: C
         slogan: '',
         established: '',
         overview: '',
+        hero_title: '',
+        hero_description: '',
         admission_note: '',
+        theme_key: Object.keys(themes)[0] ?? 'ocean',
     });
 
-    const selectedPlan = planDetails.find((plan) => String(plan.id) === form.data.plan_id) ?? null;
+    const selectedPlan =
+        planDetails.find((plan) => String(plan.id) === form.data.plan_id) ??
+        null;
     const normalizedDomain = normalizeDomain(form.data.domain);
-    const databaseName = buildDatabaseName(databaseTemplate.prefix, form.data.slug, databaseTemplate.suffix);
-    const adminEmail = normalizedDomain ? `admin@${normalizedDomain}` : 'admin@school-domain';
-    const schoolStepComplete = Boolean(form.data.name && form.data.slug && form.data.plan_id);
+    const databaseName = buildDatabaseName(
+        databaseTemplate.prefix,
+        form.data.slug,
+        databaseTemplate.suffix,
+    );
+    const adminEmail = normalizedDomain
+        ? `admin@${normalizedDomain}`
+        : 'admin@school-domain';
+    const schoolStepComplete = Boolean(
+        form.data.name && form.data.slug && form.data.plan_id,
+    );
     const domainStepComplete = Boolean(form.data.domain.trim());
-    const readyToSubmit = schoolStepComplete && domainStepComplete && currentStep === 4;
+    const readyToSubmit =
+        schoolStepComplete && domainStepComplete && currentStep === 4;
     const firstError = getFirstError(form.errors);
 
     const goNext = () => {
@@ -65,11 +86,15 @@ export default function TenantCreate({ plans, planDetails, databaseTemplate }: C
             return;
         }
 
-        setCurrentStep((step) => Math.min(step + 1, 4) as (typeof steps)[number]['id']);
+        setCurrentStep(
+            (step) => Math.min(step + 1, 4) as (typeof steps)[number]['id'],
+        );
     };
 
     const goBack = () => {
-        setCurrentStep((step) => Math.max(step - 1, 1) as (typeof steps)[number]['id']);
+        setCurrentStep(
+            (step) => Math.max(step - 1, 1) as (typeof steps)[number]['id'],
+        );
     };
 
     const submitTenant = () => {
@@ -94,19 +119,28 @@ export default function TenantCreate({ plans, planDetails, databaseTemplate }: C
     return (
         <div className="row justify-content-center">
             <div className="col-xl-8">
-                <div className="d-flex flex-wrap justify-content-between gap-3 mb-4">
+                <div className="d-flex justify-content-between mb-4 flex-wrap gap-3">
                     <div>
                         <h1 className="h3 mb-1">Create tenant</h1>
-                        <p className="text-muted mb-0">Provision a school with its own domain, database, and starter admin account.</p>
+                        <p className="mb-0 text-muted">
+                            Provision a school with its own domain, database,
+                            and starter admin account.
+                        </p>
                     </div>
                     <div>
-                        <Link href={admin.tenants.index().url} className="btn btn-outline-secondary">
+                        <Link
+                            href={admin.tenants.index().url}
+                            className="btn btn-outline-secondary"
+                        >
                             Back to tenants
                         </Link>
                     </div>
                 </div>
 
-                <FormCard title="Tenant setup wizard" description="Multi-step tenant provisioning with separate domain and database bootstrap.">
+                <FormCard
+                    title="Tenant setup wizard"
+                    description="Multi-step tenant provisioning with separate domain and database bootstrap."
+                >
                     <form
                         onSubmit={(event) => {
                             event.preventDefault();
@@ -125,23 +159,38 @@ export default function TenantCreate({ plans, planDetails, databaseTemplate }: C
                         }}
                     >
                         {firstError && (
-                            <div className="alert alert-danger mb-4" role="alert">
+                            <div
+                                className="alert alert-danger mb-4"
+                                role="alert"
+                            >
                                 {firstError}
                             </div>
                         )}
 
-                        <div className="mb-4 d-flex flex-wrap gap-2">
+                        <div className="d-flex mb-4 flex-wrap gap-2">
                             {steps.map((step) => (
                                 <button
                                     key={step.id}
                                     type="button"
                                     className={`btn btn-sm ${currentStep === step.id ? 'btn-primary' : step.id < currentStep ? 'btn-outline-success' : 'btn-outline-secondary'}`}
                                     onClick={() => {
-                                        if (canNavigateToStep(step.id, schoolStepComplete, domainStepComplete)) {
+                                        if (
+                                            canNavigateToStep(
+                                                step.id,
+                                                schoolStepComplete,
+                                                domainStepComplete,
+                                            )
+                                        ) {
                                             setCurrentStep(step.id);
                                         }
                                     }}
-                                    disabled={!canNavigateToStep(step.id, schoolStepComplete, domainStepComplete) || form.processing}
+                                    disabled={
+                                        !canNavigateToStep(
+                                            step.id,
+                                            schoolStepComplete,
+                                            domainStepComplete,
+                                        ) || form.processing
+                                    }
                                 >
                                     {step.id}. {step.title}
                                 </button>
@@ -151,52 +200,84 @@ export default function TenantCreate({ plans, planDetails, databaseTemplate }: C
                         {currentStep === 1 && (
                             <div>
                                 <div className="mb-3">
-                                    <label className="form-label">School name</label>
+                                    <label className="form-label">
+                                        School name
+                                    </label>
                                     <input
                                         className="form-control"
                                         value={form.data.name}
-                                        onChange={(event) => form.setData('name', event.target.value)}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'name',
+                                                event.target.value,
+                                            )
+                                        }
                                         required
                                     />
                                 </div>
                                 <div className="mb-3">
-                                    <label className="form-label">Slug (tenant id)</label>
+                                    <label className="form-label">
+                                        Slug (tenant id)
+                                    </label>
                                     <input
                                         className="form-control"
                                         value={form.data.slug}
-                                        onChange={(event) => form.setData('slug', slugify(event.target.value))}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'slug',
+                                                slugify(event.target.value),
+                                            )
+                                        }
                                         required
                                     />
-                                    <div className="form-text">This slug is used for tenant provisioning and database naming.</div>
+                                    <div className="form-text">
+                                        This slug is used for tenant
+                                        provisioning and database naming.
+                                    </div>
                                 </div>
                                 <div className="mb-3">
                                     <label className="form-label">Plan</label>
                                     <select
                                         className="form-select"
                                         value={form.data.plan_id}
-                                        onChange={(event) => form.setData('plan_id', event.target.value)}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'plan_id',
+                                                event.target.value,
+                                            )
+                                        }
                                         required
                                     >
                                         <option value="">Select a plan</option>
-                                        {Object.entries(plans).map(([id, label]) => (
-                                            <option key={id} value={id}>
-                                                {label}
-                                            </option>
-                                        ))}
+                                        {Object.entries(plans).map(
+                                            ([id, label]) => (
+                                                <option key={id} value={id}>
+                                                    {label}
+                                                </option>
+                                            ),
+                                        )}
                                     </select>
                                 </div>
                                 {selectedPlan && (
-                                    <div className="rounded border bg-light p-3">
-                                        <div className="fw-semibold">{selectedPlan.name} package</div>
-                                        <div className="text-muted small">
+                                    <div className="bg-light rounded border p-3">
+                                        <div className="fw-semibold">
+                                            {selectedPlan.name} package
+                                        </div>
+                                        <div className="small text-muted">
                                             ${selectedPlan.price} / month
-                                            {selectedPlan.description ? ` • ${selectedPlan.description}` : ''}
+                                            {selectedPlan.description
+                                                ? ` • ${selectedPlan.description}`
+                                                : ''}
                                         </div>
                                         {selectedPlan.features.length > 0 && (
-                                            <ul className="mb-0 mt-2 ps-3 small">
-                                                {selectedPlan.features.map((feature) => (
-                                                    <li key={feature}>{feature}</li>
-                                                ))}
+                                            <ul className="small mt-2 mb-0 ps-3">
+                                                {selectedPlan.features.map(
+                                                    (feature) => (
+                                                        <li key={feature}>
+                                                            {feature}
+                                                        </li>
+                                                    ),
+                                                )}
                                             </ul>
                                         )}
                                     </div>
@@ -207,20 +288,43 @@ export default function TenantCreate({ plans, planDetails, databaseTemplate }: C
                         {currentStep === 2 && (
                             <div>
                                 <div className="mb-3">
-                                    <label className="form-label">Primary domain</label>
+                                    <label className="form-label">
+                                        Primary domain
+                                    </label>
                                     <input
                                         className="form-control"
                                         value={form.data.domain}
-                                        onChange={(event) => form.setData('domain', event.target.value)}
-                                        placeholder="school1.mysaas.com"
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'domain',
+                                                event.target.value,
+                                            )
+                                        }
+                                        placeholder="ggssmandar.test"
                                         required
                                     />
-                                    <div className="form-text">Use the exact host you will point in nginx and `/etc/hosts`.</div>
+                                    <div className="form-text">
+                                        Use the exact school domain you will
+                                        point in nginx and `/etc/hosts`,
+                                        separate from `schoolms.test`.
+                                    </div>
                                 </div>
-                                <div className="rounded border bg-light p-3 small">
-                                    <div><strong>Normalized domain:</strong> {normalizedDomain || 'Waiting for domain input'}</div>
-                                    <div className="mt-1"><strong>Public website:</strong> {normalizedDomain ? `http://${normalizedDomain}` : 'http://school-domain'}</div>
-                                    <div className="mt-1"><strong>Tenant admin login:</strong> {adminEmail}</div>
+                                <div className="bg-light small rounded border p-3">
+                                    <div>
+                                        <strong>Normalized domain:</strong>{' '}
+                                        {normalizedDomain ||
+                                            'Waiting for domain input'}
+                                    </div>
+                                    <div className="mt-1">
+                                        <strong>Public website:</strong>{' '}
+                                        {normalizedDomain
+                                            ? `http://${normalizedDomain}`
+                                            : 'http://school-domain'}
+                                    </div>
+                                    <div className="mt-1">
+                                        <strong>Tenant admin login:</strong>{' '}
+                                        {adminEmail}
+                                    </div>
                                 </div>
                             </div>
                         )}
@@ -228,11 +332,22 @@ export default function TenantCreate({ plans, planDetails, databaseTemplate }: C
                         {currentStep === 3 && (
                             <div>
                                 <div className="mb-3">
-                                    <label className="form-label">Generated database name</label>
-                                    <input className="form-control" value={databaseName || 'Enter slug in step 1'} readOnly />
+                                    <label className="form-label">
+                                        Generated database name
+                                    </label>
+                                    <input
+                                        className="form-control"
+                                        value={
+                                            databaseName ||
+                                            'Enter slug in step 1'
+                                        }
+                                        readOnly
+                                    />
                                 </div>
                                 <div className="mb-3">
-                                    <label className="form-label">Database bootstrap</label>
+                                    <label className="form-label">
+                                        Database bootstrap
+                                    </label>
                                     <textarea
                                         className="form-control"
                                         rows={5}
@@ -246,7 +361,9 @@ export default function TenantCreate({ plans, planDetails, databaseTemplate }: C
                                     />
                                 </div>
                                 <div className="alert alert-info mb-0">
-                                    The platform uses domain-based tenancy and a separate tenant database for each school.
+                                    After submit, the platform creates a
+                                    separate database and full tenant schema for
+                                    this school domain automatically.
                                 </div>
                             </div>
                         )}
@@ -255,59 +372,241 @@ export default function TenantCreate({ plans, planDetails, databaseTemplate }: C
                             <div>
                                 <div className="mb-3">
                                     <label className="form-label">Board</label>
-                                    <input className="form-control" value={form.data.board} onChange={(event) => form.setData('board', event.target.value)} />
+                                    <input
+                                        className="form-control"
+                                        value={form.data.board}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'board',
+                                                event.target.value,
+                                            )
+                                        }
+                                    />
                                 </div>
                                 <div className="mb-3">
-                                    <label className="form-label">Location</label>
-                                    <input className="form-control" value={form.data.location} onChange={(event) => form.setData('location', event.target.value)} />
+                                    <label className="form-label">
+                                        Location
+                                    </label>
+                                    <input
+                                        className="form-control"
+                                        value={form.data.location}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'location',
+                                                event.target.value,
+                                            )
+                                        }
+                                    />
                                 </div>
                                 <div className="mb-3">
-                                    <label className="form-label">Principal</label>
-                                    <input className="form-control" value={form.data.principal} onChange={(event) => form.setData('principal', event.target.value)} />
+                                    <label className="form-label">
+                                        Principal
+                                    </label>
+                                    <input
+                                        className="form-control"
+                                        value={form.data.principal}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'principal',
+                                                event.target.value,
+                                            )
+                                        }
+                                    />
                                 </div>
                                 <div className="mb-3">
                                     <label className="form-label">Phone</label>
-                                    <input className="form-control" value={form.data.phone} onChange={(event) => form.setData('phone', event.target.value)} />
+                                    <input
+                                        className="form-control"
+                                        value={form.data.phone}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'phone',
+                                                event.target.value,
+                                            )
+                                        }
+                                    />
                                 </div>
                                 <div className="mb-3">
                                     <label className="form-label">Email</label>
-                                    <input className="form-control" type="email" value={form.data.email} onChange={(event) => form.setData('email', event.target.value)} />
+                                    <input
+                                        className="form-control"
+                                        type="email"
+                                        value={form.data.email}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'email',
+                                                event.target.value,
+                                            )
+                                        }
+                                    />
                                 </div>
                                 <div className="mb-3">
                                     <label className="form-label">Slogan</label>
-                                    <input className="form-control" value={form.data.slogan} onChange={(event) => form.setData('slogan', event.target.value)} />
+                                    <input
+                                        className="form-control"
+                                        value={form.data.slogan}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'slogan',
+                                                event.target.value,
+                                            )
+                                        }
+                                    />
                                 </div>
                                 <div className="mb-3">
-                                    <label className="form-label">Established</label>
-                                    <input className="form-control" value={form.data.established} onChange={(event) => form.setData('established', event.target.value)} placeholder="2008" />
+                                    <label className="form-label">Theme</label>
+                                    <select
+                                        className="form-select"
+                                        value={form.data.theme_key}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'theme_key',
+                                                event.target.value,
+                                            )
+                                        }
+                                    >
+                                        {Object.entries(themes).map(
+                                            ([value, label]) => (
+                                                <option
+                                                    key={value}
+                                                    value={value}
+                                                >
+                                                    {label}
+                                                </option>
+                                            ),
+                                        )}
+                                    </select>
                                 </div>
                                 <div className="mb-3">
-                                    <label className="form-label">School overview</label>
-                                    <textarea className="form-control" rows={3} value={form.data.overview} onChange={(event) => form.setData('overview', event.target.value)} />
+                                    <label className="form-label">
+                                        Established
+                                    </label>
+                                    <input
+                                        className="form-control"
+                                        value={form.data.established}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'established',
+                                                event.target.value,
+                                            )
+                                        }
+                                        placeholder="2008"
+                                    />
                                 </div>
                                 <div className="mb-3">
-                                    <label className="form-label">Admission note</label>
-                                    <textarea className="form-control" rows={3} value={form.data.admission_note} onChange={(event) => form.setData('admission_note', event.target.value)} />
+                                    <label className="form-label">
+                                        Hero title
+                                    </label>
+                                    <input
+                                        className="form-control"
+                                        value={form.data.hero_title}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'hero_title',
+                                                event.target.value,
+                                            )
+                                        }
+                                    />
                                 </div>
-                                <div className="rounded border bg-light p-3 small">
-                                    <div><strong>School:</strong> {form.data.name || 'Not set'}</div>
-                                    <div className="mt-1"><strong>Domain:</strong> {normalizedDomain || 'Not set'}</div>
-                                    <div className="mt-1"><strong>Database:</strong> {databaseName || 'Not set'}</div>
-                                    <div className="mt-1"><strong>Package:</strong> {selectedPlan?.name ?? 'Not selected'}</div>
+                                <div className="mb-3">
+                                    <label className="form-label">
+                                        Hero description
+                                    </label>
+                                    <textarea
+                                        className="form-control"
+                                        rows={2}
+                                        value={form.data.hero_description}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'hero_description',
+                                                event.target.value,
+                                            )
+                                        }
+                                    />
+                                </div>
+                                <div className="mb-3">
+                                    <label className="form-label">
+                                        School overview
+                                    </label>
+                                    <textarea
+                                        className="form-control"
+                                        rows={3}
+                                        value={form.data.overview}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'overview',
+                                                event.target.value,
+                                            )
+                                        }
+                                    />
+                                </div>
+                                <div className="mb-3">
+                                    <label className="form-label">
+                                        Admission note
+                                    </label>
+                                    <textarea
+                                        className="form-control"
+                                        rows={3}
+                                        value={form.data.admission_note}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'admission_note',
+                                                event.target.value,
+                                            )
+                                        }
+                                    />
+                                </div>
+                                <div className="bg-light small rounded border p-3">
+                                    <div>
+                                        <strong>School:</strong>{' '}
+                                        {form.data.name || 'Not set'}
+                                    </div>
+                                    <div className="mt-1">
+                                        <strong>Domain:</strong>{' '}
+                                        {normalizedDomain || 'Not set'}
+                                    </div>
+                                    <div className="mt-1">
+                                        <strong>Database:</strong>{' '}
+                                        {databaseName || 'Not set'}
+                                    </div>
+                                    <div className="mt-1">
+                                        <strong>Package:</strong>{' '}
+                                        {selectedPlan?.name ?? 'Not selected'}
+                                    </div>
+                                    <div className="mt-1">
+                                        <strong>Theme:</strong>{' '}
+                                        {themes[form.data.theme_key] ??
+                                            'Not selected'}
+                                    </div>
                                 </div>
                             </div>
                         )}
 
-                        <div className="mt-4 d-flex gap-2">
-                            <button type="button" className="btn btn-outline-secondary" onClick={goBack} disabled={currentStep === 1 || form.processing}>
+                        <div className="d-flex mt-4 gap-2">
+                            <button
+                                type="button"
+                                className="btn btn-outline-secondary"
+                                onClick={goBack}
+                                disabled={currentStep === 1 || form.processing}
+                            >
                                 Back
                             </button>
                             {currentStep < 4 ? (
-                                <button type="button" className="btn btn-primary flex-fill" onClick={goNext} disabled={form.processing}>
+                                <button
+                                    type="button"
+                                    className="btn btn-primary flex-fill"
+                                    onClick={goNext}
+                                    disabled={form.processing}
+                                >
                                     Next step
                                 </button>
                             ) : (
-                                <button type="button" className="btn btn-primary flex-fill" onClick={submitTenant} disabled={!readyToSubmit || form.processing}>
+                                <button
+                                    type="button"
+                                    className="btn btn-primary flex-fill"
+                                    onClick={submitTenant}
+                                    disabled={!readyToSubmit || form.processing}
+                                >
                                     Provision tenant
                                 </button>
                             )}
@@ -319,7 +618,9 @@ export default function TenantCreate({ plans, planDetails, databaseTemplate }: C
     );
 }
 
-TenantCreate.layout = (page: React.ReactNode) => <AdminLayout title="Create tenant">{page}</AdminLayout>;
+TenantCreate.layout = (page: React.ReactNode) => (
+    <AdminLayout title="Create tenant">{page}</AdminLayout>
+);
 
 function slugify(value: string) {
     return value
@@ -347,7 +648,11 @@ function buildDatabaseName(prefix: string, slug: string, suffix: string) {
     return `${prefix}${slug}${suffix}`;
 }
 
-function canNavigateToStep(stepId: (typeof steps)[number]['id'], schoolStepComplete: boolean, domainStepComplete: boolean) {
+function canNavigateToStep(
+    stepId: (typeof steps)[number]['id'],
+    schoolStepComplete: boolean,
+    domainStepComplete: boolean,
+) {
     if (stepId === 1) {
         return true;
     }

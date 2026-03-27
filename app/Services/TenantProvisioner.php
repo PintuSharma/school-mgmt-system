@@ -1,0 +1,174 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Central\Plan;
+use App\Models\Central\SchoolWebsiteRequest;
+use App\Models\Central\Subscription;
+use App\Models\Central\Tenant;
+use App\Models\Tenant\User as TenantUser;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use RuntimeException;
+use Throwable;
+
+class TenantProvisioner
+{
+    /**
+     * @param array<string, mixed> $data
+     */
+    public function provision(array $data, ?SchoolWebsiteRequest $websiteRequest = null, ?int $approvedBy = null): Tenant
+    {
+        $domain = $this->normalizeDomainInput((string) $data['domain']);
+
+        if (DB::table('domains')->where('domain', $domain)->exists()) {
+            throw ValidationException::withMessages([
+                'domain' => 'This domain is already assigned to another tenant.',
+            ]);
+        }
+
+        $plan = Plan::findOrFail($data['plan_id']);
+        $databaseName = $this->buildTenantDatabaseName((string) $data['slug']);
+        $tenant = null;
+
+        try {
+            $tenant = Tenant::create([
+                'id' => $data['slug'],
+                'tenancy_db_name' => $databaseName,
+                'data' => [
+                    'name' => $data['name'],
+                    'plan' => $plan->slug,
+                    'theme_key' => $data['theme_key'] ?? 'ocean',
+                    'board' => $data['board'] ?? null,
+                    'location' => $data['location'] ?? null,
+                    'principal' => $data['principal'] ?? null,
+                    'phone' => $data['phone'] ?? null,
+                    'email' => $data['email'] ?? null,
+                    'slogan' => $data['slogan'] ?? null,
+                    'established' => $data['established'] ?? null,
+                    'overview' => $data['overview'] ?? null,
+                    'hero_title' => $data['hero_title'] ?? null,
+                    'hero_description' => $data['hero_description'] ?? null,
+                    'admission_note' => $data['admission_note'] ?? null,
+                ],
+            ]);
+
+            $tenant->domains()->create([
+                'domain' => $domain,
+                'is_primary' => true,
+            ]);
+
+            $this->ensureTenantDatabaseIsReady($tenant);
+
+            $adminEmail = filled($data['tenant_admin_email'] ?? null)
+                ? (string) $data['tenant_admin_email']
+                : 'admin@'.$domain;
+
+            $adminPassword = (string) ($data['tenant_admin_password'] ?? 'password');
+            $adminName = (string) ($data['tenant_admin_name'] ?? 'Admin');
+
+            $tenant->run(function () use ($adminEmail, $adminPassword, $adminName) {
+                TenantUser::updateOrCreate([
+                    'email' => $adminEmail,
+                ], [
+                    'name' => $adminName,
+                    'password' => Hash::make($adminPassword),
+                    'role' => 'admin',
+                ]);
+            });
+
+            Subscription::create([
+                'tenant_id' => $tenant->id,
+                'plan_id' => $plan->id,
+                'status' => 'active',
+                'starts_at' => now(),
+                'is_active' => true,
+            ]);
+
+            if ($websiteRequest) {
+                $websiteRequest->update([
+                    'status' => 'approved',
+                    'approved_at' => now(),
+                    'approved_by' => $approvedBy,
+                    'approved_tenant_id' => $tenant->id,
+                    'approval_payload' => [
+                        'slug' => $tenant->id,
+                        'domain' => $domain,
+                        'theme_key' => $data['theme_key'] ?? 'ocean',
+                        'plan_id' => $plan->id,
+                    ],
+                ]);
+            }
+        } catch (Throwable $exception) {
+            $this->cleanupFailedProvisioning($tenant);
+
+            throw ValidationException::withMessages([
+                'provisioning' => 'Tenant provisioning failed: '.$exception->getMessage(),
+            ]);
+        }
+
+        return $tenant;
+    }
+
+    public function normalizeDomainInput(string $domain): string
+    {
+        $candidate = trim(Str::lower($domain));
+
+        if (! str_contains($candidate, '://')) {
+            $candidate = 'http://'.$candidate;
+        }
+
+        return parse_url($candidate, PHP_URL_HOST) ?: trim(Str::lower($domain));
+    }
+
+    public function buildTenantDatabaseName(string $slug): string
+    {
+        return config('tenancy.database.prefix', 'school_')
+            .$slug
+            .config('tenancy.database.suffix', '');
+    }
+
+    protected function cleanupFailedProvisioning(?Tenant $tenant): void
+    {
+        if (! $tenant) {
+            return;
+        }
+
+        try {
+            DB::connection(config('tenancy.database.central_connection', config('database.default')))
+                ->transaction(function () use ($tenant) {
+                    Subscription::where('tenant_id', $tenant->id)->delete();
+                    $tenant->domains()->delete();
+                    $tenant->delete();
+                });
+        } catch (Throwable) {
+        }
+    }
+
+    protected function ensureTenantDatabaseIsReady(Tenant $tenant): void
+    {
+        $tenant->database()->makeCredentials();
+        $manager = $tenant->database()->manager();
+        $databaseName = $tenant->database()->getName();
+
+        if (! $databaseName) {
+            throw new RuntimeException('Tenant database name could not be resolved.');
+        }
+
+        if (! $manager->databaseExists($databaseName)) {
+            $manager->createDatabase($tenant);
+        }
+
+        $exitCode = Artisan::call('tenants:migrate', [
+            '--tenants' => [$tenant->id],
+            '--force' => true,
+        ]);
+
+        if ($exitCode !== 0) {
+            throw new RuntimeException('Tenant database migrations failed: '.trim(Artisan::output()));
+        }
+    }
+}

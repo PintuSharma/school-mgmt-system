@@ -12,6 +12,7 @@ use App\Http\Controllers\Tenant\PublicSiteController;
 use App\Http\Controllers\Tenant\StudentController;
 use App\Http\Controllers\Tenant\SubjectController;
 use App\Http\Controllers\Tenant\TeacherController;
+use App\Http\Controllers\Tenant\WebsiteSettingsController;
 use Illuminate\Support\Facades\Route;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
@@ -46,6 +47,8 @@ Route::middleware([
 
     Route::middleware(['auth:tenant'])->group(function () {
         Route::get('dashboard', DashboardController::class)->name('tenant.dashboard');
+        Route::get('website-settings', [WebsiteSettingsController::class, 'edit'])->name('tenant.website-settings.edit');
+        Route::patch('website-settings', [WebsiteSettingsController::class, 'update'])->name('tenant.website-settings.update');
         Route::get('students', [StudentController::class, 'index'])->name('tenant.students.index');
         Route::get('teachers', [TeacherController::class, 'index'])->name('tenant.teachers.index');
         Route::get('classes', [ClassController::class, 'index'])->name('tenant.classes.index');

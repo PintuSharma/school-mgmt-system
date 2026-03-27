@@ -29,13 +29,7 @@ class SchoolWebsiteData
             'phone' => '+91 98765 43210',
             'email' => 'office@'.$host,
             'overview' => $tenantName.' is a modern campus website built on a multi-domain school management platform. Families can explore academics, admissions, campus life, and connect with the school office from one place.',
-            'theme' => [
-                'primary' => '#0f766e',
-                'secondary' => '#f59e0b',
-                'accent' => '#fef3c7',
-                'surface' => '#ecfeff',
-                'ink' => '#102a43',
-            ],
+            'theme' => SchoolThemeCatalog::resolve($tenantData['theme_key'] ?? null),
             'hero_title' => $tenantName,
             'hero_description' => 'A complete school website for academics, campus life, admissions, and parent communication.',
             'admission_note' => 'Admissions are open for Nursery to Class XII. Visit the school office with previous records and identity documents.',
@@ -57,6 +51,7 @@ class SchoolWebsiteData
         ], fn ($value) => filled($value));
 
         $profile = array_replace_recursive($profile, $overrides);
+        $profile['theme'] = SchoolThemeCatalog::resolve($tenantData['theme_key'] ?? $profiles[$key]['theme_key'] ?? null);
         $profile['name'] = $profile['name'] ?? $tenantName;
         $profile['short_name'] = $profile['short_name'] ?? Str::upper($this->normalizeSchoolShortName($profile['name']));
         $profile['email'] = $profile['email'] ?? 'office@'.$host;
@@ -283,13 +278,7 @@ class SchoolWebsiteData
                 'phone' => '+91 94140 22118',
                 'email' => 'ggsssmandar@school.local',
                 'overview' => 'GGSSS Mandar combines board-focused academics, student leadership, and school-wide communication through one trusted domain experience.',
-                'theme' => [
-                    'primary' => '#9a3412',
-                    'secondary' => '#f59e0b',
-                    'accent' => '#ffedd5',
-                    'surface' => '#fff7ed',
-                    'ink' => '#431407',
-                ],
+                'theme_key' => 'sunrise',
                 'hero_title' => 'GGSSS Mandar',
                 'hero_description' => 'An inviting school website for Mandar with academics, culture, campus information, blogs, and admissions at one trusted address.',
                 'admission_note' => 'Admissions for Classes VI to XII are open. Science, arts, and commerce guidance is available from the counseling desk.',
@@ -305,13 +294,7 @@ class SchoolWebsiteData
                 'phone' => '+91 94143 50862',
                 'email' => 'ggssmagriward@school.local',
                 'overview' => 'GGSS Magri Ward uses its school domain to showcase academics, announcements, facilities, and parent communication in one place.',
-                'theme' => [
-                    'primary' => '#065f46',
-                    'secondary' => '#0ea5e9',
-                    'accent' => '#dcfce7',
-                    'surface' => '#f0fdf4',
-                    'ink' => '#052e16',
-                ],
+                'theme_key' => 'forest',
                 'hero_title' => 'GGSS Magri Ward',
                 'hero_description' => 'A school-first website for Magri Ward that brings together learning, announcements, facilities, blogs, and parent access.',
                 'admission_note' => 'Admissions are open for Classes I to X. Families can visit the school help desk on working days for document verification.',

@@ -16,7 +16,7 @@ return [
      *
      * Only relevant if you're using the domain or subdomain identification middleware.
      */
-    'central_domains' => array_values(array_filter(array_map('trim', explode(',', env('TENANCY_CENTRAL_DOMAINS', 'mysaas.com,app.mysaas.com,localhost,127.0.0.1'))))),
+    'central_domains' => array_values(array_filter(array_map('trim', explode(',', env('TENANCY_CENTRAL_DOMAINS', 'schoolms.test,schoolms.local,localhost,127.0.0.1'))))),
 
     /**
      * Tenancy bootstrappers are executed when tenancy is initialized.

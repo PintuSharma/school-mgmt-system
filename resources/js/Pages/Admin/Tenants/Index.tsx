@@ -10,6 +10,7 @@ type Tenant = {
     created_at: string;
     domains: string[];
     plan: string | null;
+    theme: string;
     database_name: string | null;
 };
 
@@ -23,13 +24,19 @@ export default function TenantIndex({ tenants }: IndexProps) {
             <div className="col-12">
                 <div className="card shadow-sm">
                     <div className="card-body">
-                        <div className="d-flex flex-wrap justify-content-between gap-3 mb-4">
+                        <div className="d-flex justify-content-between mb-4 flex-wrap gap-3">
                             <div>
                                 <h1 className="h3 mb-1">Tenants</h1>
-                                <p className="text-muted mb-0">Manage schools, their domains, plans, and database provisioning.</p>
+                                <p className="mb-0 text-muted">
+                                    Manage schools, their domains, plans, and
+                                    database provisioning.
+                                </p>
                             </div>
                             <div>
-                                <Link href={admin.tenants.create().url} className="btn btn-primary">
+                                <Link
+                                    href={admin.tenants.create().url}
+                                    className="btn btn-primary"
+                                >
                                     Create tenant
                                 </Link>
                             </div>
@@ -41,17 +48,24 @@ export default function TenantIndex({ tenants }: IndexProps) {
                                 {
                                     label: 'Domain',
                                     key: 'domains',
-                                    render: (tenant: Tenant) => tenant.domains.join(', '),
+                                    render: (tenant: Tenant) =>
+                                        tenant.domains.join(', '),
+                                },
+                                {
+                                    label: 'Theme',
+                                    key: 'theme',
                                 },
                                 {
                                     label: 'Database',
                                     key: 'database_name',
-                                    render: (tenant: Tenant) => tenant.database_name ?? 'Not generated',
+                                    render: (tenant: Tenant) =>
+                                        tenant.database_name ?? 'Not generated',
                                 },
                                 {
                                     label: 'Plan',
                                     key: 'plan',
-                                    render: (tenant: Tenant) => tenant.plan ?? 'No plan',
+                                    render: (tenant: Tenant) =>
+                                        tenant.plan ?? 'No plan',
                                 },
                                 { label: 'Created', key: 'created_at' },
                                 {
@@ -60,19 +74,31 @@ export default function TenantIndex({ tenants }: IndexProps) {
                                     render: (tenant: Tenant) => (
                                         <div className="d-flex gap-2">
                                             <Link
-                                                href={admin.tenants.edit({ tenant: tenant.id }).url}
+                                                href={
+                                                    admin.tenants.edit({
+                                                        tenant: tenant.id,
+                                                    }).url
+                                                }
                                                 className="btn btn-sm btn-outline-primary"
                                             >
                                                 Edit
                                             </Link>
                                             <Link
-                                                href={admin.tenants.destroy({ tenant: tenant.id }).url}
+                                                href={
+                                                    admin.tenants.destroy({
+                                                        tenant: tenant.id,
+                                                    }).url
+                                                }
                                                 method="delete"
                                                 as="button"
                                                 className="btn btn-sm btn-outline-danger"
                                                 type="button"
                                                 onClick={(event) => {
-                                                    if (!confirm(`Delete tenant "${tenant.name}"?`)) {
+                                                    if (
+                                                        !confirm(
+                                                            `Delete tenant "${tenant.name}"?`,
+                                                        )
+                                                    ) {
                                                         event.preventDefault();
                                                     }
                                                 }}
@@ -92,4 +118,6 @@ export default function TenantIndex({ tenants }: IndexProps) {
     );
 }
 
-TenantIndex.layout = (page: React.ReactNode) => <AdminLayout title="Tenants">{page}</AdminLayout>;
+TenantIndex.layout = (page: React.ReactNode) => (
+    <AdminLayout title="Tenants">{page}</AdminLayout>
+);
