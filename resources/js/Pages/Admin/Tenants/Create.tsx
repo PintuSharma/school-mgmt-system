@@ -53,6 +53,8 @@ export default function TenantCreate({ plans, planDetails, databaseTemplate }: C
     const adminEmail = normalizedDomain ? `admin@${normalizedDomain}` : 'admin@school-domain';
     const schoolStepComplete = Boolean(form.data.name && form.data.slug && form.data.plan_id);
     const domainStepComplete = Boolean(form.data.domain.trim());
+    const readyToSubmit = schoolStepComplete && domainStepComplete && currentStep === 4;
+    const firstError = getFirstError(form.errors);
 
     const goNext = () => {
         if (currentStep === 1 && !schoolStepComplete) {
@@ -68,6 +70,25 @@ export default function TenantCreate({ plans, planDetails, databaseTemplate }: C
 
     const goBack = () => {
         setCurrentStep((step) => Math.max(step - 1, 1) as (typeof steps)[number]['id']);
+    };
+
+    const submitTenant = () => {
+        if (!schoolStepComplete) {
+            setCurrentStep(1);
+            return;
+        }
+
+        if (!domainStepComplete) {
+            setCurrentStep(2);
+            return;
+        }
+
+        if (currentStep !== 4) {
+            setCurrentStep(4);
+            return;
+        }
+
+        form.post(admin.tenants.store().url);
     };
 
     return (
@@ -89,19 +110,26 @@ export default function TenantCreate({ plans, planDetails, databaseTemplate }: C
                     <form
                         onSubmit={(event) => {
                             event.preventDefault();
-                            if (!schoolStepComplete) {
-                                setCurrentStep(1);
-                                return;
-                            }
+                        }}
+                        onKeyDown={(event) => {
+                            const target = event.target;
 
-                            if (!domainStepComplete) {
-                                setCurrentStep(2);
-                                return;
+                            if (
+                                event.key === 'Enter' &&
+                                currentStep < 4 &&
+                                target instanceof HTMLElement &&
+                                target.tagName !== 'TEXTAREA'
+                            ) {
+                                event.preventDefault();
                             }
-
-                            form.post(admin.tenants.store().url);
                         }}
                     >
+                        {firstError && (
+                            <div className="alert alert-danger mb-4" role="alert">
+                                {firstError}
+                            </div>
+                        )}
+
                         <div className="mb-4 d-flex flex-wrap gap-2">
                             {steps.map((step) => (
                                 <button
@@ -279,7 +307,7 @@ export default function TenantCreate({ plans, planDetails, databaseTemplate }: C
                                     Next step
                                 </button>
                             ) : (
-                                <button type="submit" className="btn btn-primary flex-fill" disabled={form.processing}>
+                                <button type="button" className="btn btn-primary flex-fill" onClick={submitTenant} disabled={!readyToSubmit || form.processing}>
                                     Provision tenant
                                 </button>
                             )}
@@ -333,4 +361,8 @@ function canNavigateToStep(stepId: (typeof steps)[number]['id'], schoolStepCompl
     }
 
     return false;
+}
+
+function getFirstError(errors: Record<string, string>) {
+    return Object.values(errors).find(Boolean) ?? '';
 }

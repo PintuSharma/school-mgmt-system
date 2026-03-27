@@ -8,11 +8,12 @@ use App\Models\Central\Subscription;
 use App\Models\Central\Tenant;
 use App\Models\Tenant\User as TenantUser;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Str;
-use RuntimeException;
+use Illuminate\Validation\ValidationException;
+use Throwable;
 use Inertia\Inertia;
 
 class TenantController extends Controller
@@ -91,7 +92,7 @@ class TenantController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'slug' => 'required|string|max:255|alpha_dash|unique:tenants,id',
-            'domain' => 'required|string|max:255',
+            'domain' => 'required|string|max:255|unique:domains,domain',
             'plan_id' => 'required|exists:plans,id',
             'board' => 'nullable|string|max:255',
             'location' => 'nullable|string|max:255',
@@ -104,52 +105,66 @@ class TenantController extends Controller
             'admission_note' => 'nullable|string|max:1000',
         ]);
 
-        $plan = Plan::findOrFail($data['plan_id']);
         $domain = $this->normalizeDomainInput($data['domain']);
-        $databaseName = $this->buildTenantDatabaseName($data['slug']);
 
-        $tenant = Tenant::create([
-            'id' => $data['slug'],
-            'tenancy_db_name' => $databaseName,
-            'data' => [
-                'name' => $data['name'],
-                'plan' => $plan->slug,
-                'board' => $data['board'] ?? null,
-                'location' => $data['location'] ?? null,
-                'principal' => $data['principal'] ?? null,
-                'phone' => $data['phone'] ?? null,
-                'email' => $data['email'] ?? null,
-                'slogan' => $data['slogan'] ?? null,
-                'established' => $data['established'] ?? null,
-                'overview' => $data['overview'] ?? null,
-                'admission_note' => $data['admission_note'] ?? null,
-            ],
-        ]);
-
-        $tenant->domains()->create([
-            'domain' => $domain,
-            'is_primary' => true,
-        ]);
-
-        $this->provisionTenantDatabase($tenant);
-
-        $tenant->run(function () use ($domain) {
-            TenantUser::updateOrCreate([
-                'email' => 'admin@'.$domain,
-            ], [
-                'name' => 'Admin',
-                'password' => Hash::make('password'),
-                'role' => 'admin',
+        if (DB::table('domains')->where('domain', $domain)->exists()) {
+            throw ValidationException::withMessages([
+                'domain' => 'This domain is already assigned to another tenant.',
             ]);
-        });
+        }
 
-        Subscription::create([
-            'tenant_id' => $tenant->id,
-            'plan_id' => $plan->id,
-            'status' => 'active',
-            'starts_at' => now(),
-            'is_active' => true,
-        ]);
+        $plan = Plan::findOrFail($data['plan_id']);
+        $databaseName = $this->buildTenantDatabaseName($data['slug']);
+        $tenant = null;
+
+        try {
+            $tenant = Tenant::create([
+                'id' => $data['slug'],
+                'tenancy_db_name' => $databaseName,
+                'data' => [
+                    'name' => $data['name'],
+                    'plan' => $plan->slug,
+                    'board' => $data['board'] ?? null,
+                    'location' => $data['location'] ?? null,
+                    'principal' => $data['principal'] ?? null,
+                    'phone' => $data['phone'] ?? null,
+                    'email' => $data['email'] ?? null,
+                    'slogan' => $data['slogan'] ?? null,
+                    'established' => $data['established'] ?? null,
+                    'overview' => $data['overview'] ?? null,
+                    'admission_note' => $data['admission_note'] ?? null,
+                ],
+            ]);
+
+            $tenant->domains()->create([
+                'domain' => $domain,
+                'is_primary' => true,
+            ]);
+
+            $tenant->run(function () use ($domain) {
+                TenantUser::updateOrCreate([
+                    'email' => 'admin@'.$domain,
+                ], [
+                    'name' => 'Admin',
+                    'password' => Hash::make('password'),
+                    'role' => 'admin',
+                ]);
+            });
+
+            Subscription::create([
+                'tenant_id' => $tenant->id,
+                'plan_id' => $plan->id,
+                'status' => 'active',
+                'starts_at' => now(),
+                'is_active' => true,
+            ]);
+        } catch (Throwable $exception) {
+            $this->cleanupFailedProvisioning($tenant);
+
+            throw ValidationException::withMessages([
+                'provisioning' => 'Tenant provisioning failed: '.$exception->getMessage(),
+            ]);
+        }
 
         return Redirect::route('admin.tenants.index')
             ->with('success', 'Tenant created and tenant database bootstrapped.');
@@ -248,28 +263,20 @@ class TenantController extends Controller
             .config('tenancy.database.suffix', '');
     }
 
-    protected function provisionTenantDatabase(Tenant $tenant): void
+    protected function cleanupFailedProvisioning(?Tenant $tenant): void
     {
-        $tenant->database()->makeCredentials();
-
-        $manager = $tenant->database()->manager();
-        $databaseName = $tenant->database()->getName();
-
-        if (! $manager->databaseExists($databaseName)) {
-            $manager->createDatabase($tenant);
+        if (! $tenant) {
+            return;
         }
 
-        $exitCode = $tenant->run(function () {
-            return Artisan::call('migrate', [
-                '--database' => 'tenant',
-                '--path' => database_path('migrations/tenant'),
-                '--realpath' => true,
-                '--force' => true,
-            ]);
-        });
-
-        if ($exitCode !== 0) {
-            throw new RuntimeException('Tenant database migrations failed: '.trim(Artisan::output()));
+        try {
+            DB::connection(config('tenancy.database.central_connection', config('database.default')))
+                ->transaction(function () use ($tenant) {
+                    Subscription::where('tenant_id', $tenant->id)->delete();
+                    $tenant->domains()->delete();
+                    $tenant->delete();
+                });
+        } catch (Throwable) {
         }
     }
 }
