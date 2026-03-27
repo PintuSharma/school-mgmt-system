@@ -18,21 +18,23 @@ class HomeController
     {
         $host = $request->getHost();
         $tenant = tenant();
-
         $isTenant = $tenant !== null;
+        $loginUrl = $isTenant ? url('/login') : url('/admin/login');
+        $dashboardUrl = $isTenant ? url('/dashboard') : url('/admin');
+
         $isAuthenticated = $isTenant
             ? Auth::guard('tenant')->check()
             : Auth::check();
 
         $links = $isTenant
             ? [
-                'login' => route('tenant.login'),
-                'dashboard' => route('tenant.dashboard'),
+                'login' => $loginUrl,
+                'dashboard' => $dashboardUrl,
             ]
             : [
-                'login' => route('login'),
+                'login' => $loginUrl,
                 'register' => Features::enabled(Features::registration()) ? route('register') : null,
-                'dashboard' => route('admin.dashboard'),
+                'dashboard' => $dashboardUrl,
             ];
 
         return Inertia::render('home', [

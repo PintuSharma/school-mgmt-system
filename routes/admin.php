@@ -6,7 +6,7 @@ use App\Http\Controllers\Admin\SchoolWebsiteRequestController;
 use App\Http\Controllers\Admin\TenantController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['web', 'auth', 'verified'])
+Route::middleware(['web', 'central.domain', 'auth', 'verified'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {

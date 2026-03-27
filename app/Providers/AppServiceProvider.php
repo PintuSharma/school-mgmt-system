@@ -4,12 +4,12 @@ namespace App\Providers;
 
 use App\Models\Central\Tenant;
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Stancl\Tenancy\Contracts\TenantCouldNotBeIdentifiedException;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Resolvers\DomainTenantResolver;
@@ -78,9 +78,6 @@ class AppServiceProvider extends ServiceProvider
             $tenant = Tenant::query()
                 ->with('domains')
                 ->whereKey($slug)
-                ->orWhereHas('domains', function (Builder $query) use ($slug) {
-                    $query->where('domain', 'like', $slug.'.%');
-                })
                 ->first();
 
             if (! $tenant) {
@@ -95,6 +92,14 @@ class AppServiceProvider extends ServiceProvider
 
                 $tenant->load('domains');
                 DomainTenantResolver::$currentDomain = $tenant->domains->firstWhere('domain', $host);
+            }
+
+            $tenant->database()->makeCredentials();
+            $databaseName = $tenant->database()->getName();
+            $manager = $tenant->database()->manager();
+
+            if (! $databaseName || ! $manager->databaseExists($databaseName)) {
+                throw new NotFoundHttpException("School site for [{$host}] is not provisioned yet.");
             }
 
             app(Tenancy::class)->initialize($tenant);

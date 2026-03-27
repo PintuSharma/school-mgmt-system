@@ -1,11 +1,16 @@
 <?php
 
+use App\Http\Middleware\EnsureCentralDomain;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
+use Stancl\Tenancy\Contracts\TenantCouldNotBeIdentifiedException;
+use Stancl\Tenancy\Exceptions\TenantDatabaseDoesNotExistException;
+use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -15,6 +20,14 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
+        $middleware->alias([
+            'central.domain' => EnsureCentralDomain::class,
+        ]);
+        $middleware->redirectGuestsTo(function (Request $request) {
+            return $request->is('admin') || $request->is('admin/*')
+                ? url('/admin/login')
+                : url('/login');
+        });
 
         $middleware->web(append: [
             HandleAppearance::class,
@@ -23,5 +36,23 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->render(function (TenantDatabaseDoesNotExistException $exception, Request $request) {
+            if (! $request->expectsJson()) {
+                return response('School site is not provisioned yet for this domain.', Response::HTTP_NOT_FOUND);
+            }
+
+            return response()->json([
+                'message' => 'School site is not provisioned yet for this domain.',
+            ], Response::HTTP_NOT_FOUND);
+        });
+
+        $exceptions->render(function (TenantCouldNotBeIdentifiedException $exception, Request $request) {
+            if (! $request->expectsJson()) {
+                return response('School site was not found for this domain.', Response::HTTP_NOT_FOUND);
+            }
+
+            return response()->json([
+                'message' => 'School site was not found for this domain.',
+            ], Response::HTTP_NOT_FOUND);
+        });
     })->create();
