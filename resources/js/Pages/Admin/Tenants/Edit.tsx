@@ -10,6 +10,15 @@ type Props = {
         name: string;
         domain: string | null;
         plan_id: number | null;
+        board: string;
+        location: string;
+        principal: string;
+        phone: string;
+        email: string;
+        slogan: string;
+        established: string;
+        overview: string;
+        admission_note: string;
     };
     plans: Record<string, string>;
 };
@@ -19,6 +28,15 @@ export default function TenantEdit({ tenant, plans }: Props) {
         name: tenant.name,
         domain: tenant.domain ?? '',
         plan_id: tenant.plan_id ? String(tenant.plan_id) : '',
+        board: tenant.board ?? '',
+        location: tenant.location ?? '',
+        principal: tenant.principal ?? '',
+        phone: tenant.phone ?? '',
+        email: tenant.email ?? '',
+        slogan: tenant.slogan ?? '',
+        established: tenant.established ?? '',
+        overview: tenant.overview ?? '',
+        admission_note: tenant.admission_note ?? '',
     });
 
     return (
@@ -47,7 +65,7 @@ export default function TenantEdit({ tenant, plans }: Props) {
                                 required
                                 value={form.data.domain}
                                 onChange={(event) => form.setData('domain', event.target.value)}
-                                placeholder="https://school1.mysaas.com"
+                                placeholder="school1.mysaas.com"
                             />
                         </div>
                         <div className="mb-3">
@@ -66,6 +84,42 @@ export default function TenantEdit({ tenant, plans }: Props) {
                                 ))}
                             </select>
                         </div>
+                        <div className="mb-3">
+                            <label className="form-label">Board</label>
+                            <input className="form-control" value={form.data.board} onChange={(event) => form.setData('board', event.target.value)} />
+                        </div>
+                        <div className="mb-3">
+                            <label className="form-label">Location</label>
+                            <input className="form-control" value={form.data.location} onChange={(event) => form.setData('location', event.target.value)} />
+                        </div>
+                        <div className="mb-3">
+                            <label className="form-label">Principal</label>
+                            <input className="form-control" value={form.data.principal} onChange={(event) => form.setData('principal', event.target.value)} />
+                        </div>
+                        <div className="mb-3">
+                            <label className="form-label">Phone</label>
+                            <input className="form-control" value={form.data.phone} onChange={(event) => form.setData('phone', event.target.value)} />
+                        </div>
+                        <div className="mb-3">
+                            <label className="form-label">Email</label>
+                            <input className="form-control" type="email" value={form.data.email} onChange={(event) => form.setData('email', event.target.value)} />
+                        </div>
+                        <div className="mb-3">
+                            <label className="form-label">Slogan</label>
+                            <input className="form-control" value={form.data.slogan} onChange={(event) => form.setData('slogan', event.target.value)} />
+                        </div>
+                        <div className="mb-3">
+                            <label className="form-label">Established</label>
+                            <input className="form-control" value={form.data.established} onChange={(event) => form.setData('established', event.target.value)} />
+                        </div>
+                        <div className="mb-3">
+                            <label className="form-label">School overview</label>
+                            <textarea className="form-control" rows={3} value={form.data.overview} onChange={(event) => form.setData('overview', event.target.value)} />
+                        </div>
+                        <div className="mb-3">
+                            <label className="form-label">Admission note</label>
+                            <textarea className="form-control" rows={3} value={form.data.admission_note} onChange={(event) => form.setData('admission_note', event.target.value)} />
+                        </div>
 
                         <div className="d-flex gap-2">
                             <button type="submit" className="btn btn-primary" disabled={form.processing}>
@@ -83,4 +137,3 @@ export default function TenantEdit({ tenant, plans }: Props) {
 }
 
 TenantEdit.layout = (page: React.ReactNode) => <AdminLayout title="Edit tenant">{page}</AdminLayout>;
-

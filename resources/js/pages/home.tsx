@@ -1,0 +1,530 @@
+import * as React from 'react';
+import { Head, Link } from '@inertiajs/react';
+import {
+    BookOpen,
+    Building2,
+    CalendarRange,
+    ChevronRight,
+    GraduationCap,
+    Landmark,
+    MapPin,
+    Megaphone,
+    Phone,
+    ShieldCheck,
+    Sparkles,
+    Star,
+    Trophy,
+    Users,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+
+type HomeProps = {
+    host: string;
+    context: 'central' | 'tenant';
+    canRegister: boolean;
+    authenticated: boolean;
+    links: {
+        login: string;
+        register?: string;
+        dashboard: string;
+    };
+    school: null | {
+        id: string;
+        name: string;
+        plan: string | null;
+        domain: string;
+        profile: SchoolProfile;
+    };
+};
+
+type SchoolProfile = {
+    name: string;
+    short_name: string;
+    slogan: string;
+    board: string;
+    location: string;
+    established: string;
+    principal: string;
+    phone: string;
+    email: string;
+    hero_title: string;
+    hero_description: string;
+    admission_note: string;
+    plan: string | null;
+    domain: string;
+    theme: {
+        primary: string;
+        secondary: string;
+        accent: string;
+        surface: string;
+        ink: string;
+    };
+    stats: Array<{
+        label: string;
+        value: string;
+    }>;
+    highlights: string[];
+    programs: Array<{
+        title: string;
+        description: string;
+    }>;
+    facilities: string[];
+    announcements: string[];
+};
+
+export default function Home({ host, context, canRegister, authenticated, links, school }: HomeProps) {
+    const isTenant = context === 'tenant' && Boolean(school?.profile);
+    const profile: SchoolProfile = school?.profile ?? {
+        name: 'School Management System',
+        short_name: 'SCHOOL',
+        slogan: 'A complete digital experience for school operations.',
+        board: 'Education Platform',
+        location: host,
+        established: '2026',
+        principal: 'Central Admin',
+        phone: 'Configured by tenant',
+        email: 'contact@school.local',
+        hero_title: 'School Management System',
+        hero_description: 'A complete school website for academics, campus life, admissions, and parent communication.',
+        admission_note: 'Admissions and contact details can be configured for each school domain.',
+        plan: null,
+        domain: host,
+        theme: {
+            primary: '#1d4ed8',
+            secondary: '#0f766e',
+            accent: '#dbeafe',
+            surface: '#eff6ff',
+            ink: '#172554',
+        },
+        stats: [],
+        highlights: [],
+        programs: [],
+        facilities: [],
+        announcements: [],
+    };
+    const displayName = isTenant ? profile.name : 'School Management System';
+    const theme = profile.theme;
+
+    const platformFeatures = [
+        'Multi-school setup based on active domain',
+        'Admissions, academics, notices, and campus information',
+        'Secure access for staff and school administrators',
+    ];
+
+    const stats = isTenant
+        ? profile.stats
+        : [
+              { label: 'Domains', value: 'Unlimited' },
+              { label: 'Homepages', value: 'Custom' },
+              { label: 'Portals', value: 'Secure' },
+              { label: 'Modules', value: 'School Ready' },
+          ];
+
+    const highlights = isTenant ? profile.highlights : platformFeatures;
+    const programs = isTenant
+        ? profile.programs
+        : [
+              { title: 'School Identity', description: 'Show school name, slogan, board, location, principal, and contact details per domain.' },
+              { title: 'Academic Sections', description: 'Present academics, announcements, facilities, admissions, and stats in a clean public homepage.' },
+              { title: 'Portal Connection', description: 'Guide visitors into the tenant dashboard and login flow without losing school branding.' },
+          ];
+    const facilities = isTenant
+        ? profile.facilities
+        : [
+              'Distinct branding and tone for each configured school domain',
+              'Homepage cards for academics, notices, and facilities',
+              'Admissions and contact sections built into the landing page',
+              'Login CTA that stays aligned with the active school context',
+          ];
+    const notices = isTenant ? profile.announcements : platformFeatures;
+
+    return (
+        <div
+            className="min-h-screen bg-background text-foreground"
+            style={
+                {
+                    backgroundImage: isTenant
+                        ? `radial-gradient(circle at top left, ${theme.accent}, transparent 28%), linear-gradient(180deg, #fff 0%, ${theme.surface} 42%, #fff 100%)`
+                        : undefined,
+                } as React.CSSProperties
+            }
+        >
+            <Head title={context === 'tenant' ? displayName : 'School Platform'} />
+
+            <header className="relative border-b border-black/5 bg-white/85 backdrop-blur">
+                <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+                    <Link href="/" className="flex items-center gap-3">
+                        <span
+                            className="inline-flex size-11 items-center justify-center rounded-2xl text-white shadow-lg"
+                            style={{ background: `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})` }}
+                        >
+                            <GraduationCap className="size-5" />
+                        </span>
+                        <div>
+                            <div className="text-sm font-semibold tracking-[0.24em] text-muted-foreground">
+                                {isTenant ? profile.short_name : 'MULTI SCHOOL'}
+                            </div>
+                            <div className="text-lg font-semibold text-foreground">{displayName}</div>
+                        </div>
+                    </Link>
+
+                    <nav className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
+                        <a href="#about" className="hover:text-foreground">
+                            About
+                        </a>
+                        <a href="#academics" className="hover:text-foreground">
+                            Academics
+                        </a>
+                        <a href="#facilities" className="hover:text-foreground">
+                            Facilities
+                        </a>
+                        <a href={isTenant ? '#admissions' : '#platform'} className="hover:text-foreground">
+                            {isTenant ? 'Admissions' : 'Platform'}
+                        </a>
+                    </nav>
+
+                    <div className="flex items-center gap-2">
+                        {!authenticated && (
+                            <Button variant="ghost" asChild>
+                                <Link href={links.login}>Login</Link>
+                            </Button>
+                        )}
+                        <Button
+                            asChild
+                            className="border-0 text-white shadow-md"
+                            style={{ background: `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})` }}
+                        >
+                            <Link href={authenticated ? links.dashboard : links.login}>
+                                {authenticated ? 'Open Dashboard' : isTenant ? 'School Portal' : 'Admin Portal'}
+                            </Link>
+                        </Button>
+                    </div>
+                </div>
+            </header>
+
+            <main>
+                <section className="relative overflow-hidden">
+                    <div className="absolute inset-0 opacity-60">
+                        <div
+                            className="absolute left-0 top-0 h-72 w-72 rounded-full blur-3xl"
+                            style={{ backgroundColor: `${theme.secondary}30` }}
+                        />
+                        <div
+                            className="absolute bottom-0 right-0 h-72 w-72 rounded-full blur-3xl"
+                            style={{ backgroundColor: `${theme.primary}26` }}
+                        />
+                    </div>
+
+                    <div className="relative mx-auto grid max-w-7xl gap-10 px-6 py-14 md:grid-cols-[1.2fr_0.8fr] md:py-20">
+                        <div className="flex flex-col justify-center">
+                            <div
+                                className="inline-flex w-fit items-center gap-2 rounded-full border border-white/70 px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em]"
+                                style={{ backgroundColor: '#ffffffcc', color: theme.ink }}
+                            >
+                                <Sparkles className="size-3.5" />
+                                <span>{isTenant ? `${profile.board} Campus` : 'Domain Based School Homepages'}</span>
+                            </div>
+
+                            <h1 className="mt-6 max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl md:text-6xl">
+                                {isTenant ? profile.hero_title : 'One platform, different school homepages for every domain.'}
+                            </h1>
+                            <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
+                                {isTenant
+                                    ? profile.hero_description
+                                    : 'Configure each tenant domain like `ggsssmandar.local` or `ggssmagriward.local` with its own school identity, homepage content, and secure school portal access.'}
+                            </p>
+
+                            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                                <Button
+                                    asChild
+                                    size="lg"
+                                    className="border-0 text-white shadow-lg"
+                                    style={{ background: `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})` }}
+                                >
+                                    <Link href={authenticated ? links.dashboard : links.login}>
+                                        {authenticated ? 'Continue to Dashboard' : isTenant ? 'Enter School Portal' : 'Explore Admin Portal'}
+                                    </Link>
+                                </Button>
+                                <Button asChild size="lg" variant="outline" className="bg-white/90">
+                                    <a href={isTenant ? '#admissions' : '#platform'}>{isTenant ? 'View Admissions' : 'See Platform Features'}</a>
+                                </Button>
+                            </div>
+
+                            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                                {stats.map((item) => (
+                                    <Card key={item.label} className="gap-2 rounded-[28px] border-white/70 bg-white/85 px-5 py-5 shadow-sm backdrop-blur">
+                                        <div className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{item.label}</div>
+                                        <div className="text-3xl font-semibold" style={{ color: theme.ink }}>
+                                            {item.value}
+                                        </div>
+                                    </Card>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="relative">
+                            <Card className="overflow-hidden rounded-[32px] border-white/70 bg-white/90 p-0 shadow-xl">
+                                <div
+                                    className="p-8 text-white"
+                                    style={{ background: `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})` }}
+                                >
+                                    <div className="flex items-center justify-between gap-4">
+                                        <div>
+                                            <div className="text-sm uppercase tracking-[0.24em] text-white/70">
+                                                {isTenant ? 'School Notice Board' : 'Platform Snapshot'}
+                                            </div>
+                                            <div className="mt-2 text-2xl font-semibold">
+                                                {isTenant ? profile.slogan : 'Tenant-aware education experience'}
+                                            </div>
+                                        </div>
+                                        <Landmark className="size-8 text-white/80" />
+                                    </div>
+                                </div>
+
+                                <div className="space-y-5 p-8">
+                                    <div className="grid gap-4 sm:grid-cols-2">
+                                        <InfoChip icon={MapPin} label="Location" value={isTenant ? profile.location : host} theme={theme} />
+                                        <InfoChip icon={CalendarRange} label="Established" value={isTenant ? profile.established : 'Ready'} theme={theme} />
+                                        <InfoChip icon={Users} label="Principal" value={isTenant ? profile.principal : 'Central Admin'} theme={theme} />
+                                        <InfoChip icon={Phone} label="Contact" value={isTenant ? profile.phone : 'Use portal credentials'} theme={theme} />
+                                    </div>
+
+                                    <div className="rounded-[28px] border px-5 py-5" style={{ backgroundColor: theme.surface }}>
+                                        <div className="text-sm font-semibold" style={{ color: theme.ink }}>
+                                            {isTenant ? 'Latest Announcements' : 'What this homepage now supports'}
+                                        </div>
+                                        <div className="mt-4 space-y-3">
+                                            {notices.map((item) => (
+                                                <div key={item} className="flex items-start gap-3 text-sm text-foreground/80">
+                                                    <span
+                                                        className="mt-1 inline-flex size-5 items-center justify-center rounded-full text-white"
+                                                        style={{ backgroundColor: theme.primary }}
+                                                    >
+                                                        <ChevronRight className="size-3" />
+                                                    </span>
+                                                    <span>{item}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            </Card>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="about" className="mx-auto max-w-7xl px-6 py-8 md:py-14">
+                    <div className="grid gap-6 md:grid-cols-[0.9fr_1.1fr]">
+                        <Card className="rounded-[32px] border-black/5 px-8 py-8 shadow-sm">
+                            <div className="flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.22em]" style={{ color: theme.primary }}>
+                                <Building2 className="size-4" />
+                                <span>{isTenant ? 'About The School' : 'About The Platform'}</span>
+                            </div>
+                            <h2 className="mt-4 text-3xl font-semibold tracking-tight">
+                                {isTenant ? `A complete digital front door for ${profile.short_name}.` : 'Each domain can behave like its own school website.'}
+                            </h2>
+                            <p className="mt-4 text-base leading-7 text-muted-foreground">
+                                {isTenant
+                                    ? `${profile.name} presents academics, facilities, notices, and admissions in a format that feels like a real school homepage while still connecting directly to the management portal.`
+                                    : 'The homepage now supports school-domain branding so different domains can show different names, colors, sections, contact details, and campus content from the same codebase.'}
+                            </p>
+                            <div className="mt-6 flex items-center gap-3 text-sm text-muted-foreground">
+                                <ShieldCheck className="size-4" style={{ color: theme.primary }} />
+                                <span>{isTenant ? `Portal domain: ${profile.domain}` : `Current host: ${host}`}</span>
+                            </div>
+                            {isTenant && profile.plan && (
+                                <div className="mt-6 inline-flex w-fit rounded-full border px-4 py-2 text-sm font-medium" style={{ backgroundColor: theme.accent, color: theme.ink }}>
+                                    Active plan: {profile.plan}
+                                </div>
+                            )}
+                        </Card>
+
+                        <div className="grid gap-6 sm:grid-cols-2">
+                            {highlights.map((item, index) => (
+                                <Card key={item} className={cn('rounded-[28px] px-6 py-6 shadow-sm', index === 0 && 'sm:col-span-2')}>
+                                    <div className="flex items-start gap-4">
+                                        <span
+                                            className="inline-flex size-12 items-center justify-center rounded-2xl text-white"
+                                            style={{ background: `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})` }}
+                                        >
+                                            {index === 0 ? <Star className="size-5" /> : index === 1 ? <Trophy className="size-5" /> : <Megaphone className="size-5" />}
+                                        </span>
+                                        <div>
+                                            <div className="font-semibold" style={{ color: theme.ink }}>
+                                                {isTenant ? `School Highlight ${index + 1}` : `Platform Benefit ${index + 1}`}
+                                            </div>
+                                            <p className="mt-2 text-sm leading-6 text-muted-foreground">{item}</p>
+                                        </div>
+                                    </div>
+                                </Card>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+
+                <section id="academics" className="mx-auto max-w-7xl px-6 py-8 md:py-14">
+                    <div className="flex items-end justify-between gap-6">
+                        <div>
+                            <div className="text-sm font-semibold uppercase tracking-[0.22em]" style={{ color: theme.primary }}>
+                                Academic Journey
+                            </div>
+                            <h2 className="mt-3 text-3xl font-semibold tracking-tight">
+                                {isTenant ? 'Everything families expect from a school homepage.' : 'School-focused sections ready to reuse per tenant.'}
+                            </h2>
+                        </div>
+                    </div>
+
+                    <div className="mt-8 grid gap-6 md:grid-cols-3">
+                        {programs.map((program) => (
+                            <Card key={program.title} className="rounded-[30px] border-black/5 px-7 py-7 shadow-sm">
+                                <div className="inline-flex size-12 items-center justify-center rounded-2xl text-white" style={{ backgroundColor: theme.primary }}>
+                                    <BookOpen className="size-5" />
+                                </div>
+                                <h3 className="mt-5 text-xl font-semibold" style={{ color: theme.ink }}>
+                                    {program.title}
+                                </h3>
+                                <p className="mt-3 text-sm leading-6 text-muted-foreground">{program.description}</p>
+                            </Card>
+                        ))}
+                    </div>
+                </section>
+
+                <section id="facilities" className="mx-auto max-w-7xl px-6 py-8 md:py-14">
+                    <div className="grid gap-6 md:grid-cols-[0.95fr_1.05fr]">
+                        <Card className="rounded-[32px] px-8 py-8 shadow-sm" style={{ backgroundColor: theme.surface }}>
+                            <div className="text-sm font-semibold uppercase tracking-[0.22em]" style={{ color: theme.primary }}>
+                                Campus & Support
+                            </div>
+                            <h2 className="mt-4 text-3xl font-semibold tracking-tight" style={{ color: theme.ink }}>
+                                {isTenant ? 'Facilities that support daily learning and communication.' : 'Designed to feel like a school site, not a generic dashboard landing page.'}
+                            </h2>
+                            <p className="mt-4 text-sm leading-7 text-foreground/75">
+                                {isTenant
+                                    ? 'Visitors can quickly understand what the school offers before moving into authenticated workflows for admin, staff, or office operations.'
+                                    : 'This layout gives every school a public-facing identity layer while keeping the management system and tenant separation intact.'}
+                            </p>
+                        </Card>
+
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            {facilities.map((facility) => (
+                                <Card key={facility} className="rounded-[28px] px-6 py-6 shadow-sm">
+                                    <div className="flex items-start gap-4">
+                                        <span className="mt-1 inline-flex size-10 items-center justify-center rounded-2xl text-white" style={{ backgroundColor: theme.secondary }}>
+                                            <ShieldCheck className="size-4" />
+                                        </span>
+                                        <p className="text-sm leading-6 text-foreground/80">{facility}</p>
+                                    </div>
+                                </Card>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+
+                <section id={isTenant ? 'admissions' : 'platform'} className="mx-auto max-w-7xl px-6 py-10 md:py-16">
+                    <Card className="overflow-hidden rounded-[36px] border-0 p-0 shadow-xl">
+                        <div className="grid md:grid-cols-[1.1fr_0.9fr]">
+                            <div className="px-8 py-10 md:px-10 md:py-12" style={{ backgroundColor: '#fff' }}>
+                                <div className="text-sm font-semibold uppercase tracking-[0.22em]" style={{ color: theme.primary }}>
+                                    {isTenant ? 'Admissions & Contact' : 'Ready For More Schools'}
+                                </div>
+                                <h2 className="mt-4 text-3xl font-semibold tracking-tight" style={{ color: theme.ink }}>
+                                    {isTenant ? `Join ${profile.short_name} and stay connected from the first enquiry.` : 'Add more school domains and give each one its own homepage.'}
+                                </h2>
+                                <p className="mt-4 max-w-2xl text-sm leading-7 text-muted-foreground">
+                                    {isTenant
+                                        ? profile.admission_note
+                                        : 'The same `home` route now presents different content depending on the active tenant host, which fits domains like `ggsssmandar.local` and `ggssmagriward.local`.'}
+                                </p>
+
+                                <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                                    <Button
+                                        asChild
+                                        size="lg"
+                                        className="border-0 text-white"
+                                        style={{ background: `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})` }}
+                                    >
+                                        <Link href={authenticated ? links.dashboard : links.login}>
+                                            {authenticated ? 'Open Dashboard' : isTenant ? 'Proceed to Portal Login' : 'Open Admin Login'}
+                                        </Link>
+                                    </Button>
+                                    {context === 'central' && canRegister && links.register && !authenticated && (
+                                        <Button asChild size="lg" variant="outline">
+                                            <Link href={links.register}>Create Central Account</Link>
+                                        </Button>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="px-8 py-10 text-white md:px-10 md:py-12" style={{ background: `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})` }}>
+                                <div className="text-sm font-semibold uppercase tracking-[0.22em] text-white/70">
+                                    {isTenant ? 'Reach The School' : 'Current Host'}
+                                </div>
+                                <div className="mt-6 space-y-5">
+                                    <ContactRow label="Domain" value={host} />
+                                    <ContactRow label="Phone" value={isTenant ? profile.phone : 'Configured by tenant'} />
+                                    <ContactRow label="Email" value={isTenant ? profile.email : 'Available per school'} />
+                                    <ContactRow label="Location" value={isTenant ? profile.location : 'Resolved from tenant domain'} />
+                                </div>
+                            </div>
+                        </div>
+                    </Card>
+                </section>
+            </main>
+
+            <footer className="border-t border-black/5 bg-white/80">
+                <div className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-8 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
+                    <div className="flex items-center gap-3">
+                        <span
+                            className="inline-flex size-9 items-center justify-center rounded-2xl text-white"
+                            style={{ background: `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})` }}
+                        >
+                            <GraduationCap className="size-4" />
+                        </span>
+                        <span>{displayName}</span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-4">
+                        <span>{isTenant ? profile.board : 'Tenant aware platform'}</span>
+                        <span>{host}</span>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    );
+}
+
+function InfoChip({
+    icon: Icon,
+    label,
+    value,
+    theme,
+}: {
+    icon: typeof MapPin;
+    label: string;
+    value: string;
+    theme: SchoolProfile['theme'];
+}) {
+    return (
+        <div className="rounded-[24px] border bg-white px-4 py-4 shadow-sm">
+            <div className="flex items-center gap-3">
+                <span className="inline-flex size-10 items-center justify-center rounded-2xl text-white" style={{ backgroundColor: theme.primary }}>
+                    <Icon className="size-4" />
+                </span>
+                <div>
+                    <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">{label}</div>
+                    <div className="mt-1 text-sm font-semibold text-foreground">{value}</div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function ContactRow({ label, value }: { label: string; value: string }) {
+    return (
+        <div className="flex items-center justify-between gap-4 border-b border-white/15 pb-3 text-sm">
+            <span className="text-white/70">{label}</span>
+            <span className="text-right font-medium text-white">{value}</span>
+        </div>
+    );
+}

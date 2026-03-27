@@ -24,7 +24,21 @@ type IndexProps = {
 };
 
 export default function TenantIndex({ tenants, plans }: IndexProps) {
-    const form = useForm({ name: '', slug: '', domain: '', plan_id: '' });
+    const form = useForm({
+        name: '',
+        slug: '',
+        domain: '',
+        plan_id: '',
+        board: '',
+        location: '',
+        principal: '',
+        phone: '',
+        email: '',
+        slogan: '',
+        established: '',
+        overview: '',
+        admission_note: '',
+    });
 
     return (
         <div className="row gy-4">
@@ -103,7 +117,7 @@ export default function TenantIndex({ tenants, plans }: IndexProps) {
                                 className="form-control"
                                 value={form.data.domain}
                                 onChange={(event) => form.setData('domain', event.target.value)}
-                                placeholder="https://school1.mysaas.com"
+                                placeholder="school1.mysaas.com"
                                 required
                             />
                         </div>
@@ -122,6 +136,42 @@ export default function TenantIndex({ tenants, plans }: IndexProps) {
                                     </option>
                                 ))}
                             </select>
+                        </div>
+                        <div className="mb-3">
+                            <label className="form-label">Board</label>
+                            <input className="form-control" value={form.data.board} onChange={(event) => form.setData('board', event.target.value)} />
+                        </div>
+                        <div className="mb-3">
+                            <label className="form-label">Location</label>
+                            <input className="form-control" value={form.data.location} onChange={(event) => form.setData('location', event.target.value)} />
+                        </div>
+                        <div className="mb-3">
+                            <label className="form-label">Principal</label>
+                            <input className="form-control" value={form.data.principal} onChange={(event) => form.setData('principal', event.target.value)} />
+                        </div>
+                        <div className="mb-3">
+                            <label className="form-label">Phone</label>
+                            <input className="form-control" value={form.data.phone} onChange={(event) => form.setData('phone', event.target.value)} />
+                        </div>
+                        <div className="mb-3">
+                            <label className="form-label">Email</label>
+                            <input className="form-control" type="email" value={form.data.email} onChange={(event) => form.setData('email', event.target.value)} />
+                        </div>
+                        <div className="mb-3">
+                            <label className="form-label">Slogan</label>
+                            <input className="form-control" value={form.data.slogan} onChange={(event) => form.setData('slogan', event.target.value)} />
+                        </div>
+                        <div className="mb-3">
+                            <label className="form-label">Established</label>
+                            <input className="form-control" value={form.data.established} onChange={(event) => form.setData('established', event.target.value)} placeholder="2008" />
+                        </div>
+                        <div className="mb-3">
+                            <label className="form-label">School overview</label>
+                            <textarea className="form-control" rows={3} value={form.data.overview} onChange={(event) => form.setData('overview', event.target.value)} />
+                        </div>
+                        <div className="mb-3">
+                            <label className="form-label">Admission note</label>
+                            <textarea className="form-control" rows={3} value={form.data.admission_note} onChange={(event) => form.setData('admission_note', event.target.value)} />
                         </div>
                         <button type="submit" className="btn btn-primary w-100" disabled={form.processing}>
                             Provision tenant

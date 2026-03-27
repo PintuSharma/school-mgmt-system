@@ -10,6 +10,7 @@ use App\Models\Tenant\User as TenantUser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Stancl\Tenancy\Facades\Tenancy;
 
@@ -49,6 +50,15 @@ class TenantController extends Controller
                 'name' => $tenant->data['name'] ?? $tenant->id,
                 'domain' => $tenant->domains->first()?->domain,
                 'plan_id' => $subscription?->plan_id,
+                'board' => $tenant->data['board'] ?? '',
+                'location' => $tenant->data['location'] ?? '',
+                'principal' => $tenant->data['principal'] ?? '',
+                'phone' => $tenant->data['phone'] ?? '',
+                'email' => $tenant->data['email'] ?? '',
+                'slogan' => $tenant->data['slogan'] ?? '',
+                'established' => $tenant->data['established'] ?? '',
+                'overview' => $tenant->data['overview'] ?? '',
+                'admission_note' => $tenant->data['admission_note'] ?? '',
             ],
             'plans' => Plan::pluck('name', 'id'),
         ]);
@@ -59,22 +69,41 @@ class TenantController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'slug' => 'required|string|max:255|alpha_dash|unique:tenants,id',
-            'domain' => 'required|url',
+            'domain' => 'required|string|max:255',
             'plan_id' => 'required|exists:plans,id',
+            'board' => 'nullable|string|max:255',
+            'location' => 'nullable|string|max:255',
+            'principal' => 'nullable|string|max:255',
+            'phone' => 'nullable|string|max:255',
+            'email' => 'nullable|email|max:255',
+            'slogan' => 'nullable|string|max:255',
+            'established' => 'nullable|string|max:255',
+            'overview' => 'nullable|string|max:1000',
+            'admission_note' => 'nullable|string|max:1000',
         ]);
 
         $plan = Plan::findOrFail($data['plan_id']);
+        $domain = $this->normalizeDomainInput($data['domain']);
 
         $tenant = Tenant::create([
             'id' => $data['slug'],
             'data' => [
                 'name' => $data['name'],
                 'plan' => $plan->slug,
+                'board' => $data['board'] ?? null,
+                'location' => $data['location'] ?? null,
+                'principal' => $data['principal'] ?? null,
+                'phone' => $data['phone'] ?? null,
+                'email' => $data['email'] ?? null,
+                'slogan' => $data['slogan'] ?? null,
+                'established' => $data['established'] ?? null,
+                'overview' => $data['overview'] ?? null,
+                'admission_note' => $data['admission_note'] ?? null,
             ],
         ]);
 
         $tenant->domains()->create([
-            'domain' => $data['domain'],
+            'domain' => $domain,
             'is_primary' => true,
         ]);
 
@@ -82,7 +111,7 @@ class TenantController extends Controller
         try {
             TenantUser::create([
                 'name' => 'Admin',
-                'email' => 'admin@'.parse_url($data['domain'], PHP_URL_HOST),
+                'email' => 'admin@'.$domain,
                 'password' => Hash::make('password'),
                 'role' => 'admin',
             ]);
@@ -106,15 +135,34 @@ class TenantController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string|max:255',
-            'domain' => 'required|url',
+            'domain' => 'required|string|max:255',
             'plan_id' => 'required|exists:plans,id',
+            'board' => 'nullable|string|max:255',
+            'location' => 'nullable|string|max:255',
+            'principal' => 'nullable|string|max:255',
+            'phone' => 'nullable|string|max:255',
+            'email' => 'nullable|email|max:255',
+            'slogan' => 'nullable|string|max:255',
+            'established' => 'nullable|string|max:255',
+            'overview' => 'nullable|string|max:1000',
+            'admission_note' => 'nullable|string|max:1000',
         ]);
 
         $plan = Plan::findOrFail($data['plan_id']);
+        $domainInput = $this->normalizeDomainInput($data['domain']);
 
         $tenantData = $tenant->data ?? [];
         $tenantData['name'] = $data['name'];
         $tenantData['plan'] = $plan->slug;
+        $tenantData['board'] = $data['board'] ?? null;
+        $tenantData['location'] = $data['location'] ?? null;
+        $tenantData['principal'] = $data['principal'] ?? null;
+        $tenantData['phone'] = $data['phone'] ?? null;
+        $tenantData['email'] = $data['email'] ?? null;
+        $tenantData['slogan'] = $data['slogan'] ?? null;
+        $tenantData['established'] = $data['established'] ?? null;
+        $tenantData['overview'] = $data['overview'] ?? null;
+        $tenantData['admission_note'] = $data['admission_note'] ?? null;
 
         $tenant->update([
             'data' => $tenantData,
@@ -125,12 +173,12 @@ class TenantController extends Controller
 
         if ($domain) {
             $domain->update([
-                'domain' => $data['domain'],
+                'domain' => $domainInput,
                 'is_primary' => true,
             ]);
         } else {
             $tenant->domains()->create([
-                'domain' => $data['domain'],
+                'domain' => $domainInput,
                 'is_primary' => true,
             ]);
         }
@@ -156,5 +204,16 @@ class TenantController extends Controller
         $tenant->delete();
 
         return Redirect::route('admin.tenants.index')->with('success', 'Tenant deleted.');
+    }
+
+    protected function normalizeDomainInput(string $domain): string
+    {
+        $candidate = trim(Str::lower($domain));
+
+        if (! str_contains($candidate, '://')) {
+            $candidate = 'http://'.$candidate;
+        }
+
+        return parse_url($candidate, PHP_URL_HOST) ?: trim(Str::lower($domain));
     }
 }

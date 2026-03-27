@@ -8,6 +8,7 @@ use App\Http\Controllers\Tenant\ClassController;
 use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\ExamController;
 use App\Http\Controllers\Tenant\FeeController;
+use App\Http\Controllers\Tenant\PublicSiteController;
 use App\Http\Controllers\Tenant\StudentController;
 use App\Http\Controllers\Tenant\SubjectController;
 use App\Http\Controllers\Tenant\TeacherController;
@@ -32,6 +33,13 @@ Route::middleware([
     InitializeTenancyByDomain::class,
     PreventAccessFromCentralDomains::class,
 ])->group(function () {
+    Route::get('/', [PublicSiteController::class, 'home'])->name('tenant.website.home');
+    Route::get('about-us', [PublicSiteController::class, 'about'])->name('tenant.website.about');
+    Route::get('academics', [PublicSiteController::class, 'academics'])->name('tenant.website.academics');
+    Route::get('admissions', [PublicSiteController::class, 'admissions'])->name('tenant.website.admissions');
+    Route::get('facilities', [PublicSiteController::class, 'facilities'])->name('tenant.website.facilities');
+    Route::get('blogs', [PublicSiteController::class, 'blogs'])->name('tenant.website.blogs');
+    Route::get('contact', [PublicSiteController::class, 'contact'])->name('tenant.website.contact');
     Route::get('login', [AuthenticatedSessionController::class, 'create'])->name('tenant.login');
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])->name('tenant.logout');

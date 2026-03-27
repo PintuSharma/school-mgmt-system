@@ -1,0 +1,31 @@
+import { Card } from '@/components/ui/card';
+import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
+import type { SchoolWebsiteProps } from '@/types/school';
+
+export default function TenantWebsiteBlogs(props: SchoolWebsiteProps) {
+    const { school, sections } = props;
+
+    return (
+        <TenantWebsiteLayout
+            {...props}
+            eyebrow="Blogs"
+            title="School Blog & Updates"
+            intro="Use the public school website to publish notices, academic updates, and campus stories under the active tenant domain."
+        >
+            <div className="grid gap-6 md:grid-cols-3">
+                {sections.blog_posts.map((post) => (
+                    <Card key={post.title} className="rounded-[30px] overflow-hidden border-black/5 p-0 shadow-sm">
+                        <div className="px-6 py-5 text-white" style={{ background: `linear-gradient(135deg, ${school.theme.primary}, ${school.theme.secondary})` }}>
+                            <div className="text-xs font-semibold uppercase tracking-[0.24em] text-white/75">{post.category}</div>
+                            <div className="mt-3 text-lg font-semibold">{post.title}</div>
+                        </div>
+                        <div className="px-6 py-6">
+                            <div className="text-sm text-slate-500">{post.date}</div>
+                            <p className="mt-3 text-sm leading-6 text-slate-600">{post.excerpt}</p>
+                        </div>
+                    </Card>
+                ))}
+            </div>
+        </TenantWebsiteLayout>
+    );
+}
