@@ -56,8 +56,9 @@ class SchoolWebsiteData
         $profile['short_name'] = $profile['short_name'] ?? Str::upper($this->normalizeSchoolShortName($profile['name']));
         $profile['email'] = $profile['email'] ?? 'office@'.$host;
         $profile['domain'] = $host;
-        $profile['plan'] = $tenantData['plan'] ?? null;
-        $profile['plan_label'] = $tenantData['plan'] ? Str::of($tenantData['plan'])->replace('-', ' ')->title()->value() : null;
+        $plan = $tenantData['plan'] ?? null;
+        $profile['plan'] = $plan;
+        $profile['plan_label'] = $plan ? Str::of($plan)->replace('-', ' ')->title()->value() : null;
 
         $profile['stats'] = $this->resolveStats($profile, $tenantData);
         $profile['highlights'] = $this->resolveHighlights($profile, $tenantData);

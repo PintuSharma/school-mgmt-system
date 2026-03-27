@@ -11,6 +11,8 @@ class Attendance extends BaseModel
 {
     use HasFactory;
 
+    protected $table = 'attendance';
+
     protected $fillable = [
         'student_id',
         'class_id',
