@@ -17,7 +17,7 @@ export function DashboardSection({
     return (
         <section
             className={clsx(
-                'rounded-[28px] border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-5 shadow-[0_18px_50px_rgba(15,23,42,0.08)]',
+                'rounded-[28px] border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-5 shadow-[0_18px_50px_rgba(15,23,42,0.08)] ring-1 ring-white/30',
                 className,
             )}
         >
@@ -53,7 +53,7 @@ export function MetricCard({
     trend?: string;
 }) {
     return (
-        <div className="rounded-[28px] border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-5 shadow-[0_18px_50px_rgba(15,23,42,0.08)]">
+        <div className="rounded-[28px] border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-5 shadow-[0_18px_50px_rgba(15,23,42,0.08)] ring-1 ring-white/30 transition-transform duration-200 hover:-translate-y-0.5">
             <div className="flex items-start justify-between gap-3">
                 <div>
                     <div className="text-xs font-semibold tracking-[0.24em] text-[var(--dashboard-muted)] uppercase">
@@ -63,9 +63,15 @@ export function MetricCard({
                         {value}
                     </div>
                 </div>
-                <div
-                    className={clsx('h-12 w-12 rounded-2xl opacity-90', accent)}
-                />
+                <div className="relative h-12 w-12 rounded-2xl">
+                    <div
+                        className={clsx(
+                            'absolute inset-0 rounded-2xl opacity-90 shadow-lg',
+                            accent,
+                        )}
+                    />
+                    <div className="absolute inset-[6px] rounded-[14px] border border-white/30 bg-white/10" />
+                </div>
             </div>
             <div className="mt-4 flex items-center justify-between gap-3 text-sm">
                 <span className="text-[var(--dashboard-muted)]">{helper}</span>
@@ -89,7 +95,7 @@ export function MiniBarChart({
     const max = Math.max(...values, 1);
 
     return (
-        <div className="flex h-52 items-end gap-3">
+        <div className="flex h-52 items-end gap-3 rounded-[26px] bg-[var(--dashboard-chip)]/70 p-4">
             {values.map((value, index) => (
                 <div
                     key={`${value}-${index}`}
@@ -97,7 +103,7 @@ export function MiniBarChart({
                 >
                     <div
                         className={clsx(
-                            'w-full rounded-t-[22px] transition-all',
+                            'w-full rounded-t-[22px] shadow-[0_10px_30px_rgba(15,23,42,0.16)] transition-all',
                             barsClassName,
                         )}
                         style={{ height: `${(value / max) * 100}%` }}

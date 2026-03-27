@@ -1,5 +1,5 @@
 import type { InertiaLinkProps } from '@inertiajs/react';
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import clsx from 'clsx';
 import {
     Activity,
@@ -25,6 +25,12 @@ type NavLink = {
 };
 
 type FlashProps = {
+    auth?: {
+        user?: {
+            name?: string;
+            email?: string;
+        };
+    };
     flash?: {
         success?: string;
         error?: string;
@@ -65,7 +71,13 @@ export default function DashboardShell({
     const host =
         typeof window === 'undefined' ? 'localhost' : window.location.host;
     const { flash } = usePage<FlashProps>().props;
+    const user = usePage<FlashProps>().props.auth?.user;
     const { resolvedAppearance, updateAppearance } = useAppearance();
+
+    const handleLogout = () => {
+        setMobileNavOpen(false);
+        router.flushAll();
+    };
 
     return (
         <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.18),transparent_35%),linear-gradient(180deg,var(--dashboard-page)_0%,var(--background)_58%,var(--background)_100%)] text-foreground">
@@ -114,7 +126,7 @@ export default function DashboardShell({
                         </button>
                     </div>
 
-                    <div className="mt-8 rounded-[28px] border border-white/10 bg-white/5 p-4">
+                    <div className="mt-8 rounded-[28px] border border-white/10 bg-white/5 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
                         <div className="flex items-center gap-3">
                             <div
                                 className={clsx(
@@ -136,6 +148,20 @@ export default function DashboardShell({
                             )}
                         </div>
                     </div>
+
+                    {!collapsed && user && (
+                        <div className="mt-4 rounded-[28px] border border-white/10 bg-white/5 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+                            <div className="text-xs font-semibold tracking-[0.22em] text-[var(--dashboard-sidebar-muted)] uppercase">
+                                Signed In
+                            </div>
+                            <div className="mt-3 truncate text-sm font-semibold text-white">
+                                {user.name}
+                            </div>
+                            <div className="truncate text-xs text-[var(--dashboard-sidebar-muted)]">
+                                {user.email}
+                            </div>
+                        </div>
+                    )}
 
                     <nav className="mt-8 flex-1 space-y-2">
                         {navLinks.map((link) => {
@@ -199,24 +225,26 @@ export default function DashboardShell({
                             </div>
                         )}
 
-                        <form method="POST" action="/logout">
-                            <button
-                                type="submit"
-                                className={clsx(
-                                    'flex w-full items-center rounded-2xl border border-white/10 bg-white/5 px-3 py-3 text-sm font-medium text-white transition hover:bg-white/10',
-                                    collapsed ? 'justify-center' : 'gap-3',
-                                )}
-                            >
-                                <LogOut className="size-5 shrink-0" />
-                                {!collapsed && <span>Logout</span>}
-                            </button>
-                        </form>
+                        <Link
+                            href="/logout"
+                            as="button"
+                            method="post"
+                            onClick={handleLogout}
+                            className={clsx(
+                                'flex w-full items-center rounded-2xl border border-white/10 bg-white/5 px-3 py-3 text-sm font-medium text-white transition hover:border-white/20 hover:bg-white/10',
+                                collapsed ? 'justify-center' : 'gap-3',
+                            )}
+                        >
+                            <LogOut className="size-5 shrink-0" />
+                            {!collapsed && <span>Logout</span>}
+                        </Link>
                     </div>
                 </aside>
 
                 <main className="flex-1">
                     <div className="px-4 py-4 sm:px-6 lg:px-8">
                         <div className="rounded-[32px] border border-white/50 bg-[var(--dashboard-panel)]/88 p-4 shadow-[0_28px_80px_rgba(15,23,42,0.12)] backdrop-blur xl:p-6">
+                            <div className="pointer-events-none absolute inset-x-10 top-0 hidden h-px bg-gradient-to-r from-transparent via-white/70 to-transparent xl:block" />
                             <div className="mb-5 flex items-center justify-between gap-3 rounded-[24px] border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-3 md:hidden">
                                 <div className="flex items-center gap-3">
                                     <div
@@ -292,6 +320,16 @@ export default function DashboardShell({
                                             );
                                         })}
                                     </nav>
+                                    <Link
+                                        href="/logout"
+                                        as="button"
+                                        method="post"
+                                        onClick={handleLogout}
+                                        className="mt-4 flex w-full items-center justify-center gap-3 rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-3 text-sm font-medium text-[var(--dashboard-heading)]"
+                                    >
+                                        <LogOut className="size-5 shrink-0" />
+                                        <span>Logout</span>
+                                    </Link>
                                 </div>
                             )}
 
@@ -309,7 +347,7 @@ export default function DashboardShell({
                                 </div>
 
                                 <div className="flex flex-wrap items-center gap-3">
-                                    <div className="inline-flex rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] p-1">
+                                    <div className="inline-flex rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
                                         {themeOptions.map(
                                             ({ value, label, icon: Icon }) => (
                                                 <button
@@ -333,7 +371,7 @@ export default function DashboardShell({
                                         )}
                                     </div>
 
-                                    <div className="rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3">
+                                    <div className="rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
                                         <div className="text-xs tracking-[0.24em] text-[var(--dashboard-muted)] uppercase">
                                             Workspace
                                         </div>
