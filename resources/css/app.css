@@ -95,6 +95,18 @@
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.87 0 0);
+    --dashboard-page: #eef4ff;
+    --dashboard-panel: rgba(255, 255, 255, 0.88);
+    --dashboard-card: rgba(255, 255, 255, 0.92);
+    --dashboard-chip: rgba(148, 163, 184, 0.12);
+    --dashboard-line: rgba(148, 163, 184, 0.18);
+    --dashboard-heading: #0f172a;
+    --dashboard-muted: #5b6476;
+    --dashboard-button: #111827;
+    --dashboard-button-foreground: #f8fafc;
+    --dashboard-sidebar: #0f172a;
+    --dashboard-sidebar-foreground: #e2e8f0;
+    --dashboard-sidebar-muted: #94a3b8;
 }
 
 .dark {
@@ -130,6 +142,65 @@
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(0.269 0 0);
     --sidebar-ring: oklch(0.439 0 0);
+    --dashboard-page: #020817;
+    --dashboard-panel: rgba(8, 15, 30, 0.82);
+    --dashboard-card: rgba(15, 23, 42, 0.86);
+    --dashboard-chip: rgba(71, 85, 105, 0.28);
+    --dashboard-line: rgba(148, 163, 184, 0.16);
+    --dashboard-heading: #f8fafc;
+    --dashboard-muted: #94a3b8;
+    --dashboard-button: #e2e8f0;
+    --dashboard-button-foreground: #0f172a;
+    --dashboard-sidebar: #020817;
+    --dashboard-sidebar-foreground: #dbeafe;
+    --dashboard-sidebar-muted: #64748b;
+}
+
+.eye-protection {
+    --background: #f4ecd8;
+    --foreground: #2c3123;
+    --card: #fbf6e8;
+    --card-foreground: #2c3123;
+    --popover: #fbf6e8;
+    --popover-foreground: #2c3123;
+    --primary: #556b2f;
+    --primary-foreground: #f8f7ef;
+    --secondary: #e6dcc0;
+    --secondary-foreground: #37401f;
+    --muted: #ebe2ca;
+    --muted-foreground: #6d705f;
+    --accent: #dfe8c6;
+    --accent-foreground: #37401f;
+    --destructive: #b4543d;
+    --destructive-foreground: #fff7f2;
+    --border: #d7cfb8;
+    --input: #d7cfb8;
+    --ring: #9ea47d;
+    --chart-1: #6b8f43;
+    --chart-2: #4f7f6c;
+    --chart-3: #cb8f49;
+    --chart-4: #8aa05b;
+    --chart-5: #8c6d4d;
+    --sidebar: #31402d;
+    --sidebar-foreground: #eff3e2;
+    --sidebar-primary: #dce8c1;
+    --sidebar-primary-foreground: #24301e;
+    --sidebar-accent: #43523a;
+    --sidebar-accent-foreground: #eff3e2;
+    --sidebar-border: #566650;
+    --sidebar-ring: #a8b88f;
+    --dashboard-page: #efe7d2;
+    --dashboard-panel: rgba(251, 246, 232, 0.9);
+    --dashboard-card: rgba(251, 246, 232, 0.95);
+    --dashboard-chip: rgba(134, 148, 103, 0.18);
+    --dashboard-line: rgba(134, 148, 103, 0.24);
+    --dashboard-heading: #26311f;
+    --dashboard-muted: #6b705b;
+    --dashboard-button: #556b2f;
+    --dashboard-button-foreground: #f7f5ed;
+    --dashboard-sidebar: #31402d;
+    --dashboard-sidebar-foreground: #eff3e2;
+    --dashboard-sidebar-muted: #c8d3af;
 }
 
 @layer base {

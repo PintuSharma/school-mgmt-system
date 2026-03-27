@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-export type ResolvedAppearance = 'light' | 'dark';
+export type ResolvedAppearance = 'light' | 'dark' | 'eye-protection';
 export type Appearance = ResolvedAppearance | 'system';
 
 export type UseAppearanceReturn = {
@@ -37,8 +37,12 @@ const getStoredAppearance = (): Appearance => {
     return (localStorage.getItem('appearance') as Appearance) || 'system';
 };
 
-const isDarkMode = (appearance: Appearance): boolean => {
-    return appearance === 'dark' || (appearance === 'system' && prefersDark());
+const resolveAppearance = (appearance: Appearance): ResolvedAppearance => {
+    if (appearance === 'system') {
+        return prefersDark() ? 'dark' : 'light';
+    }
+
+    return appearance;
 };
 
 const applyTheme = (appearance: Appearance): void => {
@@ -46,9 +50,15 @@ const applyTheme = (appearance: Appearance): void => {
         return;
     }
 
-    const isDark = isDarkMode(appearance);
+    const resolvedAppearance = resolveAppearance(appearance);
+    const isDark = resolvedAppearance === 'dark';
 
     document.documentElement.classList.toggle('dark', isDark);
+    document.documentElement.classList.toggle(
+        'eye-protection',
+        resolvedAppearance === 'eye-protection',
+    );
+    document.documentElement.dataset.appearance = resolvedAppearance;
     document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
 };
 
@@ -94,9 +104,8 @@ export function useAppearance(): UseAppearanceReturn {
         () => 'system',
     );
 
-    const resolvedAppearance: ResolvedAppearance = isDarkMode(appearance)
-        ? 'dark'
-        : 'light';
+    const resolvedAppearance: ResolvedAppearance =
+        resolveAppearance(appearance);
 
     const updateAppearance = (mode: Appearance): void => {
         currentAppearance = mode;
