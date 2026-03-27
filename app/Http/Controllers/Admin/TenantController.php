@@ -8,18 +8,18 @@ use App\Models\Central\Subscription;
 use App\Models\Central\Tenant;
 use App\Models\Tenant\User as TenantUser;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Str;
+use RuntimeException;
 use Inertia\Inertia;
-use Stancl\Tenancy\Facades\Tenancy;
 
 class TenantController extends Controller
 {
     public function index()
     {
         $tenants = Tenant::with('domains')->orderBy('created_at', 'desc')->get();
-        $plans = Plan::pluck('name', 'id');
         $plansBySlug = Plan::pluck('name', 'slug');
 
         return Inertia::render('Admin/Tenants/Index', [
@@ -28,10 +28,31 @@ class TenantController extends Controller
                 'name' => $tenant->data['name'] ?? $tenant->id,
                 'created_at' => $tenant->created_at?->toDateTimeString(),
                 'domains' => $tenant->domains->pluck('domain'),
+                'database_name' => $tenant->getInternal('db_name'),
                 'plan' => ($plansBySlug[$tenant->data['plan'] ?? ''] ?? null)
                     ?? ($tenant->data['plan'] ?? null),
             ]),
-            'plans' => $plans,
+        ]);
+    }
+
+    public function create()
+    {
+        $plans = Plan::orderBy('price')->get(['id', 'name', 'slug', 'price', 'description', 'features']);
+
+        return Inertia::render('Admin/Tenants/Create', [
+            'plans' => $plans->mapWithKeys(fn (Plan $plan) => [$plan->id => $plan->name]),
+            'planDetails' => $plans->map(fn (Plan $plan) => [
+                'id' => $plan->id,
+                'name' => $plan->name,
+                'slug' => $plan->slug,
+                'price' => $plan->price,
+                'description' => $plan->description,
+                'features' => $plan->features ?? [],
+            ])->values(),
+            'databaseTemplate' => [
+                'prefix' => config('tenancy.database.prefix', 'school_'),
+                'suffix' => config('tenancy.database.suffix', ''),
+            ],
         ]);
     }
 
@@ -49,6 +70,7 @@ class TenantController extends Controller
                 'id' => $tenant->id,
                 'name' => $tenant->data['name'] ?? $tenant->id,
                 'domain' => $tenant->domains->first()?->domain,
+                'database_name' => $tenant->getInternal('db_name'),
                 'plan_id' => $subscription?->plan_id,
                 'board' => $tenant->data['board'] ?? '',
                 'location' => $tenant->data['location'] ?? '',
@@ -84,9 +106,11 @@ class TenantController extends Controller
 
         $plan = Plan::findOrFail($data['plan_id']);
         $domain = $this->normalizeDomainInput($data['domain']);
+        $databaseName = $this->buildTenantDatabaseName($data['slug']);
 
         $tenant = Tenant::create([
             'id' => $data['slug'],
+            'tenancy_db_name' => $databaseName,
             'data' => [
                 'name' => $data['name'],
                 'plan' => $plan->slug,
@@ -107,17 +131,17 @@ class TenantController extends Controller
             'is_primary' => true,
         ]);
 
-        Tenancy::initialize($tenant);
-        try {
-            TenantUser::create([
-                'name' => 'Admin',
+        $this->provisionTenantDatabase($tenant);
+
+        $tenant->run(function () use ($domain) {
+            TenantUser::updateOrCreate([
                 'email' => 'admin@'.$domain,
+            ], [
+                'name' => 'Admin',
                 'password' => Hash::make('password'),
                 'role' => 'admin',
             ]);
-        } finally {
-            Tenancy::end();
-        }
+        });
 
         Subscription::create([
             'tenant_id' => $tenant->id,
@@ -215,5 +239,37 @@ class TenantController extends Controller
         }
 
         return parse_url($candidate, PHP_URL_HOST) ?: trim(Str::lower($domain));
+    }
+
+    protected function buildTenantDatabaseName(string $slug): string
+    {
+        return config('tenancy.database.prefix', 'school_')
+            .$slug
+            .config('tenancy.database.suffix', '');
+    }
+
+    protected function provisionTenantDatabase(Tenant $tenant): void
+    {
+        $tenant->database()->makeCredentials();
+
+        $manager = $tenant->database()->manager();
+        $databaseName = $tenant->database()->getName();
+
+        if (! $manager->databaseExists($databaseName)) {
+            $manager->createDatabase($tenant);
+        }
+
+        $exitCode = $tenant->run(function () {
+            return Artisan::call('migrate', [
+                '--database' => 'tenant',
+                '--path' => database_path('migrations/tenant'),
+                '--realpath' => true,
+                '--force' => true,
+            ]);
+        });
+
+        if ($exitCode !== 0) {
+            throw new RuntimeException('Tenant database migrations failed: '.trim(Artisan::output()));
+        }
     }
 }

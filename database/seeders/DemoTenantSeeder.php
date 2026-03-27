@@ -9,7 +9,6 @@ use App\Models\Tenant\User as TenantUser;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
-use Stancl\Tenancy\Facades\Tenancy;
 
 class DemoTenantSeeder extends Seeder
 {
@@ -20,6 +19,7 @@ class DemoTenantSeeder extends Seeder
         $tenant = Tenant::updateOrCreate([
             'id' => 'demo-school',
         ], [
+            'tenancy_db_name' => config('tenancy.database.prefix', 'school_').'demo-school'.config('tenancy.database.suffix', ''),
             'data' => [
                 'name' => 'Demo School',
                 'plan' => $plan?->slug,
@@ -32,10 +32,16 @@ class DemoTenantSeeder extends Seeder
             'is_primary' => true,
         ]);
 
+        $tenant->database()->makeCredentials();
+        $manager = $tenant->database()->manager();
+
+        if (! $manager->databaseExists($tenant->database()->getName())) {
+            $manager->createDatabase($tenant);
+        }
+
         Artisan::call('tenants:migrate', ['--tenants' => [$tenant->id], '--force' => true]);
 
-        Tenancy::initialize($tenant);
-        try {
+        $tenant->run(function () {
             TenantUser::updateOrCreate([
                 'email' => 'admin@school1.mysaas.local',
             ], [
@@ -43,9 +49,7 @@ class DemoTenantSeeder extends Seeder
                 'password' => Hash::make('password'),
                 'role' => 'admin',
             ]);
-        } finally {
-            Tenancy::end();
-        }
+        });
 
         Subscription::updateOrCreate([
             'tenant_id' => $tenant->id,

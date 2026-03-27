@@ -9,6 +9,7 @@ type Props = {
         id: string;
         name: string;
         domain: string | null;
+        database_name: string | null;
         plan_id: number | null;
         board: string;
         location: string;
@@ -67,6 +68,10 @@ export default function TenantEdit({ tenant, plans }: Props) {
                                 onChange={(event) => form.setData('domain', event.target.value)}
                                 placeholder="school1.mysaas.com"
                             />
+                        </div>
+                        <div className="mb-3">
+                            <label className="form-label">Database name</label>
+                            <input className="form-control" value={tenant.database_name ?? 'Not generated yet'} readOnly />
                         </div>
                         <div className="mb-3">
                             <label className="form-label">Plan</label>

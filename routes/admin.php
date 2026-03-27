@@ -11,6 +11,7 @@ Route::middleware(['web', 'auth', 'verified'])
     ->group(function () {
         Route::get('/', DashboardController::class)->name('dashboard');
         Route::get('tenants', [TenantController::class, 'index'])->name('tenants.index');
+        Route::get('tenants/create', [TenantController::class, 'create'])->name('tenants.create');
         Route::post('tenants', [TenantController::class, 'store'])->name('tenants.store');
         Route::get('tenants/{tenant}/edit', [TenantController::class, 'edit'])->name('tenants.edit');
         Route::patch('tenants/{tenant}', [TenantController::class, 'update'])->name('tenants.update');
