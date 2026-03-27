@@ -11,7 +11,7 @@ import TwoFactorSetupModal from '@/components/two-factor-setup-modal';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { useTwoFactorAuth } from '@/hooks/use-two-factor-auth';
-import AppLayout from '@/layouts/app-layout';
+import AdminLayout from '@/Layouts/AdminLayout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { edit } from '@/routes/security';
 import { disable, enable } from '@/routes/two-factor';
@@ -51,7 +51,7 @@ export default function Security({
     const [showSetupModal, setShowSetupModal] = useState<boolean>(false);
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <AdminLayout title="Security Settings">
             <Head title="Security settings" />
 
             <h1 className="sr-only">Security settings</h1>
@@ -257,6 +257,6 @@ export default function Security({
                     </div>
                 )}
             </SettingsLayout>
-        </AppLayout>
+        </AdminLayout>
     );
 }
