@@ -14,6 +14,7 @@ class SuperAdminSeeder extends Seeder
             'email' => 'pintusharma029@gmail.com',
         ], [
             'name' => 'Super Admin',
+            'email_verified_at' => now(),
             'password' => Hash::make('password'),
         ]);
     }

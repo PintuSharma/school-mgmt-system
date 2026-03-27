@@ -28,6 +28,11 @@ return Application::configure(basePath: dirname(__DIR__))
                 ? url('/admin/login')
                 : url('/login');
         });
+        $middleware->redirectUsersTo(function (Request $request) {
+            return $request->is('admin') || $request->is('admin/*')
+                ? url('/admin')
+                : url('/dashboard');
+        });
 
         $middleware->web(append: [
             HandleAppearance::class,

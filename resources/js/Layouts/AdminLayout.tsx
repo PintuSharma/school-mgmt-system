@@ -2,7 +2,6 @@ import { Link, usePage } from '@inertiajs/react';
 import clsx from 'clsx';
 import React from 'react';
 import { toUrl } from '@/lib/utils';
-import { logout } from '@/routes';
 import admin from '@/routes/admin';
 
 const navLinks = [
@@ -70,7 +69,7 @@ export default function AdminLayout({
                     <div className="container-fluid">
                         <span className="fs-5 fw-semibold">{title}</span>
                         <div>
-                            <form method="POST" action={logout().url}>
+                            <form method="POST" action="/logout">
                                 <button
                                     type="submit"
                                     className="btn btn-outline-secondary btn-sm"

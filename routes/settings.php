@@ -11,7 +11,7 @@ Route::middleware(['central.domain', 'auth'])->group(function () {
     Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
 });
 
-Route::middleware(['central.domain', 'auth', 'verified'])->group(function () {
+Route::middleware(['central.domain', 'auth'])->group(function () {
     Route::delete('settings/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     Route::get('settings/security', [SecurityController::class, 'edit'])->name('security.edit');

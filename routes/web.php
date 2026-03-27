@@ -27,7 +27,7 @@ Route::middleware(['central.domain', 'guest'])->group(function () {
     Route::post('admin/login', [AuthenticatedSessionController::class, 'store'])->name('admin.login.store');
 });
 
-Route::middleware(['central.domain', 'auth', 'verified'])->group(function () {
+Route::middleware(['central.domain', 'auth'])->group(function () {
     Route::get('dashboard', fn (): RedirectResponse => redirect()->route('admin.dashboard'))->name('dashboard');
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 });
