@@ -265,7 +265,7 @@ export default function DashboardShell({
                 <main className="relative flex-1">
                     <div className="sticky top-0 z-30 border-b border-white/20 bg-[color:var(--dashboard-topbar-foreground)]/0 px-3 py-3 text-[var(--dashboard-topbar-foreground)] sm:px-6 lg:px-8">
                         <div
-                            className="overflow-hidden rounded-[28px] border border-white/15 px-4 py-4 shadow-[0_24px_60px_rgba(76,29,149,0.24)] sm:px-6 lg:px-7"
+                            className="overflow-hidden rounded-[28px] border border-white/10 px-4 py-4 shadow-[0_24px_60px_rgba(76,29,149,0.24)] sm:px-6 lg:px-7"
                             style={{ background: 'var(--dashboard-topbar)' }}
                         >
                             <div className="flex items-center justify-between gap-3">
@@ -273,12 +273,12 @@ export default function DashboardShell({
                                     <button
                                         type="button"
                                         onClick={() => setMobileNavOpen((value) => !value)}
-                                        className="inline-flex size-11 items-center justify-center rounded-[16px] border border-white/15 bg-white/12 lg:hidden"
+                                        className="inline-flex size-11 items-center justify-center rounded-[16px] bg-black/10 ring-1 ring-white/10 lg:hidden"
                                         aria-label={mobileNavOpen ? 'Close sidebar menu' : 'Open sidebar menu'}
                                     >
                                         {mobileNavOpen ? <X className="size-5" /> : <Menu className="size-5" />}
                                     </button>
-                                    <div className="hidden min-w-[220px] items-center gap-3 rounded-[18px] border border-white/15 bg-white/12 px-4 py-3 md:flex">
+                                    <div className="hidden min-w-[220px] items-center gap-3 rounded-[18px] bg-black/10 px-4 py-3 ring-1 ring-white/10 md:flex">
                                         <Search className="size-4 text-white/80" />
                                         <span className="text-sm text-white/85">
                                             Search dashboard, schools, plans, or updates
@@ -307,7 +307,7 @@ export default function DashboardShell({
                                     <button
                                         type="button"
                                         onClick={() => setShowNotifications((value) => !value)}
-                                        className="inline-flex size-10 shrink-0 items-center justify-center rounded-[14px] border border-white/15 bg-white/12 sm:size-11 sm:rounded-[16px]"
+                                        className="inline-flex size-10 shrink-0 items-center justify-center rounded-[14px] bg-black/10 ring-1 ring-white/10 sm:size-11 sm:rounded-[16px]"
                                         aria-label="Open notifications"
                                     >
                                         <Bell className="size-4" />
@@ -317,7 +317,7 @@ export default function DashboardShell({
                                         <DropdownMenuTrigger asChild>
                                             <button
                                                 type="button"
-                                                className="inline-flex size-10 shrink-0 items-center justify-center rounded-[14px] border border-white/15 bg-white/12 sm:size-11 sm:rounded-[16px]"
+                                                className="inline-flex size-10 shrink-0 items-center justify-center rounded-[14px] bg-black/10 ring-1 ring-white/10 sm:size-11 sm:rounded-[16px]"
                                                 aria-label="Open appearance menu"
                                             >
                                                 {resolvedAppearance === 'dark' ? (
@@ -359,7 +359,7 @@ export default function DashboardShell({
                                             <DropdownMenuTrigger asChild>
                                                 <button
                                                     type="button"
-                                                    className="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white/35 sm:size-11"
+                                                    className="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full ring-2 ring-white/20 sm:size-11"
                                                     aria-label="Open profile menu"
                                                 >
                                                     <Avatar className="size-10 sm:size-11">
@@ -436,7 +436,7 @@ export default function DashboardShell({
                             <div className="pointer-events-none absolute right-0 top-0 h-40 w-40 rounded-full bg-white/35 blur-3xl dark:bg-sky-400/10" />
                             <div className="relative grid gap-5 xl:grid-cols-[minmax(0,1fr)_280px] xl:items-center">
                                 <div>
-                                    <div className="inline-flex items-center gap-2 rounded-full border border-[var(--dashboard-line)] bg-white/70 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)] dark:bg-white/5">
+                                    <div className="inline-flex items-center gap-2 rounded-full bg-[var(--dashboard-chip)]/70 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)] ring-1 ring-[var(--dashboard-line)]">
                                         <Sparkles className="size-3.5" />
                                         {panelLabel}
                                     </div>
@@ -448,7 +448,7 @@ export default function DashboardShell({
                                     </p>
                                 </div>
                                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
-                                    <div className="rounded-[22px] border border-[var(--dashboard-line)] bg-white/70 px-4 py-4 dark:bg-white/5">
+                                    <div className="rounded-[22px] bg-[var(--dashboard-chip)]/65 px-4 py-4 ring-1 ring-[var(--dashboard-line)]">
                                         <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
                                             Active section
                                         </div>
@@ -456,7 +456,7 @@ export default function DashboardShell({
                                             {currentSection}
                                         </div>
                                     </div>
-                                    <div className="rounded-[22px] border border-[var(--dashboard-line)] bg-white/70 px-4 py-4 dark:bg-white/5">
+                                    <div className="rounded-[22px] bg-[var(--dashboard-chip)]/65 px-4 py-4 ring-1 ring-[var(--dashboard-line)]">
                                         <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
                                             Welcome back
                                         </div>
