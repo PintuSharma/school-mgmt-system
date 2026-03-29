@@ -268,8 +268,8 @@ export default function DashboardShell({
                             className="overflow-hidden rounded-[28px] border border-white/15 px-4 py-4 shadow-[0_24px_60px_rgba(76,29,149,0.24)] sm:px-6 lg:px-7"
                             style={{ background: 'var(--dashboard-topbar)' }}
                         >
-                            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                                <div className="flex items-center gap-3">
+                            <div className="flex items-center justify-between gap-3">
+                                <div className="flex min-w-0 items-center gap-3">
                                     <button
                                         type="button"
                                         onClick={() => setMobileNavOpen((value) => !value)}
@@ -284,18 +284,18 @@ export default function DashboardShell({
                                             Search dashboard, schools, plans, or updates
                                         </span>
                                     </div>
-                                    <div className="md:hidden">
-                                        <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/70">
+                                    <div className="min-w-0 md:hidden">
+                                        <div className="truncate text-[11px] font-semibold uppercase tracking-[0.2em] text-white/70">
                                             {panelLabel}
                                         </div>
-                                        <div className="text-sm font-semibold text-white">
+                                        <div className="truncate text-sm font-semibold text-white">
                                             {currentSection}
                                         </div>
                                     </div>
                                 </div>
 
-                                <div className="flex items-center justify-between gap-3 sm:justify-end">
-                                    <div className="hidden min-w-0 text-right sm:block">
+                                <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+                                    <div className="hidden min-w-0 text-right md:block">
                                         <div className="text-xs text-white/70">
                                             Workspace
                                         </div>
@@ -307,7 +307,7 @@ export default function DashboardShell({
                                     <button
                                         type="button"
                                         onClick={() => setShowNotifications((value) => !value)}
-                                        className="inline-flex size-11 items-center justify-center rounded-[16px] border border-white/15 bg-white/12"
+                                        className="inline-flex size-10 shrink-0 items-center justify-center rounded-[14px] border border-white/15 bg-white/12 sm:size-11 sm:rounded-[16px]"
                                         aria-label="Open notifications"
                                     >
                                         <Bell className="size-4" />
@@ -317,7 +317,7 @@ export default function DashboardShell({
                                         <DropdownMenuTrigger asChild>
                                             <button
                                                 type="button"
-                                                className="inline-flex size-11 items-center justify-center rounded-[16px] border border-white/15 bg-white/12"
+                                                className="inline-flex size-10 shrink-0 items-center justify-center rounded-[14px] border border-white/15 bg-white/12 sm:size-11 sm:rounded-[16px]"
                                                 aria-label="Open appearance menu"
                                             >
                                                 {resolvedAppearance === 'dark' ? (
@@ -359,10 +359,10 @@ export default function DashboardShell({
                                             <DropdownMenuTrigger asChild>
                                                 <button
                                                     type="button"
-                                                    className="inline-flex size-11 items-center justify-center overflow-hidden rounded-full border-2 border-white/35"
+                                                    className="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white/35 sm:size-11"
                                                     aria-label="Open profile menu"
                                                 >
-                                                    <Avatar className="size-11">
+                                                    <Avatar className="size-10 sm:size-11">
                                                         <AvatarImage src={user.avatar} alt={user.name} />
                                                         <AvatarFallback className="bg-violet-100 text-violet-700">
                                                             {getInitials(user.name ?? 'U')}
