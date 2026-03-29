@@ -3,6 +3,7 @@ import AdminLayout from '@/Layouts/AdminLayout';
 import FormCard from '@/Components/FormCard';
 import WebsiteHeroSliderEditor, {
     type HeroSlideFormData,
+    normalizeHeroSlides,
 } from '@/Components/WebsiteHeroSliderEditor';
 import admin from '@/routes/admin';
 import React from 'react';
@@ -18,7 +19,7 @@ type Props = {
 
 export default function TenantHomeSliderEdit({ tenant }: Props) {
     const form = useForm({
-        hero_slides: tenant.slides,
+        hero_slides: normalizeHeroSlides(tenant.slides),
     });
 
     return (
@@ -40,7 +41,9 @@ export default function TenantHomeSliderEdit({ tenant }: Props) {
                     <form
                         onSubmit={(event) => {
                             event.preventDefault();
-                            form.patch(`/admin/tenants/${tenant.id}/home-slider`);
+                            form.patch(`/admin/tenants/${tenant.id}/home-slider`, {
+                                forceFormData: true,
+                            });
                         }}
                     >
                         <WebsiteHeroSliderEditor

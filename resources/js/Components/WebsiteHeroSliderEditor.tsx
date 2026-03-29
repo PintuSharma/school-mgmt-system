@@ -3,6 +3,7 @@ import React from 'react';
 export type HeroSlideImageFormData = {
     image_url: string;
     alt_text: string;
+    image_file: File | null;
 };
 
 export type HeroSlideFormData = {
@@ -46,6 +47,28 @@ export function createEmptyHeroSlide(): HeroSlideFormData {
         tone: 'ad',
         is_active: true,
     };
+}
+
+export function normalizeHeroSlides(
+    slides: Array<Partial<HeroSlideFormData>>,
+): HeroSlideFormData[] {
+    return (slides ?? []).map((slide) => ({
+        badge: slide.badge ?? '',
+        title: slide.title ?? '',
+        description: slide.description ?? '',
+        primary_label: slide.primary_label ?? '',
+        primary_href: slide.primary_href ?? '',
+        secondary_label: slide.secondary_label ?? '',
+        secondary_href: slide.secondary_href ?? '',
+        image_url: slide.image_url ?? '',
+        images: (slide.images ?? []).map((image) => ({
+            image_url: image.image_url ?? '',
+            alt_text: image.alt_text ?? '',
+            image_file: null,
+        })),
+        tone: slide.tone ?? 'ad',
+        is_active: slide.is_active ?? true,
+    }));
 }
 
 export default function WebsiteHeroSliderEditor({
@@ -125,7 +148,11 @@ export default function WebsiteHeroSliderEditor({
                           ...slide,
                           images: [
                               ...slide.images,
-                              { image_url: '', alt_text: '' },
+                              {
+                                  image_url: '',
+                                  alt_text: '',
+                                  image_file: null,
+                              },
                           ].slice(0, 8),
                       }
                     : slide,
@@ -513,6 +540,58 @@ export default function WebsiteHeroSliderEditor({
                                                         <div className="row g-3">
                                                             <div className="col-12">
                                                                 <label className="form-label">
+                                                                    Upload image
+                                                                </label>
+                                                                <input
+                                                                    className="form-control"
+                                                                    type="file"
+                                                                    accept="image/*"
+                                                                    onChange={(
+                                                                        event,
+                                                                    ) =>
+                                                                        setSlides(
+                                                                            slides.map(
+                                                                                (
+                                                                                    slideItem,
+                                                                                    currentSlideIndex,
+                                                                                ) =>
+                                                                                    currentSlideIndex ===
+                                                                                    index
+                                                                                        ? {
+                                                                                              ...slideItem,
+                                                                                              images: slideItem.images.map(
+                                                                                                  (
+                                                                                                      imageItem,
+                                                                                                      currentImageIndex,
+                                                                                                  ) =>
+                                                                                                      currentImageIndex ===
+                                                                                                      imageIndex
+                                                                                                          ? {
+                                                                                                                ...imageItem,
+                                                                                                                image_file:
+                                                                                                                    event
+                                                                                                                        .target
+                                                                                                                        .files?.[0] ??
+                                                                                                                    null,
+                                                                                                            }
+                                                                                                          : imageItem,
+                                                                                              ),
+                                                                                          }
+                                                                                        : slideItem,
+                                                                            ),
+                                                                        )
+                                                                    }
+                                                                />
+                                                                <FieldError
+                                                                    message={
+                                                                        errors[
+                                                                            `hero_slides.${index}.images.${imageIndex}.image_file`
+                                                                        ]
+                                                                    }
+                                                                />
+                                                            </div>
+                                                            <div className="col-12">
+                                                                <label className="form-label">
                                                                     Image URL
                                                                 </label>
                                                                 <input
@@ -534,6 +613,10 @@ export default function WebsiteHeroSliderEditor({
                                                                     }
                                                                     placeholder="https://example.com/banner-1.jpg"
                                                                 />
+                                                                <div className="form-text">
+                                                                    Upload a file or paste an
+                                                                    image URL.
+                                                                </div>
                                                                 <FieldError
                                                                     message={
                                                                         errors[
@@ -566,6 +649,32 @@ export default function WebsiteHeroSliderEditor({
                                                                     placeholder="Students during science exhibition"
                                                                 />
                                                             </div>
+                                                            {(image.image_url ||
+                                                                image.image_file) && (
+                                                                <div className="col-12">
+                                                                    <div className="text-muted small mb-2">
+                                                                        Preview
+                                                                    </div>
+                                                                    <img
+                                                                        src={
+                                                                            image.image_file
+                                                                                ? URL.createObjectURL(
+                                                                                      image.image_file,
+                                                                                  )
+                                                                                : image.image_url
+                                                                        }
+                                                                        alt={
+                                                                            image.alt_text ||
+                                                                            'Slider preview'
+                                                                        }
+                                                                        className="img-fluid rounded border"
+                                                                        style={{
+                                                                            maxHeight: 220,
+                                                                            objectFit: 'cover',
+                                                                        }}
+                                                                    />
+                                                                </div>
+                                                            )}
                                                         </div>
                                                     </div>
                                                 ),

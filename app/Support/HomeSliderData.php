@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
@@ -25,6 +26,7 @@ class HomeSliderData
             $field.'.*.images' => 'nullable|array|max:8',
             $field.'.*.images.*.image_url' => 'nullable|string|max:2048',
             $field.'.*.images.*.alt_text' => 'nullable|string|max:255',
+            $field.'.*.images.*.image_file' => 'nullable|file|image|max:5120',
             $field.'.*.tone' => 'nullable|string|in:welcome,ad,notice,event',
             $field.'.*.is_active' => 'nullable|boolean',
         ];
@@ -144,14 +146,16 @@ class HomeSliderData
             ->map(function ($image) {
                 $item = is_array($image) ? $image : [];
                 $imageUrl = self::clean(Arr::get($item, 'image_url'));
+                $imageFile = Arr::get($item, 'image_file');
 
-                if (! filled($imageUrl)) {
+                if (! filled($imageUrl) && ! $imageFile instanceof UploadedFile) {
                     return null;
                 }
 
                 return [
                     'image_url' => $imageUrl,
                     'alt_text' => self::clean(Arr::get($item, 'alt_text')),
+                    'image_file' => $imageFile instanceof UploadedFile ? $imageFile : null,
                 ];
             })
             ->filter(fn ($image) => is_array($image))

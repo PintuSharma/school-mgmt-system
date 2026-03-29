@@ -104,10 +104,74 @@ export default function TenantWebsiteLayout({
             </header>
 
             <main>
-                <section className="relative overflow-hidden">
-                    <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-[1.15fr_0.85fr] md:py-18">
-                        <div>
-                            {heroContent ?? (
+                {heroContent ? (
+                    <>
+                        <section className="relative overflow-hidden">
+                            {heroContent}
+                        </section>
+                        <section className="relative overflow-hidden">
+                            <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 md:grid-cols-[1.15fr_0.85fr]">
+                                <div>
+                                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                                        {sections.stats.map((item) => (
+                                            <Card key={item.label} className="rounded-[28px] border-white/70 bg-white/90 px-5 py-5 shadow-sm">
+                                                <div className="text-xs uppercase tracking-[0.2em] text-slate-500">{item.label}</div>
+                                                <div className="mt-2 text-3xl font-semibold" style={{ color: school.theme.ink }}>
+                                                    {item.value}
+                                                </div>
+                                            </Card>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <Card className="overflow-hidden rounded-[32px] border-white/70 bg-white/92 p-0 shadow-xl">
+                                    <div
+                                        className="px-8 py-7 text-white"
+                                        style={{ background: `linear-gradient(135deg, ${school.theme.primary}, ${school.theme.secondary})` }}
+                                    >
+                                        <div className="text-sm uppercase tracking-[0.24em] text-white/75">{school.slogan}</div>
+                                        <div className="mt-3 text-2xl font-semibold">{school.hero_description}</div>
+                                    </div>
+                                    <div className="space-y-5 p-8">
+                                        <InfoRow label="Location" value={school.location} />
+                                        <InfoRow label="Established" value={school.established} />
+                                        <InfoRow label="Principal" value={school.principal} />
+                                        <InfoRow label="Domain" value={school.domain} />
+                                        {school.plan_label && (
+                                            <div
+                                                className="inline-flex rounded-full px-4 py-2 text-sm font-semibold"
+                                                style={{ backgroundColor: school.theme.accent, color: school.theme.ink }}
+                                            >
+                                                Package: {school.plan_label}
+                                            </div>
+                                        )}
+                                        <div className="rounded-[28px] border px-5 py-5" style={{ backgroundColor: school.theme.surface }}>
+                                            <div className="text-sm font-semibold" style={{ color: school.theme.ink }}>
+                                                Latest Announcements
+                                            </div>
+                                            <div className="mt-4 space-y-3">
+                                                {sections.announcements.map((item) => (
+                                                    <div key={item} className="flex items-start gap-3 text-sm text-slate-700">
+                                                        <span
+                                                            className="mt-1 inline-flex size-6 items-center justify-center rounded-full text-white"
+                                                            style={{ backgroundColor: school.theme.primary }}
+                                                        >
+                                                            <ArrowRight className="size-3.5" />
+                                                        </span>
+                                                        <span>{item}</span>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </Card>
+                            </div>
+                        </section>
+                    </>
+                ) : (
+                    <section className="relative overflow-hidden">
+                        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-[1.15fr_0.85fr] md:py-18">
+                            <div>
                                 <>
                                     <div
                                         className="inline-flex rounded-full border border-white/70 px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em]"
@@ -134,63 +198,64 @@ export default function TenantWebsiteLayout({
                                         </Button>
                                     </div>
                                 </>
-                            )}
+                            
 
-                            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                                {sections.stats.map((item) => (
-                                    <Card key={item.label} className="rounded-[28px] border-white/70 bg-white/90 px-5 py-5 shadow-sm">
-                                        <div className="text-xs uppercase tracking-[0.2em] text-slate-500">{item.label}</div>
-                                        <div className="mt-2 text-3xl font-semibold" style={{ color: school.theme.ink }}>
-                                            {item.value}
-                                        </div>
-                                    </Card>
-                                ))}
-                            </div>
-                        </div>
-
-                        <Card className="overflow-hidden rounded-[32px] border-white/70 bg-white/92 p-0 shadow-xl">
-                            <div
-                                className="px-8 py-7 text-white"
-                                style={{ background: `linear-gradient(135deg, ${school.theme.primary}, ${school.theme.secondary})` }}
-                            >
-                                <div className="text-sm uppercase tracking-[0.24em] text-white/75">{school.slogan}</div>
-                                <div className="mt-3 text-2xl font-semibold">{school.hero_description}</div>
-                            </div>
-                            <div className="space-y-5 p-8">
-                                <InfoRow label="Location" value={school.location} />
-                                <InfoRow label="Established" value={school.established} />
-                                <InfoRow label="Principal" value={school.principal} />
-                                <InfoRow label="Domain" value={school.domain} />
-                                {school.plan_label && (
-                                    <div
-                                        className="inline-flex rounded-full px-4 py-2 text-sm font-semibold"
-                                        style={{ backgroundColor: school.theme.accent, color: school.theme.ink }}
-                                    >
-                                        Package: {school.plan_label}
-                                    </div>
-                                )}
-                                <div className="rounded-[28px] border px-5 py-5" style={{ backgroundColor: school.theme.surface }}>
-                                    <div className="text-sm font-semibold" style={{ color: school.theme.ink }}>
-                                        Latest Announcements
-                                    </div>
-                                    <div className="mt-4 space-y-3">
-                                        {sections.announcements.map((item) => (
-                                            <div key={item} className="flex items-start gap-3 text-sm text-slate-700">
-                                                <span
-                                                    className="mt-1 inline-flex size-6 items-center justify-center rounded-full text-white"
-                                                    style={{ backgroundColor: school.theme.primary }}
-                                                >
-                                                    <ArrowRight className="size-3.5" />
-                                                </span>
-                                                <span>{item}</span>
+                                <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                                    {sections.stats.map((item) => (
+                                        <Card key={item.label} className="rounded-[28px] border-white/70 bg-white/90 px-5 py-5 shadow-sm">
+                                            <div className="text-xs uppercase tracking-[0.2em] text-slate-500">{item.label}</div>
+                                            <div className="mt-2 text-3xl font-semibold" style={{ color: school.theme.ink }}>
+                                                {item.value}
                                             </div>
-                                        ))}
-                                    </div>
+                                        </Card>
+                                    ))}
                                 </div>
                             </div>
-                        </Card>
-                    </div>
-                </section>
+
+                            <Card className="overflow-hidden rounded-[32px] border-white/70 bg-white/92 p-0 shadow-xl">
+                                <div
+                                    className="px-8 py-7 text-white"
+                                    style={{ background: `linear-gradient(135deg, ${school.theme.primary}, ${school.theme.secondary})` }}
+                                >
+                                    <div className="text-sm uppercase tracking-[0.24em] text-white/75">{school.slogan}</div>
+                                    <div className="mt-3 text-2xl font-semibold">{school.hero_description}</div>
+                                </div>
+                                <div className="space-y-5 p-8">
+                                    <InfoRow label="Location" value={school.location} />
+                                    <InfoRow label="Established" value={school.established} />
+                                    <InfoRow label="Principal" value={school.principal} />
+                                    <InfoRow label="Domain" value={school.domain} />
+                                    {school.plan_label && (
+                                        <div
+                                            className="inline-flex rounded-full px-4 py-2 text-sm font-semibold"
+                                            style={{ backgroundColor: school.theme.accent, color: school.theme.ink }}
+                                        >
+                                            Package: {school.plan_label}
+                                        </div>
+                                    )}
+                                    <div className="rounded-[28px] border px-5 py-5" style={{ backgroundColor: school.theme.surface }}>
+                                        <div className="text-sm font-semibold" style={{ color: school.theme.ink }}>
+                                            Latest Announcements
+                                        </div>
+                                        <div className="mt-4 space-y-3">
+                                            {sections.announcements.map((item) => (
+                                                <div key={item} className="flex items-start gap-3 text-sm text-slate-700">
+                                                    <span
+                                                        className="mt-1 inline-flex size-6 items-center justify-center rounded-full text-white"
+                                                        style={{ backgroundColor: school.theme.primary }}
+                                                    >
+                                                        <ArrowRight className="size-3.5" />
+                                                    </span>
+                                                    <span>{item}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            </Card>
+                        </div>
+                    </section>
+                )}
 
                 <section className="mx-auto max-w-7xl px-5 pb-14">
                     {children}

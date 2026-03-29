@@ -5,6 +5,10 @@ namespace App\Support;
 use App\Models\Central\Tenant;
 use App\Models\Tenant\HomeSlider;
 use App\Models\Tenant\HomeSliderImage;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class HomeSliderRepository
 {
@@ -30,7 +34,10 @@ class HomeSliderRepository
      */
     public function replaceForTenant(Tenant $tenant, array $slides): void
     {
-        $sanitized = HomeSliderData::sanitize($slides, [], false);
+        $sanitized = $this->resolveUploads(
+            HomeSliderData::sanitize($slides, [], false),
+            $tenant->id,
+        );
 
         $tenant->run(function () use ($sanitized) {
             HomeSlider::query()->delete();
@@ -75,7 +82,12 @@ class HomeSliderRepository
      */
     public function replaceForCurrentTenant(array $slides): void
     {
-        $sanitized = HomeSliderData::sanitize($slides, [], false);
+        $tenant = tenant();
+        $tenantKey = $tenant?->id ?? 'tenant';
+        $sanitized = $this->resolveUploads(
+            HomeSliderData::sanitize($slides, [], false),
+            $tenantKey,
+        );
 
         HomeSlider::query()->delete();
 
@@ -134,5 +146,46 @@ class HomeSliderRepository
                 'sort_order' => $index + 1,
             ]);
         }
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $slides
+     * @return array<int, array<string, mixed>>
+     */
+    protected function resolveUploads(array $slides, string $tenantKey): array
+    {
+        return collect($slides)
+            ->map(function (array $slide, int $slideIndex) use ($tenantKey) {
+                $images = collect($slide['images'] ?? [])
+                    ->map(function (array $image, int $imageIndex) use ($tenantKey, $slideIndex) {
+                        $file = $image['image_file'] ?? null;
+
+                        if ($file instanceof UploadedFile) {
+                            $extension = $file->getClientOriginalExtension() ?: $file->extension() ?: 'jpg';
+                            $filename = Str::uuid()->toString().'.'.$extension;
+                            $path = $file->storeAs(
+                                "home-sliders/{$tenantKey}/slide-".($slideIndex + 1),
+                                $filename,
+                                'public',
+                            );
+
+                            $image['image_url'] = '/storage/'.$path;
+                        }
+
+                        unset($image['image_file']);
+
+                        return $image;
+                    })
+                    ->filter(fn (array $image) => filled($image['image_url'] ?? null))
+                    ->values()
+                    ->all();
+
+                $slide['images'] = $images;
+                $slide['image_url'] = Arr::get($images, '0.image_url', $slide['image_url'] ?? null);
+
+                return $slide;
+            })
+            ->values()
+            ->all();
     }
 }

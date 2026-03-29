@@ -2,6 +2,7 @@ import { useForm } from '@inertiajs/react';
 import TenantLayout from '@/Layouts/TenantLayout';
 import WebsiteHeroSliderEditor, {
     type HeroSlideFormData,
+    normalizeHeroSlides,
 } from '@/Components/WebsiteHeroSliderEditor';
 import React from 'react';
 
@@ -11,7 +12,7 @@ type Props = {
 
 export default function TenantHomeSliderEdit({ slides }: Props) {
     const form = useForm({
-        hero_slides: slides,
+        hero_slides: normalizeHeroSlides(slides),
     });
 
     return (
@@ -31,7 +32,9 @@ export default function TenantHomeSliderEdit({ slides }: Props) {
                         <form
                             onSubmit={(event) => {
                                 event.preventDefault();
-                                form.patch('/home-slider');
+                                form.patch('/home-slider', {
+                                    forceFormData: true,
+                                });
                             }}
                         >
                             <WebsiteHeroSliderEditor
