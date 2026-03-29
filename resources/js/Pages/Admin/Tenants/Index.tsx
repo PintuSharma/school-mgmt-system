@@ -23,7 +23,7 @@ export default function TenantIndex({ tenants }: IndexProps) {
         <div className="row g-4">
             <div className="col-12">
                 <div className="overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.97),rgba(246,240,255,0.92))] shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(19,31,51,0.94))]">
-                    <div className="px-5 py-5 sm:px-6">
+                    <div className="px-4 py-4 sm:px-6 sm:py-5">
                         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                             <div className="max-w-2xl">
                                 <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
@@ -40,7 +40,7 @@ export default function TenantIndex({ tenants }: IndexProps) {
                             <div>
                                 <Link
                                     href={admin.tenants.create().url}
-                                    className="inline-flex items-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-2.5 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-lg transition hover:opacity-95"
+                                    className="inline-flex w-full items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-2.5 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-lg transition hover:opacity-95 sm:w-auto"
                                 >
                                     Create tenant
                                 </Link>
@@ -77,7 +77,7 @@ export default function TenantIndex({ tenants }: IndexProps) {
                                     label: 'Actions',
                                     key: 'actions',
                                     render: (tenant: Tenant) => (
-                                        <div className="d-flex gap-2">
+                                        <div className="flex flex-wrap gap-2">
                                             <Link
                                                 href={
                                                     admin.tenants.edit({

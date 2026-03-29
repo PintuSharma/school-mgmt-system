@@ -50,8 +50,8 @@ export default function BlogPostForm({
         <div className="row">
             <div className="col-lg-9">
                 <div className="overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.97),rgba(246,240,255,0.92))] shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(19,31,51,0.94))]">
-                    <div className="px-5 py-5 sm:px-6">
-                        <div className="mb-5 flex items-start justify-between gap-3">
+                    <div className="px-4 py-4 sm:px-6 sm:py-5">
+                        <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                             <div className="max-w-2xl">
                                 <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
                                     Blog Editor
@@ -59,7 +59,7 @@ export default function BlogPostForm({
                                 <h1 className="mt-2 text-2xl font-semibold text-[var(--dashboard-heading)]">{title}</h1>
                                 <p className="mt-2 mb-0 text-sm leading-6 text-[var(--dashboard-muted)]">{description}</p>
                             </div>
-                            <Link href={indexUrl} className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline">
+                            <Link href={indexUrl} className="inline-flex w-full items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline sm:w-auto">
                                 Back to blogs
                             </Link>
                         </div>
@@ -267,11 +267,11 @@ export default function BlogPostForm({
                                 </div>
                             </div>
 
-                            <div className="d-flex gap-2 mt-4">
-                                <button type="submit" className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:opacity-60" disabled={form.processing}>
+                            <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+                                <button type="submit" className="inline-flex w-full items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:opacity-60 sm:w-auto" disabled={form.processing}>
                                     {method === 'patch' ? 'Update post' : 'Create post'}
                                 </button>
-                                <Link href={indexUrl} className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline">
+                                <Link href={indexUrl} className="inline-flex w-full items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline sm:w-auto">
                                     Cancel
                                 </Link>
                             </div>

@@ -24,7 +24,7 @@ export default function SchoolWebsiteRequestIndex({ requests }: Props) {
         <div className="row">
             <div className="col-12">
                 <div className="overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.97),rgba(246,240,255,0.92))] shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(19,31,51,0.94))]">
-                    <div className="px-5 py-5 sm:px-6">
+                    <div className="px-4 py-4 sm:px-6 sm:py-5">
                         <div className="mb-5">
                             <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
                                 Launch Requests

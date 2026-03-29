@@ -44,7 +44,7 @@ export default function PlanIndex({ plans }: PlanIndexProps) {
                             label: 'Actions',
                             key: 'actions',
                             render: (plan: Plan) => (
-                                <div className="d-flex gap-2">
+                                <div className="flex flex-wrap gap-2">
                                     <Link
                                         href={admin.plans.edit({ plan: plan.id }).url}
                                         className="inline-flex rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"

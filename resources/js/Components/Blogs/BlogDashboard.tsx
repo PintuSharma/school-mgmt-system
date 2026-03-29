@@ -102,7 +102,7 @@ export default function BlogDashboard({
         <div className="row g-4">
             <div className="col-12">
                 <div className="overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.97),rgba(246,240,255,0.92))] shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(19,31,51,0.94))]">
-                    <div className="px-5 py-5 sm:px-6">
+                    <div className="px-4 py-4 sm:px-6 sm:py-5">
                         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                             <div className="max-w-2xl">
                                 <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
@@ -111,7 +111,7 @@ export default function BlogDashboard({
                                 <h1 className="mt-2 text-2xl font-semibold text-[var(--dashboard-heading)]">{heading}</h1>
                                 <p className="mt-2 mb-0 text-sm leading-6 text-[var(--dashboard-muted)]">{description}</p>
                             </div>
-                            <Link href={routes.create} className="inline-flex items-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-2.5 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-lg transition hover:opacity-95">
+                            <Link href={routes.create} className="inline-flex w-full items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-2.5 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-lg transition hover:opacity-95 sm:w-auto">
                                 Create blog post
                             </Link>
                         </div>
@@ -138,15 +138,15 @@ export default function BlogDashboard({
                                     label: 'Actions',
                                     key: 'actions',
                                     render: (post: PostRow) => (
-                                        <div className="d-flex gap-2">
-                                            <Link href={post.edit_url} className="btn btn-sm btn-outline-primary">
+                                        <div className="flex flex-wrap gap-2">
+                                            <Link href={post.edit_url} className="inline-flex rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline">
                                                 Edit
                                             </Link>
                                             <Link
                                                 href={post.delete_url}
                                                 method="delete"
                                                 as="button"
-                                                className="btn btn-sm btn-outline-danger"
+                                                className="inline-flex rounded-[12px] border border-rose-300/70 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 no-underline dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200"
                                                 type="button"
                                                 onClick={(event) => {
                                                     if (!confirm(`Delete post "${post.title}"?`)) {
@@ -168,7 +168,7 @@ export default function BlogDashboard({
 
             <div className="col-lg-6">
                 <div className="h-100 overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.97),rgba(246,240,255,0.92))] shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(19,31,51,0.94))]">
-                    <div className="px-5 py-5 sm:px-6">
+                    <div className="px-4 py-4 sm:px-6 sm:py-5">
                         <h2 className="mb-3 text-lg font-semibold text-[var(--dashboard-heading)]">Categories</h2>
                         <form
                             className="row g-2 mb-4"
@@ -330,7 +330,7 @@ export default function BlogDashboard({
                                                         {category.posts_count} posts
                                                     </label>
                                                 </div>
-                                                <div className="d-flex gap-2">
+                                                <div className="flex flex-wrap gap-2">
                                                     <button
                                                         type="button"
                                                         className="inline-flex rounded-[12px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] dark:bg-white/5"
@@ -370,7 +370,7 @@ export default function BlogDashboard({
 
             <div className="col-lg-6">
                 <div className="h-100 overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.97),rgba(246,240,255,0.92))] shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(19,31,51,0.94))]">
-                    <div className="px-5 py-5 sm:px-6">
+                    <div className="px-4 py-4 sm:px-6 sm:py-5">
                         <h2 className="mb-3 text-lg font-semibold text-[var(--dashboard-heading)]">Tags</h2>
                         <form
                             className="row g-2 mb-4"
@@ -466,7 +466,7 @@ export default function BlogDashboard({
                                             </div>
                                             <div className="col-12 d-flex justify-content-between align-items-center">
                                                 <small className="text-[var(--dashboard-muted)]">{tag.posts_count} posts</small>
-                                                <div className="d-flex gap-2">
+                                                <div className="flex flex-wrap gap-2">
                                                     <button
                                                         type="button"
                                                         className="inline-flex rounded-[12px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] dark:bg-white/5"
@@ -504,7 +504,7 @@ export default function BlogDashboard({
 
             <div className="col-12">
                 <div className="overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.97),rgba(246,240,255,0.92))] shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(19,31,51,0.94))]">
-                    <div className="px-5 py-5 sm:px-6">
+                    <div className="px-4 py-4 sm:px-6 sm:py-5">
                         <h2 className="mb-3 text-lg font-semibold text-[var(--dashboard-heading)]">Recent comments</h2>
                         <DataTable
                             columns={[
@@ -525,7 +525,7 @@ export default function BlogDashboard({
                                     label: 'Actions',
                                     key: 'actions',
                                     render: (comment: CommentRow) => (
-                                        <div className="d-flex gap-2">
+                                        <div className="flex flex-wrap gap-2">
                                             <Link
                                                 href={comment.approve_url}
                                                 method="post"

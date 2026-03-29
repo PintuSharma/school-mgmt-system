@@ -12,9 +12,40 @@ type DataTableProps<T> = {
 };
 
 export default function DataTable<T extends Record<string, unknown>>({ columns, rows }: DataTableProps<T>) {
+    const renderCell = (row: T, column: Column<T>) =>
+        column.render
+            ? column.render(row)
+            : (row[column.key as keyof T] as React.ReactNode);
+
     return (
         <div className="overflow-hidden rounded-[24px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(246,240,255,0.92))] shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(19,31,51,0.94))]">
-            <div className="overflow-x-auto">
+            <div className="divide-y divide-[var(--dashboard-line)] md:hidden">
+                {rows.length === 0 ? (
+                    <div className="px-4 py-10 text-center text-sm text-[var(--dashboard-muted)]">
+                        No records available right now.
+                    </div>
+                ) : (
+                    rows.map((row, index) => (
+                        <div key={index} className="space-y-3 px-4 py-4">
+                            {columns.map((column) => (
+                                <div
+                                    key={String(column.key)}
+                                    className="rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/45 px-3.5 py-3"
+                                >
+                                    <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--dashboard-muted)]">
+                                        {column.label}
+                                    </div>
+                                    <div className="mt-2 text-sm text-[var(--dashboard-heading)]">
+                                        {renderCell(row, column)}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    ))
+                )}
+            </div>
+
+            <div className="hidden overflow-x-auto md:block">
                 <table className="mb-0 min-w-full align-middle">
                     <thead className="bg-[var(--dashboard-chip)]/80">
                         <tr className="border-b border-[var(--dashboard-line)]">
@@ -50,9 +81,7 @@ export default function DataTable<T extends Record<string, unknown>>({ columns, 
                                             key={String(column.key)}
                                             className="px-4 py-4 text-sm text-[var(--dashboard-heading)] sm:px-5"
                                         >
-                                            {column.render
-                                                ? column.render(row)
-                                                : (row[column.key as keyof T] as React.ReactNode)}
+                                            {renderCell(row, column)}
                                         </td>
                                     ))}
                                 </tr>
