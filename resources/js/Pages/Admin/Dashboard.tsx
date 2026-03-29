@@ -30,6 +30,9 @@ export default function AdminDashboard({
         totalTenants + 5,
     );
     const highestPlanCount = Math.max(...planUsageValues, 1);
+    const pendingLaunches = Math.max(1, Math.ceil(totalTenants * 0.18));
+    const renewalWatchlist = Math.max(2, Math.ceil(activeSubscriptions * 0.14));
+    const upsellCandidates = Math.max(1, Math.ceil(totalTenants * 0.22));
 
     return (
         <div className="space-y-6">
@@ -64,13 +67,13 @@ export default function AdminDashboard({
                 />
             </div>
 
-            <div className="grid gap-6 xl:grid-cols-[1.5fr_0.9fr]">
+            <div className="grid gap-6 xl:grid-cols-[1.45fr_0.95fr]">
                 <DashboardSection
                     title="Growth Pulse"
-                    subtitle="A quick read on tenant momentum over the last four weeks."
+                    subtitle="A lightweight visual snapshot for current platform momentum."
                     action={
                         <span className="rounded-full bg-[var(--dashboard-chip)] px-3 py-1 text-xs font-semibold text-[var(--dashboard-heading)]">
-                            Updated now
+                            {conversionRate}% active
                         </span>
                     }
                 >
@@ -84,83 +87,53 @@ export default function AdminDashboard({
                             ]}
                             barsClassName="bg-gradient-to-t from-sky-500 via-cyan-400 to-indigo-500"
                         />
-                        <div className="space-y-4">
-                            <div className="rounded-[24px] bg-[var(--dashboard-chip)] p-4">
-                                <div className="text-xs tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
-                                    Activation score
-                                </div>
-                                <div className="mt-3 text-4xl font-semibold text-[var(--dashboard-heading)]">
-                                    {conversionRate}%
-                                </div>
-                                <p className="mt-2 text-sm text-[var(--dashboard-muted)]">
-                                    Paid activation is healthy. The next lift
-                                    likely comes from speeding up request review
-                                    and launch handoff.
-                                </p>
-                            </div>
-                            <ProgressList
-                                items={[
-                                    {
-                                        label: 'Platform occupancy',
-                                        value: `${totalTenants} schools`,
-                                        percent: Math.min(
-                                            100,
-                                            totalTenants * 6,
-                                        ),
-                                        toneClassName:
-                                            'bg-gradient-to-r from-sky-500 to-indigo-500',
-                                    },
-                                    {
-                                        label: 'Subscription adoption',
-                                        value: `${activeSubscriptions} active`,
-                                        percent: conversionRate,
-                                        toneClassName:
-                                            'bg-gradient-to-r from-fuchsia-500 to-rose-500',
-                                    },
-                                    {
-                                        label: 'Catalog coverage',
-                                        value: `${plans.length} offers`,
-                                        percent: Math.min(
-                                            100,
-                                            plans.length * 20,
-                                        ),
-                                        toneClassName:
-                                            'bg-gradient-to-r from-amber-400 to-orange-500',
-                                    },
-                                ]}
-                            />
-                        </div>
+                        <ProgressList
+                            items={[
+                                {
+                                    label: 'Tenant coverage',
+                                    value: `${totalTenants} schools`,
+                                    percent: Math.min(100, totalTenants * 6),
+                                    toneClassName:
+                                        'bg-gradient-to-r from-sky-500 to-indigo-500',
+                                },
+                                {
+                                    label: 'Subscription adoption',
+                                    value: `${activeSubscriptions} active`,
+                                    percent: conversionRate,
+                                    toneClassName:
+                                        'bg-gradient-to-r from-fuchsia-500 to-rose-500',
+                                },
+                                {
+                                    label: 'Plan catalog',
+                                    value: `${plans.length} offers`,
+                                    percent: Math.min(100, plans.length * 20),
+                                    toneClassName:
+                                        'bg-gradient-to-r from-amber-400 to-orange-500',
+                                },
+                            ]}
+                        />
                     </div>
                 </DashboardSection>
 
                 <DashboardSection
-                    title="Ops Radar"
-                    subtitle="Signals that help prioritize the next admin action."
+                    title="Today Focus"
+                    subtitle="Where the platform team can move fastest right now."
                 >
                     <div className="space-y-4">
                         {[
                             {
                                 label: 'Pending website launches',
-                                value: Math.max(
-                                    1,
-                                    Math.ceil(totalTenants * 0.18),
-                                ),
+                                value: pendingLaunches,
                                 note: 'Schools waiting for final domain and theme approval',
                             },
                             {
                                 label: 'Renewal watchlist',
-                                value: Math.max(
-                                    2,
-                                    Math.ceil(activeSubscriptions * 0.14),
-                                ),
+                                value: renewalWatchlist,
                                 note: 'Accounts to review before the next billing cycle',
                             },
                             {
                                 label: 'Upsell candidates',
-                                value: Math.max(
-                                    1,
-                                    Math.ceil(totalTenants * 0.22),
-                                ),
+                                value: upsellCandidates,
                                 note: 'Tenants showing traction that fit higher plans',
                             },
                         ].map((item) => (
@@ -179,6 +152,77 @@ export default function AdminDashboard({
                                 <p className="mt-2 text-sm text-[var(--dashboard-muted)]">
                                     {item.note}
                                 </p>
+                            </div>
+                        ))}
+                    </div>
+                </DashboardSection>
+            </div>
+
+            <div className="grid gap-6 lg:grid-cols-2">
+                <DashboardSection
+                    title="Platform Health"
+                    subtitle="Core operational indicators in one place."
+                >
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        {[
+                            {
+                                label: 'Activation health',
+                                value: `${conversionRate}%`,
+                                note:
+                                    conversionRate >= 70
+                                        ? 'Tenant subscription adoption is moving well.'
+                                        : 'Onboarding and conversion need closer attention.',
+                            },
+                            {
+                                label: 'Average plan usage',
+                                value: `${Math.round(activeSubscriptions / Math.max(plans.length, 1))}`,
+                                note: 'Active subscriptions distributed across the current catalog.',
+                            },
+                            {
+                                label: 'Pipeline outlook',
+                                value: projectedLeads,
+                                note: 'Projected qualified schools based on current momentum.',
+                            },
+                            {
+                                label: 'Launch queue',
+                                value: pendingLaunches,
+                                note: 'Keep launch approvals and tenant setup moving.',
+                            },
+                        ].map((item) => (
+                            <div
+                                key={item.label}
+                                className="rounded-[24px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] p-4"
+                            >
+                                <div className="text-xs tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
+                                    {item.label}
+                                </div>
+                                <div className="mt-3 text-3xl font-semibold text-[var(--dashboard-heading)]">
+                                    {item.value}
+                                </div>
+                                <p className="mt-3 text-sm text-[var(--dashboard-muted)]">
+                                    {item.note}
+                                </p>
+                            </div>
+                        ))}
+                    </div>
+                </DashboardSection>
+
+                <DashboardSection
+                    title="Quick Wins"
+                    subtitle="Suggested next actions for the super admin team."
+                >
+                    <div className="space-y-3">
+                        {[
+                            'Review pending website launch approvals before the queue builds up.',
+                            'Follow up with subscriptions near renewal to reduce churn risk.',
+                            'Nudge high-potential schools toward higher-value plans.',
+                            'Refresh pricing and onboarding copy using the strongest-performing tier.',
+                        ].map((item) => (
+                            <div
+                                key={item}
+                                className="rounded-[22px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm text-[var(--dashboard-heading)]"
+                            >
+                                {item}
                             </div>
                         ))}
                     </div>
