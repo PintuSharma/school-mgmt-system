@@ -1,7 +1,17 @@
 import {
+    BookOpenCheck,
+    CalendarCheck2,
+    CreditCard,
+    GraduationCap,
+    School,
+    Users,
+} from 'lucide-react';
+import {
     DashboardSection,
+    DataList,
+    FilterTabs,
+    LineTrendChart,
     MetricCard,
-    MiniBarChart,
     ProgressList,
 } from '@/Components/DashboardPrimitives';
 import TenantLayout from '@/Layouts/TenantLayout';
@@ -28,125 +38,117 @@ export default function TenantDashboard({
         teachers > 0 ? Math.round(students / teachers) : students;
     const averageClassSize =
         classes > 0 ? Math.round(students / classes) : students;
+    const feeCollectionTarget = Math.min(
+        100,
+        Math.max(24, 100 - Math.round(feesDue / 1000)),
+    );
+    const lowAttendanceGroups = Math.max(1, Math.ceil(classes / 4));
 
     return (
-        <div className="space-y-6">
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                <MetricCard
-                    label="Students"
-                    value={students}
-                    helper="Currently active learners"
-                    accent="bg-gradient-to-br from-emerald-400 to-cyan-500"
-                    trend="+24 this term"
-                />
-                <MetricCard
-                    label="Teachers"
-                    value={teachers}
-                    helper="Faculty available today"
-                    accent="bg-gradient-to-br from-sky-400 to-indigo-500"
-                    trend={`${teacherLoad}:1 load`}
-                />
-                <MetricCard
-                    label="Classes"
-                    value={classes}
-                    helper="Programs running this week"
-                    accent="bg-gradient-to-br from-fuchsia-400 to-rose-500"
-                    trend={`${averageClassSize} avg/class`}
-                />
-                <MetricCard
-                    label="Fees Due"
-                    value={`$${feesDue}`}
-                    helper="Pending fee collection"
-                    accent="bg-gradient-to-br from-amber-300 to-orange-500"
-                    trend="Review follow-up"
-                />
-            </div>
+        <div className="space-y-6 lg:space-y-7">
+            <div className="grid gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.95fr)]">
+                <section className="overflow-hidden rounded-[30px] border border-[var(--dashboard-line)] bg-[linear-gradient(135deg,#0f3557_0%,#0f766e_42%,#14b8a6_100%)] px-5 py-6 text-white shadow-[0_28px_70px_rgba(15,118,110,0.28)] sm:px-6 lg:px-7">
+                    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_220px] lg:items-end">
+                        <div>
+                            <div className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.24em] text-white/75">
+                                School Pulse
+                            </div>
+                            <h2 className="mt-4 max-w-xl text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">
+                                Keep attendance, academics, staffing, and fee follow-up aligned every day.
+                            </h2>
+                            <p className="mt-3 max-w-2xl text-sm leading-7 text-white/80 sm:text-[15px]">
+                                This upgraded dashboard gives school admins a cleaner view of what needs attention first, especially on mobile.
+                            </p>
+                            <div className="mt-6 grid gap-3 sm:grid-cols-3">
+                                {[
+                                    {
+                                        label: 'Attendance rate',
+                                        value: `${attendanceRate}%`,
+                                    },
+                                    {
+                                        label: 'Avg class size',
+                                        value: `${averageClassSize}`,
+                                    },
+                                    {
+                                        label: 'Teacher load',
+                                        value: `${teacherLoad}:1`,
+                                    },
+                                ].map((item) => (
+                                    <div
+                                        key={item.label}
+                                        className="rounded-[20px] border border-white/12 bg-white/10 px-4 py-4 backdrop-blur"
+                                    >
+                                        <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-white/62">
+                                            {item.label}
+                                        </div>
+                                        <div className="mt-2 text-2xl font-semibold text-white">
+                                            {item.value}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
 
-            <div className="grid gap-6 xl:grid-cols-[1.45fr_0.95fr]">
-                <DashboardSection
-                    title="Attendance Momentum"
-                    subtitle="A lightweight visual snapshot for the current week."
-                    action={
-                        <span className="rounded-full bg-[var(--dashboard-chip)] px-3 py-1 text-xs font-semibold text-[var(--dashboard-heading)]">
-                            {attendanceRate}% present
-                        </span>
-                    }
-                >
-                    <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-                        <MiniBarChart
-                            values={[
-                                Math.max(45, attendanceRate - 8),
-                                Math.max(48, attendanceRate - 4),
-                                Math.max(50, attendanceRate - 2),
-                                Math.max(52, attendanceRate + 1),
-                                Math.max(55, attendanceRate),
-                            ]}
-                            barsClassName="bg-gradient-to-t from-emerald-500 via-teal-400 to-cyan-400"
-                        />
-                        <ProgressList
-                            items={[
-                                {
-                                    label: 'Attendance rate',
-                                    value: `${todayAttendance}/${students || 0}`,
-                                    percent: attendanceRate,
-                                    toneClassName:
-                                        'bg-gradient-to-r from-emerald-500 to-cyan-500',
-                                },
-                                {
-                                    label: 'Classroom readiness',
-                                    value: `${classes} active classes`,
-                                    percent: Math.min(100, classes * 12),
-                                    toneClassName:
-                                        'bg-gradient-to-r from-sky-500 to-indigo-500',
-                                },
-                                {
-                                    label: 'Faculty coverage',
-                                    value: `${teachers} teachers`,
-                                    percent: Math.min(100, teachers * 14),
-                                    toneClassName:
-                                        'bg-gradient-to-r from-fuchsia-500 to-rose-500',
-                                },
-                            ]}
-                        />
+                        <div className="rounded-[24px] border border-white/12 bg-white/10 p-5 backdrop-blur">
+                            <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-white/62">
+                                Today
+                            </div>
+                            <div className="mt-3 text-4xl font-semibold tracking-[-0.04em] text-white">
+                                {todayAttendance}
+                            </div>
+                            <div className="mt-2 text-sm text-white/75">
+                                students marked present
+                            </div>
+                            <div className="mt-6 space-y-3">
+                                {[
+                                    ['Pending fees', `$${feesDue.toLocaleString()}`],
+                                    ['Low-attendance groups', `${lowAttendanceGroups}`],
+                                    ['Active classes', `${classes}`],
+                                ].map(([label, value]) => (
+                                    <div
+                                        key={label}
+                                        className="flex items-center justify-between gap-3 rounded-[16px] border border-white/10 bg-black/10 px-4 py-3"
+                                    >
+                                        <span className="text-sm text-white/72">{label}</span>
+                                        <span className="text-sm font-semibold text-white">{value}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
                     </div>
-                </DashboardSection>
+                </section>
 
                 <DashboardSection
-                    title="Today Focus"
-                    subtitle="Where the school office can move fastest right now."
+                    title="School Admin Focus"
+                    subtitle="High-value tasks that keep the school day smooth and parent-facing communication clear."
                 >
                     <div className="space-y-4">
                         {[
                             {
-                                label: 'Students present',
-                                value: todayAttendance,
-                                note: 'Morning attendance sync completed for the latest session.',
+                                title: 'Stabilize daily attendance',
+                                description: 'Review low-attendance classes before the afternoon follow-up window.',
                             },
                             {
-                                label: 'Fee reminders to send',
-                                value: Math.max(3, Math.ceil(feesDue / 400)),
-                                note: 'Shortlist guardians with upcoming or overdue balances.',
+                                title: 'Protect fee collection rhythm',
+                                description: 'Stay ahead of overdue balances with structured reminders and callbacks.',
                             },
                             {
-                                label: 'Teacher support watch',
-                                value: Math.max(1, Math.ceil(classes / 3)),
-                                note: 'Sections that may need schedule balancing or backup coverage.',
+                                title: 'Balance faculty load',
+                                description: 'Move support to sections where student density is rising fastest.',
                             },
-                        ].map((item) => (
+                        ].map((item, index) => (
                             <div
-                                key={item.label}
-                                className="rounded-[24px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] p-4"
+                                key={item.title}
+                                className="rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/70 px-4 py-4"
                             >
-                                <div className="flex items-center justify-between gap-3">
-                                    <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
-                                        {item.label}
-                                    </div>
-                                    <div className="text-2xl font-semibold text-[var(--dashboard-heading)]">
-                                        {item.value}
-                                    </div>
+                                <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
+                                    Priority 0{index + 1}
                                 </div>
-                                <p className="mt-2 text-sm text-[var(--dashboard-muted)]">
-                                    {item.note}
+                                <div className="mt-2 text-sm font-semibold text-[var(--dashboard-heading)]">
+                                    {item.title}
+                                </div>
+                                <p className="mt-1 text-sm leading-6 text-[var(--dashboard-muted)]">
+                                    {item.description}
                                 </p>
                             </div>
                         ))}
@@ -154,74 +156,236 @@ export default function TenantDashboard({
                 </DashboardSection>
             </div>
 
-            <div className="grid gap-6 lg:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-4">
+                <MetricCard
+                    label="Students"
+                    value={students}
+                    helper="Currently active learners across the school."
+                    accent="bg-gradient-to-br from-teal-500 to-cyan-600"
+                    trend="Enrollment remains healthy"
+                    sparkValues={[72, 78, 76, 84, 88, 92]}
+                    icon={GraduationCap}
+                />
+                <MetricCard
+                    label="Teachers"
+                    value={teachers}
+                    helper="Faculty capacity available for classes and support."
+                    accent="bg-gradient-to-br from-cyan-500 to-sky-600"
+                    trend={`${teacherLoad}:1 student-teacher load`}
+                    sparkValues={[40, 46, 44, 50, 54, 57]}
+                    icon={Users}
+                />
+                <MetricCard
+                    label="Classes"
+                    value={classes}
+                    helper="Programs running in the current academic flow."
+                    accent="bg-gradient-to-br from-emerald-500 to-teal-600"
+                    trend={`${averageClassSize} average students per class`}
+                    sparkValues={[34, 39, 42, 45, 48, 50]}
+                    icon={BookOpenCheck}
+                />
+                <MetricCard
+                    label="Attendance"
+                    value={`${attendanceRate}%`}
+                    helper="Daily classroom attendance based on today’s records."
+                    accent="bg-gradient-to-br from-blue-500 to-cyan-600"
+                    trend={`${todayAttendance} students present today`}
+                    sparkValues={[65, 72, 70, 78, 81, Math.max(attendanceRate, 20)]}
+                    icon={CalendarCheck2}
+                />
+            </div>
+
+            <div className="grid gap-6 xl:grid-cols-[1.5fr_0.95fr]">
                 <DashboardSection
-                    title="School Health"
-                    subtitle="Core operational indicators in one place."
+                    title="Attendance Rhythm"
+                    subtitle="How classroom participation is trending through the active school week."
+                    action={<FilterTabs items={['Day', 'Week', 'Month']} active="Week" />}
                 >
-                    <div className="grid gap-4 sm:grid-cols-2">
-                        {[
-                            {
-                                label: 'Attendance health',
-                                value: `${attendanceRate}%`,
-                                note:
-                                    attendanceRate >= 90
-                                        ? 'Excellent classroom participation.'
-                                        : 'A few homerooms need follow-up.',
-                            },
-                            {
-                                label: 'Average class size',
-                                value: averageClassSize,
-                                note: 'Useful for balancing sections and timetables.',
-                            },
-                            {
-                                label: 'Teacher bandwidth',
-                                value: teacherLoad,
-                                note: 'Student-to-teacher ratio snapshot.',
-                            },
-                            {
-                                label: 'Cashflow follow-up',
-                                value: `$${feesDue}`,
-                                note: 'Keep reminders and reconciliation moving.',
-                            },
-                        ].map((item) => (
-                            <div
-                                key={item.label}
-                                className="rounded-[24px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] p-4"
-                            >
-                                <div className="text-xs tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
-                                    {item.label}
-                                </div>
-                                <div className="mt-3 text-3xl font-semibold text-[var(--dashboard-heading)]">
-                                    {item.value}
-                                </div>
-                                <p className="mt-2 text-sm text-[var(--dashboard-muted)]">
-                                    {item.note}
-                                </p>
-                            </div>
-                        ))}
-                    </div>
+                    <LineTrendChart
+                        values={[
+                            Math.max(45, attendanceRate - 18),
+                            Math.max(55, attendanceRate - 6),
+                            Math.max(52, attendanceRate - 10),
+                            Math.max(63, attendanceRate + 2),
+                            Math.max(58, attendanceRate - 7),
+                            Math.max(60, attendanceRate - 3),
+                        ]}
+                        labels={['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']}
+                        stroke="#0f766e"
+                    />
                 </DashboardSection>
 
                 <DashboardSection
-                    title="Quick Wins"
-                    subtitle="Suggested next actions for the school admin team."
+                    title="Office Updates"
+                    subtitle="The latest school-office actions and follow-ups."
                 >
-                    <div className="space-y-3">
+                    <DataList
+                        items={[
+                            {
+                                title: 'Fee follow-up',
+                                subtitle: 'Guardians with pending balances needing reminders',
+                                value: `$${feesDue.toLocaleString()}`,
+                                avatars: ['RA', 'SM', 'KP'],
+                            },
+                            {
+                                title: 'Attendance review',
+                                subtitle: `${todayAttendance} students present and ready for classroom review`,
+                                value: `${attendanceRate}%`,
+                                avatars: ['AN', 'TK', 'MR'],
+                            },
+                            {
+                                title: 'Faculty balancing',
+                                subtitle: 'Sections that may need timetable support',
+                                value: `${lowAttendanceGroups}`,
+                                avatars: ['DS', 'PL'],
+                            },
+                            {
+                                title: 'Admissions visibility',
+                                subtitle: 'Website highlights and communication still need fresh updates',
+                                value: 'Open',
+                                avatars: ['AD'],
+                            },
+                        ]}
+                    />
+                </DashboardSection>
+            </div>
+
+            <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
+                <DashboardSection
+                    title="Campus Health"
+                    subtitle="Operational readiness across attendance, faculty, and fee collection."
+                >
+                    <ProgressList
+                        items={[
+                            {
+                                label: 'Attendance readiness',
+                                value: `${todayAttendance}/${students || 0} present`,
+                                percent: attendanceRate,
+                                toneClassName:
+                                    'bg-gradient-to-r from-teal-600 to-cyan-500',
+                            },
+                            {
+                                label: 'Faculty coverage',
+                                value: `${teachers} teachers available`,
+                                percent: Math.min(100, teachers * 14),
+                                toneClassName:
+                                    'bg-gradient-to-r from-cyan-500 to-blue-500',
+                            },
+                            {
+                                label: 'Fee collection confidence',
+                                value: `${feeCollectionTarget}% target status`,
+                                percent: feeCollectionTarget,
+                                toneClassName:
+                                    'bg-gradient-to-r from-emerald-500 to-teal-500',
+                            },
+                        ]}
+                    />
+                </DashboardSection>
+
+                <DashboardSection
+                    title="Quick Action Plan"
+                    subtitle="Useful next steps for school admins and office staff."
+                >
+                    <div className="space-y-4">
                         {[
-                            'Review low-attendance classrooms before midday follow-up calls.',
-                            'Send fee reminders to guardians with pending balances.',
-                            'Check teacher allocation for sections with higher student density.',
-                            'Update the website highlights with current admissions and events.',
+                            'Call guardians for the lowest-attendance sections before the school day closes.',
+                            'Send pending fee reminders in batches so finance follow-up stays organized.',
+                            'Check teacher allocation for classes where student density has increased.',
+                            'Refresh admissions and event highlights on the website to improve parent trust.',
                         ].map((item) => (
                             <div
                                 key={item}
-                                className="rounded-[22px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm text-[var(--dashboard-heading)]"
+                                className="rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/70 px-4 py-4 text-sm leading-6 text-[var(--dashboard-heading)]"
                             >
                                 {item}
                             </div>
                         ))}
                     </div>
+                </DashboardSection>
+            </div>
+
+            <div className="grid gap-6 xl:grid-cols-[1fr_1fr]">
+                <DashboardSection
+                    title="School Snapshot"
+                    subtitle="A premium overview card for leadership, academics, and operations."
+                >
+                    <div className="grid gap-3 sm:grid-cols-2">
+                        {[
+                            {
+                                icon: School,
+                                label: 'Learning environment',
+                                value: `${classes} active class groups`,
+                            },
+                            {
+                                icon: GraduationCap,
+                                label: 'Student body',
+                                value: `${students} enrolled learners`,
+                            },
+                            {
+                                icon: Users,
+                                label: 'Teaching team',
+                                value: `${teachers} faculty members`,
+                            },
+                            {
+                                icon: CreditCard,
+                                label: 'Pending fee balance',
+                                value: `$${feesDue.toLocaleString()}`,
+                            },
+                        ].map((item) => (
+                            <div
+                                key={item.label}
+                                className="rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/70 p-4"
+                            >
+                                <div className="flex items-center gap-3">
+                                    <div className="flex size-11 items-center justify-center rounded-[16px] bg-[linear-gradient(135deg,#0f766e,#14b8a6)] text-white">
+                                        <item.icon className="size-5" />
+                                    </div>
+                                    <div>
+                                        <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
+                                            {item.label}
+                                        </div>
+                                        <div className="mt-1 text-sm font-semibold text-[var(--dashboard-heading)]">
+                                            {item.value}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </DashboardSection>
+
+                <DashboardSection
+                    title="Front Desk Queue"
+                    subtitle="Day-to-day admin items that benefit from consistent follow-up."
+                >
+                    <DataList
+                        items={[
+                            {
+                                title: 'Admissions inquiries',
+                                subtitle: 'Families interested in the next academic session',
+                                value: `${Math.max(4, Math.ceil(students * 0.04))}`,
+                                avatars: ['IN', 'AD'],
+                            },
+                            {
+                                title: 'Fee reminder batches',
+                                subtitle: 'Grouped guardian outreach to keep collection efficient',
+                                value: `${Math.max(2, Math.ceil(feesDue / 5000))}`,
+                                avatars: ['FN', 'CL'],
+                            },
+                            {
+                                title: 'Timetable balancing',
+                                subtitle: 'Sections needing staffing or class distribution review',
+                                value: `${Math.max(1, Math.ceil(classes / 3))}`,
+                                avatars: ['TT'],
+                            },
+                            {
+                                title: 'Attendance interventions',
+                                subtitle: 'Students or classes needing additional parent follow-up',
+                                value: `${lowAttendanceGroups}`,
+                                avatars: ['AT', 'WF'],
+                            },
+                        ]}
+                    />
                 </DashboardSection>
             </div>
         </div>

@@ -34,10 +34,10 @@ export default function TenantLayout({
     return (
         <DashboardShell
             title={title}
-            subtitle="Keep admissions, teaching, attendance, and fee collection aligned with a cleaner school operations cockpit."
+            subtitle="Run academics, attendance, staffing, admissions, and fee follow-up from a premium school operations dashboard."
             panelLabel="School Admin"
             navLinks={navLinks}
-            accentClassName="bg-gradient-to-br from-emerald-500 via-teal-400 to-cyan-500"
+            accentClassName="bg-gradient-to-br from-teal-600 via-cyan-600 to-emerald-500"
         >
             {children}
         </DashboardShell>

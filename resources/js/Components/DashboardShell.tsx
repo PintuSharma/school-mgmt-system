@@ -2,7 +2,6 @@ import type { InertiaLinkProps } from '@inertiajs/react';
 import { Link, router, usePage } from '@inertiajs/react';
 import clsx from 'clsx';
 import {
-    Activity,
     Bell,
     ChevronLeft,
     ChevronRight,
@@ -12,6 +11,8 @@ import {
     MonitorCog,
     Moon,
     PencilLine,
+    Search,
+    Sparkles,
     SunMedium,
     UserCircle2,
     X,
@@ -42,6 +43,7 @@ type FlashProps = {
         user?: {
             name?: string;
             email?: string;
+            avatar?: string;
         };
     };
     flash?: {
@@ -75,12 +77,16 @@ export default function DashboardShell({
     const logoutUrl = currentPath.startsWith('/admin')
         ? '/admin/logout'
         : '/logout';
-    const host =
-        typeof window === 'undefined' ? 'localhost' : window.location.host;
     const { auth, flash } = usePage<FlashProps>().props;
     const user = auth?.user;
     const getInitials = useInitials();
     const { resolvedAppearance, updateAppearance } = useAppearance();
+
+    const appearanceOptions = [
+        { label: 'Normal', value: 'light' as const, icon: SunMedium },
+        { label: 'Dark', value: 'dark' as const, icon: Moon },
+        { label: 'Eye', value: 'eye-protection' as const, icon: Eye },
+    ];
 
     const handleLogout = () => {
         setMobileNavOpen(false);
@@ -89,102 +95,86 @@ export default function DashboardShell({
     };
 
     const notificationItems = [
-        '2 new school website requests need review.',
-        'Profile settings are ready for an update.',
-        'System activity summary refreshed just now.',
+        'New dashboard insights were synced.',
+        'Two approvals are waiting for review.',
+        'Your latest school metrics are now ready.',
     ];
 
-    const appearanceOptions = [
-        { label: 'Normal', value: 'light' as const, icon: SunMedium },
-        { label: 'Dark', value: 'dark' as const, icon: Moon },
-        { label: 'Eye', value: 'eye-protection' as const, icon: Eye },
-    ];
+    const currentSection =
+        navLinks.find((link) => {
+            const pathname = new URL(
+                toUrl(link.href),
+                typeof window === 'undefined'
+                    ? 'http://localhost'
+                    : window.location.origin,
+            ).pathname;
+
+            return currentPath.startsWith(pathname);
+        })?.label ?? 'Overview';
 
     return (
-        <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.18),transparent_35%),linear-gradient(180deg,var(--dashboard-page)_0%,var(--background)_58%,var(--background)_100%)] text-foreground">
+        <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.7),transparent_28%),radial-gradient(circle_at_top_right,rgba(109,40,217,0.15),transparent_30%),linear-gradient(180deg,var(--dashboard-page)_0%,color-mix(in_srgb,var(--dashboard-page)_84%,white)_100%)] text-foreground">
             <div className="flex min-h-screen">
                 <aside
                     className={clsx(
-                        'hidden border-r border-white/10 bg-[var(--dashboard-sidebar)]/92 px-4 py-5 text-[var(--dashboard-sidebar-foreground)] shadow-[0_20px_60px_rgba(15,23,42,0.24)] backdrop-blur md:flex md:flex-col',
+                        'relative hidden border-r border-white/60 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--dashboard-sidebar)_92%,white)_0%,var(--dashboard-sidebar)_100%)] backdrop-blur xl:flex xl:flex-col',
                         collapsed ? 'w-24' : 'w-80',
                     )}
                 >
-                    <div className="flex items-center justify-between gap-3">
+                    <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.8),transparent_26%)] dark:bg-[radial-gradient(circle_at_top,rgba(56,189,248,0.12),transparent_26%)]" />
+                    <div className="relative flex items-center justify-between border-b border-[var(--dashboard-line)]/70 px-5 py-5">
                         <div className="flex items-center gap-3 overflow-hidden">
                             <div
                                 className={clsx(
-                                    'flex size-12 shrink-0 items-center justify-center rounded-2xl text-white shadow-lg',
+                                    'flex size-11 items-center justify-center rounded-[18px] text-white shadow-lg shadow-violet-900/20',
                                     accentClassName,
                                 )}
                             >
                                 <MonitorCog className="size-5" />
                             </div>
                             {!collapsed && (
-                                <div>
-                                    <div className="text-xs font-semibold tracking-[0.28em] text-[var(--dashboard-sidebar-muted)] uppercase">
-                                        {panelLabel}
+                                <div className="min-w-0">
+                                    <div className="truncate text-sm font-semibold text-[var(--dashboard-heading)]">
+                                        Premium Console
                                     </div>
-                                    <div className="text-lg font-semibold text-white">
-                                        {title}
+                                    <div className="truncate text-xs text-[var(--dashboard-muted)]">
+                                        {panelLabel}
                                     </div>
                                 </div>
                             )}
                         </div>
-
                         <button
                             type="button"
                             onClick={() => setCollapsed((value) => !value)}
-                            className="inline-flex size-10 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-[var(--dashboard-sidebar-foreground)] transition hover:bg-white/10"
-                            aria-label={
-                                collapsed ? 'Open sidebar' : 'Close sidebar'
-                            }
+                            className="inline-flex size-10 items-center justify-center rounded-[14px] border border-[var(--dashboard-line)] bg-white/70 text-[var(--dashboard-muted)] shadow-sm dark:bg-white/5"
+                            aria-label={collapsed ? 'Open sidebar' : 'Collapse sidebar'}
                         >
                             {collapsed ? (
-                                <ChevronRight className="size-5" />
+                                <ChevronRight className="size-4" />
                             ) : (
-                                <ChevronLeft className="size-5" />
+                                <ChevronLeft className="size-4" />
                             )}
                         </button>
                     </div>
 
-                    <div className="mt-8 rounded-[28px] border border-white/10 bg-white/5 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
-                        <div className="flex items-center gap-3">
-                            <div
-                                className={clsx(
-                                    'flex size-11 items-center justify-center rounded-2xl text-white',
-                                    accentClassName,
-                                )}
-                            >
-                                <Activity className="size-5" />
-                            </div>
-                            {!collapsed && (
-                                <div>
-                                    <div className="text-sm font-semibold text-white">
-                                        Live command center
-                                    </div>
-                                    <div className="text-xs text-[var(--dashboard-sidebar-muted)]">
-                                        {subtitle}
-                                    </div>
+                    {!collapsed && (
+                        <div className="relative px-5 py-5">
+                            <div className="overflow-hidden rounded-[24px] border border-[var(--dashboard-line)] bg-[linear-gradient(135deg,rgba(255,255,255,0.88),rgba(244,238,255,0.92))] p-4 shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(135deg,rgba(23,37,61,0.96),rgba(19,31,51,0.92))]">
+                                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-[var(--dashboard-muted)]">
+                                    <Sparkles className="size-3.5" />
+                                    Premium Workspace
                                 </div>
-                            )}
-                        </div>
-                    </div>
-
-                    {!collapsed && user && (
-                        <div className="mt-4 rounded-[28px] border border-white/10 bg-white/5 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
-                            <div className="text-xs font-semibold tracking-[0.22em] text-[var(--dashboard-sidebar-muted)] uppercase">
-                                Signed In
-                            </div>
-                            <div className="mt-3 truncate text-sm font-semibold text-white">
-                                {user.name}
-                            </div>
-                            <div className="truncate text-xs text-[var(--dashboard-sidebar-muted)]">
-                                {user.email}
+                                <div className="mt-3 text-lg font-semibold text-[var(--dashboard-heading)]">
+                                    Clear metrics, faster decisions.
+                                </div>
+                                <p className="mt-2 text-sm leading-6 text-[var(--dashboard-muted)]">
+                                    Everything important is surfaced in a calmer, mobile-friendly control room.
+                                </p>
                             </div>
                         </div>
                     )}
 
-                    <nav className="mt-8 flex-1 space-y-2">
+                    <nav className="relative flex-1 space-y-2 px-4 py-2">
                         {navLinks.map((link) => {
                             const isActive = currentPath.startsWith(
                                 new URL(
@@ -200,192 +190,147 @@ export default function DashboardShell({
                                     key={toUrl(link.href)}
                                     href={link.href}
                                     className={clsx(
-                                        'flex items-center rounded-2xl px-3 py-3 text-sm font-medium transition',
+                                        'flex items-center rounded-[18px] px-4 py-3 text-sm transition duration-200',
                                         collapsed ? 'justify-center' : 'gap-3',
                                         isActive
-                                            ? 'bg-white text-slate-950 shadow-lg shadow-black/10'
-                                            : 'text-[var(--dashboard-sidebar-foreground)]/78 hover:bg-white/8 hover:text-white',
+                                            ? 'bg-[linear-gradient(135deg,rgba(109,40,217,0.12),rgba(79,70,229,0.18))] text-[var(--dashboard-heading)] shadow-sm'
+                                            : 'text-[var(--dashboard-sidebar-foreground)] hover:bg-white/70 dark:hover:bg-white/5',
                                     )}
                                     title={collapsed ? link.label : undefined}
                                 >
-                                    <link.icon className="size-5 shrink-0" />
-                                    {!collapsed && <span>{link.label}</span>}
+                                    <span
+                                        className={clsx(
+                                            'flex size-10 shrink-0 items-center justify-center rounded-[14px]',
+                                            isActive
+                                                ? accentClassName
+                                                : 'bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)]',
+                                        )}
+                                    >
+                                        <link.icon
+                                            className={clsx(
+                                                'size-4',
+                                                isActive && 'text-white',
+                                            )}
+                                        />
+                                    </span>
+                                    {!collapsed && (
+                                        <div className="min-w-0 flex-1">
+                                            <div className="truncate font-semibold">
+                                                {link.label}
+                                            </div>
+                                            <div className="truncate text-xs text-[var(--dashboard-sidebar-muted)]">
+                                                {isActive ? 'Currently active' : 'Open section'}
+                                            </div>
+                                        </div>
+                                    )}
                                 </Link>
                             );
                         })}
                     </nav>
+
+                    {!collapsed && user && (
+                        <div className="relative border-t border-[var(--dashboard-line)]/70 px-5 py-5">
+                            <div className="rounded-[22px] border border-[var(--dashboard-line)] bg-white/70 p-4 dark:bg-white/5">
+                                <div className="text-[11px] font-bold uppercase tracking-[0.24em] text-[var(--dashboard-muted)]">
+                                    Signed in
+                                </div>
+                                <div className="mt-2 text-sm font-semibold text-[var(--dashboard-heading)]">
+                                    {user.name}
+                                </div>
+                                <div className="truncate text-xs text-[var(--dashboard-muted)]">
+                                    {user.email}
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </aside>
 
-                <main className="flex-1">
-                    <div className="px-4 py-4 sm:px-6 lg:px-8">
-                        <div className="rounded-[32px] border border-white/50 bg-[var(--dashboard-panel)]/88 p-4 shadow-[0_28px_80px_rgba(15,23,42,0.12)] backdrop-blur xl:p-6">
-                            <div className="pointer-events-none absolute inset-x-10 top-0 hidden h-px bg-gradient-to-r from-transparent via-white/70 to-transparent xl:block" />
-                            <div className="mb-5 flex items-center justify-between gap-3 rounded-[24px] border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-3 md:hidden">
+                <main className="relative flex-1">
+                    <div className="sticky top-0 z-30 border-b border-white/20 bg-[color:var(--dashboard-topbar-foreground)]/0 px-4 py-4 text-[var(--dashboard-topbar-foreground)] sm:px-6 lg:px-8">
+                        <div className="overflow-hidden rounded-[28px] border border-white/15 bg-[var(--dashboard-topbar)] px-4 py-4 shadow-[0_24px_60px_rgba(76,29,149,0.24)] sm:px-6 lg:px-7">
+                            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                                 <div className="flex items-center gap-3">
-                                    <div
-                                        className={clsx(
-                                            'flex size-11 items-center justify-center rounded-2xl text-white shadow-lg',
-                                            accentClassName,
-                                        )}
+                                    <button
+                                        type="button"
+                                        onClick={() => setMobileNavOpen((value) => !value)}
+                                        className="inline-flex size-11 items-center justify-center rounded-[16px] border border-white/15 bg-white/12 xl:hidden"
+                                        aria-label={mobileNavOpen ? 'Close sidebar menu' : 'Open sidebar menu'}
                                     >
-                                        <MonitorCog className="size-5" />
+                                        {mobileNavOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+                                    </button>
+                                    <div className="hidden min-w-[240px] items-center gap-3 rounded-[18px] border border-white/15 bg-white/12 px-4 py-3 md:flex">
+                                        <Search className="size-4 text-white/80" />
+                                        <span className="text-sm text-white/85">
+                                            Search dashboard, schools, plans, or updates
+                                        </span>
                                     </div>
-                                    <div>
-                                        <div className="text-xs tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
+                                    <div className="md:hidden">
+                                        <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/70">
                                             {panelLabel}
                                         </div>
-                                        <div className="font-semibold text-[var(--dashboard-heading)]">
-                                            {title}
+                                        <div className="text-sm font-semibold text-white">
+                                            {currentSection}
                                         </div>
                                     </div>
                                 </div>
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        setMobileNavOpen((value) => !value)
-                                    }
-                                    className="inline-flex size-11 items-center justify-center rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)]"
-                                    aria-label={
-                                        mobileNavOpen
-                                            ? 'Close sidebar menu'
-                                            : 'Open sidebar menu'
-                                    }
-                                >
-                                    {mobileNavOpen ? (
-                                        <X className="size-5" />
-                                    ) : (
-                                        <Menu className="size-5" />
-                                    )}
-                                </button>
-                            </div>
 
-                            {mobileNavOpen && (
-                                <div className="mb-5 rounded-[28px] border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-4 md:hidden">
-                                    <nav className="space-y-2">
-                                        {navLinks.map((link) => {
-                                            const isActive =
-                                                currentPath.startsWith(
-                                                    new URL(
-                                                        toUrl(link.href),
-                                                        typeof window ===
-                                                            'undefined'
-                                                            ? 'http://localhost'
-                                                            : window.location
-                                                                  .origin,
-                                                    ).pathname,
-                                                );
-
-                                            return (
-                                                <Link
-                                                    key={`mobile-${toUrl(link.href)}`}
-                                                    href={link.href}
-                                                    className={clsx(
-                                                        'flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-medium',
-                                                        isActive
-                                                            ? 'bg-[var(--dashboard-button)] text-[var(--dashboard-button-foreground)]'
-                                                            : 'bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)]',
-                                                    )}
-                                                    onClick={() =>
-                                                        setMobileNavOpen(false)
-                                                    }
-                                                >
-                                                    <link.icon className="size-5 shrink-0" />
-                                                    <span>{link.label}</span>
-                                                </Link>
-                                            );
-                                        })}
-                                    </nav>
-                                </div>
-                            )}
-
-                            <header className="flex flex-col gap-4 border-b border-[var(--dashboard-line)] pb-5 md:flex-row md:items-center md:justify-between">
-                                <div>
-                                    <div className="text-xs font-semibold tracking-[0.28em] text-[var(--dashboard-muted)] uppercase">
-                                        {panelLabel}
-                                    </div>
-                                    <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--dashboard-heading)]">
-                                        {title}
-                                    </h1>
-                                    <p className="mt-2 max-w-2xl text-sm text-[var(--dashboard-muted)]">
-                                        {subtitle}
-                                    </p>
-                                </div>
-
-                                <div className="flex flex-wrap items-center gap-3">
-                                    <div className="rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
-                                        <div className="text-xs tracking-[0.24em] text-[var(--dashboard-muted)] uppercase">
+                                <div className="flex items-center justify-between gap-3 sm:justify-end">
+                                    <div className="hidden min-w-0 text-right sm:block">
+                                        <div className="text-xs text-white/70">
                                             Workspace
                                         </div>
-                                        <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
-                                            {host}
+                                        <div className="truncate text-sm font-semibold text-white">
+                                            {title}
                                         </div>
                                     </div>
 
                                     <button
                                         type="button"
-                                        onClick={() =>
-                                            setShowNotifications(
-                                                (value) => !value,
-                                            )
-                                        }
-                                        className="inline-flex size-11 items-center justify-center rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] transition hover:border-[var(--dashboard-line)]/80"
+                                        onClick={() => setShowNotifications((value) => !value)}
+                                        className="inline-flex size-11 items-center justify-center rounded-[16px] border border-white/15 bg-white/12"
                                         aria-label="Open notifications"
                                     >
-                                        <Bell className="size-5" />
+                                        <Bell className="size-4" />
                                     </button>
 
                                     <DropdownMenu>
                                         <DropdownMenuTrigger asChild>
                                             <button
                                                 type="button"
-                                                className="inline-flex size-11 items-center justify-center rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] transition hover:border-[var(--dashboard-line)]/80"
+                                                className="inline-flex size-11 items-center justify-center rounded-[16px] border border-white/15 bg-white/12"
                                                 aria-label="Open appearance menu"
                                             >
-                                                {resolvedAppearance ===
-                                                'dark' ? (
-                                                    <Moon className="size-5" />
-                                                ) : resolvedAppearance ===
-                                                  'eye-protection' ? (
-                                                    <Eye className="size-5" />
+                                                {resolvedAppearance === 'dark' ? (
+                                                    <Moon className="size-4" />
+                                                ) : resolvedAppearance === 'eye-protection' ? (
+                                                    <Eye className="size-4" />
                                                 ) : (
-                                                    <SunMedium className="size-5" />
+                                                    <SunMedium className="size-4" />
                                                 )}
                                             </button>
                                         </DropdownMenuTrigger>
-
                                         <DropdownMenuContent
                                             align="end"
-                                            className="w-52 rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-2 shadow-[0_20px_60px_rgba(15,23,42,0.16)]"
+                                            className="w-48 rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-2"
                                         >
-                                            <DropdownMenuLabel className="px-3 py-2 text-[var(--dashboard-heading)]">
+                                            <DropdownMenuLabel className="text-[var(--dashboard-heading)]">
                                                 Appearance
                                             </DropdownMenuLabel>
                                             <DropdownMenuSeparator />
-                                            {appearanceOptions.map(
-                                                ({
-                                                    label,
-                                                    value,
-                                                    icon: Icon,
-                                                }) => (
-                                                    <DropdownMenuItem
-                                                        key={value}
-                                                        className={clsx(
-                                                            'cursor-pointer rounded-xl px-3 py-2 text-[var(--dashboard-heading)]',
-                                                            resolvedAppearance ===
-                                                                value &&
-                                                                'bg-[var(--dashboard-chip)] font-semibold',
-                                                        )}
-                                                        onClick={() =>
-                                                            updateAppearance(
-                                                                value,
-                                                            )
-                                                        }
-                                                    >
-                                                        <Icon className="mr-2 size-4" />
-                                                        {label}
-                                                    </DropdownMenuItem>
-                                                ),
-                                            )}
+                                            {appearanceOptions.map(({ label, value, icon: Icon }) => (
+                                                <DropdownMenuItem
+                                                    key={value}
+                                                    className={clsx(
+                                                        'cursor-pointer rounded-[12px] text-[var(--dashboard-heading)]',
+                                                        resolvedAppearance === value &&
+                                                            'bg-[var(--dashboard-chip)] font-semibold',
+                                                    )}
+                                                    onClick={() => updateAppearance(value)}
+                                                >
+                                                    <Icon className="mr-2 size-4" />
+                                                    {label}
+                                                </DropdownMenuItem>
+                                            ))}
                                         </DropdownMenuContent>
                                     </DropdownMenu>
 
@@ -394,48 +339,27 @@ export default function DashboardShell({
                                             <DropdownMenuTrigger asChild>
                                                 <button
                                                     type="button"
-                                                    className="inline-flex size-11 items-center justify-center rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] transition hover:border-[var(--dashboard-line)]/80"
+                                                    className="inline-flex size-11 items-center justify-center overflow-hidden rounded-full border-2 border-white/35"
                                                     aria-label="Open profile menu"
                                                 >
-                                                    <Avatar className="size-9 ring-2 ring-white/40">
-                                                        <AvatarImage
-                                                            src={
-                                                                user.avatar as
-                                                                    | string
-                                                                    | undefined
-                                                            }
-                                                            alt={user.name}
-                                                        />
-                                                        <AvatarFallback className="bg-[var(--dashboard-button)] text-[var(--dashboard-button-foreground)]">
-                                                            {getInitials(
-                                                                user.name ??
-                                                                    'U',
-                                                            )}
+                                                    <Avatar className="size-11">
+                                                        <AvatarImage src={user.avatar} alt={user.name} />
+                                                        <AvatarFallback className="bg-violet-100 text-violet-700">
+                                                            {getInitials(user.name ?? 'U')}
                                                         </AvatarFallback>
                                                     </Avatar>
                                                 </button>
                                             </DropdownMenuTrigger>
-
                                             <DropdownMenuContent
                                                 align="end"
-                                                className="w-72 rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-2 shadow-[0_20px_60px_rgba(15,23,42,0.16)]"
+                                                className="w-72 rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-2"
                                             >
                                                 <DropdownMenuLabel className="px-3 py-3">
                                                     <div className="flex items-center gap-3">
                                                         <Avatar className="size-11">
-                                                            <AvatarImage
-                                                                src={
-                                                                    user.avatar as
-                                                                        | string
-                                                                        | undefined
-                                                                }
-                                                                alt={user.name}
-                                                            />
-                                                            <AvatarFallback className="bg-[var(--dashboard-button)] text-[var(--dashboard-button-foreground)]">
-                                                                {getInitials(
-                                                                    user.name ??
-                                                                        'U',
-                                                                )}
+                                                            <AvatarImage src={user.avatar} alt={user.name} />
+                                                            <AvatarFallback className="bg-violet-100 text-violet-700">
+                                                                {getInitials(user.name ?? 'U')}
                                                             </AvatarFallback>
                                                         </Avatar>
                                                         <div className="min-w-0">
@@ -452,13 +376,8 @@ export default function DashboardShell({
                                                 <DropdownMenuItem asChild>
                                                     <Link
                                                         href={editProfile()}
-                                                        className="cursor-pointer rounded-xl px-3 py-2 text-[var(--dashboard-heading)]"
+                                                        className="cursor-pointer rounded-[12px] px-3 py-2 text-[var(--dashboard-heading)]"
                                                         prefetch
-                                                        onClick={() =>
-                                                            setMobileNavOpen(
-                                                                false,
-                                                            )
-                                                        }
                                                     >
                                                         <UserCircle2 className="mr-2 size-4" />
                                                         Show Profile
@@ -467,7 +386,7 @@ export default function DashboardShell({
                                                 <DropdownMenuItem asChild>
                                                     <Link
                                                         href={editProfile()}
-                                                        className="cursor-pointer rounded-xl px-3 py-2 text-[var(--dashboard-heading)]"
+                                                        className="cursor-pointer rounded-[12px] px-3 py-2 text-[var(--dashboard-heading)]"
                                                     >
                                                         <PencilLine className="mr-2 size-4" />
                                                         Update Profile
@@ -478,7 +397,7 @@ export default function DashboardShell({
                                                     <button
                                                         type="button"
                                                         onClick={handleLogout}
-                                                        className="w-full cursor-pointer rounded-xl px-3 py-2 text-left text-red-600 dark:text-red-300"
+                                                        className="w-full cursor-pointer rounded-[12px] px-3 py-2 text-left text-red-600 dark:text-red-300"
                                                     >
                                                         <LogOut className="mr-2 size-4" />
                                                         Logout
@@ -488,61 +407,169 @@ export default function DashboardShell({
                                         </DropdownMenu>
                                     )}
                                 </div>
-                            </header>
-
-                            {(flash?.success || flash?.error) && (
-                                <div className="mt-5 space-y-3">
-                                    {flash?.success && (
-                                        <div className="rounded-2xl border border-emerald-400/30 bg-emerald-500/12 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-200">
-                                            {flash.success}
-                                        </div>
-                                    )}
-                                    {flash?.error && (
-                                        <div className="rounded-2xl border border-rose-400/30 bg-rose-500/12 px-4 py-3 text-sm text-rose-700 dark:text-rose-200">
-                                            {flash.error}
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-
-                            {showNotifications && (
-                                <div className="mt-5 rounded-[28px] border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-5 shadow-[0_18px_50px_rgba(15,23,42,0.08)] ring-1 ring-white/30">
-                                    <div className="flex items-start justify-between gap-4">
-                                        <div>
-                                            <div className="text-xs font-semibold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
-                                                Notification Details
-                                            </div>
-                                            <h2 className="mt-2 text-lg font-semibold text-[var(--dashboard-heading)]">
-                                                Recent account and dashboard
-                                                alerts
-                                            </h2>
-                                        </div>
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                setShowNotifications(false)
-                                            }
-                                            className="rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-sm text-[var(--dashboard-heading)]"
-                                        >
-                                            Close
-                                        </button>
-                                    </div>
-
-                                    <div className="mt-4 grid gap-3 md:grid-cols-3">
-                                        {notificationItems.map((item) => (
-                                            <div
-                                                key={item}
-                                                className="rounded-[22px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-4 text-sm text-[var(--dashboard-heading)]"
-                                            >
-                                                {item}
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-
-                            <div className="mt-6">{children}</div>
+                            </div>
                         </div>
+                    </div>
+
+                    {mobileNavOpen && (
+                        <div className="px-4 pb-2 sm:px-6 lg:px-8 xl:hidden">
+                            <div className="rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(246,241,255,0.96))] p-4 shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(17,26,44,0.96))]">
+                                <div className="mb-4 flex items-center justify-between">
+                                    <div>
+                                        <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
+                                            Navigation
+                                        </div>
+                                        <div className="mt-1 text-sm font-semibold text-[var(--dashboard-heading)]">
+                                            Switch sections quickly
+                                        </div>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setMobileNavOpen(false)}
+                                        className="inline-flex size-10 items-center justify-center rounded-[14px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]"
+                                    >
+                                        <X className="size-4 text-[var(--dashboard-heading)]" />
+                                    </button>
+                                </div>
+                                <nav className="space-y-2">
+                                    {navLinks.map((link) => {
+                                        const isActive = currentPath.startsWith(
+                                            new URL(
+                                                toUrl(link.href),
+                                                typeof window === 'undefined'
+                                                    ? 'http://localhost'
+                                                    : window.location.origin,
+                                            ).pathname,
+                                        );
+
+                                        return (
+                                            <Link
+                                                key={`mobile-${toUrl(link.href)}`}
+                                                href={link.href}
+                                                className={clsx(
+                                                    'flex items-center gap-3 rounded-[18px] px-4 py-3 text-sm',
+                                                    isActive
+                                                        ? 'bg-[linear-gradient(135deg,rgba(109,40,217,0.12),rgba(79,70,229,0.18))] text-[var(--dashboard-heading)]'
+                                                        : 'bg-[var(--dashboard-chip)]/80 text-[var(--dashboard-heading)]',
+                                                )}
+                                                onClick={() => setMobileNavOpen(false)}
+                                            >
+                                                <span
+                                                    className={clsx(
+                                                        'flex size-10 items-center justify-center rounded-[14px]',
+                                                        isActive
+                                                            ? accentClassName
+                                                            : 'bg-white/80 dark:bg-white/5',
+                                                    )}
+                                                >
+                                                    <link.icon
+                                                        className={clsx(
+                                                            'size-4',
+                                                            isActive && 'text-white',
+                                                        )}
+                                                    />
+                                                </span>
+                                                <div className="min-w-0">
+                                                    <div className="font-semibold">
+                                                        {link.label}
+                                                    </div>
+                                                    <div className="text-xs text-[var(--dashboard-muted)]">
+                                                        {isActive ? 'Currently open' : 'Open section'}
+                                                    </div>
+                                                </div>
+                                            </Link>
+                                        );
+                                    })}
+                                </nav>
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
+                        <div className="relative mb-6 overflow-hidden rounded-[30px] border border-[var(--dashboard-line)] bg-[linear-gradient(135deg,rgba(255,255,255,0.92),rgba(246,240,255,0.9))] px-5 py-5 shadow-[var(--dashboard-shadow)] sm:px-6 sm:py-6 dark:bg-[linear-gradient(135deg,rgba(17,26,44,0.98),rgba(22,34,56,0.94))]">
+                            <div className="pointer-events-none absolute right-0 top-0 h-40 w-40 rounded-full bg-white/35 blur-3xl dark:bg-sky-400/10" />
+                            <div className="relative grid gap-5 xl:grid-cols-[minmax(0,1fr)_280px] xl:items-center">
+                                <div>
+                                    <div className="inline-flex items-center gap-2 rounded-full border border-[var(--dashboard-line)] bg-white/70 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)] dark:bg-white/5">
+                                        <Sparkles className="size-3.5" />
+                                        {panelLabel}
+                                    </div>
+                                    <h1 className="mt-4 text-2xl font-semibold tracking-[-0.04em] text-[var(--dashboard-heading)] sm:text-3xl">
+                                        {title}
+                                    </h1>
+                                    <p className="mt-3 max-w-3xl text-sm leading-7 text-[var(--dashboard-muted)] sm:text-[15px]">
+                                        {subtitle}
+                                    </p>
+                                </div>
+                                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+                                    <div className="rounded-[22px] border border-[var(--dashboard-line)] bg-white/70 px-4 py-4 dark:bg-white/5">
+                                        <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
+                                            Active section
+                                        </div>
+                                        <div className="mt-2 text-lg font-semibold text-[var(--dashboard-heading)]">
+                                            {currentSection}
+                                        </div>
+                                    </div>
+                                    <div className="rounded-[22px] border border-[var(--dashboard-line)] bg-white/70 px-4 py-4 dark:bg-white/5">
+                                        <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
+                                            Welcome back
+                                        </div>
+                                        <div className="mt-2 truncate text-lg font-semibold text-[var(--dashboard-heading)]">
+                                            {user?.name ?? 'Admin'}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {(flash?.success || flash?.error) && (
+                            <div className="mb-6 space-y-3">
+                                {flash?.success && (
+                                    <div className="rounded-[18px] border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
+                                        {flash.success}
+                                    </div>
+                                )}
+                                {flash?.error && (
+                                    <div className="rounded-[18px] border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200">
+                                        {flash.error}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {showNotifications && (
+                            <div className="mb-6 rounded-[24px] border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-5 shadow-[var(--dashboard-shadow)] sm:p-6">
+                                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                                    <div>
+                                        <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
+                                            Notifications
+                                        </div>
+                                        <h2 className="mt-2 text-lg font-semibold text-[var(--dashboard-heading)]">
+                                            Recent updates
+                                        </h2>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowNotifications(false)}
+                                        className="rounded-[14px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-sm text-[var(--dashboard-heading)]"
+                                    >
+                                        Close
+                                    </button>
+                                </div>
+                                <div className="mt-5 grid gap-3 md:grid-cols-3">
+                                    {notificationItems.map((item) => (
+                                        <div
+                                            key={item}
+                                            className="rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/70 px-4 py-4 text-sm text-[var(--dashboard-heading)]"
+                                        >
+                                            {item}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {children}
                     </div>
                 </main>
             </div>

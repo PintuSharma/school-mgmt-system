@@ -27,10 +27,10 @@ export default function AdminLayout({
     return (
         <DashboardShell
             title={title}
-            subtitle="Track tenant growth, plan adoption, approvals, and platform momentum from one modern control room."
+            subtitle="Track tenant growth, approvals, subscription health, and launch momentum from a polished super admin command center."
             panelLabel="Super Admin"
             navLinks={navLinks}
-            accentClassName="bg-gradient-to-br from-sky-500 via-cyan-400 to-indigo-500"
+            accentClassName="bg-gradient-to-br from-violet-600 via-indigo-600 to-fuchsia-500"
         >
             {children}
         </DashboardShell>
