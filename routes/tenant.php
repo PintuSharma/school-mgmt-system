@@ -9,6 +9,7 @@ use App\Http\Controllers\Tenant\ClassController;
 use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\ExamController;
 use App\Http\Controllers\Tenant\FeeController;
+use App\Http\Controllers\Tenant\HomeSliderController;
 use App\Http\Controllers\Tenant\PublicSiteController;
 use App\Http\Controllers\Tenant\StudentController;
 use App\Http\Controllers\Tenant\SubjectController;
@@ -50,6 +51,8 @@ Route::middleware([
         Route::get('dashboard', DashboardController::class)->name('tenant.dashboard');
         Route::get('website-settings', [WebsiteSettingsController::class, 'edit'])->name('tenant.website-settings.edit');
         Route::patch('website-settings', [WebsiteSettingsController::class, 'update'])->name('tenant.website-settings.update');
+        Route::get('home-slider', [HomeSliderController::class, 'edit'])->name('tenant.home-sliders.edit');
+        Route::patch('home-slider', [HomeSliderController::class, 'update'])->name('tenant.home-sliders.update');
         Route::get('students', [StudentController::class, 'index'])->name('tenant.students.index');
         Route::get('teachers', [TeacherController::class, 'index'])->name('tenant.teachers.index');
         Route::get('classes', [ClassController::class, 'index'])->name('tenant.classes.index');

@@ -16,7 +16,9 @@ use Inertia\Inertia;
 
 class TenantController extends Controller
 {
-    public function __construct(protected TenantProvisioner $tenantProvisioner)
+    public function __construct(
+        protected TenantProvisioner $tenantProvisioner,
+    )
     {
     }
 

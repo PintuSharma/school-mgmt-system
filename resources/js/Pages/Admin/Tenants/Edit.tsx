@@ -54,6 +54,14 @@ export default function TenantEdit({ tenant, plans, themes }: Props) {
                     title={`Edit tenant: ${tenant.name}`}
                     description={`Tenant ID: ${tenant.id}`}
                 >
+                    <div className="mb-4">
+                        <Link
+                            href={`/admin/tenants/${tenant.id}/home-slider`}
+                            className="btn btn-outline-primary"
+                        >
+                            Manage homepage slider
+                        </Link>
+                    </div>
                     <form
                         onSubmit={(event) => {
                             event.preventDefault();
@@ -265,7 +273,6 @@ export default function TenantEdit({ tenant, plans, themes }: Props) {
                                 }
                             />
                         </div>
-
                         <div className="d-flex gap-2">
                             <button
                                 type="submit"

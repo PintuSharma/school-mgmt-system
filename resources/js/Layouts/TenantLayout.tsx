@@ -5,6 +5,7 @@ import {
     CreditCard,
     GraduationCap,
     LayoutDashboard,
+    MonitorPlay,
     Settings2,
     Users,
 } from 'lucide-react';
@@ -14,6 +15,7 @@ import DashboardShell from '@/Components/DashboardShell';
 const navLinks = [
     { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { href: '/website-settings', label: 'Website Settings', icon: Settings2 },
+    { href: '/home-slider', label: 'Home Slider', icon: MonitorPlay },
     { href: '/blogs/manage', label: 'Blogs', icon: BookText },
     { href: '/students', label: 'Students', icon: GraduationCap },
     { href: '/teachers', label: 'Teachers', icon: Users },

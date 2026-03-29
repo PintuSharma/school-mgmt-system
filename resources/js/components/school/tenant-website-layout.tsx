@@ -10,6 +10,7 @@ type TenantWebsiteLayoutProps = SchoolWebsiteProps & {
     eyebrow?: string;
     title: string;
     intro: string;
+    heroContent?: React.ReactNode;
 };
 
 export default function TenantWebsiteLayout({
@@ -22,6 +23,7 @@ export default function TenantWebsiteLayout({
     eyebrow,
     title,
     intro,
+    heroContent,
 }: TenantWebsiteLayoutProps) {
     const [menuOpen, setMenuOpen] = React.useState(false);
 
@@ -105,30 +107,34 @@ export default function TenantWebsiteLayout({
                 <section className="relative overflow-hidden">
                     <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-[1.15fr_0.85fr] md:py-18">
                         <div>
-                            <div
-                                className="inline-flex rounded-full border border-white/70 px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em]"
-                                style={{ backgroundColor: '#ffffffd6', color: school.theme.ink }}
-                            >
-                                {eyebrow ?? school.board}
-                            </div>
-                            <h1 className="mt-6 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">{title}</h1>
-                            <p className="mt-5 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">{intro}</p>
+                            {heroContent ?? (
+                                <>
+                                    <div
+                                        className="inline-flex rounded-full border border-white/70 px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em]"
+                                        style={{ backgroundColor: '#ffffffd6', color: school.theme.ink }}
+                                    >
+                                        {eyebrow ?? school.board}
+                                    </div>
+                                    <h1 className="mt-6 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">{title}</h1>
+                                    <p className="mt-5 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">{intro}</p>
 
-                            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                                <Button
-                                    asChild
-                                    size="lg"
-                                    className="border-0 text-white"
-                                    style={{ background: `linear-gradient(135deg, ${school.theme.primary}, ${school.theme.secondary})` }}
-                                >
-                                    <Link href={authenticated ? links.dashboard : links.login}>
-                                        {authenticated ? 'Open Dashboard' : 'Enter Portal'}
-                                    </Link>
-                                </Button>
-                                <Button asChild variant="outline" size="lg" className="bg-white/80">
-                                    <Link href={page.nav[6]?.href ?? links.login}>Contact School</Link>
-                                </Button>
-                            </div>
+                                    <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                                        <Button
+                                            asChild
+                                            size="lg"
+                                            className="border-0 text-white"
+                                            style={{ background: `linear-gradient(135deg, ${school.theme.primary}, ${school.theme.secondary})` }}
+                                        >
+                                            <Link href={authenticated ? links.dashboard : links.login}>
+                                                {authenticated ? 'Open Dashboard' : 'Enter Portal'}
+                                            </Link>
+                                        </Button>
+                                        <Button asChild variant="outline" size="lg" className="bg-white/80">
+                                            <Link href={page.nav[6]?.href ?? links.login}>Contact School</Link>
+                                        </Button>
+                                    </div>
+                                </>
+                            )}
 
                             <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                                 {sections.stats.map((item) => (

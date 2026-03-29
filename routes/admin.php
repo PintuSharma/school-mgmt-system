@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\BlogController;
 use App\Http\Controllers\Admin\PlanController;
 use App\Http\Controllers\Admin\SchoolWebsiteRequestController;
 use App\Http\Controllers\Admin\TenantController;
+use App\Http\Controllers\Admin\TenantHomeSliderController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
 
@@ -22,6 +23,8 @@ Route::middleware(['web', 'central.domain', 'auth'])
         Route::post('tenants', [TenantController::class, 'store'])->name('tenants.store');
         Route::get('tenants/{tenant}/edit', [TenantController::class, 'edit'])->name('tenants.edit');
         Route::patch('tenants/{tenant}', [TenantController::class, 'update'])->name('tenants.update');
+        Route::get('tenants/{tenant}/home-slider', [TenantHomeSliderController::class, 'edit'])->name('tenants.home-sliders.edit');
+        Route::patch('tenants/{tenant}/home-slider', [TenantHomeSliderController::class, 'update'])->name('tenants.home-sliders.update');
         Route::delete('tenants/{tenant}', [TenantController::class, 'destroy'])->name('tenants.destroy');
         Route::get('plans', [PlanController::class, 'index'])->name('plans.index');
         Route::post('plans', [PlanController::class, 'store'])->name('plans.store');

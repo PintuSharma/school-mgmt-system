@@ -89,6 +89,12 @@ export default function TenantIndex({ tenants }: IndexProps) {
                                                 Edit
                                             </Link>
                                             <Link
+                                                href={`/admin/tenants/${tenant.id}/home-slider`}
+                                                className="inline-flex rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
+                                            >
+                                                Slider
+                                            </Link>
+                                            <Link
                                                 href={
                                                     admin.tenants.destroy({
                                                         tenant: tenant.id,

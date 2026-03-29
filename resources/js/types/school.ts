@@ -32,6 +32,26 @@ export type SchoolTheme = {
     ink: string;
 };
 
+export type SchoolHeroSlideImage = {
+    image_url: string;
+    alt_text: string | null;
+};
+
+export type SchoolHeroSlide = {
+    id: string;
+    badge: string | null;
+    title: string | null;
+    description: string | null;
+    primary_label: string | null;
+    primary_href: string | null;
+    secondary_label: string | null;
+    secondary_href: string | null;
+    image_url: string | null;
+    images: SchoolHeroSlideImage[];
+    tone: string;
+    is_active: boolean;
+};
+
 export type SchoolProfile = {
     name: string;
     short_name: string;
@@ -50,6 +70,7 @@ export type SchoolProfile = {
     plan_label: string | null;
     domain: string;
     theme: SchoolTheme;
+    hero_slides: SchoolHeroSlide[];
 };
 
 export type SchoolSections = {

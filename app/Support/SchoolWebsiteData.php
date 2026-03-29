@@ -9,6 +9,10 @@ use Illuminate\Support\Str;
 
 class SchoolWebsiteData
 {
+    public function __construct(protected HomeSliderRepository $homeSliderRepository)
+    {
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -66,6 +70,7 @@ class SchoolWebsiteData
         $profile['programs'] = $this->resolvePrograms($profile, $tenantData);
         $profile['facilities'] = $this->resolveFacilities($profile, $tenantData);
         $profile['announcements'] = $this->resolveAnnouncements($profile, $tenantData);
+        $profile['hero_slides'] = $this->resolveHeroSlides($profile, $tenantData);
         $profile['admission_steps'] = $this->resolveAdmissionSteps($profile);
         $profile['documents_required'] = $this->resolveDocumentsRequired($profile);
         $profile['blog_posts'] = $this->resolveBlogPosts($profile);
@@ -201,6 +206,34 @@ class SchoolWebsiteData
             'Admissions are open for the upcoming session.',
             'Quarterly assessment schedule will be shared through the portal.',
             'Uniform and transport help desk is available every working Saturday.',
+        ]);
+    }
+
+    /**
+     * @param array<string, mixed> $profile
+     * @param array<string, mixed> $tenantData
+     * @return array<int, array<string, mixed>>
+     */
+    protected function resolveHeroSlides(array $profile, array $tenantData): array
+    {
+        $tenant = tenant();
+
+        if ($tenant instanceof Tenant) {
+            return $this->homeSliderRepository->currentTenantSlides([
+                'name' => $profile['name'] ?? null,
+                'hero_title' => $profile['hero_title'] ?? null,
+                'hero_description' => $profile['hero_description'] ?? null,
+                'admission_note' => $profile['admission_note'] ?? null,
+                'announcements' => $profile['announcements'] ?? [],
+            ]);
+        }
+
+        return HomeSliderData::sanitize(Arr::get($tenantData, 'hero_slides'), [
+            'name' => $profile['name'] ?? null,
+            'hero_title' => $profile['hero_title'] ?? null,
+            'hero_description' => $profile['hero_description'] ?? null,
+            'admission_note' => $profile['admission_note'] ?? null,
+            'announcements' => $profile['announcements'] ?? [],
         ]);
     }
 
