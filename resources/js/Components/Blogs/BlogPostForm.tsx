@@ -49,14 +49,17 @@ export default function BlogPostForm({
     return (
         <div className="row">
             <div className="col-lg-9">
-                <div className="card shadow-sm">
-                    <div className="card-body">
-                        <div className="d-flex justify-content-between align-items-start gap-3 mb-4">
-                            <div>
-                                <h1 className="h3 mb-1">{title}</h1>
-                                <p className="mb-0 text-muted">{description}</p>
+                <div className="overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.97),rgba(246,240,255,0.92))] shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(19,31,51,0.94))]">
+                    <div className="px-5 py-5 sm:px-6">
+                        <div className="mb-5 flex items-start justify-between gap-3">
+                            <div className="max-w-2xl">
+                                <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
+                                    Blog Editor
+                                </div>
+                                <h1 className="mt-2 text-2xl font-semibold text-[var(--dashboard-heading)]">{title}</h1>
+                                <p className="mt-2 mb-0 text-sm leading-6 text-[var(--dashboard-muted)]">{description}</p>
                             </div>
-                            <Link href={indexUrl} className="btn btn-outline-secondary">
+                            <Link href={indexUrl} className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline">
                                 Back to blogs
                             </Link>
                         </div>
@@ -75,27 +78,27 @@ export default function BlogPostForm({
                         >
                             <div className="row g-3">
                                 <div className="col-md-8">
-                                    <label className="form-label">Title</label>
+                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Title</label>
                                     <input
-                                        className="form-control"
+                                        className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                         value={form.data.title}
                                         onChange={(event) => form.setData('title', event.target.value)}
                                         required
                                     />
                                 </div>
                                 <div className="col-md-4">
-                                    <label className="form-label">Slug</label>
+                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Slug</label>
                                     <input
-                                        className="form-control"
+                                        className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                         value={form.data.slug}
                                         onChange={(event) => form.setData('slug', event.target.value)}
                                         placeholder="auto-generated-if-empty"
                                     />
                                 </div>
                                 <div className="col-md-4">
-                                    <label className="form-label">Category</label>
+                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Category</label>
                                     <select
-                                        className="form-select"
+                                        className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                         value={form.data.category_id}
                                         onChange={(event) => form.setData('category_id', event.target.value)}
                                     >
@@ -108,9 +111,9 @@ export default function BlogPostForm({
                                     </select>
                                 </div>
                                 <div className="col-md-4">
-                                    <label className="form-label">Status</label>
+                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Status</label>
                                     <select
-                                        className="form-select"
+                                        className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                         value={form.data.status}
                                         onChange={(event) => form.setData('status', event.target.value)}
                                     >
@@ -121,9 +124,9 @@ export default function BlogPostForm({
                                     </select>
                                 </div>
                                 <div className="col-md-4">
-                                    <label className="form-label">Visibility</label>
+                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Visibility</label>
                                     <select
-                                        className="form-select"
+                                        className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                         value={form.data.visibility}
                                         onChange={(event) => form.setData('visibility', event.target.value)}
                                     >
@@ -132,9 +135,9 @@ export default function BlogPostForm({
                                     </select>
                                 </div>
                                 <div className="col-md-6">
-                                    <label className="form-label">Featured image path</label>
+                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Featured image path</label>
                                     <input
-                                        className="form-control"
+                                        className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                         value={form.data.featured_image_path}
                                         onChange={(event) =>
                                             form.setData('featured_image_path', event.target.value)
@@ -143,9 +146,9 @@ export default function BlogPostForm({
                                     />
                                 </div>
                                 <div className="col-md-6">
-                                    <label className="form-label">Featured image alt</label>
+                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Featured image alt</label>
                                     <input
-                                        className="form-control"
+                                        className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                         value={form.data.featured_image_alt}
                                         onChange={(event) =>
                                             form.setData('featured_image_alt', event.target.value)
@@ -153,26 +156,26 @@ export default function BlogPostForm({
                                     />
                                 </div>
                                 <div className="col-md-6">
-                                    <label className="form-label">Meta title</label>
+                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Meta title</label>
                                     <input
-                                        className="form-control"
+                                        className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                         value={form.data.meta_title}
                                         onChange={(event) => form.setData('meta_title', event.target.value)}
                                     />
                                 </div>
                                 <div className="col-md-6">
-                                    <label className="form-label">Published at</label>
+                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Published at</label>
                                     <input
-                                        className="form-control"
+                                        className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                         type="datetime-local"
                                         value={form.data.published_at}
                                         onChange={(event) => form.setData('published_at', event.target.value)}
                                     />
                                 </div>
                                 <div className="col-12">
-                                    <label className="form-label">Meta description</label>
+                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Meta description</label>
                                     <textarea
-                                        className="form-control"
+                                        className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                         rows={2}
                                         value={form.data.meta_description}
                                         onChange={(event) =>
@@ -181,26 +184,26 @@ export default function BlogPostForm({
                                     />
                                 </div>
                                 <div className="col-12">
-                                    <label className="form-label">Canonical URL</label>
+                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Canonical URL</label>
                                     <input
-                                        className="form-control"
+                                        className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                         value={form.data.canonical_url}
                                         onChange={(event) => form.setData('canonical_url', event.target.value)}
                                     />
                                 </div>
                                 <div className="col-12">
-                                    <label className="form-label">Excerpt</label>
+                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Excerpt</label>
                                     <textarea
-                                        className="form-control"
+                                        className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                         rows={3}
                                         value={form.data.excerpt}
                                         onChange={(event) => form.setData('excerpt', event.target.value)}
                                     />
                                 </div>
                                 <div className="col-12">
-                                    <label className="form-label">Content</label>
+                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Content</label>
                                     <textarea
-                                        className="form-control"
+                                        className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                         rows={14}
                                         value={form.data.content}
                                         onChange={(event) => form.setData('content', event.target.value)}
@@ -208,9 +211,9 @@ export default function BlogPostForm({
                                     />
                                 </div>
                                 <div className="col-12">
-                                    <label className="form-label">Tags</label>
+                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Tags</label>
                                     <select
-                                        className="form-select"
+                                        className="block min-h-[150px] w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                         multiple
                                         value={form.data.tag_ids}
                                         onChange={(event) => {
@@ -226,12 +229,12 @@ export default function BlogPostForm({
                                             </option>
                                         ))}
                                     </select>
-                                    <small className="text-muted">
+                                    <small className="text-[var(--dashboard-muted)]">
                                         Hold Ctrl or Cmd to select multiple tags.
                                     </small>
                                 </div>
                                 <div className="col-md-6">
-                                    <div className="form-check mt-2">
+                                    <div className="form-check mt-2 text-[var(--dashboard-heading)]">
                                         <input
                                             id="is_featured"
                                             className="form-check-input"
@@ -247,7 +250,7 @@ export default function BlogPostForm({
                                     </div>
                                 </div>
                                 <div className="col-md-6">
-                                    <div className="form-check mt-2">
+                                    <div className="form-check mt-2 text-[var(--dashboard-heading)]">
                                         <input
                                             id="allow_comments"
                                             className="form-check-input"
@@ -265,10 +268,10 @@ export default function BlogPostForm({
                             </div>
 
                             <div className="d-flex gap-2 mt-4">
-                                <button type="submit" className="btn btn-primary" disabled={form.processing}>
+                                <button type="submit" className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:opacity-60" disabled={form.processing}>
                                     {method === 'patch' ? 'Update post' : 'Create post'}
                                 </button>
-                                <Link href={indexUrl} className="btn btn-outline-secondary">
+                                <Link href={indexUrl} className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline">
                                     Cancel
                                 </Link>
                             </div>

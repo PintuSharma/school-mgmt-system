@@ -101,14 +101,17 @@ export default function BlogDashboard({
     return (
         <div className="row g-4">
             <div className="col-12">
-                <div className="card shadow-sm">
-                    <div className="card-body">
-                        <div className="d-flex justify-content-between gap-3 flex-wrap mb-4">
-                            <div>
-                                <h1 className="h3 mb-1">{heading}</h1>
-                                <p className="mb-0 text-muted">{description}</p>
+                <div className="overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.97),rgba(246,240,255,0.92))] shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(19,31,51,0.94))]">
+                    <div className="px-5 py-5 sm:px-6">
+                        <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+                            <div className="max-w-2xl">
+                                <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
+                                    Content Studio
+                                </div>
+                                <h1 className="mt-2 text-2xl font-semibold text-[var(--dashboard-heading)]">{heading}</h1>
+                                <p className="mt-2 mb-0 text-sm leading-6 text-[var(--dashboard-muted)]">{description}</p>
                             </div>
-                            <Link href={routes.create} className="btn btn-primary">
+                            <Link href={routes.create} className="inline-flex items-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-2.5 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-lg transition hover:opacity-95">
                                 Create blog post
                             </Link>
                         </div>
@@ -164,9 +167,9 @@ export default function BlogDashboard({
             </div>
 
             <div className="col-lg-6">
-                <div className="card shadow-sm h-100">
-                    <div className="card-body">
-                        <h2 className="h5 mb-3">Categories</h2>
+                <div className="h-100 overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.97),rgba(246,240,255,0.92))] shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(19,31,51,0.94))]">
+                    <div className="px-5 py-5 sm:px-6">
+                        <h2 className="mb-3 text-lg font-semibold text-[var(--dashboard-heading)]">Categories</h2>
                         <form
                             className="row g-2 mb-4"
                             onSubmit={(event) => {
@@ -179,7 +182,7 @@ export default function BlogDashboard({
                         >
                             <div className="col-md-6">
                                 <input
-                                    className="form-control"
+                                    className="block w-full rounded-[14px] border border-[var(--dashboard-line)] bg-white/80 px-3.5 py-2.5 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                     placeholder="Category name"
                                     value={categoryForm.data.name}
                                     onChange={(event) => categoryForm.setData('name', event.target.value)}
@@ -187,7 +190,7 @@ export default function BlogDashboard({
                             </div>
                             <div className="col-md-6">
                                 <input
-                                    className="form-control"
+                                    className="block w-full rounded-[14px] border border-[var(--dashboard-line)] bg-white/80 px-3.5 py-2.5 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                     placeholder="Slug"
                                     value={categoryForm.data.slug}
                                     onChange={(event) => categoryForm.setData('slug', event.target.value)}
@@ -195,7 +198,7 @@ export default function BlogDashboard({
                             </div>
                             <div className="col-md-8">
                                 <input
-                                    className="form-control"
+                                    className="block w-full rounded-[14px] border border-[var(--dashboard-line)] bg-white/80 px-3.5 py-2.5 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                     placeholder="Description"
                                     value={categoryForm.data.description}
                                     onChange={(event) => categoryForm.setData('description', event.target.value)}
@@ -203,7 +206,7 @@ export default function BlogDashboard({
                             </div>
                             <div className="col-md-4">
                                 <input
-                                    className="form-control"
+                                    className="block w-full rounded-[14px] border border-[var(--dashboard-line)] bg-white/80 px-3.5 py-2.5 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                     type="number"
                                     placeholder="Sort order"
                                     value={categoryForm.data.sort_order}
@@ -213,7 +216,7 @@ export default function BlogDashboard({
                                 />
                             </div>
                             <div className="col-12">
-                                <div className="form-check">
+                                <div className="form-check text-[var(--dashboard-heading)]">
                                     <input
                                         id="new_category_active"
                                         className="form-check-input"
@@ -229,7 +232,7 @@ export default function BlogDashboard({
                                 </div>
                             </div>
                             <div className="col-12">
-                                <button type="submit" className="btn btn-primary btn-sm">
+                                <button type="submit" className="inline-flex rounded-[12px] bg-[var(--dashboard-button)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-button-foreground)] shadow-lg">
                                     Add category
                                 </button>
                             </div>
@@ -240,11 +243,11 @@ export default function BlogDashboard({
                                 const draft = categoryDrafts[category.id] ?? category;
 
                                 return (
-                                    <div key={category.id} className="border rounded p-3">
+                                    <div key={category.id} className="rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/60 p-3">
                                         <div className="row g-2">
                                             <div className="col-md-6">
                                                 <input
-                                                    className="form-control form-control-sm"
+                                                    className="block w-full rounded-[12px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                                     value={draft.name}
                                                     onChange={(event) =>
                                                         setCategoryDrafts((current) => ({
@@ -259,7 +262,7 @@ export default function BlogDashboard({
                                             </div>
                                             <div className="col-md-6">
                                                 <input
-                                                    className="form-control form-control-sm"
+                                                    className="block w-full rounded-[12px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                                     value={draft.slug}
                                                     onChange={(event) =>
                                                         setCategoryDrafts((current) => ({
@@ -274,7 +277,7 @@ export default function BlogDashboard({
                                             </div>
                                             <div className="col-md-8">
                                                 <input
-                                                    className="form-control form-control-sm"
+                                                    className="block w-full rounded-[12px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                                     value={draft.description ?? ''}
                                                     onChange={(event) =>
                                                         setCategoryDrafts((current) => ({
@@ -289,7 +292,7 @@ export default function BlogDashboard({
                                             </div>
                                             <div className="col-md-4">
                                                 <input
-                                                    className="form-control form-control-sm"
+                                                    className="block w-full rounded-[12px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                                     type="number"
                                                     value={draft.sort_order}
                                                     onChange={(event) =>
@@ -304,7 +307,7 @@ export default function BlogDashboard({
                                                 />
                                             </div>
                                             <div className="col-12 d-flex justify-content-between align-items-center">
-                                                <div className="form-check">
+                                                <div className="form-check text-[var(--dashboard-heading)]">
                                                     <input
                                                         id={`category-active-${category.id}`}
                                                         className="form-check-input"
@@ -330,7 +333,7 @@ export default function BlogDashboard({
                                                 <div className="d-flex gap-2">
                                                     <button
                                                         type="button"
-                                                        className="btn btn-sm btn-outline-primary"
+                                                        className="inline-flex rounded-[12px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] dark:bg-white/5"
                                                         onClick={() =>
                                                             router.patch(category.update_url, {
                                                                 name: draft.name,
@@ -345,7 +348,7 @@ export default function BlogDashboard({
                                                     </button>
                                                     <button
                                                         type="button"
-                                                        className="btn btn-sm btn-outline-danger"
+                                                        className="inline-flex rounded-[12px] border border-rose-300/70 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200"
                                                         onClick={() => {
                                                             if (confirm(`Delete category "${category.name}"?`)) {
                                                                 router.delete(category.delete_url);
@@ -366,9 +369,9 @@ export default function BlogDashboard({
             </div>
 
             <div className="col-lg-6">
-                <div className="card shadow-sm h-100">
-                    <div className="card-body">
-                        <h2 className="h5 mb-3">Tags</h2>
+                <div className="h-100 overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.97),rgba(246,240,255,0.92))] shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(19,31,51,0.94))]">
+                    <div className="px-5 py-5 sm:px-6">
+                        <h2 className="mb-3 text-lg font-semibold text-[var(--dashboard-heading)]">Tags</h2>
                         <form
                             className="row g-2 mb-4"
                             onSubmit={(event) => {
@@ -380,7 +383,7 @@ export default function BlogDashboard({
                         >
                             <div className="col-md-6">
                                 <input
-                                    className="form-control"
+                                    className="block w-full rounded-[14px] border border-[var(--dashboard-line)] bg-white/80 px-3.5 py-2.5 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                     placeholder="Tag name"
                                     value={tagForm.data.name}
                                     onChange={(event) => tagForm.setData('name', event.target.value)}
@@ -388,7 +391,7 @@ export default function BlogDashboard({
                             </div>
                             <div className="col-md-6">
                                 <input
-                                    className="form-control"
+                                    className="block w-full rounded-[14px] border border-[var(--dashboard-line)] bg-white/80 px-3.5 py-2.5 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                     placeholder="Slug"
                                     value={tagForm.data.slug}
                                     onChange={(event) => tagForm.setData('slug', event.target.value)}
@@ -396,14 +399,14 @@ export default function BlogDashboard({
                             </div>
                             <div className="col-12">
                                 <input
-                                    className="form-control"
+                                    className="block w-full rounded-[14px] border border-[var(--dashboard-line)] bg-white/80 px-3.5 py-2.5 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                     placeholder="Description"
                                     value={tagForm.data.description}
                                     onChange={(event) => tagForm.setData('description', event.target.value)}
                                 />
                             </div>
                             <div className="col-12">
-                                <button type="submit" className="btn btn-primary btn-sm">
+                                <button type="submit" className="inline-flex rounded-[12px] bg-[var(--dashboard-button)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-button-foreground)] shadow-lg">
                                     Add tag
                                 </button>
                             </div>
@@ -414,11 +417,11 @@ export default function BlogDashboard({
                                 const draft = tagDrafts[tag.id] ?? tag;
 
                                 return (
-                                    <div key={tag.id} className="border rounded p-3">
+                                    <div key={tag.id} className="rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/60 p-3">
                                         <div className="row g-2">
                                             <div className="col-md-6">
                                                 <input
-                                                    className="form-control form-control-sm"
+                                                    className="block w-full rounded-[12px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                                     value={draft.name}
                                                     onChange={(event) =>
                                                         setTagDrafts((current) => ({
@@ -433,7 +436,7 @@ export default function BlogDashboard({
                                             </div>
                                             <div className="col-md-6">
                                                 <input
-                                                    className="form-control form-control-sm"
+                                                    className="block w-full rounded-[12px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                                     value={draft.slug}
                                                     onChange={(event) =>
                                                         setTagDrafts((current) => ({
@@ -448,7 +451,7 @@ export default function BlogDashboard({
                                             </div>
                                             <div className="col-12">
                                                 <input
-                                                    className="form-control form-control-sm"
+                                                    className="block w-full rounded-[12px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                                     value={draft.description ?? ''}
                                                     onChange={(event) =>
                                                         setTagDrafts((current) => ({
@@ -462,11 +465,11 @@ export default function BlogDashboard({
                                                 />
                                             </div>
                                             <div className="col-12 d-flex justify-content-between align-items-center">
-                                                <small className="text-muted">{tag.posts_count} posts</small>
+                                                <small className="text-[var(--dashboard-muted)]">{tag.posts_count} posts</small>
                                                 <div className="d-flex gap-2">
                                                     <button
                                                         type="button"
-                                                        className="btn btn-sm btn-outline-primary"
+                                                        className="inline-flex rounded-[12px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] dark:bg-white/5"
                                                         onClick={() =>
                                                             router.patch(tag.update_url, {
                                                                 name: draft.name,
@@ -479,7 +482,7 @@ export default function BlogDashboard({
                                                     </button>
                                                     <button
                                                         type="button"
-                                                        className="btn btn-sm btn-outline-danger"
+                                                        className="inline-flex rounded-[12px] border border-rose-300/70 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200"
                                                         onClick={() => {
                                                             if (confirm(`Delete tag "${tag.name}"?`)) {
                                                                 router.delete(tag.delete_url);
@@ -500,9 +503,9 @@ export default function BlogDashboard({
             </div>
 
             <div className="col-12">
-                <div className="card shadow-sm">
-                    <div className="card-body">
-                        <h2 className="h5 mb-3">Recent comments</h2>
+                <div className="overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.97),rgba(246,240,255,0.92))] shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(19,31,51,0.94))]">
+                    <div className="px-5 py-5 sm:px-6">
+                        <h2 className="mb-3 text-lg font-semibold text-[var(--dashboard-heading)]">Recent comments</h2>
                         <DataTable
                             columns={[
                                 { label: 'Author', key: 'author_name' },
@@ -527,7 +530,7 @@ export default function BlogDashboard({
                                                 href={comment.approve_url}
                                                 method="post"
                                                 as="button"
-                                                className="btn btn-sm btn-outline-success"
+                                                className="inline-flex rounded-[12px] border border-emerald-300/70 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 no-underline dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200"
                                                 type="button"
                                             >
                                                 Approve
@@ -536,7 +539,7 @@ export default function BlogDashboard({
                                                 href={comment.reject_url}
                                                 method="post"
                                                 as="button"
-                                                className="btn btn-sm btn-outline-warning"
+                                                className="inline-flex rounded-[12px] border border-amber-300/70 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700 no-underline dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
                                                 type="button"
                                             >
                                                 Reject
@@ -545,7 +548,7 @@ export default function BlogDashboard({
                                                 href={comment.delete_url}
                                                 method="delete"
                                                 as="button"
-                                                className="btn btn-sm btn-outline-danger"
+                                                className="inline-flex rounded-[12px] border border-rose-300/70 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 no-underline dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200"
                                                 type="button"
                                                 onClick={(event) => {
                                                     if (!confirm('Delete this comment?')) {

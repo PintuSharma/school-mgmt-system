@@ -23,11 +23,16 @@ export default function SchoolWebsiteRequestIndex({ requests }: Props) {
     return (
         <div className="row">
             <div className="col-12">
-                <div className="card shadow-sm">
-                    <div className="card-body">
-                        <div className="mb-4">
-                            <h1 className="h3 mb-1">School website requests</h1>
-                            <p className="mb-0 text-muted">
+                <div className="overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.97),rgba(246,240,255,0.92))] shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(19,31,51,0.94))]">
+                    <div className="px-5 py-5 sm:px-6">
+                        <div className="mb-5">
+                            <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
+                                Launch Requests
+                            </div>
+                            <h1 className="mt-2 text-2xl font-semibold text-[var(--dashboard-heading)]">
+                                School website requests
+                            </h1>
+                            <p className="mt-2 mb-0 max-w-2xl text-sm leading-6 text-[var(--dashboard-muted)]">
                                 Review public requests, approve schools, and
                                 provision separate databases for each school
                                 website.
@@ -42,8 +47,10 @@ export default function SchoolWebsiteRequestIndex({ requests }: Props) {
                                     key: 'requester_name',
                                     render: (request: WebsiteRequest) => (
                                         <div>
-                                            <div>{request.requester_name}</div>
-                                            <div className="small text-muted">
+                                            <div className="font-medium text-[var(--dashboard-heading)]">
+                                                {request.requester_name}
+                                            </div>
+                                            <div className="text-xs text-[var(--dashboard-muted)]">
                                                 {request.requester_email}
                                             </div>
                                         </div>
@@ -59,7 +66,11 @@ export default function SchoolWebsiteRequestIndex({ requests }: Props) {
                                     key: 'status',
                                     render: (request: WebsiteRequest) => (
                                         <span
-                                            className={`badge ${request.status === 'approved' ? 'text-bg-success' : 'text-bg-warning'}`}
+                                            className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold capitalize ${
+                                                request.status === 'approved'
+                                                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-200'
+                                                    : 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-200'
+                                            }`}
                                         >
                                             {request.status}
                                         </span>
@@ -79,7 +90,7 @@ export default function SchoolWebsiteRequestIndex({ requests }: Props) {
                                     render: (request: WebsiteRequest) => (
                                         <Link
                                             href={`/admin/school-website-requests/${request.id}/edit`}
-                                            className="btn btn-sm btn-outline-primary"
+                                            className="inline-flex rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
                                         >
                                             {request.status === 'approved'
                                                 ? 'View'

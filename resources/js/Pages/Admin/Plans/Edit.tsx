@@ -37,27 +37,27 @@ export default function PlanEdit({ plan }: Props) {
                         }}
                     >
                         <div className="mb-3">
-                            <label className="form-label">Name</label>
+                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Name</label>
                             <input
-                                className="form-control"
+                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
                                 required
                                 value={form.data.name}
                                 onChange={(event) => form.setData('name', event.target.value)}
                             />
                         </div>
                         <div className="mb-3">
-                            <label className="form-label">Slug</label>
+                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Slug</label>
                             <input
-                                className="form-control"
+                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
                                 required
                                 value={form.data.slug}
                                 onChange={(event) => form.setData('slug', event.target.value)}
                             />
                         </div>
                         <div className="mb-3">
-                            <label className="form-label">Price</label>
+                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Price</label>
                             <input
-                                className="form-control"
+                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
                                 type="number"
                                 step="0.01"
                                 required
@@ -66,9 +66,9 @@ export default function PlanEdit({ plan }: Props) {
                             />
                         </div>
                         <div className="mb-3">
-                            <label className="form-label">Description</label>
+                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Description</label>
                             <textarea
-                                className="form-control"
+                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
                                 rows={3}
                                 value={form.data.description}
                                 onChange={(event) => form.setData('description', event.target.value)}
@@ -76,10 +76,10 @@ export default function PlanEdit({ plan }: Props) {
                         </div>
 
                         <div className="d-flex gap-2">
-                            <button type="submit" className="btn btn-primary" disabled={form.processing}>
+                            <button type="submit" className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:opacity-60" disabled={form.processing}>
                                 Save
                             </button>
-                            <Link href={admin.plans.index().url} className="btn btn-outline-secondary">
+                            <Link href={admin.plans.index().url} className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline">
                                 Cancel
                             </Link>
                         </div>
@@ -91,4 +91,3 @@ export default function PlanEdit({ plan }: Props) {
 }
 
 PlanEdit.layout = (page: React.ReactNode) => <AdminLayout title="Edit plan">{page}</AdminLayout>;
-

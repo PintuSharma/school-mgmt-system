@@ -14,7 +14,7 @@ export default function AppearanceToggleTab({
     const tabs: { value: Appearance; icon: LucideIcon; label: string }[] = [
         { value: 'light', icon: Sun, label: 'Light' },
         { value: 'dark', icon: Moon, label: 'Dark' },
-        { value: 'eye-protection', icon: Shield, label: 'Eye care' },
+        { value: 'eye-protection', icon: Shield, label: 'Read Mode' },
         { value: 'system', icon: Monitor, label: 'System' },
     ];
 

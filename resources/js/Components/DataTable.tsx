@@ -13,31 +13,54 @@ type DataTableProps<T> = {
 
 export default function DataTable<T extends Record<string, unknown>>({ columns, rows }: DataTableProps<T>) {
     return (
-        <div className="table-responsive">
-            <table className="table table-hover align-middle mb-0">
-                <thead>
-                    <tr>
-                        {columns.map((column) => (
-                            <th scope="col" key={String(column.key)}>
-                                {column.label}
-                            </th>
-                        ))}
-                    </tr>
-                </thead>
-                <tbody>
-                    {rows.map((row, index) => (
-                        <tr key={index}>
+        <div className="overflow-hidden rounded-[24px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(246,240,255,0.92))] shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(19,31,51,0.94))]">
+            <div className="overflow-x-auto">
+                <table className="mb-0 min-w-full align-middle">
+                    <thead className="bg-[var(--dashboard-chip)]/80">
+                        <tr className="border-b border-[var(--dashboard-line)]">
                             {columns.map((column) => (
-                                <td key={String(column.key)}>
-                                    {column.render
-                                        ? column.render(row)
-                                        : (row[column.key as keyof T] as React.ReactNode)}
-                                </td>
+                                <th
+                                    scope="col"
+                                    key={String(column.key)}
+                                    className="px-4 py-4 text-left text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--dashboard-muted)] sm:px-5"
+                                >
+                                    {column.label}
+                                </th>
                             ))}
                         </tr>
-                    ))}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        {rows.length === 0 ? (
+                            <tr>
+                                <td
+                                    colSpan={columns.length}
+                                    className="px-4 py-10 text-center text-sm text-[var(--dashboard-muted)] sm:px-5"
+                                >
+                                    No records available right now.
+                                </td>
+                            </tr>
+                        ) : (
+                            rows.map((row, index) => (
+                                <tr
+                                    key={index}
+                                    className="border-b border-[var(--dashboard-line)]/80 transition last:border-b-0 hover:bg-white/35 dark:hover:bg-white/5"
+                                >
+                                    {columns.map((column) => (
+                                        <td
+                                            key={String(column.key)}
+                                            className="px-4 py-4 text-sm text-[var(--dashboard-heading)] sm:px-5"
+                                        >
+                                            {column.render
+                                                ? column.render(row)
+                                                : (row[column.key as keyof T] as React.ReactNode)}
+                                        </td>
+                                    ))}
+                                </tr>
+                            ))
+                        )}
+                    </tbody>
+                </table>
+            </div>
         </div>
     );
 }

@@ -98,7 +98,7 @@ export default function DashboardShell({
     const appearanceOptions = [
         { label: 'Normal', value: 'light' as const, icon: SunMedium },
         { label: 'Dark', value: 'dark' as const, icon: Moon },
-        { label: 'Eye', value: 'eye-protection' as const, icon: Eye },
+        { label: 'Read', value: 'eye-protection' as const, icon: Eye },
     ];
 
     const handleLogout = () => {
