@@ -37,9 +37,9 @@ export default function TenantLayout({
             subtitle="Run academics, attendance, staffing, admissions, and fee follow-up from a premium school operations dashboard."
             panelLabel="School Admin"
             navLinks={navLinks}
-            accentClassName="bg-gradient-to-br from-teal-600 via-cyan-600 to-emerald-500"
-            activeItemClassName="bg-[linear-gradient(135deg,rgba(13,148,136,0.18),rgba(6,182,212,0.2))]"
-            activeItemIconClassName="bg-gradient-to-br from-teal-600 via-cyan-600 to-emerald-500"
+            accentClassName="bg-gradient-to-br from-violet-600 via-indigo-600 to-fuchsia-500"
+            activeItemClassName="bg-[linear-gradient(135deg,rgba(109,40,217,0.18),rgba(79,70,229,0.24))]"
+            activeItemIconClassName="bg-gradient-to-br from-violet-600 via-indigo-600 to-fuchsia-500"
         >
             {children}
         </DashboardShell>

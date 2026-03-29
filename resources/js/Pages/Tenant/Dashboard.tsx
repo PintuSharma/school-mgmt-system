@@ -47,7 +47,7 @@ export default function TenantDashboard({
     return (
         <div className="space-y-6 lg:space-y-7">
             <div className="grid gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.95fr)]">
-                <section className="overflow-hidden rounded-[30px] border border-[var(--dashboard-line)] bg-[linear-gradient(135deg,#0f3557_0%,#0f766e_42%,#14b8a6_100%)] px-5 py-6 text-white shadow-[0_28px_70px_rgba(15,118,110,0.28)] sm:px-6 lg:px-7">
+                <section className="overflow-hidden rounded-[30px] border border-[var(--dashboard-line)] bg-[linear-gradient(135deg,#24104f_0%,#4f46e5_45%,#8b5cf6_100%)] px-5 py-6 text-white shadow-[0_28px_70px_rgba(76,29,149,0.3)] sm:px-6 lg:px-7">
                     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_220px] lg:items-end">
                         <div>
                             <div className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.24em] text-white/75">
@@ -161,7 +161,7 @@ export default function TenantDashboard({
                     label="Students"
                     value={students}
                     helper="Currently active learners across the school."
-                    accent="bg-gradient-to-br from-teal-500 to-cyan-600"
+                    accent="bg-gradient-to-br from-violet-500 to-indigo-600"
                     trend="Enrollment remains healthy"
                     sparkValues={[72, 78, 76, 84, 88, 92]}
                     icon={GraduationCap}
@@ -170,7 +170,7 @@ export default function TenantDashboard({
                     label="Teachers"
                     value={teachers}
                     helper="Faculty capacity available for classes and support."
-                    accent="bg-gradient-to-br from-cyan-500 to-sky-600"
+                    accent="bg-gradient-to-br from-indigo-500 to-purple-600"
                     trend={`${teacherLoad}:1 student-teacher load`}
                     sparkValues={[40, 46, 44, 50, 54, 57]}
                     icon={Users}
@@ -179,7 +179,7 @@ export default function TenantDashboard({
                     label="Classes"
                     value={classes}
                     helper="Programs running in the current academic flow."
-                    accent="bg-gradient-to-br from-emerald-500 to-teal-600"
+                    accent="bg-gradient-to-br from-fuchsia-500 to-violet-600"
                     trend={`${averageClassSize} average students per class`}
                     sparkValues={[34, 39, 42, 45, 48, 50]}
                     icon={BookOpenCheck}
@@ -188,7 +188,7 @@ export default function TenantDashboard({
                     label="Attendance"
                     value={`${attendanceRate}%`}
                     helper="Daily classroom attendance based on today’s records."
-                    accent="bg-gradient-to-br from-blue-500 to-cyan-600"
+                    accent="bg-gradient-to-br from-purple-500 to-fuchsia-500"
                     trend={`${todayAttendance} students present today`}
                     sparkValues={[65, 72, 70, 78, 81, Math.max(attendanceRate, 20)]}
                     icon={CalendarCheck2}
@@ -211,7 +211,7 @@ export default function TenantDashboard({
                             Math.max(60, attendanceRate - 3),
                         ]}
                         labels={['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']}
-                        stroke="#0f766e"
+                        stroke="#6d28d9"
                     />
                 </DashboardSection>
 
@@ -262,21 +262,21 @@ export default function TenantDashboard({
                                 value: `${todayAttendance}/${students || 0} present`,
                                 percent: attendanceRate,
                                 toneClassName:
-                                    'bg-gradient-to-r from-teal-600 to-cyan-500',
+                                    'bg-gradient-to-r from-violet-600 to-indigo-500',
                             },
                             {
                                 label: 'Faculty coverage',
                                 value: `${teachers} teachers available`,
                                 percent: Math.min(100, teachers * 14),
                                 toneClassName:
-                                    'bg-gradient-to-r from-cyan-500 to-blue-500',
+                                    'bg-gradient-to-r from-indigo-500 to-purple-500',
                             },
                             {
                                 label: 'Fee collection confidence',
                                 value: `${feeCollectionTarget}% target status`,
                                 percent: feeCollectionTarget,
                                 toneClassName:
-                                    'bg-gradient-to-r from-emerald-500 to-teal-500',
+                                    'bg-gradient-to-r from-fuchsia-500 to-violet-500',
                             },
                         ]}
                     />
@@ -337,7 +337,7 @@ export default function TenantDashboard({
                                 className="rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/70 p-4"
                             >
                                 <div className="flex items-center gap-3">
-                                    <div className="flex size-11 items-center justify-center rounded-[16px] bg-[linear-gradient(135deg,#0f766e,#14b8a6)] text-white">
+                                    <div className="flex size-11 items-center justify-center rounded-[16px] bg-[linear-gradient(135deg,#6d28d9,#8b5cf6)] text-white">
                                         <item.icon className="size-5" />
                                     </div>
                                     <div>
