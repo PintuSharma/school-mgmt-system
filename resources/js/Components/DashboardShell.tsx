@@ -27,6 +27,13 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+    Sheet,
+    SheetContent,
+    SheetDescription,
+    SheetHeader,
+    SheetTitle,
+} from '@/components/ui/sheet';
 import { useAppearance } from '@/hooks/use-appearance';
 import { useInitials } from '@/hooks/use-initials';
 import { toUrl } from '@/lib/utils';
@@ -59,6 +66,9 @@ type DashboardShellProps = {
     panelLabel: string;
     navLinks: NavLink[];
     accentClassName: string;
+    activeItemClassName?: string;
+    activeItemIconClassName?: string;
+    activeItemTextClassName?: string;
 };
 
 export default function DashboardShell({
@@ -68,6 +78,9 @@ export default function DashboardShell({
     panelLabel,
     navLinks,
     accentClassName,
+    activeItemClassName = 'bg-[linear-gradient(135deg,rgba(109,40,217,0.12),rgba(79,70,229,0.18))]',
+    activeItemIconClassName = accentClassName,
+    activeItemTextClassName = 'text-[var(--dashboard-heading)]',
 }: DashboardShellProps) {
     const [collapsed, setCollapsed] = React.useState(false);
     const [mobileNavOpen, setMobileNavOpen] = React.useState(false);
@@ -117,7 +130,7 @@ export default function DashboardShell({
             <div className="flex min-h-screen">
                 <aside
                     className={clsx(
-                        'relative hidden border-r border-white/60 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--dashboard-sidebar)_92%,white)_0%,var(--dashboard-sidebar)_100%)] backdrop-blur xl:flex xl:flex-col',
+                        'relative hidden border-r border-white/60 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--dashboard-sidebar)_92%,white)_0%,var(--dashboard-sidebar)_100%)] backdrop-blur lg:flex lg:flex-col',
                         collapsed ? 'w-24' : 'w-80',
                     )}
                 >
@@ -193,7 +206,11 @@ export default function DashboardShell({
                                         'flex items-center rounded-[18px] px-4 py-3 text-sm transition duration-200',
                                         collapsed ? 'justify-center' : 'gap-3',
                                         isActive
-                                            ? 'bg-[linear-gradient(135deg,rgba(109,40,217,0.12),rgba(79,70,229,0.18))] text-[var(--dashboard-heading)] shadow-sm'
+                                            ? clsx(
+                                                  activeItemClassName,
+                                                  activeItemTextClassName,
+                                                  'shadow-sm',
+                                              )
                                             : 'text-[var(--dashboard-sidebar-foreground)] hover:bg-white/70 dark:hover:bg-white/5',
                                     )}
                                     title={collapsed ? link.label : undefined}
@@ -202,7 +219,7 @@ export default function DashboardShell({
                                         className={clsx(
                                             'flex size-10 shrink-0 items-center justify-center rounded-[14px]',
                                             isActive
-                                                ? accentClassName
+                                                ? activeItemIconClassName
                                                 : 'bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)]',
                                         )}
                                     >
@@ -246,19 +263,22 @@ export default function DashboardShell({
                 </aside>
 
                 <main className="relative flex-1">
-                    <div className="sticky top-0 z-30 border-b border-white/20 bg-[color:var(--dashboard-topbar-foreground)]/0 px-4 py-4 text-[var(--dashboard-topbar-foreground)] sm:px-6 lg:px-8">
-                        <div className="overflow-hidden rounded-[28px] border border-white/15 bg-[var(--dashboard-topbar)] px-4 py-4 shadow-[0_24px_60px_rgba(76,29,149,0.24)] sm:px-6 lg:px-7">
+                    <div className="sticky top-0 z-30 border-b border-white/20 bg-[color:var(--dashboard-topbar-foreground)]/0 px-3 py-3 text-[var(--dashboard-topbar-foreground)] sm:px-6 lg:px-8">
+                        <div
+                            className="overflow-hidden rounded-[28px] border border-white/15 px-4 py-4 shadow-[0_24px_60px_rgba(76,29,149,0.24)] sm:px-6 lg:px-7"
+                            style={{ background: 'var(--dashboard-topbar)' }}
+                        >
                             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                                 <div className="flex items-center gap-3">
                                     <button
                                         type="button"
                                         onClick={() => setMobileNavOpen((value) => !value)}
-                                        className="inline-flex size-11 items-center justify-center rounded-[16px] border border-white/15 bg-white/12 xl:hidden"
+                                        className="inline-flex size-11 items-center justify-center rounded-[16px] border border-white/15 bg-white/12 lg:hidden"
                                         aria-label={mobileNavOpen ? 'Close sidebar menu' : 'Open sidebar menu'}
                                     >
                                         {mobileNavOpen ? <X className="size-5" /> : <Menu className="size-5" />}
                                     </button>
-                                    <div className="hidden min-w-[240px] items-center gap-3 rounded-[18px] border border-white/15 bg-white/12 px-4 py-3 md:flex">
+                                    <div className="hidden min-w-[220px] items-center gap-3 rounded-[18px] border border-white/15 bg-white/12 px-4 py-3 md:flex">
                                         <Search className="size-4 text-white/80" />
                                         <span className="text-sm text-white/85">
                                             Search dashboard, schools, plans, or updates
@@ -411,81 +431,7 @@ export default function DashboardShell({
                         </div>
                     </div>
 
-                    {mobileNavOpen && (
-                        <div className="px-4 pb-2 sm:px-6 lg:px-8 xl:hidden">
-                            <div className="rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(246,241,255,0.96))] p-4 shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(17,26,44,0.96))]">
-                                <div className="mb-4 flex items-center justify-between">
-                                    <div>
-                                        <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
-                                            Navigation
-                                        </div>
-                                        <div className="mt-1 text-sm font-semibold text-[var(--dashboard-heading)]">
-                                            Switch sections quickly
-                                        </div>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        onClick={() => setMobileNavOpen(false)}
-                                        className="inline-flex size-10 items-center justify-center rounded-[14px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]"
-                                    >
-                                        <X className="size-4 text-[var(--dashboard-heading)]" />
-                                    </button>
-                                </div>
-                                <nav className="space-y-2">
-                                    {navLinks.map((link) => {
-                                        const isActive = currentPath.startsWith(
-                                            new URL(
-                                                toUrl(link.href),
-                                                typeof window === 'undefined'
-                                                    ? 'http://localhost'
-                                                    : window.location.origin,
-                                            ).pathname,
-                                        );
-
-                                        return (
-                                            <Link
-                                                key={`mobile-${toUrl(link.href)}`}
-                                                href={link.href}
-                                                className={clsx(
-                                                    'flex items-center gap-3 rounded-[18px] px-4 py-3 text-sm',
-                                                    isActive
-                                                        ? 'bg-[linear-gradient(135deg,rgba(109,40,217,0.12),rgba(79,70,229,0.18))] text-[var(--dashboard-heading)]'
-                                                        : 'bg-[var(--dashboard-chip)]/80 text-[var(--dashboard-heading)]',
-                                                )}
-                                                onClick={() => setMobileNavOpen(false)}
-                                            >
-                                                <span
-                                                    className={clsx(
-                                                        'flex size-10 items-center justify-center rounded-[14px]',
-                                                        isActive
-                                                            ? accentClassName
-                                                            : 'bg-white/80 dark:bg-white/5',
-                                                    )}
-                                                >
-                                                    <link.icon
-                                                        className={clsx(
-                                                            'size-4',
-                                                            isActive && 'text-white',
-                                                        )}
-                                                    />
-                                                </span>
-                                                <div className="min-w-0">
-                                                    <div className="font-semibold">
-                                                        {link.label}
-                                                    </div>
-                                                    <div className="text-xs text-[var(--dashboard-muted)]">
-                                                        {isActive ? 'Currently open' : 'Open section'}
-                                                    </div>
-                                                </div>
-                                            </Link>
-                                        );
-                                    })}
-                                </nav>
-                            </div>
-                        </div>
-                    )}
-
-                    <div className="px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
+                    <div className="px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
                         <div className="relative mb-6 overflow-hidden rounded-[30px] border border-[var(--dashboard-line)] bg-[linear-gradient(135deg,rgba(255,255,255,0.92),rgba(246,240,255,0.9))] px-5 py-5 shadow-[var(--dashboard-shadow)] sm:px-6 sm:py-6 dark:bg-[linear-gradient(135deg,rgba(17,26,44,0.98),rgba(22,34,56,0.94))]">
                             <div className="pointer-events-none absolute right-0 top-0 h-40 w-40 rounded-full bg-white/35 blur-3xl dark:bg-sky-400/10" />
                             <div className="relative grid gap-5 xl:grid-cols-[minmax(0,1fr)_280px] xl:items-center">
@@ -537,42 +483,124 @@ export default function DashboardShell({
                             </div>
                         )}
 
-                        {showNotifications && (
-                            <div className="mb-6 rounded-[24px] border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-5 shadow-[var(--dashboard-shadow)] sm:p-6">
-                                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                    <div>
-                                        <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
-                                            Notifications
-                                        </div>
-                                        <h2 className="mt-2 text-lg font-semibold text-[var(--dashboard-heading)]">
-                                            Recent updates
-                                        </h2>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowNotifications(false)}
-                                        className="rounded-[14px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-sm text-[var(--dashboard-heading)]"
-                                    >
-                                        Close
-                                    </button>
-                                </div>
-                                <div className="mt-5 grid gap-3 md:grid-cols-3">
-                                    {notificationItems.map((item) => (
-                                        <div
-                                            key={item}
-                                            className="rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/70 px-4 py-4 text-sm text-[var(--dashboard-heading)]"
-                                        >
-                                            {item}
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-
                         {children}
                     </div>
                 </main>
             </div>
+
+            <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
+                <SheetContent
+                    side="left"
+                    className="w-[88vw] max-w-[360px] border-r border-[var(--dashboard-line)] bg-[linear-gradient(180deg,color-mix(in_srgb,var(--dashboard-sidebar)_92%,white)_0%,var(--dashboard-sidebar)_100%)] p-0 text-[var(--dashboard-heading)]"
+                >
+                    <SheetHeader className="border-b border-[var(--dashboard-line)] px-5 py-5 text-left">
+                        <SheetTitle className="text-[var(--dashboard-heading)]">
+                            Navigation
+                        </SheetTitle>
+                        <SheetDescription className="text-[var(--dashboard-muted)]">
+                            Switch sections from the mobile sidebar.
+                        </SheetDescription>
+                    </SheetHeader>
+
+                    <div className="px-4 py-4">
+                        <div className="mb-4 overflow-hidden rounded-[24px] border border-[var(--dashboard-line)] bg-[linear-gradient(135deg,rgba(255,255,255,0.88),rgba(244,238,255,0.92))] p-4 shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(135deg,rgba(23,37,61,0.96),rgba(19,31,51,0.92))]">
+                            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-[var(--dashboard-muted)]">
+                                <Sparkles className="size-3.5" />
+                                {panelLabel}
+                            </div>
+                            <div className="mt-3 text-lg font-semibold text-[var(--dashboard-heading)]">
+                                {title}
+                            </div>
+                        </div>
+
+                        <nav className="space-y-2">
+                            {navLinks.map((link) => {
+                                const isActive = currentPath.startsWith(
+                                    new URL(
+                                        toUrl(link.href),
+                                        typeof window === 'undefined'
+                                            ? 'http://localhost'
+                                            : window.location.origin,
+                                    ).pathname,
+                                );
+
+                                return (
+                                    <Link
+                                        key={`mobile-${toUrl(link.href)}`}
+                                        href={link.href}
+                                        className={clsx(
+                                            'flex items-center gap-3 rounded-[18px] px-4 py-3 text-sm',
+                                            isActive
+                                                ? clsx(
+                                                      activeItemClassName,
+                                                      activeItemTextClassName,
+                                                  )
+                                                : 'bg-[var(--dashboard-chip)]/80 text-[var(--dashboard-heading)]',
+                                        )}
+                                        onClick={() => setMobileNavOpen(false)}
+                                    >
+                                        <span
+                                            className={clsx(
+                                                'flex size-10 items-center justify-center rounded-[14px]',
+                                                isActive
+                                                    ? activeItemIconClassName
+                                                    : 'bg-white/80 dark:bg-white/5',
+                                            )}
+                                        >
+                                            <link.icon
+                                                className={clsx(
+                                                    'size-4',
+                                                    isActive && 'text-white',
+                                                )}
+                                            />
+                                        </span>
+                                        <div className="min-w-0">
+                                            <div className="font-semibold">
+                                                {link.label}
+                                            </div>
+                                            <div className="text-xs text-[var(--dashboard-muted)]">
+                                                {isActive ? 'Currently open' : 'Open section'}
+                                            </div>
+                                        </div>
+                                    </Link>
+                                );
+                            })}
+                        </nav>
+                    </div>
+                </SheetContent>
+            </Sheet>
+
+            <Sheet open={showNotifications} onOpenChange={setShowNotifications}>
+                <SheetContent
+                    side="right"
+                    className="w-[92vw] max-w-[420px] border-l border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(246,241,255,0.96))] p-0 text-[var(--dashboard-heading)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(17,26,44,0.96))]"
+                >
+                    <SheetHeader className="border-b border-[var(--dashboard-line)] px-5 py-5 text-left">
+                        <SheetTitle className="text-[var(--dashboard-heading)]">
+                            Notifications
+                        </SheetTitle>
+                        <SheetDescription className="text-[var(--dashboard-muted)]">
+                            Recent updates and dashboard alerts.
+                        </SheetDescription>
+                    </SheetHeader>
+
+                    <div className="space-y-3 px-5 py-5">
+                        {notificationItems.map((item, index) => (
+                            <div
+                                key={item}
+                                className="rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/70 px-4 py-4"
+                            >
+                                <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
+                                    Alert 0{index + 1}
+                                </div>
+                                <div className="mt-2 text-sm leading-6 text-[var(--dashboard-heading)]">
+                                    {item}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </SheetContent>
+            </Sheet>
         </div>
     );
 }

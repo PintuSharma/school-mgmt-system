@@ -38,6 +38,8 @@ export default function TenantLayout({
             panelLabel="School Admin"
             navLinks={navLinks}
             accentClassName="bg-gradient-to-br from-teal-600 via-cyan-600 to-emerald-500"
+            activeItemClassName="bg-[linear-gradient(135deg,rgba(13,148,136,0.18),rgba(6,182,212,0.2))]"
+            activeItemIconClassName="bg-gradient-to-br from-teal-600 via-cyan-600 to-emerald-500"
         >
             {children}
         </DashboardShell>
