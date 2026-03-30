@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
 import type { SchoolHeroSlide, SchoolWebsiteProps } from '@/types/school';
 import { Link } from '@inertiajs/react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import React from 'react';
 
 export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
@@ -82,6 +83,23 @@ function HomepageHeroSlider({
     const [activeIndex, setActiveIndex] = React.useState(0);
     const [activeImageIndex, setActiveImageIndex] = React.useState(0);
     const visibleSlides = slides.filter((slide) => slide.is_active);
+    const goToPreviousSlide = React.useCallback(() => {
+        if (visibleSlides.length <= 1) {
+            return;
+        }
+
+        setActiveIndex((current) =>
+            current === 0 ? visibleSlides.length - 1 : current - 1,
+        );
+    }, [visibleSlides.length]);
+
+    const goToNextSlide = React.useCallback(() => {
+        if (visibleSlides.length <= 1) {
+            return;
+        }
+
+        setActiveIndex((current) => (current + 1) % visibleSlides.length);
+    }, [visibleSlides.length]);
 
     React.useEffect(() => {
         if (visibleSlides.length <= 1) {
@@ -89,11 +107,11 @@ function HomepageHeroSlider({
         }
 
         const interval = window.setInterval(() => {
-            setActiveIndex((current) => (current + 1) % visibleSlides.length);
+            goToNextSlide();
         }, 5000);
 
         return () => window.clearInterval(interval);
-    }, [visibleSlides.length]);
+    }, [goToNextSlide, visibleSlides.length]);
 
     React.useEffect(() => {
         if (activeIndex >= visibleSlides.length) {
@@ -104,6 +122,17 @@ function HomepageHeroSlider({
     const activeSlide = visibleSlides[activeIndex];
     const activeImages = activeSlide?.images ?? [];
     const activeImage = activeImages[activeImageIndex] ?? null;
+    const heroArtwork = activeImage?.image_url || activeSlide?.image_url || null;
+    const descriptionLines = (activeSlide?.description ?? '')
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean);
+    const bulletItems = descriptionLines
+        .map((line) => line.replace(/^[-*•]\s*/, ''))
+        .filter(Boolean);
+    const renderAsList =
+        bulletItems.length > 1 ||
+        descriptionLines.some((line) => /^[-*•]\s+/.test(line));
 
     React.useEffect(() => {
         setActiveImageIndex(0);
@@ -133,144 +162,213 @@ function HomepageHeroSlider({
 
     return (
         <div
-            className="relative overflow-hidden"
+            className="relative overflow-hidden rounded-[40px] shadow-2xl ring-1 ring-black/5"
             style={{
-                background: `linear-gradient(180deg, rgba(255,255,255,0.15), rgba(255,255,255,0.02)), linear-gradient(135deg, ${theme.primary}, ${theme.secondary})`,
+                background: `linear-gradient(120deg, ${theme.primary} 0%, ${theme.secondary} 100%)`,
             }}
         >
             <div
                 className="absolute inset-0"
                 style={{
-                    background: activeImage?.image_url
-                        ? `linear-gradient(90deg, rgba(2,6,23,0.82) 0%, rgba(2,6,23,0.58) 42%, rgba(2,6,23,0.3) 100%), url(${activeImage.image_url}) center/cover`
-                        : activeSlide.image_url
-                          ? `linear-gradient(90deg, rgba(2,6,23,0.82) 0%, rgba(2,6,23,0.58) 42%, rgba(2,6,23,0.3) 100%), url(${activeSlide.image_url}) center/cover`
-                          : `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})`,
+                    background: heroArtwork
+                        ? `linear-gradient(90deg, rgba(24,10,3,0.55) 0%, rgba(24,10,3,0.28) 38%, rgba(24,10,3,0.16) 100%), url(${heroArtwork}) center/cover`
+                        : `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})`,
+                    opacity: heroArtwork ? 0.24 : 1,
                 }}
             />
             <div
-                className="absolute inset-0 opacity-35"
+                className="absolute inset-0"
                 style={{
-                    backgroundImage: `radial-gradient(circle at 18% 22%, ${theme.accent}, transparent 24%)`,
+                    background: `linear-gradient(90deg, rgba(255,145,0,0.72) 0%, rgba(242,105,32,0.56) 45%, rgba(220,76,43,0.5) 100%)`,
                 }}
             />
-            <div className="relative z-10 mx-auto max-w-7xl px-5 py-14 md:px-6 md:py-20 lg:min-h-[560px] lg:px-8">
-                <div className="flex min-h-[420px] items-end lg:min-h-[520px]">
-                    <div className="w-full max-w-4xl">
-                        <div className="inline-flex rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-white backdrop-blur">
-                            {activeSlide.badge || 'Homepage Highlight'}
-                        </div>
-                        <h1 className="mt-6 max-w-3xl text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-6xl">
-                            {activeSlide.title || schoolName}
-                        </h1>
-                        <p className="mt-5 max-w-2xl text-base leading-7 text-white/85 sm:text-lg">
-                            {activeSlide.description ||
-                                'Keep homepage updates fresh with admissions ads and important school announcements.'}
-                        </p>
-
-                        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                            <Button
-                                asChild
-                                size="lg"
-                                className="border-0 text-white shadow-xl"
-                                style={{
-                                    background: `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})`,
-                                }}
-                            >
-                                <Link
-                                    href={
-                                        activeSlide.primary_href ||
-                                        primaryFallbackHref
-                                    }
-                                >
-                                    {activeSlide.primary_label ||
-                                        (authenticated
-                                            ? 'Open Dashboard'
-                                            : 'Enter Portal')}
-                                </Link>
-                            </Button>
-                            <Button
-                                asChild
-                                variant="outline"
-                                size="lg"
-                                className="border-white/30 bg-white/10 text-white backdrop-blur hover:bg-white/20"
-                            >
-                                <Link
-                                    href={
-                                        activeSlide.secondary_href ||
-                                        secondaryFallbackHref
-                                    }
-                                >
-                                    {activeSlide.secondary_label ||
-                                        'Contact School'}
-                                </Link>
-                            </Button>
-                        </div>
-
-                        <div className="mt-10 grid gap-4 sm:grid-cols-3">
-                            <div className="rounded-[28px] border border-white/18 bg-white/10 px-5 py-5 text-white backdrop-blur">
-                                <div className="text-xs uppercase tracking-[0.2em] text-white/65">
-                                    Slide Type
-                                </div>
-                                <div className="mt-2 text-2xl font-semibold">
-                                    {activeSlide.tone}
-                                </div>
+            <div
+                className="absolute inset-y-0 left-0 hidden w-[52%] lg:block"
+                style={{
+                    background: heroArtwork
+                        ? `linear-gradient(90deg, rgba(255,145,0,0.32), rgba(255,145,0,0.08)), url(${heroArtwork}) center/cover`
+                        : 'none',
+                    opacity: heroArtwork ? 0.4 : 0,
+                    mixBlendMode: 'screen',
+                    clipPath: 'ellipse(72% 86% at 34% 50%)',
+                }}
+            />
+            <div className="absolute inset-y-0 left-6 z-20 hidden items-center lg:flex">
+                {visibleSlides.length > 1 && (
+                    <button
+                        type="button"
+                        className="inline-flex h-14 w-14 items-center justify-center rounded-full border border-white/30 bg-white/8 text-white backdrop-blur transition hover:bg-white/16"
+                        onClick={goToPreviousSlide}
+                        aria-label="Show previous slide"
+                    >
+                        <ArrowLeft className="h-6 w-6" />
+                    </button>
+                )}
+            </div>
+            <div className="absolute inset-y-0 right-6 z-20 hidden items-center lg:flex">
+                {visibleSlides.length > 1 && (
+                    <button
+                        type="button"
+                        className="inline-flex h-14 w-14 items-center justify-center rounded-full border border-white/30 bg-white/8 text-white backdrop-blur transition hover:bg-white/16"
+                        onClick={goToNextSlide}
+                        aria-label="Show next slide"
+                    >
+                        <ArrowRight className="h-6 w-6" />
+                    </button>
+                )}
+            </div>
+            <div className="absolute left-[52%] top-1/2 hidden h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/18 lg:block" />
+            <div className="absolute bottom-12 left-1/2 hidden h-28 w-28 -translate-x-[12rem] rounded-full border border-white/10 bg-white/8 lg:block" />
+            <div className="relative z-10 mx-auto max-w-7xl px-6 py-14 md:px-8 md:py-16 lg:min-h-[580px] lg:px-16">
+                <div className="flex min-h-[440px] items-center">
+                    <div className="grid w-full gap-12 lg:grid-cols-[minmax(0,1.1fr)_360px] lg:items-center">
+                        <div className="max-w-3xl">
+                            <div className="inline-flex items-center gap-3 rounded-full bg-white px-4 py-3 text-sm font-semibold uppercase tracking-[0.16em] text-[#d9541e] shadow-lg">
+                                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#f59f7b] text-sm">
+                                    PLAY
+                                </span>
+                                <span>{activeSlide.badge || schoolName}</span>
                             </div>
-                            <div className="rounded-[28px] border border-white/18 bg-white/10 px-5 py-5 text-white backdrop-blur">
-                                <div className="text-xs uppercase tracking-[0.2em] text-white/65">
-                                    Images
-                                </div>
-                                <div className="mt-2 text-2xl font-semibold">
-                                    {Math.max(
-                                        activeImages.length,
-                                        activeSlide.image_url ? 1 : 0,
-                                    )}
-                                </div>
-                            </div>
-                            <div className="rounded-[28px] border border-white/18 bg-white/10 px-5 py-5 text-white backdrop-blur">
-                                <div className="text-xs uppercase tracking-[0.2em] text-white/65">
-                                    Slide Position
-                                </div>
-                                <div className="mt-2 text-2xl font-semibold">
-                                    {activeIndex + 1} / {visibleSlides.length}
-                                </div>
-                            </div>
-                        </div>
-
-                        {visibleSlides.length > 1 && (
-                            <div className="mt-8 flex flex-wrap items-center gap-3">
-                                {visibleSlides.map((slide, index) => {
-                                    const active = index === activeIndex;
-
-                                    return (
-                                        <button
-                                            key={slide.id}
-                                            type="button"
-                                            className="rounded-full border px-4 py-2 text-sm font-medium transition"
-                                            style={{
-                                                borderColor: active
-                                                    ? '#ffffff'
-                                                    : 'rgba(255,255,255,0.28)',
-                                                backgroundColor: active
-                                                    ? '#ffffff'
-                                                    : 'rgba(255,255,255,0.1)',
-                                                color: active
-                                                    ? theme.ink
-                                                    : '#ffffff',
-                                            }}
-                                            onClick={() =>
-                                                setActiveIndex(index)
-                                            }
+                            <h1 className="mt-7 max-w-3xl text-4xl font-black uppercase leading-[0.95] tracking-tight text-white sm:text-5xl lg:text-[4.6rem]">
+                                {activeSlide.title || schoolName}
+                            </h1>
+                            {renderAsList ? (
+                                <ul className="mt-6 max-w-2xl space-y-3 text-base leading-7 text-white/92 sm:text-lg">
+                                    {bulletItems.map((item, index) => (
+                                        <li
+                                            key={`${item}-${index}`}
+                                            className="flex items-start gap-3"
                                         >
-                                            {slide.badge || `Slide ${index + 1}`}
-                                        </button>
-                                    );
-                                })}
+                                            <span
+                                                className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full"
+                                                style={{
+                                                    backgroundColor:
+                                                        '#fff7ed',
+                                                }}
+                                            />
+                                            <span className="leading-7">
+                                                {item}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            ) : (
+                                <p className="mt-5 max-w-2xl text-lg leading-8 text-white/88 sm:text-[1.32rem]">
+                                    {activeSlide.description ||
+                                        'Keep homepage updates fresh with admissions ads and important school announcements.'}
+                                </p>
+                            )}
+
+                            <div className="mt-10 flex flex-col gap-4 sm:flex-row">
+                                <Button
+                                    asChild
+                                    size="lg"
+                                    className="h-14 rounded-full border-0 bg-white px-8 text-sm font-semibold uppercase tracking-[0.22em] text-[#da5a23] shadow-xl hover:bg-white/95"
+                                    style={{
+                                        background: '#ffffff',
+                                    }}
+                                >
+                                    <Link
+                                        href={
+                                            activeSlide.primary_href ||
+                                            primaryFallbackHref
+                                        }
+                                    >
+                                        {activeSlide.primary_label ||
+                                            (authenticated
+                                                ? 'Open Dashboard'
+                                                : 'Enter Portal')}
+                                    </Link>
+                                </Button>
+                                <Button
+                                    asChild
+                                    variant="outline"
+                                    size="lg"
+                                    className="h-14 rounded-full border-white/70 bg-transparent px-8 text-sm font-semibold uppercase tracking-[0.22em] text-white hover:bg-white/10"
+                                >
+                                    <Link
+                                        href={
+                                            activeSlide.secondary_href ||
+                                            secondaryFallbackHref
+                                        }
+                                    >
+                                        {activeSlide.secondary_label ||
+                                            'Contact School'}
+                                    </Link>
+                                </Button>
                             </div>
-                        )}
+
+                            <div className="mt-10 flex flex-wrap items-center gap-4 text-white/75">
+                                <div className="text-sm font-semibold uppercase tracking-[0.24em]">
+                                    IOS
+                                </div>
+                                <div className="text-sm font-semibold uppercase tracking-[0.24em]">
+                                    APK
+                                </div>
+                                <div className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-white/90 backdrop-blur">
+                                    Smart layered slider
+                                </div>
+                            </div>
+                        </div>
+                        <div className="relative mx-auto w-full max-w-[360px]">
+                            <div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/16" />
+                            <div className="relative rounded-[10px] bg-[#2e1b16]/18 p-3 shadow-[0_28px_60px_rgba(40,14,5,0.25)]">
+                                {heroArtwork ? (
+                                    <img
+                                        src={heroArtwork}
+                                        alt={activeSlide.title || schoolName}
+                                        className="aspect-square w-full rounded-[4px] object-cover shadow-2xl"
+                                    />
+                                ) : (
+                                    <div className="flex aspect-square w-full items-center justify-center rounded-[4px] border border-white/20 bg-black/20 text-center text-white/80">
+                                        <div>
+                                            <div className="text-xs uppercase tracking-[0.3em] text-white/60">
+                                                Featured Slide
+                                            </div>
+                                            <div className="mt-3 px-6 text-2xl font-bold">
+                                                {activeSlide.title ||
+                                                    schoolName}
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                            {visibleSlides.length > 1 && (
+                                <div className="mt-8 flex items-center justify-center gap-5 text-sm font-semibold text-white/85">
+                                    {visibleSlides.map((slide, index) => {
+                                        const active = index === activeIndex;
+
+                                        return (
+                                            <button
+                                                key={slide.id}
+                                                type="button"
+                                                className="relative min-w-5 text-center transition"
+                                                onClick={() =>
+                                                    setActiveIndex(index)
+                                                }
+                                                aria-label={`Show slide ${index + 1}`}
+                                            >
+                                                <span
+                                                    className={
+                                                        active
+                                                            ? 'text-white'
+                                                            : 'text-white/65'
+                                                    }
+                                                >
+                                                    {index + 1}
+                                                </span>
+                                                {active && (
+                                                    <span className="absolute left-1/2 top-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/80" />
+                                                )}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                        </div>
 
                         {activeImages.length > 1 && (
-                            <div className="mt-6 flex flex-wrap gap-2">
+                            <div className="mt-2 flex flex-wrap justify-center gap-2 lg:justify-start">
                                 {activeImages.map((image, imageIndex) => {
                                     const isActiveImage =
                                         imageIndex === activeImageIndex;

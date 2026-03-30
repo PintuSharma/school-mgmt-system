@@ -47,7 +47,7 @@ class HomeSliderData
                     'id' => 'slide-'.($index + 1),
                     'badge' => self::clean(Arr::get($item, 'badge')),
                     'title' => self::clean(Arr::get($item, 'title')),
-                    'description' => self::clean(Arr::get($item, 'description')),
+                    'description' => self::cleanMultiline(Arr::get($item, 'description')),
                     'primary_label' => self::clean(Arr::get($item, 'primary_label')),
                     'primary_href' => self::clean(Arr::get($item, 'primary_href')),
                     'secondary_label' => self::clean(Arr::get($item, 'secondary_label')),
@@ -185,5 +185,19 @@ class HomeSliderData
         $trimmed = Str::of($value)->trim()->squish()->value();
 
         return $trimmed !== '' ? $trimmed : null;
+    }
+
+    protected static function cleanMultiline(mixed $value): ?string
+    {
+        if (! is_string($value)) {
+            return null;
+        }
+
+        $normalized = collect(preg_split('/\R/u', $value) ?: [])
+            ->map(fn ($line) => Str::of($line)->trim()->value())
+            ->filter(fn ($line) => $line !== '')
+            ->implode("\n");
+
+        return $normalized !== '' ? $normalized : null;
     }
 }

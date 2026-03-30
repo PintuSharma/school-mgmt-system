@@ -370,6 +370,10 @@ export default function WebsiteHeroSliderEditor({
                                         }
                                         placeholder="Share admission campaigns, alerts, events, or notices."
                                     />
+                                    <div className="form-text">
+                                        Put each point on a new line to show it
+                                        as a bullet list on the homepage slider.
+                                    </div>
                                     <FieldError
                                         message={errors[`hero_slides.${index}.description`]}
                                     />
