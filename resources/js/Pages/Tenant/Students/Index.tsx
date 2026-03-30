@@ -2,40 +2,53 @@ import DataTable from '@/Components/DataTable';
 import { DashboardSection } from '@/Components/DashboardPrimitives';
 import TenantLayout from '@/Layouts/TenantLayout';
 import InputError from '@/components/input-error';
-import { Link, useForm } from '@inertiajs/react';
-import { FileSpreadsheet, Plus } from 'lucide-react';
+import { Link, router, useForm } from '@inertiajs/react';
+import { FileSpreadsheet, Pencil, Plus, Search, X } from 'lucide-react';
 import React from 'react';
 
 type Student = {
     id: number;
     name: string;
+    admission_number: string | null;
     email: string;
+    gender: string | null;
     date_of_birth: string | null;
     is_active: boolean;
     class_name: string | null;
     section: string | null;
+    edit_url: string;
 };
 
 type StudentsProps = {
     students: {
         data: Student[];
         total: number;
+        from: number | null;
+        to: number | null;
+        current_page: number;
+        last_page: number;
+        prev_page_url: string | null;
+        next_page_url: string | null;
     };
     routes: {
         import: string | null;
         create: string | null;
     };
     can_manage: boolean;
+    filters: {
+        search: string;
+    };
     expected_headers: string[];
 };
 
 const inputClassName =
     'block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-violet-400 dark:bg-white/5';
 
-export default function StudentIndex({ students, routes, can_manage, expected_headers }: StudentsProps) {
+export default function StudentIndex({ students, routes, can_manage, filters, expected_headers }: StudentsProps) {
     const importForm = useForm<{ student_file: File | null }>({
         student_file: null,
     });
+    const [search, setSearch] = React.useState(filters.search);
 
     return (
         <div className="space-y-6">
@@ -95,24 +108,121 @@ export default function StudentIndex({ students, routes, can_manage, expected_he
                 title="Student Records"
                 subtitle={`${students.total} student record${students.total === 1 ? '' : 's'} currently available for this school.`}
             >
-                <DataTable
-                    columns={[
-                        { label: 'Student', key: 'name' },
-                        { label: 'Email', key: 'email' },
-                        {
-                            label: 'Class',
-                            key: 'class_name',
-                            render: (student: Student) => [student.class_name, student.section].filter(Boolean).join(' - ') || 'Unassigned',
-                        },
-                        { label: 'DOB', key: 'date_of_birth' },
-                        {
-                            label: 'Status',
-                            key: 'is_active',
-                            render: (student: Student) => (student.is_active ? 'Active' : 'Inactive'),
-                        },
-                    ]}
-                    rows={students.data}
-                />
+                <div className="space-y-4">
+                    <form
+                        className="flex flex-col gap-3 sm:flex-row sm:items-center"
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            router.get(
+                                window.location.pathname,
+                                search.trim() ? { search: search.trim() } : {},
+                                { preserveState: true, preserveScroll: true, replace: true },
+                            );
+                        }}
+                    >
+                        <div className="relative w-full sm:max-w-xl">
+                            <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-[var(--dashboard-muted)]" strokeWidth={2.25} />
+                            <input
+                                className={`${inputClassName} pl-13 pr-11`}
+                                type="search"
+                                value={search}
+                                onChange={(event) => setSearch(event.target.value)}
+                                placeholder="Search by student name, admission number, email, father name, or mother name"
+                            />
+                            {search ? (
+                                <button
+                                    type="button"
+                                    className="absolute right-3 top-1/2 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-[var(--dashboard-muted)] transition hover:bg-[var(--dashboard-chip)] hover:text-[var(--dashboard-heading)]"
+                                    onClick={() => {
+                                        setSearch('');
+                                        router.get(window.location.pathname, {}, { preserveState: true, preserveScroll: true, replace: true });
+                                    }}
+                                >
+                                    <X className="size-4" strokeWidth={2.25} />
+                                </button>
+                            ) : null}
+                        </div>
+
+                        <button
+                            type="submit"
+                            className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 sm:self-auto"
+                        >
+                            Search
+                        </button>
+                    </form>
+
+                    <DataTable
+                        columns={[
+                            { label: 'Student', key: 'name' },
+                            { label: 'Email', key: 'email' },
+                            {
+                                label: 'Class',
+                                key: 'class_name',
+                                render: (student: Student) => [student.class_name, student.section].filter(Boolean).join(' - ') || 'Unassigned',
+                            },
+                            { label: 'Adm No', key: 'admission_number', render: (student: Student) => student.admission_number || 'NA' },
+                            { label: 'Gender', key: 'gender', render: (student: Student) => student.gender || 'NA' },
+                            { label: 'DOB', key: 'date_of_birth' },
+                            {
+                                label: 'Status',
+                                key: 'is_active',
+                                render: (student: Student) => (student.is_active ? 'Active' : 'Inactive'),
+                            },
+                            {
+                                label: 'Action',
+                                key: 'edit_url',
+                                render: (student: Student) => (
+                                    <Link
+                                        href={student.edit_url}
+                                        className="inline-flex items-center gap-2 rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
+                                    >
+                                        <Pencil className="size-3.5" />
+                                        Edit
+                                    </Link>
+                                ),
+                            },
+                        ]}
+                        rows={students.data}
+                    />
+
+                    {students.last_page > 1 ? (
+                        <div className="flex flex-col gap-3 rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                            <p className="text-sm text-[var(--dashboard-muted)]">
+                                Showing {students.from ?? 0} to {students.to ?? 0} of {students.total} students
+                            </p>
+
+                            <div className="flex items-center gap-2">
+                                <Link
+                                    href={students.prev_page_url || '#'}
+                                    preserveScroll
+                                    className={`inline-flex items-center justify-center rounded-[12px] px-4 py-2 text-sm font-semibold no-underline ${
+                                        students.prev_page_url
+                                            ? 'border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)]'
+                                            : 'cursor-not-allowed border border-[var(--dashboard-line)]/60 bg-[var(--dashboard-chip)]/40 text-[var(--dashboard-muted)] pointer-events-none'
+                                    }`}
+                                >
+                                    Previous
+                                </Link>
+
+                                <div className="rounded-[12px] border border-[var(--dashboard-line)] bg-white/70 px-4 py-2 text-sm font-semibold text-[var(--dashboard-heading)] dark:bg-white/5">
+                                    Page {students.current_page} of {students.last_page}
+                                </div>
+
+                                <Link
+                                    href={students.next_page_url || '#'}
+                                    preserveScroll
+                                    className={`inline-flex items-center justify-center rounded-[12px] px-4 py-2 text-sm font-semibold no-underline ${
+                                        students.next_page_url
+                                            ? 'border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)]'
+                                            : 'cursor-not-allowed border border-[var(--dashboard-line)]/60 bg-[var(--dashboard-chip)]/40 text-[var(--dashboard-muted)] pointer-events-none'
+                                    }`}
+                                >
+                                    Next
+                                </Link>
+                            </div>
+                        </div>
+                    ) : null}
+                </div>
             </DashboardSection>
         </div>
     );

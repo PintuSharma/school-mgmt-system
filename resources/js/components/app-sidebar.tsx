@@ -54,7 +54,7 @@ export function AppSidebar() {
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
-                            <Link href={admin.dashboard()} prefetch>
+                            <Link href={admin.dashboard()} prefetch className="no-underline">
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>

@@ -45,6 +45,7 @@ type NavLink = {
     icon: React.ComponentType<{ className?: string }>;
     permissions?: string[];
     roles?: string[];
+    exact?: boolean;
 };
 
 type FlashProps = {
@@ -76,12 +77,23 @@ type DashboardShellProps = {
     activeItemTextClassName?: string;
 };
 
-function isPathActive(currentPath: string, targetPath: string): boolean {
+function isPathActive(currentPath: string, targetPath: string, exact = false): boolean {
     if (targetPath === '/') {
         return currentPath === '/';
     }
 
+    if (exact) {
+        return currentPath === targetPath;
+    }
+
     return currentPath === targetPath || currentPath.startsWith(`${targetPath}/`);
+}
+
+function resolvePath(url: string): string {
+    return new URL(
+        url,
+        typeof window === 'undefined' ? 'http://localhost' : window.location.origin,
+    ).pathname;
 }
 
 export default function DashboardShell({
@@ -100,10 +112,7 @@ export default function DashboardShell({
     const [showNotifications, setShowNotifications] = React.useState(false);
     const page = usePage<FlashProps>();
     const currentUrl = page.url ?? '/';
-    const currentPath = new URL(
-        toUrl(currentUrl),
-        typeof window === 'undefined' ? 'http://localhost' : window.location.origin,
-    ).pathname;
+    const [currentPath, setCurrentPath] = React.useState(() => resolvePath(toUrl(currentUrl)));
     const logoutUrl = currentPath.startsWith('/admin')
         ? '/admin/logout'
         : '/logout';
@@ -126,6 +135,10 @@ export default function DashboardShell({
         { label: 'Read', value: 'eye-protection' as const, icon: Eye },
     ];
 
+    React.useEffect(() => {
+        setCurrentPath(resolvePath(toUrl(currentUrl)));
+    }, [currentUrl]);
+
     const handleLogout = () => {
         setMobileNavOpen(false);
         router.flushAll();
@@ -147,7 +160,7 @@ export default function DashboardShell({
                     : window.location.origin,
             ).pathname;
 
-            return isPathActive(currentPath, pathname);
+            return isPathActive(currentPath, pathname, link.exact);
         })?.label ?? 'Overview';
 
     return (
@@ -220,12 +233,17 @@ export default function DashboardShell({
                                     ? 'http://localhost'
                                     : window.location.origin,
                             ).pathname;
-                            const isActive = isPathActive(currentPath, pathname);
+                            const isActive = isPathActive(
+                                currentPath,
+                                pathname,
+                                link.exact,
+                            );
 
                             return (
                                 <Link
                                     key={toUrl(link.href)}
                                     href={link.href}
+                                    onClick={() => setCurrentPath(pathname)}
                                     className={clsx(
                                         'flex items-center rounded-[18px] px-4 py-3 text-sm transition duration-200',
                                         collapsed ? 'justify-center' : 'gap-3',
@@ -538,14 +556,12 @@ export default function DashboardShell({
                         </div>
 
                         <nav className="space-y-2">
-                            {navLinks.map((link) => {
-                                const isActive = currentPath.startsWith(
-                                    new URL(
-                                        toUrl(link.href),
-                                        typeof window === 'undefined'
-                                            ? 'http://localhost'
-                                            : window.location.origin,
-                                    ).pathname,
+                            {visibleNavLinks.map((link) => {
+                                const pathname = resolvePath(toUrl(link.href));
+                                const isActive = isPathActive(
+                                    currentPath,
+                                    pathname,
+                                    link.exact,
                                 );
 
                                 return (
@@ -561,7 +577,10 @@ export default function DashboardShell({
                                                   )
                                                 : 'bg-[var(--dashboard-chip)]/80 text-[var(--dashboard-heading)]',
                                         )}
-                                        onClick={() => setMobileNavOpen(false)}
+                                        onClick={() => {
+                                            setCurrentPath(pathname);
+                                            setMobileNavOpen(false);
+                                        }}
                                     >
                                         <span
                                             className={clsx(

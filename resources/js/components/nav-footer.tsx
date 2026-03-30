@@ -33,6 +33,7 @@ export function NavFooter({
                                     href={toUrl(item.href)}
                                     target="_blank"
                                     rel="noopener noreferrer"
+                                    className="no-underline"
                                 >
                                     {item.icon && (
                                         <item.icon className="h-5 w-5" />

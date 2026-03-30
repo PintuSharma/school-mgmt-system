@@ -4,7 +4,7 @@ import DashboardShell from '@/Components/DashboardShell';
 import admin from '@/routes/admin';
 
 const navLinks = [
-    { href: admin.dashboard(), label: 'Dashboard', icon: LayoutDashboard },
+    { href: admin.dashboard(), label: 'Dashboard', icon: LayoutDashboard, exact: true },
     {
         href: '/admin/school-website-requests',
         label: 'Website Requests',

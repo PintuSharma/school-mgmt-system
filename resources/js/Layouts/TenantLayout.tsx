@@ -13,7 +13,7 @@ import React from 'react';
 import DashboardShell from '@/Components/DashboardShell';
 
 const navLinks = [
-    { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, permissions: ['tenant.dashboard.view'] },
+    { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, permissions: ['tenant.dashboard.view'], exact: true },
     { href: '/website-settings', label: 'Website Settings', icon: Settings2, permissions: ['tenant.website-settings.manage'] },
     { href: '/home-slider', label: 'Home Slider', icon: MonitorPlay, permissions: ['tenant.home-slider.manage'] },
     { href: '/blogs/manage', label: 'Blogs', icon: BookText, permissions: ['tenant.blogs.manage'] },

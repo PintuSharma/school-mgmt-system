@@ -28,11 +28,24 @@ class StudentController extends Controller
     public function index(Request $request): Response
     {
         $canManage = $this->canManageStudents($request);
+        $search = $this->cleanString($request->string('search')->toString());
 
         $students = Student::query()
             ->with('schoolClass:id,name,section')
+            ->when($search !== null, function ($query) use ($search): void {
+                $query->where(function ($studentQuery) use ($search): void {
+                    $studentQuery
+                        ->where('first_name', 'like', "%{$search}%")
+                        ->orWhere('last_name', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%")
+                        ->orWhere('admission_number', 'like', "%{$search}%")
+                        ->orWhere('father_name', 'like', "%{$search}%")
+                        ->orWhere('mother_name', 'like', "%{$search}%");
+                });
+            })
             ->orderBy('first_name')
             ->paginate(12)
+            ->withQueryString()
             ->through(fn (Student $student) => $this->studentPayload($student));
 
         return Inertia::render('Tenant/Students/Index', [
@@ -42,15 +55,34 @@ class StudentController extends Controller
                 'create' => $canManage ? route('tenant.students.create') : null,
             ],
             'can_manage' => $canManage,
+            'filters' => [
+                'search' => $search ?? '',
+            ],
             'expected_headers' => [
                 'Class',
                 'Section',
                 'SRNO',
                 'DOA',
                 'Name',
+                'Late Status',
+                'FatherName',
+                'MotherName',
                 'Gender',
                 'Dob',
                 'ClassRollNo',
+                'kamRollNumb',
+                'Total Working',
+                'Total Atten',
+                'Category',
+                'Religion',
+                'Name Of School',
+                'UDise Code',
+                'Aadhar No',
+                'Permanent Add',
+                'Annual Parental Income',
+                'CWSN Status',
+                'BPL Status',
+                'Minority Status',
             ],
         ]);
     }
@@ -65,6 +97,18 @@ class StudentController extends Controller
         ]);
     }
 
+    public function edit(Student $student): Response
+    {
+        $student->load('schoolClass');
+
+        return Inertia::render('Tenant/Students/Edit', [
+            'student' => $this->studentFormPayload($student),
+            'class_options' => $this->classOptions(),
+            'submit_url' => route('tenant.students.update', $student),
+            'index_url' => route('tenant.students.index'),
+        ]);
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate($this->rules());
@@ -75,6 +119,15 @@ class StudentController extends Controller
         ]);
 
         return Redirect::route('tenant.students.index')->with('success', 'Student created successfully.');
+    }
+
+    public function update(Request $request, Student $student): RedirectResponse
+    {
+        $validated = $request->validate($this->rules($student));
+
+        $student->update($this->normalizeStudentFormPayload($validated));
+
+        return Redirect::route('tenant.students.index')->with('success', 'Student updated successfully.');
     }
 
     public function import(Request $request): RedirectResponse
@@ -107,7 +160,15 @@ class StudentController extends Controller
 
             DB::transaction(function () use ($row, &$created, &$updated): void {
                 $payload = $this->normalizeStudentPayload($row);
-                $existing = Student::query()->firstWhere('email', $payload['email']);
+                $existing = null;
+
+                if (! empty($payload['admission_number'])) {
+                    $existing = Student::query()->firstWhere('admission_number', $payload['admission_number']);
+                }
+
+                if (! $existing) {
+                    $existing = Student::query()->firstWhere('email', $payload['email']);
+                }
 
                 if ($existing) {
                     $existing->update($payload);
@@ -152,11 +213,49 @@ class StudentController extends Controller
         return [
             'id' => $student->id,
             'name' => trim($student->first_name.' '.$student->last_name),
+            'admission_number' => $student->admission_number,
             'email' => $student->email,
+            'gender' => $student->gender,
             'date_of_birth' => $student->date_of_birth?->format('d M Y'),
             'is_active' => $student->is_active,
             'class_name' => $student->schoolClass?->name,
             'section' => $student->schoolClass?->section,
+            'edit_url' => route('tenant.students.edit', $student),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function studentFormPayload(Student $student): array
+    {
+        return [
+            'first_name' => $student->first_name,
+            'last_name' => $student->last_name,
+            'email' => $student->email,
+            'admission_number' => $student->admission_number ?? '',
+            'date_of_admission' => $student->date_of_admission?->toDateString() ?? '',
+            'date_of_birth' => $student->date_of_birth?->toDateString() ?? '',
+            'gender' => $student->gender ?? '',
+            'father_name' => $student->father_name ?? '',
+            'mother_name' => $student->mother_name ?? '',
+            'late_status' => $student->late_status ?? '',
+            'class_roll_no' => $student->class_roll_no ?? '',
+            'exam_roll_number' => $student->exam_roll_number ?? '',
+            'total_working_days' => $student->total_working_days !== null ? (string) $student->total_working_days : '',
+            'total_attendance' => $student->total_attendance !== null ? (string) $student->total_attendance : '',
+            'category' => $student->category ?? '',
+            'religion' => $student->religion ?? '',
+            'previous_school_name' => $student->previous_school_name ?? '',
+            'school_udise_code' => $student->school_udise_code ?? '',
+            'student_aadhaar_no' => $student->student_aadhaar_no ?? '',
+            'permanent_address' => $student->permanent_address ?? '',
+            'annual_parent_income' => $student->annual_parent_income ?? '',
+            'cwsn_status' => $student->cwsn_status ?? '',
+            'bpl_status' => $student->bpl_status ?? '',
+            'minority_status' => $student->minority_status ?? '',
+            'class_id' => $student->class_id ? (string) $student->class_id : '',
+            'is_active' => $student->is_active,
         ];
     }
 
@@ -169,7 +268,27 @@ class StudentController extends Controller
             'first_name' => '',
             'last_name' => '',
             'email' => '',
+            'admission_number' => '',
+            'date_of_admission' => '',
             'date_of_birth' => '',
+            'gender' => '',
+            'father_name' => '',
+            'mother_name' => '',
+            'late_status' => '',
+            'class_roll_no' => '',
+            'exam_roll_number' => '',
+            'total_working_days' => '',
+            'total_attendance' => '',
+            'category' => '',
+            'religion' => '',
+            'previous_school_name' => '',
+            'school_udise_code' => '',
+            'student_aadhaar_no' => '',
+            'permanent_address' => '',
+            'annual_parent_income' => '',
+            'cwsn_status' => '',
+            'bpl_status' => '',
+            'minority_status' => '',
             'class_id' => '',
             'is_active' => true,
         ];
@@ -201,7 +320,27 @@ class StudentController extends Controller
             'first_name' => ['required', 'string', 'max:255'],
             'last_name' => ['nullable', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('students', 'email')->ignore($student?->id)],
+            'admission_number' => ['nullable', 'string', 'max:255'],
+            'date_of_admission' => ['nullable', 'date'],
             'date_of_birth' => ['nullable', 'date'],
+            'gender' => ['nullable', 'string', 'max:50'],
+            'father_name' => ['nullable', 'string', 'max:255'],
+            'mother_name' => ['nullable', 'string', 'max:255'],
+            'late_status' => ['nullable', 'string', 'max:255'],
+            'class_roll_no' => ['nullable', 'string', 'max:255'],
+            'exam_roll_number' => ['nullable', 'string', 'max:255'],
+            'total_working_days' => ['nullable', 'integer', 'min:0'],
+            'total_attendance' => ['nullable', 'integer', 'min:0'],
+            'category' => ['nullable', 'string', 'max:255'],
+            'religion' => ['nullable', 'string', 'max:255'],
+            'previous_school_name' => ['nullable', 'string', 'max:255'],
+            'school_udise_code' => ['nullable', 'string', 'max:255'],
+            'student_aadhaar_no' => ['nullable', 'string', 'max:255'],
+            'permanent_address' => ['nullable', 'string'],
+            'annual_parent_income' => ['nullable', 'string', 'max:255'],
+            'cwsn_status' => ['nullable', 'string', 'max:255'],
+            'bpl_status' => ['nullable', 'string', 'max:255'],
+            'minority_status' => ['nullable', 'string', 'max:255'],
             'class_id' => ['nullable', 'integer', 'exists:classes,id'],
             'is_active' => ['required', 'boolean'],
         ];
@@ -216,7 +355,27 @@ class StudentController extends Controller
             'first_name' => $this->cleanString($payload['first_name'] ?? null) ?? 'Student',
             'last_name' => $this->cleanString($payload['last_name'] ?? null) ?? '',
             'email' => strtolower((string) ($this->cleanString($payload['email'] ?? null) ?? '')),
+            'admission_number' => $this->cleanString($payload['admission_number'] ?? null),
+            'date_of_admission' => $this->normalizeDate($payload['date_of_admission'] ?? null),
             'date_of_birth' => $this->normalizeDate($payload['date_of_birth'] ?? null),
+            'gender' => $this->cleanString($payload['gender'] ?? null),
+            'father_name' => $this->cleanString($payload['father_name'] ?? null),
+            'mother_name' => $this->cleanString($payload['mother_name'] ?? null),
+            'late_status' => $this->cleanString($payload['late_status'] ?? null),
+            'class_roll_no' => $this->cleanString($payload['class_roll_no'] ?? null),
+            'exam_roll_number' => $this->cleanString($payload['exam_roll_number'] ?? null),
+            'total_working_days' => $this->normalizeInteger($payload['total_working_days'] ?? null),
+            'total_attendance' => $this->normalizeInteger($payload['total_attendance'] ?? null),
+            'category' => $this->cleanString($payload['category'] ?? null),
+            'religion' => $this->cleanString($payload['religion'] ?? null),
+            'previous_school_name' => $this->cleanString($payload['previous_school_name'] ?? null),
+            'school_udise_code' => $this->cleanString($payload['school_udise_code'] ?? null),
+            'student_aadhaar_no' => $this->cleanString($payload['student_aadhaar_no'] ?? null),
+            'permanent_address' => $this->cleanString($payload['permanent_address'] ?? null),
+            'annual_parent_income' => $this->cleanString($payload['annual_parent_income'] ?? null),
+            'cwsn_status' => $this->cleanString($payload['cwsn_status'] ?? null),
+            'bpl_status' => $this->cleanString($payload['bpl_status'] ?? null),
+            'minority_status' => $this->cleanString($payload['minority_status'] ?? null),
             'class_id' => $payload['class_id'] ?: null,
             'is_active' => (bool) ($payload['is_active'] ?? true),
         ];
@@ -231,8 +390,27 @@ class StudentController extends Controller
             'class' => ['nullable', 'string', 'max:255'],
             'section' => ['nullable', 'string', 'max:255'],
             'srno' => ['nullable', 'string', 'max:255'],
+            'doa' => ['nullable'],
             'name' => ['required', 'string', 'max:255'],
+            'late_status' => ['nullable', 'string', 'max:255'],
+            'father_name' => ['nullable', 'string', 'max:255'],
+            'mother_name' => ['nullable', 'string', 'max:255'],
+            'gender' => ['nullable', 'string', 'max:50'],
             'dob' => ['nullable'],
+            'class_roll_no' => ['nullable', 'string', 'max:255'],
+            'exam_roll_number' => ['nullable', 'string', 'max:255'],
+            'total_working_days' => ['nullable'],
+            'total_attendance' => ['nullable'],
+            'category' => ['nullable', 'string', 'max:255'],
+            'religion' => ['nullable', 'string', 'max:255'],
+            'previous_school_name' => ['nullable', 'string', 'max:255'],
+            'school_udise_code' => ['nullable', 'string', 'max:255'],
+            'student_aadhaar_no' => ['nullable', 'string', 'max:255'],
+            'permanent_address' => ['nullable', 'string'],
+            'annual_parent_income' => ['nullable', 'string', 'max:255'],
+            'cwsn_status' => ['nullable', 'string', 'max:255'],
+            'bpl_status' => ['nullable', 'string', 'max:255'],
+            'minority_status' => ['nullable', 'string', 'max:255'],
             'email' => ['nullable', 'email', 'max:255'],
         ];
     }
@@ -248,7 +426,28 @@ class StudentController extends Controller
             'first_name' => $firstName,
             'last_name' => $lastName,
             'email' => $this->resolveStudentEmail($row),
+            'admission_number' => $this->cleanString($row['srno'] ?? null),
+            'date_of_admission' => $this->normalizeDate($row['doa'] ?? null),
             'date_of_birth' => $this->normalizeDate($row['dob'] ?? null),
+            'gender' => $this->cleanString($row['gender'] ?? null),
+            'late_status' => $this->cleanString($row['late_status'] ?? null),
+            'father_name' => $this->cleanString($row['father_name'] ?? null),
+            'mother_name' => $this->cleanString($row['mother_name'] ?? null),
+            'class_roll_no' => $this->cleanString($row['class_roll_no'] ?? null),
+            'exam_roll_number' => $this->cleanString($row['exam_roll_number'] ?? null),
+            'total_working_days' => $this->normalizeInteger($row['total_working_days'] ?? null),
+            'total_attendance' => $this->normalizeInteger($row['total_attendance'] ?? null),
+            'category' => $this->cleanString($row['category'] ?? null),
+            'religion' => $this->cleanString($row['religion'] ?? null),
+            'previous_school_name' => $this->cleanString($row['previous_school_name'] ?? null),
+            'school_udise_code' => $this->cleanString($row['school_udise_code'] ?? null),
+            'student_aadhaar_no' => $this->cleanString($row['student_aadhaar_no'] ?? null),
+            'permanent_address' => $this->cleanString($row['permanent_address'] ?? null),
+            'annual_parent_income' => $this->cleanString($row['annual_parent_income'] ?? null),
+            'cwsn_status' => $this->cleanString($row['cwsn_status'] ?? null),
+            'bpl_status' => $this->cleanString($row['bpl_status'] ?? null),
+            'minority_status' => $this->cleanString($row['minority_status'] ?? null),
+            'import_meta' => $this->extractImportMeta($row),
             'is_active' => true,
             'class_id' => $this->resolveClassId($row['class'] ?? null, $row['section'] ?? null),
         ];
@@ -361,5 +560,26 @@ class StudentController extends Controller
         } catch (\Throwable) {
             return null;
         }
+    }
+
+    protected function normalizeInteger(mixed $value): ?int
+    {
+        $cleaned = $this->cleanString($value);
+
+        if ($cleaned === null || ! is_numeric($cleaned)) {
+            return null;
+        }
+
+        return max(0, (int) round((float) $cleaned));
+    }
+
+    /**
+     * @return array<string, string|null|int>
+     */
+    protected function extractImportMeta(array $row): array
+    {
+        unset($row['__row']);
+
+        return $row;
     }
 }

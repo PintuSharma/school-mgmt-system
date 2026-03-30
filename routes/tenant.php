@@ -57,6 +57,8 @@ Route::middleware([
         Route::get('students', [StudentController::class, 'index'])->middleware('permission:tenant.students.view,tenant')->name('tenant.students.index');
         Route::get('students/create', [StudentController::class, 'create'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.students.create');
         Route::post('students', [StudentController::class, 'store'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.students.store');
+        Route::get('students/{student}/edit', [StudentController::class, 'edit'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.students.edit');
+        Route::patch('students/{student}', [StudentController::class, 'update'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.students.update');
         Route::post('students/import', [StudentController::class, 'import'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.students.import');
         Route::get('staff', [StaffController::class, 'index'])->middleware('permission:tenant.staff.view,tenant')->name('tenant.staff.index');
         Route::get('staff/create', [StaffController::class, 'create'])->middleware('permission:tenant.staff.manage,tenant')->name('tenant.staff.create');
