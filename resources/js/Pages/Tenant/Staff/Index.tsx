@@ -70,7 +70,7 @@ export default function StaffIndex({ staff, stats, routes, expected_headers }: P
 
             <DashboardSection
                 title="Import Staff"
-                subtitle="Upload a CSV or XLSX file to create or update staff records. Imported rows do not create passwords automatically."
+                subtitle="Upload a CSV or XLSX file to create or update staff records. Imported rows now create or update linked login accounts when an email is provided; passwords can come from a Password column or fall back to employee ID, then mobile number."
             >
                 <form
                     className="space-y-4"

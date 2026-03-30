@@ -9,6 +9,7 @@ use App\Support\StaffSpreadsheetImporter;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Redirect;
@@ -65,6 +66,7 @@ class StaffController extends Controller
                 'Mobile No',
                 'Blood Group',
                 'Email',
+                'Password',
             ],
         ]);
     }
@@ -173,14 +175,27 @@ class StaffController extends Controller
                 continue;
             }
 
-            if ($existing) {
-                $existing->update($prepared);
-                $updated++;
-                continue;
-            }
+            DB::transaction(function () use ($existing, $row, $prepared, &$created, &$updated): void {
+                if ($existing) {
+                    $existing->load('user');
+                    $user = $this->syncImportedUserAccount($existing->user, $row);
+                    $existing->update([
+                        ...$prepared,
+                        'user_id' => $user?->id,
+                    ]);
+                    $updated++;
 
-            Staff::create($prepared);
-            $created++;
+                    return;
+                }
+
+                $user = $this->syncImportedUserAccount(null, $row);
+
+                Staff::create([
+                    ...$prepared,
+                    'user_id' => $user?->id,
+                ]);
+                $created++;
+            });
         }
 
         if ($created === 0 && $updated === 0) {
@@ -239,6 +254,18 @@ class StaffController extends Controller
         $user->syncRoles(['staff']);
 
         return $user;
+    }
+
+    protected function syncImportedUserAccount(?User $user, array $payload): ?User
+    {
+        $normalized = $payload;
+
+        if (empty($normalized['password'])) {
+            $normalized['password'] = $this->importPasswordFallback($payload);
+            $normalized['password_confirmation'] = $normalized['password'];
+        }
+
+        return $this->syncUserAccount($user, $normalized);
     }
 
     /**
@@ -375,6 +402,8 @@ class StaffController extends Controller
      */
     protected function importRules(?Staff $staff = null): array
     {
+        $userId = $staff?->user_id;
+
         return [
             'name' => ['required', 'string', 'max:255'],
             'employee_id' => ['nullable', 'string', 'max:255', Rule::unique('staff', 'employee_id')->ignore($staff?->id)],
@@ -389,8 +418,35 @@ class StaffController extends Controller
             'pan_no' => ['nullable', 'string', 'max:32'],
             'mobile_no' => ['nullable', 'string', 'max:32'],
             'blood_group' => ['nullable', 'string', 'max:10'],
-            'email' => ['nullable', 'email', 'max:255'],
+            'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore($userId)],
+            'password' => ['nullable', 'string', 'min:8'],
         ];
+    }
+
+    protected function importPasswordFallback(array $payload): ?string
+    {
+        foreach (['employee_id', 'mobile_no'] as $field) {
+            $candidate = $this->cleanString($payload[$field] ?? null);
+
+            if ($candidate !== null && mb_strlen($candidate) >= 8) {
+                return $candidate;
+            }
+        }
+
+        $email = $this->cleanString($payload['email'] ?? null);
+
+        if ($email !== null) {
+            $localPart = Str::before($email, '@');
+            $base = preg_replace('/[^A-Za-z0-9]/', '', $localPart) ?? '';
+
+            if ($base !== '') {
+                return Str::limit($base, 20, '').'@12345';
+            }
+
+            return $email;
+        }
+
+        return null;
     }
 
     protected function cleanString(mixed $value): ?string
