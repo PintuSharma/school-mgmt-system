@@ -17,7 +17,7 @@ export default function TenantHomeSliderEdit({ slides }: Props) {
     });
 
     return (
-        <div className="mx-auto w-full max-w-6xl space-y-6 overflow-x-hidden">
+        <div className="mx-auto w-full max-w-8xl space-y-6 overflow-x-hidden">
             <DashboardSection
                 title="Homepage Slider"
                 subtitle="Create separate homepage slides for ads, admission campaigns, and important school messages with a layout that stays usable on mobile."
