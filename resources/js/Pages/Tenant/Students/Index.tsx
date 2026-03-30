@@ -56,7 +56,7 @@ export default function StudentIndex({ students, routes, can_manage, filters, ex
                 <div className="flex justify-end">
                     <Link
                         href={routes.create}
-                        className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-lg"
+                        className="inline-flex w-full items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-lg sm:w-auto"
                     >
                         <Plus className="mr-2 size-4" />
                         Create student
@@ -191,7 +191,7 @@ export default function StudentIndex({ students, routes, can_manage, filters, ex
                                 Showing {students.from ?? 0} to {students.to ?? 0} of {students.total} students
                             </p>
 
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
                                 <Link
                                     href={students.prev_page_url || '#'}
                                     preserveScroll
@@ -204,7 +204,7 @@ export default function StudentIndex({ students, routes, can_manage, filters, ex
                                     Previous
                                 </Link>
 
-                                <div className="rounded-[12px] border border-[var(--dashboard-line)] bg-white/70 px-4 py-2 text-sm font-semibold text-[var(--dashboard-heading)] dark:bg-white/5">
+                                <div className="rounded-[12px] border border-[var(--dashboard-line)] bg-white/70 px-4 py-2 text-center text-sm font-semibold text-[var(--dashboard-heading)] dark:bg-white/5">
                                     Page {students.current_page} of {students.last_page}
                                 </div>
 

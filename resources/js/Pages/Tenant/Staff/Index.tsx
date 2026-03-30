@@ -54,7 +54,7 @@ export default function StaffIndex({ staff, stats, routes, expected_headers }: P
                 action={
                     <Link
                         href={routes.create}
-                        className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-lg"
+                        className="inline-flex w-full items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-lg sm:w-auto"
                     >
                         <Plus className="mr-2 size-4" />
                         Create staff

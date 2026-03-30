@@ -165,10 +165,10 @@ export default function DashboardShell({
 
     return (
         <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.7),transparent_28%),radial-gradient(circle_at_top_right,rgba(109,40,217,0.15),transparent_30%),linear-gradient(180deg,var(--dashboard-page)_0%,color-mix(in_srgb,var(--dashboard-page)_84%,white)_100%)] text-foreground">
-            <div className="flex min-h-screen">
+            <div className="flex min-h-screen overflow-x-hidden">
                 <aside
                     className={clsx(
-                        'relative hidden border-r border-white/60 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--dashboard-sidebar)_92%,white)_0%,var(--dashboard-sidebar)_100%)] backdrop-blur lg:flex lg:flex-col',
+                        'relative hidden min-h-screen border-r border-white/60 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--dashboard-sidebar)_92%,white)_0%,var(--dashboard-sidebar)_100%)] backdrop-blur lg:flex lg:flex-col',
                         collapsed ? 'w-24' : 'w-80',
                     )}
                 >
@@ -225,7 +225,7 @@ export default function DashboardShell({
                         </div>
                     )}
 
-                    <nav className="relative flex-1 space-y-2 px-4 py-2">
+                    <nav className="relative min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-2">
                         {visibleNavLinks.map((link) => {
                             const pathname = new URL(
                                 toUrl(link.href),
@@ -304,7 +304,7 @@ export default function DashboardShell({
                     )}
                 </aside>
 
-                <main className="relative flex-1">
+                <main className="relative min-w-0 flex-1 overflow-x-hidden">
                     <div className="sticky top-0 z-30 border-b border-white/20 bg-[color:var(--dashboard-topbar-foreground)]/0 px-3 py-3 text-[var(--dashboard-topbar-foreground)] sm:px-6 lg:px-8">
                         <div
                             className="overflow-hidden rounded-[28px] border border-white/10 px-4 py-4 shadow-[0_24px_60px_rgba(76,29,149,0.24)] sm:px-6 lg:px-7"
@@ -473,7 +473,7 @@ export default function DashboardShell({
                         </div>
                     </div>
 
-                    <div className="px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
+                    <div className="overflow-x-hidden px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
                         <div className="relative mb-6 overflow-hidden rounded-[30px] border border-[var(--dashboard-line)] bg-[linear-gradient(135deg,rgba(255,255,255,0.92),rgba(246,240,255,0.9))] px-5 py-5 shadow-[var(--dashboard-shadow)] sm:px-6 sm:py-6 dark:bg-[linear-gradient(135deg,rgba(17,26,44,0.98),rgba(22,34,56,0.94))]">
                             <div className="pointer-events-none absolute right-0 top-0 h-40 w-40 rounded-full bg-white/35 blur-3xl dark:bg-sky-400/10" />
                             <div className="relative grid gap-5 xl:grid-cols-[minmax(0,1fr)_280px] xl:items-center">
@@ -533,9 +533,9 @@ export default function DashboardShell({
             <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
                 <SheetContent
                     side="left"
-                    className="w-[88vw] max-w-[360px] border-r border-[var(--dashboard-line)] bg-[linear-gradient(180deg,color-mix(in_srgb,var(--dashboard-sidebar)_92%,white)_0%,var(--dashboard-sidebar)_100%)] p-0 text-[var(--dashboard-heading)]"
+                    className="flex h-full w-[88vw] max-w-[360px] flex-col overflow-hidden border-r border-[var(--dashboard-line)] bg-[linear-gradient(180deg,color-mix(in_srgb,var(--dashboard-sidebar)_92%,white)_0%,var(--dashboard-sidebar)_100%)] p-0 text-[var(--dashboard-heading)]"
                 >
-                    <SheetHeader className="border-b border-[var(--dashboard-line)] px-5 py-5 text-left">
+                    <SheetHeader className="shrink-0 border-b border-[var(--dashboard-line)] px-5 py-5 text-left">
                         <SheetTitle className="text-[var(--dashboard-heading)]">
                             Navigation
                         </SheetTitle>
@@ -544,7 +544,7 @@ export default function DashboardShell({
                         </SheetDescription>
                     </SheetHeader>
 
-                    <div className="px-4 py-4">
+                    <div className="h-full overflow-y-auto px-4 py-4 pb-8">
                         <div className="mb-4 overflow-hidden rounded-[24px] border border-[var(--dashboard-line)] bg-[linear-gradient(135deg,rgba(255,255,255,0.88),rgba(244,238,255,0.92))] p-4 shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(135deg,rgba(23,37,61,0.96),rgba(19,31,51,0.92))]">
                             <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-[var(--dashboard-muted)]">
                                 <Sparkles className="size-3.5" />
@@ -616,9 +616,9 @@ export default function DashboardShell({
             <Sheet open={showNotifications} onOpenChange={setShowNotifications}>
                 <SheetContent
                     side="right"
-                    className="w-[92vw] max-w-[420px] border-l border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(246,241,255,0.96))] p-0 text-[var(--dashboard-heading)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(17,26,44,0.96))]"
+                    className="flex h-full w-[92vw] max-w-[420px] flex-col overflow-hidden border-l border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(246,241,255,0.96))] p-0 text-[var(--dashboard-heading)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(17,26,44,0.96))]"
                 >
-                    <SheetHeader className="border-b border-[var(--dashboard-line)] px-5 py-5 text-left">
+                    <SheetHeader className="shrink-0 border-b border-[var(--dashboard-line)] px-5 py-5 text-left">
                         <SheetTitle className="text-[var(--dashboard-heading)]">
                             Notifications
                         </SheetTitle>
@@ -627,7 +627,7 @@ export default function DashboardShell({
                         </SheetDescription>
                     </SheetHeader>
 
-                    <div className="space-y-3 px-5 py-5">
+                    <div className="h-full space-y-3 overflow-y-auto px-5 py-5 pb-8">
                         {notificationItems.map((item, index) => (
                             <div
                                 key={item}
