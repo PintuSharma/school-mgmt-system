@@ -13,6 +13,8 @@ class HomeSliderImage extends BaseModel
         'home_slider_id',
         'image_url',
         'alt_text',
+        'alt_text_en',
+        'alt_text_hi',
         'sort_order',
     ];
 

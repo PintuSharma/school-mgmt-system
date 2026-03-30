@@ -1,6 +1,10 @@
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
+import {
+    pickLocalizedValue,
+    useWebsiteLanguage,
+} from '@/components/school/website-language';
 import type { SchoolHeroSlide, SchoolWebsiteProps } from '@/types/school';
 import { Link } from '@inertiajs/react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
@@ -80,6 +84,7 @@ function HomepageHeroSlider({
     theme: SchoolWebsiteProps['school']['theme'];
     authenticated: boolean;
 }) {
+    const { language } = useWebsiteLanguage();
     const [activeIndex, setActiveIndex] = React.useState(0);
     const [activeImageIndex, setActiveImageIndex] = React.useState(0);
     const visibleSlides = slides.filter((slide) => slide.is_active);
@@ -123,7 +128,12 @@ function HomepageHeroSlider({
     const activeImages = activeSlide?.images ?? [];
     const activeImage = activeImages[activeImageIndex] ?? null;
     const heroArtwork = activeImage?.image_url || activeSlide?.image_url || null;
-    const descriptionLines = (activeSlide?.description ?? '')
+    const slideBadge = pickLocalizedValue(language, activeSlide?.badge_en, activeSlide?.badge_hi);
+    const slideTitle = pickLocalizedValue(language, activeSlide?.title_en, activeSlide?.title_hi);
+    const slideDescription = pickLocalizedValue(language, activeSlide?.description_en, activeSlide?.description_hi);
+    const primaryLabel = pickLocalizedValue(language, activeSlide?.primary_label_en, activeSlide?.primary_label_hi);
+    const secondaryLabel = pickLocalizedValue(language, activeSlide?.secondary_label_en, activeSlide?.secondary_label_hi);
+    const descriptionLines = (slideDescription ?? '')
         .split('\n')
         .map((line) => line.trim())
         .filter(Boolean);
@@ -227,10 +237,10 @@ function HomepageHeroSlider({
                                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#f59f7b] text-sm">
                                     PLAY
                                 </span>
-                                <span>{activeSlide.badge || schoolName}</span>
+                                <span>{slideBadge || schoolName}</span>
                             </div>
                             <h1 className="mt-7 max-w-3xl text-4xl font-black uppercase leading-[0.95] tracking-tight text-white sm:text-5xl lg:text-[4.6rem]">
-                                {activeSlide.title || schoolName}
+                                {slideTitle || schoolName}
                             </h1>
                             {renderAsList ? (
                                 <ul className="mt-6 max-w-2xl space-y-3 text-base leading-7 text-white/92 sm:text-lg">
@@ -254,7 +264,7 @@ function HomepageHeroSlider({
                                 </ul>
                             ) : (
                                 <p className="mt-5 max-w-2xl text-lg leading-8 text-white/88 sm:text-[1.32rem]">
-                                    {activeSlide.description ||
+                                    {slideDescription ||
                                         'Keep homepage updates fresh with admissions ads and important school announcements.'}
                                 </p>
                             )}
@@ -274,7 +284,7 @@ function HomepageHeroSlider({
                                             primaryFallbackHref
                                         }
                                     >
-                                        {activeSlide.primary_label ||
+                                        {primaryLabel ||
                                             (authenticated
                                                 ? 'Open Dashboard'
                                                 : 'Enter Portal')}
@@ -292,7 +302,7 @@ function HomepageHeroSlider({
                                             secondaryFallbackHref
                                         }
                                     >
-                                        {activeSlide.secondary_label ||
+                                        {secondaryLabel ||
                                             'Contact School'}
                                     </Link>
                                 </Button>
@@ -316,7 +326,15 @@ function HomepageHeroSlider({
                                 {heroArtwork ? (
                                     <img
                                         src={heroArtwork}
-                                        alt={activeSlide.title || schoolName}
+                                        alt={
+                                            pickLocalizedValue(
+                                                language,
+                                                activeImage?.alt_text_en,
+                                                activeImage?.alt_text_hi,
+                                            ) ||
+                                            slideTitle ||
+                                            schoolName
+                                        }
                                         className="aspect-square w-full rounded-[4px] object-cover shadow-2xl"
                                     />
                                 ) : (
@@ -326,7 +344,7 @@ function HomepageHeroSlider({
                                                 Featured Slide
                                             </div>
                                             <div className="mt-3 px-6 text-2xl font-bold">
-                                                {activeSlide.title ||
+                                                {slideTitle ||
                                                     schoolName}
                                             </div>
                                         </div>

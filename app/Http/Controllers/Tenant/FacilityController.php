@@ -114,10 +114,6 @@ class FacilityController extends Controller
     protected function facilityPayload(Facility $facility): array
     {
         $facility->loadMissing('images');
-        $highlights = collect($facility->highlights ?? [])
-            ->filter(fn ($value) => is_string($value) && trim($value) !== '')
-            ->values()
-            ->all();
         $images = $facility->images
             ->map(fn (FacilityImage $image): array => [
                 'id' => $image->id,
@@ -128,14 +124,33 @@ class FacilityController extends Controller
 
         return [
             'id' => $facility->id,
-            'title' => $facility->title,
-            'category' => $facility->category,
+            'title' => $facility->title_en ?? $facility->title,
+            'title_en' => $facility->title_en ?? $facility->title,
+            'title_hi' => $facility->title_hi,
+            'category' => $facility->category_en ?? $facility->category,
+            'category_en' => $facility->category_en ?? $facility->category,
+            'category_hi' => $facility->category_hi,
             'icon' => $facility->icon,
             'image_url' => $facility->image_url,
             'images' => $images,
-            'short_description' => $facility->short_description,
-            'description' => $facility->description,
-            'highlights' => $highlights,
+            'short_description' => $facility->short_description_en ?? $facility->short_description,
+            'short_description_en' => $facility->short_description_en ?? $facility->short_description,
+            'short_description_hi' => $facility->short_description_hi,
+            'description' => $facility->description_en ?? $facility->description,
+            'description_en' => $facility->description_en ?? $facility->description,
+            'description_hi' => $facility->description_hi,
+            'highlights' => collect($facility->highlights_en ?? $facility->highlights ?? [])
+                ->filter(fn ($value) => is_string($value) && trim($value) !== '')
+                ->values()
+                ->all(),
+            'highlights_en' => collect($facility->highlights_en ?? $facility->highlights ?? [])
+                ->filter(fn ($value) => is_string($value) && trim($value) !== '')
+                ->values()
+                ->all(),
+            'highlights_hi' => collect($facility->highlights_hi ?? [])
+                ->filter(fn ($value) => is_string($value) && trim($value) !== '')
+                ->values()
+                ->all(),
             'sort_order' => $facility->sort_order,
             'is_featured' => $facility->is_featured,
             'is_active' => $facility->is_active,
@@ -166,12 +181,17 @@ class FacilityController extends Controller
         }
 
         return [
-            'title' => $facility->title,
-            'category' => $facility->category ?? '',
+            'title_en' => $facility->title_en ?? $facility->title,
+            'title_hi' => $facility->title_hi ?? '',
+            'category_en' => $facility->category_en ?? $facility->category ?? '',
+            'category_hi' => $facility->category_hi ?? '',
             'icon' => $facility->icon ?? '',
-            'short_description' => $facility->short_description,
-            'description' => $facility->description ?? '',
-            'highlights' => implode("\n", $facility->highlights ?? []),
+            'short_description_en' => $facility->short_description_en ?? $facility->short_description,
+            'short_description_hi' => $facility->short_description_hi ?? '',
+            'description_en' => $facility->description_en ?? $facility->description ?? '',
+            'description_hi' => $facility->description_hi ?? '',
+            'highlights_en' => implode("\n", $facility->highlights_en ?? $facility->highlights ?? []),
+            'highlights_hi' => implode("\n", $facility->highlights_hi ?? []),
             'sort_order' => (string) $facility->sort_order,
             'is_featured' => $facility->is_featured,
             'is_active' => $facility->is_active,
@@ -186,12 +206,17 @@ class FacilityController extends Controller
     protected function blankFacility(): array
     {
         return [
-            'title' => '',
-            'category' => '',
+            'title_en' => '',
+            'title_hi' => '',
+            'category_en' => '',
+            'category_hi' => '',
             'icon' => 'library',
-            'short_description' => '',
-            'description' => '',
-            'highlights' => '',
+            'short_description_en' => '',
+            'short_description_hi' => '',
+            'description_en' => '',
+            'description_hi' => '',
+            'highlights_en' => '',
+            'highlights_hi' => '',
             'sort_order' => '0',
             'is_featured' => false,
             'is_active' => true,
@@ -205,19 +230,35 @@ class FacilityController extends Controller
      */
     protected function normalizeFacilityPayload(array $validated): array
     {
-        $highlights = collect(preg_split('/\r\n|\r|\n/', (string) ($validated['highlights'] ?? '')))
+        $highlightsEn = collect(preg_split('/\r\n|\r|\n/', (string) ($validated['highlights_en'] ?? '')))
+            ->map(fn ($value) => trim((string) $value))
+            ->filter()
+            ->values()
+            ->all();
+
+        $highlightsHi = collect(preg_split('/\r\n|\r|\n/', (string) ($validated['highlights_hi'] ?? '')))
             ->map(fn ($value) => trim((string) $value))
             ->filter()
             ->values()
             ->all();
 
         return [
-            'title' => trim((string) $validated['title']),
-            'category' => $this->nullableString($validated['category'] ?? null),
+            'title' => trim((string) $validated['title_en']),
+            'title_en' => trim((string) $validated['title_en']),
+            'title_hi' => $this->nullableString($validated['title_hi'] ?? null),
+            'category' => $this->nullableString($validated['category_en'] ?? null),
+            'category_en' => $this->nullableString($validated['category_en'] ?? null),
+            'category_hi' => $this->nullableString($validated['category_hi'] ?? null),
             'icon' => $this->nullableString($validated['icon'] ?? null),
-            'short_description' => trim((string) $validated['short_description']),
-            'description' => $this->nullableString($validated['description'] ?? null),
-            'highlights' => $highlights === [] ? null : $highlights,
+            'short_description' => trim((string) $validated['short_description_en']),
+            'short_description_en' => trim((string) $validated['short_description_en']),
+            'short_description_hi' => $this->nullableString($validated['short_description_hi'] ?? null),
+            'description' => $this->nullableString($validated['description_en'] ?? null),
+            'description_en' => $this->nullableString($validated['description_en'] ?? null),
+            'description_hi' => $this->nullableString($validated['description_hi'] ?? null),
+            'highlights' => $highlightsEn === [] ? null : $highlightsEn,
+            'highlights_en' => $highlightsEn === [] ? null : $highlightsEn,
+            'highlights_hi' => $highlightsHi === [] ? null : $highlightsHi,
             'sort_order' => (int) ($validated['sort_order'] ?? 0),
             'is_featured' => (bool) ($validated['is_featured'] ?? false),
             'is_active' => (bool) ($validated['is_active'] ?? false),
@@ -231,12 +272,17 @@ class FacilityController extends Controller
     protected function rules(): array
     {
         return [
-            'title' => ['required', 'string', 'max:255'],
-            'category' => ['nullable', 'string', 'max:120'],
+            'title_en' => ['required', 'string', 'max:255'],
+            'title_hi' => ['nullable', 'string', 'max:255'],
+            'category_en' => ['nullable', 'string', 'max:120'],
+            'category_hi' => ['nullable', 'string', 'max:120'],
             'icon' => ['nullable', 'string', 'max:64'],
-            'short_description' => ['required', 'string', 'max:280'],
-            'description' => ['nullable', 'string', 'max:5000'],
-            'highlights' => ['nullable', 'string', 'max:5000'],
+            'short_description_en' => ['required', 'string', 'max:280'],
+            'short_description_hi' => ['nullable', 'string', 'max:280'],
+            'description_en' => ['nullable', 'string', 'max:5000'],
+            'description_hi' => ['nullable', 'string', 'max:5000'],
+            'highlights_en' => ['nullable', 'string', 'max:5000'],
+            'highlights_hi' => ['nullable', 'string', 'max:5000'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'is_featured' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],

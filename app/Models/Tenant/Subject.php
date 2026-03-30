@@ -14,7 +14,11 @@ class Subject extends BaseModel
 
     protected $fillable = [
         'name',
+        'name_en',
+        'name_hi',
         'code',
+        'code_en',
+        'code_hi',
         'credits',
         'class_id',
     ];

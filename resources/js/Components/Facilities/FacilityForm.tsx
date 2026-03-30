@@ -5,12 +5,17 @@ import InputError from '@/components/input-error';
 import TenantLayout from '@/Layouts/TenantLayout';
 
 type FacilityFormValues = {
-    title: string;
-    category: string;
+    title_en: string;
+    title_hi: string;
+    category_en: string;
+    category_hi: string;
     icon: string;
-    short_description: string;
-    description: string;
-    highlights: string;
+    short_description_en: string;
+    short_description_hi: string;
+    description_en: string;
+    description_hi: string;
+    highlights_en: string;
+    highlights_hi: string;
     sort_order: string;
     is_featured: boolean;
     is_active: boolean;
@@ -72,7 +77,7 @@ export default function FacilityForm({
 
             <FormCard
                 title="Facility details"
-                description="Build polished public-facing facility cards with category labels, highlights, ordering, and optional cover imagery."
+                description="Manage separate English and Hindi text for each public facility card."
             >
                 <form
                     className="grid gap-4 md:grid-cols-2"
@@ -97,8 +102,17 @@ export default function FacilityForm({
                         });
                     }}
                 >
-                    <Field label="Title" value={form.data.title} onChange={(value) => form.setData('title', value)} error={form.errors.title} className="md:col-span-2" />
-                    <Field label="Category" value={form.data.category} onChange={(value) => form.setData('category', value)} error={form.errors.category} />
+                    <div className="md:col-span-2 rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-4 py-4">
+                        <div className="text-sm font-semibold text-[var(--dashboard-heading)]">Multilingual content</div>
+                        <p className="mt-1 text-xs text-[var(--dashboard-muted)]">
+                            English and Hindi fields are both available below. Hindi can be left empty if you want fallback behavior.
+                        </p>
+                    </div>
+
+                    <Field label="Title (English)" value={form.data.title_en} onChange={(value) => form.setData('title_en', value)} error={form.errors.title_en} />
+                    <Field label="Title (Hindi)" value={form.data.title_hi} onChange={(value) => form.setData('title_hi', value)} error={form.errors.title_hi} />
+                    <Field label="Category (English)" value={form.data.category_en} onChange={(value) => form.setData('category_en', value)} error={form.errors.category_en} />
+                    <Field label="Category (Hindi)" value={form.data.category_hi} onChange={(value) => form.setData('category_hi', value)} error={form.errors.category_hi} />
                     <Field label="Icon Key" value={form.data.icon} onChange={(value) => form.setData('icon', value)} error={form.errors.icon} />
 
                     <div className="md:col-span-2 rounded-[22px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/40 p-4">
@@ -179,24 +193,74 @@ export default function FacilityForm({
                     </div>
 
                     <div className="md:col-span-2">
-                        <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Short Description</label>
-                        <textarea className={inputClassName} rows={3} value={form.data.short_description} onChange={(event) => form.setData('short_description', event.target.value)} />
-                        <InputError className="mt-2" message={form.errors.short_description} />
+                        <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Short Description (English)</label>
+                        <textarea
+                            className={inputClassName}
+                            rows={3}
+                            value={form.data.short_description_en}
+                            onChange={(event) => form.setData('short_description_en', event.target.value)}
+                        />
+                        <InputError className="mt-2" message={form.errors.short_description_en} />
                     </div>
 
                     <div className="md:col-span-2">
-                        <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Detailed Description</label>
-                        <textarea className={inputClassName} rows={5} value={form.data.description} onChange={(event) => form.setData('description', event.target.value)} />
-                        <InputError className="mt-2" message={form.errors.description} />
+                        <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Short Description (Hindi)</label>
+                        <textarea
+                            className={inputClassName}
+                            rows={3}
+                            value={form.data.short_description_hi}
+                            onChange={(event) => form.setData('short_description_hi', event.target.value)}
+                        />
+                        <InputError className="mt-2" message={form.errors.short_description_hi} />
                     </div>
 
                     <div className="md:col-span-2">
-                        <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Highlights</label>
-                        <textarea className={inputClassName} rows={5} value={form.data.highlights} onChange={(event) => form.setData('highlights', event.target.value)} placeholder="One highlight per line" />
+                        <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Detailed Description (English)</label>
+                        <textarea
+                            className={inputClassName}
+                            rows={5}
+                            value={form.data.description_en}
+                            onChange={(event) => form.setData('description_en', event.target.value)}
+                        />
+                        <InputError className="mt-2" message={form.errors.description_en} />
+                    </div>
+
+                    <div className="md:col-span-2">
+                        <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Detailed Description (Hindi)</label>
+                        <textarea
+                            className={inputClassName}
+                            rows={5}
+                            value={form.data.description_hi}
+                            onChange={(event) => form.setData('description_hi', event.target.value)}
+                        />
+                        <InputError className="mt-2" message={form.errors.description_hi} />
+                    </div>
+
+                    <div className="md:col-span-2">
+                        <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Highlights (English)</label>
+                        <textarea
+                            className={inputClassName}
+                            rows={5}
+                            value={form.data.highlights_en}
+                            onChange={(event) => form.setData('highlights_en', event.target.value)}
+                            placeholder="One highlight per line"
+                        />
                         <p className="mt-2 text-xs text-[var(--dashboard-muted)]">
                             Suggested icon keys: {suggestedIcons.join(', ')}
                         </p>
-                        <InputError className="mt-2" message={form.errors.highlights} />
+                        <InputError className="mt-2" message={form.errors.highlights_en} />
+                    </div>
+
+                    <div className="md:col-span-2">
+                        <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Highlights (Hindi)</label>
+                        <textarea
+                            className={inputClassName}
+                            rows={5}
+                            value={form.data.highlights_hi}
+                            onChange={(event) => form.setData('highlights_hi', event.target.value)}
+                            placeholder="One highlight per line"
+                        />
+                        <InputError className="mt-2" message={form.errors.highlights_hi} />
                     </div>
 
                     <Field label="Sort Order" type="number" value={form.data.sort_order} onChange={(value) => form.setData('sort_order', value)} error={form.errors.sort_order} />

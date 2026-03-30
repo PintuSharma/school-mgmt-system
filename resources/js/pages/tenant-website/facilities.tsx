@@ -1,6 +1,11 @@
 import { BadgeCheck, BusFront, ChevronLeft, ChevronRight, Dumbbell, HeartPulse, Library, Microscope, MonitorSmartphone, Music4, ShieldCheck, UtensilsCrossed } from 'lucide-react';
 import * as React from 'react';
 import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
+import {
+    pickLocalizedList,
+    pickLocalizedValue,
+    useWebsiteLanguage,
+} from '@/components/school/website-language';
 import { Card } from '@/components/ui/card';
 import {
     Dialog,
@@ -25,6 +30,7 @@ const iconMap = {
 
 export default function TenantWebsiteFacilities(props: SchoolWebsiteProps) {
     const { school, sections } = props;
+    const { language } = useWebsiteLanguage();
     const featuredFacilities = sections.facilities.filter((facility) => facility.is_featured);
     const standardFacilities = sections.facilities.filter((facility) => !facility.is_featured);
     const totalImages = sections.facilities.reduce((count, facility) => count + facility.images.length, 0);
@@ -71,13 +77,13 @@ export default function TenantWebsiteFacilities(props: SchoolWebsiteProps) {
                             const gallery = resolveGallery(facility);
 
                             return (
-                                <Card key={facility.title} className="overflow-hidden rounded-[28px] border-black/5 p-0 shadow-sm">
+                                <Card key={facility.title_en} className="overflow-hidden rounded-[28px] border-black/5 p-0 shadow-sm">
                                     <div className="grid min-h-full grid-cols-[120px_1fr]">
                                         <div className="bg-slate-100">
                                             {gallery[0] ? (
                                                 <GalleryTile
                                                     imageUrl={gallery[0].image_url}
-                                                    label={facility.title}
+                                                    label={facilityTitle(facility, language)}
                                                     className="h-full w-full"
                                                     imageClassName="h-full w-full object-cover"
                                                     onClick={() => setActiveFacility(facility)}
@@ -90,13 +96,13 @@ export default function TenantWebsiteFacilities(props: SchoolWebsiteProps) {
                                         </div>
                                         <div className="px-5 py-5">
                                             <div className="text-[11px] font-semibold uppercase tracking-[0.2em]" style={{ color: school.theme.primary }}>
-                                                {facility.category ?? 'Campus Facility'}
+                                                {facilityCategory(facility, language) ?? 'Campus Facility'}
                                             </div>
                                             <h3 className="mt-2 text-xl font-semibold" style={{ color: school.theme.ink }}>
-                                                {facility.title}
+                                                {facilityTitle(facility, language)}
                                             </h3>
                                             <p className="mt-2 text-sm leading-6 text-slate-600">
-                                                {facility.short_description}
+                                                {facilityShortDescription(facility, language)}
                                             </p>
                                         </div>
                                     </div>
@@ -128,7 +134,7 @@ export default function TenantWebsiteFacilities(props: SchoolWebsiteProps) {
                                 const gallery = resolveGallery(facility);
 
                                 return (
-                                    <Card key={facility.title} className="overflow-hidden rounded-[34px] border-black/5 p-0 shadow-xl">
+                                    <Card key={facility.title_en} className="overflow-hidden rounded-[34px] border-black/5 p-0 shadow-xl">
                                         <div className="grid gap-0 lg:grid-cols-[1.1fr_0.9fr]">
                                             <div
                                                 className="relative min-h-[320px] overflow-hidden px-8 py-8 text-white"
@@ -141,10 +147,10 @@ export default function TenantWebsiteFacilities(props: SchoolWebsiteProps) {
                                                 <div className="flex items-start justify-between gap-4">
                                                     <div>
                                                         <div className="inline-flex rounded-full bg-white/15 px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-white/90">
-                                                            {facility.category ?? 'Campus Facility'}
+                                                            {facilityCategory(facility, language) ?? 'Campus Facility'}
                                                         </div>
                                                         <h2 className="mt-5 max-w-xl text-3xl font-semibold tracking-tight sm:text-4xl">
-                                                            {facility.title}
+                                                            {facilityTitle(facility, language)}
                                                         </h2>
                                                     </div>
                                                     <span className="inline-flex size-14 items-center justify-center rounded-2xl bg-white/15 backdrop-blur">
@@ -153,12 +159,12 @@ export default function TenantWebsiteFacilities(props: SchoolWebsiteProps) {
                                                 </div>
 
                                                 <p className="mt-5 max-w-2xl text-base leading-7 text-white/85">
-                                                    {facility.description || facility.short_description}
+                                                    {facilityDescription(facility, language) || facilityShortDescription(facility, language)}
                                                 </p>
 
-                                                {facility.highlights.length > 0 && (
+                                                {facilityHighlights(facility, language).length > 0 && (
                                                     <div className="mt-6 flex flex-wrap gap-3">
-                                                        {facility.highlights.map((highlight) => (
+                                                        {facilityHighlights(facility, language).map((highlight) => (
                                                             <span key={highlight} className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-white/95 backdrop-blur">
                                                                 {highlight}
                                                             </span>
@@ -173,7 +179,7 @@ export default function TenantWebsiteFacilities(props: SchoolWebsiteProps) {
                                                         <GalleryTile
                                                             key={`${image.image_url}-${index}`}
                                                             imageUrl={image.image_url}
-                                                            label={`${facility.title} ${index + 1}`}
+                                                            label={`${facilityTitle(facility, language)} ${index + 1}`}
                                                             className={`${index === 0 ? 'sm:col-span-2 sm:row-span-2' : ''} overflow-hidden rounded-[24px]`}
                                                             imageClassName="h-full min-h-[160px] w-full object-cover transition duration-500 hover:scale-[1.03]"
                                                             onClick={() => setActiveFacility(facility)}
@@ -213,7 +219,7 @@ export default function TenantWebsiteFacilities(props: SchoolWebsiteProps) {
                         const gallery = resolveGallery(facility);
 
                         return (
-                            <Card key={facility.title} className="overflow-hidden rounded-[30px] border-black/5 p-0 shadow-sm">
+                            <Card key={facility.title_en} className="overflow-hidden rounded-[30px] border-black/5 p-0 shadow-sm">
                                 {gallery.length > 0 ? (
                                     <button
                                         type="button"
@@ -221,11 +227,11 @@ export default function TenantWebsiteFacilities(props: SchoolWebsiteProps) {
                                         onClick={() => setActiveFacility(facility)}
                                     >
                                         <div className={`${gallery.length > 1 ? 'row-span-2' : 'col-span-2'} overflow-hidden rounded-[22px]`}>
-                                            <img src={gallery[0].image_url} alt={`${facility.title} cover`} className="h-full w-full object-cover" />
+                                            <img src={gallery[0].image_url} alt={`${facilityTitle(facility, language)} cover`} className="h-full w-full object-cover" />
                                         </div>
                                         {gallery.slice(1, 3).map((image, index) => (
                                             <div key={`${image.image_url}-${index}`} className="overflow-hidden rounded-[18px]">
-                                                <img src={image.image_url} alt={`${facility.title} ${index + 2}`} className="h-full w-full object-cover" />
+                                                <img src={image.image_url} alt={`${facilityTitle(facility, language)} ${index + 2}`} className="h-full w-full object-cover" />
                                             </div>
                                         ))}
                                     </button>
@@ -240,18 +246,18 @@ export default function TenantWebsiteFacilities(props: SchoolWebsiteProps) {
                                             <Icon className="size-5" />
                                         </div>
                                         <div className="rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em]" style={{ backgroundColor: school.theme.accent, color: school.theme.ink }}>
-                                            {facility.category ?? 'Campus Facility'}
+                                            {facilityCategory(facility, language) ?? 'Campus Facility'}
                                         </div>
                                     </div>
 
                                     <h3 className="mt-5 text-2xl font-semibold tracking-tight" style={{ color: school.theme.ink }}>
-                                        {facility.title}
+                                        {facilityTitle(facility, language)}
                                     </h3>
-                                    <p className="mt-3 text-sm leading-7 text-slate-600">{facility.short_description}</p>
+                                    <p className="mt-3 text-sm leading-7 text-slate-600">{facilityShortDescription(facility, language)}</p>
 
-                                    {facility.highlights.length > 0 && (
+                                    {facilityHighlights(facility, language).length > 0 && (
                                         <div className="mt-5 space-y-3">
-                                            {facility.highlights.map((highlight) => (
+                                            {facilityHighlights(facility, language).map((highlight) => (
                                                 <div key={highlight} className="flex items-start gap-3 text-sm text-slate-700">
                                                     <span className="mt-1 inline-flex size-6 items-center justify-center rounded-full text-white" style={{ backgroundColor: school.theme.primary }}>
                                                         <BadgeCheck className="size-3.5" />
@@ -297,7 +303,7 @@ export default function TenantWebsiteFacilities(props: SchoolWebsiteProps) {
 
                         <div className="grid gap-2 bg-slate-950 p-2 sm:grid-cols-2">
                             {sections.facilities
-                                .flatMap((facility) => resolveGallery(facility).map((image) => ({ ...image, title: facility.title, facility })))
+                                .flatMap((facility) => resolveGallery(facility).map((image) => ({ ...image, title: facilityTitle(facility, language), facility })))
                                 .slice(0, 4)
                                 .map((image, index) => (
                                     <GalleryTile
@@ -316,6 +322,7 @@ export default function TenantWebsiteFacilities(props: SchoolWebsiteProps) {
 
             <FacilityGalleryModal
                 facility={activeFacility}
+                language={language}
                 open={activeFacility !== null}
                 onOpenChange={(open) => {
                     if (!open) {
@@ -364,10 +371,12 @@ function GalleryTile({
 
 function FacilityGalleryModal({
     facility,
+    language,
     open,
     onOpenChange,
 }: {
     facility: SchoolFacility | null;
+    language: 'en' | 'hi';
     open: boolean;
     onOpenChange: (open: boolean) => void;
 }) {
@@ -376,7 +385,7 @@ function FacilityGalleryModal({
 
     React.useEffect(() => {
         setActiveIndex(0);
-    }, [facility?.title, open]);
+    }, [facility?.title_en, open]);
 
     React.useEffect(() => {
         if (activeIndex >= gallery.length) {
@@ -392,8 +401,8 @@ function FacilityGalleryModal({
                 {facility && (
                     <div className="h-full w-full overflow-hidden rounded-[20px] bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.12),transparent_20%),linear-gradient(180deg,#020617_0%,#0f172a_100%)]">
                         <DialogHeader className="sr-only">
-                            <DialogTitle>{facility.title}</DialogTitle>
-                            <DialogDescription>{facility.description || facility.short_description}</DialogDescription>
+                            <DialogTitle>{facilityTitle(facility, language)}</DialogTitle>
+                            <DialogDescription>{facilityDescription(facility, language) || facilityShortDescription(facility, language)}</DialogDescription>
                         </DialogHeader>
 
                         <div className="h-full overflow-y-auto">
@@ -402,7 +411,7 @@ function FacilityGalleryModal({
                                     <div className="relative overflow-hidden bg-black shadow-[0_24px_80px_rgba(0,0,0,0.55)]">
                                         <img
                                             src={activeImage.image_url}
-                                            alt={`${facility.title} ${activeIndex + 1}`}
+                                            alt={`${facilityTitle(facility, language)} ${activeIndex + 1}`}
                                             className="h-[52vh] w-full object-cover sm:h-[60vh] lg:h-[66vh]"
                                         />
 
@@ -429,7 +438,7 @@ function FacilityGalleryModal({
                                         )}
 
                                         <div className="absolute left-4 top-4 rounded-full bg-black/45 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-white backdrop-blur">
-                                            {facility.title}
+                                            {facilityTitle(facility, language)}
                                         </div>
                                     </div>
 
@@ -444,7 +453,7 @@ function FacilityGalleryModal({
                                                 >
                                                     <img
                                                         src={image.image_url}
-                                                        alt={`${facility.title} thumbnail ${index + 1}`}
+                                                        alt={`${facilityTitle(facility, language)} thumbnail ${index + 1}`}
                                                         className="h-20 w-full object-cover"
                                                     />
                                                 </button>
@@ -463,4 +472,28 @@ function FacilityGalleryModal({
             </DialogContent>
         </Dialog>
     );
+}
+
+function facilityTitle(facility: SchoolFacility, language: 'en' | 'hi') {
+    return pickLocalizedValue(language, facility.title_en, facility.title_hi);
+}
+
+function facilityCategory(facility: SchoolFacility, language: 'en' | 'hi') {
+    return pickLocalizedValue(language, facility.category_en, facility.category_hi);
+}
+
+function facilityShortDescription(facility: SchoolFacility, language: 'en' | 'hi') {
+    return pickLocalizedValue(
+        language,
+        facility.short_description_en,
+        facility.short_description_hi,
+    );
+}
+
+function facilityDescription(facility: SchoolFacility, language: 'en' | 'hi') {
+    return pickLocalizedValue(language, facility.description_en, facility.description_hi);
+}
+
+function facilityHighlights(facility: SchoolFacility, language: 'en' | 'hi') {
+    return pickLocalizedList(language, facility.highlights_en, facility.highlights_hi);
 }

@@ -28,13 +28,17 @@ class BlogController extends Controller
             'categories' => BlogCategory::query()
                 ->withCount('posts')
                 ->orderBy('sort_order')
-                ->orderBy('name')
+                ->orderBy('name_en')
                 ->get()
                 ->map(fn (BlogCategory $category) => [
                     'id' => $category->id,
-                    'name' => $category->name,
+                    'name' => $category->name_en ?? $category->name,
+                    'name_en' => $category->name_en ?? $category->name,
+                    'name_hi' => $category->name_hi,
                     'slug' => $category->slug,
-                    'description' => $category->description,
+                    'description' => $category->description_en ?? $category->description,
+                    'description_en' => $category->description_en ?? $category->description,
+                    'description_hi' => $category->description_hi,
                     'is_active' => $category->is_active,
                     'sort_order' => $category->sort_order,
                     'posts_count' => $category->posts_count,
@@ -43,13 +47,17 @@ class BlogController extends Controller
                 ]),
             'tags' => BlogTag::query()
                 ->withCount('posts')
-                ->orderBy('name')
+                ->orderBy('name_en')
                 ->get()
                 ->map(fn (BlogTag $tag) => [
                     'id' => $tag->id,
-                    'name' => $tag->name,
+                    'name' => $tag->name_en ?? $tag->name,
+                    'name_en' => $tag->name_en ?? $tag->name,
+                    'name_hi' => $tag->name_hi,
                     'slug' => $tag->slug,
-                    'description' => $tag->description,
+                    'description' => $tag->description_en ?? $tag->description,
+                    'description_en' => $tag->description_en ?? $tag->description,
+                    'description_hi' => $tag->description_hi,
                     'posts_count' => $tag->posts_count,
                     'update_url' => route('admin.blogs.tags.update', $tag),
                     'delete_url' => route('admin.blogs.tags.destroy', $tag),
@@ -65,7 +73,7 @@ class BlogController extends Controller
                     'author_email' => $comment->author_email,
                     'body' => $comment->body,
                     'status' => $comment->status,
-                    'post_title' => $comment->post?->title ?? 'Deleted post',
+                    'post_title' => $comment->post?->title_en ?? $comment->post?->title ?? 'Deleted post',
                     'created_at' => $comment->created_at?->format('d M Y h:i A'),
                     'approve_url' => route('admin.blogs.comments.approve', $comment),
                     'reject_url' => route('admin.blogs.comments.reject', $comment),
@@ -110,16 +118,22 @@ class BlogController extends Controller
             'categories' => $this->categoryOptions(),
             'tags' => $this->tagOptions(),
             'post' => [
-                'title' => $blogPost->title,
+                'title_en' => $blogPost->title_en ?? $blogPost->title,
+                'title_hi' => $blogPost->title_hi ?? '',
                 'slug' => $blogPost->slug,
                 'category_id' => $blogPost->category_id ? (string) $blogPost->category_id : '',
                 'tag_ids' => $blogPost->tags->pluck('id')->map(fn (int $id) => (string) $id)->all(),
-                'excerpt' => $blogPost->excerpt ?? '',
-                'content' => $blogPost->content,
+                'excerpt_en' => $blogPost->excerpt_en ?? $blogPost->excerpt ?? '',
+                'excerpt_hi' => $blogPost->excerpt_hi ?? '',
+                'content_en' => $blogPost->content_en ?? $blogPost->content,
+                'content_hi' => $blogPost->content_hi ?? '',
                 'featured_image_path' => $blogPost->featured_image_path ?? '',
-                'featured_image_alt' => $blogPost->featured_image_alt ?? '',
-                'meta_title' => $blogPost->meta_title ?? '',
-                'meta_description' => $blogPost->meta_description ?? '',
+                'featured_image_alt_en' => $blogPost->featured_image_alt_en ?? $blogPost->featured_image_alt ?? '',
+                'featured_image_alt_hi' => $blogPost->featured_image_alt_hi ?? '',
+                'meta_title_en' => $blogPost->meta_title_en ?? $blogPost->meta_title ?? '',
+                'meta_title_hi' => $blogPost->meta_title_hi ?? '',
+                'meta_description_en' => $blogPost->meta_description_en ?? $blogPost->meta_description ?? '',
+                'meta_description_hi' => $blogPost->meta_description_hi ?? '',
                 'canonical_url' => $blogPost->canonical_url ?? '',
                 'status' => $blogPost->status,
                 'visibility' => $blogPost->visibility,
@@ -234,11 +248,11 @@ class BlogController extends Controller
         return BlogCategory::query()
             ->where('is_active', true)
             ->orderBy('sort_order')
-            ->orderBy('name')
+            ->orderBy('name_en')
             ->get()
             ->map(fn (BlogCategory $category) => [
                 'value' => (string) $category->id,
-                'label' => $category->name,
+                'label' => $category->name_en ?? $category->name,
             ])
             ->all();
     }
@@ -249,11 +263,11 @@ class BlogController extends Controller
     protected function tagOptions(): array
     {
         return BlogTag::query()
-            ->orderBy('name')
+            ->orderBy('name_en')
             ->get()
             ->map(fn (BlogTag $tag) => [
                 'value' => (string) $tag->id,
-                'label' => $tag->name,
+                'label' => $tag->name_en ?? $tag->name,
             ])
             ->all();
     }
@@ -264,16 +278,22 @@ class BlogController extends Controller
     protected function blankPost(): array
     {
         return [
-            'title' => '',
+            'title_en' => '',
+            'title_hi' => '',
             'slug' => '',
             'category_id' => '',
             'tag_ids' => [],
-            'excerpt' => '',
-            'content' => '',
+            'excerpt_en' => '',
+            'excerpt_hi' => '',
+            'content_en' => '',
+            'content_hi' => '',
             'featured_image_path' => '',
-            'featured_image_alt' => '',
-            'meta_title' => '',
-            'meta_description' => '',
+            'featured_image_alt_en' => '',
+            'featured_image_alt_hi' => '',
+            'meta_title_en' => '',
+            'meta_title_hi' => '',
+            'meta_description_en' => '',
+            'meta_description_hi' => '',
             'canonical_url' => '',
             'status' => 'draft',
             'visibility' => 'public',
@@ -290,18 +310,20 @@ class BlogController extends Controller
     {
         return [
             'id' => $post->id,
-            'title' => $post->title,
+            'title' => $post->title_en ?? $post->title,
+            'title_en' => $post->title_en ?? $post->title,
+            'title_hi' => $post->title_hi,
             'slug' => $post->slug,
             'status' => $post->status,
             'visibility' => $post->visibility,
-            'category' => $post->category?->name ?? 'Uncategorized',
+            'category' => $post->category?->name_en ?? $post->category?->name ?? 'Uncategorized',
             'author' => $post->author?->name ?? 'Unknown',
             'is_featured' => $post->is_featured,
             'allow_comments' => $post->allow_comments,
             'published_at' => $post->published_at?->format('d M Y h:i A') ?? 'Not published',
             'reading_time_minutes' => $post->reading_time_minutes,
             'comments_count' => $post->comments_count,
-            'tags' => $post->tags->pluck('name')->all(),
+            'tags' => $post->tags->map(fn (BlogTag $tag) => $tag->name_en ?? $tag->name)->all(),
             'edit_url' => route('admin.blogs.edit', $post),
             'delete_url' => route('admin.blogs.destroy', $post),
         ];

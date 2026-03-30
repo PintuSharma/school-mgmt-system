@@ -11,12 +11,22 @@ class Facility extends BaseModel
 
     protected $fillable = [
         'title',
+        'title_en',
+        'title_hi',
         'category',
+        'category_en',
+        'category_hi',
         'icon',
         'image_url',
         'short_description',
+        'short_description_en',
+        'short_description_hi',
         'description',
+        'description_en',
+        'description_hi',
         'highlights',
+        'highlights_en',
+        'highlights_hi',
         'sort_order',
         'is_featured',
         'is_active',
@@ -24,6 +34,8 @@ class Facility extends BaseModel
 
     protected $casts = [
         'highlights' => 'array',
+        'highlights_en' => 'array',
+        'highlights_hi' => 'array',
         'is_featured' => 'boolean',
         'is_active' => 'boolean',
     ];

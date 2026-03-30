@@ -15,6 +15,8 @@ return new class extends Migration
                 ->cascadeOnDelete();
             $table->string('image_url');
             $table->string('alt_text')->nullable();
+            $table->string('alt_text_en')->nullable();
+            $table->string('alt_text_hi')->nullable();
             $table->unsignedInteger('sort_order')->default(0);
             $table->timestamps();
         });

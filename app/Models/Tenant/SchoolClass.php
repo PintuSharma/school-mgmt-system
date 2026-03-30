@@ -16,8 +16,14 @@ class SchoolClass extends BaseModel
 
     protected $fillable = [
         'name',
+        'name_en',
+        'name_hi',
         'section',
+        'section_en',
+        'section_hi',
         'grade',
+        'grade_en',
+        'grade_hi',
         'teacher_id',
     ];
 

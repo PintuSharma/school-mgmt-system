@@ -11,8 +11,12 @@ class BlogTag extends BaseModel
 
     protected $fillable = [
         'name',
+        'name_en',
+        'name_hi',
         'slug',
         'description',
+        'description_en',
+        'description_hi',
     ];
 
     public function posts(): BelongsToMany

@@ -13,8 +13,12 @@ return new class extends Migration
         Schema::create('blog_tags', function (Blueprint $table) {
             $table->id();
             $table->string('name')->unique();
+            $table->string('name_en')->unique();
+            $table->string('name_hi')->nullable();
             $table->string('slug')->unique();
             $table->text('description')->nullable();
+            $table->text('description_en')->nullable();
+            $table->text('description_hi')->nullable();
             $table->timestamps();
         });
     }

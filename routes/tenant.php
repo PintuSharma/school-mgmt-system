@@ -15,7 +15,6 @@ use App\Http\Controllers\Tenant\PublicSiteController;
 use App\Http\Controllers\Tenant\StaffController;
 use App\Http\Controllers\Tenant\StudentController;
 use App\Http\Controllers\Tenant\SubjectController;
-use App\Http\Controllers\Tenant\TeacherController;
 use App\Http\Controllers\Tenant\WebsiteSettingsController;
 use Illuminate\Support\Facades\Route;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
@@ -74,7 +73,6 @@ Route::middleware([
         Route::patch('staff/{staff}', [StaffController::class, 'update'])->middleware('permission:tenant.staff.manage,tenant')->name('tenant.staff.update');
         Route::delete('staff/{staff}', [StaffController::class, 'destroy'])->middleware('permission:tenant.staff.manage,tenant')->name('tenant.staff.destroy');
         Route::post('staff/import', [StaffController::class, 'import'])->middleware('permission:tenant.staff.manage,tenant')->name('tenant.staff.import');
-        Route::get('teachers', [TeacherController::class, 'index'])->middleware('permission:tenant.staff.view,tenant')->name('tenant.teachers.index');
         Route::get('classes', [ClassController::class, 'index'])->middleware('permission:tenant.classes.view,tenant')->name('tenant.classes.index');
         Route::get('classes/create', [ClassController::class, 'create'])->middleware('role_or_permission:admin|tenant.classes.manage,tenant')->name('tenant.classes.create');
         Route::post('classes', [ClassController::class, 'store'])->middleware('role_or_permission:admin|tenant.classes.manage,tenant')->name('tenant.classes.store');

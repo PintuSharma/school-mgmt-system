@@ -13,8 +13,14 @@ return new class extends Migration
         Schema::create('classes', function (Blueprint $table) {
             $table->id();
             $table->string('name');
+            $table->string('name_en');
+            $table->string('name_hi')->nullable();
             $table->string('section')->nullable();
+            $table->string('section_en')->nullable();
+            $table->string('section_hi')->nullable();
             $table->string('grade')->nullable();
+            $table->string('grade_en')->nullable();
+            $table->string('grade_hi')->nullable();
             $table->unsignedBigInteger('teacher_id')->nullable();
             $table->timestamps();
         });

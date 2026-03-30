@@ -10,15 +10,37 @@ class TenantFacilitySeeder extends Seeder
     public function run(): void
     {
         foreach ($this->facilities() as $index => $facilityData) {
+            $titleEn = $facilityData['title_en'] ?? $facilityData['title'];
+            $titleHi = $facilityData['title_hi'] ?? $titleEn;
+            $categoryEn = $facilityData['category_en'] ?? $facilityData['category'];
+            $categoryHi = $facilityData['category_hi'] ?? $categoryEn;
+            $shortDescriptionEn = $facilityData['short_description_en'] ?? $facilityData['short_description'];
+            $shortDescriptionHi = $facilityData['short_description_hi'] ?? $shortDescriptionEn;
+            $descriptionEn = $facilityData['description_en'] ?? $facilityData['description'];
+            $descriptionHi = $facilityData['description_hi'] ?? $descriptionEn;
+            $highlightsEn = $facilityData['highlights_en'] ?? $facilityData['highlights'];
+            $highlightsHi = $facilityData['highlights_hi'] ?? $highlightsEn;
+
             $facility = Facility::query()->updateOrCreate(
-                ['title' => $facilityData['title']],
+                ['title_en' => $titleEn],
                 [
-                    'category' => $facilityData['category'],
+                    'title' => $titleEn,
+                    'title_en' => $titleEn,
+                    'title_hi' => $titleHi,
+                    'category' => $categoryEn,
+                    'category_en' => $categoryEn,
+                    'category_hi' => $categoryHi,
                     'icon' => $facilityData['icon'],
                     'image_url' => $facilityData['images'][0] ?? null,
-                    'short_description' => $facilityData['short_description'],
-                    'description' => $facilityData['description'],
-                    'highlights' => $facilityData['highlights'],
+                    'short_description' => $shortDescriptionEn,
+                    'short_description_en' => $shortDescriptionEn,
+                    'short_description_hi' => $shortDescriptionHi,
+                    'description' => $descriptionEn,
+                    'description_en' => $descriptionEn,
+                    'description_hi' => $descriptionHi,
+                    'highlights' => $highlightsEn,
+                    'highlights_en' => $highlightsEn,
+                    'highlights_hi' => $highlightsHi,
                     'sort_order' => $index + 1,
                     'is_featured' => $facilityData['is_featured'],
                     'is_active' => true,

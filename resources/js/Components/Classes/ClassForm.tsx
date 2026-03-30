@@ -5,9 +5,12 @@ import { Link, useForm } from '@inertiajs/react';
 import React from 'react';
 
 type ClassFormValues = {
-    name: string;
-    section: string;
-    grade: string;
+    name_en: string;
+    name_hi: string;
+    section_en: string;
+    section_hi: string;
+    grade_en: string;
+    grade_hi: string;
 };
 
 type Props = {
@@ -42,7 +45,7 @@ export default function ClassForm({ title, description, schoolClass, submitUrl, 
 
             <FormCard
                 title="Class details"
-                description="Sections are fully flexible, so each school can add only the class-section combinations it actually uses."
+                description="Manage separate English and Hindi labels for class name, section, and grade."
             >
                 <form
                     className="grid gap-4 md:grid-cols-2"
@@ -51,9 +54,17 @@ export default function ClassForm({ title, description, schoolClass, submitUrl, 
                         form.post(submitUrl);
                     }}
                 >
-                    <Field label="Class Name" value={form.data.name} onChange={(value) => form.setData('name', value)} error={form.errors.name} />
-                    <Field label="Section" value={form.data.section} onChange={(value) => form.setData('section', value)} error={form.errors.section} />
-                    <Field label="Grade Group" value={form.data.grade} onChange={(value) => form.setData('grade', value)} error={form.errors.grade} />
+                    <div className="md:col-span-2 rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-4 py-4">
+                        <div className="text-sm font-semibold text-[var(--dashboard-heading)]">Multilingual content</div>
+                        <p className="mt-1 text-xs text-[var(--dashboard-muted)]">Fill English and Hindi labels together. Hindi can stay empty if you want English fallback for now.</p>
+                    </div>
+
+                    <Field label="Class Name (English)" value={form.data.name_en} onChange={(value) => form.setData('name_en', value)} error={form.errors.name_en} />
+                    <Field label="Class Name (Hindi)" value={form.data.name_hi} onChange={(value) => form.setData('name_hi', value)} error={form.errors.name_hi} />
+                    <Field label="Section (English)" value={form.data.section_en} onChange={(value) => form.setData('section_en', value)} error={form.errors.section_en} />
+                    <Field label="Section (Hindi)" value={form.data.section_hi} onChange={(value) => form.setData('section_hi', value)} error={form.errors.section_hi} />
+                    <Field label="Grade Group (English)" value={form.data.grade_en} onChange={(value) => form.setData('grade_en', value)} error={form.errors.grade_en} />
+                    <Field label="Grade Group (Hindi)" value={form.data.grade_hi} onChange={(value) => form.setData('grade_hi', value)} error={form.errors.grade_hi} />
 
                     <div className="md:col-span-2 flex flex-col gap-3 pt-2 sm:flex-row">
                         <button type="submit" className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:opacity-60" disabled={form.processing}>

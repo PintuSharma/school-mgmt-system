@@ -9,14 +9,19 @@ export type SchoolProgram = {
 };
 
 export type SchoolFacility = {
-    title: string;
-    category: string | null;
+    title_en: string;
+    title_hi: string | null;
+    category_en: string | null;
+    category_hi: string | null;
     icon: string | null;
     image_url: string | null;
     images: SchoolFacilityImage[];
-    short_description: string;
-    description: string | null;
-    highlights: string[];
+    short_description_en: string;
+    short_description_hi: string | null;
+    description_en: string | null;
+    description_hi: string | null;
+    highlights_en: string[];
+    highlights_hi: string[];
     is_featured: boolean;
     sort_order: number;
 };
@@ -51,17 +56,23 @@ export type SchoolTheme = {
 
 export type SchoolHeroSlideImage = {
     image_url: string;
-    alt_text: string | null;
+    alt_text_en: string | null;
+    alt_text_hi: string | null;
 };
 
 export type SchoolHeroSlide = {
     id: string;
-    badge: string | null;
-    title: string | null;
-    description: string | null;
-    primary_label: string | null;
+    badge_en: string | null;
+    badge_hi: string | null;
+    title_en: string | null;
+    title_hi: string | null;
+    description_en: string | null;
+    description_hi: string | null;
+    primary_label_en: string | null;
+    primary_label_hi: string | null;
     primary_href: string | null;
-    secondary_label: string | null;
+    secondary_label_en: string | null;
+    secondary_label_hi: string | null;
     secondary_href: string | null;
     image_url: string | null;
     images: SchoolHeroSlideImage[];

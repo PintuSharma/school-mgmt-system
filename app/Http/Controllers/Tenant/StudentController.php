@@ -476,11 +476,17 @@ class StudentController extends Controller
 
         $class = SchoolClass::query()->firstOrCreate(
             [
-                'name' => $name ?? 'Unassigned',
-                'section' => $sectionName,
+                'name_en' => $name ?? 'Unassigned',
+                'section_en' => $sectionName,
             ],
             [
+                'name' => $name ?? 'Unassigned',
+                'name_hi' => null,
+                'section' => $sectionName,
+                'section_hi' => null,
                 'grade' => $name,
+                'grade_en' => $name,
+                'grade_hi' => null,
             ],
         );
 

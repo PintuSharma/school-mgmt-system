@@ -1,0 +1,79 @@
+import * as React from 'react';
+
+export type WebsiteLanguage = 'en' | 'hi';
+
+const STORAGE_KEY = 'tenant-website-language';
+
+const WebsiteLanguageContext = React.createContext<{
+    language: WebsiteLanguage;
+    setLanguage: (language: WebsiteLanguage) => void;
+} | null>(null);
+
+export function WebsiteLanguageProvider({
+    children,
+}: {
+    children: React.ReactNode;
+}) {
+    const [language, setLanguage] = React.useState<WebsiteLanguage>('en');
+
+    React.useEffect(() => {
+        const storedLanguage = window.localStorage.getItem(STORAGE_KEY);
+
+        if (storedLanguage === 'en' || storedLanguage === 'hi') {
+            setLanguage(storedLanguage);
+        }
+    }, []);
+
+    const handleLanguageChange = React.useCallback((nextLanguage: WebsiteLanguage) => {
+        setLanguage(nextLanguage);
+        window.localStorage.setItem(STORAGE_KEY, nextLanguage);
+    }, []);
+
+    return (
+        <WebsiteLanguageContext.Provider
+            value={{ language, setLanguage: handleLanguageChange }}
+        >
+            {children}
+        </WebsiteLanguageContext.Provider>
+    );
+}
+
+export function useWebsiteLanguage() {
+    const context = React.useContext(WebsiteLanguageContext);
+
+    if (context === null) {
+        throw new Error('useWebsiteLanguage must be used within WebsiteLanguageProvider.');
+    }
+
+    return context;
+}
+
+export function pickLocalizedValue(
+    language: WebsiteLanguage,
+    englishValue: string | null | undefined,
+    hindiValue: string | null | undefined,
+) {
+    const english = typeof englishValue === 'string' ? englishValue.trim() : '';
+    const hindi = typeof hindiValue === 'string' ? hindiValue.trim() : '';
+
+    if (language === 'hi') {
+        return hindi || english;
+    }
+
+    return english || hindi;
+}
+
+export function pickLocalizedList(
+    language: WebsiteLanguage,
+    englishValues: string[] | null | undefined,
+    hindiValues: string[] | null | undefined,
+) {
+    const english = (englishValues ?? []).filter(Boolean);
+    const hindi = (hindiValues ?? []).filter(Boolean);
+
+    if (language === 'hi') {
+        return hindi.length > 0 ? hindi : english;
+    }
+
+    return english.length > 0 ? english : hindi;
+}

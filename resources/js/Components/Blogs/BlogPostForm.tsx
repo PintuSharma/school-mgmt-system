@@ -10,16 +10,22 @@ type BlogPostFormProps = {
     title: string;
     description: string;
     post: {
-        title: string;
+        title_en: string;
+        title_hi: string;
         slug: string;
         category_id: string;
         tag_ids: string[];
-        excerpt: string;
-        content: string;
+        excerpt_en: string;
+        excerpt_hi: string;
+        content_en: string;
+        content_hi: string;
         featured_image_path: string;
-        featured_image_alt: string;
-        meta_title: string;
-        meta_description: string;
+        featured_image_alt_en: string;
+        featured_image_alt_hi: string;
+        meta_title_en: string;
+        meta_title_hi: string;
+        meta_description_en: string;
+        meta_description_hi: string;
         canonical_url: string;
         status: string;
         visibility: string;
@@ -77,138 +83,77 @@ export default function BlogPostForm({
                             }}
                         >
                             <div className="row g-3">
-                                <div className="col-md-8">
-                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Title</label>
-                                    <input
-                                        className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
-                                        value={form.data.title}
-                                        onChange={(event) => form.setData('title', event.target.value)}
-                                        required
-                                    />
+                                <div className="col-12">
+                                    <div className="rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-4 py-4">
+                                        <div className="text-sm font-semibold text-[var(--dashboard-heading)]">Multilingual content</div>
+                                        <p className="mt-1 mb-0 text-xs text-[var(--dashboard-muted)]">English and Hindi input fields are both shown below. Hindi can stay empty if needed.</p>
+                                    </div>
                                 </div>
-                                <div className="col-md-4">
-                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Slug</label>
-                                    <input
-                                        className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
-                                        value={form.data.slug}
-                                        onChange={(event) => form.setData('slug', event.target.value)}
-                                        placeholder="auto-generated-if-empty"
-                                    />
-                                </div>
-                                <div className="col-md-4">
-                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Category</label>
-                                    <select
-                                        className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
-                                        value={form.data.category_id}
-                                        onChange={(event) => form.setData('category_id', event.target.value)}
-                                    >
-                                        <option value="">Uncategorized</option>
-                                        {categories.map((category) => (
-                                            <option key={category.value} value={category.value}>
-                                                {category.label}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <div className="col-md-4">
-                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Status</label>
-                                    <select
-                                        className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
-                                        value={form.data.status}
-                                        onChange={(event) => form.setData('status', event.target.value)}
-                                    >
-                                        <option value="draft">Draft</option>
-                                        <option value="review">Review</option>
-                                        <option value="published">Published</option>
-                                        <option value="archived">Archived</option>
-                                    </select>
-                                </div>
-                                <div className="col-md-4">
-                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Visibility</label>
-                                    <select
-                                        className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
-                                        value={form.data.visibility}
-                                        onChange={(event) => form.setData('visibility', event.target.value)}
-                                    >
-                                        <option value="public">Public</option>
-                                        <option value="private">Private</option>
-                                    </select>
+
+                                <div className="col-md-6">
+                                    <Field label="Title (English)" value={form.data.title_en} onChange={(value) => form.setData('title_en', value)} />
                                 </div>
                                 <div className="col-md-6">
-                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Featured image path</label>
-                                    <input
-                                        className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
-                                        value={form.data.featured_image_path}
-                                        onChange={(event) =>
-                                            form.setData('featured_image_path', event.target.value)
-                                        }
-                                        placeholder="/storage/blogs/example.jpg"
-                                    />
+                                    <Field label="Title (Hindi)" value={form.data.title_hi} onChange={(value) => form.setData('title_hi', value)} />
+                                </div>
+                                <div className="col-md-4">
+                                    <Field label="Slug" value={form.data.slug} onChange={(value) => form.setData('slug', value)} placeholder="auto-generated-if-empty" />
+                                </div>
+                                <div className="col-md-4">
+                                    <SelectField label="Category" value={form.data.category_id} onChange={(value) => form.setData('category_id', value)} options={[{ value: '', label: 'Uncategorized' }, ...categories]} />
+                                </div>
+                                <div className="col-md-4">
+                                    <SelectField label="Status" value={form.data.status} onChange={(value) => form.setData('status', value)} options={[
+                                        { value: 'draft', label: 'Draft' },
+                                        { value: 'review', label: 'Review' },
+                                        { value: 'published', label: 'Published' },
+                                        { value: 'archived', label: 'Archived' },
+                                    ]} />
+                                </div>
+                                <div className="col-md-4">
+                                    <SelectField label="Visibility" value={form.data.visibility} onChange={(value) => form.setData('visibility', value)} options={[
+                                        { value: 'public', label: 'Public' },
+                                        { value: 'private', label: 'Private' },
+                                    ]} />
                                 </div>
                                 <div className="col-md-6">
-                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Featured image alt</label>
-                                    <input
-                                        className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
-                                        value={form.data.featured_image_alt}
-                                        onChange={(event) =>
-                                            form.setData('featured_image_alt', event.target.value)
-                                        }
-                                    />
+                                    <Field label="Featured image path" value={form.data.featured_image_path} onChange={(value) => form.setData('featured_image_path', value)} placeholder="/storage/blogs/example.jpg" />
                                 </div>
                                 <div className="col-md-6">
-                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Meta title</label>
-                                    <input
-                                        className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
-                                        value={form.data.meta_title}
-                                        onChange={(event) => form.setData('meta_title', event.target.value)}
-                                    />
+                                    <Field label="Featured image alt (English)" value={form.data.featured_image_alt_en} onChange={(value) => form.setData('featured_image_alt_en', value)} />
                                 </div>
                                 <div className="col-md-6">
-                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Published at</label>
-                                    <input
-                                        className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
-                                        type="datetime-local"
-                                        value={form.data.published_at}
-                                        onChange={(event) => form.setData('published_at', event.target.value)}
-                                    />
+                                    <Field label="Featured image alt (Hindi)" value={form.data.featured_image_alt_hi} onChange={(value) => form.setData('featured_image_alt_hi', value)} />
+                                </div>
+                                <div className="col-md-6">
+                                    <Field label="Meta title (English)" value={form.data.meta_title_en} onChange={(value) => form.setData('meta_title_en', value)} />
+                                </div>
+                                <div className="col-md-6">
+                                    <Field label="Meta title (Hindi)" value={form.data.meta_title_hi} onChange={(value) => form.setData('meta_title_hi', value)} />
+                                </div>
+                                <div className="col-md-6">
+                                    <Field label="Published at" type="datetime-local" value={form.data.published_at} onChange={(value) => form.setData('published_at', value)} />
                                 </div>
                                 <div className="col-12">
-                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Meta description</label>
-                                    <textarea
-                                        className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
-                                        rows={2}
-                                        value={form.data.meta_description}
-                                        onChange={(event) =>
-                                            form.setData('meta_description', event.target.value)
-                                        }
-                                    />
+                                    <TextareaField label="Meta description (English)" rows={2} value={form.data.meta_description_en} onChange={(value) => form.setData('meta_description_en', value)} />
                                 </div>
                                 <div className="col-12">
-                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Canonical URL</label>
-                                    <input
-                                        className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
-                                        value={form.data.canonical_url}
-                                        onChange={(event) => form.setData('canonical_url', event.target.value)}
-                                    />
+                                    <TextareaField label="Meta description (Hindi)" rows={2} value={form.data.meta_description_hi} onChange={(value) => form.setData('meta_description_hi', value)} />
                                 </div>
                                 <div className="col-12">
-                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Excerpt</label>
-                                    <textarea
-                                        className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
-                                        rows={3}
-                                        value={form.data.excerpt}
-                                        onChange={(event) => form.setData('excerpt', event.target.value)}
-                                    />
+                                    <Field label="Canonical URL" value={form.data.canonical_url} onChange={(value) => form.setData('canonical_url', value)} />
                                 </div>
                                 <div className="col-12">
-                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Content</label>
-                                    <textarea
-                                        className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
-                                        rows={14}
-                                        value={form.data.content}
-                                        onChange={(event) => form.setData('content', event.target.value)}
-                                        required
-                                    />
+                                    <TextareaField label="Excerpt (English)" rows={3} value={form.data.excerpt_en} onChange={(value) => form.setData('excerpt_en', value)} />
+                                </div>
+                                <div className="col-12">
+                                    <TextareaField label="Excerpt (Hindi)" rows={3} value={form.data.excerpt_hi} onChange={(value) => form.setData('excerpt_hi', value)} />
+                                </div>
+                                <div className="col-12">
+                                    <TextareaField label="Content (English)" rows={14} value={form.data.content_en} onChange={(value) => form.setData('content_en', value)} />
+                                </div>
+                                <div className="col-12">
+                                    <TextareaField label="Content (Hindi)" rows={14} value={form.data.content_hi} onChange={(value) => form.setData('content_hi', value)} />
                                 </div>
                                 <div className="col-12">
                                     <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Tags</label>
@@ -217,9 +162,7 @@ export default function BlogPostForm({
                                         multiple
                                         value={form.data.tag_ids}
                                         onChange={(event) => {
-                                            const values = Array.from(event.target.selectedOptions).map(
-                                                (option) => option.value,
-                                            );
+                                            const values = Array.from(event.target.selectedOptions).map((option) => option.value);
                                             form.setData('tag_ids', values);
                                         }}
                                     >
@@ -229,40 +172,18 @@ export default function BlogPostForm({
                                             </option>
                                         ))}
                                     </select>
-                                    <small className="text-[var(--dashboard-muted)]">
-                                        Hold Ctrl or Cmd to select multiple tags.
-                                    </small>
+                                    <small className="text-[var(--dashboard-muted)]">Hold Ctrl or Cmd to select multiple tags.</small>
                                 </div>
                                 <div className="col-md-6">
                                     <div className="form-check mt-2 text-[var(--dashboard-heading)]">
-                                        <input
-                                            id="is_featured"
-                                            className="form-check-input"
-                                            type="checkbox"
-                                            checked={form.data.is_featured}
-                                            onChange={(event) =>
-                                                form.setData('is_featured', event.target.checked)
-                                            }
-                                        />
-                                        <label htmlFor="is_featured" className="form-check-label">
-                                            Feature this post
-                                        </label>
+                                        <input id="is_featured" className="form-check-input" type="checkbox" checked={form.data.is_featured} onChange={(event) => form.setData('is_featured', event.target.checked)} />
+                                        <label htmlFor="is_featured" className="form-check-label">Feature this post</label>
                                     </div>
                                 </div>
                                 <div className="col-md-6">
                                     <div className="form-check mt-2 text-[var(--dashboard-heading)]">
-                                        <input
-                                            id="allow_comments"
-                                            className="form-check-input"
-                                            type="checkbox"
-                                            checked={form.data.allow_comments}
-                                            onChange={(event) =>
-                                                form.setData('allow_comments', event.target.checked)
-                                            }
-                                        />
-                                        <label htmlFor="allow_comments" className="form-check-label">
-                                            Allow comments
-                                        </label>
+                                        <input id="allow_comments" className="form-check-input" type="checkbox" checked={form.data.allow_comments} onChange={(event) => form.setData('allow_comments', event.target.checked)} />
+                                        <label htmlFor="allow_comments" className="form-check-label">Allow comments</label>
                                     </div>
                                 </div>
                             </div>
@@ -280,5 +201,36 @@ export default function BlogPostForm({
                 </div>
             </div>
         </div>
+    );
+}
+
+function Field({ label, value, onChange, placeholder, type = 'text' }: { label: string; value: string; onChange: (value: string) => void; placeholder?: string; type?: string; }) {
+    return (
+        <>
+            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">{label}</label>
+            <input className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5" type={type} value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} />
+        </>
+    );
+}
+
+function TextareaField({ label, value, onChange, rows }: { label: string; value: string; onChange: (value: string) => void; rows: number; }) {
+    return (
+        <>
+            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">{label}</label>
+            <textarea className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5" rows={rows} value={value} onChange={(event) => onChange(event.target.value)} />
+        </>
+    );
+}
+
+function SelectField({ label, value, onChange, options }: { label: string; value: string; onChange: (value: string) => void; options: Option[]; }) {
+    return (
+        <>
+            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">{label}</label>
+            <select className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5" value={value} onChange={(event) => onChange(event.target.value)}>
+                {options.map((option) => (
+                    <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+            </select>
+        </>
     );
 }

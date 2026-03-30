@@ -12,8 +12,12 @@ class BlogCategory extends Model
 
     protected $fillable = [
         'name',
+        'name_en',
+        'name_hi',
         'slug',
         'description',
+        'description_en',
+        'description_hi',
         'is_active',
         'sort_order',
     ];

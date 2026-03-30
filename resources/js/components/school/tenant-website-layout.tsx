@@ -3,6 +3,10 @@ import { Head, Link } from '@inertiajs/react';
 import { ArrowRight, GraduationCap, Menu, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import {
+    WebsiteLanguageProvider,
+    useWebsiteLanguage,
+} from '@/components/school/website-language';
 import type { SchoolWebsiteProps } from '@/types/school';
 
 type TenantWebsiteLayoutProps = SchoolWebsiteProps & {
@@ -15,6 +19,38 @@ type TenantWebsiteLayoutProps = SchoolWebsiteProps & {
 
 export default function TenantWebsiteLayout({
     children,
+    host,
+    authenticated,
+    links,
+    school,
+    sections,
+    page,
+    eyebrow,
+    title,
+    intro,
+    heroContent,
+}: TenantWebsiteLayoutProps) {
+    return (
+        <WebsiteLanguageProvider>
+            <TenantWebsiteShell
+                children={children}
+                host={host}
+                authenticated={authenticated}
+                links={links}
+                school={school}
+                sections={sections}
+                page={page}
+                eyebrow={eyebrow}
+                title={title}
+                intro={intro}
+                heroContent={heroContent}
+            />
+        </WebsiteLanguageProvider>
+    );
+}
+
+function TenantWebsiteShell({
+    children,
     authenticated,
     links,
     school,
@@ -26,6 +62,7 @@ export default function TenantWebsiteLayout({
     heroContent,
 }: TenantWebsiteLayoutProps) {
     const [menuOpen, setMenuOpen] = React.useState(false);
+    const { language, setLanguage } = useWebsiteLanguage();
 
     return (
         <div
@@ -71,6 +108,18 @@ export default function TenantWebsiteLayout({
                         </nav>
 
                         <div className="hidden items-center gap-2 md:flex">
+                            <div className="inline-flex rounded-full border border-black/10 bg-white p-1">
+                                {(['en', 'hi'] as const).map((option) => (
+                                    <button
+                                        key={option}
+                                        type="button"
+                                        className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] transition ${language === option ? 'bg-slate-900 text-white' : 'text-slate-600'}`}
+                                        onClick={() => setLanguage(option)}
+                                    >
+                                        {option === 'en' ? 'English' : 'हिंदी'}
+                                    </button>
+                                ))}
+                            </div>
                             {!authenticated && (
                                 <Button asChild variant="ghost">
                                     <Link href={links.login}>Login</Link>
@@ -90,6 +139,18 @@ export default function TenantWebsiteLayout({
 
                     {menuOpen && (
                         <div className="mt-4 grid gap-2 rounded-3xl border border-black/5 bg-white p-4 md:hidden">
+                            <div className="mb-2 inline-flex rounded-full border border-black/10 bg-slate-50 p-1">
+                                {(['en', 'hi'] as const).map((option) => (
+                                    <button
+                                        key={option}
+                                        type="button"
+                                        className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] transition ${language === option ? 'bg-slate-900 text-white' : 'text-slate-600'}`}
+                                        onClick={() => setLanguage(option)}
+                                    >
+                                        {option === 'en' ? 'English' : 'हिंदी'}
+                                    </button>
+                                ))}
+                            </div>
                             {page.nav.map((item) => (
                                 <Link key={item.key} href={item.href} className="rounded-2xl px-3 py-2 text-sm font-medium text-slate-700">
                                     {item.label}

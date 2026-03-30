@@ -197,16 +197,21 @@ class SchoolWebsiteData
 
             if ($facilities->isNotEmpty()) {
                 return $facilities->map(fn (Facility $facility): array => [
-                    'title' => $facility->title,
-                    'category' => $facility->category,
+                    'title_en' => $facility->title_en ?? $facility->title,
+                    'title_hi' => $facility->title_hi,
+                    'category_en' => $facility->category_en ?? $facility->category,
+                    'category_hi' => $facility->category_hi,
                     'icon' => $facility->icon,
                     'image_url' => $facility->image_url,
                     'images' => $facility->images->map(fn ($image): array => [
                         'image_url' => $image->image_url,
                     ])->values()->all(),
-                    'short_description' => $facility->short_description,
-                    'description' => $facility->description,
-                    'highlights' => collect($facility->highlights ?? [])->filter()->values()->all(),
+                    'short_description_en' => $facility->short_description_en ?? $facility->short_description,
+                    'short_description_hi' => $facility->short_description_hi,
+                    'description_en' => $facility->description_en ?? $facility->description,
+                    'description_hi' => $facility->description_hi,
+                    'highlights_en' => collect($facility->highlights_en ?? $facility->highlights ?? [])->filter()->values()->all(),
+                    'highlights_hi' => collect($facility->highlights_hi ?? [])->filter()->values()->all(),
                     'is_featured' => $facility->is_featured,
                     'sort_order' => $facility->sort_order,
                 ])->all();
@@ -222,20 +227,29 @@ class SchoolWebsiteData
             'Exam, fee, and attendance visibility in one platform',
         ]))
             ->map(function ($facility, int $index): array {
-                $title = is_array($facility) ? (string) ($facility['title'] ?? 'Campus Facility') : (string) $facility;
-                $shortDescription = is_array($facility)
-                    ? (string) ($facility['short_description'] ?? $facility['description'] ?? $title)
-                    : $title;
+                $titleEn = is_array($facility) ? (string) ($facility['title_en'] ?? $facility['title'] ?? 'Campus Facility') : (string) $facility;
+                $titleHi = is_array($facility) ? ($facility['title_hi'] ?? null) : null;
+                $shortDescriptionEn = is_array($facility)
+                    ? (string) ($facility['short_description_en'] ?? $facility['short_description'] ?? $facility['description_en'] ?? $facility['description'] ?? $titleEn)
+                    : $titleEn;
+                $shortDescriptionHi = is_array($facility)
+                    ? ($facility['short_description_hi'] ?? null)
+                    : null;
 
                 return [
-                    'title' => $title,
-                    'category' => is_array($facility) ? ($facility['category'] ?? 'Campus Support') : 'Campus Support',
+                    'title_en' => $titleEn,
+                    'title_hi' => is_string($titleHi) ? $titleHi : null,
+                    'category_en' => is_array($facility) ? ($facility['category_en'] ?? $facility['category'] ?? 'Campus Support') : 'Campus Support',
+                    'category_hi' => is_array($facility) ? ($facility['category_hi'] ?? null) : null,
                     'icon' => is_array($facility) ? ($facility['icon'] ?? null) : null,
                     'image_url' => is_array($facility) ? ($facility['image_url'] ?? null) : null,
                     'images' => $this->normalizeFacilityImages(is_array($facility) ? ($facility['images'] ?? []) : []),
-                    'short_description' => $shortDescription,
-                    'description' => is_array($facility) ? ($facility['description'] ?? null) : null,
-                    'highlights' => $this->normalizeFacilityHighlights(is_array($facility) ? ($facility['highlights'] ?? []) : []),
+                    'short_description_en' => $shortDescriptionEn,
+                    'short_description_hi' => is_string($shortDescriptionHi) ? $shortDescriptionHi : null,
+                    'description_en' => is_array($facility) ? ($facility['description_en'] ?? $facility['description'] ?? null) : null,
+                    'description_hi' => is_array($facility) ? ($facility['description_hi'] ?? null) : null,
+                    'highlights_en' => $this->normalizeFacilityHighlights(is_array($facility) ? ($facility['highlights_en'] ?? $facility['highlights'] ?? []) : []),
+                    'highlights_hi' => $this->normalizeFacilityHighlights(is_array($facility) ? ($facility['highlights_hi'] ?? []) : []),
                     'is_featured' => $index < 2,
                     'sort_order' => $index,
                 ];
@@ -372,14 +386,14 @@ class SchoolWebsiteData
             ->limit(6)
             ->get()
             ->map(fn (BlogPost $post) => [
-                'title' => $post->title,
+                'title' => $post->title_en ?? $post->title,
                 'slug' => $post->slug,
-                'category' => $post->category?->name ?? 'General',
-                'excerpt' => $post->excerpt ?? Str::limit(strip_tags($post->content), 180),
+                'category' => $post->category?->name_en ?? $post->category?->name ?? 'General',
+                'excerpt' => $post->excerpt_en ?? $post->excerpt ?? Str::limit(strip_tags($post->content_en ?? $post->content), 180),
                 'date' => $post->published_at?->format('d M Y') ?? $post->created_at?->format('d M Y'),
                 'author' => $post->author?->name ?? 'School Team',
                 'image' => $post->featured_image_path,
-                'tags' => $post->tags->pluck('name')->all(),
+                'tags' => $post->tags->map(fn ($tag) => $tag->name_en ?? $tag->name)->all(),
             ])
             ->all();
 
