@@ -1,0 +1,164 @@
+import FormCard from '@/Components/FormCard';
+import TenantLayout from '@/Layouts/TenantLayout';
+import InputError from '@/components/input-error';
+import { Link, useForm } from '@inertiajs/react';
+import React from 'react';
+
+type StaffFormValues = {
+    name: string;
+    employee_id: string;
+    father_name: string;
+    gender: string;
+    dob: string;
+    post: string;
+    subject: string;
+    date_of_joining: string;
+    address: string;
+    aadhar_no: string;
+    pan_no: string;
+    mobile_no: string;
+    blood_group: string;
+    email: string;
+    password: string;
+    password_confirmation: string;
+};
+
+type Props = {
+    title: string;
+    description: string;
+    staff: StaffFormValues;
+    submitUrl: string;
+    indexUrl: string;
+    method?: 'post' | 'patch';
+};
+
+const inputClassName =
+    'block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-violet-400 dark:bg-white/5';
+
+export default function StaffForm({
+    title,
+    description,
+    staff,
+    submitUrl,
+    indexUrl,
+    method = 'post',
+}: Props) {
+    const form = useForm(staff);
+
+    return (
+        <div className="space-y-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="max-w-2xl">
+                    <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
+                        Staff Module
+                    </div>
+                    <h1 className="mt-2 text-2xl font-semibold text-[var(--dashboard-heading)]">{title}</h1>
+                    <p className="mt-2 text-sm leading-6 text-[var(--dashboard-muted)]">{description}</p>
+                </div>
+                <Link
+                    href={indexUrl}
+                    className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline"
+                >
+                    Back to staff
+                </Link>
+            </div>
+
+            <FormCard
+                title="Staff details"
+                description="Maintain profile details and, when needed, create a tenant login account using the same users table that powers school authentication."
+            >
+                <form
+                    className="grid gap-4 md:grid-cols-2"
+                    onSubmit={(event) => {
+                        event.preventDefault();
+
+                        if (method === 'patch') {
+                            form.patch(submitUrl);
+                            return;
+                        }
+
+                        form.post(submitUrl);
+                    }}
+                >
+                    <Field label="Name" value={form.data.name} onChange={(value) => form.setData('name', value)} error={form.errors.name} className="md:col-span-2" />
+                    <Field label="Employee ID" value={form.data.employee_id} onChange={(value) => form.setData('employee_id', value)} error={form.errors.employee_id} />
+                    <Field label="Father Name" value={form.data.father_name} onChange={(value) => form.setData('father_name', value)} error={form.errors.father_name} />
+
+                    <div>
+                        <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Gender</label>
+                        <select className={inputClassName} value={form.data.gender} onChange={(event) => form.setData('gender', event.target.value)}>
+                            <option value="">Select gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <InputError className="mt-2" message={form.errors.gender} />
+                    </div>
+
+                    <Field label="Date of Birth" type="date" value={form.data.dob} onChange={(value) => form.setData('dob', value)} error={form.errors.dob} />
+                    <Field label="Post" value={form.data.post} onChange={(value) => form.setData('post', value)} error={form.errors.post} />
+                    <Field label="Subject" value={form.data.subject} onChange={(value) => form.setData('subject', value)} error={form.errors.subject} />
+                    <Field label="Date of Joining" type="date" value={form.data.date_of_joining} onChange={(value) => form.setData('date_of_joining', value)} error={form.errors.date_of_joining} />
+                    <Field label="Mobile No" value={form.data.mobile_no} onChange={(value) => form.setData('mobile_no', value)} error={form.errors.mobile_no} />
+                    <Field label="Blood Group" value={form.data.blood_group} onChange={(value) => form.setData('blood_group', value)} error={form.errors.blood_group} />
+                    <Field label="Aadhar No" value={form.data.aadhar_no} onChange={(value) => form.setData('aadhar_no', value)} error={form.errors.aadhar_no} />
+                    <Field label="PAN No" value={form.data.pan_no} onChange={(value) => form.setData('pan_no', value)} error={form.errors.pan_no} />
+
+                    <div className="md:col-span-2">
+                        <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Address</label>
+                        <textarea className={inputClassName} rows={3} value={form.data.address} onChange={(event) => form.setData('address', event.target.value)} />
+                        <InputError className="mt-2" message={form.errors.address} />
+                    </div>
+
+                    <div className="md:col-span-2 mt-2 rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/55 p-4">
+                        <div className="text-sm font-semibold text-[var(--dashboard-heading)]">Login credentials</div>
+                        <p className="mt-2 text-sm leading-6 text-[var(--dashboard-muted)]">
+                            If you enter an email and password, a linked tenant user account will be created for this staff member. On edit, leave the password blank to keep the current password.
+                        </p>
+                    </div>
+
+                    <Field label="Login Email" type="email" value={form.data.email} onChange={(value) => form.setData('email', value)} error={form.errors.email} />
+                    <Field label="Password" type="password" value={form.data.password} onChange={(value) => form.setData('password', value)} error={form.errors.password} />
+                    <Field label="Confirm Password" type="password" value={form.data.password_confirmation} onChange={(value) => form.setData('password_confirmation', value)} error={form.errors.password_confirmation} />
+
+                    <div className="md:col-span-2 flex flex-col gap-3 pt-2 sm:flex-row">
+                        <button type="submit" className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:opacity-60" disabled={form.processing}>
+                            {method === 'patch' ? 'Update staff' : 'Create staff'}
+                        </button>
+                        <Link href={indexUrl} className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline">
+                            Cancel
+                        </Link>
+                    </div>
+                </form>
+            </FormCard>
+        </div>
+    );
+}
+
+function Field({
+    label,
+    value,
+    onChange,
+    error,
+    type = 'text',
+    className,
+}: {
+    label: string;
+    value: string;
+    onChange: (value: string) => void;
+    error?: string;
+    type?: string;
+    className?: string;
+}) {
+    return (
+        <div className={className}>
+            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">{label}</label>
+            <input className={inputClassName} type={type} value={value} onChange={(event) => onChange(event.target.value)} />
+            <InputError className="mt-2" message={error} />
+        </div>
+    );
+}
+
+export function withTenantLayout(page: React.ReactNode, title: string) {
+    return <TenantLayout title={title}>{page}</TenantLayout>;
+}

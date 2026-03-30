@@ -13,15 +13,15 @@ import React from 'react';
 import DashboardShell from '@/Components/DashboardShell';
 
 const navLinks = [
-    { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { href: '/website-settings', label: 'Website Settings', icon: Settings2 },
-    { href: '/home-slider', label: 'Home Slider', icon: MonitorPlay },
-    { href: '/blogs/manage', label: 'Blogs', icon: BookText },
-    { href: '/students', label: 'Students', icon: GraduationCap },
-    { href: '/staff', label: 'Staff', icon: BriefcaseBusiness },
-    { href: '/classes', label: 'Classes', icon: BookOpenCheck },
-    { href: '/attendance', label: 'Attendance', icon: CalendarCheck2 },
-    { href: '/fees', label: 'Fees', icon: CreditCard },
+    { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, permissions: ['tenant.dashboard.view'] },
+    { href: '/website-settings', label: 'Website Settings', icon: Settings2, permissions: ['tenant.website-settings.manage'] },
+    { href: '/home-slider', label: 'Home Slider', icon: MonitorPlay, permissions: ['tenant.home-slider.manage'] },
+    { href: '/blogs/manage', label: 'Blogs', icon: BookText, permissions: ['tenant.blogs.manage'] },
+    { href: '/students', label: 'Students', icon: GraduationCap, permissions: ['tenant.students.view'] },
+    { href: '/staff', label: 'Staff', icon: BriefcaseBusiness, permissions: ['tenant.staff.view'] },
+    { href: '/classes', label: 'Classes', icon: BookOpenCheck, permissions: ['tenant.classes.view'] },
+    { href: '/attendance', label: 'Attendance', icon: CalendarCheck2, permissions: ['tenant.attendance.view'] },
+    { href: '/fees', label: 'Fees', icon: CreditCard, permissions: ['tenant.fees.view'] },
 ];
 
 type TenantLayoutProps = {

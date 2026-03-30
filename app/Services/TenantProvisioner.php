@@ -7,6 +7,7 @@ use App\Models\Central\SchoolWebsiteRequest;
 use App\Models\Central\Subscription;
 use App\Models\Central\Tenant;
 use App\Models\Tenant\User as TenantUser;
+use Database\Seeders\TenantRoleAndPermissionSeeder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -71,13 +72,16 @@ class TenantProvisioner
             $adminName = (string) ($data['tenant_admin_name'] ?? 'Admin');
 
             $tenant->run(function () use ($adminEmail, $adminPassword, $adminName) {
+                app(TenantRoleAndPermissionSeeder::class)->run();
+
                 TenantUser::updateOrCreate([
                     'email' => $adminEmail,
                 ], [
                     'name' => $adminName,
                     'password' => Hash::make($adminPassword),
-                    'role' => 'admin',
                 ]);
+
+                TenantUser::where('email', $adminEmail)->first()?->syncRoles(['admin']);
             });
 
             Subscription::create([

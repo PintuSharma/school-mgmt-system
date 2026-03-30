@@ -3,6 +3,7 @@
 namespace App\Models\Tenant;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Staff extends BaseModel
 {
@@ -11,6 +12,7 @@ class Staff extends BaseModel
     protected $table = 'staff';
 
     protected $fillable = [
+        'user_id',
         'name',
         'employee_id',
         'father_name',
@@ -31,4 +33,9 @@ class Staff extends BaseModel
         'dob' => 'date',
         'date_of_joining' => 'date',
     ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 }

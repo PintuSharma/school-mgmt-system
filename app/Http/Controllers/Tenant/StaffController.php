@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Tenant;
 
 use App\Http\Controllers\Controller;
 use App\Models\Tenant\Staff;
+use App\Models\Tenant\User;
 use App\Support\StaffSpreadsheetImporter;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -25,25 +28,10 @@ class StaffController extends Controller
     public function index(): Response
     {
         $staff = Staff::query()
+            ->with('user:id,email')
             ->orderBy('name')
             ->paginate(12)
-            ->through(fn (Staff $member) => [
-                'id' => $member->id,
-                'name' => $member->name,
-                'employee_id' => $member->employee_id,
-                'father_name' => $member->father_name,
-                'gender' => $member->gender,
-                'dob' => $member->dob?->format('d M Y'),
-                'post' => $member->post,
-                'subject' => $member->subject,
-                'date_of_joining' => $member->date_of_joining?->format('d M Y'),
-                'address' => $member->address,
-                'aadhar_no' => $member->aadhar_no,
-                'pan_no' => $member->pan_no,
-                'mobile_no' => $member->mobile_no,
-                'blood_group' => $member->blood_group,
-                'email' => $member->email,
-            ]);
+            ->through(fn (Staff $member) => $this->staffPayload($member));
 
         return Inertia::render('Tenant/Staff/Index', [
             'staff' => $staff,
@@ -59,7 +47,7 @@ class StaffController extends Controller
                     ->count('subject'),
             ],
             'routes' => [
-                'store' => route('tenant.staff.store'),
+                'create' => route('tenant.staff.create'),
                 'import' => route('tenant.staff.import'),
             ],
             'expected_headers' => [
@@ -76,8 +64,17 @@ class StaffController extends Controller
                 'PAN No',
                 'Mobile No',
                 'Blood Group',
+                'Email',
             ],
-            'create_defaults' => $this->blankStaff(),
+        ]);
+    }
+
+    public function create(): Response
+    {
+        return Inertia::render('Tenant/Staff/Create', [
+            'staff' => $this->blankStaff(),
+            'submit_url' => route('tenant.staff.store'),
+            'index_url' => route('tenant.staff.index'),
         ]);
     }
 
@@ -85,9 +82,60 @@ class StaffController extends Controller
     {
         $validated = $request->validate($this->rules());
 
-        Staff::create($this->normalizePayload($validated));
+        DB::transaction(function () use ($validated): void {
+            $user = $this->syncUserAccount(null, $validated);
+
+            Staff::create([
+                ...$this->normalizeStaffPayload($validated),
+                'user_id' => $user?->id,
+            ]);
+        });
 
         return Redirect::route('tenant.staff.index')->with('success', 'Staff member created successfully.');
+    }
+
+    public function edit(Staff $staff): Response
+    {
+        $staff->load('user');
+
+        return Inertia::render('Tenant/Staff/Edit', [
+            'staff' => $this->staffFormPayload($staff),
+            'submit_url' => route('tenant.staff.update', $staff),
+            'index_url' => route('tenant.staff.index'),
+        ]);
+    }
+
+    public function update(Request $request, Staff $staff): RedirectResponse
+    {
+        $validated = $request->validate($this->rules($staff));
+
+        DB::transaction(function () use ($staff, $validated): void {
+            $staff->load('user');
+            $user = $this->syncUserAccount($staff->user, $validated);
+
+            $staff->update([
+                ...$this->normalizeStaffPayload($validated),
+                'user_id' => $user?->id,
+            ]);
+        });
+
+        return Redirect::route('tenant.staff.index')->with('success', 'Staff member updated successfully.');
+    }
+
+    public function destroy(Staff $staff): RedirectResponse
+    {
+        DB::transaction(function () use ($staff): void {
+            $staff->load('user');
+            $user = $staff->user;
+
+            $staff->delete();
+
+            if ($user) {
+                $user->delete();
+            }
+        });
+
+        return Redirect::route('tenant.staff.index')->with('success', 'Staff member deleted successfully.');
     }
 
     public function import(Request $request): RedirectResponse
@@ -111,14 +159,14 @@ class StaffController extends Controller
         $skipped = [];
 
         foreach ($rows as $row) {
-            $prepared = $this->normalizePayload($row);
             $existing = null;
+            $prepared = $this->normalizeStaffPayload($row);
 
             if (! empty($prepared['employee_id'])) {
                 $existing = Staff::query()->firstWhere('employee_id', $prepared['employee_id']);
             }
 
-            $validator = Validator::make($prepared, $this->rules($existing?->id));
+            $validator = Validator::make($row, $this->importRules($existing));
 
             if ($validator->fails()) {
                 $skipped[] = 'row '.($row['__row'] ?? '?').' ('.$validator->errors()->first().')';
@@ -155,6 +203,44 @@ class StaffController extends Controller
         return Redirect::route('tenant.staff.index')->with('success', $summary);
     }
 
+    protected function syncUserAccount(?User $user, array $validated): ?User
+    {
+        $email = $this->cleanString($validated['email'] ?? null);
+
+        if ($email === null) {
+            if ($user) {
+                $user->delete();
+            }
+
+            return null;
+        }
+
+        $payload = [
+            'name' => (string) ($this->cleanString($validated['name'] ?? null) ?? 'Staff User'),
+            'email' => $email,
+        ];
+
+        if (! empty($validated['password'])) {
+            $payload['password'] = Hash::make((string) $validated['password']);
+        }
+
+        if ($user) {
+            $user->update($payload);
+            $user->syncRoles(['staff']);
+
+            return $user->fresh();
+        }
+
+        if (! array_key_exists('password', $payload)) {
+            return null;
+        }
+
+        $user = User::create($payload);
+        $user->syncRoles(['staff']);
+
+        return $user;
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -175,13 +261,68 @@ class StaffController extends Controller
             'mobile_no' => '',
             'blood_group' => '',
             'email' => '',
+            'password' => '',
+            'password_confirmation' => '',
         ];
     }
 
     /**
      * @return array<string, mixed>
      */
-    protected function normalizePayload(array $payload): array
+    protected function staffPayload(Staff $staff): array
+    {
+        return [
+            'id' => $staff->id,
+            'name' => $staff->name,
+            'employee_id' => $staff->employee_id,
+            'father_name' => $staff->father_name,
+            'gender' => $staff->gender,
+            'dob' => $staff->dob?->format('d M Y'),
+            'post' => $staff->post,
+            'subject' => $staff->subject,
+            'date_of_joining' => $staff->date_of_joining?->format('d M Y'),
+            'address' => $staff->address,
+            'aadhar_no' => $staff->aadhar_no,
+            'pan_no' => $staff->pan_no,
+            'mobile_no' => $staff->mobile_no,
+            'blood_group' => $staff->blood_group,
+            'email' => $staff->email,
+            'login_email' => $staff->user?->email,
+            'has_login' => $staff->user !== null,
+            'edit_url' => route('tenant.staff.edit', $staff),
+            'delete_url' => route('tenant.staff.destroy', $staff),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function staffFormPayload(Staff $staff): array
+    {
+        return [
+            'name' => $staff->name ?? '',
+            'employee_id' => $staff->employee_id ?? '',
+            'father_name' => $staff->father_name ?? '',
+            'gender' => $staff->gender ?? '',
+            'dob' => $staff->dob?->format('Y-m-d') ?? '',
+            'post' => $staff->post ?? '',
+            'subject' => $staff->subject ?? '',
+            'date_of_joining' => $staff->date_of_joining?->format('Y-m-d') ?? '',
+            'address' => $staff->address ?? '',
+            'aadhar_no' => $staff->aadhar_no ?? '',
+            'pan_no' => $staff->pan_no ?? '',
+            'mobile_no' => $staff->mobile_no ?? '',
+            'blood_group' => $staff->blood_group ?? '',
+            'email' => $staff->user?->email ?? $staff->email ?? '',
+            'password' => '',
+            'password_confirmation' => '',
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function normalizeStaffPayload(array $payload): array
     {
         return [
             'name' => $this->cleanString($payload['name'] ?? null),
@@ -204,22 +345,45 @@ class StaffController extends Controller
     /**
      * @return array<string, mixed>
      */
-    protected function rules(?int $ignoreId = null): array
+    protected function rules(?Staff $staff = null): array
     {
+        $staffId = $staff?->id;
+        $userId = $staff?->user_id;
+
         return [
             'name' => ['required', 'string', 'max:255'],
-            'employee_id' => [
-                'nullable',
-                'string',
-                'max:255',
-                Rule::unique('staff', 'employee_id')->ignore($ignoreId),
-            ],
+            'employee_id' => ['nullable', 'string', 'max:255', Rule::unique('staff', 'employee_id')->ignore($staffId)],
             'father_name' => ['nullable', 'string', 'max:255'],
             'gender' => ['nullable', 'string', Rule::in(['Male', 'Female', 'Other'])],
             'dob' => ['nullable', 'date'],
             'post' => ['nullable', 'string', 'max:255'],
             'subject' => ['nullable', 'string', 'max:255'],
             'date_of_joining' => ['nullable', 'date'],
+            'address' => ['nullable', 'string', 'max:1000'],
+            'aadhar_no' => ['nullable', 'string', 'max:32'],
+            'pan_no' => ['nullable', 'string', 'max:32'],
+            'mobile_no' => ['nullable', 'string', 'max:32'],
+            'blood_group' => ['nullable', 'string', 'max:10'],
+            'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore($userId)],
+            'password' => [$staff ? 'nullable' : 'required_with:email', 'confirmed', 'min:8'],
+            'password_confirmation' => ['nullable', 'string', 'min:8'],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function importRules(?Staff $staff = null): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:255'],
+            'employee_id' => ['nullable', 'string', 'max:255', Rule::unique('staff', 'employee_id')->ignore($staff?->id)],
+            'father_name' => ['nullable', 'string', 'max:255'],
+            'gender' => ['nullable', 'string'],
+            'dob' => ['nullable'],
+            'post' => ['nullable', 'string', 'max:255'],
+            'subject' => ['nullable', 'string', 'max:255'],
+            'date_of_joining' => ['nullable'],
             'address' => ['nullable', 'string', 'max:1000'],
             'aadhar_no' => ['nullable', 'string', 'max:32'],
             'pan_no' => ['nullable', 'string', 'max:32'],

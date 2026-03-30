@@ -14,6 +14,7 @@ class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable, HasRoles;
+    protected string $guard_name = 'web';
 
     /**
      * The attributes that are mass assignable.

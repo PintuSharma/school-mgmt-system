@@ -17,5 +17,8 @@ class SuperAdminSeeder extends Seeder
             'email_verified_at' => now(),
             'password' => Hash::make('password'),
         ]);
+
+        User::where('email', 'pintusharma029@gmail.com')
+            ->first()?->syncRoles(['super-admin']);
     }
 }

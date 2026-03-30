@@ -1,0 +1,93 @@
+<?php
+
+namespace App\Support;
+
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
+
+class PermissionCatalog
+{
+    /**
+     * @return list<string>
+     */
+    public static function centralPermissions(): array
+    {
+        return [
+            'admin.dashboard.view',
+            'admin.tenants.manage',
+            'admin.plans.manage',
+            'admin.blogs.manage',
+            'admin.school-website-requests.manage',
+        ];
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    public static function centralRoles(): array
+    {
+        return [
+            'super-admin' => self::centralPermissions(),
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function tenantPermissions(): array
+    {
+        return [
+            'tenant.dashboard.view',
+            'tenant.website-settings.manage',
+            'tenant.home-slider.manage',
+            'tenant.blogs.manage',
+            'tenant.students.view',
+            'tenant.staff.view',
+            'tenant.staff.manage',
+            'tenant.classes.view',
+            'tenant.subjects.view',
+            'tenant.attendance.view',
+            'tenant.fees.view',
+            'tenant.exams.view',
+        ];
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    public static function tenantRoles(): array
+    {
+        return [
+            'admin' => self::tenantPermissions(),
+            'staff' => [
+                'tenant.dashboard.view',
+                'tenant.students.view',
+                'tenant.classes.view',
+                'tenant.subjects.view',
+                'tenant.attendance.view',
+            ],
+        ];
+    }
+
+    public static function seedGuard(string $guardName, array $roles): void
+    {
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        $allPermissions = collect($roles)
+            ->flatten()
+            ->unique()
+            ->values();
+
+        foreach ($allPermissions as $permissionName) {
+            Permission::findOrCreate($permissionName, $guardName);
+        }
+
+        foreach ($roles as $roleName => $permissionNames) {
+            $role = Role::findOrCreate($roleName, $guardName);
+            $role->syncPermissions($permissionNames);
+        }
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+    }
+}

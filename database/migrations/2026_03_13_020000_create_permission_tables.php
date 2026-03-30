@@ -6,73 +6,89 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     public function up(): void
     {
-        Schema::create('permissions', function (Blueprint $table) {
+        $tableNames = config('permission.table_names');
+        $columnNames = config('permission.column_names');
+        $pivotPermission = $columnNames['permission_pivot_key'] ?? 'permission_id';
+        $pivotRole = $columnNames['role_pivot_key'] ?? 'role_id';
+
+        Schema::create($tableNames['permissions'], function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->string('name');
             $table->string('guard_name');
             $table->timestamps();
+
+            $table->unique(['name', 'guard_name']);
         });
 
-        Schema::create('roles', function (Blueprint $table) {
+        Schema::create($tableNames['roles'], function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->string('name');
             $table->string('guard_name');
             $table->timestamps();
+
+            $table->unique(['name', 'guard_name']);
         });
 
-        Schema::create('model_has_permissions', function (Blueprint $table) {
-            $table->unsignedBigInteger('permission_id');
-            $table->unsignedBigInteger('model_id');
+        Schema::create($tableNames['model_has_permissions'], function (Blueprint $table) use ($tableNames, $columnNames, $pivotPermission) {
+            $table->unsignedBigInteger($pivotPermission);
             $table->string('model_type');
+            $table->unsignedBigInteger($columnNames['model_morph_key']);
 
-            $table->index(['model_id', 'model_type'], 'model_has_permissions_model_id_model_type_index');
+            $table->index([$columnNames['model_morph_key'], 'model_type'], 'model_has_permissions_model_id_model_type_index');
 
-            $table->foreign('permission_id')
+            $table->foreign($pivotPermission)
                 ->references('id')
-                ->on('permissions')
-                ->onDelete('cascade');
+                ->on($tableNames['permissions'])
+                ->cascadeOnDelete();
+
+            $table->primary([$pivotPermission, $columnNames['model_morph_key'], 'model_type'], 'model_has_permissions_permission_model_type_primary');
         });
 
-        Schema::create('model_has_roles', function (Blueprint $table) {
-            $table->unsignedBigInteger('role_id');
-            $table->unsignedBigInteger('model_id');
+        Schema::create($tableNames['model_has_roles'], function (Blueprint $table) use ($tableNames, $columnNames, $pivotRole) {
+            $table->unsignedBigInteger($pivotRole);
             $table->string('model_type');
+            $table->unsignedBigInteger($columnNames['model_morph_key']);
 
-            $table->index(['model_id', 'model_type'], 'model_has_roles_model_id_model_type_index');
+            $table->index([$columnNames['model_morph_key'], 'model_type'], 'model_has_roles_model_id_model_type_index');
 
-            $table->foreign('role_id')
+            $table->foreign($pivotRole)
                 ->references('id')
-                ->on('roles')
-                ->onDelete('cascade');
+                ->on($tableNames['roles'])
+                ->cascadeOnDelete();
+
+            $table->primary([$pivotRole, $columnNames['model_morph_key'], 'model_type'], 'model_has_roles_role_model_type_primary');
         });
 
-        Schema::create('role_has_permissions', function (Blueprint $table) {
-            $table->unsignedBigInteger('permission_id');
-            $table->unsignedBigInteger('role_id');
+        Schema::create($tableNames['role_has_permissions'], function (Blueprint $table) use ($tableNames, $pivotPermission, $pivotRole) {
+            $table->unsignedBigInteger($pivotPermission);
+            $table->unsignedBigInteger($pivotRole);
 
-            $table->foreign('permission_id')
+            $table->foreign($pivotPermission)
                 ->references('id')
-                ->on('permissions')
-                ->onDelete('cascade');
+                ->on($tableNames['permissions'])
+                ->cascadeOnDelete();
 
-            $table->foreign('role_id')
+            $table->foreign($pivotRole)
                 ->references('id')
-                ->on('roles')
-                ->onDelete('cascade');
+                ->on($tableNames['roles'])
+                ->cascadeOnDelete();
 
-            $table->primary(['permission_id', 'role_id']);
+            $table->primary([$pivotPermission, $pivotRole], 'role_has_permissions_permission_id_role_id_primary');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('role_has_permissions');
-        Schema::dropIfExists('model_has_roles');
-        Schema::dropIfExists('model_has_permissions');
-        Schema::dropIfExists('roles');
-        Schema::dropIfExists('permissions');
+        $tableNames = config('permission.table_names');
+
+        Schema::dropIfExists($tableNames['role_has_permissions']);
+        Schema::dropIfExists($tableNames['model_has_roles']);
+        Schema::dropIfExists($tableNames['model_has_permissions']);
+        Schema::dropIfExists($tableNames['roles']);
+        Schema::dropIfExists($tableNames['permissions']);
     }
 };

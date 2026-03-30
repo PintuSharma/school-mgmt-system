@@ -43,6 +43,8 @@ type NavLink = {
     href: NonNullable<InertiaLinkProps['href']>;
     label: string;
     icon: React.ComponentType<{ className?: string }>;
+    permissions?: string[];
+    roles?: string[];
 };
 
 type FlashProps = {
@@ -51,6 +53,8 @@ type FlashProps = {
             name?: string;
             email?: string;
             avatar?: string;
+            roles?: string[];
+            permissions?: string[];
         };
     };
     flash?: {
@@ -92,8 +96,16 @@ export default function DashboardShell({
         : '/logout';
     const { auth, flash } = usePage<FlashProps>().props;
     const user = auth?.user;
+    const userRoles = user?.roles ?? [];
+    const userPermissions = user?.permissions ?? [];
     const getInitials = useInitials();
     const { resolvedAppearance, updateAppearance } = useAppearance();
+    const visibleNavLinks = navLinks.filter((link) => {
+        const roleAllowed = !link.roles || link.roles.some((role) => userRoles.includes(role));
+        const permissionAllowed = !link.permissions || link.permissions.some((permission) => userPermissions.includes(permission));
+
+        return roleAllowed && permissionAllowed;
+    });
 
     const appearanceOptions = [
         { label: 'Normal', value: 'light' as const, icon: SunMedium },
@@ -114,7 +126,7 @@ export default function DashboardShell({
     ];
 
     const currentSection =
-        navLinks.find((link) => {
+        visibleNavLinks.find((link) => {
             const pathname = new URL(
                 toUrl(link.href),
                 typeof window === 'undefined'
@@ -188,7 +200,7 @@ export default function DashboardShell({
                     )}
 
                     <nav className="relative flex-1 space-y-2 px-4 py-2">
-                        {navLinks.map((link) => {
+                        {visibleNavLinks.map((link) => {
                             const isActive = currentPath.startsWith(
                                 new URL(
                                     toUrl(link.href),

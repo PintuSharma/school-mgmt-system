@@ -6,6 +6,7 @@ use App\Models\Central\Plan;
 use App\Models\Central\Subscription;
 use App\Models\Central\Tenant;
 use App\Models\Tenant\User as TenantUser;
+use Database\Seeders\TenantRoleAndPermissionSeeder;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
@@ -42,13 +43,19 @@ class DemoTenantSeeder extends Seeder
         Artisan::call('tenants:migrate', ['--tenants' => [$tenant->id], '--force' => true]);
 
         $tenant->run(function () {
+            $this->call([
+                TenantRoleAndPermissionSeeder::class,
+            ]);
+
             TenantUser::updateOrCreate([
                 'email' => 'admin@school1.mysaas.local',
             ], [
                 'name' => 'School Admin',
                 'password' => Hash::make('password'),
-                'role' => 'admin',
             ]);
+
+            TenantUser::where('email', 'admin@school1.mysaas.local')
+                ->first()?->syncRoles(['admin']);
 
             $this->call([
                 TenantBlogSeeder::class,
