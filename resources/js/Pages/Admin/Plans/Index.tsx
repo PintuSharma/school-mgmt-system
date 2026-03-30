@@ -19,6 +19,7 @@ type PlanIndexProps = {
 
 export default function PlanIndex({ plans }: PlanIndexProps) {
     const form = useForm({ name: '', slug: '', price: '', description: '', features: [] as string[] });
+    const featureText = form.data.features.join('\n');
 
     return (
         <div className="row gy-4">
@@ -117,6 +118,24 @@ export default function PlanIndex({ plans }: PlanIndexProps) {
                                 value={form.data.description}
                                 onChange={(event) => form.setData('description', event.target.value)}
                             ></textarea>
+                        </div>
+                        <div className="mb-3">
+                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Feature keys</label>
+                            <textarea
+                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
+                                rows={4}
+                                placeholder={`Unlimited students\nquestion-paper-generator`}
+                                value={featureText}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'features',
+                                        event.target.value
+                                            .split('\n')
+                                            .map((feature) => feature.trim())
+                                            .filter(Boolean),
+                                    )
+                                }
+                            />
                         </div>
                         <button type="submit" className="inline-flex w-full items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:opacity-60" disabled={form.processing}>
                             Create plan

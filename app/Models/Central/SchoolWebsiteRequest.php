@@ -10,6 +10,8 @@ class SchoolWebsiteRequest extends Model
 {
     use HasFactory;
 
+    protected $connection = 'central';
+
     protected $fillable = [
         'requester_name',
         'requester_email',

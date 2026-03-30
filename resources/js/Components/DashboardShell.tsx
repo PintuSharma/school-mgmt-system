@@ -45,6 +45,7 @@ type NavLink = {
     icon: React.ComponentType<{ className?: string }>;
     permissions?: string[];
     roles?: string[];
+    feature?: string;
     exact?: boolean;
 };
 
@@ -62,6 +63,9 @@ type FlashProps = {
         success?: string;
         error?: string;
     };
+    tenantContext?: {
+        features?: string[];
+    } | null;
     url?: string;
 };
 
@@ -120,13 +124,15 @@ export default function DashboardShell({
     const user = auth?.user;
     const userRoles = user?.roles ?? [];
     const userPermissions = user?.permissions ?? [];
+    const tenantFeatures = page.props.tenantContext?.features ?? [];
     const getInitials = useInitials();
     const { resolvedAppearance, updateAppearance } = useAppearance();
     const visibleNavLinks = navLinks.filter((link) => {
         const roleAllowed = !link.roles || link.roles.some((role) => userRoles.includes(role));
         const permissionAllowed = !link.permissions || link.permissions.some((permission) => userPermissions.includes(permission));
+        const featureAllowed = !link.feature || tenantFeatures.includes(link.feature);
 
-        return roleAllowed && permissionAllowed;
+        return roleAllowed && permissionAllowed && featureAllowed;
     });
 
     const appearanceOptions = [

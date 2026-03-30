@@ -8,4 +8,6 @@ use Stancl\Tenancy\Database\Models\Domain as BaseDomain;
 class Domain extends BaseDomain
 {
     use HasFactory;
+
+    protected $connection = 'central';
 }

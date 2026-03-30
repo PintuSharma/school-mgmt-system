@@ -25,6 +25,7 @@ export default function PlanEdit({ plan }: Props) {
         description: plan.description ?? '',
         features: plan.features ?? [],
     });
+    const featureText = form.data.features.join('\n');
 
     return (
         <div className="row">
@@ -72,6 +73,24 @@ export default function PlanEdit({ plan }: Props) {
                                 rows={3}
                                 value={form.data.description}
                                 onChange={(event) => form.setData('description', event.target.value)}
+                            />
+                        </div>
+                        <div className="mb-3">
+                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Feature keys</label>
+                            <textarea
+                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
+                                rows={4}
+                                placeholder={`Unlimited students\nquestion-paper-generator`}
+                                value={featureText}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'features',
+                                        event.target.value
+                                            .split('\n')
+                                            .map((feature) => feature.trim())
+                                            .filter(Boolean),
+                                    )
+                                }
                             />
                         </div>
 

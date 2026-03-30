@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureCentralDomain;
+use App\Http\Middleware\EnsureTenantFeature;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
@@ -25,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
         $middleware->alias([
             'central.domain' => EnsureCentralDomain::class,
+            'tenant.feature' => EnsureTenantFeature::class,
             'permission' => PermissionMiddleware::class,
             'role' => RoleMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,

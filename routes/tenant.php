@@ -12,6 +12,7 @@ use App\Http\Controllers\Tenant\FacilityController;
 use App\Http\Controllers\Tenant\FeeController;
 use App\Http\Controllers\Tenant\HomeSliderController;
 use App\Http\Controllers\Tenant\PublicSiteController;
+use App\Http\Controllers\Tenant\QuestionPaperController;
 use App\Http\Controllers\Tenant\StaffController;
 use App\Http\Controllers\Tenant\StudentController;
 use App\Http\Controllers\Tenant\SubjectController;
@@ -80,6 +81,13 @@ Route::middleware([
         Route::get('attendance', [AttendanceController::class, 'index'])->middleware('permission:tenant.attendance.view,tenant')->name('tenant.attendance.index');
         Route::get('fees', [FeeController::class, 'index'])->middleware('permission:tenant.fees.view,tenant')->name('tenant.fees.index');
         Route::get('exams', [ExamController::class, 'index'])->middleware('permission:tenant.exams.view,tenant')->name('tenant.exams.index');
+        Route::middleware(['tenant.feature:question-paper-generator'])->group(function () {
+            Route::get('question-papers', [QuestionPaperController::class, 'index'])->middleware('permission:tenant.question-papers.view,tenant')->name('tenant.question-papers.index');
+            Route::get('question-papers/create', [QuestionPaperController::class, 'create'])->middleware('permission:tenant.question-papers.manage,tenant')->name('tenant.question-papers.create');
+            Route::post('question-papers', [QuestionPaperController::class, 'store'])->middleware('permission:tenant.question-papers.manage,tenant')->name('tenant.question-papers.store');
+            Route::get('question-papers/{questionPaper}/pdf', [QuestionPaperController::class, 'pdf'])->middleware('permission:tenant.question-papers.view,tenant')->name('tenant.question-papers.pdf');
+            Route::get('question-papers/{questionPaper}', [QuestionPaperController::class, 'show'])->middleware('permission:tenant.question-papers.view,tenant')->name('tenant.question-papers.show');
+        });
         Route::get('blogs/manage', [BlogController::class, 'index'])->middleware('permission:tenant.blogs.manage,tenant')->name('tenant.blogs.index');
         Route::get('blogs/manage/create', [BlogController::class, 'create'])->middleware('permission:tenant.blogs.manage,tenant')->name('tenant.blogs.create');
         Route::post('blogs/manage', [BlogController::class, 'store'])->middleware('permission:tenant.blogs.manage,tenant')->name('tenant.blogs.store');

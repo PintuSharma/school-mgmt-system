@@ -13,6 +13,8 @@ class BlogComment extends Model
 {
     use HasFactory;
 
+    protected $connection = 'central';
+
     protected $fillable = [
         'post_id',
         'parent_id',

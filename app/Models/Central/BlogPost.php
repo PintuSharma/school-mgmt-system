@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class BlogPost extends Model
 {
     use HasFactory;
+
+    protected $connection = 'central';
     use SoftDeletes;
 
     protected $fillable = [

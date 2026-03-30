@@ -10,6 +10,8 @@ class BlogTag extends Model
 {
     use HasFactory;
 
+    protected $connection = 'central';
+
     protected $fillable = [
         'name',
         'name_en',

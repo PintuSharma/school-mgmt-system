@@ -15,6 +15,8 @@ class Tenant extends BaseTenant implements TenantWithDatabase
     use HasDatabase;
     use HasDomains;
 
+    protected $connection = 'central';
+
     protected $casts = [
         'data' => 'array',
     ];

@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Central\Tenant;
+use App\Support\TenantFeatureAccess;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -53,6 +55,7 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
             ],
+            'tenantContext' => fn () => $this->tenantContext(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }
@@ -60,5 +63,20 @@ class HandleInertiaRequests extends Middleware
     protected function resolveAuthenticatedUser(Request $request): ?Authenticatable
     {
         return auth('tenant')->user() ?? $request->user();
+    }
+
+    protected function tenantContext(): ?array
+    {
+        $tenant = tenant();
+
+        if (! $tenant instanceof Tenant) {
+            return null;
+        }
+
+        return [
+            'id' => $tenant->id,
+            'name' => $tenant->data['name'] ?? $tenant->id,
+            'features' => TenantFeatureAccess::featuresForTenant($tenant),
+        ];
     }
 }

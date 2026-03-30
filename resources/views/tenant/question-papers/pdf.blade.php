@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ $paper['title'] }}</title>
+    <style>
+        @font-face {
+            font-family: 'LohitDevanagari';
+            font-style: normal;
+            font-weight: normal;
+            src: url('{{ storage_path('fonts/Lohit-Devanagari.ttf') }}') format('truetype');
+        }
+
+        @page {
+            margin: 14mm 12mm;
+        }
+
+        body {
+            color: #000;
+            font-family: 'LohitDevanagari', DejaVu Sans, sans-serif;
+            font-size: 12px;
+            line-height: 1.45;
+            margin: 0;
+        }
+
+        .page {
+            page-break-after: always;
+        }
+
+        .page:last-child {
+            page-break-after: auto;
+        }
+
+        .rule {
+            margin-bottom: 10px;
+            width: 100%;
+        }
+
+        .rule table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        .rule td {
+            vertical-align: middle;
+        }
+
+        .rule-line {
+            border-top: 2px solid #000;
+            width: 100%;
+        }
+
+        .barcode {
+            text-align: center;
+            width: 120px;
+        }
+
+        .barcode span {
+            background: #000;
+            display: inline-block;
+            margin-right: 1px;
+            vertical-align: bottom;
+        }
+
+        .top-meta,
+        .summary-table,
+        .note-table,
+        .section-head,
+        .question-table,
+        .footer {
+            width: 100%;
+        }
+
+        .top-meta td,
+        .summary-table td,
+        .note-table td,
+        .note-table th,
+        .question-table td {
+            vertical-align: top;
+        }
+
+        .top-meta {
+            margin-bottom: 10px;
+        }
+
+        .top-meta td {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .roll-boxes span {
+            border: 1px solid #000;
+            display: inline-block;
+            height: 22px;
+            margin-right: -1px;
+            width: 22px;
+        }
+
+        .qp-code {
+            font-size: 26px;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .note-table,
+        .summary-table,
+        .section-wrap,
+        .subject-box {
+            border: 1px solid #000;
+            border-collapse: collapse;
+        }
+
+        .note-table th,
+        .note-table td,
+        .summary-table td {
+            border: 1px solid #000;
+            padding: 5px 6px;
+        }
+
+        .subject-box {
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        .subject-box .subject-hi {
+            border-bottom: 1px solid #000;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 0;
+        }
+
+        .subject-box .subject-en {
+            font-size: 24px;
+            font-weight: 700;
+            padding: 5px 0 6px;
+        }
+
+        .general {
+            border-top: 1px solid #000;
+            margin-top: 10px;
+            padding-top: 8px;
+        }
+
+        .general p {
+            margin: 0 0 6px;
+        }
+
+        .muted {
+            color: #222;
+            font-style: italic;
+        }
+
+        .section-wrap {
+            margin-top: 14px;
+            page-break-inside: avoid;
+        }
+
+        .section-head {
+            border-bottom: 1px solid #000;
+            text-align: center;
+        }
+
+        .section-head td {
+            padding: 6px;
+        }
+
+        .section-title-hi {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .section-title-en {
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .section-note {
+            padding: 8px 10px 4px;
+        }
+
+        .question-row {
+            page-break-inside: avoid;
+        }
+
+        .question-table {
+            border-collapse: collapse;
+        }
+
+        .question-table td {
+            padding: 5px 8px;
+        }
+
+        .q-no {
+            font-weight: 700;
+            width: 24px;
+        }
+
+        .q-marks {
+            font-weight: 700;
+            white-space: nowrap;
+            width: 42px;
+        }
+
+        .options {
+            margin-top: 4px;
+        }
+
+        .options td {
+            padding: 2px 10px 2px 0;
+        }
+
+        .footer {
+            border-top: 1px solid #000;
+            margin-top: 14px;
+            padding-top: 8px;
+        }
+
+        .footer td {
+            font-size: 11px;
+            vertical-align: bottom;
+        }
+
+        .page-number {
+            border: 1px solid #000;
+            border-radius: 50%;
+            display: inline-block;
+            font-weight: 700;
+            height: 20px;
+            line-height: 20px;
+            text-align: center;
+            width: 20px;
+        }
+    </style>
+</head>
+<body>
+@php
+    $sections = collect($paper['sections']);
+    $chunks = [];
+    $current = [];
+    $weight = 0;
+
+    foreach ($sections as $section) {
+        $sectionWeight = max(1, (int) ceil(count($section['questions']) / 2));
+
+        if ($current !== [] && ($weight + $sectionWeight) > 3) {
+            $chunks[] = $current;
+            $current = [];
+            $weight = 0;
+        }
+
+        $current[] = $section;
+        $weight += $sectionWeight;
+    }
+
+    if ($current !== []) {
+        $chunks[] = $current;
+    }
+
+    $instructions = [
+        ['hi' => 'प्रश्नपत्र खोलने का संकेत मिलने पर ही प्रश्नपत्र खोलिए।', 'en' => 'Please check that this question paper contains all printed pages.'],
+        ['hi' => 'प्रत्येक उत्तर के पहले सही प्रश्न क्रमांक लिखिए।', 'en' => 'Write down the serial number of the question before answering.'],
+        ['hi' => 'प्रश्नों तथा उनके अंक दाहिनी ओर अंकित हैं।', 'en' => 'The question numbers and marks are indicated against each question.'],
+        ['hi' => 'सभी प्रश्न हल करना अनिवार्य है।', 'en' => 'All questions are compulsory unless stated otherwise.'],
+        ['hi' => 'जहां आवश्यक हो वहां आरेख बनाइए।', 'en' => 'Draw neat diagrams wherever necessary.'],
+    ];
+@endphp
+
+@foreach ($chunks as $pageIndex => $pageSections)
+    <div class="page">
+        <div class="rule">
+            <table>
+                <tr>
+                    <td><div class="rule-line"></div></td>
+                    <td class="barcode">
+                        @for ($i = 0; $i < 20; $i++)
+                            <span style="width: {{ $i % 3 === 0 ? 3 : 2 }}px; height: {{ $i % 2 === 0 ? 18 : 14 }}px;"></span>
+                        @endfor
+                    </td>
+                    <td><div class="rule-line"></div></td>
+                </tr>
+            </table>
+        </div>
+
+        @if ($pageIndex === 0)
+            <table class="top-meta">
+                <tr>
+                    <td>Series : {{ $paper['series'] ?: '1GEFH' }}</td>
+                    <td style="text-align: right;">{{ $paper['set_number'] ?: 'SET-1' }}</td>
+                </tr>
+            </table>
+
+            <table style="width: 100%; margin-bottom: 10px;">
+                <tr>
+                    <td style="width: 165px; vertical-align: top; padding-top: 18px;">
+                        <div style="font-size: 11px;">रोल नं.</div>
+                        <div style="font-size: 11px;">Roll No.</div>
+                        @if (($paper['pdf_settings']['show_roll_boxes'] ?? true) === true)
+                            <div class="roll-boxes" style="margin-top: 8px;">
+                                @for ($i = 0; $i < 8; $i++)
+                                    <span></span>
+                                @endfor
+                            </div>
+                        @endif
+                    </td>
+                    <td style="vertical-align: top;">
+                        <div style="font-size: 11px; font-weight: 700; text-align: right;">अनु.सू. संकेतांक</div>
+                        <div style="font-size: 11px; font-weight: 700; text-align: right;">Q.P. Code</div>
+                        <div class="qp-code" style="text-align: right;">{{ $paper['paper_code'] ?: '31/1/1' }}</div>
+
+                        <table class="note-table" style="margin-top: 8px;">
+                            <tr>
+                                <th style="width: 50%;">महत्वपूर्ण सूचना</th>
+                                <th>NOTE</th>
+                            </tr>
+                            @foreach ($instructions as $index => $item)
+                                <tr>
+                                    <td>({{ ['I','II','III','IV','V'][$index] }}) {{ $item['hi'] }}</td>
+                                    <td>{{ $item['en'] }}</td>
+                                </tr>
+                            @endforeach
+                        </table>
+                    </td>
+                </tr>
+            </table>
+
+            <table style="width: 100%; margin-bottom: 10px;">
+                <tr>
+                    <td style="width: 64px; text-align: center;">QR</td>
+                    <td>
+                        <div class="subject-box">
+                            <div class="subject-hi">{{ $paper['subject_name'] ?: 'विज्ञान' }}</div>
+                            <div class="subject-en">{{ strtoupper($paper['subject_name'] ?: 'SCIENCE') }}</div>
+                        </div>
+                    </td>
+                    <td style="width: 64px; text-align: center;">QR</td>
+                </tr>
+            </table>
+
+            <table class="summary-table">
+                <tr>
+                    <td style="width: 50%;">
+                        <strong>निर्धारित समय :</strong> {{ $paper['duration_minutes'] }} minutes<br>
+                        <span class="muted">Time allowed : {{ $paper['duration_minutes'] }} minutes</span>
+                    </td>
+                    <td style="text-align: right;">
+                        <strong>अधिकतम अंक :</strong> {{ $paper['max_marks'] }}<br>
+                        <span class="muted">Maximum Marks : {{ $paper['max_marks'] }}</span>
+                    </td>
+                </tr>
+            </table>
+
+            <div style="margin-top: 10px; font-size: 11px; line-height: 1.5;">
+                @if ($paper['header_notes_hi'])<div>{{ $paper['header_notes_hi'] }}</div>@endif
+                @if ($paper['header_notes_en'])<div class="muted">{{ $paper['header_notes_en'] }}</div>@endif
+                @if ($paper['instructions_hi'])<div style="margin-top: 4px;">{{ $paper['instructions_hi'] }}</div>@endif
+                @if ($paper['instructions_en'])<div class="muted">{{ $paper['instructions_en'] }}</div>@endif
+            </div>
+
+            <div class="general">
+                <p><strong>सामान्य निर्देश :</strong> <span class="muted">General Instructions:</span></p>
+                <p>(i) इस प्रश्न पत्र में कुल {{ count($paper['sections']) }} खंड हैं।<br><span class="muted">(i) This question paper contains {{ count($paper['sections']) }} sections.</span></p>
+                <p>(ii) प्रत्येक खंड के निर्देश अलग-अलग हैं, उन्हें ध्यान से पढ़िए।<br><span class="muted">(ii) Read the instructions of each section carefully.</span></p>
+                <p>(iii) वस्तुनिष्ठ प्रश्नों के लिए सही विकल्प चुनिए।<br><span class="muted">(iii) Choose the correct option for objective questions.</span></p>
+                <p>(iv) लघु एवं दीर्घ उत्तरीय प्रश्नों के उत्तर क्रमवार लिखिए।<br><span class="muted">(iv) Answer short and long answer questions in sequence.</span></p>
+            </div>
+        @else
+            <div style="font-size: 11px; margin-bottom: 8px;">
+                <strong>{{ $paper['subject_name'] ?: 'SCIENCE' }}</strong> |
+                {{ $paper['class_name'] ?: 'Class' }} |
+                {{ $paper['academic_session'] ?: 'Session' }}
+            </div>
+        @endif
+
+        @foreach ($pageSections as $section)
+            <div class="section-wrap">
+                <table class="section-head">
+                    <tr>
+                        <td>
+                            <div class="section-title-hi">{{ $section['title_hi'] ?: $section['title_en'] }}</div>
+                            @if (! empty($section['title_hi']) && ! empty($section['title_en']))
+                                <div class="section-title-en">{{ $section['title_en'] }}</div>
+                            @endif
+                        </td>
+                    </tr>
+                </table>
+
+                <div class="section-note">
+                    @if ($section['instructions_hi'])<div>{{ $section['instructions_hi'] }}</div>@endif
+                    @if ($section['instructions_en'])<div class="muted">{{ $section['instructions_en'] }}</div>@endif
+                    <div style="text-align: right; font-weight: 700;">
+                        {{ $section['marks_per_question'] ? $section['marks_per_question'].' x '.$section['question_count'] : $section['question_count'].' questions' }}
+                    </div>
+                </div>
+
+                <table class="question-table">
+                    @foreach ($section['questions'] as $question)
+                        <tr class="question-row">
+                            <td class="q-no">{{ $question['question_number'] }}.</td>
+                            <td>
+                                @if ($question['text_hi'])<div>{{ $question['text_hi'] }}</div>@endif
+                                @if ($question['text_en'])<div class="muted">{{ $question['text_en'] }}</div>@endif
+
+                                @php
+                                    $options = count($question['options_hi']) > 0 ? $question['options_hi'] : $question['options_en'];
+                                @endphp
+
+                                @if (count($options) > 0)
+                                    <table class="options">
+                                        @foreach ($options as $optionIndex => $option)
+                                            @if ($optionIndex % 2 === 0)<tr>@endif
+                                            <td>
+                                                ({{ chr(65 + $optionIndex) }}) {{ $option }}
+                                                @if (count($question['options_hi']) > 0 && ! empty($question['options_en'][$optionIndex]))
+                                                    <span class="muted">{{ $question['options_en'][$optionIndex] }}</span>
+                                                @endif
+                                            </td>
+                                            @if ($optionIndex % 2 === 1)</tr>@endif
+                                        @endforeach
+                                    </table>
+                                @endif
+                            </td>
+                            <td class="q-marks">[{{ $question['marks'] }}]</td>
+                        </tr>
+                    @endforeach
+                </table>
+            </div>
+        @endforeach
+
+        <table class="footer">
+            <tr>
+                <td>
+                    *{{ $paper['paper_code'] ?: '31/1/1' }}*<br>
+                    @if ($paper['footer_notes_hi']){{ $paper['footer_notes_hi'] }}<br>@endif
+                    @if ($paper['footer_notes_en'])<span class="muted">{{ $paper['footer_notes_en'] }}</span>@endif
+                </td>
+                <td style="text-align: right;">
+                    <span class="page-number">{{ $pageIndex + 1 }}</span><br>
+                    {{ ($pageIndex + 1) < count($chunks) ? '[ P.T.O. ]' : '[ END OF QUESTION PAPER ]' }}
+                </td>
+            </tr>
+        </table>
+    </div>
+@endforeach
+</body>
+</html>
