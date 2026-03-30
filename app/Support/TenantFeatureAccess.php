@@ -9,6 +9,7 @@ use App\Models\Central\Tenant;
 class TenantFeatureAccess
 {
     public const QUESTION_PAPER_GENERATOR = 'question-paper-generator';
+    public const FINAL_EXAM_SEATING_ARRANGEMENT = 'final-exam-seating-arrangement';
 
     public static function featuresForCurrentTenant(): array
     {

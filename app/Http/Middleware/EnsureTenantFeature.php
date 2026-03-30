@@ -22,6 +22,6 @@ class EnsureTenantFeature
 
         return redirect()
             ->route('tenant.dashboard')
-            ->with('error', 'Your current school plan does not include the paid Question Paper Generator module.');
+            ->with('error', 'Your current school plan does not include the requested paid module.');
     }
 }

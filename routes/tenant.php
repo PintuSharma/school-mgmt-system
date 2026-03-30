@@ -81,6 +81,11 @@ Route::middleware([
         Route::get('attendance', [AttendanceController::class, 'index'])->middleware('permission:tenant.attendance.view,tenant')->name('tenant.attendance.index');
         Route::get('fees', [FeeController::class, 'index'])->middleware('permission:tenant.fees.view,tenant')->name('tenant.fees.index');
         Route::get('exams', [ExamController::class, 'index'])->middleware('permission:tenant.exams.view,tenant')->name('tenant.exams.index');
+        Route::middleware(['tenant.feature:final-exam-seating-arrangement'])->group(function () {
+            Route::get('exams/final-seating-arrangement', [ExamController::class, 'seatingArrangement'])->middleware('permission:tenant.exams.view,tenant')->name('tenant.exams.seating-arrangement');
+            Route::post('exams/final-seating-arrangement', [ExamController::class, 'generateSeatingArrangement'])->middleware('permission:tenant.exams.view,tenant')->name('tenant.exams.seating-arrangement.generate');
+            Route::get('exams/final-seating-arrangement/{seatingArrangement}', [ExamController::class, 'showSeatingArrangement'])->middleware('permission:tenant.exams.view,tenant')->name('tenant.exams.seating-arrangement.show');
+        });
         Route::middleware(['tenant.feature:question-paper-generator'])->group(function () {
             Route::get('question-papers', [QuestionPaperController::class, 'index'])->middleware('permission:tenant.question-papers.view,tenant')->name('tenant.question-papers.index');
             Route::get('question-papers/create', [QuestionPaperController::class, 'create'])->middleware('permission:tenant.question-papers.manage,tenant')->name('tenant.question-papers.create');

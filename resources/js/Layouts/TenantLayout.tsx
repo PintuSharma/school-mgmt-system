@@ -1,4 +1,5 @@
 import {
+    Armchair,
     BookOpenCheck,
     BookText,
     BriefcaseBusiness,
@@ -25,6 +26,14 @@ const navLinks = [
     { href: '/classes', label: 'Classes', icon: BookOpenCheck, permissions: ['tenant.classes.view'] },
     { href: '/attendance', label: 'Attendance', icon: CalendarCheck2, permissions: ['tenant.attendance.view'] },
     { href: '/fees', label: 'Fees', icon: CreditCard, permissions: ['tenant.fees.view'] },
+    { href: '/exams', label: 'Exams', icon: FileText, permissions: ['tenant.exams.view'] },
+    {
+        href: '/exams/final-seating-arrangement',
+        label: 'Final Seating',
+        icon: Armchair,
+        permissions: ['tenant.exams.view'],
+        feature: 'final-exam-seating-arrangement',
+    },
     {
         href: '/question-papers',
         label: 'Question Papers',
