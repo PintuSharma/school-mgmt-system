@@ -6,7 +6,7 @@
     <title>{{ $paper['title'] }}</title>
     <style>
         @font-face {
-            font-family: 'LohitDevanagari';
+            font-family: 'Lohit Devanagari';
             font-style: normal;
             font-weight: normal;
             src: url('{{ storage_path('fonts/Lohit-Devanagari.ttf') }}') format('truetype');
@@ -18,7 +18,7 @@
 
         body {
             color: #000;
-            font-family: 'LohitDevanagari', DejaVu Sans, sans-serif;
+            font-family: 'Lohit Devanagari', DejaVu Sans, sans-serif;
             font-size: 12px;
             line-height: 1.45;
             margin: 0;
@@ -26,6 +26,7 @@
 
         .page {
             page-break-after: always;
+            min-height: 268mm;
         }
 
         .page:last-child {
@@ -61,6 +62,17 @@
             display: inline-block;
             margin-right: 1px;
             vertical-align: bottom;
+        }
+
+        .page-chrome {
+            margin-bottom: 8px;
+        }
+
+        .page-chrome-meta {
+            font-size: 11px;
+            font-weight: 700;
+            margin-top: 6px;
+            width: 100%;
         }
 
         .top-meta,
@@ -101,6 +113,19 @@
             font-size: 26px;
             font-weight: 700;
             line-height: 1;
+        }
+
+        .mini-meta {
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .qr-box {
+            border: 1px solid #000;
+            height: 40px;
+            margin: 0 auto 4px;
+            width: 40px;
         }
 
         .note-table,
@@ -222,6 +247,16 @@
             vertical-align: bottom;
         }
 
+        .section-count {
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .prepared-by {
+            font-style: italic;
+            margin-top: 2px;
+        }
+
         .page-number {
             border: 1px solid #000;
             border-radius: 50%;
@@ -260,16 +295,19 @@
 
     $instructions = [
         ['hi' => 'प्रश्नपत्र खोलने का संकेत मिलने पर ही प्रश्नपत्र खोलिए।', 'en' => 'Please check that this question paper contains all printed pages.'],
-        ['hi' => 'प्रत्येक उत्तर के पहले सही प्रश्न क्रमांक लिखिए।', 'en' => 'Write down the serial number of the question before answering.'],
+        ['hi' => 'प्रत्येक उत्तर के पहले सही प्रश्न क्रमांक लिखिए।', 'en' => 'Write down the Serial Number of the question in the answer-book at the given place.'],
         ['hi' => 'प्रश्नों तथा उनके अंक दाहिनी ओर अंकित हैं।', 'en' => 'The question numbers and marks are indicated against each question.'],
-        ['hi' => 'सभी प्रश्न हल करना अनिवार्य है।', 'en' => 'All questions are compulsory unless stated otherwise.'],
-        ['hi' => 'जहां आवश्यक हो वहां आरेख बनाइए।', 'en' => 'Draw neat diagrams wherever necessary.'],
+        ['hi' => 'सभी प्रश्न हल करना अनिवार्य है।', 'en' => 'Please write down the Serial Number of the question in the answer-book at the given place before attempting it.'],
+        ['hi' => 'प्रश्न क्रमांक 1 से 20 तक वस्तुनिष्ठ प्रश्न हैं।', 'en' => 'This paper contains multiple sections with objective and descriptive questions.'],
     ];
+    $durationLabel = $paper['duration_minutes'] % 60 === 0
+        ? ((int) ($paper['duration_minutes'] / 60)).' hour'.(((int) ($paper['duration_minutes'] / 60)) === 1 ? '' : 's')
+        : $paper['duration_minutes'].' minutes';
 @endphp
 
 @foreach ($chunks as $pageIndex => $pageSections)
     <div class="page">
-        <div class="rule">
+        <div class="{{ $pageIndex === 0 ? 'rule' : 'page-chrome' }}">
             <table>
                 <tr>
                     <td><div class="rule-line"></div></td>
@@ -281,6 +319,15 @@
                     <td><div class="rule-line"></div></td>
                 </tr>
             </table>
+            @if ($pageIndex > 0)
+                <table class="page-chrome-meta">
+                    <tr>
+                        <td>{{ $paper['series'] ?: '1GEFH' }}</td>
+                        <td style="text-align: center;">{{ $paper['paper_code'] ?: '31/1/1' }}</td>
+                        <td style="text-align: right;">Page {{ $pageIndex + 1 }}</td>
+                    </tr>
+                </table>
+            @endif
         </div>
 
         @if ($pageIndex === 0)
@@ -327,22 +374,28 @@
 
             <table style="width: 100%; margin-bottom: 10px;">
                 <tr>
-                    <td style="width: 64px; text-align: center;">QR</td>
+                    <td style="width: 64px; text-align: center;">
+                        <div class="qr-box"></div>
+                        <div style="font-size:10px;">क्यूआर</div>
+                    </td>
                     <td>
                         <div class="subject-box">
                             <div class="subject-hi">{{ $paper['subject_name'] ?: 'विज्ञान' }}</div>
                             <div class="subject-en">{{ strtoupper($paper['subject_name'] ?: 'SCIENCE') }}</div>
                         </div>
                     </td>
-                    <td style="width: 64px; text-align: center;">QR</td>
+                    <td style="width: 64px; text-align: center;">
+                        <div class="qr-box"></div>
+                        <div style="font-size:10px;">QR</div>
+                    </td>
                 </tr>
             </table>
 
             <table class="summary-table">
                 <tr>
                     <td style="width: 50%;">
-                        <strong>निर्धारित समय :</strong> {{ $paper['duration_minutes'] }} minutes<br>
-                        <span class="muted">Time allowed : {{ $paper['duration_minutes'] }} minutes</span>
+                        <strong>निर्धारित समय :</strong> {{ $durationLabel }}<br>
+                        <span class="muted">Time allowed : {{ $durationLabel }}</span>
                     </td>
                     <td style="text-align: right;">
                         <strong>अधिकतम अंक :</strong> {{ $paper['max_marks'] }}<br>
@@ -356,20 +409,27 @@
                 @if ($paper['header_notes_en'])<div class="muted">{{ $paper['header_notes_en'] }}</div>@endif
                 @if ($paper['instructions_hi'])<div style="margin-top: 4px;">{{ $paper['instructions_hi'] }}</div>@endif
                 @if ($paper['instructions_en'])<div class="muted">{{ $paper['instructions_en'] }}</div>@endif
+                <div>प्रश्नपत्र का कुल रूप : {{ count($paper['sections']) }} खंड।</div>
+                <div class="muted">Question paper type: {{ ucfirst($paper['exam_type']) }} | Session: {{ $paper['academic_session'] ?: '2025-26' }}</div>
             </div>
 
             <div class="general">
                 <p><strong>सामान्य निर्देश :</strong> <span class="muted">General Instructions:</span></p>
+                <p>सभी प्रश्नों को ध्यानपूर्वक पढ़कर उनके उत्तर लिखिए।<br><span class="muted">Read the following instructions very carefully and strictly follow them.</span></p>
                 <p>(i) इस प्रश्न पत्र में कुल {{ count($paper['sections']) }} खंड हैं।<br><span class="muted">(i) This question paper contains {{ count($paper['sections']) }} sections.</span></p>
-                <p>(ii) प्रत्येक खंड के निर्देश अलग-अलग हैं, उन्हें ध्यान से पढ़िए।<br><span class="muted">(ii) Read the instructions of each section carefully.</span></p>
-                <p>(iii) वस्तुनिष्ठ प्रश्नों के लिए सही विकल्प चुनिए।<br><span class="muted">(iii) Choose the correct option for objective questions.</span></p>
-                <p>(iv) लघु एवं दीर्घ उत्तरीय प्रश्नों के उत्तर क्रमवार लिखिए।<br><span class="muted">(iv) Answer short and long answer questions in sequence.</span></p>
+                <p>(ii) प्रत्येक खंड के निर्देश अलग-अलग हैं, उन्हें ध्यान से पढ़िए।<br><span class="muted">(ii) This question paper is divided into sections. Read the instructions of each section carefully.</span></p>
+                <p>(iii) वस्तुनिष्ठ प्रश्नों के लिए सही विकल्प चुनकर उत्तर-पुस्तिका में लिखिए।<br><span class="muted">(iii) For objective questions, choose the most appropriate option and write its answer clearly.</span></p>
+                <p>(iv) लघु एवं दीर्घ उत्तरीय प्रश्नों के उत्तर क्रमवार लिखिए।<br><span class="muted">(iv) Answer short and long answer questions in sequence and in neat handwriting.</span></p>
+                <p>(v) निर्धारित समय {{ $paper['duration_minutes'] }} minutes है तथा अधिकतम अंक {{ $paper['max_marks'] }} हैं।<br><span class="muted">(v) Time allowed is {{ $paper['duration_minutes'] }} minutes and maximum marks are {{ $paper['max_marks'] }}.</span></p>
+                <p>(vi) जहां आवश्यक हो वहां आरेख बनाइए।<br><span class="muted">(vi) Draw neat diagrams wherever necessary.</span></p>
             </div>
         @else
-            <div style="font-size: 11px; margin-bottom: 8px;">
-                <strong>{{ $paper['subject_name'] ?: 'SCIENCE' }}</strong> |
-                {{ $paper['class_name'] ?: 'Class' }} |
-                {{ $paper['academic_session'] ?: 'Session' }}
+            <div style="border-bottom:1px solid #000; padding-bottom:8px; font-size:11px; line-height:1.5;">
+                <p style="margin:0 0 4px;"><strong>General Instructions :</strong></p>
+                <p style="margin:0 0 4px;">सभी प्रश्नों को ध्यानपूर्वक पढ़कर उनके उत्तर लिखिए।<br><span class="muted">Read the following instructions very carefully and strictly follow them.</span></p>
+                <p style="margin:0 0 4px;">(i) इस प्रश्न पत्र में कुल {{ count($paper['sections']) }} खंड हैं।<br><span class="muted">(i) This question paper contains {{ count($paper['sections']) }} sections.</span></p>
+                <p style="margin:0 0 4px;">(ii) प्रत्येक खंड के निर्देश अलग-अलग हैं, उन्हें ध्यान से पढ़िए।<br><span class="muted">(ii) This question paper is divided into sections. Read the instructions of each section carefully.</span></p>
+                <p style="margin:0 0 4px;">(iii) वस्तुनिष्ठ प्रश्नों के लिए सही विकल्प चुनकर उत्तर-पुस्तिका में लिखिए।<br><span class="muted">(iii) For objective questions, choose the most appropriate option and write its answer clearly.</span></p>
             </div>
         @endif
 
@@ -389,7 +449,7 @@
                 <div class="section-note">
                     @if ($section['instructions_hi'])<div>{{ $section['instructions_hi'] }}</div>@endif
                     @if ($section['instructions_en'])<div class="muted">{{ $section['instructions_en'] }}</div>@endif
-                    <div style="text-align: right; font-weight: 700;">
+                    <div class="section-count">
                         {{ $section['marks_per_question'] ? $section['marks_per_question'].' x '.$section['question_count'] : $section['question_count'].' questions' }}
                     </div>
                 </div>
@@ -438,6 +498,7 @@
                 <td style="text-align: right;">
                     <span class="page-number">{{ $pageIndex + 1 }}</span><br>
                     {{ ($pageIndex + 1) < count($chunks) ? '[ P.T.O. ]' : '[ END OF QUESTION PAPER ]' }}
+                    <div class="prepared-by">Prepared by: {{ $paper['created_by'] ?: 'School Admin' }}</div>
                 </td>
             </tr>
         </table>

@@ -451,7 +451,7 @@ export default function QuestionPaperShow({ paper, index_url, pdf_url }: Props) 
     const pages = pageChunkSections(paper.sections);
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-6" style={{ fontFamily: 'var(--font-question-paper)' }}>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between print:hidden">
                 <div className="flex flex-wrap items-center gap-3">
                     <Link
