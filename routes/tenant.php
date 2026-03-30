@@ -55,6 +55,9 @@ Route::middleware([
         Route::get('home-slider', [HomeSliderController::class, 'edit'])->middleware('permission:tenant.home-slider.manage,tenant')->name('tenant.home-sliders.edit');
         Route::patch('home-slider', [HomeSliderController::class, 'update'])->middleware('permission:tenant.home-slider.manage,tenant')->name('tenant.home-sliders.update');
         Route::get('students', [StudentController::class, 'index'])->middleware('permission:tenant.students.view,tenant')->name('tenant.students.index');
+        Route::get('students/create', [StudentController::class, 'create'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.students.create');
+        Route::post('students', [StudentController::class, 'store'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.students.store');
+        Route::post('students/import', [StudentController::class, 'import'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.students.import');
         Route::get('staff', [StaffController::class, 'index'])->middleware('permission:tenant.staff.view,tenant')->name('tenant.staff.index');
         Route::get('staff/create', [StaffController::class, 'create'])->middleware('permission:tenant.staff.manage,tenant')->name('tenant.staff.create');
         Route::post('staff', [StaffController::class, 'store'])->middleware('permission:tenant.staff.manage,tenant')->name('tenant.staff.store');
@@ -64,6 +67,8 @@ Route::middleware([
         Route::post('staff/import', [StaffController::class, 'import'])->middleware('permission:tenant.staff.manage,tenant')->name('tenant.staff.import');
         Route::get('teachers', [TeacherController::class, 'index'])->middleware('permission:tenant.staff.view,tenant')->name('tenant.teachers.index');
         Route::get('classes', [ClassController::class, 'index'])->middleware('permission:tenant.classes.view,tenant')->name('tenant.classes.index');
+        Route::get('classes/create', [ClassController::class, 'create'])->middleware('role_or_permission:admin|tenant.classes.manage,tenant')->name('tenant.classes.create');
+        Route::post('classes', [ClassController::class, 'store'])->middleware('role_or_permission:admin|tenant.classes.manage,tenant')->name('tenant.classes.store');
         Route::get('subjects', [SubjectController::class, 'index'])->middleware('permission:tenant.subjects.view,tenant')->name('tenant.subjects.index');
         Route::get('attendance', [AttendanceController::class, 'index'])->middleware('permission:tenant.attendance.view,tenant')->name('tenant.attendance.index');
         Route::get('fees', [FeeController::class, 'index'])->middleware('permission:tenant.fees.view,tenant')->name('tenant.fees.index');

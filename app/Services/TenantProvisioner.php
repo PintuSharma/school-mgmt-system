@@ -7,6 +7,7 @@ use App\Models\Central\SchoolWebsiteRequest;
 use App\Models\Central\Subscription;
 use App\Models\Central\Tenant;
 use App\Models\Tenant\User as TenantUser;
+use Database\Seeders\TenantClassSeeder;
 use Database\Seeders\TenantRoleAndPermissionSeeder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -73,6 +74,7 @@ class TenantProvisioner
 
             $tenant->run(function () use ($adminEmail, $adminPassword, $adminName) {
                 app(TenantRoleAndPermissionSeeder::class)->run();
+                app(TenantClassSeeder::class)->run();
 
                 TenantUser::updateOrCreate([
                     'email' => $adminEmail,

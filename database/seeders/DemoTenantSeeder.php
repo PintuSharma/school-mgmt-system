@@ -45,6 +45,7 @@ class DemoTenantSeeder extends Seeder
         $tenant->run(function () {
             $this->call([
                 TenantRoleAndPermissionSeeder::class,
+                TenantClassSeeder::class,
             ]);
 
             TenantUser::updateOrCreate([

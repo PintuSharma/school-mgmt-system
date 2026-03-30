@@ -61,6 +61,7 @@ type FlashProps = {
         success?: string;
         error?: string;
     };
+    url?: string;
 };
 
 type DashboardShellProps = {
@@ -74,6 +75,14 @@ type DashboardShellProps = {
     activeItemIconClassName?: string;
     activeItemTextClassName?: string;
 };
+
+function isPathActive(currentPath: string, targetPath: string): boolean {
+    if (targetPath === '/') {
+        return currentPath === '/';
+    }
+
+    return currentPath === targetPath || currentPath.startsWith(`${targetPath}/`);
+}
 
 export default function DashboardShell({
     children,
@@ -89,12 +98,16 @@ export default function DashboardShell({
     const [collapsed, setCollapsed] = React.useState(false);
     const [mobileNavOpen, setMobileNavOpen] = React.useState(false);
     const [showNotifications, setShowNotifications] = React.useState(false);
-    const currentPath =
-        typeof window === 'undefined' ? '/' : window.location.pathname;
+    const page = usePage<FlashProps>();
+    const currentUrl = page.url ?? '/';
+    const currentPath = new URL(
+        toUrl(currentUrl),
+        typeof window === 'undefined' ? 'http://localhost' : window.location.origin,
+    ).pathname;
     const logoutUrl = currentPath.startsWith('/admin')
         ? '/admin/logout'
         : '/logout';
-    const { auth, flash } = usePage<FlashProps>().props;
+    const { auth, flash } = page.props;
     const user = auth?.user;
     const userRoles = user?.roles ?? [];
     const userPermissions = user?.permissions ?? [];
@@ -134,7 +147,7 @@ export default function DashboardShell({
                     : window.location.origin,
             ).pathname;
 
-            return currentPath.startsWith(pathname);
+            return isPathActive(currentPath, pathname);
         })?.label ?? 'Overview';
 
     return (
@@ -201,14 +214,13 @@ export default function DashboardShell({
 
                     <nav className="relative flex-1 space-y-2 px-4 py-2">
                         {visibleNavLinks.map((link) => {
-                            const isActive = currentPath.startsWith(
-                                new URL(
-                                    toUrl(link.href),
-                                    typeof window === 'undefined'
-                                        ? 'http://localhost'
-                                        : window.location.origin,
-                                ).pathname,
-                            );
+                            const pathname = new URL(
+                                toUrl(link.href),
+                                typeof window === 'undefined'
+                                    ? 'http://localhost'
+                                    : window.location.origin,
+                            ).pathname;
+                            const isActive = isPathActive(currentPath, pathname);
 
                             return (
                                 <Link
