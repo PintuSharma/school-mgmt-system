@@ -8,6 +8,23 @@ export type SchoolProgram = {
     description: string;
 };
 
+export type SchoolFacility = {
+    title: string;
+    category: string | null;
+    icon: string | null;
+    image_url: string | null;
+    images: SchoolFacilityImage[];
+    short_description: string;
+    description: string | null;
+    highlights: string[];
+    is_featured: boolean;
+    sort_order: number;
+};
+
+export type SchoolFacilityImage = {
+    image_url: string;
+};
+
 export type SchoolStep = {
     title: string;
     description: string;
@@ -77,7 +94,7 @@ export type SchoolSections = {
     stats: SchoolStat[];
     highlights: string[];
     programs: SchoolProgram[];
-    facilities: string[];
+    facilities: SchoolFacility[];
     announcements: string[];
     admission_steps: SchoolStep[];
     documents_required: string[];

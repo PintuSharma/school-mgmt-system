@@ -60,6 +60,7 @@ class DemoTenantSeeder extends Seeder
 
             $this->call([
                 TenantBlogSeeder::class,
+                TenantFacilitySeeder::class,
             ]);
         });
 

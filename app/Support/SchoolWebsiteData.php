@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Central\Tenant;
 use App\Models\Tenant\BlogPost;
+use App\Models\Tenant\Facility;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
@@ -181,18 +182,110 @@ class SchoolWebsiteData
     /**
      * @param array<string, mixed> $profile
      * @param array<string, mixed> $tenantData
-     * @return array<int, string>
+     * @return array<int, array<string, mixed>>
      */
     protected function resolveFacilities(array $profile, array $tenantData): array
     {
-        return Arr::get($tenantData, 'facilities', [
+        if ($this->tenantFacilitiesAvailable()) {
+            $facilities = Facility::query()
+                ->with('images')
+                ->where('is_active', true)
+                ->orderByDesc('is_featured')
+                ->orderBy('sort_order')
+                ->orderBy('title')
+                ->get();
+
+            if ($facilities->isNotEmpty()) {
+                return $facilities->map(fn (Facility $facility): array => [
+                    'title' => $facility->title,
+                    'category' => $facility->category,
+                    'icon' => $facility->icon,
+                    'image_url' => $facility->image_url,
+                    'images' => $facility->images->map(fn ($image): array => [
+                        'image_url' => $image->image_url,
+                    ])->values()->all(),
+                    'short_description' => $facility->short_description,
+                    'description' => $facility->description,
+                    'highlights' => collect($facility->highlights ?? [])->filter()->values()->all(),
+                    'is_featured' => $facility->is_featured,
+                    'sort_order' => $facility->sort_order,
+                ])->all();
+            }
+        }
+
+        return collect(Arr::get($tenantData, 'facilities', [
             'Library and reading room',
             'Computer and science laboratories',
             'Playground and morning assembly courtyard',
             'Safe campus communication for parents and staff',
             'Admission help desk with portal support',
             'Exam, fee, and attendance visibility in one platform',
-        ]);
+        ]))
+            ->map(function ($facility, int $index): array {
+                $title = is_array($facility) ? (string) ($facility['title'] ?? 'Campus Facility') : (string) $facility;
+                $shortDescription = is_array($facility)
+                    ? (string) ($facility['short_description'] ?? $facility['description'] ?? $title)
+                    : $title;
+
+                return [
+                    'title' => $title,
+                    'category' => is_array($facility) ? ($facility['category'] ?? 'Campus Support') : 'Campus Support',
+                    'icon' => is_array($facility) ? ($facility['icon'] ?? null) : null,
+                    'image_url' => is_array($facility) ? ($facility['image_url'] ?? null) : null,
+                    'images' => $this->normalizeFacilityImages(is_array($facility) ? ($facility['images'] ?? []) : []),
+                    'short_description' => $shortDescription,
+                    'description' => is_array($facility) ? ($facility['description'] ?? null) : null,
+                    'highlights' => $this->normalizeFacilityHighlights(is_array($facility) ? ($facility['highlights'] ?? []) : []),
+                    'is_featured' => $index < 2,
+                    'sort_order' => $index,
+                ];
+            })
+            ->all();
+    }
+
+    /**
+     * @param mixed $highlights
+     * @return array<int, string>
+     */
+    protected function normalizeFacilityHighlights(mixed $highlights): array
+    {
+        return collect(is_array($highlights) ? $highlights : [])
+            ->map(fn ($highlight) => is_string($highlight) ? trim($highlight) : '')
+            ->filter()
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @param mixed $images
+     * @return array<int, array<string, string>>
+     */
+    protected function normalizeFacilityImages(mixed $images): array
+    {
+        return collect(is_array($images) ? $images : [])
+            ->map(function ($image): ?array {
+                if (is_string($image) && trim($image) !== '') {
+                    return ['image_url' => trim($image)];
+                }
+
+                if (is_array($image) && filled($image['image_url'] ?? null)) {
+                    return ['image_url' => (string) $image['image_url']];
+                }
+
+                return null;
+            })
+            ->filter()
+            ->values()
+            ->all();
+    }
+
+    protected function tenantFacilitiesAvailable(): bool
+    {
+        try {
+            return Facility::query()->getModel()->getConnection()->getSchemaBuilder()->hasTable('facilities');
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     /**

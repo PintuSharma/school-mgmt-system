@@ -41,6 +41,8 @@ class PermissionCatalog
             'tenant.dashboard.view',
             'tenant.website-settings.manage',
             'tenant.home-slider.manage',
+            'tenant.facilities.view',
+            'tenant.facilities.manage',
             'tenant.blogs.manage',
             'tenant.students.view',
             'tenant.students.manage',
@@ -64,6 +66,7 @@ class PermissionCatalog
             'admin' => self::tenantPermissions(),
             'staff' => [
                 'tenant.dashboard.view',
+                'tenant.facilities.view',
                 'tenant.students.view',
                 'tenant.classes.view',
                 'tenant.subjects.view',
