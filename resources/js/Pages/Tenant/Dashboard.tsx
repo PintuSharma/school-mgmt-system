@@ -19,7 +19,7 @@ import React from 'react';
 
 type TenantDashboardProps = {
     students: number;
-    teachers: number;
+    staffCount: number;
     classes: number;
     todayAttendance: number;
     feesDue: number;
@@ -27,7 +27,7 @@ type TenantDashboardProps = {
 
 export default function TenantDashboard({
     students,
-    teachers,
+    staffCount,
     classes,
     todayAttendance,
     feesDue,
@@ -35,7 +35,7 @@ export default function TenantDashboard({
     const attendanceRate =
         students > 0 ? Math.round((todayAttendance / students) * 100) : 0;
     const teacherLoad =
-        teachers > 0 ? Math.round(students / teachers) : students;
+        staffCount > 0 ? Math.round(students / staffCount) : students;
     const averageClassSize =
         classes > 0 ? Math.round(students / classes) : students;
     const feeCollectionTarget = Math.min(
@@ -167,11 +167,11 @@ export default function TenantDashboard({
                     icon={GraduationCap}
                 />
                 <MetricCard
-                    label="Teachers"
-                    value={teachers}
-                    helper="Faculty capacity available for classes and support."
+                    label="Staff"
+                    value={staffCount}
+                    helper="Combined teaching and support capacity available for school operations."
                     accent="bg-gradient-to-br from-indigo-500 to-purple-600"
-                    trend={`${teacherLoad}:1 student-teacher load`}
+                    trend={`${teacherLoad}:1 student-staff load`}
                     sparkValues={[40, 46, 44, 50, 54, 57]}
                     icon={Users}
                 />
@@ -266,8 +266,8 @@ export default function TenantDashboard({
                             },
                             {
                                 label: 'Faculty coverage',
-                                value: `${teachers} teachers available`,
-                                percent: Math.min(100, teachers * 14),
+                                value: `${staffCount} staff available`,
+                                percent: Math.min(100, staffCount * 14),
                                 toneClassName:
                                     'bg-gradient-to-r from-indigo-500 to-purple-500',
                             },
@@ -323,8 +323,8 @@ export default function TenantDashboard({
                             },
                             {
                                 icon: Users,
-                                label: 'Teaching team',
-                                value: `${teachers} faculty members`,
+                                label: 'School team',
+                                value: `${staffCount} staff members`,
                             },
                             {
                                 icon: CreditCard,

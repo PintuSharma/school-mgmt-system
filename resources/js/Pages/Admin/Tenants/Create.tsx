@@ -356,7 +356,7 @@ export default function TenantCreate({
                                             'A separate tenant database will be created automatically.',
                                             `Database name: ${databaseName || 'Pending slug'}`,
                                             'Tenant migrations will run automatically.',
-                                            'All tenant tables such as users, classes, students, teachers, attendance, fees, exams, and subjects will be created.',
+                                            'All tenant tables such as users, classes, students, staff, attendance, fees, exams, and subjects will be created.',
                                         ].join('\n')}
                                     />
                                 </div>

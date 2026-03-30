@@ -1,13 +1,13 @@
 import {
     BookOpenCheck,
     BookText,
+    BriefcaseBusiness,
     CalendarCheck2,
     CreditCard,
     GraduationCap,
     LayoutDashboard,
     MonitorPlay,
     Settings2,
-    Users,
 } from 'lucide-react';
 import React from 'react';
 import DashboardShell from '@/Components/DashboardShell';
@@ -18,7 +18,7 @@ const navLinks = [
     { href: '/home-slider', label: 'Home Slider', icon: MonitorPlay },
     { href: '/blogs/manage', label: 'Blogs', icon: BookText },
     { href: '/students', label: 'Students', icon: GraduationCap },
-    { href: '/teachers', label: 'Teachers', icon: Users },
+    { href: '/staff', label: 'Staff', icon: BriefcaseBusiness },
     { href: '/classes', label: 'Classes', icon: BookOpenCheck },
     { href: '/attendance', label: 'Attendance', icon: CalendarCheck2 },
     { href: '/fees', label: 'Fees', icon: CreditCard },

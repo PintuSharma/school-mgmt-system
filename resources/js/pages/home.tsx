@@ -143,7 +143,7 @@ export default function Home({
               {
                   title: 'Separate School Database',
                   description:
-                      'Each school gets its own tenant database with users, classes, students, teachers, attendance, fees, and exams tables.',
+                      'Each school gets its own tenant database with users, classes, students, staff, attendance, fees, and exams tables.',
               },
               {
                   title: 'Dynamic Domain Website',

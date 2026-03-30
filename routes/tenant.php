@@ -11,6 +11,7 @@ use App\Http\Controllers\Tenant\ExamController;
 use App\Http\Controllers\Tenant\FeeController;
 use App\Http\Controllers\Tenant\HomeSliderController;
 use App\Http\Controllers\Tenant\PublicSiteController;
+use App\Http\Controllers\Tenant\StaffController;
 use App\Http\Controllers\Tenant\StudentController;
 use App\Http\Controllers\Tenant\SubjectController;
 use App\Http\Controllers\Tenant\TeacherController;
@@ -54,6 +55,9 @@ Route::middleware([
         Route::get('home-slider', [HomeSliderController::class, 'edit'])->name('tenant.home-sliders.edit');
         Route::patch('home-slider', [HomeSliderController::class, 'update'])->name('tenant.home-sliders.update');
         Route::get('students', [StudentController::class, 'index'])->name('tenant.students.index');
+        Route::get('staff', [StaffController::class, 'index'])->name('tenant.staff.index');
+        Route::post('staff', [StaffController::class, 'store'])->name('tenant.staff.store');
+        Route::post('staff/import', [StaffController::class, 'import'])->name('tenant.staff.import');
         Route::get('teachers', [TeacherController::class, 'index'])->name('tenant.teachers.index');
         Route::get('classes', [ClassController::class, 'index'])->name('tenant.classes.index');
         Route::get('subjects', [SubjectController::class, 'index'])->name('tenant.subjects.index');

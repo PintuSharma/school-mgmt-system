@@ -3,17 +3,12 @@
 namespace App\Http\Controllers\Tenant;
 
 use App\Http\Controllers\Controller;
-use App\Models\Tenant\Teacher;
-use Inertia\Inertia;
+use Illuminate\Http\RedirectResponse;
 
 class TeacherController extends Controller
 {
-    public function index()
+    public function index(): RedirectResponse
     {
-        $teachers = Teacher::orderBy('name')->paginate(12);
-
-        return Inertia::render('Tenant/Teachers/Index', [
-            'teachers' => $teachers,
-        ]);
+        return redirect()->route('tenant.staff.index');
     }
 }
