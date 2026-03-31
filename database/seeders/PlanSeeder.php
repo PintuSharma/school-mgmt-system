@@ -15,7 +15,13 @@ class PlanSeeder extends Seeder
                 'slug' => 'growth',
                 'price' => 99,
                 'description' => 'Full feature plan with unlimited students and staff.',
-                'features' => ['Unlimited students', 'Attendance + fees automation', 'Priority support', 'question-paper-generator'],
+                'features' => [
+                    'Unlimited students',
+                    'Attendance + fees automation',
+                    'Priority support',
+                    'question-paper-generator',
+                    'final-exam-seating-arrangement',
+                ],
             ],
             [
                 'name' => 'Launch',

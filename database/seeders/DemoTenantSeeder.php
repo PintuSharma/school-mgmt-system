@@ -15,7 +15,7 @@ class DemoTenantSeeder extends Seeder
 {
     public function run(): void
     {
-        $plan = Plan::firstWhere('slug', 'launch');
+        $plan = Plan::firstWhere('slug', 'growth');
 
         $tenant = Tenant::updateOrCreate([
             'id' => 'demo-school',

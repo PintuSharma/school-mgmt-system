@@ -54,6 +54,7 @@ class PermissionCatalog
             'tenant.attendance.view',
             'tenant.fees.view',
             'tenant.exams.view',
+            'tenant.final-exam-seating.view',
             'tenant.question-papers.view',
             'tenant.question-papers.manage',
         ];
@@ -73,6 +74,7 @@ class PermissionCatalog
                 'tenant.classes.view',
                 'tenant.subjects.view',
                 'tenant.attendance.view',
+                'tenant.final-exam-seating.view',
                 'tenant.question-papers.view',
                 'tenant.question-papers.manage',
             ],

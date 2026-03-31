@@ -131,8 +131,11 @@ export default function DashboardShell({
         const roleAllowed = !link.roles || link.roles.some((role) => userRoles.includes(role));
         const permissionAllowed = !link.permissions || link.permissions.some((permission) => userPermissions.includes(permission));
         const featureAllowed = !link.feature || tenantFeatures.includes(link.feature);
+        const accessAllowed = link.roles && link.permissions
+            ? roleAllowed || permissionAllowed
+            : roleAllowed && permissionAllowed;
 
-        return roleAllowed && permissionAllowed && featureAllowed;
+        return accessAllowed && featureAllowed;
     });
 
     const appearanceOptions = [

@@ -33,7 +33,7 @@ export default function ExamsIndex({ exams, routes }: ExamsProps) {
         <div className="space-y-6">
             {routes.seating_arrangement ? (
                 <DashboardSection
-                    title="Final Exam Seating"
+                    title="Seating Arrangement"
                     subtitle="Build room-wise seating arrangements with row, column, single-seat, double-seat, and skipped roll-number handling, then print each room in a clean exam format."
                     action={
                         <Link
@@ -41,7 +41,7 @@ export default function ExamsIndex({ exams, routes }: ExamsProps) {
                             className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-lg"
                         >
                             <Armchair className="mr-2 size-4" />
-                            Open seating tool
+                            Open seating arrangement
                         </Link>
                     }
                 >
@@ -78,7 +78,7 @@ export default function ExamsIndex({ exams, routes }: ExamsProps) {
                             href={routes.seating_arrangement}
                             className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--dashboard-heading)] no-underline"
                         >
-                            Generate final seating arrangement
+                            Open seating arrangement
                             <ArrowRight className="size-4" />
                         </Link>
                     </div>

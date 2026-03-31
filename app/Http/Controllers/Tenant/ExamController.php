@@ -19,11 +19,15 @@ class ExamController extends Controller
     public function index(): Response
     {
         $exams = Exam::with(['schoolClass', 'subject'])->orderBy('date')->paginate(12);
+        $user = request()->user('tenant');
+        $canAccessSeatingArrangement = ($user?->hasRole('admin') ?? false)
+            || ($user?->can('tenant.final-exam-seating.view') ?? false);
 
         return Inertia::render('Tenant/Exams/Index', [
             'exams' => $exams,
             'routes' => [
-                'seating_arrangement' => TenantFeatureAccess::hasForCurrentTenant(TenantFeatureAccess::FINAL_EXAM_SEATING_ARRANGEMENT)
+                'seating_arrangement' => $canAccessSeatingArrangement
+                    && TenantFeatureAccess::hasForCurrentTenant(TenantFeatureAccess::FINAL_EXAM_SEATING_ARRANGEMENT)
                     ? route('tenant.exams.seating-arrangement')
                     : null,
             ],

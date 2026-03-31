@@ -29,9 +29,10 @@ const navLinks = [
     { href: '/exams', label: 'Exams', icon: FileText, permissions: ['tenant.exams.view'] },
     {
         href: '/exams/final-seating-arrangement',
-        label: 'Final Seating',
+        label: 'Seating Arrangement',
         icon: Armchair,
-        permissions: ['tenant.exams.view'],
+        roles: ['admin'],
+        permissions: ['tenant.final-exam-seating.view'],
         feature: 'final-exam-seating-arrangement',
     },
     {
