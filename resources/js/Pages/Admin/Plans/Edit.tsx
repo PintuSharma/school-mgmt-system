@@ -1,8 +1,15 @@
 import { Link, useForm } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import FormCard from '@/Components/FormCard';
+import Select2MultiSelect from '@/Components/Select2MultiSelect';
 import admin from '@/routes/admin';
 import React from 'react';
+
+type Feature = {
+    id: number;
+    name: string;
+    slug: string;
+};
 
 type Plan = {
     id: number;
@@ -10,22 +17,38 @@ type Plan = {
     slug: string;
     price: string;
     description: string | null;
+    start_date: string | null;
+    end_date: string | null;
     features?: string[];
 };
 
 type Props = {
     plan: Plan;
+    features: Feature[];
 };
 
-export default function PlanEdit({ plan }: Props) {
+export default function PlanEdit({ plan, features }: Props) {
     const form = useForm({
         name: plan.name,
         slug: plan.slug,
         price: plan.price,
         description: plan.description ?? '',
+        start_date: plan.start_date ?? '',
+        end_date: plan.end_date ?? '',
         features: plan.features ?? [],
     });
-    const featureText = form.data.features.join('\n');
+    const featureOptions = [
+        ...features.map((feature) => ({
+            label: feature.name,
+            value: feature.slug,
+        })),
+        ...form.data.features
+            .filter((feature) => !features.some((item) => item.slug === feature))
+            .map((feature) => ({
+                label: feature,
+                value: feature,
+            })),
+    ];
 
     return (
         <div className="row">
@@ -67,6 +90,25 @@ export default function PlanEdit({ plan }: Props) {
                             />
                         </div>
                         <div className="mb-3">
+                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Start date</label>
+                            <input
+                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
+                                type="date"
+                                value={form.data.start_date}
+                                onChange={(event) => form.setData('start_date', event.target.value)}
+                            />
+                        </div>
+                        <div className="mb-3">
+                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">End date</label>
+                            <input
+                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
+                                type="date"
+                                min={form.data.start_date || undefined}
+                                value={form.data.end_date}
+                                onChange={(event) => form.setData('end_date', event.target.value)}
+                            />
+                        </div>
+                        <div className="mb-3">
                             <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Description</label>
                             <textarea
                                 className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
@@ -76,21 +118,14 @@ export default function PlanEdit({ plan }: Props) {
                             />
                         </div>
                         <div className="mb-3">
-                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Feature keys</label>
-                            <textarea
-                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
-                                rows={4}
-                                placeholder={`Unlimited students\nquestion-paper-generator\nfinal-exam-seating-arrangement\ntimetable-generator`}
-                                value={featureText}
-                                onChange={(event) =>
-                                    form.setData(
-                                        'features',
-                                        event.target.value
-                                            .split('\n')
-                                            .map((feature) => feature.trim())
-                                            .filter(Boolean),
-                                    )
-                                }
+                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Features</label>
+                            <Select2MultiSelect
+                                className="block min-h-44 w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
+                                id="plan-edit-features"
+                                options={featureOptions}
+                                placeholder="Select plan features"
+                                value={form.data.features}
+                                onChange={(features) => form.setData('features', features)}
                             />
                         </div>
 

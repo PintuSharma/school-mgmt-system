@@ -16,6 +16,8 @@ return new class extends Migration
             $table->string('slug')->unique();
             $table->text('description')->nullable();
             $table->decimal('price', 10, 2)->default(0);
+            $table->date('start_date')->nullable();
+            $table->date('end_date')->nullable();
             $table->json('features')->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamps();

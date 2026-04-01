@@ -18,12 +18,16 @@ class Plan extends Model
         'slug',
         'description',
         'price',
+        'start_date',
+        'end_date',
         'features',
         'is_active',
     ];
 
     protected $casts = [
         'price' => 'decimal:2',
+        'start_date' => 'date',
+        'end_date' => 'date',
         'features' => 'array',
         'is_active' => 'boolean',
     ];

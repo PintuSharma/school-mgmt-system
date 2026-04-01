@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Central\Feature;
 use App\Models\Central\Plan;
 use App\Models\Central\Subscription;
 use Illuminate\Http\Request;
@@ -14,16 +15,29 @@ class PlanController extends Controller
     public function index()
     {
         $plans = Plan::orderBy('price')->get();
+        $features = Feature::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug']);
 
         return Inertia::render('Admin/Plans/Index', [
             'plans' => $plans,
+            'features' => $features,
         ]);
     }
 
     public function edit(Plan $plan)
     {
+        $features = Feature::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug']);
+
         return Inertia::render('Admin/Plans/Edit', [
             'plan' => $plan,
+            'features' => $features,
         ]);
     }
 
@@ -34,7 +48,10 @@ class PlanController extends Controller
             'slug' => 'required|string|max:255|alpha_dash|unique:plans,slug',
             'price' => 'required|numeric|min:0',
             'description' => 'nullable|string',
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
             'features' => 'array',
+            'features.*' => 'string|max:255',
         ]);
 
         $features = collect($data['features'] ?? [])->filter()->values()->all();
@@ -44,6 +61,8 @@ class PlanController extends Controller
             'slug' => $data['slug'],
             'price' => $data['price'],
             'description' => $data['description'] ?? null,
+            'start_date' => $data['start_date'] ?? null,
+            'end_date' => $data['end_date'] ?? null,
             'features' => $features,
         ]);
 
@@ -57,7 +76,10 @@ class PlanController extends Controller
             'slug' => 'required|string|max:255|alpha_dash|unique:plans,slug,'.$plan->id,
             'price' => 'required|numeric|min:0',
             'description' => 'nullable|string',
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
             'features' => 'array',
+            'features.*' => 'string|max:255',
         ]);
 
         $features = collect($data['features'] ?? [])->filter()->values()->all();
@@ -67,6 +89,8 @@ class PlanController extends Controller
             'slug' => $data['slug'],
             'price' => $data['price'],
             'description' => $data['description'] ?? null,
+            'start_date' => $data['start_date'] ?? null,
+            'end_date' => $data['end_date'] ?? null,
             'features' => $features,
         ]);
 

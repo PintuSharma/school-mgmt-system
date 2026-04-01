@@ -16,9 +16,9 @@ class PlanSeeder extends Seeder
                 'price' => 99,
                 'description' => 'Full feature plan with unlimited students and staff.',
                 'features' => [
-                    'Unlimited students',
-                    'Attendance + fees automation',
-                    'Priority support',
+                    'unlimited-students',
+                    'attendance-fees-automation',
+                    'priority-support',
                     'question-paper-generator',
                     'final-exam-seating-arrangement',
                     'timetable-generator',
@@ -30,7 +30,7 @@ class PlanSeeder extends Seeder
                 'slug' => 'launch',
                 'price' => 49,
                 'description' => 'Starter pack for new schools.',
-                'features' => ['Student management', 'Basic reporting', 'Single admin'],
+                'features' => ['student-management', 'basic-reporting', 'single-admin'],
             ],
         ];
 

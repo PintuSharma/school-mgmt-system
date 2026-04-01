@@ -2,6 +2,9 @@
 
 @import 'tw-animate-css';
 
+@import 'select2/dist/css/select2.min.css';
+
+
 @font-face {
     font-family: 'Lohit Devanagari';
     src: url('/fonts/Lohit-Devanagari.ttf') format('truetype');
