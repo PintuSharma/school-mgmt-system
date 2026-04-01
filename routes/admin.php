@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\BlogController;
+use App\Http\Controllers\Admin\FeatureController;
 use App\Http\Controllers\Admin\PlanController;
 use App\Http\Controllers\Admin\SchoolWebsiteRequestController;
 use App\Http\Controllers\Admin\TenantController;
@@ -31,6 +32,11 @@ Route::middleware(['web', 'central.domain', 'auth'])
         Route::get('plans/{plan}/edit', [PlanController::class, 'edit'])->name('plans.edit');
         Route::patch('plans/{plan}', [PlanController::class, 'update'])->name('plans.update');
         Route::delete('plans/{plan}', [PlanController::class, 'destroy'])->name('plans.destroy');
+        Route::get('features', [FeatureController::class, 'index'])->name('features.index');
+        Route::post('features', [FeatureController::class, 'store'])->name('features.store');
+        Route::get('features/{feature}/edit', [FeatureController::class, 'edit'])->name('features.edit');
+        Route::patch('features/{feature}', [FeatureController::class, 'update'])->name('features.update');
+        Route::delete('features/{feature}', [FeatureController::class, 'destroy'])->name('features.destroy');
         Route::get('blogs', [BlogController::class, 'index'])->name('blogs.index');
         Route::get('blogs/create', [BlogController::class, 'create'])->name('blogs.create');
         Route::post('blogs', [BlogController::class, 'store'])->name('blogs.store');

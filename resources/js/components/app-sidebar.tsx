@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { BookOpen, ClipboardList, FolderGit2, LayoutGrid, Users } from 'lucide-react';
+import { BookOpen, ClipboardList, FolderGit2, LayoutGrid, Tags, Users } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -31,6 +31,11 @@ const mainNavItems: NavItem[] = [
         title: 'Plans',
         href: admin.plans.index(),
         icon: ClipboardList,
+    },
+    {
+        title: 'Features',
+        href: admin.features.index(),
+        icon: Tags,
     },
 ];
 
