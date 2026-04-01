@@ -57,6 +57,8 @@ class PermissionCatalog
             'tenant.final-exam-seating.view',
             'tenant.question-papers.view',
             'tenant.question-papers.manage',
+            'tenant.posters.view',
+            'tenant.posters.manage',
         ];
     }
 
@@ -77,6 +79,8 @@ class PermissionCatalog
                 'tenant.final-exam-seating.view',
                 'tenant.question-papers.view',
                 'tenant.question-papers.manage',
+                'tenant.posters.view',
+                'tenant.posters.manage',
             ],
         ];
     }

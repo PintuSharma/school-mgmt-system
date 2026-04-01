@@ -10,6 +10,7 @@ import {
     GraduationCap,
     LayoutDashboard,
     MonitorPlay,
+    Presentation,
     Settings2,
 } from 'lucide-react';
 import React from 'react';
@@ -41,6 +42,13 @@ const navLinks = [
         icon: FileText,
         permissions: ['tenant.question-papers.view'],
         feature: 'question-paper-generator',
+    },
+    {
+        href: '/posters',
+        label: 'Poster Studio',
+        icon: Presentation,
+        permissions: ['tenant.posters.view'],
+        feature: 'poster-studio',
     },
 ];
 

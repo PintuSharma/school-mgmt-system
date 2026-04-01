@@ -21,6 +21,7 @@ class PlanSeeder extends Seeder
                     'Priority support',
                     'question-paper-generator',
                     'final-exam-seating-arrangement',
+                    'poster-studio',
                 ],
             ],
             [

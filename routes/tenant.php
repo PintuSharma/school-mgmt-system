@@ -12,6 +12,7 @@ use App\Http\Controllers\Tenant\FacilityController;
 use App\Http\Controllers\Tenant\FeeController;
 use App\Http\Controllers\Tenant\HomeSliderController;
 use App\Http\Controllers\Tenant\PublicSiteController;
+use App\Http\Controllers\Tenant\PosterController;
 use App\Http\Controllers\Tenant\QuestionPaperController;
 use App\Http\Controllers\Tenant\StaffController;
 use App\Http\Controllers\Tenant\StudentController;
@@ -92,6 +93,16 @@ Route::middleware([
             Route::post('question-papers', [QuestionPaperController::class, 'store'])->middleware('permission:tenant.question-papers.manage,tenant')->name('tenant.question-papers.store');
             Route::get('question-papers/{questionPaper}/pdf', [QuestionPaperController::class, 'pdf'])->middleware('permission:tenant.question-papers.view,tenant')->name('tenant.question-papers.pdf');
             Route::get('question-papers/{questionPaper}', [QuestionPaperController::class, 'show'])->middleware('permission:tenant.question-papers.view,tenant')->name('tenant.question-papers.show');
+        });
+        Route::middleware(['tenant.feature:poster-studio'])->group(function () {
+            Route::get('posters', [PosterController::class, 'index'])->middleware('permission:tenant.posters.view,tenant')->name('tenant.posters.index');
+            Route::get('posters/create', [PosterController::class, 'create'])->middleware('permission:tenant.posters.manage,tenant')->name('tenant.posters.create');
+            Route::post('posters', [PosterController::class, 'store'])->middleware('permission:tenant.posters.manage,tenant')->name('tenant.posters.store');
+            Route::get('posters/{poster}/edit', [PosterController::class, 'edit'])->middleware('permission:tenant.posters.manage,tenant')->name('tenant.posters.edit');
+            Route::patch('posters/{poster}', [PosterController::class, 'update'])->middleware('permission:tenant.posters.manage,tenant')->name('tenant.posters.update');
+            Route::delete('posters/{poster}', [PosterController::class, 'destroy'])->middleware('permission:tenant.posters.manage,tenant')->name('tenant.posters.destroy');
+            Route::get('posters/{poster}/pdf', [PosterController::class, 'pdf'])->middleware('permission:tenant.posters.view,tenant')->name('tenant.posters.pdf');
+            Route::get('posters/{poster}', [PosterController::class, 'show'])->middleware('permission:tenant.posters.view,tenant')->name('tenant.posters.show');
         });
         Route::get('blogs/manage', [BlogController::class, 'index'])->middleware('permission:tenant.blogs.manage,tenant')->name('tenant.blogs.index');
         Route::get('blogs/manage/create', [BlogController::class, 'create'])->middleware('permission:tenant.blogs.manage,tenant')->name('tenant.blogs.create');
