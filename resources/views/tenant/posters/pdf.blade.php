@@ -1,10 +1,112 @@
 <!DOCTYPE html>
 <html lang="en">
+@php
+    $languageMode = $poster['language_mode'];
+    $details = $poster['details'] ?? [];
+    $settings = $poster['settings'] ?? [];
+    $themeStyle = $settings['theme_style'] ?? 'aurora';
+    $frameStyle = $settings['frame_style'] ?? 'glass';
+    $theme = match ($themeStyle) {
+        'spotlight' => [
+            'accent' => '#7dd3fc',
+            'accentSoft' => 'rgba(125, 211, 252, 0.20)',
+            'overlayStart' => 'rgba(8, 47, 73, 0.96)',
+            'overlayMiddle' => 'rgba(37, 99, 235, 0.80)',
+            'overlayEnd' => 'rgba(15, 23, 42, 0.92)',
+        ],
+        'celebration' => [
+            'accent' => '#fda4af',
+            'accentSoft' => 'rgba(251, 113, 133, 0.20)',
+            'overlayStart' => 'rgba(76, 5, 25, 0.96)',
+            'overlayMiddle' => 'rgba(190, 24, 93, 0.78)',
+            'overlayEnd' => 'rgba(30, 27, 75, 0.90)',
+        ],
+        'scholastic' => [
+            'accent' => '#86efac',
+            'accentSoft' => 'rgba(52, 211, 153, 0.18)',
+            'overlayStart' => 'rgba(6, 78, 59, 0.96)',
+            'overlayMiddle' => 'rgba(5, 150, 105, 0.78)',
+            'overlayEnd' => 'rgba(17, 24, 39, 0.92)',
+        ],
+        default => [
+            'accent' => '#fcd34d',
+            'accentSoft' => 'rgba(252, 211, 77, 0.18)',
+            'overlayStart' => 'rgba(15, 23, 42, 0.96)',
+            'overlayMiddle' => 'rgba(124, 58, 237, 0.74)',
+            'overlayEnd' => 'rgba(244, 114, 182, 0.46)',
+        ],
+    };
+    $frame = match ($frameStyle) {
+        'gold' => [
+            'display' => 'block',
+            'border' => '1.3mm solid rgba(252, 211, 77, 0.90)',
+            'shadow' => '0 0 0 1mm rgba(245, 158, 11, 0.18)',
+            'background' => 'transparent',
+        ],
+        'neon' => [
+            'display' => 'block',
+            'border' => '1.1mm solid rgba(103, 232, 249, 0.95)',
+            'shadow' => '0 0 0 1mm rgba(34, 211, 238, 0.18)',
+            'background' => 'transparent',
+        ],
+        'none' => [
+            'display' => 'none',
+            'border' => 'none',
+            'shadow' => 'none',
+            'background' => 'transparent',
+        ],
+        default => [
+            'display' => 'block',
+            'border' => '0.8mm solid rgba(255,255,255,0.22)',
+            'shadow' => 'inset 0 0 0 0.8mm rgba(255,255,255,0.08)',
+            'background' => 'rgba(255,255,255,0.02)',
+        ],
+    };
+    $pdfImagePath = function (?string $imageUrl): ?string {
+        $imageUrl = trim((string) $imageUrl);
+
+        if ($imageUrl === '') {
+            return null;
+        }
+
+        if (str_starts_with($imageUrl, '/storage/')) {
+            $storedPath = storage_path('app/public/'.ltrim(\Illuminate\Support\Str::after($imageUrl, '/storage/'), '/'));
+
+            return is_file($storedPath) ? $storedPath : null;
+        }
+
+        $publicPath = public_path(ltrim($imageUrl, '/'));
+
+        return is_file($publicPath) ? $publicPath : null;
+    };
+    $localize = function (?string $english, ?string $hindi) use ($languageMode): string {
+        $english = trim((string) $english);
+        $hindi = trim((string) $hindi);
+
+        if ($languageMode === 'hindi') {
+            return $hindi !== '' ? $hindi : $english;
+        }
+
+        if ($languageMode === 'english') {
+            return $english !== '' ? $english : $hindi;
+        }
+
+        return collect([$hindi, $english])->filter()->join(' / ');
+    };
+@endphp
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $poster['title_en'] }}</title>
     <style>
+        :root {
+            --accent: {{ $theme['accent'] }};
+            --accent-soft: {{ $theme['accentSoft'] }};
+            --overlay-start: {{ $theme['overlayStart'] }};
+            --overlay-middle: {{ $theme['overlayMiddle'] }};
+            --overlay-end: {{ $theme['overlayEnd'] }};
+        }
+
         @font-face {
             font-family: 'Lohit Devanagari';
             font-style: normal;
@@ -24,9 +126,9 @@
         }
 
         .poster {
-            background: {!! ! empty($poster['background_image_url'])
-                ? "'linear-gradient(135deg, rgba(15, 23, 42, 0.93), rgba(79, 70, 229, 0.85)), url(\"".public_path(ltrim($poster['background_image_url'], '/'))."\") center/cover no-repeat'"
-                : "'linear-gradient(135deg, rgba(15, 23, 42, 0.93), rgba(79, 70, 229, 0.85))'" !!};
+            background: {!! ! empty($pdfBackgroundPath = $pdfImagePath($poster['background_image_url'] ?? null))
+                ? "'linear-gradient(145deg, var(--overlay-start), var(--overlay-middle), var(--overlay-end)), url(\"".$pdfBackgroundPath."\") center/cover no-repeat'"
+                : "'linear-gradient(145deg, var(--overlay-start), var(--overlay-middle), var(--overlay-end))'" !!};
             min-height: 420mm;
             padding: 20mm 18mm;
             position: relative;
@@ -42,6 +144,17 @@
         .content {
             position: relative;
             z-index: 2;
+        }
+
+        .poster-frame {
+            background: {{ $frame['background'] }};
+            border: {{ $frame['border'] }};
+            border-radius: 10mm;
+            box-shadow: {{ $frame['shadow'] }};
+            display: {{ $frame['display'] }};
+            inset: 5mm;
+            position: absolute;
+            z-index: 1;
         }
 
         .topbar {
@@ -121,7 +234,7 @@
         }
 
         .panel-title {
-            color: rgba(255,255,255,0.64);
+            color: var(--accent);
             font-size: 10px;
             font-weight: 700;
             letter-spacing: 1.4px;
@@ -137,6 +250,7 @@
             background: rgba(255,255,255,0.10);
             border: 1px solid rgba(255,255,255,0.14);
             border-radius: 7mm;
+            box-shadow: 0 6mm 18mm rgba(15, 23, 42, 0.12);
             margin-right: 4mm;
             overflow: hidden;
             width: 32%;
@@ -159,7 +273,7 @@
         }
 
         .position {
-            color: #fcd34d;
+            color: var(--accent);
             font-size: 10px;
             font-weight: 700;
             letter-spacing: 1.4px;
@@ -190,6 +304,7 @@
             background: rgba(255,255,255,0.10);
             border: 1px solid rgba(255,255,255,0.14);
             border-radius: 8mm;
+            box-shadow: 0 6mm 18mm rgba(15, 23, 42, 0.12);
             overflow: hidden;
         }
 
@@ -198,7 +313,7 @@
         }
 
         .chips span {
-            background: rgba(255,255,255,0.10);
+            background: var(--accent-soft);
             border-radius: 999px;
             display: inline-block;
             font-size: 11px;
@@ -223,25 +338,8 @@
     </style>
 </head>
 <body>
-@php
-    $languageMode = $poster['language_mode'];
-    $details = $poster['details'] ?? [];
-    $localize = function (?string $english, ?string $hindi) use ($languageMode): string {
-        $english = trim((string) $english);
-        $hindi = trim((string) $hindi);
-
-        if ($languageMode === 'hindi') {
-            return $hindi !== '' ? $hindi : $english;
-        }
-
-        if ($languageMode === 'english') {
-            return $english !== '' ? $english : $hindi;
-        }
-
-        return collect([$hindi, $english])->filter()->join(' / ');
-    };
-@endphp
 <div class="poster">
+    <div class="poster-frame"></div>
     <div class="content">
         <table class="topbar">
             <tr>
@@ -252,10 +350,10 @@
                         <div class="subtitle">{{ $localize($poster['subtitle_en'], $poster['subtitle_hi']) }}</div>
                     @endif
                 </td>
-                @if(! empty($poster['school_logo_url']))
+                @if($schoolLogoPath = $pdfImagePath($poster['school_logo_url'] ?? null))
                     <td align="right">
                         <div class="school-mark">
-                            <img src="{{ public_path(ltrim($poster['school_logo_url'], '/')) }}" alt="{{ $poster['school']['name'] }}">
+                            <img src="{{ $schoolLogoPath }}" alt="{{ $poster['school']['name'] }}">
                         </div>
                     </td>
                 @endif
@@ -274,8 +372,8 @@
                             <tr>
                                 @foreach($details['winners'] as $winner)
                                     <td class="winner-card">
-                                        @if(! empty($winner['image_url']))
-                                            <img src="{{ public_path(ltrim($winner['image_url'], '/')) }}" alt="{{ $winner['name_en'] ?? 'Winner' }}">
+                                        @if($winnerImagePath = $pdfImagePath($winner['image_url'] ?? null))
+                                            <img src="{{ $winnerImagePath }}" alt="{{ $winner['name_en'] ?? 'Winner' }}">
                                         @endif
                                         <div class="winner-copy">
                                             <div class="position">{{ $winner['position'] ?? 'Rank' }}</div>
@@ -291,8 +389,8 @@
 
                     @if(! empty($details['hero_student']['name_en']) || ! empty($details['hero_student']['name_hi']))
                         <div class="hero-card" style="margin-top: 6mm;">
-                            @if(! empty($details['hero_student']['image_url']))
-                                <img src="{{ public_path(ltrim($details['hero_student']['image_url'], '/')) }}" alt="{{ $details['hero_student']['name_en'] ?? 'Student' }}">
+                            @if($heroImagePath = $pdfImagePath($details['hero_student']['image_url'] ?? null))
+                                <img src="{{ $heroImagePath }}" alt="{{ $details['hero_student']['name_en'] ?? 'Student' }}">
                             @endif
                             <div class="hero-copy">
                                 <div class="panel-title">{{ $poster['template']['name'] ?? 'Featured Student' }}</div>

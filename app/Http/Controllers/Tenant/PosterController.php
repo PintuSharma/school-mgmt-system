@@ -19,6 +19,7 @@ use Inertia\Response;
 use Mpdf\Config\ConfigVariables;
 use Mpdf\Config\FontVariables;
 use Mpdf\Mpdf;
+use Symfony\Component\Process\Process;
 
 class PosterController extends Controller
 {
@@ -39,13 +40,15 @@ class PosterController extends Controller
                 'subtitle' => $poster->subtitle_en,
                 'status' => $poster->status,
                 'language_mode' => $poster->language_mode,
-                'background_image_url' => $poster->background_image_url,
+                'background_image_url' => $this->browserImageUrl($poster->background_image_url),
                 'creator_name' => $poster->creator?->name,
                 'updated_at' => $poster->updated_at?->format('d M Y'),
                 'show_url' => route('tenant.posters.show', $poster),
                 'edit_url' => $canManage ? route('tenant.posters.edit', $poster) : null,
                 'delete_url' => $canManage ? route('tenant.posters.destroy', $poster) : null,
                 'pdf_url' => route('tenant.posters.pdf', $poster),
+                'png_url' => route('tenant.posters.download', ['poster' => $poster, 'format' => 'png']),
+                'jpg_url' => route('tenant.posters.download', ['poster' => $poster, 'format' => 'jpg']),
             ]);
 
         return Inertia::render('Tenant/Posters/Index', [
@@ -106,6 +109,8 @@ class PosterController extends Controller
             'poster' => $this->posterPayload($poster),
             'index_url' => route('tenant.posters.index'),
             'pdf_url' => route('tenant.posters.pdf', $poster),
+            'png_url' => route('tenant.posters.download', ['poster' => $poster, 'format' => 'png']),
+            'jpg_url' => route('tenant.posters.download', ['poster' => $poster, 'format' => 'jpg']),
             'edit_url' => route('tenant.posters.edit', $poster),
         ]);
     }
@@ -124,8 +129,34 @@ class PosterController extends Controller
 
     public function pdf(Poster $poster): HttpResponse
     {
-        $payload = $this->posterPayload($poster);
         $fileName = str($poster->title_en)->slug('-')->append('.pdf')->toString();
+        $pdfBinary = $this->renderPosterPdfBinary($this->posterPayload($poster, false), $fileName);
+
+        return response($pdfBinary, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.$fileName.'"',
+        ]);
+    }
+
+    public function download(Poster $poster, string $format): HttpResponse
+    {
+        abort_unless(in_array($format, ['png', 'jpg'], true), 404);
+
+        $fileName = str($poster->title_en)->slug('-')->append('.'.$format)->toString();
+        $pdfBinary = $this->renderPosterPdfBinary(
+            $this->posterPayload($poster, false),
+            str($poster->title_en)->slug('-')->append('.pdf')->toString(),
+        );
+        $imageBinary = $this->renderPosterImageBinary($pdfBinary, $format);
+
+        return response($imageBinary, 200, [
+            'Content-Type' => $format === 'png' ? 'image/png' : 'image/jpeg',
+            'Content-Disposition' => 'attachment; filename="'.$fileName.'"',
+        ]);
+    }
+
+    protected function renderPosterPdfBinary(array $payload, string $fileName): string
+    {
         $html = view('tenant.posters.pdf', [
             'poster' => $payload,
         ])->render();
@@ -165,10 +196,60 @@ class PosterController extends Controller
 
         $mpdf->WriteHTML($html);
 
-        return response($mpdf->Output($fileName, 'S'), 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="'.$fileName.'"',
-        ]);
+        return $mpdf->Output($fileName, 'S');
+    }
+
+    protected function renderPosterImageBinary(string $pdfBinary, string $format): string
+    {
+        $renderDir = storage_path('app/poster-renders');
+
+        if (! is_dir($renderDir)) {
+            mkdir($renderDir, 0775, true);
+        }
+
+        $basename = (string) Str::uuid();
+        $pdfPath = $renderDir.'/'.$basename.'.pdf';
+        $outputPrefix = $renderDir.'/'.$basename;
+        $outputPath = $outputPrefix.'.'.$format;
+
+        file_put_contents($pdfPath, $pdfBinary);
+
+        $command = [
+            '/usr/bin/pdftoppm',
+            '-singlefile',
+            '-r',
+            '220',
+            $format === 'png' ? '-png' : '-jpeg',
+        ];
+
+        if ($format === 'jpg') {
+            $command[] = '-jpegopt';
+            $command[] = 'quality=92,optimize=y,progressive=y';
+        }
+
+        $command[] = $pdfPath;
+        $command[] = $outputPrefix;
+
+        $process = new Process($command);
+        $process->run();
+
+        try {
+            if (! $process->isSuccessful() || ! is_file($outputPath)) {
+                throw new \RuntimeException('Unable to render poster image export.');
+            }
+
+            $contents = file_get_contents($outputPath);
+
+            if ($contents === false) {
+                throw new \RuntimeException('Unable to read poster image export.');
+            }
+
+            return $contents;
+        } finally {
+            @unlink($pdfPath);
+            @unlink($outputPrefix.'.png');
+            @unlink($outputPrefix.'.jpg');
+        }
     }
 
     protected function validatePoster(Request $request): array
@@ -182,6 +263,9 @@ class PosterController extends Controller
             'template_key' => ['required', Rule::in(array_keys(PosterTemplateCatalog::templates()))],
             'language_mode' => ['required', Rule::in(['english', 'hindi', 'bilingual'])],
             'status' => ['required', Rule::in(['draft', 'published'])],
+            'settings' => ['nullable', 'array'],
+            'settings.theme_style' => ['nullable', Rule::in(array_keys($this->themeOptions()))],
+            'settings.frame_style' => ['nullable', Rule::in(array_keys($this->frameOptions()))],
             'title_en' => ['required', 'string', 'max:255'],
             'title_hi' => ['nullable', 'string', 'max:255'],
             'subtitle_en' => ['nullable', 'string', 'max:255'],
@@ -264,6 +348,7 @@ class PosterController extends Controller
         $details = $validated['details'] ?? [];
         $status = $validated['status'];
         $languageMode = $validated['language_mode'];
+        $settings = $this->normalizePosterSettings($validated['settings'] ?? ($poster->settings ?? []));
 
         $backgroundImageUrl = $this->syncSingleImage(
             $validated['existing_background_image_url'] ?? null,
@@ -334,7 +419,7 @@ class PosterController extends Controller
             'background_image_url' => $backgroundImageUrl,
             'school_logo_url' => $schoolLogoUrl,
             'details' => $this->normalizeDetails($details),
-            'settings' => [
+            'settings' => $settings + [
                 'template' => PosterTemplateCatalog::find($validated['template_key']),
             ],
             'meta' => [
@@ -375,7 +460,7 @@ class PosterController extends Controller
 
     protected function syncSingleImage(mixed $keptValue, mixed $uploadedFile, ?string $currentUrl, string $folder): ?string
     {
-        $keepExisting = is_string($keptValue) ? $this->nullableTrim($keptValue) : null;
+        $keepExisting = is_string($keptValue) ? $this->normalizeStoredImageUrl($keptValue) : null;
 
         if ($uploadedFile instanceof UploadedFile) {
             if ($currentUrl && $currentUrl !== $keepExisting) {
@@ -458,6 +543,7 @@ class PosterController extends Controller
             'template_key' => 'result-merit-trio',
             'language_mode' => 'bilingual',
             'status' => 'draft',
+            'settings' => $this->defaultPosterSettings(),
             'title_en' => 'Board Result Celebration 2026',
             'title_hi' => 'बोर्ड परीक्षा परिणाम 2026',
             'subtitle_en' => 'Celebrating academic excellence and school pride',
@@ -549,7 +635,7 @@ class PosterController extends Controller
             'father_name_hi' => data_get($winner, 'father_name_hi', ''),
             'percentage' => data_get($winner, 'percentage', ''),
             'marks' => data_get($winner, 'marks', ''),
-            'existing_image_url' => data_get($winner, 'image_url'),
+            'existing_image_url' => $this->browserImageUrl(data_get($winner, 'image_url')),
             'image' => null,
         ])->all();
 
@@ -558,14 +644,15 @@ class PosterController extends Controller
             'template_key' => $poster->template_key,
             'language_mode' => $poster->language_mode,
             'status' => $poster->status,
+            'settings' => $this->normalizePosterSettings($poster->settings ?? []),
             'title_en' => $poster->title_en,
             'title_hi' => $poster->title_hi ?? '',
             'subtitle_en' => $poster->subtitle_en ?? '',
             'subtitle_hi' => $poster->subtitle_hi ?? '',
             'body_en' => $poster->body_en ?? '',
             'body_hi' => $poster->body_hi ?? '',
-            'existing_background_image_url' => $poster->background_image_url,
-            'existing_school_logo_url' => $poster->school_logo_url,
+            'existing_background_image_url' => $this->browserImageUrl($poster->background_image_url),
+            'existing_school_logo_url' => $this->browserImageUrl($poster->school_logo_url),
             'background_image' => null,
             'school_logo' => null,
             'details' => [
@@ -594,7 +681,7 @@ class PosterController extends Controller
                     'marks' => (string) ($hero['marks'] ?? ''),
                     'highlight_en' => (string) ($hero['highlight_en'] ?? ''),
                     'highlight_hi' => (string) ($hero['highlight_hi'] ?? ''),
-                    'existing_image_url' => $hero['image_url'] ?? null,
+                    'existing_image_url' => $this->browserImageUrl($hero['image_url'] ?? null),
                     'image' => null,
                 ],
                 'winners' => $winners === [] ? $this->blankPoster()['details']['winners'] : $winners,
@@ -605,12 +692,31 @@ class PosterController extends Controller
     /**
      * @return array<string, mixed>
      */
-    protected function posterPayload(Poster $poster): array
+    protected function posterPayload(Poster $poster, bool $forBrowser = true): array
     {
         $poster->loadMissing('creator:id,name');
         $template = PosterTemplateCatalog::find($poster->template_key);
         $details = $poster->details ?? [];
         $tenantData = tenant()?->data ?? [];
+        $settings = $this->normalizePosterSettings($poster->settings ?? []);
+
+        if ($forBrowser && isset($details['hero_student']) && is_array($details['hero_student'])) {
+            $details['hero_student']['image_url'] = $this->browserImageUrl($details['hero_student']['image_url'] ?? null);
+        }
+
+        if ($forBrowser && isset($details['winners']) && is_array($details['winners'])) {
+            $details['winners'] = collect($details['winners'])
+                ->map(function (mixed $winner): mixed {
+                    if (! is_array($winner)) {
+                        return $winner;
+                    }
+
+                    $winner['image_url'] = $this->browserImageUrl($winner['image_url'] ?? null);
+
+                    return $winner;
+                })
+                ->all();
+        }
 
         return [
             'id' => $poster->id,
@@ -625,9 +731,10 @@ class PosterController extends Controller
             'subtitle_hi' => $poster->subtitle_hi,
             'body_en' => $poster->body_en,
             'body_hi' => $poster->body_hi,
-            'background_image_url' => $poster->background_image_url,
-            'school_logo_url' => $poster->school_logo_url,
+            'background_image_url' => $forBrowser ? $this->browserImageUrl($poster->background_image_url) : $poster->background_image_url,
+            'school_logo_url' => $forBrowser ? $this->browserImageUrl($poster->school_logo_url) : $poster->school_logo_url,
             'details' => $details,
+            'settings' => $settings,
             'school' => [
                 'name' => $tenantData['name'] ?? tenant()?->id ?? config('app.name'),
                 'slogan' => $tenantData['slogan'] ?? '',
@@ -657,5 +764,105 @@ class PosterController extends Controller
             'hindi' => $this->nullableTrim($hindi) ?? $this->nullableTrim($english),
             default => $this->nullableTrim($english) ?? $this->nullableTrim($hindi),
         };
+    }
+
+    protected function defaultPosterSettings(): array
+    {
+        return [
+            'theme_style' => 'aurora',
+            'frame_style' => 'glass',
+        ];
+    }
+
+    /**
+     * @return array<string, array<string, string>>
+     */
+    protected function themeOptions(): array
+    {
+        return [
+            'aurora' => ['label' => 'Aurora Glow', 'accent' => '#f59e0b'],
+            'spotlight' => ['label' => 'Spotlight Blue', 'accent' => '#38bdf8'],
+            'celebration' => ['label' => 'Celebration Rose', 'accent' => '#fb7185'],
+            'scholastic' => ['label' => 'Scholastic Emerald', 'accent' => '#34d399'],
+        ];
+    }
+
+    /**
+     * @return array<string, array<string, string>>
+     */
+    protected function frameOptions(): array
+    {
+        return [
+            'none' => ['label' => 'Minimal'],
+            'glass' => ['label' => 'Glass Frame'],
+            'gold' => ['label' => 'Gold Gala'],
+            'neon' => ['label' => 'Neon Edge'],
+        ];
+    }
+
+    protected function normalizePosterSettings(array $settings): array
+    {
+        $settings = array_merge($this->defaultPosterSettings(), $settings);
+
+        if (! array_key_exists($settings['theme_style'], $this->themeOptions())) {
+            $settings['theme_style'] = $this->defaultPosterSettings()['theme_style'];
+        }
+
+        if (! array_key_exists($settings['frame_style'], $this->frameOptions())) {
+            $settings['frame_style'] = $this->defaultPosterSettings()['frame_style'];
+        }
+
+        return [
+            'theme_style' => $settings['theme_style'],
+            'frame_style' => $settings['frame_style'],
+        ];
+    }
+
+    protected function normalizeStoredImageUrl(?string $imageUrl): ?string
+    {
+        $imageUrl = $this->nullableTrim($imageUrl);
+
+        if ($imageUrl === null) {
+            return null;
+        }
+
+        if (Str::startsWith($imageUrl, '/storage/')) {
+            return $imageUrl;
+        }
+
+        $path = parse_url($imageUrl, PHP_URL_PATH);
+
+        if (! is_string($path) || $path === '') {
+            return $imageUrl;
+        }
+
+        if (str_contains($path, '/storage/')) {
+            return '/storage/'.ltrim(Str::after($path, '/storage/'), '/');
+        }
+
+        if (str_contains($path, '/tenancy/assets/')) {
+            return '/storage/'.ltrim(Str::after($path, '/tenancy/assets/'), '/');
+        }
+
+        return $imageUrl;
+    }
+
+    protected function browserImageUrl(?string $imageUrl): ?string
+    {
+        $imageUrl = $this->nullableTrim($imageUrl);
+
+        if ($imageUrl === null) {
+            return null;
+        }
+
+        if (Str::startsWith($imageUrl, ['http://', 'https://', '//', 'data:'])) {
+            return $imageUrl;
+        }
+
+        if (Str::startsWith($imageUrl, '/storage/')) {
+            return tenant_asset(Str::after($imageUrl, '/storage/'));
+        }
+
+        return asset(ltrim($imageUrl, '/'));
     }
 }

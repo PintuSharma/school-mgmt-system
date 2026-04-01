@@ -110,6 +110,7 @@ Route::middleware([
             Route::patch('posters/{poster}', [PosterController::class, 'update'])->middleware('permission:tenant.posters.manage,tenant')->name('tenant.posters.update');
             Route::delete('posters/{poster}', [PosterController::class, 'destroy'])->middleware('permission:tenant.posters.manage,tenant')->name('tenant.posters.destroy');
             Route::get('posters/{poster}/pdf', [PosterController::class, 'pdf'])->middleware('permission:tenant.posters.view,tenant')->name('tenant.posters.pdf');
+            Route::get('posters/{poster}/download/{format}', [PosterController::class, 'download'])->middleware('permission:tenant.posters.view,tenant')->name('tenant.posters.download');
             Route::get('posters/{poster}', [PosterController::class, 'show'])->middleware('permission:tenant.posters.view,tenant')->name('tenant.posters.show');
         });
         Route::get('blogs/manage', [BlogController::class, 'index'])->middleware('permission:tenant.blogs.manage,tenant')->name('tenant.blogs.index');

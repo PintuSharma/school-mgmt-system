@@ -30,6 +30,18 @@ const inputClassName =
     'block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-violet-400 dark:bg-white/5';
 
 const categories = ['result', 'achievement', 'event', 'meeting'];
+const themeOptions = [
+    { value: 'aurora', label: 'Aurora Glow' },
+    { value: 'spotlight', label: 'Spotlight Blue' },
+    { value: 'celebration', label: 'Celebration Rose' },
+    { value: 'scholastic', label: 'Scholastic Emerald' },
+];
+const frameOptions = [
+    { value: 'none', label: 'Minimal' },
+    { value: 'glass', label: 'Glass Frame' },
+    { value: 'gold', label: 'Gold Gala' },
+    { value: 'neon', label: 'Neon Edge' },
+];
 
 export default function PosterForm({
     title,
@@ -223,6 +235,28 @@ export default function PosterForm({
 
                         <TextAreaField label="Body (English)" value={form.data.body_en} onChange={(value) => form.setData('body_en', value)} error={form.errors.body_en} />
                         <TextAreaField label="Body (Hindi)" value={form.data.body_hi} onChange={(value) => form.setData('body_hi', value)} error={form.errors.body_hi} />
+                    </div>
+                </FormCard>
+
+                <FormCard
+                    title="Poster styling"
+                    description="Choose a visual mood and frame treatment for a more polished AI-poster feel across preview and downloads."
+                >
+                    <div className="grid gap-4 md:grid-cols-2">
+                        <SelectField
+                            label="Theme style"
+                            value={form.data.settings.theme_style}
+                            options={themeOptions}
+                            onChange={(value) => form.setData('settings', { ...form.data.settings, theme_style: value })}
+                            error={form.errors['settings.theme_style']}
+                        />
+                        <SelectField
+                            label="Frame style"
+                            value={form.data.settings.frame_style}
+                            options={frameOptions}
+                            onChange={(value) => form.setData('settings', { ...form.data.settings, frame_style: value })}
+                            error={form.errors['settings.frame_style']}
+                        />
                     </div>
                 </FormCard>
 

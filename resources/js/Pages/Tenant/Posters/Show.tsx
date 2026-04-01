@@ -7,6 +7,8 @@ type Props = {
     poster: any;
     index_url: string;
     pdf_url: string;
+    png_url: string;
+    jpg_url: string;
     edit_url: string;
 };
 
@@ -22,7 +24,52 @@ function localizedValue(languageMode: string, englishValue?: string | null, hind
     return [hindiValue, englishValue].filter(Boolean).join(' / ');
 }
 
-export default function PostersShow({ poster, index_url, pdf_url, edit_url }: Props) {
+function posterTheme(themeStyle?: string) {
+    switch (themeStyle) {
+        case 'spotlight':
+            return {
+                overlay: 'bg-[radial-gradient(circle_at_top,rgba(186,230,253,0.22),transparent_28%),linear-gradient(145deg,rgba(8,47,73,0.96),rgba(37,99,235,0.80),rgba(15,23,42,0.92))]',
+                chip: 'text-sky-200',
+                badge: 'text-cyan-200',
+            };
+        case 'celebration':
+            return {
+                overlay: 'bg-[radial-gradient(circle_at_top,rgba(254,205,211,0.20),transparent_28%),linear-gradient(145deg,rgba(76,5,25,0.96),rgba(190,24,93,0.78),rgba(30,27,75,0.90))]',
+                chip: 'text-rose-200',
+                badge: 'text-pink-200',
+            };
+        case 'scholastic':
+            return {
+                overlay: 'bg-[radial-gradient(circle_at_top,rgba(187,247,208,0.20),transparent_28%),linear-gradient(145deg,rgba(6,78,59,0.96),rgba(5,150,105,0.78),rgba(17,24,39,0.92))]',
+                chip: 'text-emerald-200',
+                badge: 'text-lime-200',
+            };
+        default:
+            return {
+                overlay: 'bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.16),transparent_28%),linear-gradient(145deg,rgba(15,23,42,0.96),rgba(124,58,237,0.74),rgba(244,114,182,0.46))]',
+                chip: 'text-amber-200',
+                badge: 'text-emerald-200',
+            };
+    }
+}
+
+function posterFrame(frameStyle?: string) {
+    switch (frameStyle) {
+        case 'gold':
+            return 'before:pointer-events-none before:absolute before:inset-4 before:rounded-[28px] before:border before:border-amber-200/80 before:shadow-[0_0_0_2px_rgba(251,191,36,0.24),0_0_80px_rgba(245,158,11,0.22)]';
+        case 'neon':
+            return 'before:pointer-events-none before:absolute before:inset-4 before:rounded-[28px] before:border before:border-cyan-300/90 before:shadow-[0_0_0_2px_rgba(34,211,238,0.24),0_0_80px_rgba(56,189,248,0.28)]';
+        case 'none':
+            return '';
+        default:
+            return 'before:pointer-events-none before:absolute before:inset-4 before:rounded-[28px] before:border before:border-white/20 before:bg-white/[0.03] before:shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_24px_80px_rgba(15,23,42,0.28)]';
+    }
+}
+
+export default function PostersShow({ poster, index_url, pdf_url, png_url, jpg_url, edit_url }: Props) {
+    const theme = posterTheme(poster.settings?.theme_style);
+    const frameClass = posterFrame(poster.settings?.frame_style);
+
     return (
         <div className="space-y-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -44,6 +91,14 @@ export default function PostersShow({ poster, index_url, pdf_url, edit_url }: Pr
                         <Pencil className="mr-2 size-4" />
                         Edit
                     </Link>
+                    <a href={png_url} className="inline-flex items-center justify-center rounded-[16px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700 no-underline">
+                        <Download className="mr-2 size-4" />
+                        Download PNG
+                    </a>
+                    <a href={jpg_url} className="inline-flex items-center justify-center rounded-[16px] border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-700 no-underline">
+                        <Download className="mr-2 size-4" />
+                        Download JPG
+                    </a>
                     <a href={pdf_url} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-lg">
                         <Download className="mr-2 size-4" />
                         Download PDF
@@ -52,11 +107,12 @@ export default function PostersShow({ poster, index_url, pdf_url, edit_url }: Pr
             </div>
 
             <div className="overflow-hidden rounded-[32px] border border-[var(--dashboard-line)] bg-white shadow-[var(--dashboard-shadow)]">
-                <div className="relative min-h-[720px] overflow-hidden bg-slate-950 text-white">
+                <div className={`relative min-h-[720px] overflow-hidden bg-slate-950 text-white ${frameClass}`}>
                     {poster.background_image_url ? (
-                        <img src={poster.background_image_url} alt={poster.title_en} className="absolute inset-0 h-full w-full object-cover opacity-35" />
+                        <img src={poster.background_image_url} alt={poster.title_en} className="absolute inset-0 h-full w-full object-cover opacity-40" />
                     ) : null}
-                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.16),transparent_28%),linear-gradient(135deg,rgba(15,23,42,0.92),rgba(79,70,229,0.78))]" />
+                    <div className={`absolute inset-0 ${theme.overlay}`} />
+                    <div className="absolute inset-x-0 top-0 h-40 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.18),transparent_70%)]" />
                     <div className="relative z-10 flex min-h-[720px] flex-col justify-between p-8 md:p-12">
                         <div className="flex items-start justify-between gap-5">
                             <div>
@@ -80,7 +136,7 @@ export default function PostersShow({ poster, index_url, pdf_url, edit_url }: Pr
                         <div className="grid gap-6 xl:grid-cols-[1.4fr_0.9fr]">
                             <div className="space-y-5">
                                 {(poster.body_en || poster.body_hi) ? (
-                                    <div className="rounded-[24px] border border-white/15 bg-white/10 p-5 text-sm leading-7 text-white/85 backdrop-blur">
+                                    <div className="rounded-[24px] border border-white/15 bg-white/10 p-5 text-sm leading-7 text-white/85 shadow-[0_20px_40px_rgba(15,23,42,0.16)] backdrop-blur">
                                         {localizedValue(poster.language_mode, poster.body_en, poster.body_hi)}
                                     </div>
                                 ) : null}
@@ -93,7 +149,7 @@ export default function PostersShow({ poster, index_url, pdf_url, edit_url }: Pr
                                                     <img src={winner.image_url} alt={winner.name_en} className="h-48 w-full object-cover" />
                                                 ) : null}
                                                 <div className="p-5">
-                                                    <div className="text-xs font-bold uppercase tracking-[0.2em] text-amber-300">{winner.position}</div>
+                                                    <div className={`text-xs font-bold uppercase tracking-[0.2em] ${theme.chip}`}>{winner.position}</div>
                                                     <div className="mt-3 text-2xl font-bold">{localizedValue(poster.language_mode, winner.name_en, winner.name_hi)}</div>
                                                     <div className="mt-2 text-sm text-white/75">
                                                         {localizedValue(poster.language_mode, winner.father_name_en, winner.father_name_hi)}
@@ -114,7 +170,7 @@ export default function PostersShow({ poster, index_url, pdf_url, edit_url }: Pr
                                             <img src={poster.details.hero_student.image_url} alt={poster.details.hero_student.name_en} className="h-64 w-full rounded-[22px] object-cover md:w-56" />
                                         ) : null}
                                         <div className="flex-1">
-                                            <div className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-300">{poster.template.name}</div>
+                                            <div className={`text-xs font-bold uppercase tracking-[0.22em] ${theme.badge}`}>{poster.template.name}</div>
                                             <div className="mt-3 text-3xl font-bold">
                                                 {localizedValue(poster.language_mode, poster.details.hero_student.name_en, poster.details.hero_student.name_hi)}
                                             </div>
