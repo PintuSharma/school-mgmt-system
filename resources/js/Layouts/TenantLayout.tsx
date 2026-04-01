@@ -5,6 +5,7 @@ import {
     BriefcaseBusiness,
     Building2,
     CalendarCheck2,
+    CalendarRange,
     CreditCard,
     FileText,
     GraduationCap,
@@ -42,6 +43,13 @@ const navLinks = [
         icon: FileText,
         permissions: ['tenant.question-papers.view'],
         feature: 'question-paper-generator',
+    },
+    {
+        href: '/timetables',
+        label: 'Timetables',
+        icon: CalendarRange,
+        permissions: ['tenant.timetables.view'],
+        feature: 'timetable-generator',
     },
     {
         href: '/posters',

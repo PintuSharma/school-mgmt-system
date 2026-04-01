@@ -17,6 +17,7 @@ use App\Http\Controllers\Tenant\QuestionPaperController;
 use App\Http\Controllers\Tenant\StaffController;
 use App\Http\Controllers\Tenant\StudentController;
 use App\Http\Controllers\Tenant\SubjectController;
+use App\Http\Controllers\Tenant\TimetableController;
 use App\Http\Controllers\Tenant\WebsiteSettingsController;
 use Illuminate\Support\Facades\Route;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
@@ -93,6 +94,13 @@ Route::middleware([
             Route::post('question-papers', [QuestionPaperController::class, 'store'])->middleware('permission:tenant.question-papers.manage,tenant')->name('tenant.question-papers.store');
             Route::get('question-papers/{questionPaper}/pdf', [QuestionPaperController::class, 'pdf'])->middleware('permission:tenant.question-papers.view,tenant')->name('tenant.question-papers.pdf');
             Route::get('question-papers/{questionPaper}', [QuestionPaperController::class, 'show'])->middleware('permission:tenant.question-papers.view,tenant')->name('tenant.question-papers.show');
+        });
+        Route::middleware(['tenant.feature:timetable-generator'])->group(function () {
+            Route::get('timetables', [TimetableController::class, 'index'])->middleware('permission:tenant.timetables.view,tenant')->name('tenant.timetables.index');
+            Route::get('timetables/create', [TimetableController::class, 'create'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.timetables.create');
+            Route::post('timetables', [TimetableController::class, 'store'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.timetables.store');
+            Route::get('timetables/{timetable}/pdf', [TimetableController::class, 'pdf'])->middleware('permission:tenant.timetables.view,tenant')->name('tenant.timetables.pdf');
+            Route::get('timetables/{timetable}', [TimetableController::class, 'show'])->middleware('permission:tenant.timetables.view,tenant')->name('tenant.timetables.show');
         });
         Route::middleware(['tenant.feature:poster-studio'])->group(function () {
             Route::get('posters', [PosterController::class, 'index'])->middleware('permission:tenant.posters.view,tenant')->name('tenant.posters.index');

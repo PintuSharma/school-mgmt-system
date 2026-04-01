@@ -62,6 +62,7 @@ class DemoTenantSeeder extends Seeder
                 TenantBlogSeeder::class,
                 TenantFacilitySeeder::class,
                 TenantDemoQuestionPaperSeeder::class,
+                TenantDemoTimetableSeeder::class,
             ]);
         });
 

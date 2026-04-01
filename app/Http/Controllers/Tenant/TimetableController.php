@@ -1,0 +1,515 @@
+<?php
+
+namespace App\Http\Controllers\Tenant;
+
+use App\Http\Controllers\Controller;
+use App\Models\Tenant\SchoolClass;
+use App\Models\Tenant\Staff;
+use App\Models\Tenant\Subject;
+use App\Models\Tenant\Timetable;
+use App\Models\Tenant\TimetableEntry;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Redirect;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+use Mpdf\Config\ConfigVariables;
+use Mpdf\Config\FontVariables;
+use Mpdf\Mpdf;
+
+class TimetableController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $canManage = $this->canManage($request);
+
+        $timetables = Timetable::query()
+            ->withCount('entries')
+            ->latest('created_at')
+            ->paginate(12)
+            ->through(fn (Timetable $timetable) => [
+                'id' => $timetable->id,
+                'title' => $this->displayText($timetable->title_en, $timetable->title_hi, $timetable->title),
+                'academic_session' => $timetable->academic_session,
+                'language_mode' => $timetable->language_mode,
+                'days_count' => count($timetable->days ?? []),
+                'periods_count' => count($timetable->periods ?? []),
+                'entries_count' => $timetable->entries_count,
+                'updated_at' => $timetable->updated_at?->format('d M Y'),
+                'show_url' => route('tenant.timetables.show', $timetable),
+                'pdf_url' => route('tenant.timetables.pdf', $timetable),
+            ]);
+
+        return Inertia::render('Tenant/Timetables/Index', [
+            'timetables' => $timetables,
+            'can_manage' => $canManage,
+            'routes' => [
+                'create' => $canManage ? route('tenant.timetables.create') : null,
+            ],
+        ]);
+    }
+
+    public function create(): Response
+    {
+        return Inertia::render('Tenant/Timetables/Create', [
+            'form' => $this->blankForm(),
+            'class_options' => $this->classOptions(),
+            'subject_options' => $this->subjectOptions(),
+            'teacher_options' => $this->teacherOptions(),
+            'submit_url' => route('tenant.timetables.store'),
+            'index_url' => route('tenant.timetables.index'),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'title_en' => ['required', 'string', 'max:255'],
+            'title_hi' => ['nullable', 'string', 'max:255'],
+            'language_mode' => ['required', Rule::in(['english', 'hindi', 'bilingual'])],
+            'academic_session' => ['nullable', 'string', 'max:100'],
+            'days' => ['required', 'array', 'min:1'],
+            'days.*.key' => ['required', 'string', 'max:50'],
+            'days.*.label_en' => ['required', 'string', 'max:100'],
+            'days.*.label_hi' => ['nullable', 'string', 'max:100'],
+            'periods' => ['required', 'array', 'min:1'],
+            'periods.*.number' => ['required', 'integer', 'min:1', 'max:20'],
+            'periods.*.label_en' => ['required', 'string', 'max:100'],
+            'periods.*.label_hi' => ['nullable', 'string', 'max:100'],
+            'periods.*.start_time' => ['nullable', 'date_format:H:i'],
+            'periods.*.end_time' => ['nullable', 'date_format:H:i'],
+            'entries' => ['required', 'array', 'min:1'],
+            'entries.*.class_id' => ['required', 'integer', 'exists:tenant.classes,id'],
+            'entries.*.day_key' => ['required', 'string', 'max:50'],
+            'entries.*.period_number' => ['required', 'integer', 'min:1', 'max:20'],
+            'entries.*.subject_id' => ['nullable', 'integer', 'exists:tenant.subjects,id'],
+            'entries.*.teacher_id' => ['nullable', 'integer', 'exists:tenant.staff,id'],
+            'entries.*.subject_label_en' => ['nullable', 'string', 'max:255'],
+            'entries.*.subject_label_hi' => ['nullable', 'string', 'max:255'],
+            'entries.*.teacher_label_en' => ['nullable', 'string', 'max:255'],
+            'entries.*.teacher_label_hi' => ['nullable', 'string', 'max:255'],
+            'entries.*.notes_en' => ['nullable', 'string'],
+            'entries.*.notes_hi' => ['nullable', 'string'],
+        ]);
+
+        $days = collect($validated['days'])
+            ->map(fn (array $day) => [
+                'key' => trim($day['key']),
+                'label_en' => trim($day['label_en']),
+                'label_hi' => $this->nullableTrim($day['label_hi'] ?? null),
+            ])
+            ->values();
+
+        $periods = collect($validated['periods'])
+            ->map(fn (array $period) => [
+                'number' => (int) $period['number'],
+                'label_en' => trim($period['label_en']),
+                'label_hi' => $this->nullableTrim($period['label_hi'] ?? null),
+                'start_time' => $this->nullableTrim($period['start_time'] ?? null),
+                'end_time' => $this->nullableTrim($period['end_time'] ?? null),
+            ])
+            ->sortBy('number')
+            ->values();
+
+        $dayMap = $days->keyBy('key');
+        $periodMap = $periods->keyBy('number');
+        $classes = SchoolClass::query()->get()->keyBy('id');
+        $subjects = Subject::query()->get()->keyBy('id');
+        $teachers = Staff::query()->get()->keyBy('id');
+
+        if ($dayMap->count() !== $days->count()) {
+            return Redirect::back()->withErrors([
+                'days' => 'Each weekday key must be unique.',
+            ])->withInput();
+        }
+
+        if ($periodMap->count() !== $periods->count()) {
+            return Redirect::back()->withErrors([
+                'periods' => 'Each period number must be unique.',
+            ])->withInput();
+        }
+
+        $combinations = [];
+        foreach ($validated['entries'] as $entryIndex => $entry) {
+            if (! $dayMap->has($entry['day_key'])) {
+                return Redirect::back()->withErrors([
+                    "entries.$entryIndex.day_key" => 'Selected day is not available in this timetable.',
+                ])->withInput();
+            }
+
+            if (! $periodMap->has((int) $entry['period_number'])) {
+                return Redirect::back()->withErrors([
+                    "entries.$entryIndex.period_number" => 'Selected period is not available in this timetable.',
+                ])->withInput();
+            }
+
+            if (($entry['subject_id'] ?? null) === null && $this->nullableTrim($entry['subject_label_en'] ?? null) === null && $this->nullableTrim($entry['subject_label_hi'] ?? null) === null) {
+                return Redirect::back()->withErrors([
+                    "entries.$entryIndex.subject_label_en" => 'Select a subject or enter a subject label.',
+                ])->withInput();
+            }
+
+            if (($entry['teacher_id'] ?? null) === null && $this->nullableTrim($entry['teacher_label_en'] ?? null) === null && $this->nullableTrim($entry['teacher_label_hi'] ?? null) === null) {
+                return Redirect::back()->withErrors([
+                    "entries.$entryIndex.teacher_label_en" => 'Select a teacher or enter a teacher label.',
+                ])->withInput();
+            }
+
+            $combinationKey = implode('|', [
+                $entry['class_id'] ?? 'manual-'.$entryIndex,
+                $entry['day_key'],
+                (int) $entry['period_number'],
+            ]);
+
+            if (in_array($combinationKey, $combinations, true)) {
+                return Redirect::back()->withErrors([
+                    "entries.$entryIndex.period_number" => 'Duplicate class, day, and period combination found.',
+                ])->withInput();
+            }
+
+            $combinations[] = $combinationKey;
+        }
+
+        $timetable = DB::transaction(function () use ($validated, $request, $days, $periods, $dayMap, $periodMap, $classes, $subjects, $teachers): Timetable {
+            $userId = $request->user('tenant')?->id;
+            $languageMode = $validated['language_mode'];
+
+            $timetable = Timetable::create([
+                'title' => $this->primaryCopy($validated['title_en'], $validated['title_hi'] ?? null, $languageMode),
+                'title_en' => trim($validated['title_en']),
+                'title_hi' => $this->nullableTrim($validated['title_hi'] ?? null),
+                'language_mode' => $languageMode,
+                'academic_session' => $this->nullableTrim($validated['academic_session'] ?? null),
+                'days' => $days->all(),
+                'periods' => $periods->all(),
+                'created_by' => $userId,
+                'updated_by' => $userId,
+            ]);
+
+            foreach ($validated['entries'] as $index => $entry) {
+                $class = ($entry['class_id'] ?? null) ? $classes->get((int) $entry['class_id']) : null;
+                $subject = ($entry['subject_id'] ?? null) ? $subjects->get((int) $entry['subject_id']) : null;
+                $teacher = ($entry['teacher_id'] ?? null) ? $teachers->get((int) $entry['teacher_id']) : null;
+                $day = $dayMap->get($entry['day_key']);
+                $period = $periodMap->get((int) $entry['period_number']);
+
+                $timetable->entries()->create([
+                    'class_id' => $class?->id,
+                    'class_label' => $this->classLabel($class),
+                    'class_label_en' => $this->classLabel($class, 'en'),
+                    'class_label_hi' => $this->classLabel($class, 'hi'),
+                    'day_key' => $day['key'],
+                    'day_label_en' => $day['label_en'],
+                    'day_label_hi' => $day['label_hi'],
+                    'period_number' => $period['number'],
+                    'period_label_en' => $period['label_en'],
+                    'period_label_hi' => $period['label_hi'],
+                    'start_time' => $period['start_time'],
+                    'end_time' => $period['end_time'],
+                    'subject_id' => $subject?->id,
+                    'subject_label' => $this->primaryCopy($entry['subject_label_en'] ?? $subject?->name_en ?? $subject?->name, $entry['subject_label_hi'] ?? $subject?->name_hi, $languageMode),
+                    'subject_label_en' => $this->nullableTrim($entry['subject_label_en'] ?? $subject?->name_en ?? $subject?->name),
+                    'subject_label_hi' => $this->nullableTrim($entry['subject_label_hi'] ?? $subject?->name_hi),
+                    'teacher_id' => $teacher?->id,
+                    'teacher_label' => $this->primaryCopy($entry['teacher_label_en'] ?? $teacher?->name, $entry['teacher_label_hi'] ?? null, $languageMode),
+                    'teacher_label_en' => $this->nullableTrim($entry['teacher_label_en'] ?? $teacher?->name),
+                    'teacher_label_hi' => $this->nullableTrim($entry['teacher_label_hi'] ?? null),
+                    'notes_en' => $this->nullableTrim($entry['notes_en'] ?? null),
+                    'notes_hi' => $this->nullableTrim($entry['notes_hi'] ?? null),
+                    'sort_order' => $index + 1,
+                ]);
+            }
+
+            return $timetable;
+        });
+
+        return Redirect::route('tenant.timetables.show', $timetable)
+            ->with('success', 'Timetable generated successfully.');
+    }
+
+    public function show(Timetable $timetable): Response
+    {
+        return Inertia::render('Tenant/Timetables/Show', [
+            'timetable' => $this->timetablePayload($timetable),
+            'index_url' => route('tenant.timetables.index'),
+            'pdf_url' => route('tenant.timetables.pdf', $timetable),
+        ]);
+    }
+
+    public function pdf(Timetable $timetable): HttpResponse
+    {
+        $payload = $this->timetablePayload($timetable);
+        $fileName = str($payload['title'] ?: 'school-timetable')->slug('-')->append('.pdf')->toString();
+        $html = view('tenant.timetables.pdf', [
+            'timetable' => $payload,
+        ])->render();
+
+        $defaultConfig = (new ConfigVariables())->getDefaults();
+        $fontDirs = $defaultConfig['fontDir'];
+        $customFontDirs = array_values(array_filter([
+            realpath(storage_path('fonts')),
+            realpath(resource_path('fonts')),
+            '/usr/share/fonts/truetype/lohit-devanagari',
+            '/usr/share/fonts/truetype/samyak',
+        ]));
+
+        $defaultFontConfig = (new FontVariables())->getDefaults();
+        $fontData = $defaultFontConfig['fontdata'];
+
+        $mpdf = new Mpdf([
+            'mode' => 'utf-8',
+            'format' => 'A4-L',
+            'margin_left' => 10,
+            'margin_right' => 10,
+            'margin_top' => 10,
+            'margin_bottom' => 10,
+            'tempDir' => storage_path('app/mpdf'),
+            'fontDir' => array_merge($fontDirs, $customFontDirs),
+            'fontdata' => $fontData + [
+                'lohitdevanagari' => [
+                    'R' => 'Lohit-Devanagari.ttf',
+                    'useOTL' => 0xFF,
+                    'useKashida' => 75,
+                ],
+            ],
+            'default_font' => 'lohitdevanagari',
+            'autoScriptToLang' => true,
+            'autoLangToFont' => true,
+        ]);
+
+        $mpdf->WriteHTML($html);
+
+        return response($mpdf->Output($fileName, 'S'), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.$fileName.'"',
+        ]);
+    }
+
+    protected function blankForm(): array
+    {
+        return [
+            'title_en' => 'School Time Table',
+            'title_hi' => 'विद्यालय समय सारणी',
+            'language_mode' => 'bilingual',
+            'academic_session' => now()->format('Y').'-'.now()->addYear()->format('y'),
+            'days' => [
+                ['key' => 'monday', 'label_en' => 'Monday', 'label_hi' => 'सोमवार'],
+                ['key' => 'tuesday', 'label_en' => 'Tuesday', 'label_hi' => 'मंगलवार'],
+                ['key' => 'wednesday', 'label_en' => 'Wednesday', 'label_hi' => 'बुधवार'],
+                ['key' => 'thursday', 'label_en' => 'Thursday', 'label_hi' => 'गुरुवार'],
+                ['key' => 'friday', 'label_en' => 'Friday', 'label_hi' => 'शुक्रवार'],
+                ['key' => 'saturday', 'label_en' => 'Saturday', 'label_hi' => 'शनिवार'],
+            ],
+            'periods' => collect(range(1, 8))->map(fn (int $number) => [
+                'number' => (string) $number,
+                'label_en' => 'Period '.$number,
+                'label_hi' => 'पीरियड '.$number,
+                'start_time' => '',
+                'end_time' => '',
+            ])->all(),
+            'entries' => [
+                [
+                    'class_id' => '',
+                    'day_key' => 'monday',
+                    'period_number' => '1',
+                    'subject_id' => '',
+                    'teacher_id' => '',
+                    'subject_label_en' => '',
+                    'subject_label_hi' => '',
+                    'teacher_label_en' => '',
+                    'teacher_label_hi' => '',
+                    'notes_en' => '',
+                    'notes_hi' => '',
+                ],
+            ],
+        ];
+    }
+
+    protected function classOptions(): array
+    {
+        return SchoolClass::query()
+            ->orderBy('name_en')
+            ->orderBy('section_en')
+            ->get()
+            ->map(fn (SchoolClass $class) => [
+                'id' => $class->id,
+                'label_en' => $this->classLabel($class, 'en'),
+                'label_hi' => $this->classLabel($class, 'hi'),
+            ])
+            ->values()
+            ->all();
+    }
+
+    protected function subjectOptions(): array
+    {
+        return Subject::query()
+            ->orderBy('name_en')
+            ->get()
+            ->map(fn (Subject $subject) => [
+                'id' => $subject->id,
+                'class_id' => $subject->class_id,
+                'label_en' => $subject->name_en ?? $subject->name,
+                'label_hi' => $subject->name_hi,
+            ])
+            ->values()
+            ->all();
+    }
+
+    protected function teacherOptions(): array
+    {
+        return Staff::query()
+            ->orderBy('name')
+            ->get()
+            ->map(fn (Staff $teacher) => [
+                'id' => $teacher->id,
+                'label_en' => $teacher->name,
+                'label_hi' => null,
+            ])
+            ->values()
+            ->all();
+    }
+
+    protected function timetablePayload(Timetable $timetable): array
+    {
+        $timetable->loadMissing('entries');
+        $entries = $timetable->entries
+            ->sortBy(fn (TimetableEntry $entry) => sprintf(
+                '%06d|%s|%s|%06d',
+                $entry->sort_order,
+                $entry->class_label_en ?? $entry->class_label ?? '',
+                $entry->day_key,
+                $entry->period_number
+            ))
+            ->values();
+        $days = collect($timetable->days ?? []);
+        $periods = collect($timetable->periods ?? [])->sortBy('number')->values();
+        $dayTables = $days->map(function (array $day) use ($entries, $periods) {
+            $dayEntries = $entries->where('day_key', $day['key'])->values();
+            $classes = $dayEntries
+                ->groupBy(fn (TimetableEntry $entry) => $entry->class_id ?: $entry->class_label_en ?: $entry->class_label ?: 'class-'.$entry->id)
+                ->map(function (Collection $classEntries) use ($periods) {
+                    /** @var TimetableEntry $first */
+                    $first = $classEntries->first();
+                    $cells = $periods->map(function (array $period) use ($classEntries) {
+                        /** @var TimetableEntry|null $entry */
+                        $entry = $classEntries->firstWhere('period_number', (int) $period['number']);
+
+                        return [
+                            'period_number' => (int) $period['number'],
+                            'subject_en' => $entry?->subject_label_en,
+                            'subject_hi' => $entry?->subject_label_hi,
+                            'teacher_en' => $entry?->teacher_label_en,
+                            'teacher_hi' => $entry?->teacher_label_hi,
+                            'notes_en' => $entry?->notes_en,
+                            'notes_hi' => $entry?->notes_hi,
+                            'has_entry' => $entry !== null,
+                        ];
+                    })->values()->all();
+
+                    return [
+                        'class_en' => $first->class_label_en ?: $first->class_label,
+                        'class_hi' => $first->class_label_hi,
+                        'cells' => $cells,
+                    ];
+                })
+                ->sortBy('class_en')
+                ->values()
+                ->all();
+
+            return [
+                'key' => $day['key'],
+                'label_en' => $day['label_en'],
+                'label_hi' => $day['label_hi'] ?? null,
+                'rows' => $classes,
+            ];
+        })->values()->all();
+
+        $tenant = tenant();
+        $tenantData = is_object($tenant) && property_exists($tenant, 'data') && is_array($tenant->data)
+            ? $tenant->data
+            : [];
+
+        return [
+            'id' => $timetable->id,
+            'title' => $this->displayText($timetable->title_en, $timetable->title_hi, $timetable->title),
+            'title_en' => $timetable->title_en,
+            'title_hi' => $timetable->title_hi,
+            'language_mode' => $timetable->language_mode,
+            'academic_session' => $timetable->academic_session,
+            'school_name' => $tenantData['name'] ?? (is_object($tenant) ? ($tenant->id ?? null) : null) ?? config('app.name'),
+            'periods' => $periods->map(fn (array $period) => [
+                'number' => (int) $period['number'],
+                'label_en' => $period['label_en'],
+                'label_hi' => $period['label_hi'] ?? null,
+                'time_range' => trim(implode(' - ', array_filter([$period['start_time'] ?? null, $period['end_time'] ?? null]))) ?: null,
+            ])->all(),
+            'day_tables' => $dayTables,
+            'entries' => $entries->map(fn (TimetableEntry $entry) => [
+                'class_en' => $entry->class_label_en,
+                'class_hi' => $entry->class_label_hi,
+                'subject_en' => $entry->subject_label_en,
+                'subject_hi' => $entry->subject_label_hi,
+                'teacher_en' => $entry->teacher_label_en,
+                'teacher_hi' => $entry->teacher_label_hi,
+            ])->values()->all(),
+            'created_at' => $timetable->created_at?->format('d M Y h:i A'),
+        ];
+    }
+
+    protected function classLabel(?SchoolClass $class, string $language = 'primary'): ?string
+    {
+        if (! $class) {
+            return null;
+        }
+
+        $name = $language === 'hi'
+            ? ($class->name_hi ?: $class->name_en ?: $class->name)
+            : ($class->name_en ?: $class->name_hi ?: $class->name);
+        $section = $language === 'hi'
+            ? ($class->section_hi ?: $class->section_en ?: $class->section)
+            : ($class->section_en ?: $class->section_hi ?: $class->section);
+
+        return collect([$name, $section])->filter()->join(' - ');
+    }
+
+    protected function primaryCopy(?string $english, ?string $hindi, string $languageMode): ?string
+    {
+        return match ($languageMode) {
+            'hindi' => $this->nullableTrim($hindi) ?? $this->nullableTrim($english),
+            'english' => $this->nullableTrim($english) ?? $this->nullableTrim($hindi),
+            default => $this->nullableTrim($hindi) ?? $this->nullableTrim($english),
+        };
+    }
+
+    protected function displayText(?string $english, ?string $hindi, ?string $fallback = null): ?string
+    {
+        return $english ?: $hindi ?: $fallback;
+    }
+
+    protected function nullableTrim(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $trimmed = trim($value);
+
+        return $trimmed === '' ? null : $trimmed;
+    }
+
+    protected function canManage(Request $request): bool
+    {
+        $user = $request->user('tenant');
+
+        if (! $user) {
+            return false;
+        }
+
+        return $user->can('tenant.timetables.manage')
+            || (method_exists($user, 'hasRole') && $user->hasRole('admin'));
+    }
+}

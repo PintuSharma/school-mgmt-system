@@ -80,7 +80,7 @@ export default function PlanEdit({ plan }: Props) {
                             <textarea
                                 className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
                                 rows={4}
-                                placeholder={`Unlimited students\nquestion-paper-generator\nfinal-exam-seating-arrangement`}
+                                placeholder={`Unlimited students\nquestion-paper-generator\nfinal-exam-seating-arrangement\ntimetable-generator`}
                                 value={featureText}
                                 onChange={(event) =>
                                     form.setData(
