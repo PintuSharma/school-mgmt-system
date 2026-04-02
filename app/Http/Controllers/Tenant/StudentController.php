@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Tenant;
 use App\Http\Controllers\Controller;
 use App\Models\Tenant\SchoolClass;
 use App\Models\Tenant\Student;
+use App\Models\Tenant\User;
 use App\Support\StudentSpreadsheetImporter;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -20,6 +22,8 @@ use RuntimeException;
 
 class StudentController extends Controller
 {
+    protected ?string $importedUserPasswordHash = null;
+
     public function __construct(
         protected StudentSpreadsheetImporter $importer,
     ) {
@@ -160,18 +164,14 @@ class StudentController extends Controller
 
             DB::transaction(function () use ($row, &$created, &$updated): void {
                 $payload = $this->normalizeStudentPayload($row);
-                $existing = null;
-
-                if (! empty($payload['admission_number'])) {
-                    $existing = Student::query()->firstWhere('admission_number', $payload['admission_number']);
-                }
-
-                if (! $existing) {
-                    $existing = Student::query()->firstWhere('email', $payload['email']);
-                }
+                $userPayload = $this->normalizeImportedUserPayload($row, $payload);
+                $existing = Student::query()->firstWhere('admission_number', $payload['admission_number']);
+                $existingUser = null;
 
                 if ($existing) {
+                    $existingUser = $this->resolveImportedUser($existing, $payload);
                     $existing->update($payload);
+                    $this->syncImportedUserAccount($existingUser, $userPayload);
                     $updated++;
 
                     return;
@@ -181,6 +181,7 @@ class StudentController extends Controller
                     ...$payload,
                     'uuid' => (string) Str::uuid(),
                 ]);
+                $this->syncImportedUserAccount(null, $userPayload);
                 $created++;
             });
         }
@@ -389,7 +390,7 @@ class StudentController extends Controller
         return [
             'class' => ['nullable', 'string', 'max:255'],
             'section' => ['nullable', 'string', 'max:255'],
-            'srno' => ['nullable', 'string', 'max:255'],
+            'srno' => ['required', 'string', 'max:255'],
             'doa' => ['nullable'],
             'name' => ['required', 'string', 'max:255'],
             'late_status' => ['nullable', 'string', 'max:255'],
@@ -412,6 +413,7 @@ class StudentController extends Controller
             'bpl_status' => ['nullable', 'string', 'max:255'],
             'minority_status' => ['nullable', 'string', 'max:255'],
             'email' => ['nullable', 'email', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:32'],
         ];
     }
 
@@ -451,6 +453,69 @@ class StudentController extends Controller
             'is_active' => true,
             'class_id' => $this->resolveClassId($row['class'] ?? null, $row['section'] ?? null),
         ];
+    }
+
+    protected function normalizeImportedUserPayload(array $row, array $studentPayload): array
+    {
+        return [
+            'first_name' => $studentPayload['first_name'] ?? null,
+            'last_name' => $studentPayload['last_name'] ?? null,
+            'email' => $studentPayload['email'] ?? null,
+            'phone' => $this->cleanPhone($row['phone'] ?? null),
+            'admission_number' => $studentPayload['admission_number'] ?? null,
+            'srno' => $this->cleanString($row['srno'] ?? null),
+        ];
+    }
+
+    protected function resolveImportedUser(?Student $student, array $payload): ?User
+    {
+        $studentEmail = $this->cleanString($student?->email);
+        $payloadEmail = $this->cleanString($payload['email'] ?? null);
+
+        if ($studentEmail !== null) {
+            $user = User::query()->firstWhere('email', $studentEmail);
+
+            if ($user) {
+                return $user;
+            }
+        }
+
+        if ($payloadEmail !== null) {
+            return User::query()->firstWhere('email', $payloadEmail);
+        }
+
+        return null;
+    }
+
+    protected function syncImportedUserAccount(?User $user, array $payload): User
+    {
+        $email = $this->cleanString($payload['email'] ?? null) ?? $this->resolveStudentEmail($payload);
+        $name = trim(implode(' ', array_filter([
+            $this->cleanString($payload['first_name'] ?? null),
+            $this->cleanString($payload['last_name'] ?? null),
+        ])));
+
+        $userPayload = [
+            'name' => $name !== '' ? $name : 'Student User',
+            'email' => strtolower($email),
+            'phone' => $this->cleanPhone($payload['phone'] ?? null),
+        ];
+
+        if (! $user) {
+            $user = User::query()->firstWhere('email', $userPayload['email']);
+        }
+
+        if ($user) {
+            $user->update($userPayload);
+        } else {
+            $user = User::query()->create(
+                $userPayload + ['password' => $this->importedUserPasswordHash()],
+            );
+        }
+
+        $user->syncRoles(['student']);
+
+        return $user;
     }
 
     protected function canManageStudents(Request $request): bool
@@ -516,6 +581,20 @@ class StudentController extends Controller
         $suffix = $dob ? str_replace('-', '', $dob) : Str::lower(Str::random(6));
 
         return strtolower($name.'-'.$suffix.'@school.local');
+    }
+
+    protected function importedUserPasswordHash(): string
+    {
+        if ($this->importedUserPasswordHash === null) {
+            $this->importedUserPasswordHash = Hash::make('Student@123');
+        }
+
+        return $this->importedUserPasswordHash;
+    }
+
+    protected function cleanPhone(mixed $value): ?string
+    {
+        return $this->cleanString(is_scalar($value) ? (string) $value : null);
     }
 
     /**

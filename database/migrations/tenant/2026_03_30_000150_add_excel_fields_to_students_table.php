@@ -11,7 +11,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('students', function (Blueprint $table) {
-            $table->string('admission_number')->nullable()->after('email')->index();
+            $table->string('admission_number')->unique()->after('email');
             $table->date('date_of_admission')->nullable()->after('admission_number');
             $table->string('gender', 50)->nullable()->after('date_of_birth');
             $table->string('late_status')->nullable()->after('gender');
@@ -38,6 +38,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('students', function (Blueprint $table) {
+            $table->dropUnique(['admission_number']);
             $table->dropColumn([
                 'admission_number',
                 'date_of_admission',

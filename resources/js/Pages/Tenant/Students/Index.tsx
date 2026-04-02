@@ -2,6 +2,7 @@ import DataTable from '@/Components/DataTable';
 import { DashboardSection } from '@/Components/DashboardPrimitives';
 import TenantLayout from '@/Layouts/TenantLayout';
 import InputError from '@/components/input-error';
+import { Spinner as CircleLoader } from '@/components/ui/spinner';
 import { Link, router, useForm } from '@inertiajs/react';
 import { FileSpreadsheet, Pencil, Plus, Search, X } from 'lucide-react';
 import React from 'react';
@@ -81,7 +82,13 @@ export default function StudentIndex({ students, routes, can_manage, filters, ex
                     >
                         <div>
                             <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Student spreadsheet</label>
-                            <input className={inputClassName} type="file" accept=".xlsx,.csv,text/csv" onChange={(event) => importForm.setData('student_file', event.target.files?.[0] ?? null)} />
+                            <input
+                                className={inputClassName}
+                                type="file"
+                                accept=".xlsx,.csv,text/csv"
+                                disabled={importForm.processing}
+                                onChange={(event) => importForm.setData('student_file', event.target.files?.[0] ?? null)}
+                            />
                             <InputError className="mt-2" message={importForm.errors.student_file} />
                         </div>
 
@@ -95,10 +102,11 @@ export default function StudentIndex({ students, routes, can_manage, filters, ex
 
                         <button
                             type="submit"
-                            className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:opacity-60"
+                            className="inline-flex items-center justify-center gap-2 rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:opacity-60"
                             disabled={importForm.processing}
                         >
-                            Import spreadsheet
+                            {importForm.processing ? <CircleLoader className="size-4" /> : null}
+                            {importForm.processing ? 'Importing spreadsheet...' : 'Import spreadsheet'}
                         </button>
                     </form>
                 </DashboardSection>

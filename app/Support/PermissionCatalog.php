@@ -89,6 +89,7 @@ class PermissionCatalog
                 'tenant.posters.view',
                 'tenant.posters.manage',
             ],
+            'student' => [],
         ];
     }
 

@@ -6,7 +6,6 @@ use App\Models\Central\Plan;
 use App\Models\Central\Subscription;
 use App\Models\Central\Tenant;
 use App\Models\Tenant\User as TenantUser;
-use Database\Seeders\TenantRoleAndPermissionSeeder;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
@@ -15,20 +14,36 @@ class DemoTenantSeeder extends Seeder
 {
     public function run(): void
     {
+        $domain = 'ggsssmandar.test';
+        $tenantId = 'ggsssmandar';
+        $adminEmail = 'admin@ggsssmandar.test';
+        $adminPassword = '12345678';
         $plan = Plan::firstWhere('slug', 'growth');
 
         $tenant = Tenant::updateOrCreate([
-            'id' => 'demo-school',
+            'id' => $tenantId,
         ], [
-            'tenancy_db_name' => config('tenancy.database.prefix', 'school_').'demo-school'.config('tenancy.database.suffix', ''),
+            'tenancy_db_name' => config('tenancy.database.prefix', 'school_').$tenantId.config('tenancy.database.suffix', ''),
             'data' => [
-                'name' => 'Demo School',
+                'name' => 'Government Girls Senior Secondary School, Mandar',
                 'plan' => $plan?->slug,
+                'theme_key' => 'sunrise',
+                'board' => 'Rajasthan State Board',
+                'location' => 'Mandar',
+                'principal' => 'Mrs. Kavita Sharma',
+                'phone' => '+91 94140 22118',
+                'email' => 'ggsssmandar@school.local',
+                'slogan' => 'Rooted in values, rising through learning.',
+                'established' => '1998',
+                'overview' => 'GGSSS Mandar combines board-focused academics, student leadership, and school-wide communication through one trusted domain experience.',
+                'hero_title' => 'GGSSS Mandar',
+                'hero_description' => 'An inviting school website for Mandar with academics, culture, campus information, blogs, and admissions at one trusted address.',
+                'admission_note' => 'Admissions for Classes VI to XII are open. Science, arts, and commerce guidance is available from the counseling desk.',
             ],
         ]);
 
         $tenant->domains()->updateOrCreate([
-            'domain' => 'school1.mysaas.local',
+            'domain' => $domain,
         ], [
             'is_primary' => true,
         ]);
@@ -42,20 +57,21 @@ class DemoTenantSeeder extends Seeder
 
         Artisan::call('tenants:migrate', ['--tenants' => [$tenant->id], '--force' => true]);
 
-        $tenant->run(function () {
+        $tenant->run(function () use ($adminEmail, $adminPassword) {
             $this->call([
                 TenantRoleAndPermissionSeeder::class,
                 TenantClassSeeder::class,
             ]);
 
             TenantUser::updateOrCreate([
-                'email' => 'admin@school1.mysaas.local',
+                'email' => $adminEmail,
             ], [
                 'name' => 'School Admin',
-                'password' => Hash::make('password'),
+                'phone' => '+91 94140 22118',
+                'password' => Hash::make($adminPassword),
             ]);
 
-            TenantUser::where('email', 'admin@school1.mysaas.local')
+            TenantUser::where('email', $adminEmail)
                 ->first()?->syncRoles(['admin']);
 
             $this->call([
