@@ -23,8 +23,8 @@ use Mpdf\Config\ConfigVariables;
 use Mpdf\Config\FontVariables;
 use Mpdf\Mpdf;
 use RuntimeException;
-use Symfony\Component\Process\Process;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\Process\Process;
 
 class BoardResultController extends Controller
 {
@@ -178,12 +178,16 @@ class BoardResultController extends Controller
             return Redirect::route('tenant.board-results.index')->with('error', 'Please enter at least one valid roll range like 1833680-1833718.');
         }
 
-        $payload = $this->rbseLiveResultService->fetchResultsByRollRanges(
-            (string) $validated['board'],
-            (string) $validated['year'],
-            (string) $validated['class'],
-            $ranges,
-        );
+        try {
+            $payload = $this->rbseLiveResultService->fetchResultsByRollRanges(
+                (string) $validated['board'],
+                (string) $validated['year'],
+                (string) $validated['class'],
+                $ranges,
+            );
+        } catch (RuntimeException $exception) {
+            return Redirect::route('tenant.board-results.index')->with('error', $exception->getMessage());
+        }
 
         if ($payload === null) {
             return Redirect::route('tenant.board-results.index')->with('error', 'No official RBSE results were returned for the supplied ranges.');
@@ -506,6 +510,7 @@ class BoardResultController extends Controller
             ->sortByDesc(fn (BoardResult $result) => [$result->percentage_numeric ?? -1, $result->total_marks_numeric ?? -1])
             ->first();
         $queriedStudent = $visibleResults->firstWhere('roll_number', $anchor->roll_number) ?? $anchor;
+        $reportSummary = $this->reportSummaryPayload($visibleResults, $subjectColumns);
 
         return [
             'school' => [
@@ -529,6 +534,7 @@ class BoardResultController extends Controller
                 'topper_name' => $topper?->student_name,
                 'topper_percentage' => $topper?->percentage,
             ],
+            'report_summary' => $reportSummary,
             'export_urls' => [
                 'pdf' => route('tenant.website.board-results.export', [
                     'format' => 'pdf',
@@ -625,7 +631,7 @@ class BoardResultController extends Controller
         $pdfBinary = $this->renderPdfBinary(
             view('tenant.board-results.pdf', ['lookup' => $lookup])->render(),
             $fileName,
-            'A4-L',
+            'A4',
         );
 
         return response($pdfBinary, 200, [
@@ -695,7 +701,7 @@ class BoardResultController extends Controller
         $pdfBinary = $this->renderPdfBinary(
             view('tenant.board-results.pdf', ['lookup' => $lookup])->render(),
             str_replace('.jpg', '.pdf', $fileName),
-            'A4-L',
+            'A4',
         );
 
         return response($this->renderPdfImageBinary($pdfBinary, 'jpg'), 200, [
@@ -803,6 +809,7 @@ class BoardResultController extends Controller
         }
 
         $subjectMarks = [];
+        $subjectLabels = [];
         $reserved = [
             '__row',
             'board',
@@ -826,7 +833,9 @@ class BoardResultController extends Controller
                 continue;
             }
 
-            $subjectMarks[$this->subjectLabelFromKey($key)] = trim((string) $value);
+            $label = $this->subjectLabelFromKey($key);
+            $subjectMarks[$label] = trim((string) $value);
+            $subjectLabels[$label] = $label;
         }
 
         return [
@@ -849,6 +858,7 @@ class BoardResultController extends Controller
             'division' => $this->nullableTrim($row['division'] ?? null),
             'result_meta' => [
                 'source_row' => $row['__row'] ?? null,
+                'subject_labels' => $subjectLabels,
             ],
         ];
     }
@@ -862,7 +872,18 @@ class BoardResultController extends Controller
                 if (! array_key_exists($label, $columns)) {
                     $columns[$label] = [
                         'key' => $label,
-                        'label' => $label,
+                        'label' => $this->subjectDisplayLabel($result, $label),
+                        'short_label' => $this->subjectShortLabel($this->subjectDisplayLabel($result, $label)),
+                    ];
+                }
+            }
+
+            foreach (array_keys($result->result_meta['subject_rows'] ?? []) as $label) {
+                if (! array_key_exists($label, $columns)) {
+                    $columns[$label] = [
+                        'key' => $label,
+                        'label' => $this->subjectDisplayLabel($result, $label),
+                        'short_label' => $this->subjectShortLabel($this->subjectDisplayLabel($result, $label)),
                     ];
                 }
             }
@@ -876,7 +897,7 @@ class BoardResultController extends Controller
         $subjects = [];
 
         foreach ($subjectColumns as $column) {
-            $subjects[$column['key']] = $result->subject_marks[$column['key']] ?? '-';
+            $subjects[$column['key']] = $this->subjectValueForResult($result, (string) $column['key']) ?? '-';
         }
 
         return [
@@ -942,6 +963,219 @@ class BoardResultController extends Controller
             'division' => $result->division ?: '-',
             'subject_rows' => $subjectRows,
         ];
+    }
+
+    protected function reportSummaryPayload(Collection $results, array $subjectColumns): array
+    {
+        if ($subjectColumns === []) {
+            $fallbackLabels = $results
+                ->flatMap(function (BoardResult $result) {
+                    $marks = array_keys($result->subject_marks ?? []);
+                    $rows = array_keys($result->result_meta['subject_rows'] ?? []);
+
+                    return [...$marks, ...$rows];
+                })
+                ->filter()
+                ->unique()
+                ->values()
+                ->all();
+
+            $subjectColumns = collect($fallbackLabels)
+                ->map(fn (string $label) => [
+                    'key' => $label,
+                    'label' => $label,
+                    'short_label' => $this->subjectShortLabel($label),
+                ])
+                ->all();
+        }
+
+        $divisionBuckets = [
+            '1st Div' => 0,
+            '2nd Div' => 0,
+            '3rd Div' => 0,
+            'Failed' => 0,
+            'Supp.' => 0,
+            'Absent' => 0,
+        ];
+
+        foreach ($results as $result) {
+            $status = Str::lower(trim((string) ($result->result_status ?? '')));
+            $division = Str::lower(trim((string) ($result->division ?? '')));
+
+            if (Str::contains($status, 'absent')) {
+                $divisionBuckets['Absent']++;
+
+                continue;
+            }
+
+            if (Str::contains($status, ['supp', 'compartment'])) {
+                $divisionBuckets['Supp.']++;
+
+                continue;
+            }
+
+            if (Str::contains($status, 'fail')) {
+                $divisionBuckets['Failed']++;
+
+                continue;
+            }
+
+            if (Str::contains($division, 'first')) {
+                $divisionBuckets['1st Div']++;
+
+                continue;
+            }
+
+            if (Str::contains($division, 'second')) {
+                $divisionBuckets['2nd Div']++;
+
+                continue;
+            }
+
+            if (Str::contains($division, 'third')) {
+                $divisionBuckets['3rd Div']++;
+
+                continue;
+            }
+
+            if ($this->hasPassed($result)) {
+                $divisionBuckets['1st Div']++;
+            } else {
+                $divisionBuckets['Failed']++;
+            }
+        }
+
+        $subjectAnalysis = collect($subjectColumns)
+            ->map(function (array $column) use ($results) {
+                $scores = $results
+                    ->map(function (BoardResult $result) use ($column) {
+                        $raw = $this->subjectValueForResult($result, (string) $column['key']);
+                        $numeric = $this->numericValue($raw);
+
+                        return [
+                            'raw' => $raw,
+                            'numeric' => $numeric,
+                        ];
+                    })
+                    ->filter(fn (array $score) => $score['raw'] !== null);
+
+                $numericScores = $scores
+                    ->pluck('numeric')
+                    ->filter(fn ($value) => $value !== null)
+                    ->map(fn ($value) => (float) $value)
+                    ->values();
+
+                $passCount = $numericScores->filter(fn (float $value) => $value >= 33)->count();
+                $failCount = $numericScores->filter(fn (float $value) => $value > 0 && $value < 33)->count();
+
+                return [
+                    'subject' => $column['label'],
+                    'total' => $scores->count(),
+                    'pass' => $passCount,
+                    'fail' => $failCount,
+                    'avg' => $numericScores->isEmpty() ? '-' : number_format($numericScores->avg(), 2),
+                    'high' => $numericScores->isEmpty() ? '-' : number_format($numericScores->max(), 0),
+                    'low' => $numericScores->isEmpty() ? '-' : number_format($numericScores->min(), 0),
+                    'pass_percent' => $scores->count() === 0 ? '0.00' : number_format(($passCount / max($scores->count(), 1)) * 100, 2),
+                ];
+            })
+            ->values()
+            ->all();
+
+        $toppers = $results
+            ->sortByDesc(fn (BoardResult $result) => [$result->percentage_numeric ?? -1, $result->total_marks_numeric ?? -1])
+            ->take(5)
+            ->values()
+            ->map(fn (BoardResult $result, int $index) => [
+                'rank' => $index + 1,
+                'roll_number' => $result->roll_number,
+                'student_name' => $result->student_name,
+                'father_name' => $result->father_name ?: '-',
+                'total_marks' => $result->total_marks ?: '-',
+                'percentage' => $result->percentage ?: '-',
+            ])
+            ->all();
+
+        $graphSeries = collect($divisionBuckets)
+            ->map(fn (int $value, string $label) => [
+                'label' => $label,
+                'value' => $value,
+                'percent' => $results->count() > 0 ? round(($value / $results->count()) * 100, 2) : 0,
+            ])
+            ->values()
+            ->all();
+
+        $subjectGraph = collect($subjectAnalysis)
+            ->take(6)
+            ->map(fn (array $row) => [
+                'label' => $row['subject'],
+                'value' => $row['total'],
+                'pass_percent' => is_numeric($row['pass_percent']) ? (float) $row['pass_percent'] : 0,
+            ])
+            ->all();
+
+        return [
+            'division_buckets' => $divisionBuckets,
+            'subject_analysis' => $subjectAnalysis,
+            'toppers' => $toppers,
+            'graphs' => [
+                'division' => $graphSeries,
+                'subject_pass' => $subjectGraph,
+            ],
+        ];
+    }
+
+    protected function subjectValueForResult(BoardResult $result, string $subjectKey): ?string
+    {
+        $markValue = $result->subject_marks[$subjectKey] ?? null;
+
+        if ($markValue !== null && trim((string) $markValue) !== '') {
+            return trim((string) $markValue);
+        }
+
+        $subjectRows = $result->result_meta['subject_rows'] ?? [];
+        $row = is_array($subjectRows) ? ($subjectRows[$subjectKey] ?? null) : null;
+
+        if (! is_array($row)) {
+            return null;
+        }
+
+        $total = $row['total'] ?? null;
+
+        if ($total === null || trim((string) $total) === '') {
+            return null;
+        }
+
+        return trim((string) $total);
+    }
+
+    protected function subjectDisplayLabel(BoardResult $result, string $subjectKey): string
+    {
+        $labels = $result->result_meta['subject_labels'] ?? [];
+        $label = is_array($labels) ? ($labels[$subjectKey] ?? null) : null;
+
+        return trim((string) ($label ?: $subjectKey));
+    }
+
+    protected function subjectShortLabel(string $label): string
+    {
+        $compact = trim((string) preg_replace('/\s+/', ' ', str_replace(['&', '/', '-', '_'], ' ', $label)));
+
+        if ($compact === '') {
+            return $label;
+        }
+
+        preg_match_all('/[A-Za-z0-9]+/', $compact, $matches);
+        $parts = $matches[0] ?? [];
+
+        if (count($parts) >= 2) {
+            return collect($parts)
+                ->take(3)
+                ->map(fn (string $part) => Str::upper(Str::substr($part, 0, min(strlen($part), 4))))
+                ->implode("\n");
+        }
+
+        return Str::upper(Str::limit($compact, 12, ''));
     }
 
     protected function adminRecordPayload(BoardResult $result): array

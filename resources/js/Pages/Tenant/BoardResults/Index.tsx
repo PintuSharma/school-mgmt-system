@@ -54,6 +54,12 @@ type BoardResultsIndexProps = {
     records: {
         data: RecordRow[];
         total: number;
+        from: number | null;
+        to: number | null;
+        current_page: number;
+        last_page: number;
+        prev_page_url: string | null;
+        next_page_url: string | null;
     };
     result_sets: ResultSet[];
     expected_headers: string[];
@@ -258,24 +264,64 @@ export default function BoardResultsIndex({
                 title="Imported Rows"
                 subtitle={`${records.total} board-result record${records.total === 1 ? '' : 's'} currently stored for this school.`}
             >
-                <DataTable
-                    columns={[
-                        { label: 'Board', key: 'board' },
-                        { label: 'Year', key: 'year' },
-                        { label: 'Class', key: 'class_name' },
-                        {
-                            label: 'School',
-                            key: 'school_name',
-                            render: (row: RecordRow) => row.school_code ? `(${row.school_code}) ${row.school_name}` : row.school_name,
-                        },
-                        { label: 'Roll No.', key: 'roll_number' },
-                        { label: 'Student', key: 'student_name' },
-                        { label: 'Percentage', key: 'percentage', render: (row: RecordRow) => row.percentage || '-' },
-                        { label: 'Result', key: 'result_status', render: (row: RecordRow) => row.result_status || '-' },
-                        { label: 'Updated', key: 'updated_at', render: (row: RecordRow) => row.updated_at || '-' },
-                    ]}
-                    rows={records.data}
-                />
+                <div className="space-y-4">
+                    <DataTable
+                        columns={[
+                            { label: 'Board', key: 'board' },
+                            { label: 'Year', key: 'year' },
+                            { label: 'Class', key: 'class_name' },
+                            {
+                                label: 'School',
+                                key: 'school_name',
+                                render: (row: RecordRow) => row.school_code ? `(${row.school_code}) ${row.school_name}` : row.school_name,
+                            },
+                            { label: 'Roll No.', key: 'roll_number' },
+                            { label: 'Student', key: 'student_name' },
+                            { label: 'Percentage', key: 'percentage', render: (row: RecordRow) => row.percentage || '-' },
+                            { label: 'Result', key: 'result_status', render: (row: RecordRow) => row.result_status || '-' },
+                            { label: 'Updated', key: 'updated_at', render: (row: RecordRow) => row.updated_at || '-' },
+                        ]}
+                        rows={records.data}
+                    />
+
+                    {records.last_page > 1 ? (
+                        <div className="flex flex-col gap-3 rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                            <p className="text-sm text-[var(--dashboard-muted)]">
+                                Showing {records.from ?? 0} to {records.to ?? 0} of {records.total} records
+                            </p>
+
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Link
+                                    href={records.prev_page_url || '#'}
+                                    preserveScroll
+                                    className={`inline-flex items-center justify-center rounded-[12px] px-4 py-2 text-sm font-semibold no-underline ${
+                                        records.prev_page_url
+                                            ? 'border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)]'
+                                            : 'pointer-events-none cursor-not-allowed border border-[var(--dashboard-line)]/60 bg-[var(--dashboard-chip)]/40 text-[var(--dashboard-muted)]'
+                                    }`}
+                                >
+                                    Previous
+                                </Link>
+
+                                <div className="rounded-[12px] border border-[var(--dashboard-line)] bg-white/70 px-4 py-2 text-center text-sm font-semibold text-[var(--dashboard-heading)] dark:bg-white/5">
+                                    Page {records.current_page} of {records.last_page}
+                                </div>
+
+                                <Link
+                                    href={records.next_page_url || '#'}
+                                    preserveScroll
+                                    className={`inline-flex items-center justify-center rounded-[12px] px-4 py-2 text-sm font-semibold no-underline ${
+                                        records.next_page_url
+                                            ? 'border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)]'
+                                            : 'pointer-events-none cursor-not-allowed border border-[var(--dashboard-line)]/60 bg-[var(--dashboard-chip)]/40 text-[var(--dashboard-muted)]'
+                                    }`}
+                                >
+                                    Next
+                                </Link>
+                            </div>
+                        </div>
+                    ) : null}
+                </div>
             </DashboardSection>
         </div>
     );

@@ -267,39 +267,7 @@ class RbseLiveResultService
         [$roll, $schoolRaw] = $this->extractSchoolBlock($html, $rollNumber);
         preg_match('/\((\d+)\)\s*(.+)/', trim((string) $schoolRaw), $schoolMatches);
 
-        $subjectMarks = [];
-        $subjectRows = [];
-
-        if (preg_match_all('/<tr>\s*<td[^>]*><font face="Verdana" size="2">&nbsp;([^<]+)<\/font><\/td>(.*?)<\/tr>/is', $html, $matches, PREG_SET_ORDER)) {
-            foreach ($matches as $match) {
-                $subjectName = trim(html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5));
-
-                if ($subjectName === '' || Str::lower($subjectName) === 'subject') {
-                    continue;
-                }
-
-                preg_match_all('/<td[^>]*align="center"[^>]*><font face="Verdana" size="2">(.*?)<\/font><\/td>/is', $match[2], $cellMatches);
-                $cells = collect($cellMatches[1] ?? [])
-                    ->map(fn (string $value) => trim(html_entity_decode(strip_tags($value), ENT_QUOTES | ENT_HTML5)))
-                    ->values()
-                    ->all();
-
-                if (count($cells) < 7) {
-                    continue;
-                }
-
-                $subjectMarks[$subjectName] = $cells[6] !== '' ? $cells[6] : '-';
-                $subjectRows[$subjectName] = [
-                    'th1' => $cells[0] ?? '',
-                    'th2' => $cells[1] ?? '',
-                    'ss1' => $cells[2] ?? '',
-                    'ss2' => $cells[3] ?? '',
-                    'th_ss' => $cells[4] ?? '',
-                    'pr' => $cells[5] ?? '',
-                    'total' => $cells[6] ?? '',
-                ];
-            }
-        }
+        [$subjectMarks, $subjectLabels, $subjectRows] = $this->parseSubjectRowsFromHtml($html);
 
         $resultText = $this->extractSimpleValue($html, '/Result:\s*&nbsp;\s*([^<]+)/is');
 
@@ -324,6 +292,7 @@ class RbseLiveResultService
             'result_meta' => [
                 'source' => 'rbse_live',
                 'endpoint' => $endpoint['path'],
+                'subject_labels' => $subjectLabels,
                 'subject_rows' => $subjectRows,
                 'fetched_at' => now()->toIso8601String(),
             ],
@@ -395,10 +364,133 @@ class RbseLiveResultService
     protected function cleanHtmlText(string $value): ?string
     {
         $cleaned = html_entity_decode(strip_tags($value), ENT_QUOTES | ENT_HTML5);
+        $cleaned = str_replace("\xc2\xa0", ' ', $cleaned);
         $cleaned = preg_replace('/\s+/', ' ', $cleaned) ?? $cleaned;
         $cleaned = trim($cleaned);
 
         return $cleaned === '' ? null : $cleaned;
+    }
+
+    /**
+     * @return array{0: array<string, string>, 1: array<string, string>, 2: array<string, array<string, string>>}
+     */
+    protected function parseSubjectRowsFromHtml(string $html): array
+    {
+        $subjectMarks = [];
+        $subjectLabels = [];
+        $subjectRows = [];
+
+        if (! preg_match_all('/<tr\b[^>]*>(.*?)<\/tr>/is', $html, $rowMatches)) {
+            return [$subjectMarks, $subjectLabels, $subjectRows];
+        }
+
+        foreach ($rowMatches[1] as $rowHtml) {
+            if (! preg_match_all('/<td\b[^>]*>(.*?)<\/td>/is', $rowHtml, $cellMatches)) {
+                continue;
+            }
+
+            $cells = collect($cellMatches[1] ?? [])
+                ->map(fn (string $value) => $this->cleanHtmlText($value))
+                ->filter(fn (?string $value) => $value !== null)
+                ->values()
+                ->all();
+
+            if (count($cells) < 2) {
+                continue;
+            }
+
+            $subjectName = trim((string) array_shift($cells));
+            $normalizedSubject = Str::lower($subjectName);
+
+            if (
+                $subjectName === ''
+                || in_array($normalizedSubject, ['subject', 'roll no.', 'school', 'result', 'examinee name', "father's name", "mother's name"], true)
+            ) {
+                continue;
+            }
+
+            if (count($cells) < 4) {
+                continue;
+            }
+
+            $normalizedCells = collect($cells)
+                ->map(fn (string $value) => Str::lower(trim($value)))
+                ->all();
+
+            if ($this->looksLikeSubjectHeaderRow($normalizedSubject, $normalizedCells)) {
+                continue;
+            }
+
+            $row = $this->normalizeSubjectRow($cells);
+
+            $subjectMarks[$subjectName] = $row['total'] !== '' ? $row['total'] : '-';
+            $subjectLabels[$subjectName] = $subjectName;
+            $subjectRows[$subjectName] = $row;
+        }
+
+        return [$subjectMarks, $subjectLabels, $subjectRows];
+    }
+
+    /**
+     * @param  array<int, string>  $normalizedCells
+     */
+    protected function looksLikeSubjectHeaderRow(string $normalizedSubject, array $normalizedCells): bool
+    {
+        $headerTokens = ['th', 'pr', 'ss', 'ss1', 'ss2', 'th+ss', 'th ss', 'total', 'subject'];
+        $subjectIsHeader = in_array($normalizedSubject, $headerTokens, true);
+        $headerCellCount = collect($normalizedCells)
+            ->filter(fn (string $value) => in_array($value, $headerTokens, true))
+            ->count();
+
+        return $subjectIsHeader && $headerCellCount >= 2;
+    }
+
+    /**
+     * @param  array<int, string>  $cells
+     * @return array<string, string>
+     */
+    protected function normalizeSubjectRow(array $cells): array
+    {
+        $cells = array_values(array_map(
+            fn (string $value) => trim($value) !== '' ? trim($value) : '-',
+            $cells,
+        ));
+
+        if (count($cells) === 4) {
+            return [
+                'th1' => $cells[0],
+                'th2' => $cells[1],
+                'ss1' => '-',
+                'ss2' => '-',
+                'th_ss' => $cells[2],
+                'pr' => '-',
+                'total' => $cells[3],
+            ];
+        }
+
+        if (count($cells) === 5) {
+            return [
+                'th1' => $cells[0],
+                'th2' => $cells[1],
+                'ss1' => '-',
+                'ss2' => '-',
+                'th_ss' => $cells[2],
+                'pr' => $cells[3],
+                'total' => $cells[4],
+            ];
+        }
+
+        $cells = array_slice(array_pad($cells, 7, '-'), 0, 7);
+
+        return [
+            'th1' => $cells[0] ?? '-',
+            'th2' => $cells[1] ?? '-',
+            'ss1' => $cells[2] ?? '-',
+            'ss2' => $cells[3] ?? '-',
+            'th_ss' => $cells[4] ?? '-',
+            'pr' => $cells[5] ?? '-',
+            'total' => $cells[6] ?? '-',
+        ];
     }
 
     protected function numericValue(?string $value): ?float
