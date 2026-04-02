@@ -50,6 +50,11 @@ type BoardResultsIndexProps = {
         class: string;
         roll_ranges: string;
     };
+    fetch_options: {
+        boards: string[];
+        years: string[];
+        classes: string[];
+    };
     fetch_url: string | null;
     records: {
         data: RecordRow[];
@@ -72,6 +77,7 @@ export default function BoardResultsIndex({
     routes,
     can_manage,
     fetch_form,
+    fetch_options,
     fetch_url,
     records,
     result_sets,
@@ -147,10 +153,31 @@ export default function BoardResultsIndex({
                                     Fetch all results from RBSE
                                 </div>
                                 <div className="grid gap-4 md:grid-cols-3">
-                                    <input className={inputClassName} value={rangeForm.data.board} onChange={(event) => rangeForm.setData('board', event.target.value)} placeholder="Board" />
-                                    <input className={inputClassName} value={rangeForm.data.year} onChange={(event) => rangeForm.setData('year', event.target.value)} placeholder="Year" />
-                                    <input className={inputClassName} value={rangeForm.data.class} onChange={(event) => rangeForm.setData('class', event.target.value)} placeholder="Class" />
+                                    <select className={inputClassName} value={rangeForm.data.board} onChange={(event) => rangeForm.setData('board', event.target.value)}>
+                                        {fetch_options.boards.map((board) => (
+                                            <option key={board} value={board}>
+                                                {board}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <select className={inputClassName} value={rangeForm.data.year} onChange={(event) => rangeForm.setData('year', event.target.value)}>
+                                        {fetch_options.years.map((year) => (
+                                            <option key={year} value={year}>
+                                                {year}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <select className={inputClassName} value={rangeForm.data.class} onChange={(event) => rangeForm.setData('class', event.target.value)}>
+                                        {fetch_options.classes.map((className) => (
+                                            <option key={className} value={className}>
+                                                {className}
+                                            </option>
+                                        ))}
+                                    </select>
                                 </div>
+                                <InputError className="mt-2" message={rangeForm.errors.board} />
+                                <InputError className="mt-2" message={rangeForm.errors.year} />
+                                <InputError className="mt-2" message={rangeForm.errors.class} />
                                 <textarea
                                     className={`${inputClassName} min-h-32`}
                                     value={rangeForm.data.roll_ranges}

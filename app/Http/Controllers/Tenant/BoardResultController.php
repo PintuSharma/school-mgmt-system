@@ -140,6 +140,11 @@ class BoardResultController extends Controller
                 'class' => '10th',
                 'roll_ranges' => '',
             ],
+            'fetch_options' => [
+                'boards' => ['RBSE'],
+                'years' => ['2026'],
+                'classes' => ['10th', '12th'],
+            ],
             'records' => $records,
             'result_sets' => $resultSets,
             'fetch_url' => $canManage ? route('tenant.board-results.fetch-ranges') : null,
@@ -166,9 +171,9 @@ class BoardResultController extends Controller
     public function fetchRanges(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'board' => ['required', 'string', 'max:100'],
-            'year' => ['required'],
-            'class' => ['required', 'string', 'max:100'],
+            'board' => ['required', 'string', 'in:RBSE'],
+            'year' => ['required', 'digits:4', 'in:2026'],
+            'class' => ['required', 'string', 'in:10th,12th'],
             'roll_ranges' => ['required', 'string', 'max:10000'],
         ]);
 
