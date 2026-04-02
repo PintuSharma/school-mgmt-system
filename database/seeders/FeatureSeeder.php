@@ -70,6 +70,12 @@ class FeatureSeeder extends Seeder
                 'description' => 'Design school posters and visual announcements for events and campaigns.',
                 'sort_order' => 100,
             ],
+            [
+                'name' => 'Board Result Live Fetch',
+                'slug' => 'board-result-live-fetch',
+                'description' => 'Fetch live RBSE school-wise board results from the official result website using one roll number.',
+                'sort_order' => 110,
+            ],
         ];
 
         foreach ($features as $feature) {

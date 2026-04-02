@@ -5,14 +5,15 @@ declare(strict_types=1);
 use App\Http\Controllers\Tenant\AttendanceController;
 use App\Http\Controllers\Tenant\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Tenant\BlogController;
+use App\Http\Controllers\Tenant\BoardResultController;
 use App\Http\Controllers\Tenant\ClassController;
 use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\ExamController;
 use App\Http\Controllers\Tenant\FacilityController;
 use App\Http\Controllers\Tenant\FeeController;
 use App\Http\Controllers\Tenant\HomeSliderController;
-use App\Http\Controllers\Tenant\PublicSiteController;
 use App\Http\Controllers\Tenant\PosterController;
+use App\Http\Controllers\Tenant\PublicSiteController;
 use App\Http\Controllers\Tenant\QuestionPaperController;
 use App\Http\Controllers\Tenant\StaffController;
 use App\Http\Controllers\Tenant\StudentController;
@@ -47,6 +48,8 @@ Route::middleware([
     Route::get('facilities', [PublicSiteController::class, 'facilities'])->name('tenant.website.facilities');
     Route::get('blogs', [PublicSiteController::class, 'blogs'])->name('tenant.website.blogs');
     Route::get('contact', [PublicSiteController::class, 'contact'])->name('tenant.website.contact');
+    Route::get('board-results', [BoardResultController::class, 'publicIndex'])->name('tenant.website.board-results');
+    Route::get('board-results/export/{format}', [BoardResultController::class, 'export'])->name('tenant.website.board-results.export');
     Route::get('login', [AuthenticatedSessionController::class, 'create'])->name('tenant.login');
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])->name('tenant.logout');
@@ -83,6 +86,12 @@ Route::middleware([
         Route::get('attendance', [AttendanceController::class, 'index'])->middleware('permission:tenant.attendance.view,tenant')->name('tenant.attendance.index');
         Route::get('fees', [FeeController::class, 'index'])->middleware('permission:tenant.fees.view,tenant')->name('tenant.fees.index');
         Route::get('exams', [ExamController::class, 'index'])->middleware('permission:tenant.exams.view,tenant')->name('tenant.exams.index');
+        Route::middleware(['tenant.feature:board-result-live-fetch'])->group(function () {
+            Route::get('board-results/manage', [BoardResultController::class, 'index'])->middleware('permission:tenant.board-results.view,tenant')->name('tenant.board-results.index');
+            Route::post('board-results/manage/import', [BoardResultController::class, 'import'])->middleware('role_or_permission:admin|tenant.board-results.manage,tenant')->name('tenant.board-results.import');
+            Route::post('board-results/manage/fetch-ranges', [BoardResultController::class, 'fetchRanges'])->middleware('role_or_permission:admin|tenant.board-results.manage,tenant')->name('tenant.board-results.fetch-ranges');
+            Route::get('board-results/manage/export/{format}', [BoardResultController::class, 'exportSet'])->middleware('permission:tenant.board-results.view,tenant')->name('tenant.board-results.export-set');
+        });
         Route::middleware(['tenant.feature:final-exam-seating-arrangement'])->group(function () {
             Route::get('exams/final-seating-arrangement', [ExamController::class, 'seatingArrangement'])->middleware('role_or_permission:admin|tenant.final-exam-seating.view,tenant')->name('tenant.exams.seating-arrangement');
             Route::post('exams/final-seating-arrangement', [ExamController::class, 'generateSeatingArrangement'])->middleware('role_or_permission:admin|tenant.final-exam-seating.view,tenant')->name('tenant.exams.seating-arrangement.generate');

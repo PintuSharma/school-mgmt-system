@@ -63,6 +63,8 @@ function TenantWebsiteShell({
 }: TenantWebsiteLayoutProps) {
     const [menuOpen, setMenuOpen] = React.useState(false);
     const { language, setLanguage } = useWebsiteLanguage();
+    const contactHref = page.nav.find((item) => item.key === 'Contact')?.href ?? links.login;
+    const admissionsHref = page.nav.find((item) => item.key === 'Admissions')?.href ?? links.login;
 
     return (
         <div
@@ -255,7 +257,7 @@ function TenantWebsiteShell({
                                             </Link>
                                         </Button>
                                         <Button asChild variant="outline" size="lg" className="bg-white/80">
-                                            <Link href={page.nav[6]?.href ?? links.login}>Contact School</Link>
+                                            <Link href={contactHref}>Contact School</Link>
                                         </Button>
                                     </div>
                                 </>
@@ -339,7 +341,7 @@ function TenantWebsiteShell({
                                         className="border-0 text-white"
                                         style={{ background: `linear-gradient(135deg, ${school.theme.primary}, ${school.theme.secondary})` }}
                                     >
-                                        <Link href={page.nav[3]?.href ?? links.login}>View Admissions</Link>
+                                        <Link href={admissionsHref}>View Admissions</Link>
                                     </Button>
                                     <Button asChild variant="outline">
                                         <Link href={authenticated ? links.dashboard : links.login}>

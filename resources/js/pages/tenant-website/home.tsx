@@ -12,6 +12,7 @@ import React from 'react';
 
 export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
     const { school, sections } = props;
+    const contactHref = props.page.nav.find((item) => item.key === 'Contact')?.href ?? props.links.login;
 
     return (
         <TenantWebsiteLayout
@@ -25,7 +26,7 @@ export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
                     primaryFallbackHref={
                         props.authenticated ? props.links.dashboard : props.links.login
                     }
-                    secondaryFallbackHref={props.page.nav[6]?.href ?? props.links.login}
+                    secondaryFallbackHref={contactHref}
                     schoolName={school.short_name}
                     theme={school.theme}
                     authenticated={props.authenticated}

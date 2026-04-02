@@ -11,9 +11,7 @@ use Inertia\Response;
 
 class PublicSiteController extends Controller
 {
-    public function __construct(protected SchoolWebsiteData $schoolWebsiteData)
-    {
-    }
+    public function __construct(protected SchoolWebsiteData $schoolWebsiteData) {}
 
     public function home(Request $request): Response
     {
@@ -78,6 +76,7 @@ class PublicSiteController extends Controller
                     ['label' => 'Academics', 'href' => route('tenant.website.academics'), 'key' => 'Academics'],
                     ['label' => 'Admissions', 'href' => route('tenant.website.admissions'), 'key' => 'Admissions'],
                     ['label' => 'Facilities', 'href' => route('tenant.website.facilities'), 'key' => 'Facilities'],
+                    ['label' => 'Board Results', 'href' => route('tenant.website.board-results'), 'key' => 'Board Results'],
                     ['label' => 'Blogs', 'href' => route('tenant.website.blogs'), 'key' => 'Blogs'],
                     ['label' => 'Contact', 'href' => route('tenant.website.contact'), 'key' => 'Contact'],
                 ],

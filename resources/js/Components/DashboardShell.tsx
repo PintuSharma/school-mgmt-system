@@ -410,7 +410,7 @@ export default function DashboardShell({
                                             <DropdownMenuTrigger asChild>
                                                 <button
                                                     type="button"
-                                                    className="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full ring-2 ring-white/20 sm:size-11"
+                                                    className="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full sm:size-11"
                                                     aria-label="Open profile menu"
                                                 >
                                                     <Avatar className="size-10 sm:size-11">

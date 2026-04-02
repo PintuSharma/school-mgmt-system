@@ -23,6 +23,7 @@ class PlanSeeder extends Seeder
                     'final-exam-seating-arrangement',
                     'timetable-generator',
                     'poster-studio',
+                    'board-result-live-fetch',
                 ],
             ],
             [
@@ -30,7 +31,7 @@ class PlanSeeder extends Seeder
                 'slug' => 'launch',
                 'price' => 49,
                 'description' => 'Starter pack for new schools.',
-                'features' => ['student-management', 'basic-reporting', 'single-admin'],
+                'features' => ['student-management', 'basic-reporting', 'single-admin', 'board-result-live-fetch'],
             ],
         ];
 

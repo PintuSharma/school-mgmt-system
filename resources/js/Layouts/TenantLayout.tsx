@@ -13,6 +13,7 @@ import {
     MonitorPlay,
     Presentation,
     Settings2,
+    Trophy,
 } from 'lucide-react';
 import React from 'react';
 import DashboardShell from '@/Components/DashboardShell';
@@ -29,6 +30,7 @@ const navLinks = [
     { href: '/attendance', label: 'Attendance', icon: CalendarCheck2, permissions: ['tenant.attendance.view'] },
     { href: '/fees', label: 'Fees', icon: CreditCard, permissions: ['tenant.fees.view'] },
     { href: '/exams', label: 'Exams', icon: FileText, permissions: ['tenant.exams.view'] },
+    { href: '/board-results/manage', label: 'Board Results', icon: Trophy, permissions: ['tenant.board-results.view'], feature: 'board-result-live-fetch' },
     {
         href: '/exams/final-seating-arrangement',
         label: 'Seating Arrangement',
