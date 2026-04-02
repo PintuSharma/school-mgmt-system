@@ -869,21 +869,27 @@ class BoardResultController extends Controller
 
         foreach ($results as $result) {
             foreach (($result->subject_marks ?? []) as $label => $value) {
-                if (! array_key_exists($label, $columns)) {
-                    $columns[$label] = [
-                        'key' => $label,
-                        'label' => $this->subjectDisplayLabel($result, $label),
-                        'short_label' => $this->subjectShortLabel($this->subjectDisplayLabel($result, $label)),
+                $normalizedKey = $this->canonicalSubjectKey($columns, $label);
+
+                if (! array_key_exists($normalizedKey, $columns)) {
+                    $displayLabel = $this->subjectDisplayLabel($result, $label);
+                    $columns[$normalizedKey] = [
+                        'key' => $normalizedKey,
+                        'label' => $displayLabel,
+                        'short_label' => $this->subjectShortLabel($displayLabel),
                     ];
                 }
             }
 
             foreach (array_keys($result->result_meta['subject_rows'] ?? []) as $label) {
-                if (! array_key_exists($label, $columns)) {
-                    $columns[$label] = [
-                        'key' => $label,
-                        'label' => $this->subjectDisplayLabel($result, $label),
-                        'short_label' => $this->subjectShortLabel($this->subjectDisplayLabel($result, $label)),
+                $normalizedKey = $this->canonicalSubjectKey($columns, $label);
+
+                if (! array_key_exists($normalizedKey, $columns)) {
+                    $displayLabel = $this->subjectDisplayLabel($result, $label);
+                    $columns[$normalizedKey] = [
+                        'key' => $normalizedKey,
+                        'label' => $displayLabel,
+                        'short_label' => $this->subjectShortLabel($displayLabel),
                     ];
                 }
             }
@@ -1127,34 +1133,53 @@ class BoardResultController extends Controller
 
     protected function subjectValueForResult(BoardResult $result, string $subjectKey): ?string
     {
-        $markValue = $result->subject_marks[$subjectKey] ?? null;
+        $normalizedKey = $this->subjectLabelFromKey($subjectKey);
 
-        if ($markValue !== null && trim((string) $markValue) !== '') {
-            return trim((string) $markValue);
+        foreach (($result->subject_marks ?? []) as $label => $value) {
+            if ($this->subjectLabelFromKey($label) !== $normalizedKey) {
+                continue;
+            }
+
+            if ($value !== null && trim((string) $value) !== '') {
+                return trim((string) $value);
+            }
         }
 
         $subjectRows = $result->result_meta['subject_rows'] ?? [];
-        $row = is_array($subjectRows) ? ($subjectRows[$subjectKey] ?? null) : null;
 
-        if (! is_array($row)) {
+        if (! is_array($subjectRows)) {
             return null;
         }
 
-        $total = $row['total'] ?? null;
+        foreach ($subjectRows as $label => $row) {
+            if ($this->subjectLabelFromKey((string) $label) !== $normalizedKey || ! is_array($row)) {
+                continue;
+            }
 
-        if ($total === null || trim((string) $total) === '') {
-            return null;
+            $total = $row['total'] ?? null;
+
+            if ($total !== null && trim((string) $total) !== '') {
+                return trim((string) $total);
+            }
         }
 
-        return trim((string) $total);
+        return null;
     }
 
     protected function subjectDisplayLabel(BoardResult $result, string $subjectKey): string
     {
+        $normalizedKey = $this->subjectLabelFromKey($subjectKey);
         $labels = $result->result_meta['subject_labels'] ?? [];
-        $label = is_array($labels) ? ($labels[$subjectKey] ?? null) : null;
 
-        return trim((string) ($label ?: $subjectKey));
+        if (is_array($labels)) {
+            foreach ($labels as $key => $label) {
+                if ($this->subjectLabelFromKey((string) $key) === $normalizedKey && filled($label)) {
+                    return trim((string) $label);
+                }
+            }
+        }
+
+        return $normalizedKey;
     }
 
     protected function subjectShortLabel(string $label): string
@@ -1404,7 +1429,36 @@ class BoardResultController extends Controller
 
     protected function subjectLabelFromKey(string $key): string
     {
-        return Str::upper(str_replace('_', '.', $key));
+        $normalized = html_entity_decode($key, ENT_QUOTES | ENT_HTML5);
+        $normalized = str_replace("\xc2\xa0", ' ', $normalized);
+        $normalized = trim($normalized);
+        $normalized = preg_replace('/^[^A-Za-z0-9]+/', '', $normalized) ?? $normalized;
+        $normalized = str_replace('_', '.', $normalized);
+        $normalized = preg_replace('/[^A-Za-z0-9.]+/', '.', $normalized) ?? $normalized;
+        $normalized = preg_replace('/\.{2,}/', '.', $normalized) ?? $normalized;
+        $normalized = trim($normalized, '.');
+
+        return Str::upper($normalized);
+    }
+
+    /**
+     * @param  array<string, array<string, string>>  $columns
+     */
+    protected function canonicalSubjectKey(array $columns, string $key): string
+    {
+        $normalizedKey = $this->subjectLabelFromKey($key);
+
+        foreach (array_keys($columns) as $existingKey) {
+            if (
+                $existingKey === $normalizedKey
+                || str_starts_with($existingKey, $normalizedKey)
+                || str_starts_with($normalizedKey, $existingKey)
+            ) {
+                return $existingKey;
+            }
+        }
+
+        return $normalizedKey;
     }
 
     protected function nullableTrim(mixed $value): ?string
