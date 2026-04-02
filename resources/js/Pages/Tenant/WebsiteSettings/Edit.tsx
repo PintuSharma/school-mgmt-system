@@ -10,22 +10,60 @@ type ThemePalette = {
     ink: string;
 };
 
-type Props = {
-    settings: {
-        name: string;
-        slogan: string;
-        board: string;
-        location: string;
-        principal: string;
-        phone: string;
-        email: string;
-        established: string;
-        overview: string;
-        hero_title: string;
-        hero_description: string;
-        admission_note: string;
-        theme_key: string;
+type CommunicationSettings = {
+    sender_name: string;
+    allow_single: boolean;
+    allow_bulk: boolean;
+    preferred_channel: 'whatsapp' | 'email' | 'twilio';
+    whatsapp: {
+        enabled: boolean;
+        business_number: string;
+        api_url: string;
+        access_token: string;
+        default_country_code: string;
+        template_namespace: string;
     };
+    email: {
+        enabled: boolean;
+        provider: string;
+        from_name: string;
+        from_address: string;
+        reply_to: string;
+        smtp_host: string;
+        smtp_port: string;
+        smtp_username: string;
+        smtp_password: string;
+        smtp_encryption: 'tls' | 'ssl' | 'none';
+    };
+    twilio: {
+        enabled: boolean;
+        account_sid: string;
+        auth_token: string;
+        from_number: string;
+        messaging_service_sid: string;
+        whatsapp_from_number: string;
+    };
+};
+
+type WebsiteSettingsForm = {
+    name: string;
+    slogan: string;
+    board: string;
+    location: string;
+    principal: string;
+    phone: string;
+    email: string;
+    established: string;
+    overview: string;
+    hero_title: string;
+    hero_description: string;
+    admission_note: string;
+    theme_key: string;
+    communication: CommunicationSettings;
+};
+
+type Props = {
+    settings: WebsiteSettingsForm;
     themes: Record<string, string>;
     themePalettes: Record<string, ThemePalette>;
 };
@@ -35,7 +73,49 @@ export default function WebsiteSettingsEdit({
     themes,
     themePalettes,
 }: Props) {
-    const form = useForm(settings);
+    const form = useForm<WebsiteSettingsForm>(settings);
+
+    const updateCommunication = (
+        updater: (current: CommunicationSettings) => CommunicationSettings,
+    ) => {
+        form.setData({
+            ...form.data,
+            communication: updater(form.data.communication),
+        });
+    };
+
+    const updateWhatsapp = (
+        updater: (
+            current: CommunicationSettings['whatsapp'],
+        ) => CommunicationSettings['whatsapp'],
+    ) => {
+        updateCommunication((current) => ({
+            ...current,
+            whatsapp: updater(current.whatsapp),
+        }));
+    };
+
+    const updateEmail = (
+        updater: (
+            current: CommunicationSettings['email'],
+        ) => CommunicationSettings['email'],
+    ) => {
+        updateCommunication((current) => ({
+            ...current,
+            email: updater(current.email),
+        }));
+    };
+
+    const updateTwilio = (
+        updater: (
+            current: CommunicationSettings['twilio'],
+        ) => CommunicationSettings['twilio'],
+    ) => {
+        updateCommunication((current) => ({
+            ...current,
+            twilio: updater(current.twilio),
+        }));
+    };
 
     return (
         <div className="row g-4">
@@ -45,8 +125,9 @@ export default function WebsiteSettingsEdit({
                         <div className="mb-4">
                             <h1 className="h3 mb-1">Website settings</h1>
                             <p className="mb-0 text-muted">
-                                Update your school website content and change
-                                the public theme for your domain.
+                                Update your school website content and manage
+                                communication credentials for single or bulk
+                                outreach.
                             </p>
                         </div>
 
@@ -259,6 +340,660 @@ export default function WebsiteSettingsEdit({
                                 </div>
                             </div>
 
+                            <hr className="my-4" />
+
+                            <div className="mb-4">
+                                <h2 className="h4 mb-1">
+                                    Communication credentials
+                                </h2>
+                                <p className="mb-0 text-muted">
+                                    Save the provider credentials your school
+                                    team will use for WhatsApp, email, and
+                                    Twilio-based messages.
+                                </p>
+                            </div>
+
+                            <div className="row g-3">
+                                <div className="col-md-4">
+                                    <label className="form-label">
+                                        Sender name
+                                    </label>
+                                    <input
+                                        className="form-control"
+                                        value={
+                                            form.data.communication.sender_name
+                                        }
+                                        onChange={(event) =>
+                                            updateCommunication((current) => ({
+                                                ...current,
+                                                sender_name:
+                                                    event.target.value,
+                                            }))
+                                        }
+                                        placeholder="School Office"
+                                    />
+                                </div>
+                                <div className="col-md-4">
+                                    <label className="form-label">
+                                        Preferred channel
+                                    </label>
+                                    <select
+                                        className="form-select"
+                                        value={
+                                            form.data.communication
+                                                .preferred_channel
+                                        }
+                                        onChange={(event) =>
+                                            updateCommunication((current) => ({
+                                                ...current,
+                                                preferred_channel:
+                                                    event.target
+                                                        .value as CommunicationSettings['preferred_channel'],
+                                            }))
+                                        }
+                                    >
+                                        <option value="whatsapp">
+                                            WhatsApp
+                                        </option>
+                                        <option value="email">Email</option>
+                                        <option value="twilio">Twilio</option>
+                                    </select>
+                                </div>
+                                <div className="col-md-2">
+                                    <label className="form-label d-block">
+                                        Single send
+                                    </label>
+                                    <div className="form-check form-switch mt-2">
+                                        <input
+                                            className="form-check-input"
+                                            type="checkbox"
+                                            checked={
+                                                form.data.communication
+                                                    .allow_single
+                                            }
+                                            onChange={(event) =>
+                                                updateCommunication(
+                                                    (current) => ({
+                                                        ...current,
+                                                        allow_single:
+                                                            event.target.checked,
+                                                    }),
+                                                )
+                                            }
+                                        />
+                                    </div>
+                                </div>
+                                <div className="col-md-2">
+                                    <label className="form-label d-block">
+                                        Bulk send
+                                    </label>
+                                    <div className="form-check form-switch mt-2">
+                                        <input
+                                            className="form-check-input"
+                                            type="checkbox"
+                                            checked={
+                                                form.data.communication
+                                                    .allow_bulk
+                                            }
+                                            onChange={(event) =>
+                                                updateCommunication(
+                                                    (current) => ({
+                                                        ...current,
+                                                        allow_bulk:
+                                                            event.target.checked,
+                                                    }),
+                                                )
+                                            }
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="alert alert-light border mt-4 mb-0">
+                                These credentials are stored per school tenant,
+                                so each school can control its own messaging
+                                setup independently.
+                            </div>
+
+                            <div className="card border-0 bg-light mt-4">
+                                <div className="card-body">
+                                    <div className="d-flex justify-content-between align-items-start mb-3">
+                                        <div>
+                                            <h3 className="h5 mb-1">
+                                                WhatsApp settings
+                                            </h3>
+                                            <p className="mb-0 text-muted small">
+                                                Use your school business number
+                                                and API credentials for direct
+                                                WhatsApp delivery.
+                                            </p>
+                                        </div>
+                                        <div className="form-check form-switch">
+                                            <input
+                                                className="form-check-input"
+                                                type="checkbox"
+                                                checked={
+                                                    form.data.communication
+                                                        .whatsapp.enabled
+                                                }
+                                                onChange={(event) =>
+                                                    updateWhatsapp(
+                                                        (current) => ({
+                                                            ...current,
+                                                            enabled:
+                                                                event.target
+                                                                    .checked,
+                                                        }),
+                                                    )
+                                                }
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="row g-3">
+                                        <div className="col-md-6">
+                                            <label className="form-label">
+                                                Business number
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                value={
+                                                    form.data.communication
+                                                        .whatsapp
+                                                        .business_number
+                                                }
+                                                onChange={(event) =>
+                                                    updateWhatsapp(
+                                                        (current) => ({
+                                                            ...current,
+                                                            business_number:
+                                                                event.target
+                                                                    .value,
+                                                        }),
+                                                    )
+                                                }
+                                                placeholder="+919999999999"
+                                            />
+                                        </div>
+                                        <div className="col-md-6">
+                                            <label className="form-label">
+                                                Default country code
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                value={
+                                                    form.data.communication
+                                                        .whatsapp
+                                                        .default_country_code
+                                                }
+                                                onChange={(event) =>
+                                                    updateWhatsapp(
+                                                        (current) => ({
+                                                            ...current,
+                                                            default_country_code:
+                                                                event.target
+                                                                    .value,
+                                                        }),
+                                                    )
+                                                }
+                                                placeholder="+91"
+                                            />
+                                        </div>
+                                        <div className="col-12">
+                                            <label className="form-label">
+                                                API URL
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                value={
+                                                    form.data.communication
+                                                        .whatsapp.api_url
+                                                }
+                                                onChange={(event) =>
+                                                    updateWhatsapp(
+                                                        (current) => ({
+                                                            ...current,
+                                                            api_url:
+                                                                event.target
+                                                                    .value,
+                                                        }),
+                                                    )
+                                                }
+                                                placeholder="https://graph.facebook.com/..."
+                                            />
+                                        </div>
+                                        <div className="col-md-6">
+                                            <label className="form-label">
+                                                Access token
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                type="password"
+                                                value={
+                                                    form.data.communication
+                                                        .whatsapp.access_token
+                                                }
+                                                onChange={(event) =>
+                                                    updateWhatsapp(
+                                                        (current) => ({
+                                                            ...current,
+                                                            access_token:
+                                                                event.target
+                                                                    .value,
+                                                        }),
+                                                    )
+                                                }
+                                            />
+                                        </div>
+                                        <div className="col-md-6">
+                                            <label className="form-label">
+                                                Template namespace
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                value={
+                                                    form.data.communication
+                                                        .whatsapp
+                                                        .template_namespace
+                                                }
+                                                onChange={(event) =>
+                                                    updateWhatsapp(
+                                                        (current) => ({
+                                                            ...current,
+                                                            template_namespace:
+                                                                event.target
+                                                                    .value,
+                                                        }),
+                                                    )
+                                                }
+                                                placeholder="school_alerts"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="card border-0 bg-light mt-4">
+                                <div className="card-body">
+                                    <div className="d-flex justify-content-between align-items-start mb-3">
+                                        <div>
+                                            <h3 className="h5 mb-1">
+                                                Email settings
+                                            </h3>
+                                            <p className="mb-0 text-muted small">
+                                                Add the sending mailbox and SMTP
+                                                credentials used for notices,
+                                                reminders, and outreach.
+                                            </p>
+                                        </div>
+                                        <div className="form-check form-switch">
+                                            <input
+                                                className="form-check-input"
+                                                type="checkbox"
+                                                checked={
+                                                    form.data.communication
+                                                        .email.enabled
+                                                }
+                                                onChange={(event) =>
+                                                    updateEmail((current) => ({
+                                                        ...current,
+                                                        enabled:
+                                                            event.target.checked,
+                                                    }))
+                                                }
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="row g-3">
+                                        <div className="col-md-4">
+                                            <label className="form-label">
+                                                Provider
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                value={
+                                                    form.data.communication
+                                                        .email.provider
+                                                }
+                                                onChange={(event) =>
+                                                    updateEmail((current) => ({
+                                                        ...current,
+                                                        provider:
+                                                            event.target.value,
+                                                    }))
+                                                }
+                                                placeholder="Google Workspace"
+                                            />
+                                        </div>
+                                        <div className="col-md-4">
+                                            <label className="form-label">
+                                                From name
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                value={
+                                                    form.data.communication
+                                                        .email.from_name
+                                                }
+                                                onChange={(event) =>
+                                                    updateEmail((current) => ({
+                                                        ...current,
+                                                        from_name:
+                                                            event.target.value,
+                                                    }))
+                                                }
+                                                placeholder="GGSSS Mandar"
+                                            />
+                                        </div>
+                                        <div className="col-md-4">
+                                            <label className="form-label">
+                                                From address
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                type="email"
+                                                value={
+                                                    form.data.communication
+                                                        .email.from_address
+                                                }
+                                                onChange={(event) =>
+                                                    updateEmail((current) => ({
+                                                        ...current,
+                                                        from_address:
+                                                            event.target.value,
+                                                    }))
+                                                }
+                                                placeholder="notices@school.test"
+                                            />
+                                        </div>
+                                        <div className="col-md-4">
+                                            <label className="form-label">
+                                                Reply-to email
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                type="email"
+                                                value={
+                                                    form.data.communication
+                                                        .email.reply_to
+                                                }
+                                                onChange={(event) =>
+                                                    updateEmail((current) => ({
+                                                        ...current,
+                                                        reply_to:
+                                                            event.target.value,
+                                                    }))
+                                                }
+                                                placeholder="office@school.test"
+                                            />
+                                        </div>
+                                        <div className="col-md-4">
+                                            <label className="form-label">
+                                                SMTP host
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                value={
+                                                    form.data.communication
+                                                        .email.smtp_host
+                                                }
+                                                onChange={(event) =>
+                                                    updateEmail((current) => ({
+                                                        ...current,
+                                                        smtp_host:
+                                                            event.target.value,
+                                                    }))
+                                                }
+                                                placeholder="smtp.gmail.com"
+                                            />
+                                        </div>
+                                        <div className="col-md-4">
+                                            <label className="form-label">
+                                                SMTP port
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                value={
+                                                    form.data.communication
+                                                        .email.smtp_port
+                                                }
+                                                onChange={(event) =>
+                                                    updateEmail((current) => ({
+                                                        ...current,
+                                                        smtp_port:
+                                                            event.target.value,
+                                                    }))
+                                                }
+                                                placeholder="587"
+                                            />
+                                        </div>
+                                        <div className="col-md-6">
+                                            <label className="form-label">
+                                                SMTP username
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                value={
+                                                    form.data.communication
+                                                        .email.smtp_username
+                                                }
+                                                onChange={(event) =>
+                                                    updateEmail((current) => ({
+                                                        ...current,
+                                                        smtp_username:
+                                                            event.target.value,
+                                                    }))
+                                                }
+                                            />
+                                        </div>
+                                        <div className="col-md-6">
+                                            <label className="form-label">
+                                                SMTP password
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                type="password"
+                                                value={
+                                                    form.data.communication
+                                                        .email.smtp_password
+                                                }
+                                                onChange={(event) =>
+                                                    updateEmail((current) => ({
+                                                        ...current,
+                                                        smtp_password:
+                                                            event.target.value,
+                                                    }))
+                                                }
+                                            />
+                                        </div>
+                                        <div className="col-md-4">
+                                            <label className="form-label">
+                                                Encryption
+                                            </label>
+                                            <select
+                                                className="form-select"
+                                                value={
+                                                    form.data.communication
+                                                        .email
+                                                        .smtp_encryption
+                                                }
+                                                onChange={(event) =>
+                                                    updateEmail((current) => ({
+                                                        ...current,
+                                                        smtp_encryption:
+                                                            event.target
+                                                                .value as CommunicationSettings['email']['smtp_encryption'],
+                                                    }))
+                                                }
+                                            >
+                                                <option value="tls">TLS</option>
+                                                <option value="ssl">SSL</option>
+                                                <option value="none">
+                                                    None
+                                                </option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="card border-0 bg-light mt-4">
+                                <div className="card-body">
+                                    <div className="d-flex justify-content-between align-items-start mb-3">
+                                        <div>
+                                            <h3 className="h5 mb-1">
+                                                Twilio settings
+                                            </h3>
+                                            <p className="mb-0 text-muted small">
+                                                Save Twilio details for SMS or
+                                                WhatsApp delivery where your
+                                                school uses Twilio as the
+                                                provider.
+                                            </p>
+                                        </div>
+                                        <div className="form-check form-switch">
+                                            <input
+                                                className="form-check-input"
+                                                type="checkbox"
+                                                checked={
+                                                    form.data.communication
+                                                        .twilio.enabled
+                                                }
+                                                onChange={(event) =>
+                                                    updateTwilio(
+                                                        (current) => ({
+                                                            ...current,
+                                                            enabled:
+                                                                event.target
+                                                                    .checked,
+                                                        }),
+                                                    )
+                                                }
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="row g-3">
+                                        <div className="col-md-6">
+                                            <label className="form-label">
+                                                Account SID
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                value={
+                                                    form.data.communication
+                                                        .twilio.account_sid
+                                                }
+                                                onChange={(event) =>
+                                                    updateTwilio(
+                                                        (current) => ({
+                                                            ...current,
+                                                            account_sid:
+                                                                event.target
+                                                                    .value,
+                                                        }),
+                                                    )
+                                                }
+                                            />
+                                        </div>
+                                        <div className="col-md-6">
+                                            <label className="form-label">
+                                                Auth token
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                type="password"
+                                                value={
+                                                    form.data.communication
+                                                        .twilio.auth_token
+                                                }
+                                                onChange={(event) =>
+                                                    updateTwilio(
+                                                        (current) => ({
+                                                            ...current,
+                                                            auth_token:
+                                                                event.target
+                                                                    .value,
+                                                        }),
+                                                    )
+                                                }
+                                            />
+                                        </div>
+                                        <div className="col-md-4">
+                                            <label className="form-label">
+                                                SMS from number
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                value={
+                                                    form.data.communication
+                                                        .twilio.from_number
+                                                }
+                                                onChange={(event) =>
+                                                    updateTwilio(
+                                                        (current) => ({
+                                                            ...current,
+                                                            from_number:
+                                                                event.target
+                                                                    .value,
+                                                        }),
+                                                    )
+                                                }
+                                                placeholder="+15005550006"
+                                            />
+                                        </div>
+                                        <div className="col-md-4">
+                                            <label className="form-label">
+                                                Messaging service SID
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                value={
+                                                    form.data.communication
+                                                        .twilio
+                                                        .messaging_service_sid
+                                                }
+                                                onChange={(event) =>
+                                                    updateTwilio(
+                                                        (current) => ({
+                                                            ...current,
+                                                            messaging_service_sid:
+                                                                event.target
+                                                                    .value,
+                                                        }),
+                                                    )
+                                                }
+                                            />
+                                        </div>
+                                        <div className="col-md-4">
+                                            <label className="form-label">
+                                                WhatsApp from number
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                value={
+                                                    form.data.communication
+                                                        .twilio
+                                                        .whatsapp_from_number
+                                                }
+                                                onChange={(event) =>
+                                                    updateTwilio(
+                                                        (current) => ({
+                                                            ...current,
+                                                            whatsapp_from_number:
+                                                                event.target
+                                                                    .value,
+                                                        }),
+                                                    )
+                                                }
+                                                placeholder="whatsapp:+14155238886"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
                             <div className="mt-4">
                                 <button
                                     type="submit"
@@ -320,6 +1055,60 @@ export default function WebsiteSettingsEdit({
                                     </button>
                                 );
                             })}
+                        </div>
+                    </div>
+                </div>
+
+                <div className="card shadow-sm mt-4">
+                    <div className="card-body">
+                        <h2 className="h5 mb-3">Messaging readiness</h2>
+                        <div className="d-grid gap-2">
+                            <div className="d-flex justify-content-between">
+                                <span>Single recipient</span>
+                                <strong>
+                                    {form.data.communication.allow_single
+                                        ? 'Enabled'
+                                        : 'Disabled'}
+                                </strong>
+                            </div>
+                            <div className="d-flex justify-content-between">
+                                <span>Bulk delivery</span>
+                                <strong>
+                                    {form.data.communication.allow_bulk
+                                        ? 'Enabled'
+                                        : 'Disabled'}
+                                </strong>
+                            </div>
+                            <div className="d-flex justify-content-between">
+                                <span>Preferred channel</span>
+                                <strong className="text-capitalize">
+                                    {form.data.communication.preferred_channel}
+                                </strong>
+                            </div>
+                            <div className="d-flex justify-content-between">
+                                <span>WhatsApp</span>
+                                <strong>
+                                    {form.data.communication.whatsapp.enabled
+                                        ? 'Connected'
+                                        : 'Off'}
+                                </strong>
+                            </div>
+                            <div className="d-flex justify-content-between">
+                                <span>Email</span>
+                                <strong>
+                                    {form.data.communication.email.enabled
+                                        ? 'Connected'
+                                        : 'Off'}
+                                </strong>
+                            </div>
+                            <div className="d-flex justify-content-between">
+                                <span>Twilio</span>
+                                <strong>
+                                    {form.data.communication.twilio.enabled
+                                        ? 'Connected'
+                                        : 'Off'}
+                                </strong>
+                            </div>
                         </div>
                     </div>
                 </div>

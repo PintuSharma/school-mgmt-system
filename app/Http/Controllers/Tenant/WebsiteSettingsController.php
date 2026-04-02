@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Tenant;
 
 use App\Http\Controllers\Controller;
+use App\Support\SchoolCommunicationSettings;
 use App\Support\SchoolThemeCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
@@ -33,6 +34,7 @@ class WebsiteSettingsController extends Controller
                 'hero_description' => $tenantData['hero_description'] ?? '',
                 'admission_note' => $tenantData['admission_note'] ?? '',
                 'theme_key' => $tenantData['theme_key'] ?? 'ocean',
+                'communication' => SchoolCommunicationSettings::forTenant($tenant),
             ],
             'themes' => SchoolThemeCatalog::labels(),
             'themePalettes' => SchoolThemeCatalog::all(),
@@ -58,7 +60,39 @@ class WebsiteSettingsController extends Controller
             'hero_description' => 'nullable|string|max:1000',
             'admission_note' => 'nullable|string|max:1000',
             'theme_key' => 'required|string|in:'.implode(',', array_keys(SchoolThemeCatalog::labels())),
+            'communication' => 'nullable|array',
+            'communication.sender_name' => 'nullable|string|max:255',
+            'communication.allow_single' => 'nullable|boolean',
+            'communication.allow_bulk' => 'nullable|boolean',
+            'communication.preferred_channel' => 'nullable|string|in:whatsapp,email,twilio',
+            'communication.whatsapp' => 'nullable|array',
+            'communication.whatsapp.enabled' => 'nullable|boolean',
+            'communication.whatsapp.business_number' => 'nullable|string|max:255',
+            'communication.whatsapp.api_url' => 'nullable|string|max:500',
+            'communication.whatsapp.access_token' => 'nullable|string|max:1000',
+            'communication.whatsapp.default_country_code' => 'nullable|string|max:20',
+            'communication.whatsapp.template_namespace' => 'nullable|string|max:255',
+            'communication.email' => 'nullable|array',
+            'communication.email.enabled' => 'nullable|boolean',
+            'communication.email.provider' => 'nullable|string|max:255',
+            'communication.email.from_name' => 'nullable|string|max:255',
+            'communication.email.from_address' => 'nullable|email|max:255',
+            'communication.email.reply_to' => 'nullable|email|max:255',
+            'communication.email.smtp_host' => 'nullable|string|max:255',
+            'communication.email.smtp_port' => 'nullable|string|max:10',
+            'communication.email.smtp_username' => 'nullable|string|max:255',
+            'communication.email.smtp_password' => 'nullable|string|max:255',
+            'communication.email.smtp_encryption' => 'nullable|string|in:tls,ssl,none',
+            'communication.twilio' => 'nullable|array',
+            'communication.twilio.enabled' => 'nullable|boolean',
+            'communication.twilio.account_sid' => 'nullable|string|max:255',
+            'communication.twilio.auth_token' => 'nullable|string|max:255',
+            'communication.twilio.from_number' => 'nullable|string|max:255',
+            'communication.twilio.messaging_service_sid' => 'nullable|string|max:255',
+            'communication.twilio.whatsapp_from_number' => 'nullable|string|max:255',
         ]);
+
+        $data['communication'] = SchoolCommunicationSettings::normalize($data['communication'] ?? []);
 
         $tenantData = array_merge($tenant->data ?? [], $data);
         $tenant->update(['data' => $tenantData]);
