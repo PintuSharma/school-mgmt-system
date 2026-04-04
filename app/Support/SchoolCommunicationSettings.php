@@ -3,16 +3,39 @@
 namespace App\Support;
 
 use App\Models\Central\Tenant;
+use App\Models\Tenant\CommunicationSetting;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Schema;
+use Throwable;
 
 class SchoolCommunicationSettings
 {
     /**
      * @return array<string, mixed>
      */
-    public static function forTenant(Tenant $tenant): array
+    public static function forTenant(?Tenant $tenant = null): array
     {
-        return self::normalize(Arr::get($tenant->data ?? [], 'communication', []));
+        $currentTenantSettings = self::readCurrentTenantSettings();
+
+        if ($currentTenantSettings !== null) {
+            return self::normalize($currentTenantSettings);
+        }
+
+        if ($tenant !== null) {
+            try {
+                /** @var array<string, mixed>|null $settings */
+                $settings = $tenant->run(fn () => self::readCurrentTenantSettings());
+
+                if ($settings !== null) {
+                    return self::normalize($settings);
+                }
+            } catch (Throwable) {
+            }
+
+            return self::normalize(Arr::get($tenant->data ?? [], 'communication', []));
+        }
+
+        return self::normalize([]);
     }
 
     /**
@@ -52,6 +75,15 @@ class SchoolCommunicationSettings
                 'from_number' => '',
                 'messaging_service_sid' => '',
                 'whatsapp_from_number' => '',
+            ],
+            'social_media_ads' => [
+                'enabled' => false,
+                'facebook_page_url' => '',
+                'instagram_handle' => '',
+                'youtube_channel_url' => '',
+                'campaign_landing_url' => '',
+                'meta_pixel_id' => '',
+                'google_ads_conversion_id' => '',
             ],
         ];
     }
@@ -102,6 +134,46 @@ class SchoolCommunicationSettings
                 'messaging_service_sid' => (string) Arr::get($merged, 'twilio.messaging_service_sid', ''),
                 'whatsapp_from_number' => (string) Arr::get($merged, 'twilio.whatsapp_from_number', ''),
             ],
+            'social_media_ads' => [
+                'enabled' => (bool) Arr::get($merged, 'social_media_ads.enabled', false),
+                'facebook_page_url' => (string) Arr::get($merged, 'social_media_ads.facebook_page_url', ''),
+                'instagram_handle' => (string) Arr::get($merged, 'social_media_ads.instagram_handle', ''),
+                'youtube_channel_url' => (string) Arr::get($merged, 'social_media_ads.youtube_channel_url', ''),
+                'campaign_landing_url' => (string) Arr::get($merged, 'social_media_ads.campaign_landing_url', ''),
+                'meta_pixel_id' => (string) Arr::get($merged, 'social_media_ads.meta_pixel_id', ''),
+                'google_ads_conversion_id' => (string) Arr::get($merged, 'social_media_ads.google_ads_conversion_id', ''),
+            ],
         ];
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    protected static function readCurrentTenantSettings(): ?array
+    {
+        try {
+            if (! Schema::connection('tenant')->hasTable('communication_settings')) {
+                return null;
+            }
+
+            $settings = CommunicationSetting::query()->first();
+
+            if (! $settings) {
+                return null;
+            }
+
+            return [
+                'sender_name' => $settings->sender_name,
+                'allow_single' => $settings->allow_single,
+                'allow_bulk' => $settings->allow_bulk,
+                'preferred_channel' => $settings->preferred_channel,
+                'whatsapp' => $settings->whatsapp ?? [],
+                'email' => $settings->email ?? [],
+                'twilio' => $settings->twilio ?? [],
+                'social_media_ads' => $settings->social_media_ads ?? [],
+            ];
+        } catch (Throwable) {
+            return null;
+        }
     }
 }

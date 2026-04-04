@@ -43,6 +43,15 @@ type CommunicationSettings = {
         messaging_service_sid: string;
         whatsapp_from_number: string;
     };
+    social_media_ads: {
+        enabled: boolean;
+        facebook_page_url: string;
+        instagram_handle: string;
+        youtube_channel_url: string;
+        campaign_landing_url: string;
+        meta_pixel_id: string;
+        google_ads_conversion_id: string;
+    };
 };
 
 type WebsiteSettingsForm = {
@@ -114,6 +123,17 @@ export default function WebsiteSettingsEdit({
         updateCommunication((current) => ({
             ...current,
             twilio: updater(current.twilio),
+        }));
+    };
+
+    const updateSocialAds = (
+        updater: (
+            current: CommunicationSettings['social_media_ads'],
+        ) => CommunicationSettings['social_media_ads'],
+    ) => {
+        updateCommunication((current) => ({
+            ...current,
+            social_media_ads: updater(current.social_media_ads),
         }));
     };
 
@@ -994,6 +1014,193 @@ export default function WebsiteSettingsEdit({
                                 </div>
                             </div>
 
+                            <div className="card border-0 bg-light mt-4">
+                                <div className="card-body">
+                                    <div className="d-flex justify-content-between align-items-start mb-3">
+                                        <div>
+                                            <h3 className="h5 mb-1">
+                                                Social media advertising
+                                            </h3>
+                                            <p className="mb-0 text-muted small">
+                                                Keep your campaign links and ad
+                                                identifiers in one tenant
+                                                settings record for Facebook,
+                                                Instagram, YouTube, and landing
+                                                pages.
+                                            </p>
+                                        </div>
+                                        <div className="form-check form-switch">
+                                            <input
+                                                className="form-check-input"
+                                                type="checkbox"
+                                                checked={
+                                                    form.data.communication
+                                                        .social_media_ads
+                                                        .enabled
+                                                }
+                                                onChange={(event) =>
+                                                    updateSocialAds(
+                                                        (current) => ({
+                                                            ...current,
+                                                            enabled:
+                                                                event.target
+                                                                    .checked,
+                                                        }),
+                                                    )
+                                                }
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="row g-3">
+                                        <div className="col-md-6">
+                                            <label className="form-label">
+                                                Facebook page / ad URL
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                value={
+                                                    form.data.communication
+                                                        .social_media_ads
+                                                        .facebook_page_url
+                                                }
+                                                onChange={(event) =>
+                                                    updateSocialAds(
+                                                        (current) => ({
+                                                            ...current,
+                                                            facebook_page_url:
+                                                                event.target
+                                                                    .value,
+                                                        }),
+                                                    )
+                                                }
+                                                placeholder="https://facebook.com/your-school"
+                                            />
+                                        </div>
+                                        <div className="col-md-6">
+                                            <label className="form-label">
+                                                Instagram handle
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                value={
+                                                    form.data.communication
+                                                        .social_media_ads
+                                                        .instagram_handle
+                                                }
+                                                onChange={(event) =>
+                                                    updateSocialAds(
+                                                        (current) => ({
+                                                            ...current,
+                                                            instagram_handle:
+                                                                event.target
+                                                                    .value,
+                                                        }),
+                                                    )
+                                                }
+                                                placeholder="@your-school"
+                                            />
+                                        </div>
+                                        <div className="col-md-6">
+                                            <label className="form-label">
+                                                YouTube channel URL
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                value={
+                                                    form.data.communication
+                                                        .social_media_ads
+                                                        .youtube_channel_url
+                                                }
+                                                onChange={(event) =>
+                                                    updateSocialAds(
+                                                        (current) => ({
+                                                            ...current,
+                                                            youtube_channel_url:
+                                                                event.target
+                                                                    .value,
+                                                        }),
+                                                    )
+                                                }
+                                                placeholder="https://youtube.com/@your-school"
+                                            />
+                                        </div>
+                                        <div className="col-md-6">
+                                            <label className="form-label">
+                                                Campaign landing URL
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                value={
+                                                    form.data.communication
+                                                        .social_media_ads
+                                                        .campaign_landing_url
+                                                }
+                                                onChange={(event) =>
+                                                    updateSocialAds(
+                                                        (current) => ({
+                                                            ...current,
+                                                            campaign_landing_url:
+                                                                event.target
+                                                                    .value,
+                                                        }),
+                                                    )
+                                                }
+                                                placeholder="https://school.test/admissions"
+                                            />
+                                        </div>
+                                        <div className="col-md-6">
+                                            <label className="form-label">
+                                                Meta pixel ID
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                value={
+                                                    form.data.communication
+                                                        .social_media_ads
+                                                        .meta_pixel_id
+                                                }
+                                                onChange={(event) =>
+                                                    updateSocialAds(
+                                                        (current) => ({
+                                                            ...current,
+                                                            meta_pixel_id:
+                                                                event.target
+                                                                    .value,
+                                                        }),
+                                                    )
+                                                }
+                                                placeholder="META-PIXEL-123"
+                                            />
+                                        </div>
+                                        <div className="col-md-6">
+                                            <label className="form-label">
+                                                Google Ads conversion ID
+                                            </label>
+                                            <input
+                                                className="form-control"
+                                                value={
+                                                    form.data.communication
+                                                        .social_media_ads
+                                                        .google_ads_conversion_id
+                                                }
+                                                onChange={(event) =>
+                                                    updateSocialAds(
+                                                        (current) => ({
+                                                            ...current,
+                                                            google_ads_conversion_id:
+                                                                event.target
+                                                                    .value,
+                                                        }),
+                                                    )
+                                                }
+                                                placeholder="AW-123456789"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
                             <div className="mt-4">
                                 <button
                                     type="submit"
@@ -1106,6 +1313,15 @@ export default function WebsiteSettingsEdit({
                                 <strong>
                                     {form.data.communication.twilio.enabled
                                         ? 'Connected'
+                                        : 'Off'}
+                                </strong>
+                            </div>
+                            <div className="d-flex justify-content-between">
+                                <span>Social ads</span>
+                                <strong>
+                                    {form.data.communication.social_media_ads
+                                        .enabled
+                                        ? 'Configured'
                                         : 'Off'}
                                 </strong>
                             </div>

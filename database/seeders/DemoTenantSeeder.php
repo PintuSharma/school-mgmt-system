@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Central\Plan;
 use App\Models\Central\Subscription;
 use App\Models\Central\Tenant;
+use App\Models\Tenant\CommunicationSetting;
 use App\Models\Tenant\User as TenantUser;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Artisan;
@@ -96,6 +97,53 @@ class DemoTenantSeeder extends Seeder
                 TenantRoleAndPermissionSeeder::class,
                 TenantClassSeeder::class,
             ]);
+
+            CommunicationSetting::query()->updateOrCreate(
+                ['id' => 1],
+                [
+                    'sender_name' => 'GGSSS Mandar Office',
+                    'allow_single' => true,
+                    'allow_bulk' => true,
+                    'preferred_channel' => 'whatsapp',
+                    'whatsapp' => [
+                        'enabled' => true,
+                        'business_number' => '+91 94140 22118',
+                        'api_url' => 'https://graph.facebook.com/v20.0/123456789/messages',
+                        'access_token' => 'demo-whatsapp-token',
+                        'default_country_code' => '+91',
+                        'template_namespace' => 'ggsss_mandar_alerts',
+                    ],
+                    'email' => [
+                        'enabled' => true,
+                        'provider' => 'Google Workspace',
+                        'from_name' => 'GGSSS Mandar',
+                        'from_address' => 'notices@ggsssmandar.test',
+                        'reply_to' => 'office@ggsssmandar.test',
+                        'smtp_host' => 'smtp.gmail.com',
+                        'smtp_port' => '587',
+                        'smtp_username' => 'notices@ggsssmandar.test',
+                        'smtp_password' => 'demo-email-password',
+                        'smtp_encryption' => 'tls',
+                    ],
+                    'twilio' => [
+                        'enabled' => true,
+                        'account_sid' => 'ACXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
+                        'auth_token' => 'demo-twilio-token',
+                        'from_number' => '+15005550006',
+                        'messaging_service_sid' => 'MGXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX',
+                        'whatsapp_from_number' => 'whatsapp:+14155238886',
+                    ],
+                    'social_media_ads' => [
+                        'enabled' => true,
+                        'facebook_page_url' => 'https://facebook.com/ggsssmandar',
+                        'instagram_handle' => '@ggsssmandar',
+                        'youtube_channel_url' => 'https://youtube.com/@ggsssmandar',
+                        'campaign_landing_url' => 'https://ggsssmandar.test/admissions',
+                        'meta_pixel_id' => 'META-PIXEL-DEMO',
+                        'google_ads_conversion_id' => 'AW-DEMO-123456',
+                    ],
+                ]
+            );
 
             TenantUser::updateOrCreate([
                 'email' => $adminEmail,

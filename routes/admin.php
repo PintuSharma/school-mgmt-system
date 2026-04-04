@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\AnnouncementController;
+use App\Http\Controllers\Admin\CommunicationSettingController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\BlogController;
 use App\Http\Controllers\Admin\FeatureController;
@@ -19,6 +21,10 @@ Route::middleware(['web', 'central.domain', 'auth'])
         Route::get('school-website-requests', [SchoolWebsiteRequestController::class, 'index'])->name('school-website-requests.index');
         Route::get('school-website-requests/{schoolWebsiteRequest}/edit', [SchoolWebsiteRequestController::class, 'edit'])->name('school-website-requests.edit');
         Route::post('school-website-requests/{schoolWebsiteRequest}/approve', [SchoolWebsiteRequestController::class, 'approve'])->name('school-website-requests.approve');
+        Route::get('announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
+        Route::post('announcements', [AnnouncementController::class, 'store'])->name('announcements.store');
+        Route::get('communication-settings', [CommunicationSettingController::class, 'edit'])->name('communication-settings.edit');
+        Route::patch('communication-settings', [CommunicationSettingController::class, 'update'])->name('communication-settings.update');
         Route::get('tenants', [TenantController::class, 'index'])->name('tenants.index');
         Route::get('tenants/create', [TenantController::class, 'create'])->name('tenants.create');
         Route::post('tenants', [TenantController::class, 'store'])->name('tenants.store');

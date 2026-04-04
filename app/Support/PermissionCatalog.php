@@ -19,6 +19,7 @@ class PermissionCatalog
             'admin.plans.manage',
             'admin.blogs.manage',
             'admin.school-website-requests.manage',
+            'admin.announcements.manage',
         ];
     }
 

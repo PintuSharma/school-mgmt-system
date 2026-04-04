@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Tenant;
 
 use App\Http\Controllers\Controller;
+use App\Models\Tenant\CommunicationSetting;
 use App\Support\SchoolCommunicationSettings;
 use App\Support\SchoolThemeCatalog;
 use Illuminate\Http\Request;
@@ -90,9 +91,31 @@ class WebsiteSettingsController extends Controller
             'communication.twilio.from_number' => 'nullable|string|max:255',
             'communication.twilio.messaging_service_sid' => 'nullable|string|max:255',
             'communication.twilio.whatsapp_from_number' => 'nullable|string|max:255',
+            'communication.social_media_ads' => 'nullable|array',
+            'communication.social_media_ads.enabled' => 'nullable|boolean',
+            'communication.social_media_ads.facebook_page_url' => 'nullable|string|max:500',
+            'communication.social_media_ads.instagram_handle' => 'nullable|string|max:255',
+            'communication.social_media_ads.youtube_channel_url' => 'nullable|string|max:500',
+            'communication.social_media_ads.campaign_landing_url' => 'nullable|string|max:500',
+            'communication.social_media_ads.meta_pixel_id' => 'nullable|string|max:255',
+            'communication.social_media_ads.google_ads_conversion_id' => 'nullable|string|max:255',
         ]);
 
         $data['communication'] = SchoolCommunicationSettings::normalize($data['communication'] ?? []);
+
+        CommunicationSetting::query()->updateOrCreate(
+            ['id' => 1],
+            [
+                'sender_name' => $data['communication']['sender_name'],
+                'allow_single' => $data['communication']['allow_single'],
+                'allow_bulk' => $data['communication']['allow_bulk'],
+                'preferred_channel' => $data['communication']['preferred_channel'],
+                'whatsapp' => $data['communication']['whatsapp'],
+                'email' => $data['communication']['email'],
+                'twilio' => $data['communication']['twilio'],
+                'social_media_ads' => $data['communication']['social_media_ads'],
+            ]
+        );
 
         $tenantData = array_merge($tenant->data ?? [], $data);
         $tenant->update(['data' => $tenantData]);
