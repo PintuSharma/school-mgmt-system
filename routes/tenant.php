@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Tenant\AttendanceController;
+use App\Http\Controllers\Tenant\AnnouncementController;
 use App\Http\Controllers\Tenant\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Tenant\BlogController;
 use App\Http\Controllers\Tenant\BoardResultController;
@@ -84,6 +85,8 @@ Route::middleware([
         Route::post('classes', [ClassController::class, 'store'])->middleware('role_or_permission:admin|tenant.classes.manage,tenant')->name('tenant.classes.store');
         Route::get('subjects', [SubjectController::class, 'index'])->middleware('permission:tenant.subjects.view,tenant')->name('tenant.subjects.index');
         Route::get('attendance', [AttendanceController::class, 'index'])->middleware('permission:tenant.attendance.view,tenant')->name('tenant.attendance.index');
+        Route::get('announcements', [AnnouncementController::class, 'index'])->middleware('permission:tenant.announcements.view,tenant')->name('tenant.announcements.index');
+        Route::post('announcements', [AnnouncementController::class, 'store'])->middleware('permission:tenant.announcements.manage,tenant')->name('tenant.announcements.store');
         Route::get('fees', [FeeController::class, 'index'])->middleware('permission:tenant.fees.view,tenant')->name('tenant.fees.index');
         Route::get('exams', [ExamController::class, 'index'])->middleware('permission:tenant.exams.view,tenant')->name('tenant.exams.index');
         Route::middleware(['tenant.feature:board-result-live-fetch'])->group(function () {
