@@ -10,10 +10,13 @@ use App\Support\StudentSpreadsheetImporter;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -36,6 +39,8 @@ class StudentController extends Controller
 
         $students = Student::query()
             ->with('schoolClass:id,name,section')
+            ->leftJoin('classes', 'students.class_id', '=', 'classes.id')
+            ->select('students.*')
             ->when($search !== null, function ($query) use ($search): void {
                 $query->where(function ($studentQuery) use ($search): void {
                     $studentQuery
@@ -44,10 +49,13 @@ class StudentController extends Controller
                         ->orWhere('email', 'like', "%{$search}%")
                         ->orWhere('admission_number', 'like', "%{$search}%")
                         ->orWhere('father_name', 'like', "%{$search}%")
-                        ->orWhere('mother_name', 'like', "%{$search}%");
+                        ->orWhere('mother_name', 'like', "%{$search}%")
+                        ->orWhere('contact_number', 'like', "%{$search}%")
+                        ->orWhere('student_nic_code', 'like', "%{$search}%")
+                        ->orWhere('apaar_id', 'like', "%{$search}%");
                 });
             })
-            ->orderBy('first_name')
+            ->tap(fn (Builder $query) => $this->applyClassWiseOrdering($query))
             ->paginate(12)
             ->withQueryString()
             ->through(fn (Student $student) => $this->studentPayload($student));
@@ -57,6 +65,7 @@ class StudentController extends Controller
             'routes' => [
                 'import' => $canManage ? route('tenant.students.import') : null,
                 'create' => $canManage ? route('tenant.students.create') : null,
+                'id_cards' => route('tenant.students.id-cards.index'),
             ],
             'can_manage' => $canManage,
             'filters' => [
@@ -129,7 +138,7 @@ class StudentController extends Controller
     {
         $validated = $request->validate($this->rules($student));
 
-        $student->update($this->normalizeStudentFormPayload($validated));
+        $student->update($this->normalizeStudentFormPayload($validated, $student));
 
         return Redirect::route('tenant.students.index')->with('success', 'Student updated successfully.');
     }
@@ -219,8 +228,11 @@ class StudentController extends Controller
             'gender' => $student->gender,
             'date_of_birth' => $student->date_of_birth?->format('d M Y'),
             'is_active' => $student->is_active,
+            'contact_number' => $student->contact_number,
+            'student_nic_code' => $student->student_nic_code,
             'class_name' => $student->schoolClass?->name,
             'section' => $student->schoolClass?->section,
+            'photo_url' => $this->browserImageUrl($student->photo_url),
             'edit_url' => route('tenant.students.edit', $student),
         ];
     }
@@ -240,6 +252,11 @@ class StudentController extends Controller
             'gender' => $student->gender ?? '',
             'father_name' => $student->father_name ?? '',
             'mother_name' => $student->mother_name ?? '',
+            'contact_number' => $student->contact_number ?? '',
+            'student_nic_code' => $student->student_nic_code ?? '',
+            'apaar_id' => $student->apaar_id ?? '',
+            'existing_photo_url' => $this->browserImageUrl($student->photo_url),
+            'photo' => null,
             'late_status' => $student->late_status ?? '',
             'class_roll_no' => $student->class_roll_no ?? '',
             'exam_roll_number' => $student->exam_roll_number ?? '',
@@ -275,6 +292,11 @@ class StudentController extends Controller
             'gender' => '',
             'father_name' => '',
             'mother_name' => '',
+            'contact_number' => '',
+            'student_nic_code' => '',
+            'apaar_id' => '',
+            'existing_photo_url' => null,
+            'photo' => null,
             'late_status' => '',
             'class_roll_no' => '',
             'exam_roll_number' => '',
@@ -301,7 +323,14 @@ class StudentController extends Controller
     protected function classOptions(): array
     {
         return SchoolClass::query()
-            ->orderBy('name')
+            ->orderByRaw(
+                "CASE
+                    WHEN COALESCE(NULLIF(grade_en, ''), NULLIF(name_en, ''), NULLIF(grade, ''), name) REGEXP '^[0-9]+'
+                        THEN CAST(COALESCE(NULLIF(grade_en, ''), NULLIF(name_en, ''), NULLIF(grade, ''), name) AS UNSIGNED)
+                    ELSE 999
+                END"
+            )
+            ->orderByRaw("COALESCE(NULLIF(grade_en, ''), NULLIF(name_en, ''), NULLIF(grade, ''), name)")
             ->orderBy('section')
             ->get()
             ->map(fn (SchoolClass $class) => [
@@ -327,6 +356,11 @@ class StudentController extends Controller
             'gender' => ['nullable', 'string', 'max:50'],
             'father_name' => ['nullable', 'string', 'max:255'],
             'mother_name' => ['nullable', 'string', 'max:255'],
+            'contact_number' => ['nullable', 'string', 'max:32'],
+            'student_nic_code' => ['nullable', 'string', 'max:255', Rule::unique('students', 'student_nic_code')->ignore($student?->id)],
+            'apaar_id' => ['nullable', 'string', 'max:255'],
+            'existing_photo_url' => ['nullable', 'string', 'max:2048'],
+            'photo' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'late_status' => ['nullable', 'string', 'max:255'],
             'class_roll_no' => ['nullable', 'string', 'max:255'],
             'exam_roll_number' => ['nullable', 'string', 'max:255'],
@@ -350,8 +384,14 @@ class StudentController extends Controller
     /**
      * @return array<string, mixed>
      */
-    protected function normalizeStudentFormPayload(array $payload): array
+    protected function normalizeStudentFormPayload(array $payload, ?Student $student = null): array
     {
+        $photoUrl = $this->syncStudentPhoto(
+            $payload['existing_photo_url'] ?? null,
+            $payload['photo'] ?? null,
+            $student?->photo_url,
+        );
+
         return [
             'first_name' => $this->cleanString($payload['first_name'] ?? null) ?? 'Student',
             'last_name' => $this->cleanString($payload['last_name'] ?? null) ?? '',
@@ -362,6 +402,10 @@ class StudentController extends Controller
             'gender' => $this->cleanString($payload['gender'] ?? null),
             'father_name' => $this->cleanString($payload['father_name'] ?? null),
             'mother_name' => $this->cleanString($payload['mother_name'] ?? null),
+            'contact_number' => $this->cleanPhone($payload['contact_number'] ?? null),
+            'student_nic_code' => $this->cleanString($payload['student_nic_code'] ?? null),
+            'apaar_id' => $this->cleanString($payload['apaar_id'] ?? null),
+            'photo_url' => $photoUrl,
             'late_status' => $this->cleanString($payload['late_status'] ?? null),
             'class_roll_no' => $this->cleanString($payload['class_roll_no'] ?? null),
             'exam_roll_number' => $this->cleanString($payload['exam_roll_number'] ?? null),
@@ -397,6 +441,9 @@ class StudentController extends Controller
             'father_name' => ['nullable', 'string', 'max:255'],
             'mother_name' => ['nullable', 'string', 'max:255'],
             'gender' => ['nullable', 'string', 'max:50'],
+            'contact_number' => ['nullable', 'string', 'max:32'],
+            'student_nic_code' => ['nullable', 'string', 'max:255'],
+            'apaar_id' => ['nullable', 'string', 'max:255'],
             'dob' => ['nullable'],
             'class_roll_no' => ['nullable', 'string', 'max:255'],
             'exam_roll_number' => ['nullable', 'string', 'max:255'],
@@ -435,6 +482,9 @@ class StudentController extends Controller
             'late_status' => $this->cleanString($row['late_status'] ?? null),
             'father_name' => $this->cleanString($row['father_name'] ?? null),
             'mother_name' => $this->cleanString($row['mother_name'] ?? null),
+            'contact_number' => $this->cleanPhone($row['contact_number'] ?? ($row['phone'] ?? null)),
+            'student_nic_code' => $this->cleanString($row['student_nic_code'] ?? null),
+            'apaar_id' => $this->cleanString($row['apaar_id'] ?? null),
             'class_roll_no' => $this->cleanString($row['class_roll_no'] ?? null),
             'exam_roll_number' => $this->cleanString($row['exam_roll_number'] ?? null),
             'total_working_days' => $this->normalizeInteger($row['total_working_days'] ?? null),
@@ -453,6 +503,77 @@ class StudentController extends Controller
             'is_active' => true,
             'class_id' => $this->resolveClassId($row['class'] ?? null, $row['section'] ?? null),
         ];
+    }
+
+    protected function syncStudentPhoto(mixed $keptValue, mixed $uploadedFile, ?string $currentUrl): ?string
+    {
+        $keepExisting = is_string($keptValue) ? $this->normalizeStoredImageUrl($keptValue) : null;
+
+        if ($uploadedFile instanceof UploadedFile) {
+            if ($currentUrl) {
+                $this->deleteStoredImage($currentUrl);
+            }
+
+            return '/storage/'.$this->storeUploadedImage($uploadedFile, 'students');
+        }
+
+        if ($keepExisting !== null) {
+            return $keepExisting;
+        }
+
+        if ($currentUrl) {
+            $this->deleteStoredImage($currentUrl);
+        }
+
+        return null;
+    }
+
+    protected function storeUploadedImage(UploadedFile $uploadedImage, string $folder): string
+    {
+        $tenantKey = (string) (tenant()?->id ?? 'default');
+        $extension = $uploadedImage->getClientOriginalExtension() ?: $uploadedImage->extension() ?: 'jpg';
+        $filename = Str::uuid()->toString().'.'.$extension;
+
+        return $uploadedImage->storeAs(
+            "students/{$tenantKey}/{$folder}",
+            $filename,
+            'public',
+        );
+    }
+
+    protected function deleteStoredImage(string $imageUrl): void
+    {
+        if (! str_starts_with($imageUrl, '/storage/')) {
+            return;
+        }
+
+        Storage::disk('public')->delete(Str::after($imageUrl, '/storage/'));
+    }
+
+    protected function normalizeStoredImageUrl(?string $imageUrl): ?string
+    {
+        $imageUrl = trim((string) $imageUrl);
+
+        return $imageUrl !== '' ? $imageUrl : null;
+    }
+
+    protected function browserImageUrl(?string $imageUrl): ?string
+    {
+        $imageUrl = $this->normalizeStoredImageUrl($imageUrl);
+
+        if ($imageUrl === null) {
+            return null;
+        }
+
+        if (Str::startsWith($imageUrl, ['http://', 'https://', '//', 'data:'])) {
+            return $imageUrl;
+        }
+
+        if (Str::startsWith($imageUrl, '/storage/')) {
+            return tenant_asset(Str::after($imageUrl, '/storage/'));
+        }
+
+        return asset(ltrim($imageUrl, '/'));
     }
 
     protected function normalizeImportedUserPayload(array $row, array $studentPayload): array
@@ -656,6 +777,22 @@ class StudentController extends Controller
         }
 
         return max(0, (int) round((float) $cleaned));
+    }
+
+    protected function applyClassWiseOrdering(Builder $query): void
+    {
+        $query
+            ->orderByRaw(
+                "CASE
+                    WHEN COALESCE(NULLIF(classes.grade_en, ''), NULLIF(classes.name_en, ''), NULLIF(classes.grade, ''), classes.name) REGEXP '^[0-9]+'
+                        THEN CAST(COALESCE(NULLIF(classes.grade_en, ''), NULLIF(classes.name_en, ''), NULLIF(classes.grade, ''), classes.name) AS UNSIGNED)
+                    ELSE 999
+                END"
+            )
+            ->orderByRaw("COALESCE(NULLIF(classes.grade_en, ''), NULLIF(classes.name_en, ''), NULLIF(classes.grade, ''), classes.name)")
+            ->orderBy('classes.section')
+            ->orderBy('students.first_name')
+            ->orderBy('students.last_name');
     }
 
     /**

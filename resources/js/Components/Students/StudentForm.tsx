@@ -14,6 +14,11 @@ type StudentFormValues = {
     gender: string;
     father_name: string;
     mother_name: string;
+    contact_number: string;
+    student_nic_code: string;
+    apaar_id: string;
+    existing_photo_url: string | null;
+    photo: File | null;
     late_status: string;
     class_roll_no: string;
     exam_roll_number: string;
@@ -61,6 +66,22 @@ export default function StudentForm({
     method = 'post',
 }: Props) {
     const form = useForm(student);
+    const photoInputRef = React.useRef<HTMLInputElement | null>(null);
+    const [photoPreviewUrl, setPhotoPreviewUrl] = React.useState<string | null>(
+        student.existing_photo_url,
+    );
+
+    React.useEffect(() => {
+        if (!form.data.photo) {
+            setPhotoPreviewUrl(form.data.existing_photo_url);
+            return;
+        }
+
+        const objectUrl = URL.createObjectURL(form.data.photo);
+        setPhotoPreviewUrl(objectUrl);
+
+        return () => URL.revokeObjectURL(objectUrl);
+    }, [form.data.photo, form.data.existing_photo_url]);
 
     return (
         <div className="space-y-6">
@@ -94,11 +115,18 @@ export default function StudentForm({
                         event.preventDefault();
 
                         if (method === 'patch') {
-                            form.patch(submitUrl);
+                            form.transform((data) => ({
+                                ...data,
+                                _method: 'patch',
+                            })).post(submitUrl, {
+                                forceFormData: true,
+                            });
                             return;
                         }
 
-                        form.post(submitUrl);
+                        form.post(submitUrl, {
+                            forceFormData: true,
+                        });
                     }}
                 >
                     <Field
@@ -172,6 +200,28 @@ export default function StudentForm({
                         value={form.data.mother_name}
                         onChange={(value) => form.setData('mother_name', value)}
                         error={form.errors.mother_name}
+                    />
+                    <Field
+                        label="Contact Number"
+                        value={form.data.contact_number}
+                        onChange={(value) =>
+                            form.setData('contact_number', value)
+                        }
+                        error={form.errors.contact_number}
+                    />
+                    <Field
+                        label="Student NIC Code"
+                        value={form.data.student_nic_code}
+                        onChange={(value) =>
+                            form.setData('student_nic_code', value)
+                        }
+                        error={form.errors.student_nic_code}
+                    />
+                    <Field
+                        label="APAAR ID"
+                        value={form.data.apaar_id}
+                        onChange={(value) => form.setData('apaar_id', value)}
+                        error={form.errors.apaar_id}
                     />
                     <Field
                         label="Class Roll No"
@@ -316,6 +366,79 @@ export default function StudentForm({
                         <InputError
                             className="mt-2"
                             message={form.errors.is_active}
+                        />
+                    </div>
+
+                    <div className="md:col-span-2">
+                        <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                            Student Photo
+                        </label>
+                        <input
+                            ref={photoInputRef}
+                            className="hidden"
+                            type="file"
+                            accept=".jpg,.jpeg,.png,.webp"
+                            onChange={(event) =>
+                                form.setData(
+                                    'photo',
+                                    event.target.files?.[0] ?? null,
+                                )
+                            }
+                        />
+                        <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
+                            <button
+                                type="button"
+                                className="flex h-28 w-24 items-center justify-center overflow-hidden rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 text-xs font-semibold text-[var(--dashboard-muted)]"
+                                onClick={() => photoInputRef.current?.click()}
+                            >
+                                {photoPreviewUrl ? (
+                                    <img
+                                        src={photoPreviewUrl}
+                                        alt="Student"
+                                        className="h-full w-full object-cover"
+                                    />
+                                ) : (
+                                    <span className="px-3 text-center">
+                                        Click to upload photo
+                                    </span>
+                                )}
+                            </button>
+                            <div className="flex flex-wrap gap-3">
+                                <button
+                                    type="button"
+                                    className="inline-flex items-center justify-center rounded-[12px] border border-[var(--dashboard-line)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)]"
+                                    onClick={() => photoInputRef.current?.click()}
+                                >
+                                    {photoPreviewUrl
+                                        ? 'Change photo'
+                                        : 'Upload photo'}
+                                </button>
+                                {photoPreviewUrl ? (
+                                    <button
+                                        type="button"
+                                        className="inline-flex items-center justify-center rounded-[12px] border border-[var(--dashboard-line)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)]"
+                                        onClick={() => {
+                                            form.setData(
+                                                'existing_photo_url',
+                                                null,
+                                            );
+                                            form.setData('photo', null);
+                                            setPhotoPreviewUrl(null);
+
+                                            if (photoInputRef.current) {
+                                                photoInputRef.current.value =
+                                                    '';
+                                            }
+                                        }}
+                                    >
+                                        Remove photo
+                                    </button>
+                                ) : null}
+                            </div>
+                        </div>
+                        <InputError
+                            className="mt-2"
+                            message={form.errors.photo}
                         />
                     </div>
 

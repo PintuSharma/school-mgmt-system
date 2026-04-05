@@ -18,6 +18,7 @@ use App\Http\Controllers\Tenant\PublicSiteController;
 use App\Http\Controllers\Tenant\QuestionPaperController;
 use App\Http\Controllers\Tenant\StaffController;
 use App\Http\Controllers\Tenant\StudentController;
+use App\Http\Controllers\Tenant\StudentIdCardController;
 use App\Http\Controllers\Tenant\SubjectController;
 use App\Http\Controllers\Tenant\TimetableController;
 use App\Http\Controllers\Tenant\WebsiteSettingsController;
@@ -51,6 +52,7 @@ Route::middleware([
     Route::get('contact', [PublicSiteController::class, 'contact'])->name('tenant.website.contact');
     Route::get('board-results', [BoardResultController::class, 'publicIndex'])->name('tenant.website.board-results');
     Route::get('board-results/export/{format}', [BoardResultController::class, 'export'])->name('tenant.website.board-results.export');
+    Route::get('students/id-card/{uuid}', [StudentIdCardController::class, 'publicShow'])->name('tenant.students.id-cards.public');
     Route::get('login', [AuthenticatedSessionController::class, 'create'])->name('tenant.login');
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])->name('tenant.logout');
@@ -73,6 +75,10 @@ Route::middleware([
         Route::get('students/{student}/edit', [StudentController::class, 'edit'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.students.edit');
         Route::patch('students/{student}', [StudentController::class, 'update'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.students.update');
         Route::post('students/import', [StudentController::class, 'import'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.students.import');
+        Route::get('students/id-cards', [StudentIdCardController::class, 'index'])->middleware('permission:tenant.students.view,tenant')->name('tenant.students.id-cards.index');
+        Route::post('students/id-cards/settings', [StudentIdCardController::class, 'updateSettings'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.students.id-cards.settings');
+        Route::post('students/id-cards/{student}/photo', [StudentIdCardController::class, 'updateStudentPhoto'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.students.id-cards.photo');
+        Route::post('students/id-cards/download', [StudentIdCardController::class, 'download'])->middleware('permission:tenant.students.view,tenant')->name('tenant.students.id-cards.download');
         Route::get('staff', [StaffController::class, 'index'])->middleware('permission:tenant.staff.view,tenant')->name('tenant.staff.index');
         Route::get('staff/create', [StaffController::class, 'create'])->middleware('permission:tenant.staff.manage,tenant')->name('tenant.staff.create');
         Route::post('staff', [StaffController::class, 'store'])->middleware('permission:tenant.staff.manage,tenant')->name('tenant.staff.store');

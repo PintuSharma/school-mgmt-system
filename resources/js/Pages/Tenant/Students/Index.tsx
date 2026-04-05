@@ -4,7 +4,7 @@ import TenantLayout from '@/Layouts/TenantLayout';
 import InputError from '@/components/input-error';
 import { Spinner as CircleLoader } from '@/components/ui/spinner';
 import { Link, router, useForm } from '@inertiajs/react';
-import { FileSpreadsheet, Pencil, Plus, Search, X } from 'lucide-react';
+import { FileSpreadsheet, IdCard, Pencil, Plus, Search, X } from 'lucide-react';
 import React from 'react';
 
 type Student = {
@@ -34,6 +34,7 @@ type StudentsProps = {
     routes: {
         import: string | null;
         create: string | null;
+        id_cards?: string | null;
     };
     can_manage: boolean;
     filters: {
@@ -61,13 +62,24 @@ export default function StudentIndex({
         <div className="space-y-6">
             {can_manage && routes.create ? (
                 <div className="flex justify-end">
-                    <Link
-                        href={routes.create}
-                        className="inline-flex w-full items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-lg sm:w-auto"
-                    >
-                        <Plus className="mr-2 size-4" />
-                        Create student
-                    </Link>
+                    <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+                        {routes.id_cards ? (
+                            <Link
+                                href={routes.id_cards}
+                                className="inline-flex w-full items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline sm:w-auto"
+                            >
+                                <IdCard className="mr-2 size-4" />
+                                Generate ID cards
+                            </Link>
+                        ) : null}
+                        <Link
+                            href={routes.create}
+                            className="inline-flex w-full items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-lg sm:w-auto"
+                        >
+                            <Plus className="mr-2 size-4" />
+                            Create student
+                        </Link>
+                    </div>
                 </div>
             ) : null}
 
