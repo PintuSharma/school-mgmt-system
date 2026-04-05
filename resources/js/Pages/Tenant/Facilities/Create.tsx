@@ -1,5 +1,7 @@
 import React from 'react';
-import FacilityForm, { withTenantLayout } from '@/Components/Facilities/FacilityForm';
+import FacilityForm, {
+    withTenantLayout,
+} from '@/Components/Facilities/FacilityForm';
 
 export default function FacilitiesCreate(props: any) {
     return (
@@ -13,4 +15,5 @@ export default function FacilitiesCreate(props: any) {
     );
 }
 
-FacilitiesCreate.layout = (page: React.ReactNode) => withTenantLayout(page, 'Create Facility');
+FacilitiesCreate.layout = (page: React.ReactNode) =>
+    withTenantLayout(page, 'Create Facility');

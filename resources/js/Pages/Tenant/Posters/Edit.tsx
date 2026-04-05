@@ -16,4 +16,5 @@ export default function PostersEdit(props: any) {
     );
 }
 
-PostersEdit.layout = (page: React.ReactNode) => withTenantLayout(page, 'Edit Poster');
+PostersEdit.layout = (page: React.ReactNode) =>
+    withTenantLayout(page, 'Edit Poster');

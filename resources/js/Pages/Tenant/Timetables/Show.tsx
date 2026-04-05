@@ -51,7 +51,11 @@ type Props = {
     pdf_url: string;
 };
 
-function displayText(primary: string | null, secondary: string | null, mode: string) {
+function displayText(
+    primary: string | null,
+    secondary: string | null,
+    mode: string,
+) {
     if (mode === 'english') {
         return primary || secondary || ' ';
     }
@@ -67,7 +71,11 @@ function displayText(primary: string | null, secondary: string | null, mode: str
     return [secondary, primary].filter(Boolean).join('\n');
 }
 
-export default function TimetableShow({ timetable, index_url, pdf_url }: Props) {
+export default function TimetableShow({
+    timetable,
+    index_url,
+    pdf_url,
+}: Props) {
     return (
         <div className="space-y-6">
             <div className="flex flex-wrap justify-between gap-3">
@@ -91,26 +99,48 @@ export default function TimetableShow({ timetable, index_url, pdf_url }: Props) 
 
             <section className="rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(245,247,255,0.94))] p-6 shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(19,31,51,0.94))]">
                 <div className="text-center">
-                    <div className="text-xs font-bold uppercase tracking-[0.25em] text-[var(--dashboard-muted)]">Stored timetable preview</div>
-                    <h1 className="mt-2 text-2xl font-black text-[var(--dashboard-heading)]">{timetable.title_hi || timetable.title_en || timetable.title}</h1>
-                    {timetable.language_mode === 'bilingual' && timetable.title_en && timetable.title_hi ? (
-                        <div className="mt-1 text-sm text-[var(--dashboard-muted)]">{timetable.title_en}</div>
+                    <div className="text-xs font-bold tracking-[0.25em] text-[var(--dashboard-muted)] uppercase">
+                        Stored timetable preview
+                    </div>
+                    <h1 className="mt-2 text-2xl font-black text-[var(--dashboard-heading)]">
+                        {timetable.title_hi ||
+                            timetable.title_en ||
+                            timetable.title}
+                    </h1>
+                    {timetable.language_mode === 'bilingual' &&
+                    timetable.title_en &&
+                    timetable.title_hi ? (
+                        <div className="mt-1 text-sm text-[var(--dashboard-muted)]">
+                            {timetable.title_en}
+                        </div>
                     ) : null}
                     <div className="mt-3 flex flex-wrap items-center justify-center gap-3 text-sm text-[var(--dashboard-muted)]">
                         <span>{timetable.school_name}</span>
-                        {timetable.academic_session ? <span>Session {timetable.academic_session}</span> : null}
-                        {timetable.created_at ? <span>Saved {timetable.created_at}</span> : null}
+                        {timetable.academic_session ? (
+                            <span>Session {timetable.academic_session}</span>
+                        ) : null}
+                        {timetable.created_at ? (
+                            <span>Saved {timetable.created_at}</span>
+                        ) : null}
                     </div>
                 </div>
             </section>
 
             <div className="space-y-6">
                 {timetable.day_tables.map((day) => (
-                    <section key={day.key} className="overflow-hidden rounded-[24px] border border-[var(--dashboard-line)] bg-white shadow-[var(--dashboard-shadow)] dark:bg-slate-950">
+                    <section
+                        key={day.key}
+                        className="overflow-hidden rounded-[24px] border border-[var(--dashboard-line)] bg-white shadow-[var(--dashboard-shadow)] dark:bg-slate-950"
+                    >
                         <div className="border-b border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/70 px-5 py-4">
-                            <div className="text-lg font-bold text-[var(--dashboard-heading)]">{day.label_hi || day.label_en}</div>
-                            {timetable.language_mode === 'bilingual' && day.label_hi ? (
-                                <div className="text-sm text-[var(--dashboard-muted)]">{day.label_en}</div>
+                            <div className="text-lg font-bold text-[var(--dashboard-heading)]">
+                                {day.label_hi || day.label_en}
+                            </div>
+                            {timetable.language_mode === 'bilingual' &&
+                            day.label_hi ? (
+                                <div className="text-sm text-[var(--dashboard-muted)]">
+                                    {day.label_en}
+                                </div>
                             ) : null}
                         </div>
 
@@ -118,16 +148,30 @@ export default function TimetableShow({ timetable, index_url, pdf_url }: Props) 
                             <table className="min-w-full border-collapse">
                                 <thead>
                                     <tr className="bg-[var(--dashboard-chip)]/40">
-                                        <th className="min-w-[140px] border-b border-r border-[var(--dashboard-line)] px-4 py-3 text-left text-xs font-bold uppercase tracking-[0.2em] text-[var(--dashboard-muted)]">
+                                        <th className="min-w-[140px] border-r border-b border-[var(--dashboard-line)] px-4 py-3 text-left text-xs font-bold tracking-[0.2em] text-[var(--dashboard-muted)] uppercase">
                                             Class
                                         </th>
                                         {timetable.periods.map((period) => (
-                                            <th key={`${day.key}-period-${period.number}`} className="min-w-[150px] border-b border-r border-[var(--dashboard-line)] px-3 py-3 text-center text-xs font-bold uppercase tracking-[0.16em] text-[var(--dashboard-muted)] last:border-r-0">
-                                                <div>{period.label_hi || period.label_en}</div>
-                                                {timetable.language_mode === 'bilingual' && period.label_hi ? (
-                                                    <div className="mt-1 normal-case tracking-normal text-[10px] font-medium text-[var(--dashboard-muted)]">{period.label_en}</div>
+                                            <th
+                                                key={`${day.key}-period-${period.number}`}
+                                                className="min-w-[150px] border-r border-b border-[var(--dashboard-line)] px-3 py-3 text-center text-xs font-bold tracking-[0.16em] text-[var(--dashboard-muted)] uppercase last:border-r-0"
+                                            >
+                                                <div>
+                                                    {period.label_hi ||
+                                                        period.label_en}
+                                                </div>
+                                                {timetable.language_mode ===
+                                                    'bilingual' &&
+                                                period.label_hi ? (
+                                                    <div className="mt-1 text-[10px] font-medium tracking-normal text-[var(--dashboard-muted)] normal-case">
+                                                        {period.label_en}
+                                                    </div>
                                                 ) : null}
-                                                {period.time_range ? <div className="mt-1 normal-case tracking-normal text-[10px] font-medium text-sky-700">{period.time_range}</div> : null}
+                                                {period.time_range ? (
+                                                    <div className="mt-1 text-[10px] font-medium tracking-normal text-sky-700 normal-case">
+                                                        {period.time_range}
+                                                    </div>
+                                                ) : null}
                                             </th>
                                         ))}
                                     </tr>
@@ -135,42 +179,78 @@ export default function TimetableShow({ timetable, index_url, pdf_url }: Props) 
                                 <tbody>
                                     {day.rows.length === 0 ? (
                                         <tr>
-                                            <td colSpan={timetable.periods.length + 1} className="px-4 py-10 text-center text-sm text-[var(--dashboard-muted)]">
+                                            <td
+                                                colSpan={
+                                                    timetable.periods.length + 1
+                                                }
+                                                className="px-4 py-10 text-center text-sm text-[var(--dashboard-muted)]"
+                                            >
                                                 No entries saved for this day.
                                             </td>
                                         </tr>
                                     ) : (
                                         day.rows.map((row, rowIndex) => (
-                                            <tr key={`${day.key}-row-${rowIndex}`} className="align-top">
-                                                <td className="border-b border-r border-[var(--dashboard-line)] px-4 py-4 font-semibold text-[var(--dashboard-heading)]">
-                                                    <div>{row.class_hi || row.class_en}</div>
-                                                    {timetable.language_mode === 'bilingual' && row.class_hi ? (
-                                                        <div className="mt-1 text-xs font-medium text-[var(--dashboard-muted)]">{row.class_en}</div>
+                                            <tr
+                                                key={`${day.key}-row-${rowIndex}`}
+                                                className="align-top"
+                                            >
+                                                <td className="border-r border-b border-[var(--dashboard-line)] px-4 py-4 font-semibold text-[var(--dashboard-heading)]">
+                                                    <div>
+                                                        {row.class_hi ||
+                                                            row.class_en}
+                                                    </div>
+                                                    {timetable.language_mode ===
+                                                        'bilingual' &&
+                                                    row.class_hi ? (
+                                                        <div className="mt-1 text-xs font-medium text-[var(--dashboard-muted)]">
+                                                            {row.class_en}
+                                                        </div>
                                                     ) : null}
                                                 </td>
-                                                {row.cells.map((cell, cellIndex) => (
-                                                    <td key={`${day.key}-row-${rowIndex}-cell-${cellIndex}`} className="border-b border-r border-[var(--dashboard-line)] px-3 py-3 text-center last:border-r-0">
-                                                        {cell.has_entry ? (
-                                                            <div className="space-y-2">
-                                                                <div className="whitespace-pre-line text-sm font-semibold text-[var(--dashboard-heading)]">
-                                                                    {displayText(cell.subject_en, cell.subject_hi, timetable.language_mode)}
+                                                {row.cells.map(
+                                                    (cell, cellIndex) => (
+                                                        <td
+                                                            key={`${day.key}-row-${rowIndex}-cell-${cellIndex}`}
+                                                            className="border-r border-b border-[var(--dashboard-line)] px-3 py-3 text-center last:border-r-0"
+                                                        >
+                                                            {cell.has_entry ? (
+                                                                <div className="space-y-2">
+                                                                    <div className="text-sm font-semibold whitespace-pre-line text-[var(--dashboard-heading)]">
+                                                                        {displayText(
+                                                                            cell.subject_en,
+                                                                            cell.subject_hi,
+                                                                            timetable.language_mode,
+                                                                        )}
+                                                                    </div>
+                                                                    {cell.teacher_en ||
+                                                                    cell.teacher_hi ? (
+                                                                        <div className="text-xs whitespace-pre-line text-sky-700">
+                                                                            {displayText(
+                                                                                cell.teacher_en,
+                                                                                cell.teacher_hi,
+                                                                                timetable.language_mode,
+                                                                            )}
+                                                                        </div>
+                                                                    ) : null}
+                                                                    {cell.notes_en ||
+                                                                    cell.notes_hi ? (
+                                                                        <div className="text-[11px] whitespace-pre-line text-[var(--dashboard-muted)]">
+                                                                            {displayText(
+                                                                                cell.notes_en,
+                                                                                cell.notes_hi,
+                                                                                timetable.language_mode,
+                                                                            )}
+                                                                        </div>
+                                                                    ) : null}
                                                                 </div>
-                                                                {(cell.teacher_en || cell.teacher_hi) ? (
-                                                                    <div className="whitespace-pre-line text-xs text-sky-700">
-                                                                        {displayText(cell.teacher_en, cell.teacher_hi, timetable.language_mode)}
-                                                                    </div>
-                                                                ) : null}
-                                                                {(cell.notes_en || cell.notes_hi) ? (
-                                                                    <div className="whitespace-pre-line text-[11px] text-[var(--dashboard-muted)]">
-                                                                        {displayText(cell.notes_en, cell.notes_hi, timetable.language_mode)}
-                                                                    </div>
-                                                                ) : null}
-                                                            </div>
-                                                        ) : (
-                                                            <span className="text-xs text-[var(--dashboard-muted)]">-</span>
-                                                        )}
-                                                    </td>
-                                                ))}
+                                                            ) : (
+                                                                <span className="text-xs text-[var(--dashboard-muted)]">
+                                                                    -
+                                                                </span>
+                                                            )}
+                                                        </td>
+                                                    ),
+                                                )}
                                             </tr>
                                         ))
                                     )}
@@ -184,4 +264,6 @@ export default function TimetableShow({ timetable, index_url, pdf_url }: Props) 
     );
 }
 
-TimetableShow.layout = (page: React.ReactNode) => <TenantLayout title="Timetable Preview">{page}</TenantLayout>;
+TimetableShow.layout = (page: React.ReactNode) => (
+    <TenantLayout title="Timetable Preview">{page}</TenantLayout>
+);

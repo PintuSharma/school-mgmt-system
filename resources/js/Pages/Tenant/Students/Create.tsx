@@ -1,4 +1,6 @@
-import StudentForm, { withTenantLayout } from '@/Components/Students/StudentForm';
+import StudentForm, {
+    withTenantLayout,
+} from '@/Components/Students/StudentForm';
 import React from 'react';
 
 export default function StudentCreate(props: any) {
@@ -14,4 +16,5 @@ export default function StudentCreate(props: any) {
     );
 }
 
-StudentCreate.layout = (page: React.ReactNode) => withTenantLayout(page, 'Create Student');
+StudentCreate.layout = (page: React.ReactNode) =>
+    withTenantLayout(page, 'Create Student');

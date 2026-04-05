@@ -117,9 +117,13 @@ export default function SchoolWebsiteRequestEdit({
 
                         <hr className="border-[var(--dashboard-line)]" />
 
-                        <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">Requester</div>
+                        <div className="mb-2 text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
+                            Requester
+                        </div>
                         <div className="mb-3">
-                            <div className="font-medium text-[var(--dashboard-heading)]">{request.requester_name}</div>
+                            <div className="font-medium text-[var(--dashboard-heading)]">
+                                {request.requester_name}
+                            </div>
                             <div className="text-sm text-[var(--dashboard-muted)]">
                                 {request.requester_email}
                             </div>
@@ -130,7 +134,7 @@ export default function SchoolWebsiteRequestEdit({
                             )}
                         </div>
 
-                        <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
+                        <div className="mb-2 text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
                             Requested details
                         </div>
                         <div className="mb-2 text-sm text-[var(--dashboard-heading)]">
@@ -147,10 +151,12 @@ export default function SchoolWebsiteRequestEdit({
                         </div>
                         {request.message && (
                             <div className="mt-3 rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/60 p-3">
-                                <div className="mb-1 text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
+                                <div className="mb-1 text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
                                     Message
                                 </div>
-                                <div className="text-sm text-[var(--dashboard-heading)]">{request.message}</div>
+                                <div className="text-sm text-[var(--dashboard-heading)]">
+                                    {request.message}
+                                </div>
                             </div>
                         )}
 
@@ -286,7 +292,9 @@ export default function SchoolWebsiteRequestEdit({
                                 />
                             </div>
                             <div className="col-md-6">
-                                <label className={labelClassName}>Location</label>
+                                <label className={labelClassName}>
+                                    Location
+                                </label>
                                 <input
                                     className={inputClassName}
                                     value={form.data.location}
@@ -299,7 +307,9 @@ export default function SchoolWebsiteRequestEdit({
                                 />
                             </div>
                             <div className="col-md-6">
-                                <label className={labelClassName}>Principal</label>
+                                <label className={labelClassName}>
+                                    Principal
+                                </label>
                                 <input
                                     className={inputClassName}
                                     value={form.data.principal}
@@ -371,7 +381,9 @@ export default function SchoolWebsiteRequestEdit({
                                 />
                             </div>
                             <div className="col-md-6">
-                                <label className={labelClassName}>Hero title</label>
+                                <label className={labelClassName}>
+                                    Hero title
+                                </label>
                                 <input
                                     className={inputClassName}
                                     value={form.data.hero_title}
@@ -399,7 +411,9 @@ export default function SchoolWebsiteRequestEdit({
                                 />
                             </div>
                             <div className="col-12">
-                                <label className={labelClassName}>Overview</label>
+                                <label className={labelClassName}>
+                                    Overview
+                                </label>
                                 <textarea
                                     className={inputClassName}
                                     rows={4}
@@ -437,7 +451,9 @@ export default function SchoolWebsiteRequestEdit({
                         </h2>
                         <div className="row g-3">
                             <div className="col-md-4">
-                                <label className={labelClassName}>Admin name</label>
+                                <label className={labelClassName}>
+                                    Admin name
+                                </label>
                                 <input
                                     className={inputClassName}
                                     value={form.data.tenant_admin_name}

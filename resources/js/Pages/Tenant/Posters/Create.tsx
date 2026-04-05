@@ -15,4 +15,5 @@ export default function PostersCreate(props: any) {
     );
 }
 
-PostersCreate.layout = (page: React.ReactNode) => withTenantLayout(page, 'Create Poster');
+PostersCreate.layout = (page: React.ReactNode) =>
+    withTenantLayout(page, 'Create Poster');

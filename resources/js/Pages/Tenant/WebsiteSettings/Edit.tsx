@@ -386,8 +386,7 @@ export default function WebsiteSettingsEdit({
                                         onChange={(event) =>
                                             updateCommunication((current) => ({
                                                 ...current,
-                                                sender_name:
-                                                    event.target.value,
+                                                sender_name: event.target.value,
                                             }))
                                         }
                                         placeholder="School Office"
@@ -406,9 +405,8 @@ export default function WebsiteSettingsEdit({
                                         onChange={(event) =>
                                             updateCommunication((current) => ({
                                                 ...current,
-                                                preferred_channel:
-                                                    event.target
-                                                        .value as CommunicationSettings['preferred_channel'],
+                                                preferred_channel: event.target
+                                                    .value as CommunicationSettings['preferred_channel'],
                                             }))
                                         }
                                     >
@@ -436,7 +434,8 @@ export default function WebsiteSettingsEdit({
                                                     (current) => ({
                                                         ...current,
                                                         allow_single:
-                                                            event.target.checked,
+                                                            event.target
+                                                                .checked,
                                                     }),
                                                 )
                                             }
@@ -460,7 +459,8 @@ export default function WebsiteSettingsEdit({
                                                     (current) => ({
                                                         ...current,
                                                         allow_bulk:
-                                                            event.target.checked,
+                                                            event.target
+                                                                .checked,
                                                     }),
                                                 )
                                             }
@@ -469,20 +469,20 @@ export default function WebsiteSettingsEdit({
                                 </div>
                             </div>
 
-                            <div className="alert alert-light border mt-4 mb-0">
+                            <div className="alert alert-light mt-4 mb-0 border">
                                 These credentials are stored per school tenant,
                                 so each school can control its own messaging
                                 setup independently.
                             </div>
 
-                            <div className="card border-0 bg-light mt-4">
+                            <div className="card bg-light mt-4 border-0">
                                 <div className="card-body">
                                     <div className="d-flex justify-content-between align-items-start mb-3">
                                         <div>
                                             <h3 className="h5 mb-1">
                                                 WhatsApp settings
                                             </h3>
-                                            <p className="mb-0 text-muted small">
+                                            <p className="small mb-0 text-muted">
                                                 Use your school business number
                                                 and API credentials for direct
                                                 WhatsApp delivery.
@@ -633,14 +633,14 @@ export default function WebsiteSettingsEdit({
                                 </div>
                             </div>
 
-                            <div className="card border-0 bg-light mt-4">
+                            <div className="card bg-light mt-4 border-0">
                                 <div className="card-body">
                                     <div className="d-flex justify-content-between align-items-start mb-3">
                                         <div>
                                             <h3 className="h5 mb-1">
                                                 Email settings
                                             </h3>
-                                            <p className="mb-0 text-muted small">
+                                            <p className="small mb-0 text-muted">
                                                 Add the sending mailbox and SMTP
                                                 credentials used for notices,
                                                 reminders, and outreach.
@@ -658,7 +658,8 @@ export default function WebsiteSettingsEdit({
                                                     updateEmail((current) => ({
                                                         ...current,
                                                         enabled:
-                                                            event.target.checked,
+                                                            event.target
+                                                                .checked,
                                                     }))
                                                 }
                                             />
@@ -835,15 +836,14 @@ export default function WebsiteSettingsEdit({
                                                 className="form-select"
                                                 value={
                                                     form.data.communication
-                                                        .email
-                                                        .smtp_encryption
+                                                        .email.smtp_encryption
                                                 }
                                                 onChange={(event) =>
                                                     updateEmail((current) => ({
                                                         ...current,
-                                                        smtp_encryption:
-                                                            event.target
-                                                                .value as CommunicationSettings['email']['smtp_encryption'],
+                                                        smtp_encryption: event
+                                                            .target
+                                                            .value as CommunicationSettings['email']['smtp_encryption'],
                                                     }))
                                                 }
                                             >
@@ -858,14 +858,14 @@ export default function WebsiteSettingsEdit({
                                 </div>
                             </div>
 
-                            <div className="card border-0 bg-light mt-4">
+                            <div className="card bg-light mt-4 border-0">
                                 <div className="card-body">
                                     <div className="d-flex justify-content-between align-items-start mb-3">
                                         <div>
                                             <h3 className="h5 mb-1">
                                                 Twilio settings
                                             </h3>
-                                            <p className="mb-0 text-muted small">
+                                            <p className="small mb-0 text-muted">
                                                 Save Twilio details for SMS or
                                                 WhatsApp delivery where your
                                                 school uses Twilio as the
@@ -881,14 +881,12 @@ export default function WebsiteSettingsEdit({
                                                         .twilio.enabled
                                                 }
                                                 onChange={(event) =>
-                                                    updateTwilio(
-                                                        (current) => ({
-                                                            ...current,
-                                                            enabled:
-                                                                event.target
-                                                                    .checked,
-                                                        }),
-                                                    )
+                                                    updateTwilio((current) => ({
+                                                        ...current,
+                                                        enabled:
+                                                            event.target
+                                                                .checked,
+                                                    }))
                                                 }
                                             />
                                         </div>
@@ -906,14 +904,11 @@ export default function WebsiteSettingsEdit({
                                                         .twilio.account_sid
                                                 }
                                                 onChange={(event) =>
-                                                    updateTwilio(
-                                                        (current) => ({
-                                                            ...current,
-                                                            account_sid:
-                                                                event.target
-                                                                    .value,
-                                                        }),
-                                                    )
+                                                    updateTwilio((current) => ({
+                                                        ...current,
+                                                        account_sid:
+                                                            event.target.value,
+                                                    }))
                                                 }
                                             />
                                         </div>
@@ -929,14 +924,11 @@ export default function WebsiteSettingsEdit({
                                                         .twilio.auth_token
                                                 }
                                                 onChange={(event) =>
-                                                    updateTwilio(
-                                                        (current) => ({
-                                                            ...current,
-                                                            auth_token:
-                                                                event.target
-                                                                    .value,
-                                                        }),
-                                                    )
+                                                    updateTwilio((current) => ({
+                                                        ...current,
+                                                        auth_token:
+                                                            event.target.value,
+                                                    }))
                                                 }
                                             />
                                         </div>
@@ -951,14 +943,11 @@ export default function WebsiteSettingsEdit({
                                                         .twilio.from_number
                                                 }
                                                 onChange={(event) =>
-                                                    updateTwilio(
-                                                        (current) => ({
-                                                            ...current,
-                                                            from_number:
-                                                                event.target
-                                                                    .value,
-                                                        }),
-                                                    )
+                                                    updateTwilio((current) => ({
+                                                        ...current,
+                                                        from_number:
+                                                            event.target.value,
+                                                    }))
                                                 }
                                                 placeholder="+15005550006"
                                             />
@@ -975,14 +964,11 @@ export default function WebsiteSettingsEdit({
                                                         .messaging_service_sid
                                                 }
                                                 onChange={(event) =>
-                                                    updateTwilio(
-                                                        (current) => ({
-                                                            ...current,
-                                                            messaging_service_sid:
-                                                                event.target
-                                                                    .value,
-                                                        }),
-                                                    )
+                                                    updateTwilio((current) => ({
+                                                        ...current,
+                                                        messaging_service_sid:
+                                                            event.target.value,
+                                                    }))
                                                 }
                                             />
                                         </div>
@@ -998,14 +984,11 @@ export default function WebsiteSettingsEdit({
                                                         .whatsapp_from_number
                                                 }
                                                 onChange={(event) =>
-                                                    updateTwilio(
-                                                        (current) => ({
-                                                            ...current,
-                                                            whatsapp_from_number:
-                                                                event.target
-                                                                    .value,
-                                                        }),
-                                                    )
+                                                    updateTwilio((current) => ({
+                                                        ...current,
+                                                        whatsapp_from_number:
+                                                            event.target.value,
+                                                    }))
                                                 }
                                                 placeholder="whatsapp:+14155238886"
                                             />
@@ -1014,14 +997,14 @@ export default function WebsiteSettingsEdit({
                                 </div>
                             </div>
 
-                            <div className="card border-0 bg-light mt-4">
+                            <div className="card bg-light mt-4 border-0">
                                 <div className="card-body">
                                     <div className="d-flex justify-content-between align-items-start mb-3">
                                         <div>
                                             <h3 className="h5 mb-1">
                                                 Social media advertising
                                             </h3>
-                                            <p className="mb-0 text-muted small">
+                                            <p className="small mb-0 text-muted">
                                                 Keep your campaign links and ad
                                                 identifiers in one tenant
                                                 settings record for Facebook,
@@ -1266,7 +1249,7 @@ export default function WebsiteSettingsEdit({
                     </div>
                 </div>
 
-                <div className="card shadow-sm mt-4">
+                <div className="card mt-4 shadow-sm">
                     <div className="card-body">
                         <h2 className="h5 mb-3">Messaging readiness</h2>
                         <div className="d-grid gap-2">

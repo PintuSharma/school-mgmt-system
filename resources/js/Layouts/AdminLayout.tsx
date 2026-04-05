@@ -1,10 +1,24 @@
-import { BookText, ClipboardList, Globe2, LayoutDashboard, Megaphone, Settings2, Tags, Users } from 'lucide-react';
+import {
+    BookText,
+    ClipboardList,
+    Globe2,
+    LayoutDashboard,
+    Megaphone,
+    Settings2,
+    Tags,
+    Users,
+} from 'lucide-react';
 import React from 'react';
 import DashboardShell from '@/Components/DashboardShell';
 import admin from '@/routes/admin';
 
 const navLinks = [
-    { href: admin.dashboard(), label: 'Dashboard', icon: LayoutDashboard, exact: true },
+    {
+        href: admin.dashboard(),
+        label: 'Dashboard',
+        icon: LayoutDashboard,
+        exact: true,
+    },
     {
         href: '/admin/school-website-requests',
         label: 'Website Requests',
@@ -12,7 +26,11 @@ const navLinks = [
     },
     { href: admin.tenants.index(), label: 'Tenants', icon: Users },
     { href: '/admin/announcements', label: 'Broadcasts', icon: Megaphone },
-    { href: '/admin/communication-settings', label: 'Comm Settings', icon: Settings2 },
+    {
+        href: '/admin/communication-settings',
+        label: 'Comm Settings',
+        icon: Settings2,
+    },
     { href: '/admin/blogs', label: 'Blogs', icon: BookText },
     { href: admin.features.index(), label: 'Features', icon: Tags },
     { href: admin.plans.index(), label: 'Plans', icon: ClipboardList },

@@ -81,7 +81,11 @@ type DashboardShellProps = {
     activeItemTextClassName?: string;
 };
 
-function isPathActive(currentPath: string, targetPath: string, exact = false): boolean {
+function isPathActive(
+    currentPath: string,
+    targetPath: string,
+    exact = false,
+): boolean {
     if (targetPath === '/') {
         return currentPath === '/';
     }
@@ -90,13 +94,17 @@ function isPathActive(currentPath: string, targetPath: string, exact = false): b
         return currentPath === targetPath;
     }
 
-    return currentPath === targetPath || currentPath.startsWith(`${targetPath}/`);
+    return (
+        currentPath === targetPath || currentPath.startsWith(`${targetPath}/`)
+    );
 }
 
 function resolvePath(url: string): string {
     return new URL(
         url,
-        typeof window === 'undefined' ? 'http://localhost' : window.location.origin,
+        typeof window === 'undefined'
+            ? 'http://localhost'
+            : window.location.origin,
     ).pathname;
 }
 
@@ -116,7 +124,9 @@ export default function DashboardShell({
     const [showNotifications, setShowNotifications] = React.useState(false);
     const page = usePage<FlashProps>();
     const currentUrl = page.url ?? '/';
-    const [currentPath, setCurrentPath] = React.useState(() => resolvePath(toUrl(currentUrl)));
+    const [currentPath, setCurrentPath] = React.useState(() =>
+        resolvePath(toUrl(currentUrl)),
+    );
     const logoutUrl = currentPath.startsWith('/admin')
         ? '/admin/logout'
         : '/logout';
@@ -128,12 +138,19 @@ export default function DashboardShell({
     const getInitials = useInitials();
     const { resolvedAppearance, updateAppearance } = useAppearance();
     const visibleNavLinks = navLinks.filter((link) => {
-        const roleAllowed = !link.roles || link.roles.some((role) => userRoles.includes(role));
-        const permissionAllowed = !link.permissions || link.permissions.some((permission) => userPermissions.includes(permission));
-        const featureAllowed = !link.feature || tenantFeatures.includes(link.feature);
-        const accessAllowed = link.roles && link.permissions
-            ? roleAllowed || permissionAllowed
-            : roleAllowed && permissionAllowed;
+        const roleAllowed =
+            !link.roles || link.roles.some((role) => userRoles.includes(role));
+        const permissionAllowed =
+            !link.permissions ||
+            link.permissions.some((permission) =>
+                userPermissions.includes(permission),
+            );
+        const featureAllowed =
+            !link.feature || tenantFeatures.includes(link.feature);
+        const accessAllowed =
+            link.roles && link.permissions
+                ? roleAllowed || permissionAllowed
+                : roleAllowed && permissionAllowed;
 
         return accessAllowed && featureAllowed;
     });
@@ -207,7 +224,9 @@ export default function DashboardShell({
                             type="button"
                             onClick={() => setCollapsed((value) => !value)}
                             className="inline-flex size-10 items-center justify-center rounded-[14px] border border-[var(--dashboard-line)] bg-white/70 text-[var(--dashboard-muted)] shadow-sm dark:bg-white/5"
-                            aria-label={collapsed ? 'Open sidebar' : 'Collapse sidebar'}
+                            aria-label={
+                                collapsed ? 'Open sidebar' : 'Collapse sidebar'
+                            }
                         >
                             {collapsed ? (
                                 <ChevronRight className="size-4" />
@@ -220,7 +239,7 @@ export default function DashboardShell({
                     {!collapsed && (
                         <div className="relative px-5 py-5">
                             <div className="overflow-hidden rounded-[24px] border border-[var(--dashboard-line)] bg-[linear-gradient(135deg,rgba(255,255,255,0.88),rgba(244,238,255,0.92))] p-4 shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(135deg,rgba(23,37,61,0.96),rgba(19,31,51,0.92))]">
-                                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-[var(--dashboard-muted)]">
+                                <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.24em] text-[var(--dashboard-muted)] uppercase">
                                     <Sparkles className="size-3.5" />
                                     Premium Workspace
                                 </div>
@@ -228,7 +247,8 @@ export default function DashboardShell({
                                     Clear metrics, faster decisions.
                                 </div>
                                 <p className="mt-2 text-sm leading-6 text-[var(--dashboard-muted)]">
-                                    Everything important is surfaced in a calmer, mobile-friendly control room.
+                                    Everything important is surfaced in a
+                                    calmer, mobile-friendly control room.
                                 </p>
                             </div>
                         </div>
@@ -287,7 +307,9 @@ export default function DashboardShell({
                                                 {link.label}
                                             </div>
                                             <div className="truncate text-xs text-[var(--dashboard-sidebar-muted)]">
-                                                {isActive ? 'Currently active' : 'Open section'}
+                                                {isActive
+                                                    ? 'Currently active'
+                                                    : 'Open section'}
                                             </div>
                                         </div>
                                     )}
@@ -299,7 +321,7 @@ export default function DashboardShell({
                     {!collapsed && user && (
                         <div className="relative border-t border-[var(--dashboard-line)]/70 px-5 py-5">
                             <div className="rounded-[22px] border border-[var(--dashboard-line)] bg-white/70 p-4 dark:bg-white/5">
-                                <div className="text-[11px] font-bold uppercase tracking-[0.24em] text-[var(--dashboard-muted)]">
+                                <div className="text-[11px] font-bold tracking-[0.24em] text-[var(--dashboard-muted)] uppercase">
                                     Signed in
                                 </div>
                                 <div className="mt-2 text-sm font-semibold text-[var(--dashboard-heading)]">
@@ -323,20 +345,31 @@ export default function DashboardShell({
                                 <div className="flex min-w-0 items-center gap-3">
                                     <button
                                         type="button"
-                                        onClick={() => setMobileNavOpen((value) => !value)}
+                                        onClick={() =>
+                                            setMobileNavOpen((value) => !value)
+                                        }
                                         className="inline-flex size-11 items-center justify-center rounded-[16px] bg-black/10 ring-1 ring-white/10 lg:hidden"
-                                        aria-label={mobileNavOpen ? 'Close sidebar menu' : 'Open sidebar menu'}
+                                        aria-label={
+                                            mobileNavOpen
+                                                ? 'Close sidebar menu'
+                                                : 'Open sidebar menu'
+                                        }
                                     >
-                                        {mobileNavOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+                                        {mobileNavOpen ? (
+                                            <X className="size-5" />
+                                        ) : (
+                                            <Menu className="size-5" />
+                                        )}
                                     </button>
                                     <div className="hidden min-w-[220px] items-center gap-3 rounded-[18px] bg-black/10 px-4 py-3 ring-1 ring-white/10 md:flex">
                                         <Search className="size-4 text-white/80" />
                                         <span className="text-sm text-white/85">
-                                            Search dashboard, schools, plans, or updates
+                                            Search dashboard, schools, plans, or
+                                            updates
                                         </span>
                                     </div>
                                     <div className="min-w-0 md:hidden">
-                                        <div className="truncate text-[11px] font-semibold uppercase tracking-[0.2em] text-white/70">
+                                        <div className="truncate text-[11px] font-semibold tracking-[0.2em] text-white/70 uppercase">
                                             {panelLabel}
                                         </div>
                                         <div className="truncate text-sm font-semibold text-white">
@@ -357,7 +390,11 @@ export default function DashboardShell({
 
                                     <button
                                         type="button"
-                                        onClick={() => setShowNotifications((value) => !value)}
+                                        onClick={() =>
+                                            setShowNotifications(
+                                                (value) => !value,
+                                            )
+                                        }
                                         className="inline-flex size-10 shrink-0 items-center justify-center rounded-[14px] bg-black/10 ring-1 ring-white/10 sm:size-11 sm:rounded-[16px]"
                                         aria-label="Open notifications"
                                     >
@@ -371,9 +408,11 @@ export default function DashboardShell({
                                                 className="inline-flex size-10 shrink-0 items-center justify-center rounded-[14px] bg-black/10 ring-1 ring-white/10 sm:size-11 sm:rounded-[16px]"
                                                 aria-label="Open appearance menu"
                                             >
-                                                {resolvedAppearance === 'dark' ? (
+                                                {resolvedAppearance ===
+                                                'dark' ? (
                                                     <Moon className="size-4" />
-                                                ) : resolvedAppearance === 'eye-protection' ? (
+                                                ) : resolvedAppearance ===
+                                                  'eye-protection' ? (
                                                     <Eye className="size-4" />
                                                 ) : (
                                                     <SunMedium className="size-4" />
@@ -388,20 +427,31 @@ export default function DashboardShell({
                                                 Appearance
                                             </DropdownMenuLabel>
                                             <DropdownMenuSeparator />
-                                            {appearanceOptions.map(({ label, value, icon: Icon }) => (
-                                                <DropdownMenuItem
-                                                    key={value}
-                                                    className={clsx(
-                                                        'cursor-pointer rounded-[12px] text-[var(--dashboard-heading)]',
-                                                        resolvedAppearance === value &&
-                                                            'bg-[var(--dashboard-chip)] font-semibold',
-                                                    )}
-                                                    onClick={() => updateAppearance(value)}
-                                                >
-                                                    <Icon className="mr-2 size-4" />
-                                                    {label}
-                                                </DropdownMenuItem>
-                                            ))}
+                                            {appearanceOptions.map(
+                                                ({
+                                                    label,
+                                                    value,
+                                                    icon: Icon,
+                                                }) => (
+                                                    <DropdownMenuItem
+                                                        key={value}
+                                                        className={clsx(
+                                                            'cursor-pointer rounded-[12px] text-[var(--dashboard-heading)]',
+                                                            resolvedAppearance ===
+                                                                value &&
+                                                                'bg-[var(--dashboard-chip)] font-semibold',
+                                                        )}
+                                                        onClick={() =>
+                                                            updateAppearance(
+                                                                value,
+                                                            )
+                                                        }
+                                                    >
+                                                        <Icon className="mr-2 size-4" />
+                                                        {label}
+                                                    </DropdownMenuItem>
+                                                ),
+                                            )}
                                         </DropdownMenuContent>
                                     </DropdownMenu>
 
@@ -414,9 +464,15 @@ export default function DashboardShell({
                                                     aria-label="Open profile menu"
                                                 >
                                                     <Avatar className="size-10 sm:size-11">
-                                                        <AvatarImage src={user.avatar} alt={user.name} />
+                                                        <AvatarImage
+                                                            src={user.avatar}
+                                                            alt={user.name}
+                                                        />
                                                         <AvatarFallback className="bg-violet-100 text-violet-700">
-                                                            {getInitials(user.name ?? 'U')}
+                                                            {getInitials(
+                                                                user.name ??
+                                                                    'U',
+                                                            )}
                                                         </AvatarFallback>
                                                     </Avatar>
                                                 </button>
@@ -428,9 +484,17 @@ export default function DashboardShell({
                                                 <DropdownMenuLabel className="px-3 py-3">
                                                     <div className="flex items-center gap-3">
                                                         <Avatar className="size-11">
-                                                            <AvatarImage src={user.avatar} alt={user.name} />
+                                                            <AvatarImage
+                                                                src={
+                                                                    user.avatar
+                                                                }
+                                                                alt={user.name}
+                                                            />
                                                             <AvatarFallback className="bg-violet-100 text-violet-700">
-                                                                {getInitials(user.name ?? 'U')}
+                                                                {getInitials(
+                                                                    user.name ??
+                                                                        'U',
+                                                                )}
                                                             </AvatarFallback>
                                                         </Avatar>
                                                         <div className="min-w-0">
@@ -484,10 +548,10 @@ export default function DashboardShell({
 
                     <div className="overflow-x-hidden px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
                         <div className="relative mb-6 overflow-hidden rounded-[30px] border border-[var(--dashboard-line)] bg-[linear-gradient(135deg,rgba(255,255,255,0.92),rgba(246,240,255,0.9))] px-5 py-5 shadow-[var(--dashboard-shadow)] sm:px-6 sm:py-6 dark:bg-[linear-gradient(135deg,rgba(17,26,44,0.98),rgba(22,34,56,0.94))]">
-                            <div className="pointer-events-none absolute right-0 top-0 h-40 w-40 rounded-full bg-white/35 blur-3xl dark:bg-sky-400/10" />
+                            <div className="pointer-events-none absolute top-0 right-0 h-40 w-40 rounded-full bg-white/35 blur-3xl dark:bg-sky-400/10" />
                             <div className="relative grid gap-5 xl:grid-cols-[minmax(0,1fr)_280px] xl:items-center">
                                 <div>
-                                    <div className="inline-flex items-center gap-2 rounded-full bg-[var(--dashboard-chip)]/70 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)] ring-1 ring-[var(--dashboard-line)]">
+                                    <div className="inline-flex items-center gap-2 rounded-full bg-[var(--dashboard-chip)]/70 px-3 py-1.5 text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase ring-1 ring-[var(--dashboard-line)]">
                                         <Sparkles className="size-3.5" />
                                         {panelLabel}
                                     </div>
@@ -500,7 +564,7 @@ export default function DashboardShell({
                                 </div>
                                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
                                     <div className="rounded-[22px] bg-[var(--dashboard-chip)]/65 px-4 py-4 ring-1 ring-[var(--dashboard-line)]">
-                                        <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
+                                        <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
                                             Active section
                                         </div>
                                         <div className="mt-2 text-lg font-semibold text-[var(--dashboard-heading)]">
@@ -508,7 +572,7 @@ export default function DashboardShell({
                                         </div>
                                     </div>
                                     <div className="rounded-[22px] bg-[var(--dashboard-chip)]/65 px-4 py-4 ring-1 ring-[var(--dashboard-line)]">
-                                        <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
+                                        <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
                                             Welcome back
                                         </div>
                                         <div className="mt-2 truncate text-lg font-semibold text-[var(--dashboard-heading)]">
@@ -555,7 +619,7 @@ export default function DashboardShell({
 
                     <div className="h-full overflow-y-auto px-4 py-4 pb-8">
                         <div className="mb-4 overflow-hidden rounded-[24px] border border-[var(--dashboard-line)] bg-[linear-gradient(135deg,rgba(255,255,255,0.88),rgba(244,238,255,0.92))] p-4 shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(135deg,rgba(23,37,61,0.96),rgba(19,31,51,0.92))]">
-                            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-[var(--dashboard-muted)]">
+                            <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.24em] text-[var(--dashboard-muted)] uppercase">
                                 <Sparkles className="size-3.5" />
                                 {panelLabel}
                             </div>
@@ -611,7 +675,9 @@ export default function DashboardShell({
                                                 {link.label}
                                             </div>
                                             <div className="text-xs text-[var(--dashboard-muted)]">
-                                                {isActive ? 'Currently open' : 'Open section'}
+                                                {isActive
+                                                    ? 'Currently open'
+                                                    : 'Open section'}
                                             </div>
                                         </div>
                                     </Link>
@@ -642,7 +708,7 @@ export default function DashboardShell({
                                 key={item}
                                 className="rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/70 px-4 py-4"
                             >
-                                <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
+                                <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
                                     Alert 0{index + 1}
                                 </div>
                                 <div className="mt-2 text-sm leading-6 text-[var(--dashboard-heading)]">

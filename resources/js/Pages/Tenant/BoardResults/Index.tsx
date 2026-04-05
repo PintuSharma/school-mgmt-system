@@ -3,7 +3,14 @@ import { DashboardSection } from '@/Components/DashboardPrimitives';
 import TenantLayout from '@/Layouts/TenantLayout';
 import InputError from '@/components/input-error';
 import { Link, useForm } from '@inertiajs/react';
-import { ExternalLink, FileSpreadsheet, FileText, Image, Search, Trophy } from 'lucide-react';
+import {
+    ExternalLink,
+    FileSpreadsheet,
+    FileText,
+    Image,
+    Search,
+    Trophy,
+} from 'lucide-react';
 import React from 'react';
 
 type RecordRow = {
@@ -116,14 +123,24 @@ export default function BoardResultsIndex({
                                     });
                                 }}
                             >
-                                <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Board result spreadsheet</label>
+                                <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                                    Board result spreadsheet
+                                </label>
                                 <input
                                     className={inputClassName}
                                     type="file"
                                     accept=".xlsx,.csv,text/csv"
-                                    onChange={(event) => importForm.setData('result_file', event.target.files?.[0] ?? null)}
+                                    onChange={(event) =>
+                                        importForm.setData(
+                                            'result_file',
+                                            event.target.files?.[0] ?? null,
+                                        )
+                                    }
                                 />
-                                <InputError className="mt-2" message={importForm.errors.result_file} />
+                                <InputError
+                                    className="mt-2"
+                                    message={importForm.errors.result_file}
+                                />
 
                                 <button
                                     type="submit"
@@ -153,42 +170,93 @@ export default function BoardResultsIndex({
                                     Fetch all results from RBSE
                                 </div>
                                 <div className="grid gap-4 md:grid-cols-3">
-                                    <select className={inputClassName} value={rangeForm.data.board} onChange={(event) => rangeForm.setData('board', event.target.value)}>
+                                    <select
+                                        className={inputClassName}
+                                        value={rangeForm.data.board}
+                                        onChange={(event) =>
+                                            rangeForm.setData(
+                                                'board',
+                                                event.target.value,
+                                            )
+                                        }
+                                    >
                                         {fetch_options.boards.map((board) => (
                                             <option key={board} value={board}>
                                                 {board}
                                             </option>
                                         ))}
                                     </select>
-                                    <select className={inputClassName} value={rangeForm.data.year} onChange={(event) => rangeForm.setData('year', event.target.value)}>
+                                    <select
+                                        className={inputClassName}
+                                        value={rangeForm.data.year}
+                                        onChange={(event) =>
+                                            rangeForm.setData(
+                                                'year',
+                                                event.target.value,
+                                            )
+                                        }
+                                    >
                                         {fetch_options.years.map((year) => (
                                             <option key={year} value={year}>
                                                 {year}
                                             </option>
                                         ))}
                                     </select>
-                                    <select className={inputClassName} value={rangeForm.data.class} onChange={(event) => rangeForm.setData('class', event.target.value)}>
-                                        {fetch_options.classes.map((className) => (
-                                            <option key={className} value={className}>
-                                                {className}
-                                            </option>
-                                        ))}
+                                    <select
+                                        className={inputClassName}
+                                        value={rangeForm.data.class}
+                                        onChange={(event) =>
+                                            rangeForm.setData(
+                                                'class',
+                                                event.target.value,
+                                            )
+                                        }
+                                    >
+                                        {fetch_options.classes.map(
+                                            (className) => (
+                                                <option
+                                                    key={className}
+                                                    value={className}
+                                                >
+                                                    {className}
+                                                </option>
+                                            ),
+                                        )}
                                     </select>
                                 </div>
-                                <InputError className="mt-2" message={rangeForm.errors.board} />
-                                <InputError className="mt-2" message={rangeForm.errors.year} />
-                                <InputError className="mt-2" message={rangeForm.errors.class} />
+                                <InputError
+                                    className="mt-2"
+                                    message={rangeForm.errors.board}
+                                />
+                                <InputError
+                                    className="mt-2"
+                                    message={rangeForm.errors.year}
+                                />
+                                <InputError
+                                    className="mt-2"
+                                    message={rangeForm.errors.class}
+                                />
                                 <textarea
                                     className={`${inputClassName} min-h-32`}
                                     value={rangeForm.data.roll_ranges}
-                                    onChange={(event) => rangeForm.setData('roll_ranges', event.target.value)}
+                                    onChange={(event) =>
+                                        rangeForm.setData(
+                                            'roll_ranges',
+                                            event.target.value,
+                                        )
+                                    }
                                     placeholder={`Enter one range per line\n1833680-1833718\n2291217-2291255`}
                                 />
-                                <InputError className="mt-2" message={rangeForm.errors.roll_ranges} />
+                                <InputError
+                                    className="mt-2"
+                                    message={rangeForm.errors.roll_ranges}
+                                />
                                 <button
                                     type="submit"
                                     className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:opacity-60"
-                                    disabled={rangeForm.processing || !fetch_url}
+                                    disabled={
+                                        rangeForm.processing || !fetch_url
+                                    }
                                 >
                                     <Search className="mr-2 size-4" />
                                     Fetch all range results
@@ -198,7 +266,9 @@ export default function BoardResultsIndex({
                     </div>
                 ) : (
                     <div className="rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/45 p-5 text-sm leading-6 text-[var(--dashboard-muted)]">
-                        You can review uploaded board-result records here. Import access is limited to users with board-result management permission.
+                        You can review uploaded board-result records here.
+                        Import access is limited to users with board-result
+                        management permission.
                     </div>
                 )}
             </DashboardSection>
@@ -231,15 +301,19 @@ export default function BoardResultsIndex({
                             >
                                 <div className="flex items-start justify-between gap-4">
                                     <div>
-                                        <div className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
+                                        <div className="text-xs font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
                                             {resultSet.board} • {resultSet.year}
                                         </div>
                                         <h3 className="mt-2 text-lg font-semibold text-[var(--dashboard-heading)]">
-                                            {resultSet.school_name || 'School name not fetched yet'}
+                                            {resultSet.school_name ||
+                                                'School name not fetched yet'}
                                         </h3>
                                         <p className="mt-1 text-sm text-[var(--dashboard-muted)]">
                                             Class {resultSet.class_name}
-                                            {resultSet.school_code && !resultSet.school_code.startsWith('roll:')
+                                            {resultSet.school_code &&
+                                            !resultSet.school_code.startsWith(
+                                                'roll:',
+                                            )
                                                 ? ` • School Code ${resultSet.school_code}`
                                                 : ''}
                                         </p>
@@ -255,28 +329,49 @@ export default function BoardResultsIndex({
                                 </div>
 
                                 <div className="mt-4 flex flex-wrap gap-3 text-sm text-[var(--dashboard-muted)]">
-                                    <span>{resultSet.students_count} students</span>
-                                    <span>{resultSet.last_imported_at ? `Last imported ${resultSet.last_imported_at}` : 'Recently imported'}</span>
+                                    <span>
+                                        {resultSet.students_count} students
+                                    </span>
+                                    <span>
+                                        {resultSet.last_imported_at
+                                            ? `Last imported ${resultSet.last_imported_at}`
+                                            : 'Recently imported'}
+                                    </span>
                                 </div>
 
                                 <div className="mt-4 flex flex-wrap gap-2">
-                                    <a href={resultSet.export_urls.pdf} className="inline-flex items-center gap-2 rounded-[12px] border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 no-underline">
+                                    <a
+                                        href={resultSet.export_urls.pdf}
+                                        className="inline-flex items-center gap-2 rounded-[12px] border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 no-underline"
+                                    >
                                         <FileText className="size-3.5" />
                                         PDF
                                     </a>
-                                    <a href={resultSet.export_urls.csv} className="inline-flex items-center gap-2 rounded-[12px] border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 no-underline">
+                                    <a
+                                        href={resultSet.export_urls.csv}
+                                        className="inline-flex items-center gap-2 rounded-[12px] border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 no-underline"
+                                    >
                                         <FileSpreadsheet className="size-3.5" />
                                         CSV
                                     </a>
-                                    <a href={resultSet.export_urls.excel} className="inline-flex items-center gap-2 rounded-[12px] border border-green-200 bg-green-50 px-3 py-2 text-xs font-semibold text-green-700 no-underline">
+                                    <a
+                                        href={resultSet.export_urls.excel}
+                                        className="inline-flex items-center gap-2 rounded-[12px] border border-green-200 bg-green-50 px-3 py-2 text-xs font-semibold text-green-700 no-underline"
+                                    >
                                         <FileSpreadsheet className="size-3.5" />
                                         Excel
                                     </a>
-                                    <a href={resultSet.export_urls.jpg} className="inline-flex items-center gap-2 rounded-[12px] border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700 no-underline">
+                                    <a
+                                        href={resultSet.export_urls.jpg}
+                                        className="inline-flex items-center gap-2 rounded-[12px] border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700 no-underline"
+                                    >
                                         <Image className="size-3.5" />
                                         JPG
                                     </a>
-                                    <a href={resultSet.export_urls.poster} className="inline-flex items-center gap-2 rounded-[12px] border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700 no-underline">
+                                    <a
+                                        href={resultSet.export_urls.poster}
+                                        className="inline-flex items-center gap-2 rounded-[12px] border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700 no-underline"
+                                    >
                                         <Trophy className="size-3.5" />
                                         Poster
                                     </a>
@@ -300,13 +395,31 @@ export default function BoardResultsIndex({
                             {
                                 label: 'School',
                                 key: 'school_name',
-                                render: (row: RecordRow) => row.school_code ? `(${row.school_code}) ${row.school_name}` : row.school_name,
+                                render: (row: RecordRow) =>
+                                    row.school_code
+                                        ? `(${row.school_code}) ${row.school_name}`
+                                        : row.school_name,
                             },
                             { label: 'Roll No.', key: 'roll_number' },
                             { label: 'Student', key: 'student_name' },
-                            { label: 'Percentage', key: 'percentage', render: (row: RecordRow) => row.percentage || '-' },
-                            { label: 'Result', key: 'result_status', render: (row: RecordRow) => row.result_status || '-' },
-                            { label: 'Updated', key: 'updated_at', render: (row: RecordRow) => row.updated_at || '-' },
+                            {
+                                label: 'Percentage',
+                                key: 'percentage',
+                                render: (row: RecordRow) =>
+                                    row.percentage || '-',
+                            },
+                            {
+                                label: 'Result',
+                                key: 'result_status',
+                                render: (row: RecordRow) =>
+                                    row.result_status || '-',
+                            },
+                            {
+                                label: 'Updated',
+                                key: 'updated_at',
+                                render: (row: RecordRow) =>
+                                    row.updated_at || '-',
+                            },
                         ]}
                         rows={records.data}
                     />
@@ -314,7 +427,8 @@ export default function BoardResultsIndex({
                     {records.last_page > 1 ? (
                         <div className="flex flex-col gap-3 rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                             <p className="text-sm text-[var(--dashboard-muted)]">
-                                Showing {records.from ?? 0} to {records.to ?? 0} of {records.total} records
+                                Showing {records.from ?? 0} to {records.to ?? 0}{' '}
+                                of {records.total} records
                             </p>
 
                             <div className="flex flex-wrap items-center gap-2">
@@ -331,7 +445,8 @@ export default function BoardResultsIndex({
                                 </Link>
 
                                 <div className="rounded-[12px] border border-[var(--dashboard-line)] bg-white/70 px-4 py-2 text-center text-sm font-semibold text-[var(--dashboard-heading)] dark:bg-white/5">
-                                    Page {records.current_page} of {records.last_page}
+                                    Page {records.current_page} of{' '}
+                                    {records.last_page}
                                 </div>
 
                                 <Link
@@ -354,4 +469,6 @@ export default function BoardResultsIndex({
     );
 }
 
-BoardResultsIndex.layout = (page: React.ReactNode) => <TenantLayout title="Board Results">{page}</TenantLayout>;
+BoardResultsIndex.layout = (page: React.ReactNode) => (
+    <TenantLayout title="Board Results">{page}</TenantLayout>
+);

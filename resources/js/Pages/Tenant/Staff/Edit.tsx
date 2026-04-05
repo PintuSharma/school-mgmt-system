@@ -14,4 +14,5 @@ export default function StaffEdit(props: any) {
     );
 }
 
-StaffEdit.layout = (page: React.ReactNode) => withTenantLayout(page, 'Edit Staff');
+StaffEdit.layout = (page: React.ReactNode) =>
+    withTenantLayout(page, 'Edit Staff');

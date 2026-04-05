@@ -50,14 +50,17 @@ export default function TenantDashboard({
                 <section className="overflow-hidden rounded-[30px] border border-[var(--dashboard-line)] bg-[linear-gradient(135deg,#24104f_0%,#4f46e5_45%,#8b5cf6_100%)] px-5 py-6 text-white shadow-[0_28px_70px_rgba(76,29,149,0.3)] sm:px-6 lg:px-7">
                     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_220px] lg:items-end">
                         <div>
-                            <div className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.24em] text-white/75">
+                            <div className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-bold tracking-[0.24em] text-white/75 uppercase">
                                 School Pulse
                             </div>
                             <h2 className="mt-4 max-w-xl text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">
-                                Keep attendance, academics, staffing, and fee follow-up aligned every day.
+                                Keep attendance, academics, staffing, and fee
+                                follow-up aligned every day.
                             </h2>
                             <p className="mt-3 max-w-2xl text-sm leading-7 text-white/80 sm:text-[15px]">
-                                This upgraded dashboard gives school admins a cleaner view of what needs attention first, especially on mobile.
+                                This upgraded dashboard gives school admins a
+                                cleaner view of what needs attention first,
+                                especially on mobile.
                             </p>
                             <div className="mt-6 grid gap-3 sm:grid-cols-3">
                                 {[
@@ -78,7 +81,7 @@ export default function TenantDashboard({
                                         key={item.label}
                                         className="rounded-[20px] border border-white/12 bg-white/10 px-4 py-4 backdrop-blur"
                                     >
-                                        <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-white/62">
+                                        <div className="text-[11px] font-bold tracking-[0.22em] text-white/62 uppercase">
                                             {item.label}
                                         </div>
                                         <div className="mt-2 text-2xl font-semibold text-white">
@@ -90,7 +93,7 @@ export default function TenantDashboard({
                         </div>
 
                         <div className="rounded-[24px] border border-white/12 bg-white/10 p-5 backdrop-blur">
-                            <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-white/62">
+                            <div className="text-[11px] font-bold tracking-[0.22em] text-white/62 uppercase">
                                 Today
                             </div>
                             <div className="mt-3 text-4xl font-semibold tracking-[-0.04em] text-white">
@@ -101,16 +104,26 @@ export default function TenantDashboard({
                             </div>
                             <div className="mt-6 space-y-3">
                                 {[
-                                    ['Pending fees', `$${feesDue.toLocaleString()}`],
-                                    ['Low-attendance groups', `${lowAttendanceGroups}`],
+                                    [
+                                        'Pending fees',
+                                        `$${feesDue.toLocaleString()}`,
+                                    ],
+                                    [
+                                        'Low-attendance groups',
+                                        `${lowAttendanceGroups}`,
+                                    ],
                                     ['Active classes', `${classes}`],
                                 ].map(([label, value]) => (
                                     <div
                                         key={label}
                                         className="flex items-center justify-between gap-3 rounded-[16px] border border-white/10 bg-black/10 px-4 py-3"
                                     >
-                                        <span className="text-sm text-white/72">{label}</span>
-                                        <span className="text-sm font-semibold text-white">{value}</span>
+                                        <span className="text-sm text-white/72">
+                                            {label}
+                                        </span>
+                                        <span className="text-sm font-semibold text-white">
+                                            {value}
+                                        </span>
                                     </div>
                                 ))}
                             </div>
@@ -126,22 +139,25 @@ export default function TenantDashboard({
                         {[
                             {
                                 title: 'Stabilize daily attendance',
-                                description: 'Review low-attendance classes before the afternoon follow-up window.',
+                                description:
+                                    'Review low-attendance classes before the afternoon follow-up window.',
                             },
                             {
                                 title: 'Protect fee collection rhythm',
-                                description: 'Stay ahead of overdue balances with structured reminders and callbacks.',
+                                description:
+                                    'Stay ahead of overdue balances with structured reminders and callbacks.',
                             },
                             {
                                 title: 'Balance faculty load',
-                                description: 'Move support to sections where student density is rising fastest.',
+                                description:
+                                    'Move support to sections where student density is rising fastest.',
                             },
                         ].map((item, index) => (
                             <div
                                 key={item.title}
                                 className="rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/70 px-4 py-4"
                             >
-                                <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
+                                <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
                                     Priority 0{index + 1}
                                 </div>
                                 <div className="mt-2 text-sm font-semibold text-[var(--dashboard-heading)]">
@@ -190,7 +206,14 @@ export default function TenantDashboard({
                     helper="Daily classroom attendance based on today’s records."
                     accent="bg-gradient-to-br from-purple-500 to-fuchsia-500"
                     trend={`${todayAttendance} students present today`}
-                    sparkValues={[65, 72, 70, 78, 81, Math.max(attendanceRate, 20)]}
+                    sparkValues={[
+                        65,
+                        72,
+                        70,
+                        78,
+                        81,
+                        Math.max(attendanceRate, 20),
+                    ]}
                     icon={CalendarCheck2}
                 />
             </div>
@@ -199,7 +222,12 @@ export default function TenantDashboard({
                 <DashboardSection
                     title="Attendance Rhythm"
                     subtitle="How classroom participation is trending through the active school week."
-                    action={<FilterTabs items={['Day', 'Week', 'Month']} active="Week" />}
+                    action={
+                        <FilterTabs
+                            items={['Day', 'Week', 'Month']}
+                            active="Week"
+                        />
+                    }
                 >
                     <LineTrendChart
                         values={[
@@ -223,7 +251,8 @@ export default function TenantDashboard({
                         items={[
                             {
                                 title: 'Fee follow-up',
-                                subtitle: 'Guardians with pending balances needing reminders',
+                                subtitle:
+                                    'Guardians with pending balances needing reminders',
                                 value: `$${feesDue.toLocaleString()}`,
                                 avatars: ['RA', 'SM', 'KP'],
                             },
@@ -235,13 +264,15 @@ export default function TenantDashboard({
                             },
                             {
                                 title: 'Faculty balancing',
-                                subtitle: 'Sections that may need timetable support',
+                                subtitle:
+                                    'Sections that may need timetable support',
                                 value: `${lowAttendanceGroups}`,
                                 avatars: ['DS', 'PL'],
                             },
                             {
                                 title: 'Admissions visibility',
-                                subtitle: 'Website highlights and communication still need fresh updates',
+                                subtitle:
+                                    'Website highlights and communication still need fresh updates',
                                 value: 'Open',
                                 avatars: ['AD'],
                             },
@@ -341,7 +372,7 @@ export default function TenantDashboard({
                                         <item.icon className="size-5" />
                                     </div>
                                     <div>
-                                        <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
+                                        <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
                                             {item.label}
                                         </div>
                                         <div className="mt-1 text-sm font-semibold text-[var(--dashboard-heading)]">
@@ -362,25 +393,29 @@ export default function TenantDashboard({
                         items={[
                             {
                                 title: 'Admissions inquiries',
-                                subtitle: 'Families interested in the next academic session',
+                                subtitle:
+                                    'Families interested in the next academic session',
                                 value: `${Math.max(4, Math.ceil(students * 0.04))}`,
                                 avatars: ['IN', 'AD'],
                             },
                             {
                                 title: 'Fee reminder batches',
-                                subtitle: 'Grouped guardian outreach to keep collection efficient',
+                                subtitle:
+                                    'Grouped guardian outreach to keep collection efficient',
                                 value: `${Math.max(2, Math.ceil(feesDue / 5000))}`,
                                 avatars: ['FN', 'CL'],
                             },
                             {
                                 title: 'Timetable balancing',
-                                subtitle: 'Sections needing staffing or class distribution review',
+                                subtitle:
+                                    'Sections needing staffing or class distribution review',
                                 value: `${Math.max(1, Math.ceil(classes / 3))}`,
                                 avatars: ['TT'],
                             },
                             {
                                 title: 'Attendance interventions',
-                                subtitle: 'Students or classes needing additional parent follow-up',
+                                subtitle:
+                                    'Students or classes needing additional parent follow-up',
                                 value: `${lowAttendanceGroups}`,
                                 avatars: ['AT', 'WF'],
                             },

@@ -13,4 +13,5 @@ export default function StaffCreate(props: any) {
     );
 }
 
-StaffCreate.layout = (page: React.ReactNode) => withTenantLayout(page, 'Create Staff');
+StaffCreate.layout = (page: React.ReactNode) =>
+    withTenantLayout(page, 'Create Staff');

@@ -27,12 +27,20 @@ export default function SubjectsIndex({ subjects }: SubjectsProps) {
     const [language, setLanguage] = React.useState<'en' | 'hi'>('en');
     const rows = subjects.data.map((row) => ({
         ...row,
-        display_name: language === 'hi' ? row.name_hi || row.name_en : row.name_en || row.name_hi || row.name,
-        display_code: language === 'hi' ? row.code_hi || row.code_en : row.code_en || row.code_hi || row.code,
+        display_name:
+            language === 'hi'
+                ? row.name_hi || row.name_en
+                : row.name_en || row.name_hi || row.name,
+        display_code:
+            language === 'hi'
+                ? row.code_hi || row.code_en
+                : row.code_en || row.code_hi || row.code,
         display_class: row.school_class
-            ? (language === 'hi'
+            ? language === 'hi'
                 ? row.school_class.name_hi || row.school_class.name_en
-                : row.school_class.name_en || row.school_class.name_hi || row.school_class.name)
+                : row.school_class.name_en ||
+                  row.school_class.name_hi ||
+                  row.school_class.name
             : '-',
     }));
 
@@ -60,7 +68,8 @@ export default function SubjectsIndex({ subjects }: SubjectsProps) {
                     {
                         label: 'Class',
                         key: 'school_class',
-                        render: (row: SubjectRow & { display_class: string }) => row.display_class,
+                        render: (row: SubjectRow & { display_class: string }) =>
+                            row.display_class,
                     },
                 ]}
                 rows={rows}
@@ -69,4 +78,6 @@ export default function SubjectsIndex({ subjects }: SubjectsProps) {
     );
 }
 
-SubjectsIndex.layout = (page: React.ReactNode) => <TenantLayout>{page}</TenantLayout>;
+SubjectsIndex.layout = (page: React.ReactNode) => (
+    <TenantLayout>{page}</TenantLayout>
+);

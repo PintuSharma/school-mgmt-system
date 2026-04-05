@@ -66,9 +66,15 @@ export default function StudentForm({
         <div className="space-y-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="max-w-2xl">
-                    <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">Student Module</div>
-                    <h1 className="mt-2 text-2xl font-semibold text-[var(--dashboard-heading)]">{title}</h1>
-                    <p className="mt-2 text-sm leading-6 text-[var(--dashboard-muted)]">{description}</p>
+                    <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
+                        Student Module
+                    </div>
+                    <h1 className="mt-2 text-2xl font-semibold text-[var(--dashboard-heading)]">
+                        {title}
+                    </h1>
+                    <p className="mt-2 text-sm leading-6 text-[var(--dashboard-muted)]">
+                        {description}
+                    </p>
                 </div>
                 <Link
                     href={indexUrl}
@@ -78,7 +84,10 @@ export default function StudentForm({
                 </Link>
             </div>
 
-            <FormCard title="Student details" description="Create or update a student profile using the same fields supported by the Excel import sheet.">
+            <FormCard
+                title="Student details"
+                description="Create or update a student profile using the same fields supported by the Excel import sheet."
+            >
                 <form
                     className="grid gap-4 md:grid-cols-2"
                     onSubmit={(event) => {
@@ -92,12 +101,51 @@ export default function StudentForm({
                         form.post(submitUrl);
                     }}
                 >
-                    <Field label="First Name" value={form.data.first_name} onChange={(value) => form.setData('first_name', value)} error={form.errors.first_name} />
-                    <Field label="Last Name" value={form.data.last_name} onChange={(value) => form.setData('last_name', value)} error={form.errors.last_name} />
-                    <Field label="Admission No" value={form.data.admission_number} onChange={(value) => form.setData('admission_number', value)} error={form.errors.admission_number} />
-                    <Field label="Email" type="email" value={form.data.email} onChange={(value) => form.setData('email', value)} error={form.errors.email} />
-                    <Field label="Date of Admission" type="date" value={form.data.date_of_admission} onChange={(value) => form.setData('date_of_admission', value)} error={form.errors.date_of_admission} />
-                    <Field label="Date of Birth" type="date" value={form.data.date_of_birth} onChange={(value) => form.setData('date_of_birth', value)} error={form.errors.date_of_birth} />
+                    <Field
+                        label="First Name"
+                        value={form.data.first_name}
+                        onChange={(value) => form.setData('first_name', value)}
+                        error={form.errors.first_name}
+                    />
+                    <Field
+                        label="Last Name"
+                        value={form.data.last_name}
+                        onChange={(value) => form.setData('last_name', value)}
+                        error={form.errors.last_name}
+                    />
+                    <Field
+                        label="Admission No"
+                        value={form.data.admission_number}
+                        onChange={(value) =>
+                            form.setData('admission_number', value)
+                        }
+                        error={form.errors.admission_number}
+                    />
+                    <Field
+                        label="Email"
+                        type="email"
+                        value={form.data.email}
+                        onChange={(value) => form.setData('email', value)}
+                        error={form.errors.email}
+                    />
+                    <Field
+                        label="Date of Admission"
+                        type="date"
+                        value={form.data.date_of_admission}
+                        onChange={(value) =>
+                            form.setData('date_of_admission', value)
+                        }
+                        error={form.errors.date_of_admission}
+                    />
+                    <Field
+                        label="Date of Birth"
+                        type="date"
+                        value={form.data.date_of_birth}
+                        onChange={(value) =>
+                            form.setData('date_of_birth', value)
+                        }
+                        error={form.errors.date_of_birth}
+                    />
 
                     <SelectField
                         label="Gender"
@@ -107,26 +155,134 @@ export default function StudentForm({
                         options={['Male', 'Female', 'Other']}
                         placeholder="Select gender"
                     />
-                    <Field label="Late Status" value={form.data.late_status} onChange={(value) => form.setData('late_status', value)} error={form.errors.late_status} />
-                    <Field label="Father Name" value={form.data.father_name} onChange={(value) => form.setData('father_name', value)} error={form.errors.father_name} />
-                    <Field label="Mother Name" value={form.data.mother_name} onChange={(value) => form.setData('mother_name', value)} error={form.errors.mother_name} />
-                    <Field label="Class Roll No" value={form.data.class_roll_no} onChange={(value) => form.setData('class_roll_no', value)} error={form.errors.class_roll_no} />
-                    <Field label="Exam Roll No" value={form.data.exam_roll_number} onChange={(value) => form.setData('exam_roll_number', value)} error={form.errors.exam_roll_number} />
-                    <Field label="Total Working Days" type="number" value={form.data.total_working_days} onChange={(value) => form.setData('total_working_days', value)} error={form.errors.total_working_days} />
-                    <Field label="Total Attendance" type="number" value={form.data.total_attendance} onChange={(value) => form.setData('total_attendance', value)} error={form.errors.total_attendance} />
-                    <Field label="Category" value={form.data.category} onChange={(value) => form.setData('category', value)} error={form.errors.category} />
-                    <Field label="Religion" value={form.data.religion} onChange={(value) => form.setData('religion', value)} error={form.errors.religion} />
-                    <Field label="Previous School" value={form.data.previous_school_name} onChange={(value) => form.setData('previous_school_name', value)} error={form.errors.previous_school_name} />
-                    <Field label="UDISE Code" value={form.data.school_udise_code} onChange={(value) => form.setData('school_udise_code', value)} error={form.errors.school_udise_code} />
-                    <Field label="Student Aadhaar No" value={form.data.student_aadhaar_no} onChange={(value) => form.setData('student_aadhaar_no', value)} error={form.errors.student_aadhaar_no} />
-                    <Field label="Annual Parent Income" value={form.data.annual_parent_income} onChange={(value) => form.setData('annual_parent_income', value)} error={form.errors.annual_parent_income} />
-                    <Field label="CWSN Status" value={form.data.cwsn_status} onChange={(value) => form.setData('cwsn_status', value)} error={form.errors.cwsn_status} />
-                    <Field label="BPL Status" value={form.data.bpl_status} onChange={(value) => form.setData('bpl_status', value)} error={form.errors.bpl_status} />
-                    <Field label="Minority Status" value={form.data.minority_status} onChange={(value) => form.setData('minority_status', value)} error={form.errors.minority_status} />
+                    <Field
+                        label="Late Status"
+                        value={form.data.late_status}
+                        onChange={(value) => form.setData('late_status', value)}
+                        error={form.errors.late_status}
+                    />
+                    <Field
+                        label="Father Name"
+                        value={form.data.father_name}
+                        onChange={(value) => form.setData('father_name', value)}
+                        error={form.errors.father_name}
+                    />
+                    <Field
+                        label="Mother Name"
+                        value={form.data.mother_name}
+                        onChange={(value) => form.setData('mother_name', value)}
+                        error={form.errors.mother_name}
+                    />
+                    <Field
+                        label="Class Roll No"
+                        value={form.data.class_roll_no}
+                        onChange={(value) =>
+                            form.setData('class_roll_no', value)
+                        }
+                        error={form.errors.class_roll_no}
+                    />
+                    <Field
+                        label="Exam Roll No"
+                        value={form.data.exam_roll_number}
+                        onChange={(value) =>
+                            form.setData('exam_roll_number', value)
+                        }
+                        error={form.errors.exam_roll_number}
+                    />
+                    <Field
+                        label="Total Working Days"
+                        type="number"
+                        value={form.data.total_working_days}
+                        onChange={(value) =>
+                            form.setData('total_working_days', value)
+                        }
+                        error={form.errors.total_working_days}
+                    />
+                    <Field
+                        label="Total Attendance"
+                        type="number"
+                        value={form.data.total_attendance}
+                        onChange={(value) =>
+                            form.setData('total_attendance', value)
+                        }
+                        error={form.errors.total_attendance}
+                    />
+                    <Field
+                        label="Category"
+                        value={form.data.category}
+                        onChange={(value) => form.setData('category', value)}
+                        error={form.errors.category}
+                    />
+                    <Field
+                        label="Religion"
+                        value={form.data.religion}
+                        onChange={(value) => form.setData('religion', value)}
+                        error={form.errors.religion}
+                    />
+                    <Field
+                        label="Previous School"
+                        value={form.data.previous_school_name}
+                        onChange={(value) =>
+                            form.setData('previous_school_name', value)
+                        }
+                        error={form.errors.previous_school_name}
+                    />
+                    <Field
+                        label="UDISE Code"
+                        value={form.data.school_udise_code}
+                        onChange={(value) =>
+                            form.setData('school_udise_code', value)
+                        }
+                        error={form.errors.school_udise_code}
+                    />
+                    <Field
+                        label="Student Aadhaar No"
+                        value={form.data.student_aadhaar_no}
+                        onChange={(value) =>
+                            form.setData('student_aadhaar_no', value)
+                        }
+                        error={form.errors.student_aadhaar_no}
+                    />
+                    <Field
+                        label="Annual Parent Income"
+                        value={form.data.annual_parent_income}
+                        onChange={(value) =>
+                            form.setData('annual_parent_income', value)
+                        }
+                        error={form.errors.annual_parent_income}
+                    />
+                    <Field
+                        label="CWSN Status"
+                        value={form.data.cwsn_status}
+                        onChange={(value) => form.setData('cwsn_status', value)}
+                        error={form.errors.cwsn_status}
+                    />
+                    <Field
+                        label="BPL Status"
+                        value={form.data.bpl_status}
+                        onChange={(value) => form.setData('bpl_status', value)}
+                        error={form.errors.bpl_status}
+                    />
+                    <Field
+                        label="Minority Status"
+                        value={form.data.minority_status}
+                        onChange={(value) =>
+                            form.setData('minority_status', value)
+                        }
+                        error={form.errors.minority_status}
+                    />
 
                     <div>
-                        <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Class</label>
-                        <select className={inputClassName} value={form.data.class_id} onChange={(event) => form.setData('class_id', event.target.value)}>
+                        <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                            Class
+                        </label>
+                        <select
+                            className={inputClassName}
+                            value={form.data.class_id}
+                            onChange={(event) =>
+                                form.setData('class_id', event.target.value)
+                            }
+                        >
                             <option value="">Select class</option>
                             {classOptions.map((option) => (
                                 <option key={option.value} value={option.value}>
@@ -134,33 +290,70 @@ export default function StudentForm({
                                 </option>
                             ))}
                         </select>
-                        <InputError className="mt-2" message={form.errors.class_id} />
+                        <InputError
+                            className="mt-2"
+                            message={form.errors.class_id}
+                        />
                     </div>
 
                     <div>
-                        <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Status</label>
-                        <select className={inputClassName} value={form.data.is_active ? '1' : '0'} onChange={(event) => form.setData('is_active', event.target.value === '1')}>
+                        <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                            Status
+                        </label>
+                        <select
+                            className={inputClassName}
+                            value={form.data.is_active ? '1' : '0'}
+                            onChange={(event) =>
+                                form.setData(
+                                    'is_active',
+                                    event.target.value === '1',
+                                )
+                            }
+                        >
                             <option value="1">Active</option>
                             <option value="0">Inactive</option>
                         </select>
-                        <InputError className="mt-2" message={form.errors.is_active} />
+                        <InputError
+                            className="mt-2"
+                            message={form.errors.is_active}
+                        />
                     </div>
 
                     <div className="md:col-span-2">
-                        <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Permanent Address</label>
-                        <textarea className={inputClassName} rows={3} value={form.data.permanent_address} onChange={(event) => form.setData('permanent_address', event.target.value)} />
-                        <InputError className="mt-2" message={form.errors.permanent_address} />
+                        <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                            Permanent Address
+                        </label>
+                        <textarea
+                            className={inputClassName}
+                            rows={3}
+                            value={form.data.permanent_address}
+                            onChange={(event) =>
+                                form.setData(
+                                    'permanent_address',
+                                    event.target.value,
+                                )
+                            }
+                        />
+                        <InputError
+                            className="mt-2"
+                            message={form.errors.permanent_address}
+                        />
                     </div>
 
-                    <div className="md:col-span-2 flex flex-col gap-3 pt-2 sm:flex-row">
+                    <div className="flex flex-col gap-3 pt-2 sm:flex-row md:col-span-2">
                         <button
                             type="submit"
                             className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:opacity-60"
                             disabled={form.processing}
                         >
-                            {method === 'patch' ? 'Update student' : 'Create student'}
+                            {method === 'patch'
+                                ? 'Update student'
+                                : 'Create student'}
                         </button>
-                        <Link href={indexUrl} className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline">
+                        <Link
+                            href={indexUrl}
+                            className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline"
+                        >
                             Cancel
                         </Link>
                     </div>
@@ -185,8 +378,15 @@ function Field({
 }) {
     return (
         <div>
-            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">{label}</label>
-            <input className={inputClassName} type={type} value={value} onChange={(event) => onChange(event.target.value)} />
+            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                {label}
+            </label>
+            <input
+                className={inputClassName}
+                type={type}
+                value={value}
+                onChange={(event) => onChange(event.target.value)}
+            />
             <InputError className="mt-2" message={error} />
         </div>
     );
@@ -209,8 +409,14 @@ function SelectField({
 }) {
     return (
         <div>
-            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">{label}</label>
-            <select className={inputClassName} value={value} onChange={(event) => onChange(event.target.value)}>
+            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                {label}
+            </label>
+            <select
+                className={inputClassName}
+                value={value}
+                onChange={(event) => onChange(event.target.value)}
+            >
                 <option value="">{placeholder}</option>
                 {options.map((option) => (
                     <option key={option} value={option}>

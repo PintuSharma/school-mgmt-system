@@ -29,7 +29,7 @@ export default function TenantHomeSliderEdit({ tenant }: Props) {
                     title={`Homepage slider: ${tenant.name}`}
                     description={tenant.domain ?? `Tenant ID: ${tenant.id}`}
                 >
-                    <div className="mb-4 d-flex gap-2">
+                    <div className="d-flex mb-4 gap-2">
                         <Link
                             href={admin.tenants.edit({ tenant: tenant.id }).url}
                             className="btn btn-outline-secondary"
@@ -41,9 +41,12 @@ export default function TenantHomeSliderEdit({ tenant }: Props) {
                     <form
                         onSubmit={(event) => {
                             event.preventDefault();
-                            form.patch(`/admin/tenants/${tenant.id}/home-slider`, {
-                                forceFormData: true,
-                            });
+                            form.patch(
+                                `/admin/tenants/${tenant.id}/home-slider`,
+                                {
+                                    forceFormData: true,
+                                },
+                            );
                         }}
                     >
                         <WebsiteHeroSliderEditor

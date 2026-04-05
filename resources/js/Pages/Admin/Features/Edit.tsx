@@ -33,44 +33,69 @@ export default function FeatureEdit({ feature }: Props) {
                     <form
                         onSubmit={(event) => {
                             event.preventDefault();
-                            form.patch(admin.features.update({ feature: feature.id }).url);
+                            form.patch(
+                                admin.features.update({ feature: feature.id })
+                                    .url,
+                            );
                         }}
                     >
                         <div className="mb-3">
-                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Name</label>
+                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                                Name
+                            </label>
                             <input
-                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
+                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] transition outline-none focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
                                 required
                                 value={form.data.name}
-                                onChange={(event) => form.setData('name', event.target.value)}
+                                onChange={(event) =>
+                                    form.setData('name', event.target.value)
+                                }
                             />
                         </div>
                         <div className="mb-3">
-                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Slug</label>
+                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                                Slug
+                            </label>
                             <input
-                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
+                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] transition outline-none focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
                                 required
                                 value={form.data.slug}
-                                onChange={(event) => form.setData('slug', event.target.value)}
+                                onChange={(event) =>
+                                    form.setData('slug', event.target.value)
+                                }
                             />
                         </div>
                         <div className="mb-3">
-                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Sort order</label>
+                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                                Sort order
+                            </label>
                             <input
-                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
+                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] transition outline-none focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
                                 type="number"
                                 min="0"
                                 value={form.data.sort_order}
-                                onChange={(event) => form.setData('sort_order', Number(event.target.value))}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'sort_order',
+                                        Number(event.target.value),
+                                    )
+                                }
                             />
                         </div>
                         <div className="mb-3">
-                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Description</label>
+                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                                Description
+                            </label>
                             <textarea
-                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
+                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] transition outline-none focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
                                 rows={4}
                                 value={form.data.description}
-                                onChange={(event) => form.setData('description', event.target.value)}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'description',
+                                        event.target.value,
+                                    )
+                                }
                             />
                         </div>
                         <div className="mb-4 flex items-center gap-2">
@@ -79,9 +104,17 @@ export default function FeatureEdit({ feature }: Props) {
                                 className="form-check-input"
                                 type="checkbox"
                                 checked={form.data.is_active}
-                                onChange={(event) => form.setData('is_active', event.target.checked)}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'is_active',
+                                        event.target.checked,
+                                    )
+                                }
                             />
-                            <label htmlFor="feature_is_active" className="text-sm font-semibold text-[var(--dashboard-heading)]">
+                            <label
+                                htmlFor="feature_is_active"
+                                className="text-sm font-semibold text-[var(--dashboard-heading)]"
+                            >
                                 Active
                             </label>
                         </div>
@@ -108,4 +141,6 @@ export default function FeatureEdit({ feature }: Props) {
     );
 }
 
-FeatureEdit.layout = (page: React.ReactNode) => <AdminLayout title="Edit feature">{page}</AdminLayout>;
+FeatureEdit.layout = (page: React.ReactNode) => (
+    <AdminLayout title="Edit feature">{page}</AdminLayout>
+);

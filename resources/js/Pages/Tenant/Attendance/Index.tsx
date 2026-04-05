@@ -26,7 +26,9 @@ export default function AttendanceIndex({ attendance }: AttendanceProps) {
                         label: 'Student',
                         key: 'student',
                         render: (row: AttendanceRow) =>
-                            row.student ? `${row.student.first_name} ${row.student.last_name}` : 'Unknown',
+                            row.student
+                                ? `${row.student.first_name} ${row.student.last_name}`
+                                : 'Unknown',
                     },
                     { label: 'Date', key: 'date' },
                     { label: 'Status', key: 'status' },
@@ -37,4 +39,6 @@ export default function AttendanceIndex({ attendance }: AttendanceProps) {
     );
 }
 
-AttendanceIndex.layout = (page: React.ReactNode) => <TenantLayout>{page}</TenantLayout>;
+AttendanceIndex.layout = (page: React.ReactNode) => (
+    <TenantLayout>{page}</TenantLayout>
+);

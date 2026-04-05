@@ -74,9 +74,7 @@ export default function AnnouncementIndex({
     const singleDisabled = !communication.allow_single;
     const bulkDisabled = !communication.allow_bulk;
 
-    const applyAnnouncementType = (
-        value: FormData['announcement_type'],
-    ) => {
+    const applyAnnouncementType = (value: FormData['announcement_type']) => {
         if (value === 'absence_alert') {
             form.setData({
                 ...form.data,
@@ -91,9 +89,8 @@ export default function AnnouncementIndex({
         form.setData('announcement_type', value);
     };
 
-    const recipientPreview = form.data.audience === 'staff'
-        ? staff.length
-        : students.length;
+    const recipientPreview =
+        form.data.audience === 'staff' ? staff.length : students.length;
 
     return (
         <div className="row g-4">
@@ -158,19 +155,25 @@ export default function AnnouncementIndex({
                                     >
                                         <option
                                             value="email"
-                                            disabled={!communication.channels.email}
+                                            disabled={
+                                                !communication.channels.email
+                                            }
                                         >
                                             Email
                                         </option>
                                         <option
                                             value="sms"
-                                            disabled={!communication.channels.sms}
+                                            disabled={
+                                                !communication.channels.sms
+                                            }
                                         >
                                             Phone / SMS
                                         </option>
                                         <option
                                             value="whatsapp"
-                                            disabled={!communication.channels.whatsapp}
+                                            disabled={
+                                                !communication.channels.whatsapp
+                                            }
                                         >
                                             WhatsApp
                                         </option>
@@ -236,8 +239,8 @@ export default function AnnouncementIndex({
                                                     value === 'single'
                                                         ? 'single'
                                                         : form.data
-                                                                  .announcement_type ===
-                                                              'absence_alert'
+                                                                .announcement_type ===
+                                                            'absence_alert'
                                                           ? 'absence_threshold'
                                                           : 'all',
                                             });
@@ -427,7 +430,7 @@ export default function AnnouncementIndex({
                                 </div>
                             </div>
 
-                            <div className="d-flex flex-wrap gap-2 mt-4">
+                            <div className="d-flex mt-4 flex-wrap gap-2">
                                 <button
                                     type="submit"
                                     className="btn btn-primary"
@@ -457,7 +460,8 @@ export default function AnnouncementIndex({
                             <div className="d-flex justify-content-between">
                                 <span>Sender</span>
                                 <strong>
-                                    {communication.sender_name || 'School Office'}
+                                    {communication.sender_name ||
+                                        'School Office'}
                                 </strong>
                             </div>
                             <div className="d-flex justify-content-between">
@@ -510,13 +514,13 @@ export default function AnnouncementIndex({
                     </div>
                 </div>
 
-                <div className="card shadow-sm mt-4">
+                <div className="card mt-4 shadow-sm">
                     <div className="card-body">
                         <h2 className="h5 mb-3">Quick rules</h2>
-                        <div className="small text-muted d-grid gap-2">
+                        <div className="small d-grid gap-2 text-muted">
                             <div>
-                                Holiday notice works for students or teachers
-                                in single or bulk mode.
+                                Holiday notice works for students or teachers in
+                                single or bulk mode.
                             </div>
                             <div>
                                 Absence alert automatically targets students
@@ -534,7 +538,7 @@ export default function AnnouncementIndex({
                     </div>
                 </div>
 
-                <div className="card shadow-sm mt-4">
+                <div className="card mt-4 shadow-sm">
                     <div className="card-body">
                         <h2 className="h5 mb-3">Recipient preview</h2>
                         <div className="display-6 fw-semibold mb-2">
@@ -553,7 +557,9 @@ export default function AnnouncementIndex({
                     <div className="card-body">
                         <div className="d-flex justify-content-between align-items-center mb-3">
                             <div>
-                                <h2 className="h4 mb-1">Recent announcements</h2>
+                                <h2 className="h4 mb-1">
+                                    Recent announcements
+                                </h2>
                                 <p className="mb-0 text-muted">
                                     Delivery history for school messages sent
                                     from this tenant.

@@ -45,7 +45,13 @@ type StudentsProps = {
 const inputClassName =
     'block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-violet-400 dark:bg-white/5';
 
-export default function StudentIndex({ students, routes, can_manage, filters, expected_headers }: StudentsProps) {
+export default function StudentIndex({
+    students,
+    routes,
+    can_manage,
+    filters,
+    expected_headers,
+}: StudentsProps) {
     const importForm = useForm<{ student_file: File | null }>({
         student_file: null,
     });
@@ -81,15 +87,25 @@ export default function StudentIndex({ students, routes, can_manage, filters, ex
                         }}
                     >
                         <div>
-                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Student spreadsheet</label>
+                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                                Student spreadsheet
+                            </label>
                             <input
                                 className={inputClassName}
                                 type="file"
                                 accept=".xlsx,.csv,text/csv"
                                 disabled={importForm.processing}
-                                onChange={(event) => importForm.setData('student_file', event.target.files?.[0] ?? null)}
+                                onChange={(event) =>
+                                    importForm.setData(
+                                        'student_file',
+                                        event.target.files?.[0] ?? null,
+                                    )
+                                }
                             />
-                            <InputError className="mt-2" message={importForm.errors.student_file} />
+                            <InputError
+                                className="mt-2"
+                                message={importForm.errors.student_file}
+                            />
                         </div>
 
                         <div className="rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/60 p-4 text-sm text-[var(--dashboard-muted)]">
@@ -97,7 +113,9 @@ export default function StudentIndex({ students, routes, can_manage, filters, ex
                                 <FileSpreadsheet className="size-4" />
                                 Expected headers
                             </div>
-                            <p className="mt-2 leading-6">{expected_headers.join(', ')}</p>
+                            <p className="mt-2 leading-6">
+                                {expected_headers.join(', ')}
+                            </p>
                         </div>
 
                         <button
@@ -105,8 +123,12 @@ export default function StudentIndex({ students, routes, can_manage, filters, ex
                             className="inline-flex items-center justify-center gap-2 rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:opacity-60"
                             disabled={importForm.processing}
                         >
-                            {importForm.processing ? <CircleLoader className="size-4" /> : null}
-                            {importForm.processing ? 'Importing spreadsheet...' : 'Import spreadsheet'}
+                            {importForm.processing ? (
+                                <CircleLoader className="size-4" />
+                            ) : null}
+                            {importForm.processing
+                                ? 'Importing spreadsheet...'
+                                : 'Import spreadsheet'}
                         </button>
                     </form>
                 </DashboardSection>
@@ -124,26 +146,43 @@ export default function StudentIndex({ students, routes, can_manage, filters, ex
                             router.get(
                                 window.location.pathname,
                                 search.trim() ? { search: search.trim() } : {},
-                                { preserveState: true, preserveScroll: true, replace: true },
+                                {
+                                    preserveState: true,
+                                    preserveScroll: true,
+                                    replace: true,
+                                },
                             );
                         }}
                     >
                         <div className="relative w-full sm:max-w-xl">
-                            <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-[var(--dashboard-muted)]" strokeWidth={2.25} />
+                            <Search
+                                className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[var(--dashboard-muted)]"
+                                strokeWidth={2.25}
+                            />
                             <input
-                                className={`${inputClassName} pl-13 pr-11`}
+                                className={`${inputClassName} pr-11 pl-13`}
                                 type="search"
                                 value={search}
-                                onChange={(event) => setSearch(event.target.value)}
+                                onChange={(event) =>
+                                    setSearch(event.target.value)
+                                }
                                 placeholder="Search by student name, admission number, email, father name, or mother name"
                             />
                             {search ? (
                                 <button
                                     type="button"
-                                    className="absolute right-3 top-1/2 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-[var(--dashboard-muted)] transition hover:bg-[var(--dashboard-chip)] hover:text-[var(--dashboard-heading)]"
+                                    className="absolute top-1/2 right-3 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-[var(--dashboard-muted)] transition hover:bg-[var(--dashboard-chip)] hover:text-[var(--dashboard-heading)]"
                                     onClick={() => {
                                         setSearch('');
-                                        router.get(window.location.pathname, {}, { preserveState: true, preserveScroll: true, replace: true });
+                                        router.get(
+                                            window.location.pathname,
+                                            {},
+                                            {
+                                                preserveState: true,
+                                                preserveScroll: true,
+                                                replace: true,
+                                            },
+                                        );
                                     }}
                                 >
                                     <X className="size-4" strokeWidth={2.25} />
@@ -166,15 +205,29 @@ export default function StudentIndex({ students, routes, can_manage, filters, ex
                             {
                                 label: 'Class',
                                 key: 'class_name',
-                                render: (student: Student) => [student.class_name, student.section].filter(Boolean).join(' - ') || 'Unassigned',
+                                render: (student: Student) =>
+                                    [student.class_name, student.section]
+                                        .filter(Boolean)
+                                        .join(' - ') || 'Unassigned',
                             },
-                            { label: 'Adm No', key: 'admission_number', render: (student: Student) => student.admission_number || 'NA' },
-                            { label: 'Gender', key: 'gender', render: (student: Student) => student.gender || 'NA' },
+                            {
+                                label: 'Adm No',
+                                key: 'admission_number',
+                                render: (student: Student) =>
+                                    student.admission_number || 'NA',
+                            },
+                            {
+                                label: 'Gender',
+                                key: 'gender',
+                                render: (student: Student) =>
+                                    student.gender || 'NA',
+                            },
                             { label: 'DOB', key: 'date_of_birth' },
                             {
                                 label: 'Status',
                                 key: 'is_active',
-                                render: (student: Student) => (student.is_active ? 'Active' : 'Inactive'),
+                                render: (student: Student) =>
+                                    student.is_active ? 'Active' : 'Inactive',
                             },
                             {
                                 label: 'Action',
@@ -196,7 +249,8 @@ export default function StudentIndex({ students, routes, can_manage, filters, ex
                     {students.last_page > 1 ? (
                         <div className="flex flex-col gap-3 rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                             <p className="text-sm text-[var(--dashboard-muted)]">
-                                Showing {students.from ?? 0} to {students.to ?? 0} of {students.total} students
+                                Showing {students.from ?? 0} to{' '}
+                                {students.to ?? 0} of {students.total} students
                             </p>
 
                             <div className="flex flex-wrap items-center gap-2">
@@ -206,14 +260,15 @@ export default function StudentIndex({ students, routes, can_manage, filters, ex
                                     className={`inline-flex items-center justify-center rounded-[12px] px-4 py-2 text-sm font-semibold no-underline ${
                                         students.prev_page_url
                                             ? 'border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)]'
-                                            : 'cursor-not-allowed border border-[var(--dashboard-line)]/60 bg-[var(--dashboard-chip)]/40 text-[var(--dashboard-muted)] pointer-events-none'
+                                            : 'pointer-events-none cursor-not-allowed border border-[var(--dashboard-line)]/60 bg-[var(--dashboard-chip)]/40 text-[var(--dashboard-muted)]'
                                     }`}
                                 >
                                     Previous
                                 </Link>
 
                                 <div className="rounded-[12px] border border-[var(--dashboard-line)] bg-white/70 px-4 py-2 text-center text-sm font-semibold text-[var(--dashboard-heading)] dark:bg-white/5">
-                                    Page {students.current_page} of {students.last_page}
+                                    Page {students.current_page} of{' '}
+                                    {students.last_page}
                                 </div>
 
                                 <Link
@@ -222,7 +277,7 @@ export default function StudentIndex({ students, routes, can_manage, filters, ex
                                     className={`inline-flex items-center justify-center rounded-[12px] px-4 py-2 text-sm font-semibold no-underline ${
                                         students.next_page_url
                                             ? 'border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)]'
-                                            : 'cursor-not-allowed border border-[var(--dashboard-line)]/60 bg-[var(--dashboard-chip)]/40 text-[var(--dashboard-muted)] pointer-events-none'
+                                            : 'pointer-events-none cursor-not-allowed border border-[var(--dashboard-line)]/60 bg-[var(--dashboard-chip)]/40 text-[var(--dashboard-muted)]'
                                     }`}
                                 >
                                     Next
@@ -236,4 +291,6 @@ export default function StudentIndex({ students, routes, can_manage, filters, ex
     );
 }
 
-StudentIndex.layout = (page: React.ReactNode) => <TenantLayout title="Students">{page}</TenantLayout>;
+StudentIndex.layout = (page: React.ReactNode) => (
+    <TenantLayout title="Students">{page}</TenantLayout>
+);

@@ -31,7 +31,9 @@ export default function FeesIndex({ fees }: FeesProps) {
                         label: 'Status',
                         key: 'status',
                         render: (fee: FeeRow) => (
-                            <span className={`badge bg-${fee.status === 'paid' ? 'success' : fee.status === 'overdue' ? 'danger' : 'secondary'}`}>
+                            <span
+                                className={`badge bg-${fee.status === 'paid' ? 'success' : fee.status === 'overdue' ? 'danger' : 'secondary'}`}
+                            >
                                 {fee.status}
                             </span>
                         ),
@@ -43,4 +45,6 @@ export default function FeesIndex({ fees }: FeesProps) {
     );
 }
 
-FeesIndex.layout = (page: React.ReactNode) => <TenantLayout>{page}</TenantLayout>;
+FeesIndex.layout = (page: React.ReactNode) => (
+    <TenantLayout>{page}</TenantLayout>
+);

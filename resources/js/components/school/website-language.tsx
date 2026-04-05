@@ -24,10 +24,13 @@ export function WebsiteLanguageProvider({
         }
     }, []);
 
-    const handleLanguageChange = React.useCallback((nextLanguage: WebsiteLanguage) => {
-        setLanguage(nextLanguage);
-        window.localStorage.setItem(STORAGE_KEY, nextLanguage);
-    }, []);
+    const handleLanguageChange = React.useCallback(
+        (nextLanguage: WebsiteLanguage) => {
+            setLanguage(nextLanguage);
+            window.localStorage.setItem(STORAGE_KEY, nextLanguage);
+        },
+        [],
+    );
 
     return (
         <WebsiteLanguageContext.Provider
@@ -42,7 +45,9 @@ export function useWebsiteLanguage() {
     const context = React.useContext(WebsiteLanguageContext);
 
     if (context === null) {
-        throw new Error('useWebsiteLanguage must be used within WebsiteLanguageProvider.');
+        throw new Error(
+            'useWebsiteLanguage must be used within WebsiteLanguageProvider.',
+        );
     }
 
     return context;

@@ -50,7 +50,10 @@ export default function Select2MultiSelect({
         let handleChange: (() => void) | null = null;
 
         const initialize = async () => {
-            if (typeof select2 === 'function' && typeof $.fn.select2 !== 'function') {
+            if (
+                typeof select2 === 'function' &&
+                typeof $.fn.select2 !== 'function'
+            ) {
                 select2(window, $);
             }
 
@@ -76,7 +79,9 @@ export default function Select2MultiSelect({
             handleChange = () => {
                 const selected = select.val();
 
-                onChangeRef.current(Array.isArray(selected) ? selected.map(String) : []);
+                onChangeRef.current(
+                    Array.isArray(selected) ? selected.map(String) : [],
+                );
             };
 
             select.on('change', handleChange);

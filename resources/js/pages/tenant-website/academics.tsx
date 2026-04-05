@@ -14,14 +14,25 @@ export default function TenantWebsiteAcademics(props: SchoolWebsiteProps) {
         >
             <div className="grid gap-6 md:grid-cols-3">
                 {sections.programs.map((program) => (
-                    <Card key={program.title} className="rounded-[30px] border-black/5 px-7 py-7 shadow-sm">
-                        <div className="text-sm font-semibold uppercase tracking-[0.22em]" style={{ color: school.theme.primary }}>
+                    <Card
+                        key={program.title}
+                        className="rounded-[30px] border-black/5 px-7 py-7 shadow-sm"
+                    >
+                        <div
+                            className="text-sm font-semibold tracking-[0.22em] uppercase"
+                            style={{ color: school.theme.primary }}
+                        >
                             Program
                         </div>
-                        <h3 className="mt-4 text-xl font-semibold" style={{ color: school.theme.ink }}>
+                        <h3
+                            className="mt-4 text-xl font-semibold"
+                            style={{ color: school.theme.ink }}
+                        >
                             {program.title}
                         </h3>
-                        <p className="mt-3 text-sm leading-6 text-slate-600">{program.description}</p>
+                        <p className="mt-3 text-sm leading-6 text-slate-600">
+                            {program.description}
+                        </p>
                     </Card>
                 ))}
             </div>

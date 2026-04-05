@@ -28,14 +28,27 @@ type ClassesProps = {
     };
 };
 
-export default function ClassesIndex({ classes, can_manage, routes }: ClassesProps) {
+export default function ClassesIndex({
+    classes,
+    can_manage,
+    routes,
+}: ClassesProps) {
     const [language, setLanguage] = React.useState<'en' | 'hi'>('en');
 
     const localizedRows = classes.data.map((row) => ({
         ...row,
-        display_name: language === 'hi' ? row.name_hi || row.name_en : row.name_en || row.name_hi || row.name,
-        display_section: language === 'hi' ? row.section_hi || row.section_en : row.section_en || row.section_hi || row.section,
-        display_grade: language === 'hi' ? row.grade_hi || row.grade_en : row.grade_en || row.grade_hi || row.grade,
+        display_name:
+            language === 'hi'
+                ? row.name_hi || row.name_en
+                : row.name_en || row.name_hi || row.name,
+        display_section:
+            language === 'hi'
+                ? row.section_hi || row.section_en
+                : row.section_en || row.section_hi || row.section,
+        display_grade:
+            language === 'hi'
+                ? row.grade_hi || row.grade_en
+                : row.grade_en || row.grade_hi || row.grade,
     }));
 
     return (
@@ -80,4 +93,6 @@ export default function ClassesIndex({ classes, can_manage, routes }: ClassesPro
     );
 }
 
-ClassesIndex.layout = (page: React.ReactNode) => <TenantLayout>{page}</TenantLayout>;
+ClassesIndex.layout = (page: React.ReactNode) => (
+    <TenantLayout>{page}</TenantLayout>
+);

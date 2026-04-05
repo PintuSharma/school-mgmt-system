@@ -13,4 +13,5 @@ export default function ClassCreate(props: any) {
     );
 }
 
-ClassCreate.layout = (page: React.ReactNode) => withTenantLayout(page, 'Create Class');
+ClassCreate.layout = (page: React.ReactNode) =>
+    withTenantLayout(page, 'Create Class');

@@ -4,7 +4,6 @@
 
 @import 'select2/dist/css/select2.min.css';
 
-
 @font-face {
     font-family: 'Lohit Devanagari';
     src: url('/fonts/Lohit-Devanagari.ttf') format('truetype');
@@ -24,7 +23,8 @@
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
     --font-question-paper:
-        'Lohit Devanagari', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+        'Lohit Devanagari', 'Instrument Sans', ui-sans-serif, system-ui,
+        sans-serif;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -120,7 +120,12 @@
     --dashboard-sidebar: #fcfbff;
     --dashboard-sidebar-foreground: #4f4378;
     --dashboard-sidebar-muted: #9f94c4;
-    --dashboard-topbar: linear-gradient(135deg, #6d28d9 0%, #4f46e5 55%, #7c3aed 100%);
+    --dashboard-topbar: linear-gradient(
+        135deg,
+        #6d28d9 0%,
+        #4f46e5 55%,
+        #7c3aed 100%
+    );
     --dashboard-topbar-foreground: #ffffff;
     --dashboard-shadow: 0 24px 60px rgba(76, 29, 149, 0.14);
 }
@@ -170,7 +175,12 @@
     --dashboard-sidebar: #0f1829;
     --dashboard-sidebar-foreground: #dbeafe;
     --dashboard-sidebar-muted: #7d93b0;
-    --dashboard-topbar: linear-gradient(135deg, #0f172a 0%, #0f3c5a 52%, #0ea5e9 100%);
+    --dashboard-topbar: linear-gradient(
+        135deg,
+        #0f172a 0%,
+        #0f3c5a 52%,
+        #0ea5e9 100%
+    );
     --dashboard-topbar-foreground: #eff6ff;
     --dashboard-shadow: 0 24px 56px rgba(2, 6, 23, 0.34);
 }
@@ -220,7 +230,12 @@
     --dashboard-sidebar: #fbf3cc;
     --dashboard-sidebar-foreground: #5f4b23;
     --dashboard-sidebar-muted: #9c8653;
-    --dashboard-topbar: linear-gradient(135deg, #d5aa4a 0%, #e4bf67 52%, #f1db93 100%);
+    --dashboard-topbar: linear-gradient(
+        135deg,
+        #d5aa4a 0%,
+        #e4bf67 52%,
+        #f1db93 100%
+    );
     --dashboard-topbar-foreground: #4a3817;
     --dashboard-shadow: 0 20px 42px rgba(163, 125, 42, 0.16);
 }

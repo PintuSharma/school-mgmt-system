@@ -26,7 +26,7 @@ export default function TenantIndex({ tenants }: IndexProps) {
                     <div className="px-4 py-4 sm:px-6 sm:py-5">
                         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                             <div className="max-w-2xl">
-                                <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
+                                <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
                                     Tenant Management
                                 </div>
                                 <h1 className="mt-2 text-2xl font-semibold text-[var(--dashboard-heading)]">

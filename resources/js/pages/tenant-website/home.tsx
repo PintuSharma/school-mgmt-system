@@ -12,7 +12,9 @@ import React from 'react';
 
 export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
     const { school, sections } = props;
-    const contactHref = props.page.nav.find((item) => item.key === 'Contact')?.href ?? props.links.login;
+    const contactHref =
+        props.page.nav.find((item) => item.key === 'Contact')?.href ??
+        props.links.login;
 
     return (
         <TenantWebsiteLayout
@@ -24,7 +26,9 @@ export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
                 <HomepageHeroSlider
                     slides={school.hero_slides}
                     primaryFallbackHref={
-                        props.authenticated ? props.links.dashboard : props.links.login
+                        props.authenticated
+                            ? props.links.dashboard
+                            : props.links.login
                     }
                     secondaryFallbackHref={contactHref}
                     schoolName={school.short_name}
@@ -35,19 +39,27 @@ export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
         >
             <div className="grid gap-6 md:grid-cols-[0.95fr_1.05fr]">
                 <Card className="rounded-[32px] border-black/5 px-8 py-8 shadow-sm">
-                    <div className="text-sm font-semibold uppercase tracking-[0.22em]" style={{ color: school.theme.primary }}>
+                    <div
+                        className="text-sm font-semibold tracking-[0.22em] uppercase"
+                        style={{ color: school.theme.primary }}
+                    >
                         About The School
                     </div>
                     <h2 className="mt-4 text-3xl font-semibold tracking-tight">
                         A complete digital front door for {school.short_name}.
                     </h2>
-                    <p className="mt-4 text-base leading-7 text-slate-600">{school.overview}</p>
+                    <p className="mt-4 text-base leading-7 text-slate-600">
+                        {school.overview}
+                    </p>
                     <div className="mt-6 flex flex-wrap gap-3">
                         {sections.highlights.map((item) => (
                             <span
                                 key={item}
                                 className="rounded-full px-4 py-2 text-sm font-medium"
-                                style={{ backgroundColor: school.theme.accent, color: school.theme.ink }}
+                                style={{
+                                    backgroundColor: school.theme.accent,
+                                    color: school.theme.ink,
+                                }}
                             >
                                 {item}
                             </span>
@@ -57,11 +69,19 @@ export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
 
                 <div className="grid gap-6 sm:grid-cols-2">
                     {sections.programs.map((program) => (
-                        <Card key={program.title} className="rounded-[28px] px-6 py-6 shadow-sm">
-                            <h3 className="text-xl font-semibold" style={{ color: school.theme.ink }}>
+                        <Card
+                            key={program.title}
+                            className="rounded-[28px] px-6 py-6 shadow-sm"
+                        >
+                            <h3
+                                className="text-xl font-semibold"
+                                style={{ color: school.theme.ink }}
+                            >
                                 {program.title}
                             </h3>
-                            <p className="mt-3 text-sm leading-6 text-slate-600">{program.description}</p>
+                            <p className="mt-3 text-sm leading-6 text-slate-600">
+                                {program.description}
+                            </p>
                         </Card>
                     ))}
                 </div>
@@ -128,12 +148,33 @@ function HomepageHeroSlider({
     const activeSlide = visibleSlides[activeIndex];
     const activeImages = activeSlide?.images ?? [];
     const activeImage = activeImages[activeImageIndex] ?? null;
-    const heroArtwork = activeImage?.image_url || activeSlide?.image_url || null;
-    const slideBadge = pickLocalizedValue(language, activeSlide?.badge_en, activeSlide?.badge_hi);
-    const slideTitle = pickLocalizedValue(language, activeSlide?.title_en, activeSlide?.title_hi);
-    const slideDescription = pickLocalizedValue(language, activeSlide?.description_en, activeSlide?.description_hi);
-    const primaryLabel = pickLocalizedValue(language, activeSlide?.primary_label_en, activeSlide?.primary_label_hi);
-    const secondaryLabel = pickLocalizedValue(language, activeSlide?.secondary_label_en, activeSlide?.secondary_label_hi);
+    const heroArtwork =
+        activeImage?.image_url || activeSlide?.image_url || null;
+    const slideBadge = pickLocalizedValue(
+        language,
+        activeSlide?.badge_en,
+        activeSlide?.badge_hi,
+    );
+    const slideTitle = pickLocalizedValue(
+        language,
+        activeSlide?.title_en,
+        activeSlide?.title_hi,
+    );
+    const slideDescription = pickLocalizedValue(
+        language,
+        activeSlide?.description_en,
+        activeSlide?.description_hi,
+    );
+    const primaryLabel = pickLocalizedValue(
+        language,
+        activeSlide?.primary_label_en,
+        activeSlide?.primary_label_hi,
+    );
+    const secondaryLabel = pickLocalizedValue(
+        language,
+        activeSlide?.secondary_label_en,
+        activeSlide?.secondary_label_hi,
+    );
     const descriptionLines = (slideDescription ?? '')
         .split('\n')
         .map((line) => line.trim())
@@ -161,7 +202,9 @@ function HomepageHeroSlider({
         }
 
         const interval = window.setInterval(() => {
-            setActiveImageIndex((current) => (current + 1) % activeImages.length);
+            setActiveImageIndex(
+                (current) => (current + 1) % activeImages.length,
+            );
         }, 3200);
 
         return () => window.clearInterval(interval);
@@ -228,19 +271,19 @@ function HomepageHeroSlider({
                     </button>
                 )}
             </div>
-            <div className="absolute left-[52%] top-1/2 hidden h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/18 lg:block" />
+            <div className="absolute top-1/2 left-[52%] hidden h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/18 lg:block" />
             <div className="absolute bottom-12 left-1/2 hidden h-28 w-28 -translate-x-[12rem] rounded-full border border-white/10 bg-white/8 lg:block" />
             <div className="relative z-10 mx-auto max-w-7xl px-6 py-14 md:px-8 md:py-16 lg:min-h-[580px] lg:px-16">
                 <div className="flex min-h-[440px] items-center">
                     <div className="grid w-full gap-12 lg:grid-cols-[minmax(0,1.1fr)_360px] lg:items-center">
                         <div className="max-w-3xl">
-                            <div className="inline-flex items-center gap-3 rounded-full bg-white px-4 py-3 text-sm font-semibold uppercase tracking-[0.16em] text-[#d9541e] shadow-lg">
+                            <div className="inline-flex items-center gap-3 rounded-full bg-white px-4 py-3 text-sm font-semibold tracking-[0.16em] text-[#d9541e] uppercase shadow-lg">
                                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#f59f7b] text-sm">
                                     PLAY
                                 </span>
                                 <span>{slideBadge || schoolName}</span>
                             </div>
-                            <h1 className="mt-7 max-w-3xl text-4xl font-black uppercase leading-[0.95] tracking-tight text-white sm:text-5xl lg:text-[4.6rem]">
+                            <h1 className="mt-7 max-w-3xl text-4xl leading-[0.95] font-black tracking-tight text-white uppercase sm:text-5xl lg:text-[4.6rem]">
                                 {slideTitle || schoolName}
                             </h1>
                             {renderAsList ? (
@@ -253,8 +296,7 @@ function HomepageHeroSlider({
                                             <span
                                                 className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full"
                                                 style={{
-                                                    backgroundColor:
-                                                        '#fff7ed',
+                                                    backgroundColor: '#fff7ed',
                                                 }}
                                             />
                                             <span className="leading-7">
@@ -274,7 +316,7 @@ function HomepageHeroSlider({
                                 <Button
                                     asChild
                                     size="lg"
-                                    className="h-14 rounded-full border-0 bg-white px-8 text-sm font-semibold uppercase tracking-[0.22em] text-[#da5a23] shadow-xl hover:bg-white/95"
+                                    className="h-14 rounded-full border-0 bg-white px-8 text-sm font-semibold tracking-[0.22em] text-[#da5a23] uppercase shadow-xl hover:bg-white/95"
                                     style={{
                                         background: '#ffffff',
                                     }}
@@ -295,7 +337,7 @@ function HomepageHeroSlider({
                                     asChild
                                     variant="outline"
                                     size="lg"
-                                    className="h-14 rounded-full border-white/70 bg-transparent px-8 text-sm font-semibold uppercase tracking-[0.22em] text-white hover:bg-white/10"
+                                    className="h-14 rounded-full border-white/70 bg-transparent px-8 text-sm font-semibold tracking-[0.22em] text-white uppercase hover:bg-white/10"
                                 >
                                     <Link
                                         href={
@@ -303,26 +345,25 @@ function HomepageHeroSlider({
                                             secondaryFallbackHref
                                         }
                                     >
-                                        {secondaryLabel ||
-                                            'Contact School'}
+                                        {secondaryLabel || 'Contact School'}
                                     </Link>
                                 </Button>
                             </div>
 
                             <div className="mt-10 flex flex-wrap items-center gap-4 text-white/75">
-                                <div className="text-sm font-semibold uppercase tracking-[0.24em]">
+                                <div className="text-sm font-semibold tracking-[0.24em] uppercase">
                                     IOS
                                 </div>
-                                <div className="text-sm font-semibold uppercase tracking-[0.24em]">
+                                <div className="text-sm font-semibold tracking-[0.24em] uppercase">
                                     APK
                                 </div>
-                                <div className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-white/90 backdrop-blur">
+                                <div className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold tracking-[0.24em] text-white/90 uppercase backdrop-blur">
                                     Smart layered slider
                                 </div>
                             </div>
                         </div>
                         <div className="relative mx-auto w-full max-w-[360px]">
-                            <div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/16" />
+                            <div className="absolute top-1/2 left-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/16" />
                             <div className="relative rounded-[10px] bg-[#2e1b16]/18 p-3 shadow-[0_28px_60px_rgba(40,14,5,0.25)]">
                                 {heroArtwork ? (
                                     <img
@@ -341,12 +382,11 @@ function HomepageHeroSlider({
                                 ) : (
                                     <div className="flex aspect-square w-full items-center justify-center rounded-[4px] border border-white/20 bg-black/20 text-center text-white/80">
                                         <div>
-                                            <div className="text-xs uppercase tracking-[0.3em] text-white/60">
+                                            <div className="text-xs tracking-[0.3em] text-white/60 uppercase">
                                                 Featured Slide
                                             </div>
                                             <div className="mt-3 px-6 text-2xl font-bold">
-                                                {slideTitle ||
-                                                    schoolName}
+                                                {slideTitle || schoolName}
                                             </div>
                                         </div>
                                     </div>
@@ -377,7 +417,7 @@ function HomepageHeroSlider({
                                                     {index + 1}
                                                 </span>
                                                 {active && (
-                                                    <span className="absolute left-1/2 top-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/80" />
+                                                    <span className="absolute top-1/2 left-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/80" />
                                                 )}
                                             </button>
                                         );

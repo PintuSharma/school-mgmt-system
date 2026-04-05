@@ -103,8 +103,12 @@ export default function BlogDashboard({
         description_hi: '',
     });
 
-    const [categoryDrafts, setCategoryDrafts] = useState<Record<number, CategoryRow>>(
-        Object.fromEntries(categories.map((category) => [category.id, category])),
+    const [categoryDrafts, setCategoryDrafts] = useState<
+        Record<number, CategoryRow>
+    >(
+        Object.fromEntries(
+            categories.map((category) => [category.id, category]),
+        ),
     );
     const [tagDrafts, setTagDrafts] = useState<Record<number, TagRow>>(
         Object.fromEntries(tags.map((tag) => [tag.id, tag])),
@@ -117,14 +121,21 @@ export default function BlogDashboard({
                     <div className="px-4 py-4 sm:px-6 sm:py-5">
                         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                             <div className="max-w-2xl">
-                                <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
+                                <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
                                     Content Studio
                                 </div>
-                                <h1 className="mt-2 text-2xl font-semibold text-[var(--dashboard-heading)]">{heading}</h1>
-                                <p className="mt-2 mb-0 text-sm leading-6 text-[var(--dashboard-muted)]">{description}</p>
+                                <h1 className="mt-2 text-2xl font-semibold text-[var(--dashboard-heading)]">
+                                    {heading}
+                                </h1>
+                                <p className="mt-2 mb-0 text-sm leading-6 text-[var(--dashboard-muted)]">
+                                    {description}
+                                </p>
                             </div>
                             <div className="flex flex-wrap items-center gap-2">
-                                <Link href={routes.create} className="inline-flex w-full items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-2.5 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-lg transition hover:opacity-95 sm:w-auto">
+                                <Link
+                                    href={routes.create}
+                                    className="inline-flex w-full items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-2.5 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-lg transition hover:opacity-95 sm:w-auto"
+                                >
                                     Create blog post
                                 </Link>
                             </div>
@@ -140,20 +151,25 @@ export default function BlogDashboard({
                                 {
                                     label: 'Tags',
                                     key: 'tags',
-                                    render: (post: PostRow) => post.tags.join(', ') || 'No tags',
+                                    render: (post: PostRow) =>
+                                        post.tags.join(', ') || 'No tags',
                                 },
                                 { label: 'Published', key: 'published_at' },
                                 {
                                     label: 'Comments',
                                     key: 'comments_count',
-                                    render: (post: PostRow) => `${post.comments_count} comments`,
+                                    render: (post: PostRow) =>
+                                        `${post.comments_count} comments`,
                                 },
                                 {
                                     label: 'Actions',
                                     key: 'actions',
                                     render: (post: PostRow) => (
                                         <div className="flex flex-wrap gap-2">
-                                            <Link href={post.edit_url} className="inline-flex rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline">
+                                            <Link
+                                                href={post.edit_url}
+                                                className="inline-flex rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
+                                            >
                                                 Edit
                                             </Link>
                                             <Link
@@ -163,7 +179,11 @@ export default function BlogDashboard({
                                                 className="inline-flex rounded-[12px] border border-rose-300/70 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 no-underline dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200"
                                                 type="button"
                                                 onClick={(event) => {
-                                                    if (!confirm(`Delete post "${post.title}"?`)) {
+                                                    if (
+                                                        !confirm(
+                                                            `Delete post "${post.title}"?`,
+                                                        )
+                                                    ) {
                                                         event.preventDefault();
                                                     }
                                                 }}
@@ -183,14 +203,23 @@ export default function BlogDashboard({
             <div className="col-lg-6">
                 <div className="h-100 overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.97),rgba(246,240,255,0.92))] shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(19,31,51,0.94))]">
                     <div className="px-4 py-4 sm:px-6 sm:py-5">
-                        <h2 className="mb-3 text-lg font-semibold text-[var(--dashboard-heading)]">Categories</h2>
+                        <h2 className="mb-3 text-lg font-semibold text-[var(--dashboard-heading)]">
+                            Categories
+                        </h2>
                         <form
                             className="row g-2 mb-4"
                             onSubmit={(event) => {
                                 event.preventDefault();
                                 categoryForm.post(routes.category_store, {
                                     onSuccess: () =>
-                                        categoryForm.reset('name_en', 'name_hi', 'slug', 'description_en', 'description_hi', 'sort_order'),
+                                        categoryForm.reset(
+                                            'name_en',
+                                            'name_hi',
+                                            'slug',
+                                            'description_en',
+                                            'description_hi',
+                                            'sort_order',
+                                        ),
                                 });
                             }}
                         >
@@ -199,7 +228,12 @@ export default function BlogDashboard({
                                     className="block w-full rounded-[14px] border border-[var(--dashboard-line)] bg-white/80 px-3.5 py-2.5 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                     placeholder="Category name (English)"
                                     value={categoryForm.data.name_en}
-                                    onChange={(event) => categoryForm.setData('name_en', event.target.value)}
+                                    onChange={(event) =>
+                                        categoryForm.setData(
+                                            'name_en',
+                                            event.target.value,
+                                        )
+                                    }
                                 />
                             </div>
                             <div className="col-md-6">
@@ -207,7 +241,12 @@ export default function BlogDashboard({
                                     className="block w-full rounded-[14px] border border-[var(--dashboard-line)] bg-white/80 px-3.5 py-2.5 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                     placeholder="Category name (Hindi)"
                                     value={categoryForm.data.name_hi}
-                                    onChange={(event) => categoryForm.setData('name_hi', event.target.value)}
+                                    onChange={(event) =>
+                                        categoryForm.setData(
+                                            'name_hi',
+                                            event.target.value,
+                                        )
+                                    }
                                 />
                             </div>
                             <div className="col-md-6">
@@ -215,7 +254,12 @@ export default function BlogDashboard({
                                     className="block w-full rounded-[14px] border border-[var(--dashboard-line)] bg-white/80 px-3.5 py-2.5 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                     placeholder="Slug"
                                     value={categoryForm.data.slug}
-                                    onChange={(event) => categoryForm.setData('slug', event.target.value)}
+                                    onChange={(event) =>
+                                        categoryForm.setData(
+                                            'slug',
+                                            event.target.value,
+                                        )
+                                    }
                                 />
                             </div>
                             <div className="col-md-6">
@@ -223,7 +267,12 @@ export default function BlogDashboard({
                                     className="block w-full rounded-[14px] border border-[var(--dashboard-line)] bg-white/80 px-3.5 py-2.5 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                     placeholder="Description (English)"
                                     value={categoryForm.data.description_en}
-                                    onChange={(event) => categoryForm.setData('description_en', event.target.value)}
+                                    onChange={(event) =>
+                                        categoryForm.setData(
+                                            'description_en',
+                                            event.target.value,
+                                        )
+                                    }
                                 />
                             </div>
                             <div className="col-md-6">
@@ -231,7 +280,12 @@ export default function BlogDashboard({
                                     className="block w-full rounded-[14px] border border-[var(--dashboard-line)] bg-white/80 px-3.5 py-2.5 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                     placeholder="Description (Hindi)"
                                     value={categoryForm.data.description_hi}
-                                    onChange={(event) => categoryForm.setData('description_hi', event.target.value)}
+                                    onChange={(event) =>
+                                        categoryForm.setData(
+                                            'description_hi',
+                                            event.target.value,
+                                        )
+                                    }
                                 />
                             </div>
                             <div className="col-md-4">
@@ -241,7 +295,10 @@ export default function BlogDashboard({
                                     placeholder="Sort order"
                                     value={categoryForm.data.sort_order}
                                     onChange={(event) =>
-                                        categoryForm.setData('sort_order', Number(event.target.value))
+                                        categoryForm.setData(
+                                            'sort_order',
+                                            Number(event.target.value),
+                                        )
                                     }
                                 />
                             </div>
@@ -253,16 +310,25 @@ export default function BlogDashboard({
                                         type="checkbox"
                                         checked={categoryForm.data.is_active}
                                         onChange={(event) =>
-                                            categoryForm.setData('is_active', event.target.checked)
+                                            categoryForm.setData(
+                                                'is_active',
+                                                event.target.checked,
+                                            )
                                         }
                                     />
-                                    <label htmlFor="new_category_active" className="form-check-label">
+                                    <label
+                                        htmlFor="new_category_active"
+                                        className="form-check-label"
+                                    >
                                         Active category
                                     </label>
                                 </div>
                             </div>
                             <div className="col-12">
-                                <button type="submit" className="inline-flex rounded-[12px] bg-[var(--dashboard-button)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-button-foreground)] shadow-lg">
+                                <button
+                                    type="submit"
+                                    className="inline-flex rounded-[12px] bg-[var(--dashboard-button)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-button-foreground)] shadow-lg"
+                                >
                                     Add category
                                 </button>
                             </div>
@@ -270,23 +336,32 @@ export default function BlogDashboard({
 
                         <div className="vstack gap-3">
                             {categories.map((category) => {
-                                const draft = categoryDrafts[category.id] ?? category;
+                                const draft =
+                                    categoryDrafts[category.id] ?? category;
 
                                 return (
-                                    <div key={category.id} className="rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/60 p-3">
+                                    <div
+                                        key={category.id}
+                                        className="rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/60 p-3"
+                                    >
                                         <div className="row g-2">
                                             <div className="col-md-6">
                                                 <input
                                                     className="block w-full rounded-[12px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                                     value={draft.name_en ?? ''}
                                                     onChange={(event) =>
-                                                        setCategoryDrafts((current) => ({
-                                                            ...current,
-                                                            [category.id]: {
-                                                                ...draft,
-                                                                name_en: event.target.value,
-                                                            },
-                                                        }))
+                                                        setCategoryDrafts(
+                                                            (current) => ({
+                                                                ...current,
+                                                                [category.id]: {
+                                                                    ...draft,
+                                                                    name_en:
+                                                                        event
+                                                                            .target
+                                                                            .value,
+                                                                },
+                                                            }),
+                                                        )
                                                     }
                                                 />
                                             </div>
@@ -295,13 +370,18 @@ export default function BlogDashboard({
                                                     className="block w-full rounded-[12px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                                     value={draft.name_hi ?? ''}
                                                     onChange={(event) =>
-                                                        setCategoryDrafts((current) => ({
-                                                            ...current,
-                                                            [category.id]: {
-                                                                ...draft,
-                                                                name_hi: event.target.value,
-                                                            },
-                                                        }))
+                                                        setCategoryDrafts(
+                                                            (current) => ({
+                                                                ...current,
+                                                                [category.id]: {
+                                                                    ...draft,
+                                                                    name_hi:
+                                                                        event
+                                                                            .target
+                                                                            .value,
+                                                                },
+                                                            }),
+                                                        )
                                                     }
                                                 />
                                             </div>
@@ -310,43 +390,63 @@ export default function BlogDashboard({
                                                     className="block w-full rounded-[12px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                                     value={draft.slug}
                                                     onChange={(event) =>
-                                                        setCategoryDrafts((current) => ({
-                                                            ...current,
-                                                            [category.id]: {
-                                                                ...draft,
-                                                                slug: event.target.value,
-                                                            },
-                                                        }))
+                                                        setCategoryDrafts(
+                                                            (current) => ({
+                                                                ...current,
+                                                                [category.id]: {
+                                                                    ...draft,
+                                                                    slug: event
+                                                                        .target
+                                                                        .value,
+                                                                },
+                                                            }),
+                                                        )
                                                     }
                                                 />
                                             </div>
                                             <div className="col-md-6">
                                                 <input
                                                     className="block w-full rounded-[12px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
-                                                    value={draft.description_en ?? ''}
+                                                    value={
+                                                        draft.description_en ??
+                                                        ''
+                                                    }
                                                     onChange={(event) =>
-                                                        setCategoryDrafts((current) => ({
-                                                            ...current,
-                                                            [category.id]: {
-                                                                ...draft,
-                                                                description_en: event.target.value,
-                                                            },
-                                                        }))
+                                                        setCategoryDrafts(
+                                                            (current) => ({
+                                                                ...current,
+                                                                [category.id]: {
+                                                                    ...draft,
+                                                                    description_en:
+                                                                        event
+                                                                            .target
+                                                                            .value,
+                                                                },
+                                                            }),
+                                                        )
                                                     }
                                                 />
                                             </div>
                                             <div className="col-md-6">
                                                 <input
                                                     className="block w-full rounded-[12px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
-                                                    value={draft.description_hi ?? ''}
+                                                    value={
+                                                        draft.description_hi ??
+                                                        ''
+                                                    }
                                                     onChange={(event) =>
-                                                        setCategoryDrafts((current) => ({
-                                                            ...current,
-                                                            [category.id]: {
-                                                                ...draft,
-                                                                description_hi: event.target.value,
-                                                            },
-                                                        }))
+                                                        setCategoryDrafts(
+                                                            (current) => ({
+                                                                ...current,
+                                                                [category.id]: {
+                                                                    ...draft,
+                                                                    description_hi:
+                                                                        event
+                                                                            .target
+                                                                            .value,
+                                                                },
+                                                            }),
+                                                        )
                                                     }
                                                 />
                                             </div>
@@ -356,38 +456,54 @@ export default function BlogDashboard({
                                                     type="number"
                                                     value={draft.sort_order}
                                                     onChange={(event) =>
-                                                        setCategoryDrafts((current) => ({
-                                                            ...current,
-                                                            [category.id]: {
-                                                                ...draft,
-                                                                sort_order: Number(event.target.value),
-                                                            },
-                                                        }))
+                                                        setCategoryDrafts(
+                                                            (current) => ({
+                                                                ...current,
+                                                                [category.id]: {
+                                                                    ...draft,
+                                                                    sort_order:
+                                                                        Number(
+                                                                            event
+                                                                                .target
+                                                                                .value,
+                                                                        ),
+                                                                },
+                                                            }),
+                                                        )
                                                     }
                                                 />
                                             </div>
-                                            <div className="col-12 d-flex justify-content-between align-items-center">
+                                            <div className="d-flex justify-content-between align-items-center col-12">
                                                 <div className="form-check text-[var(--dashboard-heading)]">
                                                     <input
                                                         id={`category-active-${category.id}`}
                                                         className="form-check-input"
                                                         type="checkbox"
-                                                        checked={draft.is_active}
+                                                        checked={
+                                                            draft.is_active
+                                                        }
                                                         onChange={(event) =>
-                                                            setCategoryDrafts((current) => ({
-                                                                ...current,
-                                                                [category.id]: {
-                                                                    ...draft,
-                                                                    is_active: event.target.checked,
-                                                                },
-                                                            }))
+                                                            setCategoryDrafts(
+                                                                (current) => ({
+                                                                    ...current,
+                                                                    [category.id]:
+                                                                        {
+                                                                            ...draft,
+                                                                            is_active:
+                                                                                event
+                                                                                    .target
+                                                                                    .checked,
+                                                                        },
+                                                                }),
+                                                            )
                                                         }
                                                     />
                                                     <label
                                                         htmlFor={`category-active-${category.id}`}
                                                         className="form-check-label"
                                                     >
-                                                        {category.posts_count} posts
+                                                        {category.posts_count}{' '}
+                                                        posts
                                                     </label>
                                                 </div>
                                                 <div className="flex flex-wrap gap-2">
@@ -395,15 +511,24 @@ export default function BlogDashboard({
                                                         type="button"
                                                         className="inline-flex rounded-[12px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] dark:bg-white/5"
                                                         onClick={() =>
-                                                            router.patch(category.update_url, {
-                                                                name_en: draft.name_en,
-                                                                name_hi: draft.name_hi,
-                                                                slug: draft.slug,
-                                                                description_en: draft.description_en,
-                                                                description_hi: draft.description_hi,
-                                                                is_active: draft.is_active,
-                                                                sort_order: draft.sort_order,
-                                                            })
+                                                            router.patch(
+                                                                category.update_url,
+                                                                {
+                                                                    name_en:
+                                                                        draft.name_en,
+                                                                    name_hi:
+                                                                        draft.name_hi,
+                                                                    slug: draft.slug,
+                                                                    description_en:
+                                                                        draft.description_en,
+                                                                    description_hi:
+                                                                        draft.description_hi,
+                                                                    is_active:
+                                                                        draft.is_active,
+                                                                    sort_order:
+                                                                        draft.sort_order,
+                                                                },
+                                                            )
                                                         }
                                                     >
                                                         Save
@@ -412,8 +537,14 @@ export default function BlogDashboard({
                                                         type="button"
                                                         className="inline-flex rounded-[12px] border border-rose-300/70 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200"
                                                         onClick={() => {
-                                                            if (confirm(`Delete category "${category.name_en}"?`)) {
-                                                                router.delete(category.delete_url);
+                                                            if (
+                                                                confirm(
+                                                                    `Delete category "${category.name_en}"?`,
+                                                                )
+                                                            ) {
+                                                                router.delete(
+                                                                    category.delete_url,
+                                                                );
                                                             }
                                                         }}
                                                     >
@@ -433,7 +564,9 @@ export default function BlogDashboard({
             <div className="col-lg-6">
                 <div className="h-100 overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.97),rgba(246,240,255,0.92))] shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(19,31,51,0.94))]">
                     <div className="px-4 py-4 sm:px-6 sm:py-5">
-                        <h2 className="mb-3 text-lg font-semibold text-[var(--dashboard-heading)]">Tags</h2>
+                        <h2 className="mb-3 text-lg font-semibold text-[var(--dashboard-heading)]">
+                            Tags
+                        </h2>
                         <form
                             className="row g-2 mb-4"
                             onSubmit={(event) => {
@@ -448,7 +581,12 @@ export default function BlogDashboard({
                                     className="block w-full rounded-[14px] border border-[var(--dashboard-line)] bg-white/80 px-3.5 py-2.5 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                     placeholder="Tag name (English)"
                                     value={tagForm.data.name_en}
-                                    onChange={(event) => tagForm.setData('name_en', event.target.value)}
+                                    onChange={(event) =>
+                                        tagForm.setData(
+                                            'name_en',
+                                            event.target.value,
+                                        )
+                                    }
                                 />
                             </div>
                             <div className="col-md-6">
@@ -456,7 +594,12 @@ export default function BlogDashboard({
                                     className="block w-full rounded-[14px] border border-[var(--dashboard-line)] bg-white/80 px-3.5 py-2.5 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                     placeholder="Tag name (Hindi)"
                                     value={tagForm.data.name_hi}
-                                    onChange={(event) => tagForm.setData('name_hi', event.target.value)}
+                                    onChange={(event) =>
+                                        tagForm.setData(
+                                            'name_hi',
+                                            event.target.value,
+                                        )
+                                    }
                                 />
                             </div>
                             <div className="col-md-6">
@@ -464,7 +607,12 @@ export default function BlogDashboard({
                                     className="block w-full rounded-[14px] border border-[var(--dashboard-line)] bg-white/80 px-3.5 py-2.5 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                     placeholder="Slug"
                                     value={tagForm.data.slug}
-                                    onChange={(event) => tagForm.setData('slug', event.target.value)}
+                                    onChange={(event) =>
+                                        tagForm.setData(
+                                            'slug',
+                                            event.target.value,
+                                        )
+                                    }
                                 />
                             </div>
                             <div className="col-12">
@@ -472,7 +620,12 @@ export default function BlogDashboard({
                                     className="block w-full rounded-[14px] border border-[var(--dashboard-line)] bg-white/80 px-3.5 py-2.5 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                     placeholder="Description (English)"
                                     value={tagForm.data.description_en}
-                                    onChange={(event) => tagForm.setData('description_en', event.target.value)}
+                                    onChange={(event) =>
+                                        tagForm.setData(
+                                            'description_en',
+                                            event.target.value,
+                                        )
+                                    }
                                 />
                             </div>
                             <div className="col-12">
@@ -480,11 +633,19 @@ export default function BlogDashboard({
                                     className="block w-full rounded-[14px] border border-[var(--dashboard-line)] bg-white/80 px-3.5 py-2.5 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                     placeholder="Description (Hindi)"
                                     value={tagForm.data.description_hi}
-                                    onChange={(event) => tagForm.setData('description_hi', event.target.value)}
+                                    onChange={(event) =>
+                                        tagForm.setData(
+                                            'description_hi',
+                                            event.target.value,
+                                        )
+                                    }
                                 />
                             </div>
                             <div className="col-12">
-                                <button type="submit" className="inline-flex rounded-[12px] bg-[var(--dashboard-button)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-button-foreground)] shadow-lg">
+                                <button
+                                    type="submit"
+                                    className="inline-flex rounded-[12px] bg-[var(--dashboard-button)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-button-foreground)] shadow-lg"
+                                >
                                     Add tag
                                 </button>
                             </div>
@@ -495,20 +656,28 @@ export default function BlogDashboard({
                                 const draft = tagDrafts[tag.id] ?? tag;
 
                                 return (
-                                    <div key={tag.id} className="rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/60 p-3">
+                                    <div
+                                        key={tag.id}
+                                        className="rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/60 p-3"
+                                    >
                                         <div className="row g-2">
                                             <div className="col-md-6">
                                                 <input
                                                     className="block w-full rounded-[12px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                                     value={draft.name_en ?? ''}
                                                     onChange={(event) =>
-                                                        setTagDrafts((current) => ({
-                                                            ...current,
-                                                            [tag.id]: {
-                                                                ...draft,
-                                                                name_en: event.target.value,
-                                                            },
-                                                        }))
+                                                        setTagDrafts(
+                                                            (current) => ({
+                                                                ...current,
+                                                                [tag.id]: {
+                                                                    ...draft,
+                                                                    name_en:
+                                                                        event
+                                                                            .target
+                                                                            .value,
+                                                                },
+                                                            }),
+                                                        )
                                                     }
                                                 />
                                             </div>
@@ -517,13 +686,18 @@ export default function BlogDashboard({
                                                     className="block w-full rounded-[12px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                                     value={draft.name_hi ?? ''}
                                                     onChange={(event) =>
-                                                        setTagDrafts((current) => ({
-                                                            ...current,
-                                                            [tag.id]: {
-                                                                ...draft,
-                                                                name_hi: event.target.value,
-                                                            },
-                                                        }))
+                                                        setTagDrafts(
+                                                            (current) => ({
+                                                                ...current,
+                                                                [tag.id]: {
+                                                                    ...draft,
+                                                                    name_hi:
+                                                                        event
+                                                                            .target
+                                                                            .value,
+                                                                },
+                                                            }),
+                                                        )
                                                     }
                                                 />
                                             </div>
@@ -532,60 +706,89 @@ export default function BlogDashboard({
                                                     className="block w-full rounded-[12px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                                                     value={draft.slug}
                                                     onChange={(event) =>
-                                                        setTagDrafts((current) => ({
-                                                            ...current,
-                                                            [tag.id]: {
-                                                                ...draft,
-                                                                slug: event.target.value,
-                                                            },
-                                                        }))
+                                                        setTagDrafts(
+                                                            (current) => ({
+                                                                ...current,
+                                                                [tag.id]: {
+                                                                    ...draft,
+                                                                    slug: event
+                                                                        .target
+                                                                        .value,
+                                                                },
+                                                            }),
+                                                        )
                                                     }
                                                 />
                                             </div>
                                             <div className="col-12">
                                                 <input
                                                     className="block w-full rounded-[12px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
-                                                    value={draft.description_en ?? ''}
+                                                    value={
+                                                        draft.description_en ??
+                                                        ''
+                                                    }
                                                     onChange={(event) =>
-                                                        setTagDrafts((current) => ({
-                                                            ...current,
-                                                            [tag.id]: {
-                                                                ...draft,
-                                                                description_en: event.target.value,
-                                                            },
-                                                        }))
+                                                        setTagDrafts(
+                                                            (current) => ({
+                                                                ...current,
+                                                                [tag.id]: {
+                                                                    ...draft,
+                                                                    description_en:
+                                                                        event
+                                                                            .target
+                                                                            .value,
+                                                                },
+                                                            }),
+                                                        )
                                                     }
                                                 />
                                             </div>
                                             <div className="col-12">
                                                 <input
                                                     className="block w-full rounded-[12px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
-                                                    value={draft.description_hi ?? ''}
+                                                    value={
+                                                        draft.description_hi ??
+                                                        ''
+                                                    }
                                                     onChange={(event) =>
-                                                        setTagDrafts((current) => ({
-                                                            ...current,
-                                                            [tag.id]: {
-                                                                ...draft,
-                                                                description_hi: event.target.value,
-                                                            },
-                                                        }))
+                                                        setTagDrafts(
+                                                            (current) => ({
+                                                                ...current,
+                                                                [tag.id]: {
+                                                                    ...draft,
+                                                                    description_hi:
+                                                                        event
+                                                                            .target
+                                                                            .value,
+                                                                },
+                                                            }),
+                                                        )
                                                     }
                                                 />
                                             </div>
-                                            <div className="col-12 d-flex justify-content-between align-items-center">
-                                                <small className="text-[var(--dashboard-muted)]">{tag.posts_count} posts</small>
+                                            <div className="d-flex justify-content-between align-items-center col-12">
+                                                <small className="text-[var(--dashboard-muted)]">
+                                                    {tag.posts_count} posts
+                                                </small>
                                                 <div className="flex flex-wrap gap-2">
                                                     <button
                                                         type="button"
                                                         className="inline-flex rounded-[12px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] dark:bg-white/5"
                                                         onClick={() =>
-                                                            router.patch(tag.update_url, {
-                                                                name_en: draft.name_en,
-                                                                name_hi: draft.name_hi,
-                                                                slug: draft.slug,
-                                                                description_en: draft.description_en,
-                                                                description_hi: draft.description_hi,
-                                                            })
+                                                            router.patch(
+                                                                tag.update_url,
+                                                                {
+                                                                    name_en:
+                                                                        draft.name_en,
+                                                                    name_hi:
+                                                                        draft.name_hi,
+                                                                    slug: draft.slug,
+                                                                    description_en:
+                                                                        draft.description_en,
+                                                                    description_hi:
+                                                                        draft.description_hi,
+                                                                },
+                                                            )
                                                         }
                                                     >
                                                         Save
@@ -594,8 +797,14 @@ export default function BlogDashboard({
                                                         type="button"
                                                         className="inline-flex rounded-[12px] border border-rose-300/70 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200"
                                                         onClick={() => {
-                                                            if (confirm(`Delete tag "${tag.name_en}"?`)) {
-                                                                router.delete(tag.delete_url);
+                                                            if (
+                                                                confirm(
+                                                                    `Delete tag "${tag.name_en}"?`,
+                                                                )
+                                                            ) {
+                                                                router.delete(
+                                                                    tag.delete_url,
+                                                                );
                                                             }
                                                         }}
                                                     >
@@ -615,7 +824,9 @@ export default function BlogDashboard({
             <div className="col-12">
                 <div className="overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.97),rgba(246,240,255,0.92))] shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(19,31,51,0.94))]">
                     <div className="px-4 py-4 sm:px-6 sm:py-5">
-                        <h2 className="mb-3 text-lg font-semibold text-[var(--dashboard-heading)]">Recent comments</h2>
+                        <h2 className="mb-3 text-lg font-semibold text-[var(--dashboard-heading)]">
+                            Recent comments
+                        </h2>
                         <DataTable
                             columns={[
                                 { label: 'Author', key: 'author_name' },
@@ -661,7 +872,11 @@ export default function BlogDashboard({
                                                 className="inline-flex rounded-[12px] border border-rose-300/70 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 no-underline dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200"
                                                 type="button"
                                                 onClick={(event) => {
-                                                    if (!confirm('Delete this comment?')) {
+                                                    if (
+                                                        !confirm(
+                                                            'Delete this comment?',
+                                                        )
+                                                    ) {
                                                         event.preventDefault();
                                                     }
                                                 }}

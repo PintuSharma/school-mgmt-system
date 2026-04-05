@@ -24,16 +24,28 @@ type Props = {
 const inputClassName =
     'block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-violet-400 dark:bg-white/5';
 
-export default function ClassForm({ title, description, schoolClass, submitUrl, indexUrl }: Props) {
+export default function ClassForm({
+    title,
+    description,
+    schoolClass,
+    submitUrl,
+    indexUrl,
+}: Props) {
     const form = useForm(schoolClass);
 
     return (
         <div className="space-y-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="max-w-2xl">
-                    <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">Class Module</div>
-                    <h1 className="mt-2 text-2xl font-semibold text-[var(--dashboard-heading)]">{title}</h1>
-                    <p className="mt-2 text-sm leading-6 text-[var(--dashboard-muted)]">{description}</p>
+                    <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
+                        Class Module
+                    </div>
+                    <h1 className="mt-2 text-2xl font-semibold text-[var(--dashboard-heading)]">
+                        {title}
+                    </h1>
+                    <p className="mt-2 text-sm leading-6 text-[var(--dashboard-muted)]">
+                        {description}
+                    </p>
                 </div>
                 <Link
                     href={indexUrl}
@@ -54,23 +66,65 @@ export default function ClassForm({ title, description, schoolClass, submitUrl, 
                         form.post(submitUrl);
                     }}
                 >
-                    <div className="md:col-span-2 rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-4 py-4">
-                        <div className="text-sm font-semibold text-[var(--dashboard-heading)]">Multilingual content</div>
-                        <p className="mt-1 text-xs text-[var(--dashboard-muted)]">Fill English and Hindi labels together. Hindi can stay empty if you want English fallback for now.</p>
+                    <div className="rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-4 py-4 md:col-span-2">
+                        <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
+                            Multilingual content
+                        </div>
+                        <p className="mt-1 text-xs text-[var(--dashboard-muted)]">
+                            Fill English and Hindi labels together. Hindi can
+                            stay empty if you want English fallback for now.
+                        </p>
                     </div>
 
-                    <Field label="Class Name (English)" value={form.data.name_en} onChange={(value) => form.setData('name_en', value)} error={form.errors.name_en} />
-                    <Field label="Class Name (Hindi)" value={form.data.name_hi} onChange={(value) => form.setData('name_hi', value)} error={form.errors.name_hi} />
-                    <Field label="Section (English)" value={form.data.section_en} onChange={(value) => form.setData('section_en', value)} error={form.errors.section_en} />
-                    <Field label="Section (Hindi)" value={form.data.section_hi} onChange={(value) => form.setData('section_hi', value)} error={form.errors.section_hi} />
-                    <Field label="Grade Group (English)" value={form.data.grade_en} onChange={(value) => form.setData('grade_en', value)} error={form.errors.grade_en} />
-                    <Field label="Grade Group (Hindi)" value={form.data.grade_hi} onChange={(value) => form.setData('grade_hi', value)} error={form.errors.grade_hi} />
+                    <Field
+                        label="Class Name (English)"
+                        value={form.data.name_en}
+                        onChange={(value) => form.setData('name_en', value)}
+                        error={form.errors.name_en}
+                    />
+                    <Field
+                        label="Class Name (Hindi)"
+                        value={form.data.name_hi}
+                        onChange={(value) => form.setData('name_hi', value)}
+                        error={form.errors.name_hi}
+                    />
+                    <Field
+                        label="Section (English)"
+                        value={form.data.section_en}
+                        onChange={(value) => form.setData('section_en', value)}
+                        error={form.errors.section_en}
+                    />
+                    <Field
+                        label="Section (Hindi)"
+                        value={form.data.section_hi}
+                        onChange={(value) => form.setData('section_hi', value)}
+                        error={form.errors.section_hi}
+                    />
+                    <Field
+                        label="Grade Group (English)"
+                        value={form.data.grade_en}
+                        onChange={(value) => form.setData('grade_en', value)}
+                        error={form.errors.grade_en}
+                    />
+                    <Field
+                        label="Grade Group (Hindi)"
+                        value={form.data.grade_hi}
+                        onChange={(value) => form.setData('grade_hi', value)}
+                        error={form.errors.grade_hi}
+                    />
 
-                    <div className="md:col-span-2 flex flex-col gap-3 pt-2 sm:flex-row">
-                        <button type="submit" className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:opacity-60" disabled={form.processing}>
+                    <div className="flex flex-col gap-3 pt-2 sm:flex-row md:col-span-2">
+                        <button
+                            type="submit"
+                            className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:opacity-60"
+                            disabled={form.processing}
+                        >
                             Create class
                         </button>
-                        <Link href={indexUrl} className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline">
+                        <Link
+                            href={indexUrl}
+                            className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline"
+                        >
                             Cancel
                         </Link>
                     </div>
@@ -93,8 +147,15 @@ function Field({
 }) {
     return (
         <div>
-            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">{label}</label>
-            <input className={inputClassName} type="text" value={value} onChange={(event) => onChange(event.target.value)} />
+            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                {label}
+            </label>
+            <input
+                className={inputClassName}
+                type="text"
+                value={value}
+                onChange={(event) => onChange(event.target.value)}
+            />
             <InputError className="mt-2" message={error} />
         </div>
     );

@@ -11,7 +11,10 @@ type DataTableProps<T> = {
     rows: T[];
 };
 
-export default function DataTable<T extends Record<string, unknown>>({ columns, rows }: DataTableProps<T>) {
+export default function DataTable<T extends Record<string, unknown>>({
+    columns,
+    rows,
+}: DataTableProps<T>) {
     const renderCell = (row: T, column: Column<T>) =>
         column.render
             ? column.render(row)
@@ -32,7 +35,7 @@ export default function DataTable<T extends Record<string, unknown>>({ columns, 
                                     key={String(column.key)}
                                     className="rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/45 px-3.5 py-3"
                                 >
-                                    <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--dashboard-muted)]">
+                                    <div className="text-[10px] font-bold tracking-[0.18em] text-[var(--dashboard-muted)] uppercase">
                                         {column.label}
                                     </div>
                                     <div className="mt-2 text-sm text-[var(--dashboard-heading)]">
@@ -53,7 +56,7 @@ export default function DataTable<T extends Record<string, unknown>>({ columns, 
                                 <th
                                     scope="col"
                                     key={String(column.key)}
-                                    className="px-4 py-4 text-left text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--dashboard-muted)] sm:px-5"
+                                    className="px-4 py-4 text-left text-[11px] font-bold tracking-[0.2em] text-[var(--dashboard-muted)] uppercase sm:px-5"
                                 >
                                     {column.label}
                                 </th>

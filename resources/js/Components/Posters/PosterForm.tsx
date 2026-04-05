@@ -55,7 +55,10 @@ export default function PosterForm({
 }: Props) {
     const form = useForm<any>(poster);
     const activeTemplate = React.useMemo(
-        () => templates.find((template) => template.key === form.data.template_key) ?? templates[0],
+        () =>
+            templates.find(
+                (template) => template.key === form.data.template_key,
+            ) ?? templates[0],
         [form.data.template_key, templates],
     );
 
@@ -77,7 +80,9 @@ export default function PosterForm({
     const removeListItem = (key: string, index: number) => {
         form.setData('details', {
             ...form.data.details,
-            [key]: (form.data.details[key] ?? []).filter((_: string, itemIndex: number) => itemIndex !== index),
+            [key]: (form.data.details[key] ?? []).filter(
+                (_: string, itemIndex: number) => itemIndex !== index,
+            ),
         });
     };
 
@@ -91,7 +96,11 @@ export default function PosterForm({
         });
     };
 
-    const updateWinner = (index: number, field: string, value: string | File | null) => {
+    const updateWinner = (
+        index: number,
+        field: string,
+        value: string | File | null,
+    ) => {
         const winners = [...form.data.details.winners];
         winners[index] = {
             ...winners[index],
@@ -108,11 +117,15 @@ export default function PosterForm({
         <div className="space-y-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="max-w-3xl">
-                    <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
+                    <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
                         Poster Studio
                     </div>
-                    <h1 className="mt-2 text-2xl font-semibold text-[var(--dashboard-heading)]">{title}</h1>
-                    <p className="mt-2 text-sm leading-6 text-[var(--dashboard-muted)]">{description}</p>
+                    <h1 className="mt-2 text-2xl font-semibold text-[var(--dashboard-heading)]">
+                        {title}
+                    </h1>
+                    <p className="mt-2 text-sm leading-6 text-[var(--dashboard-muted)]">
+                        {description}
+                    </p>
                 </div>
                 <Link
                     href={indexUrl}
@@ -128,7 +141,10 @@ export default function PosterForm({
                     event.preventDefault();
 
                     if (method === 'patch') {
-                        form.transform((data) => ({ ...data, _method: 'patch' }));
+                        form.transform((data) => ({
+                            ...data,
+                            _method: 'patch',
+                        }));
                         form.post(submitUrl, { forceFormData: true });
 
                         return;
@@ -155,16 +171,23 @@ export default function PosterForm({
                                             : 'border-[var(--dashboard-line)] bg-white/80 text-[var(--dashboard-heading)]',
                                     )}
                                     onClick={() => {
-                                        const nextTemplates = templatesByCategory[category] ?? [];
+                                        const nextTemplates =
+                                            templatesByCategory[category] ?? [];
                                         form.setData({
                                             ...form.data,
                                             category,
-                                            template_key: nextTemplates[0]?.key ?? form.data.template_key,
+                                            template_key:
+                                                nextTemplates[0]?.key ??
+                                                form.data.template_key,
                                         });
                                     }}
                                 >
-                                    <div className="text-xs font-bold uppercase tracking-[0.18em] opacity-70">{category}</div>
-                                    <div className="mt-2 text-sm font-semibold">{labelize(category)} Posters</div>
+                                    <div className="text-xs font-bold tracking-[0.18em] uppercase opacity-70">
+                                        {category}
+                                    </div>
+                                    <div className="mt-2 text-sm font-semibold">
+                                        {labelize(category)} Posters
+                                    </div>
                                 </button>
                             ))}
                         </div>
@@ -180,16 +203,27 @@ export default function PosterForm({
                                             ? 'border-violet-500 shadow-lg shadow-violet-500/10'
                                             : 'border-[var(--dashboard-line)]',
                                     )}
-                                    onClick={() => form.setData('template_key', template.key)}
+                                    onClick={() =>
+                                        form.setData(
+                                            'template_key',
+                                            template.key,
+                                        )
+                                    }
                                 >
-                                    <div className={`h-2 bg-gradient-to-r ${template.accent}`} />
+                                    <div
+                                        className={`h-2 bg-gradient-to-r ${template.accent}`}
+                                    />
                                     <div className="p-5">
                                         <div className="flex items-start justify-between gap-3">
                                             <div>
-                                                <div className="text-lg font-semibold text-[var(--dashboard-heading)]">{template.name}</div>
-                                                <p className="mt-2 text-sm leading-6 text-[var(--dashboard-muted)]">{template.description}</p>
+                                                <div className="text-lg font-semibold text-[var(--dashboard-heading)]">
+                                                    {template.name}
+                                                </div>
+                                                <p className="mt-2 text-sm leading-6 text-[var(--dashboard-muted)]">
+                                                    {template.description}
+                                                </p>
                                             </div>
-                                            <span className="rounded-full bg-[var(--dashboard-chip)] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--dashboard-muted)]">
+                                            <span className="rounded-full bg-[var(--dashboard-chip)] px-3 py-1 text-[11px] font-bold tracking-[0.18em] text-[var(--dashboard-muted)] uppercase">
                                                 {labelize(template.category)}
                                             </span>
                                         </div>
@@ -197,7 +231,12 @@ export default function PosterForm({
                                 </button>
                             ))}
                         </div>
-                        <InputError className="mt-2" message={form.errors.category || form.errors.template_key} />
+                        <InputError
+                            className="mt-2"
+                            message={
+                                form.errors.category || form.errors.template_key
+                            }
+                        />
                     </div>
                 </FormCard>
 
@@ -214,7 +253,9 @@ export default function PosterForm({
                                 { value: 'english', label: 'English' },
                                 { value: 'hindi', label: 'Hindi' },
                             ]}
-                            onChange={(value) => form.setData('language_mode', value)}
+                            onChange={(value) =>
+                                form.setData('language_mode', value)
+                            }
                             error={form.errors.language_mode}
                         />
                         <SelectField
@@ -228,13 +269,51 @@ export default function PosterForm({
                             error={form.errors.status}
                         />
 
-                        <Field label="Title (English)" value={form.data.title_en} onChange={(value) => form.setData('title_en', value)} error={form.errors.title_en} />
-                        <Field label="Title (Hindi)" value={form.data.title_hi} onChange={(value) => form.setData('title_hi', value)} error={form.errors.title_hi} />
-                        <Field label="Subtitle (English)" value={form.data.subtitle_en} onChange={(value) => form.setData('subtitle_en', value)} error={form.errors.subtitle_en} />
-                        <Field label="Subtitle (Hindi)" value={form.data.subtitle_hi} onChange={(value) => form.setData('subtitle_hi', value)} error={form.errors.subtitle_hi} />
+                        <Field
+                            label="Title (English)"
+                            value={form.data.title_en}
+                            onChange={(value) =>
+                                form.setData('title_en', value)
+                            }
+                            error={form.errors.title_en}
+                        />
+                        <Field
+                            label="Title (Hindi)"
+                            value={form.data.title_hi}
+                            onChange={(value) =>
+                                form.setData('title_hi', value)
+                            }
+                            error={form.errors.title_hi}
+                        />
+                        <Field
+                            label="Subtitle (English)"
+                            value={form.data.subtitle_en}
+                            onChange={(value) =>
+                                form.setData('subtitle_en', value)
+                            }
+                            error={form.errors.subtitle_en}
+                        />
+                        <Field
+                            label="Subtitle (Hindi)"
+                            value={form.data.subtitle_hi}
+                            onChange={(value) =>
+                                form.setData('subtitle_hi', value)
+                            }
+                            error={form.errors.subtitle_hi}
+                        />
 
-                        <TextAreaField label="Body (English)" value={form.data.body_en} onChange={(value) => form.setData('body_en', value)} error={form.errors.body_en} />
-                        <TextAreaField label="Body (Hindi)" value={form.data.body_hi} onChange={(value) => form.setData('body_hi', value)} error={form.errors.body_hi} />
+                        <TextAreaField
+                            label="Body (English)"
+                            value={form.data.body_en}
+                            onChange={(value) => form.setData('body_en', value)}
+                            error={form.errors.body_en}
+                        />
+                        <TextAreaField
+                            label="Body (Hindi)"
+                            value={form.data.body_hi}
+                            onChange={(value) => form.setData('body_hi', value)}
+                            error={form.errors.body_hi}
+                        />
                     </div>
                 </FormCard>
 
@@ -247,14 +326,24 @@ export default function PosterForm({
                             label="Theme style"
                             value={form.data.settings.theme_style}
                             options={themeOptions}
-                            onChange={(value) => form.setData('settings', { ...form.data.settings, theme_style: value })}
+                            onChange={(value) =>
+                                form.setData('settings', {
+                                    ...form.data.settings,
+                                    theme_style: value,
+                                })
+                            }
                             error={form.errors['settings.theme_style']}
                         />
                         <SelectField
                             label="Frame style"
                             value={form.data.settings.frame_style}
                             options={frameOptions}
-                            onChange={(value) => form.setData('settings', { ...form.data.settings, frame_style: value })}
+                            onChange={(value) =>
+                                form.setData('settings', {
+                                    ...form.data.settings,
+                                    frame_style: value,
+                                })
+                            }
                             error={form.errors['settings.frame_style']}
                         />
                     </div>
@@ -267,17 +356,30 @@ export default function PosterForm({
                     <div className="grid gap-5 md:grid-cols-2">
                         <ImageField
                             label="Background image"
-                            existingUrl={form.data.existing_background_image_url}
+                            existingUrl={
+                                form.data.existing_background_image_url
+                            }
                             error={form.errors.background_image}
-                            onClear={() => form.setData('existing_background_image_url', null)}
-                            onChange={(file) => form.setData('background_image', file)}
+                            onClear={() =>
+                                form.setData(
+                                    'existing_background_image_url',
+                                    null,
+                                )
+                            }
+                            onChange={(file) =>
+                                form.setData('background_image', file)
+                            }
                         />
                         <ImageField
                             label="School logo"
                             existingUrl={form.data.existing_school_logo_url}
                             error={form.errors.school_logo}
-                            onClear={() => form.setData('existing_school_logo_url', null)}
-                            onChange={(file) => form.setData('school_logo', file)}
+                            onClear={() =>
+                                form.setData('existing_school_logo_url', null)
+                            }
+                            onChange={(file) =>
+                                form.setData('school_logo', file)
+                            }
                         />
                     </div>
                 </FormCard>
@@ -288,28 +390,120 @@ export default function PosterForm({
                         description="Enter the first, second, and third position students with percentage, marks, father name, and photo."
                     >
                         <div className="grid gap-4 xl:grid-cols-3">
-                            {form.data.details.winners.map((winner: any, index: number) => (
-                                <div key={`winner-${index}`} className="rounded-[22px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/30 p-4">
-                                    <div className="mb-4 text-sm font-semibold text-[var(--dashboard-heading)]">
-                                        {winner.position || `Winner ${index + 1}`}
+                            {form.data.details.winners.map(
+                                (winner: any, index: number) => (
+                                    <div
+                                        key={`winner-${index}`}
+                                        className="rounded-[22px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/30 p-4"
+                                    >
+                                        <div className="mb-4 text-sm font-semibold text-[var(--dashboard-heading)]">
+                                            {winner.position ||
+                                                `Winner ${index + 1}`}
+                                        </div>
+                                        <div className="space-y-3">
+                                            <Field
+                                                label="Position"
+                                                value={winner.position}
+                                                onChange={(value) =>
+                                                    updateWinner(
+                                                        index,
+                                                        'position',
+                                                        value,
+                                                    )
+                                                }
+                                            />
+                                            <Field
+                                                label="Name (English)"
+                                                value={winner.name_en}
+                                                onChange={(value) =>
+                                                    updateWinner(
+                                                        index,
+                                                        'name_en',
+                                                        value,
+                                                    )
+                                                }
+                                            />
+                                            <Field
+                                                label="Name (Hindi)"
+                                                value={winner.name_hi}
+                                                onChange={(value) =>
+                                                    updateWinner(
+                                                        index,
+                                                        'name_hi',
+                                                        value,
+                                                    )
+                                                }
+                                            />
+                                            <Field
+                                                label="Father Name (English)"
+                                                value={winner.father_name_en}
+                                                onChange={(value) =>
+                                                    updateWinner(
+                                                        index,
+                                                        'father_name_en',
+                                                        value,
+                                                    )
+                                                }
+                                            />
+                                            <Field
+                                                label="Father Name (Hindi)"
+                                                value={winner.father_name_hi}
+                                                onChange={(value) =>
+                                                    updateWinner(
+                                                        index,
+                                                        'father_name_hi',
+                                                        value,
+                                                    )
+                                                }
+                                            />
+                                            <Field
+                                                label="Percentage"
+                                                value={String(
+                                                    winner.percentage ?? '',
+                                                )}
+                                                onChange={(value) =>
+                                                    updateWinner(
+                                                        index,
+                                                        'percentage',
+                                                        value,
+                                                    )
+                                                }
+                                            />
+                                            <Field
+                                                label="Marks"
+                                                value={winner.marks}
+                                                onChange={(value) =>
+                                                    updateWinner(
+                                                        index,
+                                                        'marks',
+                                                        value,
+                                                    )
+                                                }
+                                            />
+                                            <ImageField
+                                                label="Student image"
+                                                existingUrl={
+                                                    winner.existing_image_url
+                                                }
+                                                onClear={() =>
+                                                    updateWinner(
+                                                        index,
+                                                        'existing_image_url',
+                                                        null,
+                                                    )
+                                                }
+                                                onChange={(file) =>
+                                                    updateWinner(
+                                                        index,
+                                                        'image',
+                                                        file,
+                                                    )
+                                                }
+                                            />
+                                        </div>
                                     </div>
-                                    <div className="space-y-3">
-                                        <Field label="Position" value={winner.position} onChange={(value) => updateWinner(index, 'position', value)} />
-                                        <Field label="Name (English)" value={winner.name_en} onChange={(value) => updateWinner(index, 'name_en', value)} />
-                                        <Field label="Name (Hindi)" value={winner.name_hi} onChange={(value) => updateWinner(index, 'name_hi', value)} />
-                                        <Field label="Father Name (English)" value={winner.father_name_en} onChange={(value) => updateWinner(index, 'father_name_en', value)} />
-                                        <Field label="Father Name (Hindi)" value={winner.father_name_hi} onChange={(value) => updateWinner(index, 'father_name_hi', value)} />
-                                        <Field label="Percentage" value={String(winner.percentage ?? '')} onChange={(value) => updateWinner(index, 'percentage', value)} />
-                                        <Field label="Marks" value={winner.marks} onChange={(value) => updateWinner(index, 'marks', value)} />
-                                        <ImageField
-                                            label="Student image"
-                                            existingUrl={winner.existing_image_url}
-                                            onClear={() => updateWinner(index, 'existing_image_url', null)}
-                                            onChange={(file) => updateWinner(index, 'image', file)}
-                                        />
-                                    </div>
-                                </div>
-                            ))}
+                                ),
+                            )}
                         </div>
                     </FormCard>
                 ) : null}
@@ -320,22 +514,109 @@ export default function PosterForm({
                         description="Use this for topper or achievement spotlight posters."
                     >
                         <div className="grid gap-4 md:grid-cols-2">
-                            <Field label="Name (English)" value={form.data.details.hero_student.name_en} onChange={(value) => updateHeroStudent('name_en', value)} />
-                            <Field label="Name (Hindi)" value={form.data.details.hero_student.name_hi} onChange={(value) => updateHeroStudent('name_hi', value)} />
-                            <Field label="Father Name (English)" value={form.data.details.hero_student.father_name_en} onChange={(value) => updateHeroStudent('father_name_en', value)} />
-                            <Field label="Father Name (Hindi)" value={form.data.details.hero_student.father_name_hi} onChange={(value) => updateHeroStudent('father_name_hi', value)} />
-                            <Field label="Class (English)" value={form.data.details.hero_student.class_name_en} onChange={(value) => updateHeroStudent('class_name_en', value)} />
-                            <Field label="Class (Hindi)" value={form.data.details.hero_student.class_name_hi} onChange={(value) => updateHeroStudent('class_name_hi', value)} />
-                            <Field label="Percentage" value={String(form.data.details.hero_student.percentage ?? '')} onChange={(value) => updateHeroStudent('percentage', value)} />
-                            <Field label="Marks / Score" value={form.data.details.hero_student.marks} onChange={(value) => updateHeroStudent('marks', value)} />
-                            <Field label="Achievement line (English)" value={form.data.details.hero_student.highlight_en} onChange={(value) => updateHeroStudent('highlight_en', value)} />
-                            <Field label="Achievement line (Hindi)" value={form.data.details.hero_student.highlight_hi} onChange={(value) => updateHeroStudent('highlight_hi', value)} />
+                            <Field
+                                label="Name (English)"
+                                value={form.data.details.hero_student.name_en}
+                                onChange={(value) =>
+                                    updateHeroStudent('name_en', value)
+                                }
+                            />
+                            <Field
+                                label="Name (Hindi)"
+                                value={form.data.details.hero_student.name_hi}
+                                onChange={(value) =>
+                                    updateHeroStudent('name_hi', value)
+                                }
+                            />
+                            <Field
+                                label="Father Name (English)"
+                                value={
+                                    form.data.details.hero_student
+                                        .father_name_en
+                                }
+                                onChange={(value) =>
+                                    updateHeroStudent('father_name_en', value)
+                                }
+                            />
+                            <Field
+                                label="Father Name (Hindi)"
+                                value={
+                                    form.data.details.hero_student
+                                        .father_name_hi
+                                }
+                                onChange={(value) =>
+                                    updateHeroStudent('father_name_hi', value)
+                                }
+                            />
+                            <Field
+                                label="Class (English)"
+                                value={
+                                    form.data.details.hero_student.class_name_en
+                                }
+                                onChange={(value) =>
+                                    updateHeroStudent('class_name_en', value)
+                                }
+                            />
+                            <Field
+                                label="Class (Hindi)"
+                                value={
+                                    form.data.details.hero_student.class_name_hi
+                                }
+                                onChange={(value) =>
+                                    updateHeroStudent('class_name_hi', value)
+                                }
+                            />
+                            <Field
+                                label="Percentage"
+                                value={String(
+                                    form.data.details.hero_student.percentage ??
+                                        '',
+                                )}
+                                onChange={(value) =>
+                                    updateHeroStudent('percentage', value)
+                                }
+                            />
+                            <Field
+                                label="Marks / Score"
+                                value={form.data.details.hero_student.marks}
+                                onChange={(value) =>
+                                    updateHeroStudent('marks', value)
+                                }
+                            />
+                            <Field
+                                label="Achievement line (English)"
+                                value={
+                                    form.data.details.hero_student.highlight_en
+                                }
+                                onChange={(value) =>
+                                    updateHeroStudent('highlight_en', value)
+                                }
+                            />
+                            <Field
+                                label="Achievement line (Hindi)"
+                                value={
+                                    form.data.details.hero_student.highlight_hi
+                                }
+                                onChange={(value) =>
+                                    updateHeroStudent('highlight_hi', value)
+                                }
+                            />
                             <div className="md:col-span-2">
                                 <ImageField
                                     label="Student image"
-                                    existingUrl={form.data.details.hero_student.existing_image_url}
-                                    onClear={() => updateHeroStudent('existing_image_url', null)}
-                                    onChange={(file) => updateHeroStudent('image', file)}
+                                    existingUrl={
+                                        form.data.details.hero_student
+                                            .existing_image_url
+                                    }
+                                    onClear={() =>
+                                        updateHeroStudent(
+                                            'existing_image_url',
+                                            null,
+                                        )
+                                    }
+                                    onChange={(file) =>
+                                        updateHeroStudent('image', file)
+                                    }
                                 />
                             </div>
                         </div>
@@ -348,19 +629,77 @@ export default function PosterForm({
                         description="Fill event or meeting logistics for the poster callout area."
                     >
                         <div className="grid gap-4 md:grid-cols-2">
-                            <Field label="Date" type="date" value={form.data.details.schedule_date} onChange={(value) => form.setData('details', { ...form.data.details, schedule_date: value })} />
-                            <Field label="Time" value={form.data.details.schedule_time} onChange={(value) => form.setData('details', { ...form.data.details, schedule_time: value })} />
-                            <Field label="Venue (English)" value={form.data.details.venue_en} onChange={(value) => form.setData('details', { ...form.data.details, venue_en: value })} />
-                            <Field label="Venue (Hindi)" value={form.data.details.venue_hi} onChange={(value) => form.setData('details', { ...form.data.details, venue_hi: value })} />
+                            <Field
+                                label="Date"
+                                type="date"
+                                value={form.data.details.schedule_date}
+                                onChange={(value) =>
+                                    form.setData('details', {
+                                        ...form.data.details,
+                                        schedule_date: value,
+                                    })
+                                }
+                            />
+                            <Field
+                                label="Time"
+                                value={form.data.details.schedule_time}
+                                onChange={(value) =>
+                                    form.setData('details', {
+                                        ...form.data.details,
+                                        schedule_time: value,
+                                    })
+                                }
+                            />
+                            <Field
+                                label="Venue (English)"
+                                value={form.data.details.venue_en}
+                                onChange={(value) =>
+                                    form.setData('details', {
+                                        ...form.data.details,
+                                        venue_en: value,
+                                    })
+                                }
+                            />
+                            <Field
+                                label="Venue (Hindi)"
+                                value={form.data.details.venue_hi}
+                                onChange={(value) =>
+                                    form.setData('details', {
+                                        ...form.data.details,
+                                        venue_hi: value,
+                                    })
+                                }
+                            />
                         </div>
                     </FormCard>
                 ) : null}
 
                 {activeTemplate?.fields.includes('audience') ? (
-                    <FormCard title="Audience details" description="Use this for meeting notices aimed at parents, staff, or committee members.">
+                    <FormCard
+                        title="Audience details"
+                        description="Use this for meeting notices aimed at parents, staff, or committee members."
+                    >
                         <div className="grid gap-4 md:grid-cols-2">
-                            <Field label="Audience (English)" value={form.data.details.audience_en} onChange={(value) => form.setData('details', { ...form.data.details, audience_en: value })} />
-                            <Field label="Audience (Hindi)" value={form.data.details.audience_hi} onChange={(value) => form.setData('details', { ...form.data.details, audience_hi: value })} />
+                            <Field
+                                label="Audience (English)"
+                                value={form.data.details.audience_en}
+                                onChange={(value) =>
+                                    form.setData('details', {
+                                        ...form.data.details,
+                                        audience_en: value,
+                                    })
+                                }
+                            />
+                            <Field
+                                label="Audience (Hindi)"
+                                value={form.data.details.audience_hi}
+                                onChange={(value) =>
+                                    form.setData('details', {
+                                        ...form.data.details,
+                                        audience_hi: value,
+                                    })
+                                }
+                            />
                         </div>
                     </FormCard>
                 ) : null}
@@ -447,15 +786,34 @@ function ListSection({
     addListItem,
     removeListItem,
 }: any) {
-    const maxRows = Math.max(form.data.details[englishKey]?.length ?? 0, form.data.details[hindiKey]?.length ?? 0, 1);
+    const maxRows = Math.max(
+        form.data.details[englishKey]?.length ?? 0,
+        form.data.details[hindiKey]?.length ?? 0,
+        1,
+    );
 
     return (
         <FormCard title={title} description={description}>
             <div className="space-y-4">
                 {Array.from({ length: maxRows }).map((_, index) => (
-                    <div key={`${englishKey}-${index}`} className="grid gap-4 md:grid-cols-[1fr_1fr_auto]">
-                        <Field label={`English ${index + 1}`} value={form.data.details[englishKey]?.[index] ?? ''} onChange={(value) => setListItem(englishKey, index, value)} />
-                        <Field label={`Hindi ${index + 1}`} value={form.data.details[hindiKey]?.[index] ?? ''} onChange={(value) => setListItem(hindiKey, index, value)} />
+                    <div
+                        key={`${englishKey}-${index}`}
+                        className="grid gap-4 md:grid-cols-[1fr_1fr_auto]"
+                    >
+                        <Field
+                            label={`English ${index + 1}`}
+                            value={form.data.details[englishKey]?.[index] ?? ''}
+                            onChange={(value) =>
+                                setListItem(englishKey, index, value)
+                            }
+                        />
+                        <Field
+                            label={`Hindi ${index + 1}`}
+                            value={form.data.details[hindiKey]?.[index] ?? ''}
+                            onChange={(value) =>
+                                setListItem(hindiKey, index, value)
+                            }
+                        />
                         <div className="flex items-end">
                             <button
                                 type="button"
@@ -512,10 +870,16 @@ function ImageField({
 
     return (
         <div className="rounded-[20px] border border-[var(--dashboard-line)] bg-white/70 p-4">
-            <div className="mb-3 text-sm font-semibold text-[var(--dashboard-heading)]">{label}</div>
-            {(previewUrl || existingUrl) ? (
+            <div className="mb-3 text-sm font-semibold text-[var(--dashboard-heading)]">
+                {label}
+            </div>
+            {previewUrl || existingUrl ? (
                 <div className="mb-3 overflow-hidden rounded-[18px] border border-[var(--dashboard-line)]">
-                    <img src={previewUrl || existingUrl || ''} alt={label} className="h-48 w-full object-cover" />
+                    <img
+                        src={previewUrl || existingUrl || ''}
+                        alt={label}
+                        className="h-48 w-full object-cover"
+                    />
                 </div>
             ) : (
                 <div className="mb-3 flex h-48 items-center justify-center rounded-[18px] border border-dashed border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/40 text-[var(--dashboard-muted)]">
@@ -541,7 +905,7 @@ function ImageField({
                     setPreviewUrl(file ? URL.createObjectURL(file) : null);
                 }}
             />
-            {(existingUrl || previewUrl) ? (
+            {existingUrl || previewUrl ? (
                 <button
                     type="button"
                     className="mt-3 inline-flex items-center rounded-[12px] border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700"
@@ -578,8 +942,15 @@ function Field({
 }) {
     return (
         <div>
-            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">{label}</label>
-            <input className={inputClassName} type={type} value={value} onChange={(event) => onChange(event.target.value)} />
+            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                {label}
+            </label>
+            <input
+                className={inputClassName}
+                type={type}
+                value={value}
+                onChange={(event) => onChange(event.target.value)}
+            />
             <InputError className="mt-2" message={error} />
         </div>
     );
@@ -598,8 +969,15 @@ function TextAreaField({
 }) {
     return (
         <div>
-            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">{label}</label>
-            <textarea className={inputClassName} rows={5} value={value} onChange={(event) => onChange(event.target.value)} />
+            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                {label}
+            </label>
+            <textarea
+                className={inputClassName}
+                rows={5}
+                value={value}
+                onChange={(event) => onChange(event.target.value)}
+            />
             <InputError className="mt-2" message={error} />
         </div>
     );
@@ -620,8 +998,14 @@ function SelectField({
 }) {
     return (
         <div>
-            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">{label}</label>
-            <select className={inputClassName} value={value} onChange={(event) => onChange(event.target.value)}>
+            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                {label}
+            </label>
+            <select
+                className={inputClassName}
+                value={value}
+                onChange={(event) => onChange(event.target.value)}
+            >
                 {options.map((option) => (
                     <option key={option.value} value={option.value}>
                         {option.label}
@@ -634,7 +1018,9 @@ function SelectField({
 }
 
 function labelize(value: string) {
-    return value.replaceAll('_', ' ').replace(/\b\w/g, (character) => character.toUpperCase());
+    return value
+        .replaceAll('_', ' ')
+        .replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
 export function withTenantLayout(page: React.ReactNode, title: string) {

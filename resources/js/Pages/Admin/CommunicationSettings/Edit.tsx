@@ -206,14 +206,14 @@ export default function AdminCommunicationSettingsEdit({ settings }: Props) {
                             </div>
                         </form>
 
-                        <div className="card border-0 bg-light mt-4">
+                        <div className="card bg-light mt-4 border-0">
                             <div className="card-body">
                                 <div className="d-flex justify-content-between align-items-start mb-3">
                                     <div>
                                         <h2 className="h5 mb-1">
                                             WhatsApp settings
                                         </h2>
-                                        <p className="mb-0 text-muted small">
+                                        <p className="small mb-0 text-muted">
                                             Central WhatsApp credentials for
                                             platform-wide broadcasts.
                                         </p>
@@ -283,8 +283,7 @@ export default function AdminCommunicationSettingsEdit({ settings }: Props) {
                                             onChange={(event) =>
                                                 updateWhatsapp((current) => ({
                                                     ...current,
-                                                    api_url:
-                                                        event.target.value,
+                                                    api_url: event.target.value,
                                                 }))
                                             }
                                         />
@@ -297,8 +296,7 @@ export default function AdminCommunicationSettingsEdit({ settings }: Props) {
                                             className="form-control"
                                             type="password"
                                             value={
-                                                form.data.whatsapp
-                                                    .access_token
+                                                form.data.whatsapp.access_token
                                             }
                                             onChange={(event) =>
                                                 updateWhatsapp((current) => ({
@@ -332,14 +330,14 @@ export default function AdminCommunicationSettingsEdit({ settings }: Props) {
                             </div>
                         </div>
 
-                        <div className="card border-0 bg-light mt-4">
+                        <div className="card bg-light mt-4 border-0">
                             <div className="card-body">
                                 <div className="d-flex justify-content-between align-items-start mb-3">
                                     <div>
                                         <h2 className="h5 mb-1">
                                             Email settings
                                         </h2>
-                                        <p className="mb-0 text-muted small">
+                                        <p className="small mb-0 text-muted">
                                             SMTP and sender details for platform
                                             email broadcasts.
                                         </p>
@@ -400,9 +398,7 @@ export default function AdminCommunicationSettingsEdit({ settings }: Props) {
                                         <input
                                             className="form-control"
                                             type="email"
-                                            value={
-                                                form.data.email.from_address
-                                            }
+                                            value={form.data.email.from_address}
                                             onChange={(event) =>
                                                 updateEmail((current) => ({
                                                     ...current,
@@ -502,14 +498,14 @@ export default function AdminCommunicationSettingsEdit({ settings }: Props) {
                             </div>
                         </div>
 
-                        <div className="card border-0 bg-light mt-4">
+                        <div className="card bg-light mt-4 border-0">
                             <div className="card-body">
                                 <div className="d-flex justify-content-between align-items-start mb-3">
                                     <div>
                                         <h2 className="h5 mb-1">
                                             Twilio settings
                                         </h2>
-                                        <p className="mb-0 text-muted small">
+                                        <p className="small mb-0 text-muted">
                                             SMS and WhatsApp provider settings
                                             for superadmin broadcasts.
                                         </p>
@@ -622,14 +618,14 @@ export default function AdminCommunicationSettingsEdit({ settings }: Props) {
                             </div>
                         </div>
 
-                        <div className="card border-0 bg-light mt-4">
+                        <div className="card bg-light mt-4 border-0">
                             <div className="card-body">
                                 <div className="d-flex justify-content-between align-items-start mb-3">
                                     <div>
                                         <h2 className="h5 mb-1">
                                             Social media advertising
                                         </h2>
-                                        <p className="mb-0 text-muted small">
+                                        <p className="small mb-0 text-muted">
                                             Store central campaign links and ad
                                             identifiers for platform marketing.
                                         </p>

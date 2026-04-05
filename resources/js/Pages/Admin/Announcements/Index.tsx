@@ -184,10 +184,10 @@ export default function AdminAnnouncementIndex({
                     </div>
                 </div>
 
-                <div className="card shadow-sm mt-4">
+                <div className="card mt-4 shadow-sm">
                     <div className="card-body">
                         <h2 className="h5 mb-3">Platform sender</h2>
-                        <div className="d-grid gap-2 mb-4">
+                        <div className="d-grid mb-4 gap-2">
                             <div className="d-flex justify-content-between">
                                 <span>Sender name</span>
                                 <strong>
@@ -222,7 +222,7 @@ export default function AdminAnnouncementIndex({
                         </div>
 
                         <h2 className="h5 mb-3">How it works</h2>
-                        <div className="small text-muted d-grid gap-2">
+                        <div className="small d-grid gap-2 text-muted">
                             <div>
                                 Broadcasts target each school’s saved top-level
                                 contact details.

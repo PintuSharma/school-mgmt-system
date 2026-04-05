@@ -25,7 +25,7 @@ export function DashboardSection({
             <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent dark:via-white/25" />
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
-                    <h2 className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--dashboard-muted)]">
+                    <h2 className="text-xs font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
                         {title}
                     </h2>
                     {subtitle && (
@@ -93,10 +93,10 @@ export function MetricCard({
             <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-white/0 via-white/90 to-white/0 dark:via-white/20" />
             <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0 flex-1">
-                    <div className="text-[11px] font-bold uppercase tracking-[0.24em] text-[var(--dashboard-muted)]">
+                    <div className="text-[11px] font-bold tracking-[0.24em] text-[var(--dashboard-muted)] uppercase">
                         {label}
                     </div>
-                    <div className="mt-3 text-[30px] font-semibold leading-none tracking-[-0.03em] text-[var(--dashboard-heading)] sm:text-[34px]">
+                    <div className="mt-3 text-[30px] leading-none font-semibold tracking-[-0.03em] text-[var(--dashboard-heading)] sm:text-[34px]">
                         {value}
                     </div>
                     <p className="mt-3 max-w-[18rem] text-sm leading-6 text-[var(--dashboard-muted)]">
@@ -125,7 +125,9 @@ export function MetricCard({
                     >
                         <div
                             className={clsx('w-full rounded-full', accent)}
-                            style={{ height: `${Math.max(20, (bar / max) * 100)}%` }}
+                            style={{
+                                height: `${Math.max(20, (bar / max) * 100)}%`,
+                            }}
                         />
                     </div>
                 ))}
@@ -193,31 +195,74 @@ export function LineTrendChart({
         <div>
             <div className="relative h-[240px] overflow-hidden rounded-[22px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(244,238,255,0.92))] px-3 py-5 sm:h-[300px] sm:px-5 dark:bg-[linear-gradient(180deg,rgba(20,31,51,0.98),rgba(16,26,44,0.94))]">
                 <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.7),transparent_30%)] dark:bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.18),transparent_28%)]" />
-                <div className="pointer-events-none absolute inset-0 opacity-100 [background-image:linear-gradient(to_right,var(--dashboard-line)_1px,transparent_1px),linear-gradient(to_bottom,var(--dashboard-line)_1px,transparent_1px)] [background-size:20%_100%,100%_25%]" />
-                <svg viewBox={`0 0 ${width} ${height}`} className="relative h-full w-full overflow-visible">
+                <div className="pointer-events-none absolute inset-0 [background-image:linear-gradient(to_right,var(--dashboard-line)_1px,transparent_1px),linear-gradient(to_bottom,var(--dashboard-line)_1px,transparent_1px)] [background-size:20%_100%,100%_25%] opacity-100" />
+                <svg
+                    viewBox={`0 0 ${width} ${height}`}
+                    className="relative h-full w-full overflow-visible"
+                >
                     <defs>
-                        <linearGradient id="dashboardLineArea" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor={stroke} stopOpacity="0.28" />
-                            <stop offset="100%" stopColor={stroke} stopOpacity="0" />
+                        <linearGradient
+                            id="dashboardLineArea"
+                            x1="0"
+                            y1="0"
+                            x2="0"
+                            y2="1"
+                        >
+                            <stop
+                                offset="0%"
+                                stopColor={stroke}
+                                stopOpacity="0.28"
+                            />
+                            <stop
+                                offset="100%"
+                                stopColor={stroke}
+                                stopOpacity="0"
+                            />
                         </linearGradient>
                     </defs>
                     <path
                         d={`${path} L ${width} ${height} L 0 ${height} Z`}
                         fill="url(#dashboardLineArea)"
                     />
-                    <path d={path} fill="none" stroke={stroke} strokeWidth="4" strokeLinecap="round" />
+                    <path
+                        d={path}
+                        fill="none"
+                        stroke={stroke}
+                        strokeWidth="4"
+                        strokeLinecap="round"
+                    />
                     {points.map((point, index) => (
                         <g key={`${labels[index]}-${values[index]}`}>
-                            <circle cx={point.x} cy={point.y} r="8" fill="white" fillOpacity="0.9" />
-                            <circle cx={point.x} cy={point.y} r="6" fill="white" stroke={stroke} strokeWidth="3" />
-                            <circle cx={point.x} cy={point.y} r="2.5" fill={stroke} />
+                            <circle
+                                cx={point.x}
+                                cy={point.y}
+                                r="8"
+                                fill="white"
+                                fillOpacity="0.9"
+                            />
+                            <circle
+                                cx={point.x}
+                                cy={point.y}
+                                r="6"
+                                fill="white"
+                                stroke={stroke}
+                                strokeWidth="3"
+                            />
+                            <circle
+                                cx={point.x}
+                                cy={point.y}
+                                r="2.5"
+                                fill={stroke}
+                            />
                         </g>
                     ))}
                 </svg>
             </div>
             <div
                 className="mt-4 grid gap-2 text-center text-[10px] font-semibold tracking-[0.14em] text-[var(--dashboard-muted)] sm:text-xs"
-                style={{ gridTemplateColumns: `repeat(${labels.length}, minmax(0, 1fr))` }}
+                style={{
+                    gridTemplateColumns: `repeat(${labels.length}, minmax(0, 1fr))`,
+                }}
             >
                 {labels.map((label) => (
                     <span key={label}>{label}</span>
@@ -248,11 +293,16 @@ export function ProgressList({
                         <span className="font-semibold text-[var(--dashboard-heading)]">
                             {item.label}
                         </span>
-                        <span className="text-[var(--dashboard-muted)]">{item.value}</span>
+                        <span className="text-[var(--dashboard-muted)]">
+                            {item.value}
+                        </span>
                     </div>
                     <div className="mt-4 h-2.5 rounded-full bg-white/80 dark:bg-white/10">
                         <div
-                            className={clsx('h-2.5 rounded-full', item.toneClassName)}
+                            className={clsx(
+                                'h-2.5 rounded-full',
+                                item.toneClassName,
+                            )}
                             style={{ width: `${item.percent}%` }}
                         />
                     </div>

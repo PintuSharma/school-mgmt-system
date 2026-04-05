@@ -43,7 +43,9 @@ export default function PlanEdit({ plan, features }: Props) {
             value: feature.slug,
         })),
         ...form.data.features
-            .filter((feature) => !features.some((item) => item.slug === feature))
+            .filter(
+                (feature) => !features.some((item) => item.slug === feature),
+            )
             .map((feature) => ({
                 label: feature,
                 value: feature,
@@ -57,83 +59,126 @@ export default function PlanEdit({ plan, features }: Props) {
                     <form
                         onSubmit={(event) => {
                             event.preventDefault();
-                            form.patch(admin.plans.update({ plan: plan.id }).url);
+                            form.patch(
+                                admin.plans.update({ plan: plan.id }).url,
+                            );
                         }}
                     >
                         <div className="mb-3">
-                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Name</label>
+                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                                Name
+                            </label>
                             <input
-                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
+                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] transition outline-none focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
                                 required
                                 value={form.data.name}
-                                onChange={(event) => form.setData('name', event.target.value)}
+                                onChange={(event) =>
+                                    form.setData('name', event.target.value)
+                                }
                             />
                         </div>
                         <div className="mb-3">
-                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Slug</label>
+                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                                Slug
+                            </label>
                             <input
-                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
+                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] transition outline-none focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
                                 required
                                 value={form.data.slug}
-                                onChange={(event) => form.setData('slug', event.target.value)}
+                                onChange={(event) =>
+                                    form.setData('slug', event.target.value)
+                                }
                             />
                         </div>
                         <div className="mb-3">
-                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Price</label>
+                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                                Price
+                            </label>
                             <input
-                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
+                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] transition outline-none focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
                                 type="number"
                                 step="0.01"
                                 required
                                 value={form.data.price}
-                                onChange={(event) => form.setData('price', event.target.value)}
+                                onChange={(event) =>
+                                    form.setData('price', event.target.value)
+                                }
                             />
                         </div>
                         <div className="mb-3">
-                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Start date</label>
+                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                                Start date
+                            </label>
                             <input
-                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
+                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] transition outline-none focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
                                 type="date"
                                 value={form.data.start_date}
-                                onChange={(event) => form.setData('start_date', event.target.value)}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'start_date',
+                                        event.target.value,
+                                    )
+                                }
                             />
                         </div>
                         <div className="mb-3">
-                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">End date</label>
+                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                                End date
+                            </label>
                             <input
-                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
+                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] transition outline-none focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
                                 type="date"
                                 min={form.data.start_date || undefined}
                                 value={form.data.end_date}
-                                onChange={(event) => form.setData('end_date', event.target.value)}
+                                onChange={(event) =>
+                                    form.setData('end_date', event.target.value)
+                                }
                             />
                         </div>
                         <div className="mb-3">
-                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Description</label>
+                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                                Description
+                            </label>
                             <textarea
-                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
+                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] transition outline-none focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
                                 rows={3}
                                 value={form.data.description}
-                                onChange={(event) => form.setData('description', event.target.value)}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'description',
+                                        event.target.value,
+                                    )
+                                }
                             />
                         </div>
                         <div className="mb-3">
-                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">Features</label>
+                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                                Features
+                            </label>
                             <Select2MultiSelect
-                                className="block min-h-44 w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
+                                className="block min-h-44 w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] transition outline-none focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
                                 id="plan-edit-features"
                                 options={featureOptions}
                                 placeholder="Select plan features"
                                 value={form.data.features}
-                                onChange={(features) => form.setData('features', features)}
+                                onChange={(features) =>
+                                    form.setData('features', features)
+                                }
                             />
                         </div>
 
                         <div className="d-flex gap-2">
-                            <button type="submit" className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:opacity-60" disabled={form.processing}>
+                            <button
+                                type="submit"
+                                className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:opacity-60"
+                                disabled={form.processing}
+                            >
                                 Save
                             </button>
-                            <Link href={admin.plans.index().url} className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline">
+                            <Link
+                                href={admin.plans.index().url}
+                                className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline"
+                            >
                                 Cancel
                             </Link>
                         </div>
@@ -144,4 +189,6 @@ export default function PlanEdit({ plan, features }: Props) {
     );
 }
 
-PlanEdit.layout = (page: React.ReactNode) => <AdminLayout title="Edit plan">{page}</AdminLayout>;
+PlanEdit.layout = (page: React.ReactNode) => (
+    <AdminLayout title="Edit plan">{page}</AdminLayout>
+);

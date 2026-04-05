@@ -30,34 +30,69 @@ type Props = {
 };
 
 function labelize(value: string) {
-    return value.replaceAll('_', ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+    return value
+        .replaceAll('_', ' ')
+        .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
-export default function TimetableIndex({ timetables, can_manage, routes }: Props) {
+export default function TimetableIndex({
+    timetables,
+    can_manage,
+    routes,
+}: Props) {
     return (
         <div className="space-y-6">
             <DashboardSection
                 title="Timetable Generator"
                 subtitle="Build class-wise school timetables with periods, subjects, teachers, weekdays, academic session, and a printable multilingual layout."
-                action={can_manage && routes.create ? (
-                    <Link
-                        href={routes.create}
-                        className="inline-flex w-full items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-lg sm:w-auto"
-                    >
-                        <Plus className="mr-2 size-4" />
-                        Generate timetable
-                    </Link>
-                ) : null}
+                action={
+                    can_manage && routes.create ? (
+                        <Link
+                            href={routes.create}
+                            className="inline-flex w-full items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-lg sm:w-auto"
+                        >
+                            <Plus className="mr-2 size-4" />
+                            Generate timetable
+                        </Link>
+                    ) : null
+                }
             >
                 <div className="grid gap-4 md:grid-cols-4">
-                    <MetricCard label="Saved Timetables" value={timetables.total} helper="Every generated timetable stored for this school." accent="bg-gradient-to-br from-sky-500 to-indigo-600" icon={CalendarRange} />
-                    <MetricCard label="Print Ready" value="PDF" helper="Open and print with the built-in PDF view." accent="bg-gradient-to-br from-emerald-500 to-teal-600" icon={Download} />
-                    <MetricCard label="Languages" value="3" helper="English, Hindi, or bilingual output." accent="bg-gradient-to-br from-amber-500 to-orange-600" icon={CalendarRange} />
-                    <MetricCard label="Layout" value="Grid" helper="Day-wise class and period table similar to school wall charts." accent="bg-gradient-to-br from-fuchsia-500 to-rose-600" icon={Eye} />
+                    <MetricCard
+                        label="Saved Timetables"
+                        value={timetables.total}
+                        helper="Every generated timetable stored for this school."
+                        accent="bg-gradient-to-br from-sky-500 to-indigo-600"
+                        icon={CalendarRange}
+                    />
+                    <MetricCard
+                        label="Print Ready"
+                        value="PDF"
+                        helper="Open and print with the built-in PDF view."
+                        accent="bg-gradient-to-br from-emerald-500 to-teal-600"
+                        icon={Download}
+                    />
+                    <MetricCard
+                        label="Languages"
+                        value="3"
+                        helper="English, Hindi, or bilingual output."
+                        accent="bg-gradient-to-br from-amber-500 to-orange-600"
+                        icon={CalendarRange}
+                    />
+                    <MetricCard
+                        label="Layout"
+                        value="Grid"
+                        helper="Day-wise class and period table similar to school wall charts."
+                        accent="bg-gradient-to-br from-fuchsia-500 to-rose-600"
+                        icon={Eye}
+                    />
                 </div>
             </DashboardSection>
 
-            <DashboardSection title="Saved Timetables" subtitle={`${timetables.total} timetable${timetables.total === 1 ? '' : 's'} available for this school.`}>
+            <DashboardSection
+                title="Saved Timetables"
+                subtitle={`${timetables.total} timetable${timetables.total === 1 ? '' : 's'} available for this school.`}
+            >
                 <DataTable
                     columns={[
                         { label: 'Title', key: 'title' },
@@ -65,12 +100,14 @@ export default function TimetableIndex({ timetables, can_manage, routes }: Props
                         {
                             label: 'Language',
                             key: 'language_mode',
-                            render: (row: TimetableRow) => labelize(row.language_mode),
+                            render: (row: TimetableRow) =>
+                                labelize(row.language_mode),
                         },
                         {
                             label: 'Structure',
                             key: 'days_count',
-                            render: (row: TimetableRow) => `${row.days_count} days / ${row.periods_count} periods`,
+                            render: (row: TimetableRow) =>
+                                `${row.days_count} days / ${row.periods_count} periods`,
                         },
                         { label: 'Entries', key: 'entries_count' },
                         { label: 'Updated', key: 'updated_at' },
@@ -79,11 +116,19 @@ export default function TimetableIndex({ timetables, can_manage, routes }: Props
                             key: 'show_url',
                             render: (row: TimetableRow) => (
                                 <div className="flex flex-wrap gap-2">
-                                    <Link href={row.show_url} className="inline-flex items-center rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline">
+                                    <Link
+                                        href={row.show_url}
+                                        className="inline-flex items-center rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
+                                    >
                                         <Eye className="mr-1 size-3.5" />
                                         Open
                                     </Link>
-                                    <a href={row.pdf_url} target="_blank" rel="noreferrer" className="inline-flex items-center rounded-[12px] border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700 no-underline">
+                                    <a
+                                        href={row.pdf_url}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="inline-flex items-center rounded-[12px] border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700 no-underline"
+                                    >
                                         <Download className="mr-1 size-3.5" />
                                         Print
                                     </a>
@@ -98,4 +143,6 @@ export default function TimetableIndex({ timetables, can_manage, routes }: Props
     );
 }
 
-TimetableIndex.layout = (page: React.ReactNode) => <TenantLayout title="Timetables">{page}</TenantLayout>;
+TimetableIndex.layout = (page: React.ReactNode) => (
+    <TenantLayout title="Timetables">{page}</TenantLayout>
+);

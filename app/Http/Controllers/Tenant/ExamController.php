@@ -7,8 +7,10 @@ use App\Models\Tenant\Exam;
 use App\Models\Tenant\FinalExamSeatingArrangement;
 use App\Support\FinalExamSeatingArrangementGenerator;
 use App\Support\TenantFeatureAccess;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Validation\Validator;
 use Inertia\Inertia;
@@ -18,13 +20,116 @@ class ExamController extends Controller
 {
     public function index(): Response
     {
+        $allExams = Exam::with(['schoolClass', 'subject'])
+            ->orderBy('date')
+            ->orderBy('class_id')
+            ->get();
         $exams = Exam::with(['schoolClass', 'subject'])->orderBy('date')->paginate(12);
         $user = request()->user('tenant');
         $canAccessSeatingArrangement = ($user?->hasRole('admin') ?? false)
             || ($user?->can('tenant.final-exam-seating.view') ?? false);
+        $dateSheetClasses = $allExams
+            ->map(fn (Exam $exam) => [
+                'id' => $exam->schoolClass?->id,
+                'name_en' => $this->formatClassLabel($exam->schoolClass, 'en'),
+                'name_hi' => $this->formatClassLabel($exam->schoolClass, 'hi'),
+                'sort_order' => $this->classSortOrder($exam->schoolClass),
+            ])
+            ->filter(fn (array $class) => filled($class['id']))
+            ->unique('id')
+            ->sortBy([
+                ['sort_order', 'asc'],
+                ['name_en', 'asc'],
+            ])
+            ->values();
+
+        $scheduleByDate = $allExams
+            ->groupBy(fn (Exam $exam) => $exam->date?->format('Y-m-d'))
+            ->map(function (Collection $dateExams, string $dateKey) use ($dateSheetClasses) {
+                /** @var Carbon $date */
+                $date = Carbon::parse($dateKey);
+                $shiftGroups = $dateExams
+                    ->groupBy(fn (Exam $exam) => $this->normalizeShiftKey((string) $exam->name))
+                    ->sortKeysUsing(fn (string $left, string $right) => $this->shiftSortOrder($left) <=> $this->shiftSortOrder($right))
+                    ->map(function (Collection $shiftExams, string $shiftKey) use ($dateSheetClasses) {
+                        $labels = $this->shiftLabels($shiftKey);
+
+                        return [
+                            'shift_key' => $shiftKey,
+                            'shift_label_en' => $labels['en'],
+                            'shift_label_hi' => $labels['hi'],
+                            'class_cells' => $dateSheetClasses->map(function (array $class) use ($shiftExams) {
+                                $subjects = $shiftExams
+                                    ->filter(fn (Exam $exam) => (int) $exam->class_id === (int) $class['id'])
+                                    ->map(fn (Exam $exam) => [
+                                        'en' => $exam->subject?->name_en ?: $exam->subject?->name ?: $exam->name,
+                                        'hi' => $exam->subject?->name_hi ?: $exam->subject?->name ?: $exam->name,
+                                    ])
+                                    ->filter(fn (array $subject) => filled($subject['en']) || filled($subject['hi']))
+                                    ->values()
+                                    ->all();
+
+                                return [
+                                    'class_id' => $class['id'],
+                                    'subjects' => $subjects,
+                                ];
+                            })->values(),
+                        ];
+                    })
+                    ->values()
+                    ->all();
+
+                return [
+                    'date' => $date->format('Y-m-d'),
+                    'date_label' => $date->format('d.m.Y'),
+                    'day_label_en' => $date->format('l'),
+                    'day_label_hi' => $this->hindiDayName($date),
+                    'is_holiday' => false,
+                    'holiday_label_en' => null,
+                    'holiday_label_hi' => null,
+                    'shift_rows' => $shiftGroups,
+                ];
+            });
+
+        $dateSheetRows = collect();
+        $firstDate = $allExams->min('date');
+        $lastDate = $allExams->max('date');
+
+        if ($firstDate && $lastDate) {
+            $currentDate = Carbon::parse($firstDate)->startOfDay();
+            $endDate = Carbon::parse($lastDate)->startOfDay();
+
+            while ($currentDate->lte($endDate)) {
+                $dateKey = $currentDate->format('Y-m-d');
+                $existingRow = $scheduleByDate->get($dateKey);
+
+                $dateSheetRows->push($existingRow ?? [
+                    'date' => $dateKey,
+                    'date_label' => $currentDate->format('d.m.Y'),
+                    'day_label_en' => $currentDate->format('l'),
+                    'day_label_hi' => $this->hindiDayName($currentDate),
+                    'is_holiday' => true,
+                    'holiday_label_en' => $currentDate->format('d.m.Y').' '.$currentDate->format('l').' (Holiday)',
+                    'holiday_label_hi' => $currentDate->format('d.m.Y').' '.$this->hindiDayName($currentDate).' (अवकाश)',
+                    'shift_rows' => [],
+                ]);
+
+                $currentDate->addDay();
+            }
+        }
 
         return Inertia::render('Tenant/Exams/Index', [
             'exams' => $exams,
+            'date_sheet' => [
+                'school_name' => (string) (tenant()?->data['name'] ?? config('app.name')),
+                'title_en' => 'Half-Yearly Examination Datesheet',
+                'title_hi' => 'अर्द्धवार्षिक परीक्षा समय सारणी',
+                'note_en' => 'Note: Classes 6, 7, 8 First Shift (10:30 AM to 01:00 PM), Classes 9, 11 First Shift (09:30 AM to 12:45 PM), Classes 10, 12 Second Shift (01:15 PM to 04:30 PM).',
+                'note_hi' => 'नोट : कक्षा 6, 7, 8 प्रथम पारी (प्रातः 10:30 से अपराह्न 01:00 तक), कक्षा 9, 11 प्रथम पारी (प्रातः 09:30 से अपराह्न 12:45 तक), कक्षा 10, 12 द्वितीय पारी (अपराह्न 01:15 से सायं 04:30 तक)।',
+                'language_mode' => 'bilingual',
+                'classes' => $dateSheetClasses->values()->all(),
+                'rows' => $dateSheetRows->values()->all(),
+            ],
             'routes' => [
                 'seating_arrangement' => $canAccessSeatingArrangement
                     && TenantFeatureAccess::hasForCurrentTenant(TenantFeatureAccess::FINAL_EXAM_SEATING_ARRANGEMENT)
@@ -32,6 +137,69 @@ class ExamController extends Controller
                     : null,
             ],
         ]);
+    }
+
+    protected function hindiDayName(Carbon $date): string
+    {
+        return match ($date->dayOfWeek) {
+            Carbon::SUNDAY => 'रविवार',
+            Carbon::MONDAY => 'सोमवार',
+            Carbon::TUESDAY => 'मंगलवार',
+            Carbon::WEDNESDAY => 'बुधवार',
+            Carbon::THURSDAY => 'गुरुवार',
+            Carbon::FRIDAY => 'शुक्रवार',
+            Carbon::SATURDAY => 'शनिवार',
+            default => '',
+        };
+    }
+
+    protected function normalizeShiftKey(string $value): string
+    {
+        $normalized = strtolower(trim($value));
+
+        return match ($normalized) {
+            'first shift', 'प्रथम पारी' => 'first_shift',
+            'second shift', 'द्वितीय पारी' => 'second_shift',
+            default => str_replace(' ', '_', $normalized),
+        };
+    }
+
+    /**
+     * @return array{en: string, hi: string}
+     */
+    protected function shiftLabels(string $shiftKey): array
+    {
+        return match ($shiftKey) {
+            'first_shift' => ['en' => 'First Shift', 'hi' => 'प्रथम पारी'],
+            'second_shift' => ['en' => 'Second Shift', 'hi' => 'द्वितीय पारी'],
+            default => ['en' => ucfirst(str_replace('_', ' ', $shiftKey)), 'hi' => ucfirst(str_replace('_', ' ', $shiftKey))],
+        };
+    }
+
+    protected function shiftSortOrder(string $shiftKey): int
+    {
+        return match ($shiftKey) {
+            'first_shift' => 1,
+            'second_shift' => 2,
+            default => 99,
+        };
+    }
+
+    protected function classSortOrder(?\App\Models\Tenant\SchoolClass $class): int
+    {
+        $label = $class?->name_en ?: $class?->name ?: '';
+        preg_match('/\d+/', (string) $label, $matches);
+
+        return isset($matches[0]) ? (int) $matches[0] : 999;
+    }
+
+    protected function formatClassLabel(?\App\Models\Tenant\SchoolClass $class, string $language): string
+    {
+        $label = $language === 'hi'
+            ? ($class?->name_hi ?: $class?->name_en ?: $class?->name ?: '')
+            : ($class?->name_en ?: $class?->name_hi ?: $class?->name ?: '');
+
+        return trim(($language === 'hi' ? 'कक्षा ' : 'Class ').$label);
     }
 
     public function seatingArrangement(): Response

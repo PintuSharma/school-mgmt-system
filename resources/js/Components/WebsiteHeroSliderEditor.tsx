@@ -121,10 +121,11 @@ export default function WebsiteHeroSliderEditor({
                 currentSlideIndex === slideIndex
                     ? {
                           ...slide,
-                          images: slide.images.map((image, currentImageIndex) =>
-                              currentImageIndex === imageIndex
-                                  ? { ...image, [key]: value }
-                                  : image,
+                          images: slide.images.map(
+                              (image, currentImageIndex) =>
+                                  currentImageIndex === imageIndex
+                                      ? { ...image, [key]: value }
+                                      : image,
                           ),
                       }
                     : slide,
@@ -218,11 +219,11 @@ export default function WebsiteHeroSliderEditor({
     };
 
     return (
-        <div className="border rounded p-3 bg-light">
-            <div className="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+        <div className="bg-light rounded border p-3">
+            <div className="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
                 <div>
                     <h2 className="h5 mb-1">Homepage hero slider</h2>
-                    <p className="text-muted mb-0">
+                    <p className="mb-0 text-muted">
                         Add English and Hindi slide content for admissions,
                         announcements, and homepage campaigns.
                     </p>
@@ -250,7 +251,7 @@ export default function WebsiteHeroSliderEditor({
                 {slides.map((slide, index) => (
                     <div key={`slide-${index}`} className="card shadow-sm">
                         <div className="card-body">
-                            <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                            <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                                 <div className="fw-semibold">
                                     Slide {index + 1}
                                 </div>
@@ -336,32 +337,72 @@ export default function WebsiteHeroSliderEditor({
                                     <TextField
                                         label="Badge (English)"
                                         value={slide.badge_en}
-                                        error={errors[`hero_slides.${index}.badge_en`]}
-                                        onChange={(value) => updateSlide(index, 'badge_en', value)}
+                                        error={
+                                            errors[
+                                                `hero_slides.${index}.badge_en`
+                                            ]
+                                        }
+                                        onChange={(value) =>
+                                            updateSlide(
+                                                index,
+                                                'badge_en',
+                                                value,
+                                            )
+                                        }
                                     />
                                 </div>
                                 <div className="col-md-4">
                                     <TextField
                                         label="Badge (Hindi)"
                                         value={slide.badge_hi}
-                                        error={errors[`hero_slides.${index}.badge_hi`]}
-                                        onChange={(value) => updateSlide(index, 'badge_hi', value)}
+                                        error={
+                                            errors[
+                                                `hero_slides.${index}.badge_hi`
+                                            ]
+                                        }
+                                        onChange={(value) =>
+                                            updateSlide(
+                                                index,
+                                                'badge_hi',
+                                                value,
+                                            )
+                                        }
                                     />
                                 </div>
                                 <div className="col-md-6">
                                     <TextField
                                         label="Title (English)"
                                         value={slide.title_en}
-                                        error={errors[`hero_slides.${index}.title_en`]}
-                                        onChange={(value) => updateSlide(index, 'title_en', value)}
+                                        error={
+                                            errors[
+                                                `hero_slides.${index}.title_en`
+                                            ]
+                                        }
+                                        onChange={(value) =>
+                                            updateSlide(
+                                                index,
+                                                'title_en',
+                                                value,
+                                            )
+                                        }
                                     />
                                 </div>
                                 <div className="col-md-6">
                                     <TextField
                                         label="Title (Hindi)"
                                         value={slide.title_hi}
-                                        error={errors[`hero_slides.${index}.title_hi`]}
-                                        onChange={(value) => updateSlide(index, 'title_hi', value)}
+                                        error={
+                                            errors[
+                                                `hero_slides.${index}.title_hi`
+                                            ]
+                                        }
+                                        onChange={(value) =>
+                                            updateSlide(
+                                                index,
+                                                'title_hi',
+                                                value,
+                                            )
+                                        }
                                     />
                                 </div>
 
@@ -369,9 +410,19 @@ export default function WebsiteHeroSliderEditor({
                                     <TextareaField
                                         label="Description (English)"
                                         value={slide.description_en}
-                                        error={errors[`hero_slides.${index}.description_en`]}
+                                        error={
+                                            errors[
+                                                `hero_slides.${index}.description_en`
+                                            ]
+                                        }
                                         rows={4}
-                                        onChange={(value) => updateSlide(index, 'description_en', value)}
+                                        onChange={(value) =>
+                                            updateSlide(
+                                                index,
+                                                'description_en',
+                                                value,
+                                            )
+                                        }
                                     />
                                 </div>
 
@@ -379,9 +430,19 @@ export default function WebsiteHeroSliderEditor({
                                     <TextareaField
                                         label="Description (Hindi)"
                                         value={slide.description_hi}
-                                        error={errors[`hero_slides.${index}.description_hi`]}
+                                        error={
+                                            errors[
+                                                `hero_slides.${index}.description_hi`
+                                            ]
+                                        }
                                         rows={4}
-                                        onChange={(value) => updateSlide(index, 'description_hi', value)}
+                                        onChange={(value) =>
+                                            updateSlide(
+                                                index,
+                                                'description_hi',
+                                                value,
+                                            )
+                                        }
                                     />
                                 </div>
 
@@ -389,8 +450,18 @@ export default function WebsiteHeroSliderEditor({
                                     <TextField
                                         label="Primary Button (English)"
                                         value={slide.primary_label_en}
-                                        error={errors[`hero_slides.${index}.primary_label_en`]}
-                                        onChange={(value) => updateSlide(index, 'primary_label_en', value)}
+                                        error={
+                                            errors[
+                                                `hero_slides.${index}.primary_label_en`
+                                            ]
+                                        }
+                                        onChange={(value) =>
+                                            updateSlide(
+                                                index,
+                                                'primary_label_en',
+                                                value,
+                                            )
+                                        }
                                     />
                                 </div>
 
@@ -398,8 +469,18 @@ export default function WebsiteHeroSliderEditor({
                                     <TextField
                                         label="Primary Button (Hindi)"
                                         value={slide.primary_label_hi}
-                                        error={errors[`hero_slides.${index}.primary_label_hi`]}
-                                        onChange={(value) => updateSlide(index, 'primary_label_hi', value)}
+                                        error={
+                                            errors[
+                                                `hero_slides.${index}.primary_label_hi`
+                                            ]
+                                        }
+                                        onChange={(value) =>
+                                            updateSlide(
+                                                index,
+                                                'primary_label_hi',
+                                                value,
+                                            )
+                                        }
                                     />
                                 </div>
 
@@ -426,8 +507,18 @@ export default function WebsiteHeroSliderEditor({
                                     <TextField
                                         label="Secondary Button (English)"
                                         value={slide.secondary_label_en}
-                                        error={errors[`hero_slides.${index}.secondary_label_en`]}
-                                        onChange={(value) => updateSlide(index, 'secondary_label_en', value)}
+                                        error={
+                                            errors[
+                                                `hero_slides.${index}.secondary_label_en`
+                                            ]
+                                        }
+                                        onChange={(value) =>
+                                            updateSlide(
+                                                index,
+                                                'secondary_label_en',
+                                                value,
+                                            )
+                                        }
                                     />
                                 </div>
 
@@ -435,8 +526,18 @@ export default function WebsiteHeroSliderEditor({
                                     <TextField
                                         label="Secondary Button (Hindi)"
                                         value={slide.secondary_label_hi}
-                                        error={errors[`hero_slides.${index}.secondary_label_hi`]}
-                                        onChange={(value) => updateSlide(index, 'secondary_label_hi', value)}
+                                        error={
+                                            errors[
+                                                `hero_slides.${index}.secondary_label_hi`
+                                            ]
+                                        }
+                                        onChange={(value) =>
+                                            updateSlide(
+                                                index,
+                                                'secondary_label_hi',
+                                                value,
+                                            )
+                                        }
                                     />
                                 </div>
 
@@ -460,159 +561,208 @@ export default function WebsiteHeroSliderEditor({
                                 </div>
 
                                 <div className="col-12">
-                                    <div className="border rounded p-3">
-                                        <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                                    <div className="rounded border p-3">
+                                        <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                                             <div>
                                                 <h3 className="h6 mb-1">
                                                     Slide images
                                                 </h3>
-                                                <p className="text-muted small mb-0">
+                                                <p className="small mb-0 text-muted">
                                                     Add one or more images. The
-                                                    first image becomes the slide
-                                                    cover.
+                                                    first image becomes the
+                                                    slide cover.
                                                 </p>
                                             </div>
                                             <button
                                                 type="button"
                                                 className="btn btn-outline-secondary btn-sm"
                                                 onClick={() => addImage(index)}
-                                                disabled={slide.images.length >= 8}
+                                                disabled={
+                                                    slide.images.length >= 8
+                                                }
                                             >
                                                 Add image
                                             </button>
                                         </div>
 
                                         {slide.images.length === 0 && (
-                                            <div className="text-muted small">
+                                            <div className="small text-muted">
                                                 No images added yet.
                                             </div>
                                         )}
 
                                         <div className="d-grid gap-3">
-                                            {slide.images.map((image, imageIndex) => (
-                                                <div
-                                                    key={`slide-${index}-image-${imageIndex}`}
-                                                    className="border rounded p-3"
-                                                >
-                                                    <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                                                        <div className="fw-semibold">
-                                                            Image {imageIndex + 1}
+                                            {slide.images.map(
+                                                (image, imageIndex) => (
+                                                    <div
+                                                        key={`slide-${index}-image-${imageIndex}`}
+                                                        className="rounded border p-3"
+                                                    >
+                                                        <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                                                            <div className="fw-semibold">
+                                                                Image{' '}
+                                                                {imageIndex + 1}
+                                                            </div>
+                                                            <div className="d-flex gap-2">
+                                                                <button
+                                                                    type="button"
+                                                                    className="btn btn-outline-secondary btn-sm"
+                                                                    onClick={() =>
+                                                                        moveImage(
+                                                                            index,
+                                                                            imageIndex,
+                                                                            -1,
+                                                                        )
+                                                                    }
+                                                                    disabled={
+                                                                        imageIndex ===
+                                                                        0
+                                                                    }
+                                                                >
+                                                                    Up
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    className="btn btn-outline-secondary btn-sm"
+                                                                    onClick={() =>
+                                                                        moveImage(
+                                                                            index,
+                                                                            imageIndex,
+                                                                            1,
+                                                                        )
+                                                                    }
+                                                                    disabled={
+                                                                        imageIndex ===
+                                                                        slide
+                                                                            .images
+                                                                            .length -
+                                                                            1
+                                                                    }
+                                                                >
+                                                                    Down
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    className="btn btn-outline-danger btn-sm"
+                                                                    onClick={() =>
+                                                                        removeImage(
+                                                                            index,
+                                                                            imageIndex,
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    Remove
+                                                                </button>
+                                                            </div>
                                                         </div>
-                                                        <div className="d-flex gap-2">
-                                                            <button
-                                                                type="button"
-                                                                className="btn btn-outline-secondary btn-sm"
-                                                                onClick={() =>
-                                                                    moveImage(
-                                                                        index,
-                                                                        imageIndex,
-                                                                        -1,
-                                                                    )
-                                                                }
-                                                                disabled={imageIndex === 0}
-                                                            >
-                                                                Up
-                                                            </button>
-                                                            <button
-                                                                type="button"
-                                                                className="btn btn-outline-secondary btn-sm"
-                                                                onClick={() =>
-                                                                    moveImage(
-                                                                        index,
-                                                                        imageIndex,
-                                                                        1,
-                                                                    )
-                                                                }
-                                                                disabled={
-                                                                    imageIndex ===
-                                                                    slide.images.length - 1
-                                                                }
-                                                            >
-                                                                Down
-                                                            </button>
-                                                            <button
-                                                                type="button"
-                                                                className="btn btn-outline-danger btn-sm"
-                                                                onClick={() =>
-                                                                    removeImage(
-                                                                        index,
-                                                                        imageIndex,
-                                                                    )
-                                                                }
-                                                            >
-                                                                Remove
-                                                            </button>
-                                                        </div>
-                                                    </div>
 
-                                                    <div className="row g-3">
-                                                        <div className="col-md-6">
-                                                            <TextField
-                                                                label="Image URL"
-                                                                value={image.image_url}
-                                                                error={
-                                                                    errors[
-                                                                        `hero_slides.${index}.images.${imageIndex}.image_url`
-                                                                    ]
-                                                                }
-                                                                onChange={(value) =>
-                                                                    updateImage(
-                                                                        index,
-                                                                        imageIndex,
-                                                                        'image_url',
+                                                        <div className="row g-3">
+                                                            <div className="col-md-6">
+                                                                <TextField
+                                                                    label="Image URL"
+                                                                    value={
+                                                                        image.image_url
+                                                                    }
+                                                                    error={
+                                                                        errors[
+                                                                            `hero_slides.${index}.images.${imageIndex}.image_url`
+                                                                        ]
+                                                                    }
+                                                                    onChange={(
                                                                         value,
-                                                                    )
-                                                                }
-                                                            />
-                                                        </div>
+                                                                    ) =>
+                                                                        updateImage(
+                                                                            index,
+                                                                            imageIndex,
+                                                                            'image_url',
+                                                                            value,
+                                                                        )
+                                                                    }
+                                                                />
+                                                            </div>
 
-                                                        <div className="col-md-6">
-                                                            <label className="form-label">
-                                                                Upload image
-                                                            </label>
-                                                            <input
-                                                                type="file"
-                                                                className="form-control"
-                                                                accept="image/*"
-                                                                onChange={(event) =>
-                                                                    updateImage(
-                                                                        index,
-                                                                        imageIndex,
-                                                                        'image_file',
-                                                                        event.target.files?.[0] ??
-                                                                            null,
-                                                                    )
-                                                                }
-                                                            />
-                                                            <ValidationText
-                                                                message={
-                                                                    errors[
-                                                                        `hero_slides.${index}.images.${imageIndex}.image_file`
-                                                                    ]
-                                                                }
-                                                            />
-                                                        </div>
+                                                            <div className="col-md-6">
+                                                                <label className="form-label">
+                                                                    Upload image
+                                                                </label>
+                                                                <input
+                                                                    type="file"
+                                                                    className="form-control"
+                                                                    accept="image/*"
+                                                                    onChange={(
+                                                                        event,
+                                                                    ) =>
+                                                                        updateImage(
+                                                                            index,
+                                                                            imageIndex,
+                                                                            'image_file',
+                                                                            event
+                                                                                .target
+                                                                                .files?.[0] ??
+                                                                                null,
+                                                                        )
+                                                                    }
+                                                                />
+                                                                <ValidationText
+                                                                    message={
+                                                                        errors[
+                                                                            `hero_slides.${index}.images.${imageIndex}.image_file`
+                                                                        ]
+                                                                    }
+                                                                />
+                                                            </div>
 
-                                                        <div className="col-md-6">
-                                                            <TextField
-                                                                label="Alt Text (English)"
-                                                                value={image.alt_text_en}
-                                                                error={errors[`hero_slides.${index}.images.${imageIndex}.alt_text_en`]}
-                                                                onChange={(value) => updateImage(index, imageIndex, 'alt_text_en', value)}
-                                                            />
-                                                        </div>
+                                                            <div className="col-md-6">
+                                                                <TextField
+                                                                    label="Alt Text (English)"
+                                                                    value={
+                                                                        image.alt_text_en
+                                                                    }
+                                                                    error={
+                                                                        errors[
+                                                                            `hero_slides.${index}.images.${imageIndex}.alt_text_en`
+                                                                        ]
+                                                                    }
+                                                                    onChange={(
+                                                                        value,
+                                                                    ) =>
+                                                                        updateImage(
+                                                                            index,
+                                                                            imageIndex,
+                                                                            'alt_text_en',
+                                                                            value,
+                                                                        )
+                                                                    }
+                                                                />
+                                                            </div>
 
-                                                        <div className="col-md-6">
-                                                            <TextField
-                                                                label="Alt Text (Hindi)"
-                                                                value={image.alt_text_hi}
-                                                                error={errors[`hero_slides.${index}.images.${imageIndex}.alt_text_hi`]}
-                                                                onChange={(value) => updateImage(index, imageIndex, 'alt_text_hi', value)}
-                                                            />
+                                                            <div className="col-md-6">
+                                                                <TextField
+                                                                    label="Alt Text (Hindi)"
+                                                                    value={
+                                                                        image.alt_text_hi
+                                                                    }
+                                                                    error={
+                                                                        errors[
+                                                                            `hero_slides.${index}.images.${imageIndex}.alt_text_hi`
+                                                                        ]
+                                                                    }
+                                                                    onChange={(
+                                                                        value,
+                                                                    ) =>
+                                                                        updateImage(
+                                                                            index,
+                                                                            imageIndex,
+                                                                            'alt_text_hi',
+                                                                            value,
+                                                                        )
+                                                                    }
+                                                                />
+                                                            </div>
                                                         </div>
                                                     </div>
-                                                </div>
-                                            ))}
+                                                ),
+                                            )}
                                         </div>
                                     </div>
                                 </div>

@@ -33,10 +33,16 @@ type Props = {
 };
 
 function labelize(value: string) {
-    return value.replaceAll('_', ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+    return value
+        .replaceAll('_', ' ')
+        .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
-export default function QuestionPaperIndex({ papers, can_manage, routes }: Props) {
+export default function QuestionPaperIndex({
+    papers,
+    can_manage,
+    routes,
+}: Props) {
     return (
         <div className="space-y-6">
             {can_manage && routes.create ? (
@@ -61,27 +67,34 @@ export default function QuestionPaperIndex({ papers, can_manage, routes }: Props
                         {
                             label: 'Exam',
                             key: 'exam_type',
-                            render: (paper: PaperRow) => labelize(paper.exam_type),
+                            render: (paper: PaperRow) =>
+                                labelize(paper.exam_type),
                         },
                         {
                             label: 'Class / Subject',
                             key: 'class_name',
-                            render: (paper: PaperRow) => [paper.class_name, paper.subject_name].filter(Boolean).join(' / ') || 'Not linked',
+                            render: (paper: PaperRow) =>
+                                [paper.class_name, paper.subject_name]
+                                    .filter(Boolean)
+                                    .join(' / ') || 'Not linked',
                         },
                         {
                             label: 'Language',
                             key: 'language_mode',
-                            render: (paper: PaperRow) => labelize(paper.language_mode),
+                            render: (paper: PaperRow) =>
+                                labelize(paper.language_mode),
                         },
                         {
                             label: 'Structure',
                             key: 'sections_count',
-                            render: (paper: PaperRow) => `${paper.sections_count} sections / ${paper.questions_count} questions`,
+                            render: (paper: PaperRow) =>
+                                `${paper.sections_count} sections / ${paper.questions_count} questions`,
                         },
                         {
                             label: 'Paper Info',
                             key: 'max_marks',
-                            render: (paper: PaperRow) => `${paper.max_marks} marks / ${paper.duration_minutes} min`,
+                            render: (paper: PaperRow) =>
+                                `${paper.max_marks} marks / ${paper.duration_minutes} min`,
                         },
                         {
                             label: 'Status',
@@ -109,4 +122,6 @@ export default function QuestionPaperIndex({ papers, can_manage, routes }: Props
     );
 }
 
-QuestionPaperIndex.layout = (page: React.ReactNode) => <TenantLayout title="Question Papers">{page}</TenantLayout>;
+QuestionPaperIndex.layout = (page: React.ReactNode) => (
+    <TenantLayout title="Question Papers">{page}</TenantLayout>
+);
