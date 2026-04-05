@@ -50,6 +50,7 @@ class TenantDemoQuestionPaperSeeder extends Seeder
                 'class_id' => $class->id,
                 'subject_id' => $subject->id,
                 'name' => 'Annual Examination',
+                'type' => 'question_paper',
             ],
             [
                 'date' => now()->addDays(7)->toDateString(),
@@ -65,11 +66,11 @@ class TenantDemoQuestionPaperSeeder extends Seeder
                 'paper_code' => 'DEMO-QP-SCI-10',
             ],
             [
-                'title' => 'Class 10 Science Annual Demo Paper',
+                'title' => 'Class 10 Science Demo Question Paper',
                 'exam_type' => 'varshik',
                 'language_mode' => 'bilingual',
                 'status' => 'published',
-                'series' => 'Demo Series',
+                'series' => 'Question Paper Demo Series',
                 'set_number' => 'SET-1',
                 'academic_session' => '2025-26',
                 'class_id' => $class->id,

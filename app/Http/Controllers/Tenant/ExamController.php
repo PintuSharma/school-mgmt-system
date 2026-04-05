@@ -25,10 +25,11 @@ class ExamController extends Controller
             ->orderBy('class_id')
             ->get();
         $exams = Exam::with(['schoolClass', 'subject'])->orderBy('date')->paginate(12);
+        $dateSheetExams = $allExams->where('type', 'datesheet')->values();
         $user = request()->user('tenant');
         $canAccessSeatingArrangement = ($user?->hasRole('admin') ?? false)
             || ($user?->can('tenant.final-exam-seating.view') ?? false);
-        $dateSheetClasses = $allExams
+        $dateSheetClasses = $dateSheetExams
             ->map(fn (Exam $exam) => [
                 'id' => $exam->schoolClass?->id,
                 'name_en' => $this->formatClassLabel($exam->schoolClass, 'en'),
@@ -43,7 +44,7 @@ class ExamController extends Controller
             ])
             ->values();
 
-        $scheduleByDate = $allExams
+        $scheduleByDate = $dateSheetExams
             ->groupBy(fn (Exam $exam) => $exam->date?->format('Y-m-d'))
             ->map(function (Collection $dateExams, string $dateKey) use ($dateSheetClasses) {
                 /** @var Carbon $date */
@@ -92,8 +93,8 @@ class ExamController extends Controller
             });
 
         $dateSheetRows = collect();
-        $firstDate = $allExams->min('date');
-        $lastDate = $allExams->max('date');
+        $firstDate = $dateSheetExams->min('date');
+        $lastDate = $dateSheetExams->max('date');
 
         if ($firstDate && $lastDate) {
             $currentDate = Carbon::parse($firstDate)->startOfDay();

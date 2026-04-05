@@ -14,6 +14,7 @@ class Exam extends BaseModel
 
     protected $fillable = [
         'name',
+        'type',
         'class_id',
         'subject_id',
         'date',

@@ -84,11 +84,18 @@ class QuestionPaperController extends Controller
             ->values();
 
         $exams = Exam::query()
+            ->with(['schoolClass:id,name,name_en', 'subject:id,name,name_en'])
+            ->where('type', 'question_paper')
             ->orderBy('date')
             ->get()
             ->map(fn (Exam $exam) => [
                 'id' => $exam->id,
-                'label' => $exam->name.' - '.$exam->date->format('d M Y'),
+                'label' => collect([
+                    $exam->name,
+                    $exam->schoolClass?->name_en ?? $exam->schoolClass?->name,
+                    $exam->subject?->name_en ?? $exam->subject?->name,
+                    $exam->date?->format('d M Y'),
+                ])->filter()->join(' - '),
             ])
             ->values();
 

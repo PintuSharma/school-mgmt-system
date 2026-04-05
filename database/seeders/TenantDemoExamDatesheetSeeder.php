@@ -59,6 +59,7 @@ class TenantDemoExamDatesheetSeeder extends Seeder
                 Exam::query()->updateOrCreate(
                     [
                         'name' => $row['shift_en'],
+                        'type' => 'datesheet',
                         'class_id' => $class->id,
                         'subject_id' => $subject->id,
                         'date' => $row['date'],

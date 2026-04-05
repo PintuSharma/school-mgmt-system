@@ -13,6 +13,7 @@ return new class extends Migration
         Schema::create('exams', function (Blueprint $table) {
             $table->id();
             $table->string('name');
+            $table->string('type', 50)->default('general')->index();
             $table->foreignId('class_id')->nullable()->constrained('classes')->cascadeOnDelete();
             $table->foreignId('subject_id')->nullable()->constrained('subjects')->cascadeOnDelete();
             $table->date('date');
