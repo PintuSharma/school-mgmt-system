@@ -11,6 +11,7 @@ use App\Http\Controllers\Tenant\ClassController;
 use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\ExamController;
 use App\Http\Controllers\Tenant\FacilityController;
+use App\Http\Controllers\Tenant\FeaturePaymentController;
 use App\Http\Controllers\Tenant\FeeController;
 use App\Http\Controllers\Tenant\HomeSliderController;
 use App\Http\Controllers\Tenant\PosterController;
@@ -79,6 +80,9 @@ Route::middleware([
         Route::post('students/id-cards/settings', [StudentIdCardController::class, 'updateSettings'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.students.id-cards.settings');
         Route::post('students/id-cards/{student}/photo', [StudentIdCardController::class, 'updateStudentPhoto'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.students.id-cards.photo');
         Route::post('students/id-cards/download', [StudentIdCardController::class, 'download'])->middleware('permission:tenant.students.view,tenant')->name('tenant.students.id-cards.download');
+        Route::get('payments/student-id-cards', [FeaturePaymentController::class, 'showStudentIdCheckout'])->middleware('permission:tenant.students.view,tenant')->name('tenant.payments.student-id-cards.show');
+        Route::post('payments/student-id-cards/order', [FeaturePaymentController::class, 'createStudentIdOrder'])->middleware('permission:tenant.students.view,tenant')->name('tenant.payments.student-id-cards.order');
+        Route::post('payments/student-id-cards/verify', [FeaturePaymentController::class, 'verifyStudentIdOrder'])->middleware('permission:tenant.students.view,tenant')->name('tenant.payments.student-id-cards.verify');
         Route::get('staff', [StaffController::class, 'index'])->middleware('permission:tenant.staff.view,tenant')->name('tenant.staff.index');
         Route::get('staff/create', [StaffController::class, 'create'])->middleware('permission:tenant.staff.manage,tenant')->name('tenant.staff.create');
         Route::post('staff', [StaffController::class, 'store'])->middleware('permission:tenant.staff.manage,tenant')->name('tenant.staff.store');

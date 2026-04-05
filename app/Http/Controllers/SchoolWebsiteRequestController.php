@@ -2,17 +2,47 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Central\PaymentTransaction;
+use App\Models\Central\Plan;
 use App\Models\Central\SchoolWebsiteRequest;
+use App\Services\Payments\PaymentService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Redirect;
+use Throwable;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class SchoolWebsiteRequestController extends Controller
 {
+    public function __construct(protected PaymentService $paymentService)
+    {
+    }
+
     public function create(): Response
     {
-        return Inertia::render('SchoolWebsiteRequests/Create');
+        $plans = Plan::query()
+            ->where('is_active', true)
+            ->orderBy('price')
+            ->get(['id', 'name', 'slug', 'price', 'description', 'features', 'auto_provision_on_payment', 'default_theme_key']);
+
+        return Inertia::render('SchoolWebsiteRequests/Create', [
+            'plans' => $plans->map(fn (Plan $plan) => [
+                'id' => $plan->id,
+                'name' => $plan->name,
+                'slug' => $plan->slug,
+                'price' => $plan->price,
+                'description' => $plan->description,
+                'features' => $plan->features ?? [],
+                'auto_provision_on_payment' => $plan->auto_provision_on_payment,
+                'default_theme_key' => $plan->default_theme_key,
+            ]),
+            'gateway' => [
+                'configured' => $this->paymentService->gatewayConfigured(),
+                'supported_methods' => ['Debit cards', 'Credit cards', 'UPI', 'Net banking', 'UPI apps', 'QR'],
+            ],
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -26,14 +56,122 @@ class SchoolWebsiteRequestController extends Controller
             'school_phone' => 'nullable|string|max:255',
             'board' => 'nullable|string|max:255',
             'location' => 'nullable|string|max:255',
-            'desired_domain' => 'nullable|string|max:255',
+            'desired_domain' => 'required|string|max:255',
+            'plan_id' => 'required|exists:plans,id',
+            'theme_key' => 'nullable|string|max:255',
             'message' => 'nullable|string|max:2000',
         ]);
 
-        SchoolWebsiteRequest::create($data);
+        $plan = Plan::query()->findOrFail($data['plan_id']);
 
-        return redirect()
-            ->route('school-website-request.create')
-            ->with('success', 'Your school website request has been submitted. The admin team can now review it.');
+        $websiteRequest = SchoolWebsiteRequest::create([
+            ...$data,
+            'status' => 'pending-payment',
+            'payment_status' => 'pending',
+            'theme_key' => $data['theme_key'] ?? $plan->default_theme_key ?? 'ocean',
+        ]);
+
+        $transaction = $this->paymentService->createSchoolPlanTransaction(
+            $websiteRequest,
+            $plan,
+            null,
+        );
+
+        $transaction->update([
+            'redirect_url' => route('school-website-request.checkout', ['paymentTransaction' => $transaction->uuid]),
+        ]);
+
+        return Redirect::route('school-website-request.checkout', ['paymentTransaction' => $transaction->uuid]);
+    }
+
+    public function checkout(PaymentTransaction $paymentTransaction): Response
+    {
+        abort_unless($paymentTransaction->purpose_type === PaymentTransaction::PURPOSE_SCHOOL_PLAN, 404);
+
+        $paymentTransaction->loadMissing(['plan', 'schoolWebsiteRequest']);
+
+        return Inertia::render('SchoolWebsiteRequests/Checkout', [
+            'transaction' => [
+                'uuid' => $paymentTransaction->uuid,
+                'subject_name' => $paymentTransaction->subject_name,
+                'amount' => $paymentTransaction->amount,
+                'currency' => $paymentTransaction->currency,
+                'status' => $paymentTransaction->status,
+                'fulfillment_status' => $paymentTransaction->fulfillment_status,
+                'school_name' => $paymentTransaction->schoolWebsiteRequest?->school_name,
+                'desired_domain' => $paymentTransaction->schoolWebsiteRequest?->desired_domain,
+                'purchaser_name' => $paymentTransaction->purchaser_name,
+                'purchaser_email' => $paymentTransaction->purchaser_email,
+                'purchaser_phone' => $paymentTransaction->purchaser_phone,
+                'plan' => [
+                    'name' => $paymentTransaction->plan?->name,
+                    'slug' => $paymentTransaction->plan?->slug,
+                    'description' => $paymentTransaction->plan?->description,
+                    'auto_provision_on_payment' => $paymentTransaction->plan?->auto_provision_on_payment,
+                    'features' => $paymentTransaction->plan?->features ?? [],
+                ],
+            ],
+            'gateway' => [
+                'configured' => $this->paymentService->gatewayConfigured(),
+                'supported_methods' => ['Debit cards', 'Credit cards', 'UPI', 'Net banking', 'UPI apps', 'QR'],
+            ],
+            'routes' => [
+                'order' => route('school-website-request.checkout.order', $paymentTransaction->uuid),
+                'verify' => route('school-website-request.checkout.verify', $paymentTransaction->uuid),
+                'restart' => route('school-website-request.create'),
+            ],
+        ]);
+    }
+
+    public function createPaymentOrder(PaymentTransaction $paymentTransaction): JsonResponse
+    {
+        abort_unless($paymentTransaction->purpose_type === PaymentTransaction::PURPOSE_SCHOOL_PLAN, 404);
+
+        return response()->json([
+            'transaction_uuid' => $paymentTransaction->uuid,
+            'checkout' => $this->paymentService->prepareCheckout($paymentTransaction),
+        ]);
+    }
+
+    public function verifyPayment(Request $request, PaymentTransaction $paymentTransaction): JsonResponse
+    {
+        abort_unless($paymentTransaction->purpose_type === PaymentTransaction::PURPOSE_SCHOOL_PLAN, 404);
+
+        $validated = $request->validate([
+            'razorpay_payment_id' => ['required', 'string'],
+            'razorpay_order_id' => ['required', 'string'],
+            'razorpay_signature' => ['required', 'string'],
+        ]);
+
+        try {
+            $transaction = $this->paymentService->verifyAndFulfill($paymentTransaction, [
+                ...$validated,
+                'customer' => [
+                    'name' => $paymentTransaction->purchaser_name,
+                    'email' => $paymentTransaction->purchaser_email,
+                    'contact' => $paymentTransaction->purchaser_phone,
+                ],
+            ]);
+        } catch (Throwable $exception) {
+            return response()->json([
+                'status' => 'paid',
+                'redirect_url' => route('school-website-request.checkout', ['paymentTransaction' => $paymentTransaction->uuid]),
+                'website_url' => null,
+                'message' => 'Payment was received, but automatic provisioning needs superadmin review: '.$exception->getMessage(),
+            ]);
+        }
+
+        $requestRecord = $transaction->schoolWebsiteRequest?->fresh();
+        $tenantDomain = $requestRecord?->tenant?->domains()?->first()?->domain;
+        $tenantUrl = $tenantDomain ? 'http://'.$tenantDomain : null;
+
+        return response()->json([
+            'status' => $transaction->fulfillment_status,
+            'redirect_url' => route('school-website-request.checkout', ['paymentTransaction' => $transaction->uuid]),
+            'website_url' => $tenantUrl,
+            'message' => $requestRecord?->status === 'paid-awaiting-approval'
+                ? 'Payment received. Your school website request is now in the superadmin approval queue.'
+                : 'Payment received successfully.',
+        ]);
     }
 }

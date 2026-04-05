@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\BlogController;
 use App\Http\Controllers\Admin\FeatureController;
 use App\Http\Controllers\Admin\PlanController;
+use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\SchoolWebsiteRequestController;
 use App\Http\Controllers\Admin\TenantController;
 use App\Http\Controllers\Admin\TenantHomeSliderController;
@@ -38,6 +39,8 @@ Route::middleware(['web', 'central.domain', 'auth'])
         Route::get('plans/{plan}/edit', [PlanController::class, 'edit'])->name('plans.edit');
         Route::patch('plans/{plan}', [PlanController::class, 'update'])->name('plans.update');
         Route::delete('plans/{plan}', [PlanController::class, 'destroy'])->name('plans.destroy');
+        Route::get('payments', [PaymentController::class, 'index'])->name('payments.index');
+        Route::patch('payments/products/{paymentProduct}', [PaymentController::class, 'updateProduct'])->name('payments.products.update');
         Route::get('features', [FeatureController::class, 'index'])->name('features.index');
         Route::post('features', [FeatureController::class, 'store'])->name('features.store');
         Route::get('features/{feature}/edit', [FeatureController::class, 'edit'])->name('features.edit');

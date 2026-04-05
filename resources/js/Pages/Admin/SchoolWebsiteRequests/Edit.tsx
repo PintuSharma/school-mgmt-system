@@ -10,12 +10,14 @@ type Plan = {
     price: number;
     description: string | null;
     features: string[];
+    auto_provision_on_payment: boolean;
 };
 
 type Props = {
     request: {
         id: number;
         status: string;
+        payment_status: string;
         requester_name: string;
         requester_email: string;
         requester_phone: string | null;
@@ -25,6 +27,8 @@ type Props = {
         board: string | null;
         location: string | null;
         desired_domain: string | null;
+        plan_id: number | null;
+        theme_key: string | null;
         message: string | null;
         approved_tenant_id: string | null;
     };
@@ -32,6 +36,8 @@ type Props = {
         name: string;
         slug: string;
         domain: string | null;
+        plan_id: number | null;
+        theme_key: string;
         board: string | null;
         location: string | null;
         phone: string | null;
@@ -64,8 +70,12 @@ export default function SchoolWebsiteRequestEdit({
         name: defaults.name ?? '',
         slug: defaults.slug ?? '',
         domain: defaults.domain ?? '',
-        plan_id: plans[0] ? String(plans[0].id) : '',
-        theme_key: Object.keys(themes)[0] ?? 'ocean',
+        plan_id: defaults.plan_id
+            ? String(defaults.plan_id)
+            : plans[0]
+              ? String(plans[0].id)
+              : '',
+        theme_key: defaults.theme_key || Object.keys(themes)[0] || 'ocean',
         board: defaults.board ?? '',
         location: defaults.location ?? '',
         principal: '',
@@ -136,6 +146,9 @@ export default function SchoolWebsiteRequestEdit({
 
                         <div className="mb-2 text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
                             Requested details
+                        </div>
+                        <div className="mb-2 text-sm text-[var(--dashboard-heading)]">
+                            <strong>Payment:</strong> {request.payment_status}
                         </div>
                         <div className="mb-2 text-sm text-[var(--dashboard-heading)]">
                             <strong>Preferred domain:</strong>{' '}

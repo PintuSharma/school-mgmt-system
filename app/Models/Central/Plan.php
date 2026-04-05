@@ -22,6 +22,8 @@ class Plan extends Model
         'end_date',
         'features',
         'is_active',
+        'auto_provision_on_payment',
+        'default_theme_key',
     ];
 
     protected $casts = [
@@ -30,6 +32,7 @@ class Plan extends Model
         'end_date' => 'date',
         'features' => 'array',
         'is_active' => 'boolean',
+        'auto_provision_on_payment' => 'boolean',
     ];
 
     public function subscriptions(): HasMany

@@ -1,6 +1,7 @@
 import {
     BookText,
     ClipboardList,
+    CreditCard,
     Globe2,
     LayoutDashboard,
     Megaphone,
@@ -34,6 +35,7 @@ const navLinks = [
     { href: '/admin/blogs', label: 'Blogs', icon: BookText },
     { href: admin.features.index(), label: 'Features', icon: Tags },
     { href: admin.plans.index(), label: 'Plans', icon: ClipboardList },
+    { href: '/admin/payments', label: 'Payments', icon: CreditCard },
 ];
 
 type AdminLayoutProps = {

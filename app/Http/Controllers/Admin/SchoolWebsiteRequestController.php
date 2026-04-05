@@ -22,7 +22,7 @@ class SchoolWebsiteRequestController extends Controller
     public function index(): Response
     {
         $requests = SchoolWebsiteRequest::query()
-            ->with(['approver', 'tenant.domains'])
+            ->with(['approver', 'tenant.domains', 'plan'])
             ->latest()
             ->get();
 
@@ -35,6 +35,8 @@ class SchoolWebsiteRequestController extends Controller
                 'school_name' => $websiteRequest->school_name,
                 'location' => $websiteRequest->location,
                 'desired_domain' => $websiteRequest->desired_domain,
+                'plan_name' => $websiteRequest->plan?->name,
+                'payment_status' => $websiteRequest->payment_status,
                 'created_at' => $websiteRequest->created_at?->toDateTimeString(),
                 'approved_at' => $websiteRequest->approved_at?->toDateTimeString(),
                 'approved_by' => $websiteRequest->approver?->name,
@@ -52,6 +54,7 @@ class SchoolWebsiteRequestController extends Controller
             'request' => [
                 'id' => $schoolWebsiteRequest->id,
                 'status' => $schoolWebsiteRequest->status,
+                'payment_status' => $schoolWebsiteRequest->payment_status,
                 'requester_name' => $schoolWebsiteRequest->requester_name,
                 'requester_email' => $schoolWebsiteRequest->requester_email,
                 'requester_phone' => $schoolWebsiteRequest->requester_phone,
@@ -61,6 +64,8 @@ class SchoolWebsiteRequestController extends Controller
                 'board' => $schoolWebsiteRequest->board,
                 'location' => $schoolWebsiteRequest->location,
                 'desired_domain' => $schoolWebsiteRequest->desired_domain,
+                'plan_id' => $schoolWebsiteRequest->plan_id,
+                'theme_key' => $schoolWebsiteRequest->theme_key,
                 'message' => $schoolWebsiteRequest->message,
                 'approved_tenant_id' => $schoolWebsiteRequest->approved_tenant_id,
             ],
@@ -68,6 +73,8 @@ class SchoolWebsiteRequestController extends Controller
                 'name' => $schoolWebsiteRequest->school_name,
                 'slug' => Str::slug($schoolWebsiteRequest->school_name),
                 'domain' => $schoolWebsiteRequest->desired_domain,
+                'plan_id' => $schoolWebsiteRequest->plan_id,
+                'theme_key' => $schoolWebsiteRequest->theme_key ?: 'ocean',
                 'board' => $schoolWebsiteRequest->board,
                 'location' => $schoolWebsiteRequest->location,
                 'phone' => $schoolWebsiteRequest->school_phone,
@@ -84,6 +91,7 @@ class SchoolWebsiteRequestController extends Controller
                 'price' => $plan->price,
                 'description' => $plan->description,
                 'features' => $plan->features ?? [],
+                'auto_provision_on_payment' => $plan->auto_provision_on_payment,
             ]),
             'themes' => SchoolThemeCatalog::labels(),
             'databaseTemplate' => [
@@ -117,7 +125,17 @@ class SchoolWebsiteRequestController extends Controller
             'tenant_admin_password' => 'nullable|string|max:255',
         ]);
 
-        $this->tenantProvisioner->provision($data, $schoolWebsiteRequest, $request->user()?->id);
+        $tenant = $this->tenantProvisioner->provision($data, $schoolWebsiteRequest, $request->user()?->id);
+
+        $schoolWebsiteRequest->paymentTransactions()
+            ->latest()
+            ->first()
+            ?->update([
+                'tenant_id' => $tenant->id,
+                'fulfillment_status' => 'succeeded',
+                'fulfilled_at' => now(),
+                'fulfillment_error' => null,
+            ]);
 
         return Redirect::route('admin.school-website-requests.index')
             ->with('success', 'School request approved and tenant website provisioned.');

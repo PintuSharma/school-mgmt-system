@@ -2,7 +2,7 @@ import { DashboardSection } from '@/Components/DashboardPrimitives';
 import TenantLayout from '@/Layouts/TenantLayout';
 import InputError from '@/components/input-error';
 import { Link, router, useForm } from '@inertiajs/react';
-import { Download, IdCard, ImagePlus, Save } from 'lucide-react';
+import { Download, IdCard, ImagePlus, Lock, Save } from 'lucide-react';
 import React from 'react';
 
 type StudentRow = {
@@ -44,8 +44,18 @@ type Props = {
         students_index: string;
         save_settings: string | null;
         download: string;
+        checkout: string;
     };
     can_manage: boolean;
+    payment: {
+        is_unlocked: boolean;
+        price: string;
+        currency: string;
+        name: string;
+        description: string | null;
+        watermark_text: string;
+        gateway_configured: boolean;
+    };
 };
 
 const inputClassName =
@@ -59,6 +69,7 @@ export default function StudentIdCards({
     layout_modes,
     routes,
     can_manage,
+    payment,
 }: Props) {
     const settingsForm = useForm<SettingsForm>(settings);
     const [selectedIds, setSelectedIds] = React.useState<number[]>([]);
@@ -70,6 +81,7 @@ export default function StudentIdCards({
     const [showRollNumber, setShowRollNumber] = React.useState(true);
 
     const allSelected = students.length > 0 && selectedIds.length === students.length;
+    const previewStudent = students[0] ?? null;
 
     const toggleStudent = (studentId: number) => {
         setSelectedIds((current) =>
@@ -127,10 +139,9 @@ export default function StudentIdCards({
                         Student ID Cards
                     </h1>
                     <p className="mt-2 text-sm leading-6 text-[var(--dashboard-muted)]">
-                        Generate printable student identity cards with QR-based
-                        detail lookup, school branding, bilingual template
-                        support, and PVC-card-friendly portrait or landscape
-                        output.
+                        Show a protected sample with watermark for free, then
+                        unlock bulk PDF downloads with a one-time payment that
+                        stays separate from subscription plans.
                     </p>
                 </div>
                 <Link
@@ -140,6 +151,76 @@ export default function StudentIdCards({
                     Back to students
                 </Link>
             </div>
+
+            <DashboardSection
+                title="Paid Module Access"
+                subtitle="Schools can preview the design first. Bulk student ID card downloads are unlocked only after payment."
+            >
+                <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+                    <PreviewCard
+                        student={previewStudent}
+                        schoolName={settings.school_name}
+                        schoolContact={settings.school_contact}
+                        watermarkText={payment.watermark_text}
+                    />
+
+                    <div className="rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(160deg,rgba(15,23,42,0.98),rgba(21,128,61,0.92))] p-6 text-white shadow-[0_24px_60px_rgba(15,23,42,0.25)]">
+                        <div className="text-[11px] font-bold tracking-[0.24em] text-white/70 uppercase">
+                            Checkout access
+                        </div>
+                        <h2 className="mt-3 text-2xl font-semibold tracking-[-0.03em]">
+                            {payment.name}
+                        </h2>
+                        <p className="mt-3 text-sm leading-7 text-white/78">
+                            {payment.description ||
+                                'Unlock all-student ID card downloads with one payment for this school.'}
+                        </p>
+                        <div className="mt-6 rounded-[22px] border border-white/10 bg-white/10 p-5">
+                            <div className="text-sm text-white/70">
+                                One-time amount
+                            </div>
+                            <div className="mt-2 text-4xl font-semibold tracking-[-0.04em]">
+                                {payment.currency} {payment.price}
+                            </div>
+                            <div className="mt-2 text-sm text-white/72">
+                                Separate from school plans and reusable with the common payment system.
+                            </div>
+                        </div>
+                        <div className="mt-5 flex flex-wrap gap-2">
+                            {['Debit cards', 'Credit cards', 'UPI', 'Net banking', 'UPI apps', 'QR'].map(
+                                (method) => (
+                                    <span
+                                        key={method}
+                                        className="rounded-full border border-white/15 bg-black/10 px-3 py-1 text-xs font-semibold text-white/88"
+                                    >
+                                        {method}
+                                    </span>
+                                ),
+                            )}
+                        </div>
+                        <div className="mt-6">
+                            {payment.is_unlocked ? (
+                                <div className="rounded-[18px] border border-emerald-300/30 bg-emerald-500/15 px-4 py-4 text-sm text-emerald-100">
+                                    Payment completed. Your school can download all selected student ID cards now.
+                                </div>
+                            ) : (
+                                <Link
+                                    href={routes.checkout}
+                                    className="inline-flex w-full items-center justify-center gap-2 rounded-[18px] bg-white px-5 py-4 text-sm font-semibold text-slate-900 no-underline shadow-lg transition hover:opacity-95"
+                                >
+                                    <Lock className="size-4" />
+                                    Unlock Downloads
+                                </Link>
+                            )}
+                            {!payment.gateway_configured ? (
+                                <div className="mt-3 rounded-[16px] border border-amber-300/35 bg-amber-400/15 px-4 py-3 text-xs text-amber-100">
+                                    Razorpay keys are not configured yet, so checkout will stay unavailable until the gateway is connected.
+                                </div>
+                            ) : null}
+                        </div>
+                    </div>
+                </div>
+            </DashboardSection>
 
             {can_manage && routes.save_settings ? (
                 <DashboardSection
@@ -335,14 +416,28 @@ export default function StudentIdCards({
                         <button
                             type="button"
                             className="inline-flex items-center justify-center gap-2 rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:opacity-60"
-                            disabled={selectedIds.length === 0}
-                            onClick={downloadCards}
+                            disabled={selectedIds.length === 0 || !payment.is_unlocked}
+                            onClick={
+                                payment.is_unlocked
+                                    ? downloadCards
+                                    : undefined
+                            }
                         >
-                            <Download className="size-4" />
-                            Download {selectedIds.length || ''} ID card
-                            {selectedIds.length === 1 ? '' : 's'}
+                            {payment.is_unlocked ? (
+                                <Download className="size-4" />
+                            ) : (
+                                <Lock className="size-4" />
+                            )}
+                            {payment.is_unlocked
+                                ? `Download ${selectedIds.length || ''} ID card${selectedIds.length === 1 ? '' : 's'}`
+                                : 'Unlock payment to download'}
                         </button>
                     </div>
+                    {!payment.is_unlocked ? (
+                        <div className="rounded-[18px] border border-amber-300/60 bg-amber-50 px-4 py-4 text-sm text-amber-900 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-100">
+                            The table below lets staff select students and preview readiness, but bulk PDF export stays locked until the module payment is completed.
+                        </div>
+                    ) : null}
 
                     <div className="overflow-hidden rounded-[20px] border border-[var(--dashboard-line)]">
                         <table className="min-w-full divide-y divide-[var(--dashboard-line)] text-sm">
@@ -432,6 +527,97 @@ export default function StudentIdCards({
                     </div>
                 </div>
             </DashboardSection>
+        </div>
+    );
+}
+
+function PreviewCard({
+    student,
+    schoolName,
+    schoolContact,
+    watermarkText,
+}: {
+    student: StudentRow | null;
+    schoolName: string;
+    schoolContact: string;
+    watermarkText: string;
+}) {
+    return (
+        <div className="relative overflow-hidden rounded-[32px] border border-[var(--dashboard-line)] bg-[radial-gradient(circle_at_top,#e0f2fe,transparent_45%),linear-gradient(145deg,#083344_0%,#164e63_45%,#f8fafc_46%,#f8fafc_100%)] p-6 shadow-[0_25px_70px_rgba(8,51,68,0.16)]">
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                <div className="rotate-[-24deg] rounded-full border border-rose-400/40 bg-white/70 px-8 py-3 text-2xl font-black uppercase tracking-[0.28em] text-rose-500/75 backdrop-blur">
+                    {watermarkText}
+                </div>
+            </div>
+            <div className="grid gap-5 md:grid-cols-[210px_minmax(0,1fr)]">
+                <div className="rounded-[28px] bg-[linear-gradient(180deg,#0f766e,#115e59)] p-5 text-white">
+                    <div className="text-[11px] font-bold tracking-[0.22em] text-white/72 uppercase">
+                        Front preview
+                    </div>
+                    <div className="mt-4 flex h-52 items-center justify-center overflow-hidden rounded-[24px] border border-white/15 bg-white/10">
+                        {student?.photo_url ? (
+                            <img
+                                src={student.photo_url}
+                                alt={student.name}
+                                className="h-full w-full object-cover"
+                            />
+                        ) : (
+                            <div className="px-6 text-center text-sm text-white/80">
+                                Student photo
+                            </div>
+                        )}
+                    </div>
+                    <div className="mt-4 text-lg font-semibold">
+                        {student?.name || 'Student Name'}
+                    </div>
+                    <div className="mt-1 text-sm text-white/75">
+                        {[student?.class_name, student?.section]
+                            .filter(Boolean)
+                            .join(' - ') || 'Class / Section'}
+                    </div>
+                    <div className="mt-5 rounded-[18px] border border-white/12 bg-black/10 px-4 py-3 text-xs text-white/78">
+                        Admission: {student?.admission_number || 'ADM-0001'}
+                    </div>
+                </div>
+
+                <div className="rounded-[28px] border border-slate-200/80 bg-white/90 p-5 shadow-sm">
+                    <div className="flex items-start justify-between gap-4">
+                        <div>
+                            <div className="text-[11px] font-bold tracking-[0.22em] text-slate-500 uppercase">
+                                School identity card
+                            </div>
+                            <div className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-slate-900">
+                                {schoolName}
+                            </div>
+                        </div>
+                        <div className="rounded-[16px] bg-slate-900 px-3 py-2 text-xs font-semibold text-white">
+                            QR enabled
+                        </div>
+                    </div>
+                    <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                        <InfoTile label="Contact" value={schoolContact || 'School phone'} />
+                        <InfoTile label="NIC / APAAR" value={student?.student_nic_code || student?.apaar_id || 'Auto-generated'} />
+                        <InfoTile label="Roll no." value={student?.class_roll_no || 'Optional'} />
+                        <InfoTile label="Student phone" value={student?.contact_number || 'Optional'} />
+                    </div>
+                    <div className="mt-5 rounded-[24px] border border-dashed border-slate-300 bg-slate-50 px-5 py-4 text-sm leading-6 text-slate-600">
+                        This live preview stays visible before purchase. The exported all-student PDF becomes available after payment, and the final cards are generated without this watermark.
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function InfoTile({ label, value }: { label: string; value: string }) {
+    return (
+        <div className="rounded-[18px] border border-slate-200 bg-slate-50 px-4 py-4">
+            <div className="text-[11px] font-bold tracking-[0.2em] text-slate-500 uppercase">
+                {label}
+            </div>
+            <div className="mt-2 text-sm font-semibold text-slate-900">
+                {value}
+            </div>
         </div>
     );
 }

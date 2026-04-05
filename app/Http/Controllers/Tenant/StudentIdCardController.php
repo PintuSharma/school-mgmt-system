@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Tenant;
 
 use App\Http\Controllers\Controller;
+use App\Models\Central\PaymentProduct;
+use App\Models\Central\Tenant;
 use App\Models\Tenant\Student;
+use App\Services\Payments\PaymentService;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
@@ -25,10 +28,18 @@ use Mpdf\Mpdf;
 
 class StudentIdCardController extends Controller
 {
+    public function __construct(protected PaymentService $paymentService)
+    {
+    }
+
     public function index(Request $request): Response
     {
         $canManage = $this->canManageStudents($request);
         $settings = $this->idCardSettings();
+        $tenant = tenant();
+        abort_unless($tenant instanceof Tenant, 404);
+        $product = $this->paymentService->findProduct(PaymentProduct::STUDENT_ID_CARD_DOWNLOAD);
+        $isUnlocked = $this->paymentService->tenantHasPaidProduct($tenant, $product->code);
 
         $students = Student::query()
             ->with('schoolClass:id,name,name_en,name_hi,section,section_en,section_hi')
@@ -72,8 +83,18 @@ class StudentIdCardController extends Controller
                 'students_index' => route('tenant.students.index'),
                 'save_settings' => $canManage ? route('tenant.students.id-cards.settings') : null,
                 'download' => route('tenant.students.id-cards.download'),
+                'checkout' => route('tenant.payments.student-id-cards.show'),
             ],
             'can_manage' => $canManage,
+            'payment' => [
+                'is_unlocked' => $isUnlocked,
+                'price' => $product->price,
+                'currency' => $product->currency,
+                'name' => $product->name,
+                'description' => $product->description,
+                'watermark_text' => $product->settings['watermark_text'] ?? 'Preview Only',
+                'gateway_configured' => $this->paymentService->gatewayConfigured(),
+            ],
         ]);
     }
 
@@ -155,6 +176,15 @@ class StudentIdCardController extends Controller
 
     public function download(Request $request): HttpResponse
     {
+        $tenant = tenant();
+        abort_unless($tenant instanceof Tenant, 404);
+
+        abort_if(
+            ! $this->paymentService->tenantHasPaidProduct($tenant, PaymentProduct::STUDENT_ID_CARD_DOWNLOAD),
+            403,
+            'Download is locked until the Student ID Card module payment is completed.',
+        );
+
         $validated = $request->validate([
             'student_ids' => ['required', 'array', 'min:1'],
             'student_ids.*' => ['integer', 'exists:students,id'],

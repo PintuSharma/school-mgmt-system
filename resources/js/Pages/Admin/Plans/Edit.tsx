@@ -20,6 +20,8 @@ type Plan = {
     start_date: string | null;
     end_date: string | null;
     features?: string[];
+    auto_provision_on_payment?: boolean;
+    default_theme_key?: string | null;
 };
 
 type Props = {
@@ -36,6 +38,8 @@ export default function PlanEdit({ plan, features }: Props) {
         start_date: plan.start_date ?? '',
         end_date: plan.end_date ?? '',
         features: plan.features ?? [],
+        auto_provision_on_payment: plan.auto_provision_on_payment ?? false,
+        default_theme_key: plan.default_theme_key ?? 'ocean',
     });
     const featureOptions = [
         ...features.map((feature) => ({
@@ -135,6 +139,34 @@ export default function PlanEdit({ plan, features }: Props) {
                                 }
                             />
                         </div>
+                        <div className="mb-3">
+                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                                Default theme key
+                            </label>
+                            <input
+                                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] transition outline-none focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5"
+                                value={form.data.default_theme_key}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'default_theme_key',
+                                        event.target.value,
+                                    )
+                                }
+                            />
+                        </div>
+                        <label className="mb-3 flex items-center gap-3 rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/60 px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)]">
+                            <input
+                                type="checkbox"
+                                checked={form.data.auto_provision_on_payment}
+                                onChange={(event) =>
+                                    form.setData(
+                                        'auto_provision_on_payment',
+                                        event.target.checked,
+                                    )
+                                }
+                            />
+                            Auto provision school website immediately after successful payment
+                        </label>
                         <div className="mb-3">
                             <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
                                 Description

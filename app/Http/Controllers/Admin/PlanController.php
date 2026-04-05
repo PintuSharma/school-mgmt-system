@@ -52,6 +52,8 @@ class PlanController extends Controller
             'end_date' => 'nullable|date|after_or_equal:start_date',
             'features' => 'array',
             'features.*' => 'string|max:255',
+            'auto_provision_on_payment' => 'nullable|boolean',
+            'default_theme_key' => 'nullable|string|max:255',
         ]);
 
         $features = collect($data['features'] ?? [])->filter()->values()->all();
@@ -64,6 +66,8 @@ class PlanController extends Controller
             'start_date' => $data['start_date'] ?? null,
             'end_date' => $data['end_date'] ?? null,
             'features' => $features,
+            'auto_provision_on_payment' => (bool) ($data['auto_provision_on_payment'] ?? false),
+            'default_theme_key' => $data['default_theme_key'] ?? 'ocean',
         ]);
 
         return Redirect::route('admin.plans.index')->with('success', 'Plan saved.');
@@ -80,6 +84,8 @@ class PlanController extends Controller
             'end_date' => 'nullable|date|after_or_equal:start_date',
             'features' => 'array',
             'features.*' => 'string|max:255',
+            'auto_provision_on_payment' => 'nullable|boolean',
+            'default_theme_key' => 'nullable|string|max:255',
         ]);
 
         $features = collect($data['features'] ?? [])->filter()->values()->all();
@@ -92,6 +98,8 @@ class PlanController extends Controller
             'start_date' => $data['start_date'] ?? null,
             'end_date' => $data['end_date'] ?? null,
             'features' => $features,
+            'auto_provision_on_payment' => (bool) ($data['auto_provision_on_payment'] ?? false),
+            'default_theme_key' => $data['default_theme_key'] ?? 'ocean',
         ]);
 
         return Redirect::route('admin.plans.index')->with('success', 'Plan updated.');

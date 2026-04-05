@@ -6,11 +6,13 @@ import React from 'react';
 type WebsiteRequest = {
     id: number;
     status: string;
+    payment_status: string;
     requester_name: string;
     requester_email: string;
     school_name: string;
     location: string | null;
     desired_domain: string | null;
+    plan_name: string | null;
     tenant_id: string | null;
     tenant_domain: string | null;
 };
@@ -60,6 +62,20 @@ export default function SchoolWebsiteRequestIndex({ requests }: Props) {
                                 {
                                     label: 'Preferred domain',
                                     key: 'desired_domain',
+                                },
+                                {
+                                    label: 'Plan / payment',
+                                    key: 'plan_name',
+                                    render: (request: WebsiteRequest) => (
+                                        <div>
+                                            <div className="font-medium text-[var(--dashboard-heading)]">
+                                                {request.plan_name || 'Not selected'}
+                                            </div>
+                                            <div className="text-xs text-[var(--dashboard-muted)]">
+                                                Payment: {request.payment_status}
+                                            </div>
+                                        </div>
+                                    ),
                                 },
                                 {
                                     label: 'Status',
