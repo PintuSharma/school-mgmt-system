@@ -67,10 +67,7 @@ class StudentIdCardController extends Controller
         return Inertia::render('Tenant/Students/IdCards', [
             'students' => $students,
             'settings' => $settings,
-            'templates' => [
-                ['key' => 'classic-wave', 'name' => 'Classic Wave'],
-                ['key' => 'school-pride', 'name' => 'School Pride'],
-            ],
+            'templates' => $this->idCardTemplates(),
             'language_modes' => [
                 ['key' => 'english', 'name' => 'English'],
                 ['key' => 'hindi', 'name' => 'Hindi'],
@@ -184,7 +181,7 @@ class StudentIdCardController extends Controller
         $validated = $request->validate([
             'student_ids' => ['required', 'array', 'min:1'],
             'student_ids.*' => ['integer', 'exists:students,id'],
-            'template_key' => ['required', Rule::in(['classic-wave', 'school-pride'])],
+            'template_key' => ['required', Rule::in(array_column($this->idCardTemplates(), 'key'))],
             'language_mode' => ['required', Rule::in(['english', 'hindi', 'bilingual'])],
             'layout_mode' => ['required', Rule::in(['portrait', 'landscape'])],
             'show_class' => ['nullable', 'boolean'],
@@ -386,6 +383,21 @@ class StudentIdCardController extends Controller
             'principal_signature_url' => $settings['principal_signature_url'] ?? null,
             'existing_school_logo_url' => $settings['school_logo_url'] ?? null,
             'existing_principal_signature_url' => $settings['principal_signature_url'] ?? null,
+        ];
+    }
+
+    /**
+     * @return array<int, array{key:string, name:string}>
+     */
+    protected function idCardTemplates(): array
+    {
+        return [
+            ['key' => 'classic-wave', 'name' => 'Classic Wave'],
+            ['key' => 'school-pride', 'name' => 'School Pride'],
+            ['key' => 'emerald-stripe', 'name' => 'Emerald Stripe'],
+            ['key' => 'sunrise-band', 'name' => 'Sunrise Band'],
+            ['key' => 'royal-frame', 'name' => 'Royal Frame'],
+            ['key' => 'maroon-crest', 'name' => 'Maroon Crest'],
         ];
     }
 

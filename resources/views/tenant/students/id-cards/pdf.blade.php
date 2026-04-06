@@ -78,6 +78,22 @@
             background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
         }
 
+        .emerald-stripe {
+            background: linear-gradient(180deg, #fcfffd 0%, #eefaf4 100%);
+        }
+
+        .sunrise-band {
+            background: linear-gradient(180deg, #fffdf8 0%, #fff4e6 100%);
+        }
+
+        .royal-frame {
+            background: linear-gradient(180deg, #fcfdff 0%, #eef3ff 100%);
+        }
+
+        .maroon-crest {
+            background: linear-gradient(180deg, #fffafb 0%, #fef1f3 100%);
+        }
+
         .portrait .top-band {
             height: 18mm;
         }
@@ -103,6 +119,54 @@
             position: relative;
         }
 
+        .emerald-stripe .top-band {
+            background: linear-gradient(120deg, #0f8a5f 0%, #16a34a 52%, #e8fff4 53%, #e8fff4 100%);
+            position: relative;
+        }
+
+        .emerald-stripe .top-band:after {
+            background: linear-gradient(90deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.18) 18%, transparent 18%, transparent 31%, rgba(255,255,255,0.12) 31%, rgba(255,255,255,0.12) 36%, transparent 36%);
+            content: '';
+            inset: 0;
+            position: absolute;
+        }
+
+        .sunrise-band .top-band {
+            background: linear-gradient(115deg, #f97316 0%, #fb923c 38%, #facc15 72%, #fff7dd 73%, #fff7dd 100%);
+            position: relative;
+        }
+
+        .sunrise-band .top-band:after {
+            background: radial-gradient(circle at right top, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 42%);
+            content: '';
+            inset: 0;
+            position: absolute;
+        }
+
+        .royal-frame .top-band {
+            background: linear-gradient(90deg, #1d3b8f 0%, #365ed9 48%, #ecf1ff 49%, #ecf1ff 100%);
+            position: relative;
+        }
+
+        .royal-frame .top-band:after {
+            border-bottom: 0.5mm solid rgba(255,255,255,0.35);
+            content: '';
+            inset: 0;
+            position: absolute;
+        }
+
+        .maroon-crest .top-band {
+            background: linear-gradient(120deg, #7f1d1d 0%, #be123c 56%, #fff0f4 57%, #fff0f4 100%);
+            position: relative;
+        }
+
+        .maroon-crest .top-band:after {
+            background: linear-gradient(90deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.14) 24%, transparent 24%);
+            content: '';
+            inset: 0;
+            position: absolute;
+        }
+
         .school-pride.landscape .top-band:after,
         .school-pride.portrait .top-band:after {
             background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(18,87,255,0.18) 65%, rgba(18,87,255,0.92) 66%, rgba(18,87,255,0.92) 100%);
@@ -118,28 +182,32 @@
             background: #fff;
             border-radius: 50%;
             object-fit: contain;
-            position: absolute;
             z-index: 2;
         }
 
+        .logo-cell {
+            vertical-align: middle;
+            width: 12mm;
+        }
+
         .portrait .logo {
+            display: block;
             height: 10mm;
-            left: 3mm;
-            top: 2.4mm;
+            margin: 0;
             width: 10mm;
         }
 
         .landscape .logo {
+            display: block;
             height: 9mm;
-            left: 3mm;
-            top: 2mm;
+            margin: 0;
             width: 9mm;
         }
 
         .identity-title {
             font-weight: 700;
             letter-spacing: 0.35mm;
-            position: absolute;
+            text-align: right;
             text-transform: uppercase;
             z-index: 2;
         }
@@ -152,16 +220,60 @@
             color: #ffe827;
         }
 
+        .emerald-stripe .identity-title {
+            color: #ffffff;
+        }
+
+        .sunrise-band .identity-title {
+            color: #7c2d12;
+        }
+
+        .royal-frame .identity-title {
+            color: #ffffff;
+        }
+
+        .maroon-crest .identity-title {
+            color: #fff1b8;
+        }
+
+        .identity-cell {
+            vertical-align: middle;
+        }
+
         .portrait .identity-title {
             font-size: 4.8mm;
-            right: 3mm;
-            top: 3.2mm;
         }
 
         .landscape .identity-title {
             font-size: 4.4mm;
-            right: 3mm;
-            top: 2.5mm;
+        }
+
+        .header-wrap {
+            position: relative;
+            z-index: 2;
+        }
+
+        .portrait .header-wrap {
+            margin-top: -16mm;
+            padding: 1.8mm 3mm 0;
+        }
+
+        .landscape .header-wrap {
+            margin-top: -12.3mm;
+            padding: 1.3mm 3mm 0;
+        }
+
+        .header-table,
+        .content-table,
+        .footer-table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        .header-table td,
+        .content-table td,
+        .footer-table td {
+            padding: 0;
         }
 
         .school-name {
@@ -180,14 +292,30 @@
             color: #eff92f;
         }
 
+        .emerald-stripe .school-name {
+            color: #146c43;
+        }
+
+        .sunrise-band .school-name {
+            color: #b45309;
+        }
+
+        .royal-frame .school-name {
+            color: #2846a7;
+        }
+
+        .maroon-crest .school-name {
+            color: #9f1239;
+        }
+
         .portrait .school-name {
             font-size: 4.6mm;
-            margin: 1.5mm 3.5mm 0;
+            margin: 1.4mm 2.8mm 0;
         }
 
         .landscape .school-name {
             font-size: 4.8mm;
-            margin: -10.5mm 13mm 0 13mm;
+            margin: 0.8mm 10mm 0;
         }
 
         .school-meta {
@@ -205,14 +333,30 @@
             color: #ffffff;
         }
 
+        .emerald-stripe .school-meta {
+            color: #35594a;
+        }
+
+        .sunrise-band .school-meta {
+            color: #7c5a1b;
+        }
+
+        .royal-frame .school-meta {
+            color: #46598c;
+        }
+
+        .maroon-crest .school-meta {
+            color: #6b3342;
+        }
+
         .portrait .school-meta {
             font-size: 2.3mm;
-            margin: 0.9mm 3.5mm 0;
+            margin: 0.7mm 3.2mm 0;
         }
 
         .landscape .school-meta {
             font-size: 2.2mm;
-            margin: 0.6mm 12mm 0;
+            margin: 0.5mm 10mm 0;
         }
 
         .content {
@@ -222,11 +366,11 @@
         }
 
         .portrait .content {
-            padding: 2.5mm 2.6mm 2.2mm;
+            padding: 2.3mm 2.6mm 16mm;
         }
 
         .landscape .content {
-            padding: 1.8mm 2.4mm 1.6mm;
+            padding: 1.6mm 2.4mm 13mm;
         }
 
         .photo-box {
@@ -245,15 +389,33 @@
             border: 0.35mm solid #25a1ef;
         }
 
+        .emerald-stripe .photo-box {
+            background: #e5f9ef;
+            border: 0.35mm solid #27a36a;
+        }
+
+        .sunrise-band .photo-box {
+            background: #fff1dc;
+            border: 0.35mm solid #f59e0b;
+        }
+
+        .royal-frame .photo-box {
+            background: #edf1ff;
+            border: 0.35mm solid #3f67d8;
+        }
+
+        .maroon-crest .photo-box {
+            background: #fff0f3;
+            border: 0.35mm solid #be123c;
+        }
+
         .portrait .photo-box {
             height: 24mm;
             width: 17mm;
         }
 
         .landscape .photo-box {
-            float: left;
             height: 21mm;
-            margin-right: 2mm;
             width: 15mm;
         }
 
@@ -274,13 +436,29 @@
             line-height: 21mm;
         }
 
+        .photo-cell {
+            vertical-align: top;
+        }
+
+        .portrait .photo-cell {
+            width: 18.8mm;
+        }
+
+        .landscape .photo-cell {
+            width: 16.8mm;
+        }
+
         .portrait .details {
-            margin-left: 19.5mm;
             min-height: 25mm;
         }
 
         .landscape .details {
             min-height: 22mm;
+        }
+
+        .details-cell {
+            padding-left: 1.8mm;
+            vertical-align: top;
         }
 
         .detail-line {
@@ -308,15 +486,17 @@
         }
 
         .address-box {
-            clear: both;
+            border-top: 0.2mm solid #d7e2ee;
         }
 
         .portrait .address-box {
-            margin-top: 1.6mm;
+            margin-top: 1.5mm;
+            padding-top: 1mm;
         }
 
         .landscape .address-box {
-            margin-top: 1.1mm;
+            margin-top: 1mm;
+            padding-top: 0.8mm;
         }
 
         .footer-zone {
@@ -331,7 +511,7 @@
         }
 
         .footer-table td {
-            vertical-align: bottom;
+            vertical-align: middle;
         }
 
         .qr-box {
@@ -373,10 +553,11 @@
 
         .signature-wrap {
             text-align: center;
+            width: 100%;
         }
 
         .signature-box {
-            margin: 0 auto 0.5mm;
+            margin: 0 auto 0.7mm;
         }
 
         .portrait .signature-box {
@@ -390,6 +571,7 @@
         }
 
         .signature-box img {
+            display: block;
             height: 100%;
             object-fit: contain;
             width: 100%;
@@ -408,6 +590,22 @@
             color: #1f2937;
         }
 
+        .emerald-stripe .signature-label {
+            color: #166534;
+        }
+
+        .sunrise-band .signature-label {
+            color: #b45309;
+        }
+
+        .royal-frame .signature-label {
+            color: #1d4ed8;
+        }
+
+        .maroon-crest .signature-label {
+            color: #9f1239;
+        }
+
         .principal-name {
             font-size: 1.8mm;
             margin-top: 0.2mm;
@@ -424,70 +622,87 @@
 
                 <div class="top-band"></div>
 
-                @if($card['school_logo_path'])
-                    <img class="logo" src="{{ $card['school_logo_path'] }}" alt="School Logo">
-                @endif
+                <div class="header-wrap">
+                    <table class="header-table" cellspacing="0" cellpadding="0">
+                        <tr>
+                            <td class="logo-cell">
+                                @if($card['school_logo_path'])
+                                    <img class="logo" src="{{ $card['school_logo_path'] }}" alt="School Logo">
+                                @endif
+                            </td>
+                            <td class="identity-cell">
+                                <div class="identity-title">{{ $card['labels']['identity_card'] }}</div>
+                            </td>
+                        </tr>
+                    </table>
 
-                <div class="identity-title">{{ $card['labels']['identity_card'] }}</div>
-                <div class="school-name">{{ $card['school_name'] }}</div>
-                <div class="school-meta">
-                    {{ $card['school_address'] }}
-                    @if($card['school_contact'])
-                        <br>Tel. : {{ $card['school_contact'] }}
-                    @endif
+                    <div class="school-name">{{ $card['school_name'] }}</div>
+                    <div class="school-meta">
+                        {{ $card['school_address'] }}
+                        @if($card['school_contact'])
+                            <br>Tel. : {{ $card['school_contact'] }}
+                        @endif
+                    </div>
                 </div>
 
                 <div class="content">
-                    <div class="photo-box">
-                        @if($card['student_photo_path'])
-                            <img src="{{ $card['student_photo_path'] }}" alt="{{ $card['name'] }}">
-                        @else
-                            <div class="photo-placeholder">{{ $card['labels']['photo'] }}</div>
-                        @endif
-                    </div>
+                    <table class="content-table" cellspacing="0" cellpadding="0">
+                        <tr>
+                            <td class="photo-cell">
+                                <div class="photo-box">
+                                    @if($card['student_photo_path'])
+                                        <img src="{{ $card['student_photo_path'] }}" alt="{{ $card['name'] }}">
+                                    @else
+                                        <div class="photo-placeholder">{{ $card['labels']['photo'] }}</div>
+                                    @endif
+                                </div>
+                            </td>
+                            <td class="details-cell">
+                                <div class="details">
+                                    <div class="detail-line"><span class="detail-label">{{ $card['labels']['name'] }} :</span> <span class="detail-value">{{ $card['name'] }}</span></div>
+                                    @if($card['father_name'])
+                                        <div class="detail-line"><span class="detail-label">{{ $card['labels']['father_name'] }} :</span> <span class="detail-value">{{ $card['father_name'] }}</span></div>
+                                    @endif
+                                    @if($card['mother_name'])
+                                        <div class="detail-line"><span class="detail-label">{{ $card['labels']['mother_name'] }} :</span> <span class="detail-value">{{ $card['mother_name'] }}</span></div>
+                                    @endif
+                                    @if($card['class_name'])
+                                        <div class="detail-line"><span class="detail-label">{{ $card['labels']['class_name'] }} :</span> <span class="detail-value">{{ $card['class_name'] }}</span></div>
+                                    @endif
+                                    @if($card['roll_number'])
+                                        <div class="detail-line"><span class="detail-label">{{ $card['labels']['roll_number'] }} :</span> <span class="detail-value">{{ $card['roll_number'] }}</span></div>
+                                    @endif
+                                    @if($card['session'])
+                                        <div class="detail-line"><span class="detail-label">{{ $card['labels']['session'] }} :</span> <span class="detail-value">{{ $card['session'] }}</span></div>
+                                    @endif
+                                    @if($card['date_of_birth'])
+                                        <div class="detail-line"><span class="detail-label">{{ $card['labels']['date_of_birth'] }} :</span> <span class="detail-value">{{ $card['date_of_birth'] }}</span></div>
+                                    @endif
+                                    @if($card['gender'])
+                                        <div class="detail-line"><span class="detail-label">{{ $card['labels']['gender'] }} :</span> <span class="detail-value">{{ $card['gender'] }}</span></div>
+                                    @endif
+                                    @if($card['admission_number'])
+                                        <div class="detail-line"><span class="detail-label">{{ $card['labels']['admission_number'] }} :</span> <span class="detail-value">{{ $card['admission_number'] }}</span></div>
+                                    @endif
+                                    <div class="detail-line"><span class="detail-label">{{ $card['labels']['student_nic_code'] }} :</span> <span class="detail-value">{{ $card['student_nic_code'] }}</span></div>
+                                    @if($card['apaar_id'])
+                                        <div class="detail-line"><span class="detail-label">{{ $card['labels']['apaar_id'] }} :</span> <span class="detail-value">{{ $card['apaar_id'] }}</span></div>
+                                    @endif
 
-                    <div class="details">
-                        <div class="detail-line"><span class="detail-label">{{ $card['labels']['name'] }} :</span> <span class="detail-value">{{ $card['name'] }}</span></div>
-                        @if($card['father_name'])
-                            <div class="detail-line"><span class="detail-label">{{ $card['labels']['father_name'] }} :</span> <span class="detail-value">{{ $card['father_name'] }}</span></div>
-                        @endif
-                        @if($card['mother_name'])
-                            <div class="detail-line"><span class="detail-label">{{ $card['labels']['mother_name'] }} :</span> <span class="detail-value">{{ $card['mother_name'] }}</span></div>
-                        @endif
-                        @if($card['class_name'])
-                            <div class="detail-line"><span class="detail-label">{{ $card['labels']['class_name'] }} :</span> <span class="detail-value">{{ $card['class_name'] }}</span></div>
-                        @endif
-                        @if($card['roll_number'])
-                            <div class="detail-line"><span class="detail-label">{{ $card['labels']['roll_number'] }} :</span> <span class="detail-value">{{ $card['roll_number'] }}</span></div>
-                        @endif
-                        @if($card['session'])
-                            <div class="detail-line"><span class="detail-label">{{ $card['labels']['session'] }} :</span> <span class="detail-value">{{ $card['session'] }}</span></div>
-                        @endif
-                        @if($card['date_of_birth'])
-                            <div class="detail-line"><span class="detail-label">{{ $card['labels']['date_of_birth'] }} :</span> <span class="detail-value">{{ $card['date_of_birth'] }}</span></div>
-                        @endif
-                        @if($card['gender'])
-                            <div class="detail-line"><span class="detail-label">{{ $card['labels']['gender'] }} :</span> <span class="detail-value">{{ $card['gender'] }}</span></div>
-                        @endif
-                        @if($card['admission_number'])
-                            <div class="detail-line"><span class="detail-label">{{ $card['labels']['admission_number'] }} :</span> <span class="detail-value">{{ $card['admission_number'] }}</span></div>
-                        @endif
-                        <div class="detail-line"><span class="detail-label">{{ $card['labels']['student_nic_code'] }} :</span> <span class="detail-value">{{ $card['student_nic_code'] }}</span></div>
-                        @if($card['apaar_id'])
-                            <div class="detail-line"><span class="detail-label">{{ $card['labels']['apaar_id'] }} :</span> <span class="detail-value">{{ $card['apaar_id'] }}</span></div>
-                        @endif
-                    </div>
-
-                    @if($card['address'] || $card['contact_number'])
-                        <div class="address-box">
-                            @if($card['address'])
-                                <div class="detail-line"><span class="detail-label">{{ $card['labels']['address'] }} :</span> <span class="detail-value">{{ $card['address'] }}</span></div>
-                            @endif
-                            @if($card['contact_number'])
-                                <div class="detail-line"><span class="detail-label">{{ $card['labels']['contact_number'] }} :</span> <span class="detail-value">{{ $card['contact_number'] }}</span></div>
-                            @endif
-                        </div>
-                    @endif
+                                    @if($card['address'] || $card['contact_number'])
+                                        <div class="address-box">
+                                            @if($card['address'])
+                                                <div class="detail-line"><span class="detail-label">{{ $card['labels']['address'] }} :</span> <span class="detail-value">{{ $card['address'] }}</span></div>
+                                            @endif
+                                            @if($card['contact_number'])
+                                                <div class="detail-line"><span class="detail-label">{{ $card['labels']['contact_number'] }} :</span> <span class="detail-value">{{ $card['contact_number'] }}</span></div>
+                                            @endif
+                                        </div>
+                                    @endif
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
                 </div>
 
                 <div class="footer-zone">

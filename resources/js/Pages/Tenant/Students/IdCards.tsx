@@ -1,9 +1,20 @@
-import { DashboardSection } from '@/Components/DashboardPrimitives';
-import TenantLayout from '@/Layouts/TenantLayout';
-import InputError from '@/components/input-error';
 import { Link, router, useForm } from '@inertiajs/react';
 import { Download, IdCard, ImagePlus, Lock, Save } from 'lucide-react';
 import React from 'react';
+import Cropper from 'react-easy-crop';
+import type { Area } from 'react-easy-crop';
+
+import { DashboardSection } from '@/Components/DashboardPrimitives';
+import InputError from '@/components/input-error';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import TenantLayout from '@/Layouts/TenantLayout';
 
 type StudentRow = {
     id: number;
@@ -60,6 +71,67 @@ type Props = {
 
 const inputClassName =
     'block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-violet-400 dark:bg-white/5';
+
+function clamp(value: number, min: number, max: number) {
+    return Math.min(Math.max(value, min), max);
+}
+
+function createImage(url: string) {
+    return new Promise<HTMLImageElement>((resolve, reject) => {
+        const image = new Image();
+        image.addEventListener('load', () => resolve(image));
+        image.addEventListener('error', (error) => reject(error));
+        image.src = url;
+    });
+}
+
+async function getCroppedImageFile(
+    imageSrc: string,
+    crop: Area,
+    filename: string,
+    mimeType = 'image/jpeg',
+) {
+    const image = await createImage(imageSrc);
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
+
+    if (!context) {
+        throw new Error('Canvas is not supported in this browser.');
+    }
+
+    const width = Math.max(1, Math.round(crop.width));
+    const height = Math.max(1, Math.round(crop.height));
+
+    canvas.width = width;
+    canvas.height = height;
+
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(
+        image,
+        Math.round(crop.x),
+        Math.round(crop.y),
+        width,
+        height,
+        0,
+        0,
+        width,
+        height,
+    );
+
+    const blob = await new Promise<Blob | null>((resolve) => {
+        canvas.toBlob(resolve, mimeType, 0.95);
+    });
+
+    if (!blob) {
+        throw new Error('Unable to prepare cropped image.');
+    }
+
+    return new File([blob], filename, {
+        type: mimeType,
+        lastModified: Date.now(),
+    });
+}
 
 export default function StudentIdCards({
     students,
@@ -132,6 +204,7 @@ export default function StudentIdCards({
     const handleGenerateAction = () => {
         if (payment.is_unlocked || canDownloadPreview) {
             downloadCards();
+
             return;
         }
 
@@ -791,10 +864,25 @@ function StudentPhotoUploader({
     const [previewUrl, setPreviewUrl] = React.useState<string | null>(
         student.photo_url,
     );
+    const [cropSource, setCropSource] = React.useState<string | null>(null);
+    const [selectedFile, setSelectedFile] = React.useState<File | null>(null);
+    const [crop, setCrop] = React.useState({ x: 0, y: 0 });
+    const [zoom, setZoom] = React.useState(1.1);
+    const [croppedAreaPixels, setCroppedAreaPixels] =
+        React.useState<Area | null>(null);
+    const [isCropping, setIsCropping] = React.useState(false);
 
     React.useEffect(() => {
         setPreviewUrl(student.photo_url);
     }, [student.photo_url]);
+
+    React.useEffect(() => {
+        return () => {
+            if (cropSource) {
+                URL.revokeObjectURL(cropSource);
+            }
+        };
+    }, [cropSource]);
 
     const uploadPhoto = (file: File | null) => {
         if (!file || !student.photo_upload_url) {
@@ -816,6 +904,67 @@ function StudentPhotoUploader({
         );
     };
 
+    const resetCropper = React.useCallback(() => {
+        if (cropSource) {
+            URL.revokeObjectURL(cropSource);
+        }
+
+        setCropSource(null);
+        setSelectedFile(null);
+        setCrop({ x: 0, y: 0 });
+        setZoom(1.1);
+        setCroppedAreaPixels(null);
+        setIsCropping(false);
+    }, [cropSource]);
+
+    const openCropper = (file: File | null) => {
+        if (!file) {
+            return;
+        }
+
+        if (cropSource) {
+            URL.revokeObjectURL(cropSource);
+        }
+
+        setSelectedFile(file);
+        setCrop({ x: 0, y: 0 });
+        setZoom(1.1);
+        setCroppedAreaPixels(null);
+        setCropSource(URL.createObjectURL(file));
+    };
+
+    const confirmCrop = async () => {
+        if (!cropSource || !selectedFile || !croppedAreaPixels) {
+            return;
+        }
+
+        try {
+            setIsCropping(true);
+
+            const extension = selectedFile.name.split('.').pop() || 'jpg';
+            const normalizedType =
+                selectedFile.type && selectedFile.type.startsWith('image/')
+                    ? selectedFile.type
+                    : 'image/jpeg';
+            const outputType =
+                normalizedType === 'image/png' || normalizedType === 'image/webp'
+                    ? normalizedType
+                    : 'image/jpeg';
+            const croppedFile = await getCroppedImageFile(
+                cropSource,
+                croppedAreaPixels,
+                `student-photo-cropped.${extension}`,
+                outputType,
+            );
+
+            uploadPhoto(croppedFile);
+            resetCropper();
+        } catch (error) {
+            console.error(error);
+            setIsCropping(false);
+        }
+    };
+
     return (
         <>
             <input
@@ -824,7 +973,7 @@ function StudentPhotoUploader({
                 type="file"
                 accept=".jpg,.jpeg,.png,.webp"
                 onChange={(event) => {
-                    uploadPhoto(event.target.files?.[0] ?? null);
+                    openCropper(event.target.files?.[0] ?? null);
 
                     if (inputRef.current) {
                         inputRef.current.value = '';
@@ -847,6 +996,95 @@ function StudentPhotoUploader({
                     <ImagePlus className="size-4 text-[var(--dashboard-muted)]" />
                 )}
             </button>
+
+            <Dialog
+                open={Boolean(cropSource)}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        resetCropper();
+                    }
+                }}
+            >
+                <DialogContent className="max-w-3xl rounded-[28px] p-0 sm:max-w-3xl [&>button]:right-5 [&>button]:top-5">
+                    <div className="overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-slate-950 text-white">
+                        <DialogHeader className="px-6 pt-6 text-left">
+                            <DialogTitle className="text-xl font-semibold text-white">
+                                Crop Student Photo
+                            </DialogTitle>
+                            <DialogDescription className="text-sm leading-6 text-slate-300">
+                                Position the student portrait inside the frame, then save the cropped image for the ID card.
+                            </DialogDescription>
+                        </DialogHeader>
+
+                        <div className="px-6 pb-6 pt-4">
+                            <div className="relative h-[380px] overflow-hidden rounded-[24px] border border-white/10 bg-slate-900">
+                                {cropSource ? (
+                                    <Cropper
+                                        image={cropSource}
+                                        crop={crop}
+                                        zoom={zoom}
+                                        aspect={3 / 4}
+                                        objectFit="cover"
+                                        cropShape="rect"
+                                        showGrid
+                                        onCropChange={setCrop}
+                                        onZoomChange={setZoom}
+                                        onCropComplete={(_, croppedPixels) =>
+                                            setCroppedAreaPixels(croppedPixels)
+                                        }
+                                    />
+                                ) : null}
+                            </div>
+
+                            <div className="mt-5 grid gap-4 md:grid-cols-[minmax(0,1fr)_110px] md:items-center">
+                                <div>
+                                    <label className="mb-2 block text-sm font-semibold text-white">
+                                        Zoom
+                                    </label>
+                                    <input
+                                        type="range"
+                                        min="1"
+                                        max="3"
+                                        step="0.01"
+                                        value={zoom}
+                                        onChange={(event) =>
+                                            setZoom(
+                                                clamp(
+                                                    Number(event.target.value),
+                                                    1,
+                                                    3,
+                                                ),
+                                            )
+                                        }
+                                        className="w-full accent-emerald-400"
+                                    />
+                                </div>
+                                <div className="rounded-[18px] border border-white/10 bg-white/5 px-4 py-3 text-center text-sm font-semibold text-slate-200">
+                                    {zoom.toFixed(2)}x
+                                </div>
+                            </div>
+                        </div>
+
+                        <DialogFooter className="border-t border-white/10 bg-black/20 px-6 py-5 sm:justify-between">
+                            <button
+                                type="button"
+                                className="inline-flex items-center justify-center rounded-[16px] border border-white/15 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+                                onClick={resetCropper}
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                className="inline-flex items-center justify-center rounded-[16px] bg-emerald-400 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:opacity-95 disabled:opacity-60"
+                                disabled={!croppedAreaPixels || isCropping}
+                                onClick={confirmCrop}
+                            >
+                                {isCropping ? 'Uploading...' : 'Crop and upload'}
+                            </button>
+                        </DialogFooter>
+                    </div>
+                </DialogContent>
+            </Dialog>
         </>
     );
 }
