@@ -78,6 +78,10 @@
             background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
         }
 
+        .studio-red-black {
+            background: #ffffff;
+        }
+
         .emerald-stripe {
             background: linear-gradient(180deg, #fcfffd 0%, #eefaf4 100%);
         }
@@ -117,6 +121,29 @@
         .school-pride .top-band {
             background: #0d57e1;
             position: relative;
+        }
+
+        .studio-red-black .top-band {
+            background: linear-gradient(90deg, #db1f26 0%, #ef2c2c 68%, #ffffff 68%, #ffffff 100%);
+            position: relative;
+        }
+
+        .studio-red-black .top-band:before {
+            background: linear-gradient(135deg, #101010 0%, #101010 28%, transparent 28%);
+            content: '';
+            inset: 0 auto 0 0;
+            position: absolute;
+            width: 16mm;
+        }
+
+        .studio-red-black .top-band:after {
+            background:
+                linear-gradient(135deg, transparent 0 28%, #db1f26 28% 40%, transparent 40% 52%, #101010 52% 64%, transparent 64%),
+                linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 100%);
+            content: '';
+            inset: 0 auto 0 0;
+            position: absolute;
+            width: 24mm;
         }
 
         .emerald-stripe .top-band {
@@ -220,6 +247,12 @@
             color: #ffe827;
         }
 
+        .studio-red-black .identity-title {
+            color: #ffffff;
+            font-weight: 800;
+            letter-spacing: 0.22mm;
+        }
+
         .emerald-stripe .identity-title {
             color: #ffffff;
         }
@@ -292,6 +325,12 @@
             color: #eff92f;
         }
 
+        .studio-red-black .school-name {
+            color: #d81921;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
         .emerald-stripe .school-name {
             color: #146c43;
         }
@@ -331,6 +370,10 @@
 
         .school-pride .school-meta {
             color: #ffffff;
+        }
+
+        .studio-red-black .school-meta {
+            color: #3b3b3b;
         }
 
         .emerald-stripe .school-meta {
@@ -389,6 +432,13 @@
             border: 0.35mm solid #25a1ef;
         }
 
+        .studio-red-black .photo-box {
+            background: #ffffff;
+            border: 0.55mm solid #d81b23;
+            border-radius: 50%;
+            box-shadow: inset 0 0 0 0.5mm #efefef;
+        }
+
         .emerald-stripe .photo-box {
             background: #e5f9ef;
             border: 0.35mm solid #27a36a;
@@ -414,9 +464,19 @@
             width: 17mm;
         }
 
+        .studio-red-black.portrait .photo-box {
+            height: 17.5mm;
+            width: 17.5mm;
+        }
+
         .landscape .photo-box {
             height: 21mm;
             width: 15mm;
+        }
+
+        .studio-red-black.landscape .photo-box {
+            height: 16mm;
+            width: 16mm;
         }
 
         .photo-box img {
@@ -470,8 +530,18 @@
             font-weight: 700;
         }
 
+        .studio-red-black .detail-label {
+            color: #111111;
+            font-weight: 800;
+        }
+
         .detail-value {
             color: #0f172a;
+            font-weight: 700;
+        }
+
+        .studio-red-black .detail-value {
+            color: #505050;
             font-weight: 700;
         }
 
@@ -480,13 +550,55 @@
             line-height: 1.14;
         }
 
+        .studio-red-black.portrait .detail-line {
+            margin-bottom: 1mm;
+        }
+
         .landscape .detail-line {
             font-size: 2.18mm;
             line-height: 1.12;
         }
 
+        .studio-red-black .details-cell {
+            padding-left: 2.2mm;
+        }
+
+        .studio-red-black.portrait .details {
+            min-height: 24mm;
+            padding-top: 0.6mm;
+            text-align: center;
+        }
+
+        .studio-red-black.landscape .details {
+            min-height: 20mm;
+            padding-top: 0.4mm;
+        }
+
+        .studio-red-black.portrait .details-cell {
+            padding-left: 0;
+        }
+
+        .studio-red-black.portrait .content-table td {
+            display: block;
+            width: auto;
+        }
+
+        .studio-red-black.portrait .photo-cell {
+            padding-bottom: 1.4mm;
+            text-align: center;
+            width: auto;
+        }
+
+        .studio-red-black.portrait .photo-box {
+            margin: 0 auto;
+        }
+
         .address-box {
             border-top: 0.2mm solid #d7e2ee;
+        }
+
+        .studio-red-black .address-box {
+            border-top: 0.3mm solid #ececec;
         }
 
         .portrait .address-box {
@@ -506,6 +618,34 @@
             right: 2.4mm;
         }
 
+        .studio-red-black .footer-zone {
+            bottom: 0;
+            left: 0;
+            padding: 2mm 2.4mm 2.2mm;
+            right: 0;
+        }
+
+        .studio-red-black .footer-zone:before {
+            background: linear-gradient(90deg, #db1f26 0%, #ef2c2c 70%, #ffffff 70%, #ffffff 100%);
+            content: '';
+            height: 4.2mm;
+            inset: auto 0 0 0;
+            position: absolute;
+            z-index: -1;
+        }
+
+        .studio-red-black .footer-zone:after {
+            background:
+                linear-gradient(135deg, #111111 0%, #111111 32%, transparent 32%),
+                linear-gradient(135deg, transparent 0 18%, #db1f26 18% 30%, transparent 30% 42%, #111111 42% 54%, transparent 54%);
+            content: '';
+            height: 7mm;
+            inset: auto auto 0 0;
+            position: absolute;
+            width: 18mm;
+            z-index: -1;
+        }
+
         .footer-table {
             width: 100%;
         }
@@ -519,6 +659,12 @@
             border-radius: 1.2mm;
             padding: 0.8mm;
             text-align: center;
+        }
+
+        .studio-red-black .qr-box {
+            background: #ffffff;
+            border: 0.25mm solid #e7e7e7;
+            border-radius: 1.6mm;
         }
 
         .portrait .qr-box {
@@ -586,6 +732,10 @@
             color: #ffe66c;
         }
 
+        .studio-red-black .signature-label {
+            color: #1f1f1f;
+        }
+
         .classic-wave .signature-label {
             color: #1f2937;
         }
@@ -610,128 +760,791 @@
             font-size: 1.8mm;
             margin-top: 0.2mm;
         }
+
+        .studio-red-black .principal-name {
+            color: #555555;
+        }
+
+        .studio-shell {
+            box-sizing: border-box;
+            height: 100%;
+            position: relative;
+            width: 100%;
+        }
+
+        .studio-shell.portrait {
+            padding: 4.2mm 3.2mm 5mm;
+        }
+
+        .studio-shell.landscape {
+            padding: 3mm 3.2mm 3.4mm;
+        }
+
+        .studio-shell .studio-accent-top,
+        .studio-shell .studio-accent-bottom {
+            height: 3.8mm;
+            left: 0;
+            position: absolute;
+            right: 0;
+        }
+
+        .studio-shell .studio-accent-top {
+            top: 0;
+        }
+
+        .studio-shell .studio-accent-bottom {
+            bottom: 0;
+        }
+
+        .studio-shell .studio-accent-top:before,
+        .studio-shell .studio-accent-bottom:before {
+            background: linear-gradient(90deg, #d61e25 0%, #ef2f33 62%, #ffffff 62%, #ffffff 100%);
+            content: '';
+            inset: 0;
+            position: absolute;
+        }
+
+        .studio-shell .studio-accent-top:after,
+        .studio-shell .studio-accent-bottom:after {
+            background:
+                linear-gradient(135deg, #111111 0%, #111111 34%, transparent 34%),
+                linear-gradient(135deg, transparent 0 18%, #d61e25 18% 32%, transparent 32% 46%, #111111 46% 60%, transparent 60%);
+            content: '';
+            height: 100%;
+            left: 0;
+            position: absolute;
+            top: 0;
+            width: 18mm;
+        }
+
+        .studio-shell.landscape .studio-accent-top,
+        .studio-shell.landscape .studio-accent-bottom {
+            height: 3.2mm;
+        }
+
+        .studio-brand {
+            position: relative;
+            z-index: 1;
+        }
+
+        .studio-brand-grid {
+            width: 100%;
+        }
+
+        .studio-brand-grid td {
+            vertical-align: middle;
+        }
+
+        .studio-brand-logo {
+            background: #ffffff;
+            border-radius: 50%;
+            display: block;
+            object-fit: contain;
+        }
+
+        .studio-shell.portrait .studio-brand-logo {
+            height: 8.8mm;
+            width: 8.8mm;
+        }
+
+        .studio-shell.landscape .studio-brand-logo {
+            height: 7.4mm;
+            width: 7.4mm;
+        }
+
+        .studio-brand-tag {
+            color: #d61e25;
+            font-size: 2.05mm;
+            font-weight: 800;
+            letter-spacing: 0.16mm;
+            text-transform: uppercase;
+        }
+
+        .studio-brand-contact {
+            color: #666666;
+            font-size: 1.6mm;
+            margin-top: 0.4mm;
+        }
+
+        .studio-brand-contact span {
+            color: #111111;
+            font-weight: 700;
+        }
+
+        .studio-id-badge {
+            background: #111111;
+            border-radius: 999px;
+            color: #ffffff;
+            display: inline-block;
+            font-size: 1.55mm;
+            font-weight: 700;
+            letter-spacing: 0.18mm;
+            padding: 0.9mm 2.2mm;
+            text-transform: uppercase;
+        }
+
+        .studio-school-title {
+            color: #d61e25;
+            font-weight: 900;
+            letter-spacing: 0.1mm;
+            line-height: 1.04;
+            text-transform: uppercase;
+        }
+
+        .studio-shell.portrait .studio-school-title {
+            font-size: 3.6mm;
+            margin-top: 2.2mm;
+            text-align: center;
+        }
+
+        .studio-shell.landscape .studio-school-title {
+            font-size: 3mm;
+            margin-top: 1.2mm;
+        }
+
+        .studio-school-subtitle {
+            color: #575757;
+            line-height: 1.22;
+        }
+
+        .studio-shell.portrait .studio-school-subtitle {
+            font-size: 1.72mm;
+            margin-top: 0.8mm;
+            text-align: center;
+        }
+
+        .studio-shell.landscape .studio-school-subtitle {
+            font-size: 1.58mm;
+            margin-top: 0.55mm;
+        }
+
+        .studio-photo-stack {
+            text-align: center;
+        }
+
+        .studio-shell.portrait .studio-photo-stack {
+            margin-top: 2mm;
+        }
+
+        .studio-shell.landscape .studio-photo-stack {
+            margin-top: 1.2mm;
+        }
+
+        .studio-photo-frame {
+            background: #ffffff;
+            border: 0.7mm solid #d61e25;
+            border-radius: 50%;
+            box-shadow: inset 0 0 0 0.45mm #efefef;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+
+        .studio-shell.portrait .studio-photo-frame {
+            height: 18mm;
+            width: 18mm;
+        }
+
+        .studio-shell.landscape .studio-photo-frame {
+            height: 15.5mm;
+            width: 15.5mm;
+        }
+
+        .studio-photo-frame img {
+            height: 100%;
+            object-fit: cover;
+            width: 100%;
+        }
+
+        .studio-photo-placeholder {
+            color: #7a7a7a;
+            display: block;
+            font-size: 1.8mm;
+            line-height: 18mm;
+            text-transform: uppercase;
+        }
+
+        .studio-shell.landscape .studio-photo-placeholder {
+            line-height: 15.5mm;
+        }
+
+        .studio-student-name {
+            color: #d61e25;
+            font-weight: 900;
+            letter-spacing: 0.08mm;
+            line-height: 1.08;
+            text-transform: uppercase;
+        }
+
+        .studio-shell.portrait .studio-student-name {
+            font-size: 3.35mm;
+            margin-top: 1.6mm;
+            text-align: center;
+        }
+
+        .studio-shell.landscape .studio-student-name {
+            font-size: 2.95mm;
+            margin-top: 1.1mm;
+            text-align: left;
+        }
+
+        .studio-student-subtitle {
+            color: #666666;
+            font-size: 1.55mm;
+            margin-top: 0.35mm;
+        }
+
+        .studio-shell.portrait .studio-student-subtitle {
+            text-align: center;
+        }
+
+        .studio-detail-table {
+            width: 100%;
+        }
+
+        .studio-detail-table td {
+            border-bottom: 0.18mm solid #ececec;
+            padding: 0.75mm 0;
+            vertical-align: top;
+        }
+
+        .studio-shell.landscape .studio-detail-table td {
+            padding: 0.62mm 0;
+        }
+
+        .studio-detail-key {
+            color: #111111;
+            font-size: 1.78mm;
+            font-weight: 800;
+            text-transform: uppercase;
+            width: 28%;
+        }
+
+        .studio-shell.landscape .studio-detail-key {
+            font-size: 1.58mm;
+            width: 31%;
+        }
+
+        .studio-detail-value {
+            color: #4f4f4f;
+            font-size: 1.78mm;
+            font-weight: 700;
+            line-height: 1.18;
+            padding-left: 1.1mm;
+        }
+
+        .studio-shell.landscape .studio-detail-value {
+            font-size: 1.58mm;
+        }
+
+        .studio-detail-section {
+            margin-top: 1.8mm;
+        }
+
+        .studio-shell.landscape .studio-detail-section {
+            margin-top: 1.2mm;
+        }
+
+        .studio-footer-grid {
+            margin-top: 2.1mm;
+            width: 100%;
+        }
+
+        .studio-footer-grid td {
+            vertical-align: bottom;
+        }
+
+        .studio-shell.landscape .studio-footer-grid {
+            margin-top: 1.3mm;
+        }
+
+        .studio-qr-box {
+            background: #ffffff;
+            border: 0.22mm solid #e5e5e5;
+            border-radius: 1.4mm;
+            padding: 0.8mm;
+            text-align: center;
+        }
+
+        .studio-shell.portrait .studio-qr-box {
+            width: 10.8mm;
+        }
+
+        .studio-shell.landscape .studio-qr-box {
+            width: 9.4mm;
+        }
+
+        .studio-qr-box img {
+            display: block;
+            margin: 0 auto;
+        }
+
+        .studio-shell.portrait .studio-qr-box img {
+            height: 7.7mm;
+            width: 7.7mm;
+        }
+
+        .studio-shell.landscape .studio-qr-box img {
+            height: 6.7mm;
+            width: 6.7mm;
+        }
+
+        .studio-qr-note {
+            color: #666666;
+            font-size: 1.3mm;
+            line-height: 1.15;
+            margin-top: 0.35mm;
+        }
+
+        .studio-sign-area {
+            text-align: right;
+        }
+
+        .studio-shell.portrait .studio-sign-area {
+            text-align: center;
+        }
+
+        .studio-sign-box {
+            height: 5.8mm;
+            margin-left: auto;
+            width: 16mm;
+        }
+
+        .studio-shell.portrait .studio-sign-box {
+            margin: 0 auto;
+            width: 17mm;
+        }
+
+        .studio-shell.landscape .studio-sign-box {
+            height: 4.9mm;
+            width: 14.5mm;
+        }
+
+        .studio-sign-box img {
+            display: block;
+            height: 100%;
+            object-fit: contain;
+            width: 100%;
+        }
+
+        .studio-sign-line {
+            border-top: 0.25mm solid #808080;
+            margin: 0.25mm 0 0.5mm auto;
+            width: 16.5mm;
+        }
+
+        .studio-shell.portrait .studio-sign-line {
+            margin: 0.25mm auto 0.5mm;
+        }
+
+        .studio-sign-label {
+            color: #111111;
+            font-size: 1.65mm;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .studio-sign-name {
+            color: #666666;
+            font-size: 1.42mm;
+            margin-top: 0.2mm;
+        }
+
+        .studio-shell.landscape .studio-layout {
+            width: 100%;
+        }
+
+        .studio-shell.landscape .studio-layout td {
+            vertical-align: top;
+        }
+
+        .studio-side-panel {
+            width: 20mm;
+        }
+
+        .studio-shell.landscape .studio-mid-panel {
+            padding: 0 2mm;
+        }
+
+        .studio-shell.landscape .studio-right-panel {
+            width: 19mm;
+        }
+
+        .back-shell {
+            box-sizing: border-box;
+            height: 100%;
+            padding: 4mm 3mm 5mm;
+            position: relative;
+            width: 100%;
+        }
+
+        .landscape.back-face .back-shell {
+            padding: 3mm 3mm 3.6mm;
+        }
+
+        .back-accent-top,
+        .back-accent-bottom {
+            height: 3.8mm;
+            left: 0;
+            position: absolute;
+            right: 0;
+        }
+
+        .landscape.back-face .back-accent-top,
+        .landscape.back-face .back-accent-bottom {
+            height: 3.1mm;
+        }
+
+        .back-accent-top {
+            top: 0;
+        }
+
+        .back-accent-bottom {
+            bottom: 0;
+        }
+
+        .back-brand-table,
+        .back-meta-table {
+            width: 100%;
+        }
+
+        .back-logo {
+            background: #ffffff;
+            border-radius: 50%;
+            display: block;
+            height: 8.2mm;
+            object-fit: contain;
+            width: 8.2mm;
+        }
+
+        .landscape.back-face .back-logo {
+            height: 7mm;
+            width: 7mm;
+        }
+
+        .back-brand-title {
+            font-size: 2.45mm;
+            font-weight: 800;
+            line-height: 1.08;
+            text-transform: uppercase;
+        }
+
+        .landscape.back-face .back-brand-title {
+            font-size: 2.1mm;
+        }
+
+        .back-brand-subtitle {
+            color: #5a5a5a;
+            font-size: 1.48mm;
+            line-height: 1.18;
+            margin-top: 0.45mm;
+        }
+
+        .back-meta-table {
+            margin-top: 2.1mm;
+        }
+
+        .landscape.back-face .back-meta-table {
+            margin-top: 1.5mm;
+        }
+
+        .back-meta-table td {
+            padding: 0.55mm 0;
+            vertical-align: top;
+        }
+
+        .back-meta-label {
+            color: #111111;
+            font-size: 1.8mm;
+            font-weight: 800;
+            width: 36%;
+        }
+
+        .back-meta-value {
+            color: #4f4f4f;
+            font-size: 1.8mm;
+            font-weight: 700;
+        }
+
+        .landscape.back-face .back-meta-label,
+        .landscape.back-face .back-meta-value {
+            font-size: 1.56mm;
+        }
+
+        .back-terms-wrap {
+            margin-top: 2.2mm;
+        }
+
+        .landscape.back-face .back-terms-wrap {
+            margin-top: 1.5mm;
+        }
+
+        .back-terms-title {
+            font-size: 2.08mm;
+            font-weight: 800;
+            margin-bottom: 1mm;
+        }
+
+        .landscape.back-face .back-terms-title {
+            font-size: 1.8mm;
+            margin-bottom: 0.7mm;
+        }
+
+        .back-term-item {
+            margin-bottom: 0.95mm;
+            padding-left: 3mm;
+            position: relative;
+        }
+
+        .back-term-dot {
+            border-radius: 50%;
+            height: 1.55mm;
+            left: 0;
+            position: absolute;
+            top: 0.55mm;
+            width: 1.55mm;
+        }
+
+        .back-term-text {
+            color: #555555;
+            display: block;
+            font-size: 1.56mm;
+            line-height: 1.2;
+        }
+
+        .landscape.back-face .back-term-text {
+            font-size: 1.38mm;
+        }
+
+        .back-signature-area {
+            bottom: 5.5mm;
+            position: absolute;
+            right: 3mm;
+            text-align: center;
+            width: 19mm;
+        }
+
+        .landscape.back-face .back-signature-area {
+            bottom: 4.2mm;
+            width: 17mm;
+        }
+
+        .back-signature-box {
+            height: 5.4mm;
+            margin: 0 auto 0.4mm;
+            width: 15mm;
+        }
+
+        .landscape.back-face .back-signature-box {
+            height: 4.6mm;
+            width: 13.5mm;
+        }
+
+        .back-signature-box img {
+            display: block;
+            height: 100%;
+            object-fit: contain;
+            width: 100%;
+        }
+
+        .back-signature-line {
+            border-top: 0.22mm solid #848484;
+            margin: 0 auto 0.45mm;
+            width: 15mm;
+        }
+
+        .back-signature-label {
+            color: #111111;
+            font-size: 1.52mm;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .back-signature-name {
+            color: #666666;
+            font-size: 1.34mm;
+            margin-top: 0.2mm;
+        }
+
+        .classic-wave.back-face .back-accent-top:before,
+        .classic-wave.back-face .back-accent-bottom:before {
+            background: linear-gradient(90deg, #1088da 0%, #2763d7 70%, #ffffff 70%, #ffffff 100%);
+            content: '';
+            inset: 0;
+            position: absolute;
+        }
+
+        .classic-wave.back-face .back-accent-bottom:after {
+            background: linear-gradient(90deg, #2b5ac1 0%, #3b82f6 50%, #6ec8f7 100%);
+            border-top-left-radius: 8mm;
+            content: '';
+            height: 6mm;
+            position: absolute;
+            right: 0;
+            top: -2.8mm;
+            width: 22mm;
+        }
+
+        .classic-wave.back-face .back-brand-title,
+        .classic-wave.back-face .back-terms-title {
+            color: #1565c0;
+        }
+
+        .classic-wave.back-face .back-term-dot {
+            background: #2b7fff;
+            border: 0.2mm solid #8bd3ff;
+        }
+
+        .school-pride.back-face .back-accent-top:before,
+        .school-pride.back-face .back-accent-bottom:before {
+            background: linear-gradient(115deg, #f59e0b 0%, #fbbf24 52%, #fff7d1 52%, #fff7d1 100%);
+            content: '';
+            inset: 0;
+            position: absolute;
+        }
+
+        .school-pride.back-face .back-brand-title,
+        .school-pride.back-face .back-terms-title {
+            color: #d97706;
+        }
+
+        .school-pride.back-face .back-term-dot {
+            background: #f59e0b;
+            border: 0.2mm solid #fde68a;
+        }
+
+        .emerald-stripe.back-face .back-accent-top:before,
+        .emerald-stripe.back-face .back-accent-bottom:before {
+            background: linear-gradient(90deg, #65a30d 0%, #84cc16 58%, #ffffff 58%, #ffffff 100%);
+            content: '';
+            inset: 0;
+            position: absolute;
+        }
+
+        .emerald-stripe.back-face .back-accent-bottom:after {
+            background: radial-gradient(circle at right bottom, #84cc16 0%, #84cc16 38%, transparent 39%);
+            content: '';
+            height: 15mm;
+            position: absolute;
+            right: 0;
+            top: -11.5mm;
+            width: 15mm;
+        }
+
+        .emerald-stripe.back-face .back-brand-title,
+        .emerald-stripe.back-face .back-terms-title {
+            color: #4d7c0f;
+        }
+
+        .emerald-stripe.back-face .back-term-dot {
+            background: #65a30d;
+            border: 0.2mm solid #bef264;
+        }
+
+        .sunrise-band.back-face .back-accent-top:before,
+        .sunrise-band.back-face .back-accent-bottom:before {
+            background: linear-gradient(90deg, #f97316 0%, #fb923c 55%, #facc15 100%);
+            content: '';
+            inset: 0;
+            position: absolute;
+        }
+
+        .sunrise-band.back-face .back-brand-title,
+        .sunrise-band.back-face .back-terms-title {
+            color: #d97706;
+        }
+
+        .sunrise-band.back-face .back-term-dot {
+            background: #fb923c;
+            border: 0.2mm solid #fdba74;
+        }
+
+        .royal-frame.back-face .back-accent-top:before,
+        .royal-frame.back-face .back-accent-bottom:before {
+            background: linear-gradient(90deg, #f97316 0%, #fb923c 24%, #1f4fd1 24%, #1d3b8f 100%);
+            content: '';
+            inset: 0;
+            position: absolute;
+        }
+
+        .royal-frame.back-face .back-brand-title,
+        .royal-frame.back-face .back-terms-title {
+            color: #1e40af;
+        }
+
+        .royal-frame.back-face .back-term-dot {
+            background: #fb923c;
+            border: 0.2mm solid #ffedd5;
+        }
+
+        .maroon-crest.back-face .back-accent-top:before,
+        .maroon-crest.back-face .back-accent-bottom:before {
+            background: linear-gradient(90deg, #e11d2f 0%, #ef4444 68%, #ffffff 68%, #ffffff 100%);
+            content: '';
+            inset: 0;
+            position: absolute;
+        }
+
+        .maroon-crest.back-face .back-accent-top:after,
+        .maroon-crest.back-face .back-accent-bottom:after {
+            background:
+                linear-gradient(135deg, #111111 0%, #111111 34%, transparent 34%),
+                linear-gradient(135deg, transparent 0 18%, #ef4444 18% 30%, transparent 30% 42%, #111111 42% 54%, transparent 54%);
+            content: '';
+            height: 100%;
+            left: 0;
+            position: absolute;
+            top: 0;
+            width: 18mm;
+        }
+
+        .maroon-crest.back-face .back-brand-title,
+        .maroon-crest.back-face .back-terms-title {
+            color: #c81e1e;
+        }
+
+        .maroon-crest.back-face .back-term-dot {
+            background: #ef4444;
+            border: 0.2mm solid #fecaca;
+        }
     </style>
 </head>
 <body>
+    @php
+        $fallbackTemplate = 'tenant.students.id-cards.templates.classic-wave.'.$layoutMode;
+    @endphp
     @foreach($cards as $card)
+        @php
+            $templateView = 'tenant.students.id-cards.templates.'.$card['template_key'].'.'.$layoutMode;
+        @endphp
         <div class="page">
             <div class="card {{ $card['template_key'] }} {{ $layoutMode }}">
                 @if(!empty($watermarkText))
                     <div class="watermark">{{ $watermarkText }}</div>
                 @endif
 
-                <div class="top-band"></div>
-
-                <div class="header-wrap">
-                    <table class="header-table" cellspacing="0" cellpadding="0">
-                        <tr>
-                            <td class="logo-cell">
-                                @if($card['school_logo_path'])
-                                    <img class="logo" src="{{ $card['school_logo_path'] }}" alt="School Logo">
-                                @endif
-                            </td>
-                            <td class="identity-cell">
-                                <div class="identity-title">{{ $card['labels']['identity_card'] }}</div>
-                            </td>
-                        </tr>
-                    </table>
-
-                    <div class="school-name">{{ $card['school_name'] }}</div>
-                    <div class="school-meta">
-                        {{ $card['school_address'] }}
-                        @if($card['school_contact'])
-                            <br>Tel. : {{ $card['school_contact'] }}
-                        @endif
-                    </div>
-                </div>
-
-                <div class="content">
-                    <table class="content-table" cellspacing="0" cellpadding="0">
-                        <tr>
-                            <td class="photo-cell">
-                                <div class="photo-box">
-                                    @if($card['student_photo_path'])
-                                        <img src="{{ $card['student_photo_path'] }}" alt="{{ $card['name'] }}">
-                                    @else
-                                        <div class="photo-placeholder">{{ $card['labels']['photo'] }}</div>
-                                    @endif
-                                </div>
-                            </td>
-                            <td class="details-cell">
-                                <div class="details">
-                                    <div class="detail-line"><span class="detail-label">{{ $card['labels']['name'] }} :</span> <span class="detail-value">{{ $card['name'] }}</span></div>
-                                    @if($card['father_name'])
-                                        <div class="detail-line"><span class="detail-label">{{ $card['labels']['father_name'] }} :</span> <span class="detail-value">{{ $card['father_name'] }}</span></div>
-                                    @endif
-                                    @if($card['mother_name'])
-                                        <div class="detail-line"><span class="detail-label">{{ $card['labels']['mother_name'] }} :</span> <span class="detail-value">{{ $card['mother_name'] }}</span></div>
-                                    @endif
-                                    @if($card['class_name'])
-                                        <div class="detail-line"><span class="detail-label">{{ $card['labels']['class_name'] }} :</span> <span class="detail-value">{{ $card['class_name'] }}</span></div>
-                                    @endif
-                                    @if($card['roll_number'])
-                                        <div class="detail-line"><span class="detail-label">{{ $card['labels']['roll_number'] }} :</span> <span class="detail-value">{{ $card['roll_number'] }}</span></div>
-                                    @endif
-                                    @if($card['session'])
-                                        <div class="detail-line"><span class="detail-label">{{ $card['labels']['session'] }} :</span> <span class="detail-value">{{ $card['session'] }}</span></div>
-                                    @endif
-                                    @if($card['date_of_birth'])
-                                        <div class="detail-line"><span class="detail-label">{{ $card['labels']['date_of_birth'] }} :</span> <span class="detail-value">{{ $card['date_of_birth'] }}</span></div>
-                                    @endif
-                                    @if($card['gender'])
-                                        <div class="detail-line"><span class="detail-label">{{ $card['labels']['gender'] }} :</span> <span class="detail-value">{{ $card['gender'] }}</span></div>
-                                    @endif
-                                    @if($card['admission_number'])
-                                        <div class="detail-line"><span class="detail-label">{{ $card['labels']['admission_number'] }} :</span> <span class="detail-value">{{ $card['admission_number'] }}</span></div>
-                                    @endif
-                                    <div class="detail-line"><span class="detail-label">{{ $card['labels']['student_nic_code'] }} :</span> <span class="detail-value">{{ $card['student_nic_code'] }}</span></div>
-                                    @if($card['apaar_id'])
-                                        <div class="detail-line"><span class="detail-label">{{ $card['labels']['apaar_id'] }} :</span> <span class="detail-value">{{ $card['apaar_id'] }}</span></div>
-                                    @endif
-
-                                    @if($card['address'] || $card['contact_number'])
-                                        <div class="address-box">
-                                            @if($card['address'])
-                                                <div class="detail-line"><span class="detail-label">{{ $card['labels']['address'] }} :</span> <span class="detail-value">{{ $card['address'] }}</span></div>
-                                            @endif
-                                            @if($card['contact_number'])
-                                                <div class="detail-line"><span class="detail-label">{{ $card['labels']['contact_number'] }} :</span> <span class="detail-value">{{ $card['contact_number'] }}</span></div>
-                                            @endif
-                                        </div>
-                                    @endif
-                                </div>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-
-                <div class="footer-zone">
-                    <table class="footer-table" cellspacing="0" cellpadding="0">
-                        <tr>
-                            <td width="25%">
-                                <div class="qr-box">
-                                    <img src="{{ $card['qr_code'] }}" alt="QR Code">
-                                    <div class="qr-note">{{ $card['labels']['scan_qr'] }}</div>
-                                </div>
-                            </td>
-                            <td width="75%">
-                                <div class="signature-wrap">
-                                    <div class="signature-box">
-                                        @if($card['principal_signature_path'])
-                                            <img src="{{ $card['principal_signature_path'] }}" alt="Principal Signature">
-                                        @endif
-                                    </div>
-                                    <div class="signature-label">{{ $card['labels']['principal'] }}</div>
-                                    @if($card['principal_name'])
-                                        <div class="principal-name">{{ $card['principal_name'] }}</div>
-                                    @endif
-                                </div>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
+                @include(view()->exists($templateView) ? $templateView : $fallbackTemplate, [
+                    'card' => $card,
+                    'layoutMode' => $layoutMode,
+                ])
             </div>
         </div>
+        @php
+            $backTemplateView = 'tenant.students.id-cards.templates.'.$card['template_key'].'.'.$layoutMode.'-back';
+        @endphp
+        @if(view()->exists($backTemplateView))
+            <div class="page">
+                <div class="card {{ $card['template_key'] }} {{ $layoutMode }} back-face">
+                    @if(!empty($watermarkText))
+                        <div class="watermark">{{ $watermarkText }}</div>
+                    @endif
+
+                    @include($backTemplateView, [
+                        'card' => $card,
+                        'layoutMode' => $layoutMode,
+                    ])
+                </div>
+            </div>
+        @endif
     @endforeach
 </body>
 </html>

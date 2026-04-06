@@ -360,6 +360,9 @@ class StudentIdCardController extends Controller
             'class_name' => $display['show_class'] ? $this->classLabel($student, $languageMode) : null,
             'roll_number' => $display['show_roll_number'] ? $student->class_roll_no : null,
             'session' => $display['show_session'] ? $settings['academic_session'] : null,
+            'issue_date' => now()->format('d/m/Y'),
+            'expiry_date' => now()->addYear()->format('d/m/Y'),
+            'terms' => $this->cardTerms($languageMode),
             'labels' => $this->labels($languageMode),
         ];
     }
@@ -394,6 +397,7 @@ class StudentIdCardController extends Controller
         return [
             ['key' => 'classic-wave', 'name' => 'Classic Wave'],
             ['key' => 'school-pride', 'name' => 'School Pride'],
+            ['key' => 'studio-red-black', 'name' => 'Studio Red Black'],
             ['key' => 'emerald-stripe', 'name' => 'Emerald Stripe'],
             ['key' => 'sunrise-band', 'name' => 'Sunrise Band'],
             ['key' => 'royal-frame', 'name' => 'Royal Frame'],
@@ -447,9 +451,29 @@ class StudentIdCardController extends Controller
             'principal' => ['Principal', 'प्रधानाचार्य'],
             'scan_qr' => ['Scan QR for details', 'विवरण हेतु क्यूआर स्कैन करें'],
             'photo' => ['Photo', 'फोटो'],
+            'issue_date' => ['Issue Date', 'जारी तिथि'],
+            'expiry_date' => ['Expiry Date', 'समाप्ति तिथि'],
+            'terms_conditions' => ['Terms & Conditions', 'नियम एवं शर्तें'],
+            'authorised_signature' => ['Authorised Signature', 'अधिकृत हस्ताक्षर'],
         ];
 
         return collect($labels)
+            ->map(fn (array $pair) => $this->localizedValue($pair[0], $pair[1], $languageMode))
+            ->all();
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    protected function cardTerms(string $languageMode): array
+    {
+        $terms = [
+            ['Carry this card during school hours.', 'विद्यालय समय में यह कार्ड साथ रखें।'],
+            ['This card is non-transferable and must be returned if requested.', 'यह कार्ड हस्तांतरणीय नहीं है और माँगने पर लौटाना होगा।'],
+            ['If found, please contact the school office immediately.', 'मिलने पर कृपया विद्यालय कार्यालय से तुरंत संपर्क करें।'],
+        ];
+
+        return collect($terms)
             ->map(fn (array $pair) => $this->localizedValue($pair[0], $pair[1], $languageMode))
             ->all();
     }

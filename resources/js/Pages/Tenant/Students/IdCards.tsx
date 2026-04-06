@@ -144,6 +144,7 @@ export default function StudentIdCards({
     payment,
 }: Props) {
     const settingsForm = useForm<SettingsForm>(settings);
+    const { setData: setSettingsData } = settingsForm;
     const [selectedIds, setSelectedIds] = React.useState<number[]>([]);
     const [templateKey, setTemplateKey] = React.useState(templates[0]?.key ?? 'classic-wave');
     const [languageMode, setLanguageMode] = React.useState(language_modes[0]?.key ?? 'english');
@@ -155,6 +156,10 @@ export default function StudentIdCards({
     const allSelected = students.length > 0 && selectedIds.length === students.length;
     const previewStudent = students[0] ?? null;
     const canDownloadPreview = !payment.is_unlocked && selectedIds.length === 1;
+
+    React.useEffect(() => {
+        setSettingsData(settings);
+    }, [setSettingsData, settings]);
 
     const toggleStudent = (studentId: number) => {
         setSelectedIds((current) =>
@@ -242,8 +247,8 @@ export default function StudentIdCards({
                 <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
                     <PreviewCard
                         student={previewStudent}
-                        schoolName={settings.school_name}
-                        schoolContact={settings.school_contact}
+                        schoolName={settingsForm.data.school_name}
+                        schoolContact={settingsForm.data.school_contact}
                         watermarkText={payment.watermark_text}
                     />
 
