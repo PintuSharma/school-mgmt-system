@@ -1,5 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import React from 'react';
+import InputError from '@/components/input-error';
 
 export default function TenantLogin() {
     const form = useForm({ email: '', password: '', remember: false });
@@ -24,25 +25,35 @@ export default function TenantLogin() {
                         <div className="mb-3">
                             <label className="form-label">Email</label>
                             <input
-                                className="form-control"
+                                className={`form-control ${form.errors.email ? 'is-invalid' : ''}`}
                                 type="email"
+                                name="email"
                                 required
                                 value={form.data.email}
                                 onChange={(event) =>
                                     form.setData('email', event.target.value)
                                 }
                             />
+                            <InputError
+                                message={form.errors.email}
+                                className="mt-2"
+                            />
                         </div>
                         <div className="mb-3">
                             <label className="form-label">Password</label>
                             <input
-                                className="form-control"
+                                className={`form-control ${form.errors.password ? 'is-invalid' : ''}`}
                                 type="password"
+                                name="password"
                                 required
                                 value={form.data.password}
                                 onChange={(event) =>
                                     form.setData('password', event.target.value)
                                 }
+                            />
+                            <InputError
+                                message={form.errors.password}
+                                className="mt-2"
                             />
                         </div>
                         <div className="form-check mb-3">
@@ -50,6 +61,7 @@ export default function TenantLogin() {
                                 className="form-check-input"
                                 type="checkbox"
                                 id="remember"
+                                name="remember"
                                 checked={form.data.remember}
                                 onChange={(event) =>
                                     form.setData(

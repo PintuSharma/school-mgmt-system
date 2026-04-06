@@ -7,6 +7,7 @@ use App\Models\Central\PaymentProduct;
 use App\Models\Central\Tenant;
 use App\Models\Tenant\Student;
 use App\Services\Payments\PaymentService;
+use App\Support\MpdfHtmlWriter;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
@@ -178,12 +179,7 @@ class StudentIdCardController extends Controller
     {
         $tenant = tenant();
         abort_unless($tenant instanceof Tenant, 404);
-
-        abort_if(
-            ! $this->paymentService->tenantHasPaidProduct($tenant, PaymentProduct::STUDENT_ID_CARD_DOWNLOAD),
-            403,
-            'Download is locked until the Student ID Card module payment is completed.',
-        );
+        $product = $this->paymentService->findProduct(PaymentProduct::STUDENT_ID_CARD_DOWNLOAD);
 
         $validated = $request->validate([
             'student_ids' => ['required', 'array', 'min:1'],
@@ -196,6 +192,16 @@ class StudentIdCardController extends Controller
             'show_roll_number' => ['nullable', 'boolean'],
         ]);
 
+        $studentIds = array_values(array_unique(array_map('intval', $validated['student_ids'])));
+        $isUnlocked = $this->paymentService->tenantHasPaidProduct($tenant, $product->code);
+        $isPreview = ! $isUnlocked;
+
+        abort_if(
+            $isPreview && count($studentIds) !== 1,
+            422,
+            'Select exactly one student to download the watermarked preview before payment. Complete payment to unlock bulk PDF downloads.',
+        );
+
         $settings = $this->idCardSettings();
         $display = [
             'layout_mode' => (string) $validated['layout_mode'],
@@ -205,7 +211,7 @@ class StudentIdCardController extends Controller
         ];
 
         $students = Student::query()
-            ->whereIn('students.id', $validated['student_ids'])
+            ->whereIn('students.id', $studentIds)
             ->with('schoolClass:id,name,name_en,name_hi,section,section_en,section_hi')
             ->leftJoin('classes', 'students.class_id', '=', 'classes.id')
             ->select('students.*')
@@ -229,9 +235,10 @@ class StudentIdCardController extends Controller
             'templateKey' => $validated['template_key'],
             'layoutMode' => $validated['layout_mode'],
             'page' => $this->cardPageConfig((string) $validated['layout_mode']),
+            'watermarkText' => $isPreview ? ($product->settings['watermark_text'] ?? 'Preview Only') : null,
         ])->render();
 
-        $fileName = 'student-id-cards-'.now()->format('Ymd-His').'.pdf';
+        $fileName = ($isPreview ? 'student-id-card-preview-' : 'student-id-cards-').now()->format('Ymd-His').'.pdf';
 
         return response($this->renderPdfBinary(
             $html,
@@ -314,7 +321,7 @@ class StudentIdCardController extends Controller
             'autoLangToFont' => true,
         ]);
 
-        $mpdf->WriteHTML($html);
+        MpdfHtmlWriter::writeInChunks($mpdf, $html);
 
         return $mpdf->Output($fileName, 'S');
     }

@@ -8,6 +8,7 @@ use App\Models\Tenant\Staff;
 use App\Models\Tenant\Subject;
 use App\Models\Tenant\Timetable;
 use App\Models\Tenant\TimetableEntry;
+use App\Support\MpdfHtmlWriter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -281,7 +282,7 @@ class TimetableController extends Controller
             'autoLangToFont' => true,
         ]);
 
-        $mpdf->WriteHTML($html);
+        MpdfHtmlWriter::writeInChunks($mpdf, $html);
 
         return response($mpdf->Output($fileName, 'S'), 200, [
             'Content-Type' => 'application/pdf',

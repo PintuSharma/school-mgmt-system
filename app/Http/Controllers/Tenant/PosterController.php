@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Tenant;
 
 use App\Http\Controllers\Controller;
 use App\Models\Tenant\Poster;
+use App\Support\MpdfHtmlWriter;
 use App\Support\PosterTemplateCatalog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -194,7 +195,7 @@ class PosterController extends Controller
             'autoLangToFont' => true,
         ]);
 
-        $mpdf->WriteHTML($html);
+        MpdfHtmlWriter::writeInChunks($mpdf, $html);
 
         return $mpdf->Output($fileName, 'S');
     }

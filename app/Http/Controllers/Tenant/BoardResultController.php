@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Central\Tenant;
 use App\Models\Tenant\BoardResult;
 use App\Support\BoardResultSpreadsheetImporter;
+use App\Support\MpdfHtmlWriter;
 use App\Support\RbseLiveResultService;
 use App\Support\SchoolWebsiteData;
 use Carbon\Carbon;
@@ -1306,7 +1307,7 @@ class BoardResultController extends Controller
             'autoLangToFont' => true,
         ]);
 
-        $mpdf->WriteHTML($html);
+        MpdfHtmlWriter::writeInChunks($mpdf, $html);
 
         return $mpdf->Output($fileName, 'S');
     }

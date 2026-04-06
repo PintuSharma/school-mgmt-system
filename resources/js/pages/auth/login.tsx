@@ -37,6 +37,11 @@ export default function Login({
             >
                 {({ processing, errors }) => (
                     <>
+                        <InputError
+                            message={errors.email || errors.password}
+                            className="text-center"
+                        />
+
                         <div className="grid gap-6">
                             <div className="grid gap-2">
                                 <Label htmlFor="email">Email address</Label>
@@ -49,7 +54,6 @@ export default function Login({
                                     tabIndex={1}
                                     autoComplete="email"
                                     placeholder="email@example.com"
-                                    value={'pintusharma029@gmail.com'}
                                 />
                                 <InputError message={errors.email} />
                             </div>
@@ -74,7 +78,6 @@ export default function Login({
                                     tabIndex={2}
                                     autoComplete="current-password"
                                     placeholder="Password"
-                                    value={'password'}
                                 />
                                 <InputError message={errors.password} />
                             </div>

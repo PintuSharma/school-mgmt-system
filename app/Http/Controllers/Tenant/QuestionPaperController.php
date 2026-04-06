@@ -9,6 +9,7 @@ use App\Models\Tenant\QuestionPaperQuestion;
 use App\Models\Tenant\QuestionPaperSection;
 use App\Models\Tenant\SchoolClass;
 use App\Models\Tenant\Subject;
+use App\Support\MpdfHtmlWriter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Http\Request;
@@ -301,7 +302,7 @@ class QuestionPaperController extends Controller
             'autoLangToFont' => true,
         ]);
 
-        $mpdf->WriteHTML($html);
+        MpdfHtmlWriter::writeInChunks($mpdf, $html);
 
         return response($mpdf->Output($fileName, 'S'), 200, [
             'Content-Type' => 'application/pdf',

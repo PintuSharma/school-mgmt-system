@@ -82,6 +82,7 @@ export default function StudentIdCards({
 
     const allSelected = students.length > 0 && selectedIds.length === students.length;
     const previewStudent = students[0] ?? null;
+    const canDownloadPreview = !payment.is_unlocked && selectedIds.length === 1;
 
     const toggleStudent = (studentId: number) => {
         setSelectedIds((current) =>
@@ -126,6 +127,15 @@ export default function StudentIdCards({
         document.body.appendChild(form);
         form.submit();
         form.remove();
+    };
+
+    const handleGenerateAction = () => {
+        if (payment.is_unlocked || canDownloadPreview) {
+            downloadCards();
+            return;
+        }
+
+        router.visit(routes.checkout);
     };
 
     return (
@@ -231,7 +241,7 @@ export default function StudentIdCards({
                         className="grid gap-4 md:grid-cols-2"
                         onSubmit={(event) => {
                             event.preventDefault();
-                            settingsForm.post(routes.save_settings, {
+                            settingsForm.post(routes.save_settings!, {
                                 forceFormData: true,
                             });
                         }}
@@ -416,26 +426,24 @@ export default function StudentIdCards({
                         <button
                             type="button"
                             className="inline-flex items-center justify-center gap-2 rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:opacity-60"
-                            disabled={selectedIds.length === 0 || !payment.is_unlocked}
-                            onClick={
-                                payment.is_unlocked
-                                    ? downloadCards
-                                    : undefined
-                            }
+                            disabled={payment.is_unlocked && selectedIds.length === 0}
+                            onClick={handleGenerateAction}
                         >
-                            {payment.is_unlocked ? (
+                            {payment.is_unlocked || canDownloadPreview ? (
                                 <Download className="size-4" />
                             ) : (
                                 <Lock className="size-4" />
                             )}
                             {payment.is_unlocked
                                 ? `Download ${selectedIds.length || ''} ID card${selectedIds.length === 1 ? '' : 's'}`
-                                : 'Unlock payment to download'}
+                                : canDownloadPreview
+                                  ? 'Download 1-card preview'
+                                  : 'Unlock payment to download'}
                         </button>
                     </div>
                     {!payment.is_unlocked ? (
                         <div className="rounded-[18px] border border-amber-300/60 bg-amber-50 px-4 py-4 text-sm text-amber-900 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-100">
-                            The table below lets staff select students and preview readiness, but bulk PDF export stays locked until the module payment is completed.
+                            Select exactly one student to download a watermarked preview before payment. Bulk PDF export for multiple students unlocks after the module payment is completed.
                         </div>
                     ) : null}
 

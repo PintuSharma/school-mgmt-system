@@ -45,6 +45,23 @@
             width: 100%;
         }
 
+        .watermark {
+            align-items: center;
+            color: rgba(225, 29, 72, 0.28);
+            display: flex;
+            font-size: 8.5mm;
+            font-weight: 700;
+            inset: 0;
+            justify-content: center;
+            letter-spacing: 1.2mm;
+            pointer-events: none;
+            position: absolute;
+            text-align: center;
+            text-transform: uppercase;
+            transform: rotate(-28deg);
+            z-index: 6;
+        }
+
         .portrait {
             padding: 0;
         }
@@ -401,6 +418,10 @@
     @foreach($cards as $card)
         <div class="page">
             <div class="card {{ $card['template_key'] }} {{ $layoutMode }}">
+                @if(!empty($watermarkText))
+                    <div class="watermark">{{ $watermarkText }}</div>
+                @endif
+
                 <div class="top-band"></div>
 
                 @if($card['school_logo_path'])
