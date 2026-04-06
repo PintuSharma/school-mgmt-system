@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             PlanSeeder::class,
             BlogSeeder::class,
             DemoTenantSeeder::class,
+            TenantIdCardBrandingSeeder::class,
         ]);
     }
 }

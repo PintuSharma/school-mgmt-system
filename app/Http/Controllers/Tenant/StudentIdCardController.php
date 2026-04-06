@@ -118,8 +118,7 @@ class StudentIdCardController extends Controller
         $tenant = tenant();
         abort_unless($tenant !== null, 404);
 
-        $tenantData = $tenant->data ?? [];
-        $existingSettings = $tenantData['id_card'] ?? [];
+        $existingSettings = $this->storedIdCardSettings($tenant);
 
         $settings = [
             'school_name' => trim((string) $validated['school_name']),
@@ -144,8 +143,8 @@ class StudentIdCardController extends Controller
             ),
         ];
 
-        $tenantData['id_card'] = $settings;
-        $tenant->update(['data' => $tenantData]);
+        $tenant->id_card = $settings;
+        $tenant->save();
 
         return Redirect::route('tenant.students.id-cards.index')
             ->with('success', 'Student ID card settings updated.');
@@ -370,8 +369,8 @@ class StudentIdCardController extends Controller
     protected function idCardSettings(): array
     {
         $tenant = tenant();
-        $tenantData = $tenant?->data ?? [];
-        $settings = $tenantData['id_card'] ?? [];
+        $tenantData = is_array($tenant?->data) ? $tenant->data : [];
+        $settings = $tenant instanceof Tenant ? $this->storedIdCardSettings($tenant) : [];
 
         return [
             'school_name' => $settings['school_name'] ?? ($tenantData['name'] ?? ($tenant?->id ?? config('app.name'))),
@@ -387,6 +386,20 @@ class StudentIdCardController extends Controller
             'existing_school_logo_url' => $settings['school_logo_url'] ?? null,
             'existing_principal_signature_url' => $settings['principal_signature_url'] ?? null,
         ];
+    }
+
+    protected function storedIdCardSettings(Tenant $tenant): array
+    {
+        $settings = $tenant->getAttribute('id_card');
+
+        if (is_array($settings)) {
+            return $settings;
+        }
+
+        $tenantData = is_array($tenant->data) ? $tenant->data : [];
+        $legacySettings = $tenantData['id_card'] ?? null;
+
+        return is_array($legacySettings) ? $legacySettings : [];
     }
 
     /**
@@ -455,6 +468,11 @@ class StudentIdCardController extends Controller
             'expiry_date' => ['Expiry Date', 'समाप्ति तिथि'],
             'terms_conditions' => ['Terms & Conditions', 'नियम एवं शर्तें'],
             'authorised_signature' => ['Authorised Signature', 'अधिकृत हस्ताक्षर'],
+            'valid_from' => ['Valid From', 'मान्य तिथि प्रारंभ'],
+            'valid_till' => ['Valid Till', 'मान्य तिथि समाप्त'],
+            'school_address_label' => ['School Address', 'विद्यालय पता'],
+            'student_details_verification' => ['Scan for Student Details / Verification', 'विद्यार्थी विवरण / सत्यापन हेतु स्कैन करें'],
+            'sr_no' => ['SR No.', 'क्रमांक'],
         ];
 
         return collect($labels)

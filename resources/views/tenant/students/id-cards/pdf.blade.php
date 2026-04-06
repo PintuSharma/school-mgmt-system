@@ -22,17 +22,15 @@
             font-family: 'Lohit Devanagari', DejaVu Sans, sans-serif;
             font-size: 7.8px;
             margin: 0;
+            padding: 0;
         }
 
         .page {
+            box-sizing: border-box;
             height: {{ $page['height_mm'] }}mm;
-            page-break-after: always;
+            overflow: hidden;
             position: relative;
             width: {{ $page['width_mm'] }}mm;
-        }
-
-        .page:last-child {
-            page-break-after: auto;
         }
 
         .card {
@@ -46,20 +44,33 @@
         }
 
         .watermark {
-            align-items: center;
-            color: rgba(225, 29, 72, 0.28);
-            display: flex;
-            font-size: 8.5mm;
+            bottom: 0;
+            color: rgba(225, 29, 72, 0.12);
+            font-size: 6.8mm;
             font-weight: 700;
-            inset: 0;
-            justify-content: center;
-            letter-spacing: 1.2mm;
+            left: 0;
+            letter-spacing: 0.9mm;
             pointer-events: none;
             position: absolute;
             text-align: center;
+            top: 0;
             text-transform: uppercase;
-            transform: rotate(-28deg);
-            z-index: 6;
+            transform: rotate(-32deg);
+            transform-origin: center center;
+            width: 100%;
+            z-index: 0;
+        }
+
+        .watermark span {
+            display: inline-block;
+            line-height: 1;
+            margin-top: 42%;
+            white-space: nowrap;
+        }
+
+        .card > :not(.watermark) {
+            position: relative;
+            z-index: 1;
         }
 
         .portrait {
@@ -72,6 +83,11 @@
 
         .classic-wave {
             background: linear-gradient(180deg, #ffffff 0%, #f5faff 100%);
+        }
+
+        .card.classic-wave {
+            border: none;
+            border-radius: 0;
         }
 
         .school-pride {
@@ -1394,6 +1410,347 @@
             border: 0.2mm solid #8bd3ff;
         }
 
+        .classic-wave .cw-front-shell {
+            box-sizing: border-box;
+            height: 100%;
+            padding: 1.6mm 1.6mm 1.4mm;
+            position: relative;
+            width: 100%;
+        }
+
+        .classic-wave .cw-front-card {
+            background: #fffdfa;
+            border: none;
+            border-radius: 2.4mm;
+            box-sizing: border-box;
+            height: 100%;
+            overflow: hidden;
+            padding: 1.5mm 1.7mm 1.3mm;
+            position: relative;
+        }
+
+        .classic-wave .cw-front-header {
+            background: #124a9f;
+            border-radius: 2.1mm 2.1mm 0 0;
+            color: #ffffff;
+            margin: -1.7mm -1.9mm 0;
+            padding: 0.55mm 1.3mm 0.85mm;
+            position: relative;
+            text-align: center;
+        }
+
+        .classic-wave .cw-front-header:before,
+        .classic-wave .cw-front-header:after {
+            background: rgba(255, 255, 255, 0.82);
+            content: '';
+            height: 0.18mm;
+            position: absolute;
+            top: 2.7mm;
+            width: 10.5mm;
+        }
+
+        .classic-wave .cw-front-header:before {
+            left: 1.1mm;
+        }
+
+        .classic-wave .cw-front-header:after {
+            right: 1.1mm;
+        }
+
+        .classic-wave .cw-front-crest {
+            background: #124a9f;
+            border: 0.22mm solid rgba(255, 255, 255, 0.85);
+            border-radius: 1.4mm 1.4mm 2.1mm 2.1mm;
+            color: #ffffff;
+            display: inline-block;
+            font-size: 2mm;
+            font-weight: 700;
+            height: 3.4mm;
+            line-height: 3mm;
+            margin-bottom: 0.2mm;
+            position: relative;
+            width: 4.4mm;
+        }
+
+        .classic-wave .cw-front-title {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 2.65mm;
+            font-weight: 700;
+            letter-spacing: 0.02mm;
+            line-height: 0.9;
+            text-transform: uppercase;
+        }
+
+        .classic-wave .cw-front-stripe {
+            border-bottom: 0.26mm solid #a61d1d;
+            border-top: 0.26mm solid #a61d1d;
+            margin: 0 -1.9mm;
+        }
+
+        .classic-wave .cw-front-meta {
+            border-bottom: 0.22mm solid #ccd3df;
+            color: #1a2650;
+            font-size: 1.48mm;
+            font-weight: 700;
+            margin-top: 0.45mm;
+            padding: 0.3mm 0 0.35mm;
+            table-layout: fixed;
+            width: 100%;
+        }
+
+        .classic-wave .cw-front-meta-item {
+            width: 50%;
+        }
+
+        .classic-wave .cw-front-meta-label {
+            display: inline-block;
+            min-width: 7.5mm;
+        }
+
+        .classic-wave .cw-front-meta-sep {
+            display: inline-block;
+            text-align: center;
+            width: 1.5mm;
+        }
+
+        .classic-wave .cw-front-meta-value {
+            display: inline-block;
+        }
+
+        .classic-wave .cw-front-photo {
+            background: #dce8f7;
+            border: 0.22mm solid #9aa8c0;
+            height: 12.5mm;
+            margin: 0.8mm auto 0.55mm;
+            overflow: hidden;
+            width: 10.2mm;
+        }
+
+        .classic-wave .cw-front-photo img {
+            height: 100%;
+            object-fit: cover;
+            width: 100%;
+        }
+
+        .classic-wave .cw-front-photo-placeholder {
+            color: #5a6781;
+            display: block;
+            font-size: 1mm;
+            line-height: 12.5mm;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .classic-wave .cw-front-table {
+            margin-top: 0;
+            table-layout: fixed;
+            width: 100%;
+        }
+
+        .classic-wave .cw-front-table td {
+            border-bottom: 0.18mm solid #c7ccd6;
+            padding: 0.2mm 0;
+            vertical-align: top;
+        }
+
+        .classic-wave .cw-front-key {
+            color: #1b2650;
+            font-size: 1.28mm;
+            font-weight: 700;
+            width: 30%;
+        }
+
+        .classic-wave .cw-front-sep {
+            color: #1b2650;
+            font-size: 1.28mm;
+            font-weight: 700;
+            text-align: center;
+            width: 5%;
+        }
+
+        .classic-wave .cw-front-value {
+            color: #1b2650;
+            font-size: 1.28mm;
+            font-weight: 700;
+            line-height: 1.02;
+        }
+
+        .classic-wave .cw-front-footer {
+            margin-top: 0.3mm;
+        }
+
+        .classic-wave .cw-front-signature {
+            text-align: right;
+        }
+
+        .classic-wave .cw-front-sign-image {
+            height: 3.2mm;
+            margin-left: auto;
+            width: 11mm;
+        }
+
+        .classic-wave .cw-front-sign-image img {
+            display: block;
+            height: 100%;
+            object-fit: contain;
+            width: 100%;
+        }
+
+        .classic-wave .cw-front-sign-line {
+            border-top: 0.22mm solid #8a8a8a;
+            margin-left: auto;
+            width: 11mm;
+        }
+
+        .classic-wave .cw-front-sign-label {
+            color: #111111;
+            font-size: 1.9mm;
+            font-style: italic;
+            font-weight: 700;
+            line-height: 1;
+            margin-top: -0.1mm;
+        }
+
+        .classic-wave .cw-back-shell {
+            box-sizing: border-box;
+            height: 100%;
+            padding: 1.6mm 1.6mm 1.4mm;
+            position: relative;
+            width: 100%;
+        }
+
+        .classic-wave .cw-back-card {
+            background: #fffdfa;
+            border: none;
+            border-radius: 2.4mm;
+            box-sizing: border-box;
+            height: 100%;
+            overflow: hidden;
+            padding: 2.3mm 2.1mm 2.1mm;
+            position: relative;
+        }
+
+        .classic-wave .cw-back-rule,
+        .classic-wave .cw-back-bottom-rule {
+            border-top: 0.22mm solid #1c5db2;
+            left: 1.8mm;
+            position: absolute;
+            right: 1.8mm;
+        }
+
+        .classic-wave .cw-back-rule {
+            top: 1.7mm;
+        }
+
+        .classic-wave .cw-back-bottom-rule {
+            bottom: 1.7mm;
+        }
+
+        .classic-wave .cw-back-title {
+            color: #124a9f;
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 4.25mm;
+            font-weight: 700;
+            line-height: 1;
+            margin-top: 1.9mm;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .classic-wave .cw-back-title-rule {
+            border-top: 0.22mm solid #1c5db2;
+            margin-top: 1.1mm;
+        }
+
+        .classic-wave .cw-back-qr {
+            background: #ffffff;
+            border: 0.18mm solid #e0e0e0;
+            height: 22mm;
+            margin: 2mm auto 1mm;
+            padding: 1mm;
+            width: 22mm;
+        }
+
+        .classic-wave .cw-back-qr img {
+            display: block;
+            height: 100%;
+            width: 100%;
+        }
+
+        .classic-wave .cw-back-note {
+            color: #505050;
+            font-size: 1.74mm;
+            font-style: italic;
+            line-height: 1.18;
+            text-align: center;
+        }
+
+        .classic-wave .cw-back-section {
+            border-top: 0.18mm solid #c7ccd6;
+            color: #1b2650;
+            margin-top: 1.6mm;
+            padding-top: 1.05mm;
+        }
+
+        .classic-wave .cw-back-section-title {
+            font-size: 1.98mm;
+            font-weight: 700;
+            margin-bottom: 0.5mm;
+        }
+
+        .classic-wave .cw-back-section-body,
+        .classic-wave .cw-back-validity {
+            color: #1b2650;
+            font-size: 1.9mm;
+            line-height: 1.25;
+        }
+
+        .classic-wave .cw-back-validity-row {
+            margin-bottom: 0.45mm;
+        }
+
+        .classic-wave .cw-back-sign {
+            bottom: 3.1mm;
+            position: absolute;
+            right: 2.7mm;
+            text-align: center;
+            width: 18mm;
+        }
+
+        .classic-wave .cw-back-sign-image {
+            height: 5.2mm;
+            margin: 0 auto;
+            width: 16mm;
+        }
+
+        .classic-wave .cw-back-sign-image img {
+            display: block;
+            height: 100%;
+            object-fit: contain;
+            width: 100%;
+        }
+
+        .classic-wave .cw-back-sign-line {
+            border-top: 0.22mm solid #8a8a8a;
+            margin: 0 auto 0.35mm;
+            width: 16mm;
+        }
+
+        .classic-wave .cw-back-sign-script {
+            color: #111111;
+            font-size: 3.25mm;
+            font-style: italic;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .classic-wave .cw-back-sign-role {
+            color: #111111;
+            font-size: 1.8mm;
+            font-weight: 700;
+            margin-top: 0.35mm;
+        }
+
         .school-pride.back-face .back-accent-top:before,
         .school-pride.back-face .back-accent-bottom:before {
             background: linear-gradient(115deg, #f59e0b 0%, #fbbf24 52%, #fff7d1 52%, #fff7d1 100%);
@@ -1518,10 +1875,6 @@
         @endphp
         <div class="page">
             <div class="card {{ $card['template_key'] }} {{ $layoutMode }}">
-                @if(!empty($watermarkText))
-                    <div class="watermark">{{ $watermarkText }}</div>
-                @endif
-
                 @include(view()->exists($templateView) ? $templateView : $fallbackTemplate, [
                     'card' => $card,
                     'layoutMode' => $layoutMode,
@@ -1530,20 +1883,21 @@
         </div>
         @php
             $backTemplateView = 'tenant.students.id-cards.templates.'.$card['template_key'].'.'.$layoutMode.'-back';
+            $hasBackTemplate = view()->exists($backTemplateView);
         @endphp
-        @if(view()->exists($backTemplateView))
+        @if($hasBackTemplate)
+            <pagebreak />
             <div class="page">
                 <div class="card {{ $card['template_key'] }} {{ $layoutMode }} back-face">
-                    @if(!empty($watermarkText))
-                        <div class="watermark">{{ $watermarkText }}</div>
-                    @endif
-
                     @include($backTemplateView, [
                         'card' => $card,
                         'layoutMode' => $layoutMode,
                     ])
                 </div>
             </div>
+        @endif
+        @if(! $loop->last)
+            <pagebreak />
         @endif
     @endforeach
 </body>
