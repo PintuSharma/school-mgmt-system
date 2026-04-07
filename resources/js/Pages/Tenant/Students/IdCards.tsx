@@ -1,5 +1,5 @@
 import { Link, router, useForm } from '@inertiajs/react';
-import { Download, IdCard, ImagePlus, Lock, Save } from 'lucide-react';
+import { Download, Eye, IdCard, ImagePlus, Lock, Save } from 'lucide-react';
 import React from 'react';
 import Cropper from 'react-easy-crop';
 import type { Area } from 'react-easy-crop';
@@ -152,14 +152,30 @@ export default function StudentIdCards({
     const [showClass, setShowClass] = React.useState(true);
     const [showSession, setShowSession] = React.useState(true);
     const [showRollNumber, setShowRollNumber] = React.useState(true);
+    const [previewStudent, setPreviewStudent] = React.useState<StudentRow | null>(
+        null,
+    );
+    const [previewPdfUrl, setPreviewPdfUrl] = React.useState<string | null>(null);
+    const [previewError, setPreviewError] = React.useState<string | null>(null);
+    const [previewLoadingId, setPreviewLoadingId] = React.useState<number | null>(
+        null,
+    );
 
     const allSelected = students.length > 0 && selectedIds.length === students.length;
-    const previewStudent = students[0] ?? null;
+    const previewCardStudent = students[0] ?? null;
     const canDownloadPreview = !payment.is_unlocked && selectedIds.length === 1;
 
     React.useEffect(() => {
         setSettingsData(settings);
     }, [setSettingsData, settings]);
+
+    React.useEffect(() => {
+        return () => {
+            if (previewPdfUrl) {
+                URL.revokeObjectURL(previewPdfUrl);
+            }
+        };
+    }, [previewPdfUrl]);
 
     const toggleStudent = (studentId: number) => {
         setSelectedIds((current) =>
@@ -216,6 +232,83 @@ export default function StudentIdCards({
         router.visit(routes.checkout);
     };
 
+    const closePreview = () => {
+        if (previewPdfUrl) {
+            URL.revokeObjectURL(previewPdfUrl);
+        }
+
+        setPreviewStudent(null);
+        setPreviewPdfUrl(null);
+        setPreviewError(null);
+        setPreviewLoadingId(null);
+    };
+
+    const openStudentPreview = async (student: StudentRow) => {
+        const csrf =
+            document
+                .querySelector('meta[name="csrf-token"]')
+                ?.getAttribute('content') ?? '';
+
+        const formData = new FormData();
+        formData.append('_token', csrf);
+        formData.append('template_key', templateKey);
+        formData.append('language_mode', languageMode);
+        formData.append('layout_mode', layoutMode);
+        formData.append('show_class', showClass ? '1' : '0');
+        formData.append('show_session', showSession ? '1' : '0');
+        formData.append('show_roll_number', showRollNumber ? '1' : '0');
+        formData.append('student_ids[]', String(student.id));
+
+        if (previewPdfUrl) {
+            URL.revokeObjectURL(previewPdfUrl);
+        }
+
+        setPreviewStudent(student);
+        setPreviewPdfUrl(null);
+        setPreviewError(null);
+        setPreviewLoadingId(student.id);
+
+        try {
+            const response = await fetch(routes.download, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': csrf,
+                    'X-Requested-With': 'XMLHttpRequest',
+                    Accept: 'application/pdf, application/json',
+                },
+                body: formData,
+            });
+
+            const contentType = response.headers.get('content-type') ?? '';
+
+            if (!response.ok || !contentType.includes('application/pdf')) {
+                if (contentType.includes('application/json')) {
+                    const payload = (await response.json()) as {
+                        message?: string;
+                    };
+
+                    throw new Error(
+                        payload.message || 'Unable to load ID card preview.',
+                    );
+                }
+
+                throw new Error('Unable to load ID card preview.');
+            }
+
+            const blob = await response.blob();
+            setPreviewPdfUrl(URL.createObjectURL(blob));
+        } catch (error) {
+            console.error(error);
+            setPreviewError(
+                error instanceof Error
+                    ? error.message
+                    : 'Unable to load ID card preview.',
+            );
+        } finally {
+            setPreviewLoadingId(null);
+        }
+    };
+
     return (
         <div className="space-y-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -246,7 +339,7 @@ export default function StudentIdCards({
             >
                 <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
                     <PreviewCard
-                        student={previewStudent}
+                        student={previewCardStudent}
                         schoolName={settingsForm.data.school_name}
                         schoolContact={settingsForm.data.school_contact}
                         watermarkText={payment.watermark_text}
@@ -544,6 +637,9 @@ export default function StudentIdCards({
                                     <th className="px-4 py-3 font-semibold">
                                         NIC / APAAR
                                     </th>
+                                    <th className="px-4 py-3 font-semibold">
+                                        ID Card
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-[var(--dashboard-line)] bg-white/80">
@@ -605,6 +701,25 @@ export default function StudentIdCards({
                                                         'No APAAR ID'}
                                                 </div>
                                             </td>
+                                            <td className="px-4 py-3">
+                                                <button
+                                                    type="button"
+                                                    className="inline-flex items-center justify-center rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] p-2 text-[var(--dashboard-heading)] no-underline transition hover:opacity-90"
+                                                    title={`View ID card for ${student.name}`}
+                                                    aria-label={`View ID card for ${student.name}`}
+                                                    onClick={() =>
+                                                        openStudentPreview(
+                                                            student,
+                                                        )
+                                                    }
+                                                    disabled={
+                                                        previewLoadingId ===
+                                                        student.id
+                                                    }
+                                                >
+                                                    <Eye className="size-4" />
+                                                </button>
+                                            </td>
                                         </tr>
                                     );
                                 })}
@@ -613,6 +728,70 @@ export default function StudentIdCards({
                     </div>
                 </div>
             </DashboardSection>
+
+            <Dialog
+                open={Boolean(previewStudent)}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        closePreview();
+                    }
+                }}
+            >
+                <DialogContent className="max-w-5xl rounded-[28px] p-0 sm:max-w-5xl [&>button]:right-5 [&>button]:top-5">
+                    <div className="overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-slate-950 text-white">
+                        <DialogHeader className="border-b border-white/10 px-6 py-5 text-left">
+                            <DialogTitle className="text-xl font-semibold text-white">
+                                {previewStudent?.name || 'Student'} ID Card Preview
+                            </DialogTitle>
+                            <DialogDescription className="text-sm leading-6 text-slate-300">
+                                Showing the same PDF card preview for the current template, language, and layout settings.
+                            </DialogDescription>
+                        </DialogHeader>
+
+                        <div className="bg-slate-900 px-6 py-6">
+                            <div className="flex min-h-[70vh] items-center justify-center overflow-hidden rounded-[24px] border border-white/10 bg-white">
+                                {previewLoadingId ? (
+                                    <div className="px-6 text-center text-sm text-slate-600">
+                                        Loading ID card preview...
+                                    </div>
+                                ) : previewError ? (
+                                    <div className="px-6 text-center text-sm text-rose-600">
+                                        {previewError}
+                                    </div>
+                                ) : previewPdfUrl ? (
+                                    <iframe
+                                        src={previewPdfUrl}
+                                        title={`${previewStudent?.name || 'Student'} ID card preview`}
+                                        className="h-[70vh] w-full"
+                                    />
+                                ) : null}
+                            </div>
+                        </div>
+
+                        <DialogFooter className="border-t border-white/10 bg-black/20 px-6 py-5 sm:justify-between">
+                            <button
+                                type="button"
+                                className="inline-flex items-center justify-center rounded-[16px] border border-white/15 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+                                onClick={closePreview}
+                            >
+                                Close
+                            </button>
+                            {previewPdfUrl ? (
+                                <a
+                                    href={previewPdfUrl}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="inline-flex items-center justify-center rounded-[16px] bg-white px-5 py-3 text-sm font-semibold text-slate-950 no-underline transition hover:opacity-95"
+                                >
+                                    Open in new tab
+                                </a>
+                            ) : (
+                                <div />
+                            )}
+                        </DialogFooter>
+                    </div>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
