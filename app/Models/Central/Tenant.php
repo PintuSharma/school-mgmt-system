@@ -30,4 +30,9 @@ class Tenant extends BaseTenant implements TenantWithDatabase
     {
         return $this->hasMany(PaymentTransaction::class);
     }
+
+    public function schoolChats(): HasMany
+    {
+        return $this->hasMany(SchoolChat::class);
+    }
 }

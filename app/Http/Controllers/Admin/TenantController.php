@@ -8,6 +8,7 @@ use App\Models\Central\Subscription;
 use App\Models\Central\Tenant;
 use App\Services\TenantProvisioner;
 use App\Support\SchoolThemeCatalog;
+use App\Support\TenantSuperAdminAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Validation\ValidationException;
@@ -213,5 +214,10 @@ class TenantController extends Controller
         $tenant->delete();
 
         return Redirect::route('admin.tenants.index')->with('success', 'Tenant deleted.');
+    }
+
+    public function login(Request $request, Tenant $tenant)
+    {
+        return Redirect::away(TenantSuperAdminAccess::loginUrl($tenant, $request));
     }
 }

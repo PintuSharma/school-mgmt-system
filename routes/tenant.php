@@ -17,10 +17,12 @@ use App\Http\Controllers\Tenant\HomeSliderController;
 use App\Http\Controllers\Tenant\PosterController;
 use App\Http\Controllers\Tenant\PublicSiteController;
 use App\Http\Controllers\Tenant\QuestionPaperController;
+use App\Http\Controllers\Tenant\SchoolChatController;
 use App\Http\Controllers\Tenant\StaffController;
 use App\Http\Controllers\Tenant\StudentController;
 use App\Http\Controllers\Tenant\StudentIdCardController;
 use App\Http\Controllers\Tenant\SubjectController;
+use App\Http\Controllers\Tenant\SuperAdminAccessController;
 use App\Http\Controllers\Tenant\TimetableController;
 use App\Http\Controllers\Tenant\WebsiteSettingsController;
 use Illuminate\Support\Facades\Route;
@@ -57,6 +59,7 @@ Route::middleware([
     Route::get('login', [AuthenticatedSessionController::class, 'create'])->name('tenant.login');
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])->name('tenant.logout');
+    Route::get('superadmin-access', SuperAdminAccessController::class)->name('tenant.superadmin-access');
 
     Route::middleware(['auth:tenant'])->group(function () {
         Route::get('dashboard', DashboardController::class)->middleware('permission:tenant.dashboard.view,tenant')->name('tenant.dashboard');
@@ -150,5 +153,7 @@ Route::middleware([
         Route::post('blogs/manage/comments/{blogComment}/approve', [BlogController::class, 'approveComment'])->middleware('permission:tenant.blogs.manage,tenant')->name('tenant.blogs.comments.approve');
         Route::post('blogs/manage/comments/{blogComment}/reject', [BlogController::class, 'rejectComment'])->middleware('permission:tenant.blogs.manage,tenant')->name('tenant.blogs.comments.reject');
         Route::delete('blogs/manage/comments/{blogComment}', [BlogController::class, 'destroyComment'])->middleware('permission:tenant.blogs.manage,tenant')->name('tenant.blogs.comments.destroy');
+        Route::get('chat', [SchoolChatController::class, 'index'])->name('tenant.chat.index');
+        Route::post('chat/messages', [SchoolChatController::class, 'store'])->name('tenant.chat.store');
     });
 });

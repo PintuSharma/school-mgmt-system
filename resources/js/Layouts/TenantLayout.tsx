@@ -11,6 +11,7 @@ import {
     GraduationCap,
     LayoutDashboard,
     Megaphone,
+    MessageSquare,
     MonitorPlay,
     Presentation,
     Settings2,
@@ -128,6 +129,11 @@ const navLinks = [
         icon: Presentation,
         permissions: ['tenant.posters.view'],
         feature: 'poster-studio',
+    },
+    {
+        href: '/chat',
+        label: 'Support Chat',
+        icon: MessageSquare,
     },
 ];
 

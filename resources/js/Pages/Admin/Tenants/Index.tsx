@@ -16,9 +16,18 @@ type Tenant = {
 
 type IndexProps = {
     tenants: Tenant[];
+    auth: {
+        user?: {
+            permissions?: string[];
+        };
+    };
 };
 
-export default function TenantIndex({ tenants }: IndexProps) {
+export default function TenantIndex({ tenants, auth }: IndexProps) {
+    const permissions = auth.user?.permissions ?? [];
+    const canManageTenants = permissions.includes('admin.tenants.manage');
+    const canLoginToSchools = permissions.includes('admin.tenants.login');
+
     return (
         <div className="row g-4">
             <div className="col-12">
@@ -37,14 +46,16 @@ export default function TenantIndex({ tenants }: IndexProps) {
                                     database provisioning.
                                 </p>
                             </div>
-                            <div>
-                                <Link
-                                    href={admin.tenants.create().url}
-                                    className="inline-flex w-full items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-2.5 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-lg transition hover:opacity-95 sm:w-auto"
-                                >
-                                    Create tenant
-                                </Link>
-                            </div>
+                            {canManageTenants ? (
+                                <div>
+                                    <Link
+                                        href={admin.tenants.create().url}
+                                        className="inline-flex w-full items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-2.5 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-lg transition hover:opacity-95 sm:w-auto"
+                                    >
+                                        Create tenant
+                                    </Link>
+                                </div>
+                            ) : null}
                         </div>
 
                         <DataTable
@@ -78,44 +89,60 @@ export default function TenantIndex({ tenants }: IndexProps) {
                                     key: 'actions',
                                     render: (tenant: Tenant) => (
                                         <div className="flex flex-wrap gap-2">
-                                            <Link
-                                                href={
-                                                    admin.tenants.edit({
-                                                        tenant: tenant.id,
-                                                    }).url
-                                                }
-                                                className="inline-flex rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
-                                            >
-                                                Edit
-                                            </Link>
-                                            <Link
-                                                href={`/admin/tenants/${tenant.id}/home-slider`}
-                                                className="inline-flex rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
-                                            >
-                                                Slider
-                                            </Link>
-                                            <Link
-                                                href={
-                                                    admin.tenants.destroy({
-                                                        tenant: tenant.id,
-                                                    }).url
-                                                }
-                                                method="delete"
-                                                as="button"
-                                                className="inline-flex rounded-[12px] border border-rose-300/70 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 no-underline dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200"
-                                                type="button"
-                                                onClick={(event) => {
-                                                    if (
-                                                        !confirm(
-                                                            `Delete tenant "${tenant.name}"?`,
-                                                        )
-                                                    ) {
-                                                        event.preventDefault();
+                                            {canManageTenants ? (
+                                                <Link
+                                                    href={
+                                                        admin.tenants.edit({
+                                                            tenant: tenant.id,
+                                                        }).url
                                                     }
-                                                }}
-                                            >
-                                                Delete
-                                            </Link>
+                                                    className="inline-flex rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
+                                                >
+                                                    Edit
+                                                </Link>
+                                            ) : null}
+                                            {canLoginToSchools ? (
+                                                <a
+                                                    href={`/admin/tenants/${tenant.id}/login`}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="inline-flex rounded-[12px] border border-emerald-300/70 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 no-underline dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200"
+                                                >
+                                                    School Login
+                                                </a>
+                                            ) : null}
+                                            {canManageTenants ? (
+                                                <Link
+                                                    href={`/admin/tenants/${tenant.id}/home-slider`}
+                                                    className="inline-flex rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
+                                                >
+                                                    Slider
+                                                </Link>
+                                            ) : null}
+                                            {canManageTenants ? (
+                                                <Link
+                                                    href={
+                                                        admin.tenants.destroy({
+                                                            tenant: tenant.id,
+                                                        }).url
+                                                    }
+                                                    method="delete"
+                                                    as="button"
+                                                    className="inline-flex rounded-[12px] border border-rose-300/70 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 no-underline dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200"
+                                                    type="button"
+                                                    onClick={(event) => {
+                                                        if (
+                                                            !confirm(
+                                                                `Delete tenant "${tenant.name}"?`,
+                                                            )
+                                                        ) {
+                                                            event.preventDefault();
+                                                        }
+                                                    }}
+                                                >
+                                                    Delete
+                                                </Link>
+                                            ) : null}
                                         </div>
                                     ),
                                 },

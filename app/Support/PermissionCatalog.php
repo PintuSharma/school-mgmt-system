@@ -15,11 +15,19 @@ class PermissionCatalog
     {
         return [
             'admin.dashboard.view',
+            'admin.tenants.view',
             'admin.tenants.manage',
+            'admin.tenants.login',
             'admin.plans.manage',
             'admin.blogs.manage',
             'admin.school-website-requests.manage',
             'admin.announcements.manage',
+            'admin.communication-settings.manage',
+            'admin.features.manage',
+            'admin.payments.view',
+            'admin.reports.view',
+            'admin.chat.view',
+            'admin.chat.send',
         ];
     }
 
@@ -30,6 +38,12 @@ class PermissionCatalog
     {
         return [
             'super-admin' => self::centralPermissions(),
+            'support-admin' => [
+                'admin.tenants.view',
+                'admin.tenants.login',
+                'admin.chat.view',
+                'admin.chat.send',
+            ],
         ];
     }
 

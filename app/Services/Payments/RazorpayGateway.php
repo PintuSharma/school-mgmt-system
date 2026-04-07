@@ -57,6 +57,25 @@ class RazorpayGateway
     }
 
     /**
+     * @return array<string, mixed>
+     */
+    public function refundPayment(string $paymentId, string $amount, ?string $reason = null): array
+    {
+        $response = $this->client()->post('/payments/'.$paymentId.'/refund', array_filter([
+            'amount' => $this->amountInSubunits($amount),
+            'notes' => array_filter([
+                'reason' => $reason,
+            ]),
+        ], fn (mixed $value) => $value !== null));
+
+        if ($response->failed()) {
+            throw new RuntimeException($response->json('error.description') ?: 'Unable to create Razorpay refund.');
+        }
+
+        return $response->json();
+    }
+
+    /**
      * @param array<string, mixed> $payload
      */
     public function verifySignature(array $payload): bool

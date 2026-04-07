@@ -176,6 +176,52 @@ class PaymentService
         return $this->fulfill($transaction->fresh());
     }
 
+    public function refundTransaction(PaymentTransaction $transaction, int $refundedBy, ?string $reason = null): PaymentTransaction
+    {
+        if ($transaction->status !== 'paid') {
+            throw new RuntimeException('Only paid transactions can be refunded.');
+        }
+
+        if ($transaction->refund_status === 'refunded') {
+            throw new RuntimeException('This transaction has already been refunded.');
+        }
+
+        if (blank($transaction->gateway_payment_id)) {
+            throw new RuntimeException('Gateway payment id is missing, so refund cannot be sent.');
+        }
+
+        try {
+            $refund = $this->gateway->refundPayment(
+                (string) $transaction->gateway_payment_id,
+                (string) $transaction->amount,
+                $reason,
+            );
+
+            $transaction->update([
+                'status' => 'refunded',
+                'refund_status' => 'refunded',
+                'refund_amount' => $transaction->amount,
+                'refund_reference' => (string) Arr::get($refund, 'id'),
+                'refund_payload' => $refund,
+                'refund_reason' => $reason,
+                'refund_error' => null,
+                'refunded_by' => $refundedBy,
+                'refunded_at' => now(),
+            ]);
+        } catch (Throwable $exception) {
+            $transaction->update([
+                'refund_status' => 'failed',
+                'refund_reason' => $reason,
+                'refund_error' => $exception->getMessage(),
+                'refunded_by' => $refundedBy,
+            ]);
+
+            throw $exception;
+        }
+
+        return $transaction->fresh();
+    }
+
     public function fulfill(PaymentTransaction $transaction): PaymentTransaction
     {
         if ($transaction->status !== 'paid') {

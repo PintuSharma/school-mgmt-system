@@ -7,9 +7,12 @@ use App\Http\Controllers\Admin\BlogController;
 use App\Http\Controllers\Admin\FeatureController;
 use App\Http\Controllers\Admin\PlanController;
 use App\Http\Controllers\Admin\PaymentController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\SchoolChatController;
 use App\Http\Controllers\Admin\SchoolWebsiteRequestController;
 use App\Http\Controllers\Admin\TenantController;
 use App\Http\Controllers\Admin\TenantHomeSliderController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
 
@@ -17,48 +20,70 @@ Route::middleware(['web', 'central.domain', 'auth'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-        Route::get('/', DashboardController::class)->name('dashboard');
+        Route::get('/', function (Request $request) {
+            $user = $request->user();
+
+            if ($user?->can('admin.dashboard.view')) {
+                return app(DashboardController::class)();
+            }
+
+            if ($user?->can('admin.tenants.view')) {
+                return redirect()->route('admin.tenants.index');
+            }
+
+            if ($user?->can('admin.chat.view')) {
+                return redirect()->route('admin.chat.index');
+            }
+
+            abort(403);
+        })->name('dashboard');
         Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
-        Route::get('school-website-requests', [SchoolWebsiteRequestController::class, 'index'])->name('school-website-requests.index');
-        Route::get('school-website-requests/{schoolWebsiteRequest}/edit', [SchoolWebsiteRequestController::class, 'edit'])->name('school-website-requests.edit');
-        Route::post('school-website-requests/{schoolWebsiteRequest}/approve', [SchoolWebsiteRequestController::class, 'approve'])->name('school-website-requests.approve');
-        Route::get('announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
-        Route::post('announcements', [AnnouncementController::class, 'store'])->name('announcements.store');
-        Route::get('communication-settings', [CommunicationSettingController::class, 'edit'])->name('communication-settings.edit');
-        Route::patch('communication-settings', [CommunicationSettingController::class, 'update'])->name('communication-settings.update');
-        Route::get('tenants', [TenantController::class, 'index'])->name('tenants.index');
-        Route::get('tenants/create', [TenantController::class, 'create'])->name('tenants.create');
-        Route::post('tenants', [TenantController::class, 'store'])->name('tenants.store');
-        Route::get('tenants/{tenant}/edit', [TenantController::class, 'edit'])->name('tenants.edit');
-        Route::patch('tenants/{tenant}', [TenantController::class, 'update'])->name('tenants.update');
-        Route::get('tenants/{tenant}/home-slider', [TenantHomeSliderController::class, 'edit'])->name('tenants.home-sliders.edit');
-        Route::patch('tenants/{tenant}/home-slider', [TenantHomeSliderController::class, 'update'])->name('tenants.home-sliders.update');
-        Route::delete('tenants/{tenant}', [TenantController::class, 'destroy'])->name('tenants.destroy');
-        Route::get('plans', [PlanController::class, 'index'])->name('plans.index');
-        Route::post('plans', [PlanController::class, 'store'])->name('plans.store');
-        Route::get('plans/{plan}/edit', [PlanController::class, 'edit'])->name('plans.edit');
-        Route::patch('plans/{plan}', [PlanController::class, 'update'])->name('plans.update');
-        Route::delete('plans/{plan}', [PlanController::class, 'destroy'])->name('plans.destroy');
-        Route::get('payments', [PaymentController::class, 'index'])->name('payments.index');
-        Route::patch('payments/products/{paymentProduct}', [PaymentController::class, 'updateProduct'])->name('payments.products.update');
-        Route::get('features', [FeatureController::class, 'index'])->name('features.index');
-        Route::post('features', [FeatureController::class, 'store'])->name('features.store');
-        Route::get('features/{feature}/edit', [FeatureController::class, 'edit'])->name('features.edit');
-        Route::patch('features/{feature}', [FeatureController::class, 'update'])->name('features.update');
-        Route::delete('features/{feature}', [FeatureController::class, 'destroy'])->name('features.destroy');
-        Route::get('blogs', [BlogController::class, 'index'])->name('blogs.index');
-        Route::get('blogs/create', [BlogController::class, 'create'])->name('blogs.create');
-        Route::post('blogs', [BlogController::class, 'store'])->name('blogs.store');
-        Route::get('blogs/{blogPost}/edit', [BlogController::class, 'edit'])->name('blogs.edit');
-        Route::patch('blogs/{blogPost}', [BlogController::class, 'update'])->name('blogs.update');
-        Route::delete('blogs/{blogPost}', [BlogController::class, 'destroy'])->name('blogs.destroy');
-        Route::post('blogs/categories', [BlogController::class, 'storeCategory'])->name('blogs.categories.store');
-        Route::patch('blogs/categories/{blogCategory}', [BlogController::class, 'updateCategory'])->name('blogs.categories.update');
-        Route::delete('blogs/categories/{blogCategory}', [BlogController::class, 'destroyCategory'])->name('blogs.categories.destroy');
-        Route::post('blogs/tags', [BlogController::class, 'storeTag'])->name('blogs.tags.store');
-        Route::patch('blogs/tags/{blogTag}', [BlogController::class, 'updateTag'])->name('blogs.tags.update');
-        Route::delete('blogs/tags/{blogTag}', [BlogController::class, 'destroyTag'])->name('blogs.tags.destroy');
-        Route::post('blogs/comments/{blogComment}/approve', [BlogController::class, 'approveComment'])->name('blogs.comments.approve');
-        Route::post('blogs/comments/{blogComment}/reject', [BlogController::class, 'rejectComment'])->name('blogs.comments.reject');
-        Route::delete('blogs/comments/{blogComment}', [BlogController::class, 'destroyComment'])->name('blogs.comments.destroy');
+        Route::get('school-website-requests', [SchoolWebsiteRequestController::class, 'index'])->middleware('permission:admin.school-website-requests.manage')->name('school-website-requests.index');
+        Route::get('school-website-requests/{schoolWebsiteRequest}/edit', [SchoolWebsiteRequestController::class, 'edit'])->middleware('permission:admin.school-website-requests.manage')->name('school-website-requests.edit');
+        Route::post('school-website-requests/{schoolWebsiteRequest}/approve', [SchoolWebsiteRequestController::class, 'approve'])->middleware('permission:admin.school-website-requests.manage')->name('school-website-requests.approve');
+        Route::get('announcements', [AnnouncementController::class, 'index'])->middleware('permission:admin.announcements.manage')->name('announcements.index');
+        Route::post('announcements', [AnnouncementController::class, 'store'])->middleware('permission:admin.announcements.manage')->name('announcements.store');
+        Route::get('communication-settings', [CommunicationSettingController::class, 'edit'])->middleware('permission:admin.communication-settings.manage')->name('communication-settings.edit');
+        Route::patch('communication-settings', [CommunicationSettingController::class, 'update'])->middleware('permission:admin.communication-settings.manage')->name('communication-settings.update');
+        Route::get('tenants', [TenantController::class, 'index'])->middleware('permission:admin.tenants.view')->name('tenants.index');
+        Route::get('tenants/create', [TenantController::class, 'create'])->middleware('permission:admin.tenants.manage')->name('tenants.create');
+        Route::post('tenants', [TenantController::class, 'store'])->middleware('permission:admin.tenants.manage')->name('tenants.store');
+        Route::get('tenants/{tenant}/edit', [TenantController::class, 'edit'])->middleware('permission:admin.tenants.manage')->name('tenants.edit');
+        Route::patch('tenants/{tenant}', [TenantController::class, 'update'])->middleware('permission:admin.tenants.manage')->name('tenants.update');
+        Route::get('tenants/{tenant}/login', [TenantController::class, 'login'])->middleware('permission:admin.tenants.login')->name('tenants.login');
+        Route::get('tenants/{tenant}/home-slider', [TenantHomeSliderController::class, 'edit'])->middleware('permission:admin.tenants.manage')->name('tenants.home-sliders.edit');
+        Route::patch('tenants/{tenant}/home-slider', [TenantHomeSliderController::class, 'update'])->middleware('permission:admin.tenants.manage')->name('tenants.home-sliders.update');
+        Route::delete('tenants/{tenant}', [TenantController::class, 'destroy'])->middleware('permission:admin.tenants.manage')->name('tenants.destroy');
+        Route::get('plans', [PlanController::class, 'index'])->middleware('permission:admin.plans.manage')->name('plans.index');
+        Route::post('plans', [PlanController::class, 'store'])->middleware('permission:admin.plans.manage')->name('plans.store');
+        Route::get('plans/{plan}/edit', [PlanController::class, 'edit'])->middleware('permission:admin.plans.manage')->name('plans.edit');
+        Route::patch('plans/{plan}', [PlanController::class, 'update'])->middleware('permission:admin.plans.manage')->name('plans.update');
+        Route::delete('plans/{plan}', [PlanController::class, 'destroy'])->middleware('permission:admin.plans.manage')->name('plans.destroy');
+        Route::get('payments', [PaymentController::class, 'index'])->middleware('permission:admin.payments.view')->name('payments.index');
+        Route::patch('payments/products/{paymentProduct}', [PaymentController::class, 'updateProduct'])->middleware('permission:admin.payments.view')->name('payments.products.update');
+        Route::get('reports', [ReportController::class, 'index'])->middleware('permission:admin.reports.view')->name('reports.index');
+        Route::get('reports/transactions', [ReportController::class, 'transactions'])->middleware('permission:admin.reports.view')->name('reports.transactions');
+        Route::post('reports/transactions/{paymentTransaction}/refund', [ReportController::class, 'refund'])->middleware('permission:admin.reports.view')->name('reports.transactions.refund');
+        Route::get('chat', [SchoolChatController::class, 'index'])->middleware('permission:admin.chat.view')->name('chat.index');
+        Route::post('chat/{tenant}/messages', [SchoolChatController::class, 'store'])->middleware('permission:admin.chat.send')->name('chat.store');
+        Route::get('features', [FeatureController::class, 'index'])->middleware('permission:admin.features.manage')->name('features.index');
+        Route::post('features', [FeatureController::class, 'store'])->middleware('permission:admin.features.manage')->name('features.store');
+        Route::get('features/{feature}/edit', [FeatureController::class, 'edit'])->middleware('permission:admin.features.manage')->name('features.edit');
+        Route::patch('features/{feature}', [FeatureController::class, 'update'])->middleware('permission:admin.features.manage')->name('features.update');
+        Route::delete('features/{feature}', [FeatureController::class, 'destroy'])->middleware('permission:admin.features.manage')->name('features.destroy');
+        Route::get('blogs', [BlogController::class, 'index'])->middleware('permission:admin.blogs.manage')->name('blogs.index');
+        Route::get('blogs/create', [BlogController::class, 'create'])->middleware('permission:admin.blogs.manage')->name('blogs.create');
+        Route::post('blogs', [BlogController::class, 'store'])->middleware('permission:admin.blogs.manage')->name('blogs.store');
+        Route::get('blogs/{blogPost}/edit', [BlogController::class, 'edit'])->middleware('permission:admin.blogs.manage')->name('blogs.edit');
+        Route::patch('blogs/{blogPost}', [BlogController::class, 'update'])->middleware('permission:admin.blogs.manage')->name('blogs.update');
+        Route::delete('blogs/{blogPost}', [BlogController::class, 'destroy'])->middleware('permission:admin.blogs.manage')->name('blogs.destroy');
+        Route::post('blogs/categories', [BlogController::class, 'storeCategory'])->middleware('permission:admin.blogs.manage')->name('blogs.categories.store');
+        Route::patch('blogs/categories/{blogCategory}', [BlogController::class, 'updateCategory'])->middleware('permission:admin.blogs.manage')->name('blogs.categories.update');
+        Route::delete('blogs/categories/{blogCategory}', [BlogController::class, 'destroyCategory'])->middleware('permission:admin.blogs.manage')->name('blogs.categories.destroy');
+        Route::post('blogs/tags', [BlogController::class, 'storeTag'])->middleware('permission:admin.blogs.manage')->name('blogs.tags.store');
+        Route::patch('blogs/tags/{blogTag}', [BlogController::class, 'updateTag'])->middleware('permission:admin.blogs.manage')->name('blogs.tags.update');
+        Route::delete('blogs/tags/{blogTag}', [BlogController::class, 'destroyTag'])->middleware('permission:admin.blogs.manage')->name('blogs.tags.destroy');
+        Route::post('blogs/comments/{blogComment}/approve', [BlogController::class, 'approveComment'])->middleware('permission:admin.blogs.manage')->name('blogs.comments.approve');
+        Route::post('blogs/comments/{blogComment}/reject', [BlogController::class, 'rejectComment'])->middleware('permission:admin.blogs.manage')->name('blogs.comments.reject');
+        Route::delete('blogs/comments/{blogComment}', [BlogController::class, 'destroyComment'])->middleware('permission:admin.blogs.manage')->name('blogs.comments.destroy');
     });

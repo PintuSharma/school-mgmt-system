@@ -42,6 +42,14 @@ class PaymentTransaction extends Model
         'paid_at',
         'fulfilled_at',
         'fulfillment_error',
+        'refund_status',
+        'refund_amount',
+        'refund_reference',
+        'refund_payload',
+        'refund_reason',
+        'refund_error',
+        'refunded_by',
+        'refunded_at',
     ];
 
     protected $casts = [
@@ -50,6 +58,9 @@ class PaymentTransaction extends Model
         'meta' => 'array',
         'paid_at' => 'datetime',
         'fulfilled_at' => 'datetime',
+        'refund_amount' => 'decimal:2',
+        'refund_payload' => 'array',
+        'refunded_at' => 'datetime',
     ];
 
     protected static function booted(): void
