@@ -30,6 +30,8 @@ class Student extends BaseModel
         'photo_url',
         'class_roll_no',
         'exam_roll_number',
+        'academic_stream',
+        'subject_pattern',
         'total_working_days',
         'total_attendance',
         'category',

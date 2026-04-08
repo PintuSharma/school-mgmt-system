@@ -53,6 +53,12 @@ class FeatureSeeder extends Seeder
                 'sort_order' => 70,
             ],
             [
+                'name' => 'Marks Entry System',
+                'slug' => 'marks-entry-system',
+                'description' => 'Enter examination marks manually or import multilingual subject-wise marks through Excel.',
+                'sort_order' => 75,
+            ],
+            [
                 'name' => 'Final Exam Seating Arrangement',
                 'slug' => 'final-exam-seating-arrangement',
                 'description' => 'Generate organized exam hall seating plans for final assessments.',

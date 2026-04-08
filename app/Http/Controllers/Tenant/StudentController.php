@@ -260,6 +260,8 @@ class StudentController extends Controller
             'late_status' => $student->late_status ?? '',
             'class_roll_no' => $student->class_roll_no ?? '',
             'exam_roll_number' => $student->exam_roll_number ?? '',
+            'academic_stream' => $student->academic_stream ?? 'all',
+            'subject_pattern' => $student->subject_pattern ?? '',
             'total_working_days' => $student->total_working_days !== null ? (string) $student->total_working_days : '',
             'total_attendance' => $student->total_attendance !== null ? (string) $student->total_attendance : '',
             'category' => $student->category ?? '',
@@ -300,6 +302,8 @@ class StudentController extends Controller
             'late_status' => '',
             'class_roll_no' => '',
             'exam_roll_number' => '',
+            'academic_stream' => 'all',
+            'subject_pattern' => '',
             'total_working_days' => '',
             'total_attendance' => '',
             'category' => '',
@@ -364,6 +368,8 @@ class StudentController extends Controller
             'late_status' => ['nullable', 'string', 'max:255'],
             'class_roll_no' => ['nullable', 'string', 'max:255'],
             'exam_roll_number' => ['nullable', 'string', 'max:255'],
+            'academic_stream' => ['nullable', 'in:arts,commerce,science,all'],
+            'subject_pattern' => ['nullable', 'string', 'max:255'],
             'total_working_days' => ['nullable', 'integer', 'min:0'],
             'total_attendance' => ['nullable', 'integer', 'min:0'],
             'category' => ['nullable', 'string', 'max:255'],
@@ -409,6 +415,8 @@ class StudentController extends Controller
             'late_status' => $this->cleanString($payload['late_status'] ?? null),
             'class_roll_no' => $this->cleanString($payload['class_roll_no'] ?? null),
             'exam_roll_number' => $this->cleanString($payload['exam_roll_number'] ?? null),
+            'academic_stream' => $this->normalizeAcademicStream($payload['academic_stream'] ?? null),
+            'subject_pattern' => $this->cleanString($payload['subject_pattern'] ?? null),
             'total_working_days' => $this->normalizeInteger($payload['total_working_days'] ?? null),
             'total_attendance' => $this->normalizeInteger($payload['total_attendance'] ?? null),
             'category' => $this->cleanString($payload['category'] ?? null),
@@ -447,6 +455,8 @@ class StudentController extends Controller
             'dob' => ['nullable'],
             'class_roll_no' => ['nullable', 'string', 'max:255'],
             'exam_roll_number' => ['nullable', 'string', 'max:255'],
+            'academic_stream' => ['nullable', 'string', 'max:50'],
+            'subject_pattern' => ['nullable', 'string', 'max:255'],
             'total_working_days' => ['nullable'],
             'total_attendance' => ['nullable'],
             'category' => ['nullable', 'string', 'max:255'],
@@ -487,6 +497,8 @@ class StudentController extends Controller
             'apaar_id' => $this->cleanString($row['apaar_id'] ?? null),
             'class_roll_no' => $this->cleanString($row['class_roll_no'] ?? null),
             'exam_roll_number' => $this->cleanString($row['exam_roll_number'] ?? null),
+            'academic_stream' => $this->normalizeAcademicStream($row['academic_stream'] ?? ($row['stream'] ?? null)),
+            'subject_pattern' => $this->cleanString($row['subject_pattern'] ?? ($row['pattern'] ?? null)),
             'total_working_days' => $this->normalizeInteger($row['total_working_days'] ?? null),
             'total_attendance' => $this->normalizeInteger($row['total_attendance'] ?? null),
             'category' => $this->cleanString($row['category'] ?? null),
@@ -716,6 +728,15 @@ class StudentController extends Controller
     protected function cleanPhone(mixed $value): ?string
     {
         return $this->cleanString(is_scalar($value) ? (string) $value : null);
+    }
+
+    protected function normalizeAcademicStream(mixed $value): ?string
+    {
+        $stream = strtolower((string) ($this->cleanString($value) ?? ''));
+
+        return in_array($stream, ['arts', 'commerce', 'science', 'all'], true)
+            ? $stream
+            : null;
     }
 
     /**

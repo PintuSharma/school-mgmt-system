@@ -13,6 +13,7 @@ import {
     Megaphone,
     MessageSquare,
     MonitorPlay,
+    NotebookPen,
     Presentation,
     Settings2,
     Trophy,
@@ -93,6 +94,13 @@ const navLinks = [
         label: 'Exams',
         icon: FileText,
         permissions: ['tenant.exams.view'],
+    },
+    {
+        href: '/marks',
+        label: 'Marks Entry',
+        icon: NotebookPen,
+        permissions: ['tenant.marks.view'],
+        feature: 'marks-entry-system',
     },
     {
         href: '/board-results/manage',

@@ -14,6 +14,7 @@ use App\Http\Controllers\Tenant\FacilityController;
 use App\Http\Controllers\Tenant\FeaturePaymentController;
 use App\Http\Controllers\Tenant\FeeController;
 use App\Http\Controllers\Tenant\HomeSliderController;
+use App\Http\Controllers\Tenant\MarkEntryController;
 use App\Http\Controllers\Tenant\PosterController;
 use App\Http\Controllers\Tenant\PublicSiteController;
 use App\Http\Controllers\Tenant\QuestionPaperController;
@@ -97,11 +98,18 @@ Route::middleware([
         Route::get('classes/create', [ClassController::class, 'create'])->middleware('role_or_permission:admin|tenant.classes.manage,tenant')->name('tenant.classes.create');
         Route::post('classes', [ClassController::class, 'store'])->middleware('role_or_permission:admin|tenant.classes.manage,tenant')->name('tenant.classes.store');
         Route::get('subjects', [SubjectController::class, 'index'])->middleware('permission:tenant.subjects.view,tenant')->name('tenant.subjects.index');
+        Route::post('subjects', [SubjectController::class, 'store'])->middleware('role_or_permission:admin|tenant.subjects.manage,tenant')->name('tenant.subjects.store');
         Route::get('attendance', [AttendanceController::class, 'index'])->middleware('permission:tenant.attendance.view,tenant')->name('tenant.attendance.index');
         Route::get('announcements', [AnnouncementController::class, 'index'])->middleware('permission:tenant.announcements.view,tenant')->name('tenant.announcements.index');
         Route::post('announcements', [AnnouncementController::class, 'store'])->middleware('permission:tenant.announcements.manage,tenant')->name('tenant.announcements.store');
         Route::get('fees', [FeeController::class, 'index'])->middleware('permission:tenant.fees.view,tenant')->name('tenant.fees.index');
         Route::get('exams', [ExamController::class, 'index'])->middleware('permission:tenant.exams.view,tenant')->name('tenant.exams.index');
+        Route::middleware(['tenant.feature:marks-entry-system'])->group(function () {
+            Route::get('marks', [MarkEntryController::class, 'index'])->middleware('permission:tenant.marks.view,tenant')->name('tenant.marks.index');
+            Route::post('marks/assessments', [MarkEntryController::class, 'storeAssessment'])->middleware('role_or_permission:admin|tenant.marks.manage,tenant')->name('tenant.marks.assessments.store');
+            Route::post('marks/save', [MarkEntryController::class, 'save'])->middleware('role_or_permission:admin|tenant.marks.manage,tenant')->name('tenant.marks.save');
+            Route::post('marks/import', [MarkEntryController::class, 'import'])->middleware('role_or_permission:admin|tenant.marks.manage,tenant')->name('tenant.marks.import');
+        });
         Route::middleware(['tenant.feature:board-result-live-fetch'])->group(function () {
             Route::get('board-results/manage', [BoardResultController::class, 'index'])->middleware('permission:tenant.board-results.view,tenant')->name('tenant.board-results.index');
             Route::post('board-results/manage/import', [BoardResultController::class, 'import'])->middleware('role_or_permission:admin|tenant.board-results.manage,tenant')->name('tenant.board-results.import');

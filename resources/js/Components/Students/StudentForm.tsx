@@ -22,6 +22,8 @@ type StudentFormValues = {
     late_status: string;
     class_roll_no: string;
     exam_roll_number: string;
+    academic_stream: string;
+    subject_pattern: string;
     total_working_days: string;
     total_attendance: string;
     category: string;
@@ -118,7 +120,8 @@ export default function StudentForm({
                             form.transform((data) => ({
                                 ...data,
                                 _method: 'patch',
-                            })).post(submitUrl, {
+                            }));
+                            form.post(submitUrl, {
                                 forceFormData: true,
                             });
                             return;
@@ -238,6 +241,24 @@ export default function StudentForm({
                             form.setData('exam_roll_number', value)
                         }
                         error={form.errors.exam_roll_number}
+                    />
+                    <SelectField
+                        label="Academic Stream"
+                        value={form.data.academic_stream}
+                        onChange={(value) =>
+                            form.setData('academic_stream', value)
+                        }
+                        error={form.errors.academic_stream}
+                        options={['all', 'arts', 'commerce', 'science']}
+                        placeholder="Select stream"
+                    />
+                    <Field
+                        label="Subject Pattern"
+                        value={form.data.subject_pattern}
+                        onChange={(value) =>
+                            form.setData('subject_pattern', value)
+                        }
+                        error={form.errors.subject_pattern}
                     />
                     <Field
                         label="Total Working Days"
@@ -407,7 +428,9 @@ export default function StudentForm({
                                 <button
                                     type="button"
                                     className="inline-flex items-center justify-center rounded-[12px] border border-[var(--dashboard-line)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)]"
-                                    onClick={() => photoInputRef.current?.click()}
+                                    onClick={() =>
+                                        photoInputRef.current?.click()
+                                    }
                                 >
                                     {photoPreviewUrl
                                         ? 'Change photo'

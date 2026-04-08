@@ -12,6 +12,7 @@ class TenantFeatureAccess
     public const FINAL_EXAM_SEATING_ARRANGEMENT = 'final-exam-seating-arrangement';
     public const TIMETABLE_GENERATOR = 'timetable-generator';
     public const POSTER_STUDIO = 'poster-studio';
+    public const MARKS_ENTRY_SYSTEM = 'marks-entry-system';
 
     public static function featuresForCurrentTenant(): array
     {

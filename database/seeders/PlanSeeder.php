@@ -20,6 +20,7 @@ class PlanSeeder extends Seeder
                     'attendance-fees-automation',
                     'priority-support',
                     'question-paper-generator',
+                    'marks-entry-system',
                     'final-exam-seating-arrangement',
                     'timetable-generator',
                     'poster-studio',
@@ -31,7 +32,7 @@ class PlanSeeder extends Seeder
                 'slug' => 'launch',
                 'price' => 49,
                 'description' => 'Starter pack for new schools.',
-                'features' => ['student-management', 'basic-reporting', 'single-admin', 'board-result-live-fetch'],
+                'features' => ['student-management', 'basic-reporting', 'single-admin', 'marks-entry-system', 'board-result-live-fetch'],
             ],
         ];
 
