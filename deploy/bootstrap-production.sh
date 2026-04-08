@@ -13,9 +13,16 @@ APP_GROUP="${APP_GROUP:-www-data}"
 DOMAIN="${DOMAIN:-example.com}"
 PHP_VERSION="${PHP_VERSION:-8.4}"
 NODE_SETUP_URL="${NODE_SETUP_URL:-https://deb.nodesource.com/setup_current.x}"
-MYSQL_DB="${MYSQL_DB:-school_mgmt}"
-MYSQL_USER="${MYSQL_USER:-school_mgmt}"
-MYSQL_PASSWORD="${MYSQL_PASSWORD:-change-me-now}"
+CENTRAL_DB_HOST="${CENTRAL_DB_HOST:-127.0.0.1}"
+CENTRAL_DB_PORT="${CENTRAL_DB_PORT:-3306}"
+CENTRAL_DB_DATABASE="${CENTRAL_DB_DATABASE:-school_mgmt_central}"
+CENTRAL_DB_USERNAME="${CENTRAL_DB_USERNAME:-school_mgmt}"
+CENTRAL_DB_PASSWORD="${CENTRAL_DB_PASSWORD:-change-me-now}"
+TENANT_DB_HOST="${TENANT_DB_HOST:-127.0.0.1}"
+TENANT_DB_PORT="${TENANT_DB_PORT:-3306}"
+TENANT_DB_DATABASE="${TENANT_DB_DATABASE:-tenant_template}"
+TENANT_DB_USERNAME="${TENANT_DB_USERNAME:-school_mgmt}"
+TENANT_DB_PASSWORD="${TENANT_DB_PASSWORD:-change-me-now}"
 ENABLE_SSL="${ENABLE_SSL:-0}"
 RUN_MIGRATIONS="${RUN_MIGRATIONS:-0}"
 INSTALL_MYSQL="${INSTALL_MYSQL:-1}"
@@ -29,6 +36,17 @@ SUPERVISOR_TMP_DIR="/tmp/school-mgmt-bootstrap"
 
 log() {
     printf '\n[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$1"
+}
+
+set_env_value() {
+    local key="$1"
+    local value="$2"
+
+    if grep -q "^${key}=" "$APP_ENV_FILE"; then
+        sed -i "s#^${key}=.*#${key}=${value}#g" "$APP_ENV_FILE"
+    else
+        printf '%s=%s\n' "$key" "$value" >> "$APP_ENV_FILE"
+    fi
 }
 
 require_app_path() {
@@ -122,10 +140,13 @@ install_mysql() {
     systemctl enable mysql
     systemctl restart mysql
 
-    log "Creating MySQL database and user"
-    mysql -e "CREATE DATABASE IF NOT EXISTS \`${MYSQL_DB}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-    mysql -e "CREATE USER IF NOT EXISTS '${MYSQL_USER}'@'localhost' IDENTIFIED BY '${MYSQL_PASSWORD}';"
-    mysql -e "GRANT ALL PRIVILEGES ON \`${MYSQL_DB}\`.* TO '${MYSQL_USER}'@'localhost'; FLUSH PRIVILEGES;"
+    log "Creating MySQL central and tenant template databases"
+    mysql -e "CREATE DATABASE IF NOT EXISTS \`${CENTRAL_DB_DATABASE}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+    mysql -e "CREATE DATABASE IF NOT EXISTS \`${TENANT_DB_DATABASE}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+    mysql -e "CREATE USER IF NOT EXISTS '${CENTRAL_DB_USERNAME}'@'localhost' IDENTIFIED BY '${CENTRAL_DB_PASSWORD}';"
+    mysql -e "CREATE USER IF NOT EXISTS '${TENANT_DB_USERNAME}'@'localhost' IDENTIFIED BY '${TENANT_DB_PASSWORD}';"
+    mysql -e "GRANT ALL PRIVILEGES ON \`${CENTRAL_DB_DATABASE}\`.* TO '${CENTRAL_DB_USERNAME}'@'localhost';"
+    mysql -e "GRANT ALL PRIVILEGES ON \`${TENANT_DB_DATABASE}\`.* TO '${TENANT_DB_USERNAME}'@'localhost'; FLUSH PRIVILEGES;"
 }
 
 install_redis() {
@@ -175,26 +196,33 @@ prepare_app_env() {
         exit 1
     fi
 
-    sed -i "s#^APP_ENV=.*#APP_ENV=production#g" "$APP_ENV_FILE" || true
-    sed -i "s#^APP_DEBUG=.*#APP_DEBUG=false#g" "$APP_ENV_FILE" || true
-    sed -i "s#^APP_URL=.*#APP_URL=https://${DOMAIN}#g" "$APP_ENV_FILE" || true
+    set_env_value "APP_ENV" "production"
+    set_env_value "APP_DEBUG" "false"
+    set_env_value "APP_URL" "https://${DOMAIN}"
+    set_env_value "DB_CONNECTION" "central"
+    set_env_value "TENANCY_CENTRAL_CONNECTION" "central"
+    set_env_value "TENANCY_TENANT_TEMPLATE_CONNECTION" "mysql"
 
     if [[ "$INSTALL_MYSQL" == "1" ]]; then
-        sed -i "s#^DB_CONNECTION=.*#DB_CONNECTION=mysql#g" "$APP_ENV_FILE" || true
-        sed -i "s#^DB_HOST=.*#DB_HOST=127.0.0.1#g" "$APP_ENV_FILE" || true
-        sed -i "s#^DB_PORT=.*#DB_PORT=3306#g" "$APP_ENV_FILE" || true
-        sed -i "s#^DB_DATABASE=.*#DB_DATABASE=${MYSQL_DB}#g" "$APP_ENV_FILE" || true
-        sed -i "s#^DB_USERNAME=.*#DB_USERNAME=${MYSQL_USER}#g" "$APP_ENV_FILE" || true
-        sed -i "s#^DB_PASSWORD=.*#DB_PASSWORD=${MYSQL_PASSWORD}#g" "$APP_ENV_FILE" || true
+        set_env_value "CENTRAL_DB_HOST" "${CENTRAL_DB_HOST}"
+        set_env_value "CENTRAL_DB_PORT" "${CENTRAL_DB_PORT}"
+        set_env_value "CENTRAL_DB_DATABASE" "${CENTRAL_DB_DATABASE}"
+        set_env_value "CENTRAL_DB_USERNAME" "${CENTRAL_DB_USERNAME}"
+        set_env_value "CENTRAL_DB_PASSWORD" "${CENTRAL_DB_PASSWORD}"
+        set_env_value "TENANT_DB_HOST" "${TENANT_DB_HOST}"
+        set_env_value "TENANT_DB_PORT" "${TENANT_DB_PORT}"
+        set_env_value "TENANT_DB_DATABASE" "${TENANT_DB_DATABASE}"
+        set_env_value "TENANT_DB_USERNAME" "${TENANT_DB_USERNAME}"
+        set_env_value "TENANT_DB_PASSWORD" "${TENANT_DB_PASSWORD}"
     fi
 
     if [[ "$INSTALL_REDIS" == "1" ]]; then
-        sed -i "s#^CACHE_STORE=.*#CACHE_STORE=redis#g" "$APP_ENV_FILE" || true
-        sed -i "s#^QUEUE_CONNECTION=.*#QUEUE_CONNECTION=redis#g" "$APP_ENV_FILE" || true
-        sed -i "s#^SESSION_DRIVER=.*#SESSION_DRIVER=redis#g" "$APP_ENV_FILE" || true
-        sed -i "s#^REDIS_HOST=.*#REDIS_HOST=127.0.0.1#g" "$APP_ENV_FILE" || true
-        sed -i "s#^REDIS_PASSWORD=.*#REDIS_PASSWORD=null#g" "$APP_ENV_FILE" || true
-        sed -i "s#^REDIS_PORT=.*#REDIS_PORT=6379#g" "$APP_ENV_FILE" || true
+        set_env_value "CACHE_STORE" "redis"
+        set_env_value "QUEUE_CONNECTION" "redis"
+        set_env_value "SESSION_DRIVER" "redis"
+        set_env_value "REDIS_HOST" "127.0.0.1"
+        set_env_value "REDIS_PASSWORD" "null"
+        set_env_value "REDIS_PORT" "6379"
     fi
 
     if ! grep -q '^REVERB_APP_HOST=' "$APP_ENV_FILE"; then
@@ -208,9 +236,7 @@ REVERB_APP_PORT=8080
 EOF
     fi
 
-    if ! grep -q '^BROADCAST_CONNECTION=' "$APP_ENV_FILE"; then
-        printf '\nBROADCAST_CONNECTION=reverb\n' >> "$APP_ENV_FILE"
-    fi
+    set_env_value "BROADCAST_CONNECTION" "reverb"
 
     chown "$APP_USER:$APP_GROUP" "$APP_ENV_FILE"
     chmod 640 "$APP_ENV_FILE"
