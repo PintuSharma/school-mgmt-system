@@ -30,6 +30,7 @@ type HomeProps = {
         register?: string;
         dashboard: string;
     };
+    recentBlogs: BlogPostPreview[];
     school: null | {
         id: string;
         name: string;
@@ -72,6 +73,17 @@ type SchoolProfile = {
     }>;
     facilities: string[];
     announcements: string[];
+    blog_posts: BlogPostPreview[];
+};
+
+type BlogPostPreview = {
+    title: string;
+    slug: string;
+    category: string;
+    excerpt: string;
+    date: string;
+    author: string;
+    image: string | null;
 };
 
 export default function Home({
@@ -80,6 +92,7 @@ export default function Home({
     canRegister,
     authenticated,
     links,
+    recentBlogs,
     school,
 }: HomeProps) {
     const isTenant = context === 'tenant' && Boolean(school?.profile);
@@ -112,9 +125,11 @@ export default function Home({
         programs: [],
         facilities: [],
         announcements: [],
+        blog_posts: [],
     };
     const displayName = isTenant ? profile.name : 'School MS Platform';
     const theme = profile.theme;
+    const blogPosts = isTenant ? profile.blog_posts : recentBlogs;
 
     const platformFeatures = [
         'Super admin creates and manages multiple schools from one platform',
@@ -224,6 +239,9 @@ export default function Home({
                         </a>
                         <a href="#facilities" className="hover:text-foreground">
                             Facilities
+                        </a>
+                        <a href="#blog" className="hover:text-foreground">
+                            Blog
                         </a>
                         <a
                             href={isTenant ? '#admissions' : '#platform'}
@@ -678,6 +696,87 @@ export default function Home({
                                 </Card>
                             ))}
                         </div>
+                    </div>
+                </section>
+
+                <section
+                    id="blog"
+                    className="mx-auto max-w-7xl px-6 py-8 md:py-14"
+                >
+                    <div className="flex items-end justify-between gap-6">
+                        <div>
+                            <div
+                                className="text-sm font-semibold tracking-[0.22em] uppercase"
+                                style={{ color: theme.primary }}
+                            >
+                                Blog & Stories
+                            </div>
+                            <h2 className="mt-3 text-3xl font-semibold tracking-tight">
+                                {isTenant
+                                    ? `Latest updates from ${profile.short_name}.`
+                                    : 'Recent stories from the superadmin platform.'}
+                            </h2>
+                            <p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">
+                                {isTenant
+                                    ? 'Show families and visitors what is happening across the campus with timely posts, highlights, and academic updates.'
+                                    : 'Published platform posts now appear directly on the main site so visitors can see announcements, product updates, and school website progress.'}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="mt-8 grid gap-6 md:grid-cols-3">
+                        {blogPosts.map((post, index) => (
+                            <Card
+                                key={`${post.slug}-${index}`}
+                                className="overflow-hidden rounded-[30px] border-black/5 p-0 shadow-sm"
+                            >
+                                <div
+                                    className="h-48"
+                                    style={{
+                                        background: post.image
+                                            ? `linear-gradient(180deg, rgba(12, 18, 36, 0.08), rgba(12, 18, 36, 0.34)), url(${post.image}) center/cover`
+                                            : `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})`,
+                                    }}
+                                />
+                                <div className="px-6 py-6">
+                                    <div className="flex flex-wrap items-center gap-3 text-xs font-semibold tracking-[0.16em] uppercase text-muted-foreground">
+                                        <span
+                                            className="rounded-full px-3 py-1"
+                                            style={{
+                                                backgroundColor: theme.accent,
+                                                color: theme.ink,
+                                            }}
+                                        >
+                                            {post.category}
+                                        </span>
+                                        <span className="inline-flex items-center gap-1">
+                                            <CalendarRange className="size-3.5" />
+                                            {post.date}
+                                        </span>
+                                    </div>
+                                    <h3
+                                        className="mt-4 text-xl font-semibold leading-tight"
+                                        style={{ color: theme.ink }}
+                                    >
+                                        {post.title}
+                                    </h3>
+                                    <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                                        {post.excerpt}
+                                    </p>
+                                    <div className="mt-5 flex items-center justify-between gap-4 text-sm">
+                                        <span className="text-muted-foreground">
+                                            {post.author}
+                                        </span>
+                                        <span
+                                            className="font-medium"
+                                            style={{ color: theme.primary }}
+                                        >
+                                            Latest post
+                                        </span>
+                                    </div>
+                                </div>
+                            </Card>
+                        ))}
                     </div>
                 </section>
 
