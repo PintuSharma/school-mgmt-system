@@ -36,11 +36,17 @@ class StudentController extends Controller
     {
         $canManage = $this->canManageStudents($request);
         $search = $this->cleanString($request->string('search')->toString());
+        $className = $this->cleanString($request->string('class_name')->toString());
+        $section = $this->cleanString($request->string('section')->toString());
+        $hasActiveFilters = $search !== null || $className !== null || $section !== null;
 
         $students = Student::query()
             ->with('schoolClass:id,name,section')
             ->leftJoin('classes', 'students.class_id', '=', 'classes.id')
             ->select('students.*')
+            ->when(! $hasActiveFilters, fn (Builder $query) => $query->whereRaw('1 = 0'))
+            ->when($className !== null, fn (Builder $query) => $query->where('classes.name', $className))
+            ->when($section !== null, fn (Builder $query) => $query->where('classes.section', $section))
             ->when($search !== null, function ($query) use ($search): void {
                 $query->where(function ($studentQuery) use ($search): void {
                     $studentQuery
@@ -70,7 +76,12 @@ class StudentController extends Controller
             'can_manage' => $canManage,
             'filters' => [
                 'search' => $search ?? '',
+                'class_name' => $className ?? '',
+                'section' => $section ?? '',
+                'has_active_filters' => $hasActiveFilters,
             ],
+            'class_options' => $this->classFilterOptions(),
+            'section_options' => $this->sectionFilterOptions($className),
             'expected_headers' => [
                 'Class',
                 'Section',
@@ -340,6 +351,54 @@ class StudentController extends Controller
             ->map(fn (SchoolClass $class) => [
                 'value' => $class->id,
                 'label' => trim($class->name.' '.($class->section ? '- '.$class->section : '')),
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return array<int, array<string, string>>
+     */
+    protected function classFilterOptions(): array
+    {
+        return SchoolClass::query()
+            ->select('name')
+            ->whereNotNull('name')
+            ->where('name', '!=', '')
+            ->orderByRaw(
+                "CASE
+                    WHEN COALESCE(NULLIF(grade_en, ''), NULLIF(name_en, ''), NULLIF(grade, ''), name) REGEXP '^[0-9]+'
+                        THEN CAST(COALESCE(NULLIF(grade_en, ''), NULLIF(name_en, ''), NULLIF(grade, ''), name) AS UNSIGNED)
+                    ELSE 999
+                END"
+            )
+            ->orderByRaw("COALESCE(NULLIF(grade_en, ''), NULLIF(name_en, ''), NULLIF(grade, ''), name)")
+            ->distinct()
+            ->get()
+            ->map(fn (SchoolClass $class) => [
+                'value' => $class->name,
+                'label' => $class->name,
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return array<int, array<string, string>>
+     */
+    protected function sectionFilterOptions(?string $className = null): array
+    {
+        return SchoolClass::query()
+            ->select('section')
+            ->when($className !== null, fn (Builder $query) => $query->where('name', $className))
+            ->whereNotNull('section')
+            ->where('section', '!=', '')
+            ->orderBy('section')
+            ->distinct()
+            ->get()
+            ->map(fn (SchoolClass $class) => [
+                'value' => $class->section,
+                'label' => $class->section,
             ])
             ->values()
             ->all();

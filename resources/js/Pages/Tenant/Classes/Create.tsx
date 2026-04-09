@@ -5,7 +5,7 @@ export default function ClassCreate(props: any) {
     return (
         <ClassForm
             title="Create class"
-            description="Add a class and optional section for this school. Use sections only when the school needs them."
+            description="Add a class for this school. New classes use sections A and B by default, and you can add more sections by entering them as a comma-separated list."
             schoolClass={props.school_class}
             submitUrl={props.submit_url}
             indexUrl={props.index_url}

@@ -21,21 +21,31 @@ class MarkEntryController extends Controller
 {
     public function index(Request $request): Response
     {
+        $selectedClass = $this->resolveSelectedClass($request);
         $filters = [
             'session_label' => $this->cleanString($request->query('session_label')) ?? $this->defaultSessionLabel(),
             'assessment_id' => $this->cleanString($request->query('assessment_id')),
-            'class_id' => $this->cleanString($request->query('class_id')),
+            'class_id' => $selectedClass?->id ? (string) $selectedClass->id : $this->cleanString($request->query('class_id')),
+            'class_name' => $this->selectedClassName($request, $selectedClass),
+            'section' => $this->selectedSectionName($request, $selectedClass),
             'stream' => $this->normalizeStream($request->query('stream')),
             'pattern' => $this->cleanString($request->query('pattern')),
         ];
 
+        $assessmentOptions = $this->assessmentOptions($filters['session_label']);
         $classes = SchoolClass::query()
             ->orderBy('name_en')
             ->orderBy('section_en')
             ->get();
 
-        $subjects = $this->subjectsQuery($filters)->get();
-        $students = $this->studentsQuery($filters)->get();
+        $availableSubjectOptions = $this->patternOptions($filters);
+        $subjects = collect();
+        $students = collect();
+
+        if ($this->shouldLoadMarkEntryData($filters)) {
+            $subjects = $this->subjectsQuery($filters)->get();
+            $students = $this->studentsQuery($filters)->get();
+        }
 
         $marksByStudent = collect();
 
@@ -51,29 +61,13 @@ class MarkEntryController extends Controller
         return Inertia::render('Tenant/Marks/Index', [
             'can_manage' => $this->canManage($request),
             'filters' => $filters,
-            'assessment_options' => MarkAssessment::query()
-                ->where('is_active', true)
-                ->orderByDesc('session_label')
-                ->orderBy('name_en')
-                ->get()
-                ->map(fn (MarkAssessment $assessment) => [
-                    'id' => $assessment->id,
-                    'session_label' => $assessment->session_label,
-                    'label_en' => trim($assessment->session_label.' - '.($assessment->name_en ?? $assessment->name)),
-                    'label_hi' => trim($assessment->session_label.' - '.($assessment->name_hi ?: $assessment->name_en ?: $assessment->name)),
-                ])
-                ->values()
-                ->all(),
-            'class_options' => $classes
-                ->map(fn (SchoolClass $class) => [
-                    'id' => $class->id,
-                    'label_en' => $this->formatClassLabel($class, 'en'),
-                    'label_hi' => $this->formatClassLabel($class, 'hi'),
-                ])
-                ->values()
-                ->all(),
-            'stream_options' => $this->streamOptions(),
-            'pattern_options' => $this->patternOptions($filters),
+            'session_options' => $this->sessionOptions($filters['session_label']),
+            'assessment_options' => $assessmentOptions,
+            'class_options' => $this->classOptions($classes),
+            'section_options' => $this->sectionOptions($classes, $filters['class_name']),
+            'class_section_map' => $this->classSectionMap($classes),
+            'stream_options' => $this->streamOptions($filters['class_name']),
+            'pattern_options' => $availableSubjectOptions,
             'subject_columns' => $subjects
                 ->map(fn (Subject $subject) => [
                     'id' => $subject->id,
@@ -127,8 +121,10 @@ class MarkEntryController extends Controller
         $validated = $request->validate([
             'session_label' => ['required', 'string', 'max:50'],
             'name_en' => ['required', 'string', 'max:255'],
-            'name_hi' => ['nullable', 'string', 'max:255'],
         ]);
+
+        $definition = collect($this->assessmentDefinitions())
+            ->firstWhere('name_en', trim((string) $validated['name_en']));
 
         MarkAssessment::updateOrCreate(
             [
@@ -137,7 +133,7 @@ class MarkEntryController extends Controller
             ],
             [
                 'name' => trim((string) $validated['name_en']),
-                'name_hi' => $this->cleanString($validated['name_hi'] ?? null),
+                'name_hi' => $definition['name_hi'] ?? null,
                 'is_active' => true,
             ],
         );
@@ -150,8 +146,8 @@ class MarkEntryController extends Controller
         $validated = $request->validate([
             'assessment_id' => ['required', 'integer', 'exists:tenant.mark_assessments,id'],
             'class_id' => ['required', 'integer', 'exists:tenant.classes,id'],
-            'stream' => ['nullable', 'in:arts,commerce,science,all'],
-            'pattern' => ['nullable', 'string', 'max:255'],
+            'stream' => ['nullable', 'in:arts,commerce,science,agriculture,all'],
+            'pattern' => ['nullable', 'string'],
             'subject_ids' => ['required', 'array', 'min:1'],
             'subject_ids.*' => ['required', 'integer', 'exists:tenant.subjects,id'],
             'entries' => ['required', 'array'],
@@ -209,8 +205,8 @@ class MarkEntryController extends Controller
         $validated = $request->validate([
             'assessment_id' => ['required', 'integer', 'exists:tenant.mark_assessments,id'],
             'class_id' => ['required', 'integer', 'exists:tenant.classes,id'],
-            'stream' => ['nullable', 'in:arts,commerce,science,all'],
-            'pattern' => ['nullable', 'string', 'max:255'],
+            'stream' => ['nullable', 'in:arts,commerce,science,agriculture,all'],
+            'pattern' => ['nullable', 'string'],
             'mark_file' => ['required', 'file', 'mimes:xlsx,csv,txt', 'max:10240'],
         ]);
 
@@ -313,14 +309,7 @@ class MarkEntryController extends Controller
                         ->orWhere('stream', 'all');
                 });
             })
-            ->when($filters['pattern'] ?? null, function ($query, $pattern): void {
-                $query->where(function ($patternQuery) use ($pattern): void {
-                    $patternQuery
-                        ->where('pattern_name_en', $pattern)
-                        ->orWhere('pattern_name', $pattern)
-                        ->orWhereNull('pattern_name_en');
-                });
-            })
+            ->when(($filters['pattern'] ?? null) && ($filters['pattern'] ?? null) !== '0', fn ($query, $subjectId) => $query->where('id', (int) $subjectId))
             ->orderBy('sort_order')
             ->orderBy('name_en');
     }
@@ -331,7 +320,6 @@ class MarkEntryController extends Controller
             ->where('is_active', true)
             ->when($filters['class_id'] ?? null, fn ($query, $classId) => $query->where('class_id', (int) $classId))
             ->when(($filters['stream'] ?? null) && ($filters['stream'] ?? null) !== 'all', fn ($query) => $query->where('academic_stream', $filters['stream']))
-            ->when($filters['pattern'] ?? null, fn ($query, $pattern) => $query->where('subject_pattern', $pattern))
             ->orderBy('class_roll_no')
             ->orderBy('first_name')
             ->orderBy('last_name');
@@ -348,20 +336,35 @@ class MarkEntryController extends Controller
         return array_values(array_unique(array_filter($headers)));
     }
 
-    protected function streamOptions(): array
+    protected function streamOptions(?string $className = null): array
     {
-        return [
+        $options = [
             ['value' => 'all', 'label_en' => 'All', 'label_hi' => 'सभी'],
             ['value' => 'arts', 'label_en' => 'Arts', 'label_hi' => 'कला'],
             ['value' => 'commerce', 'label_en' => 'Commerce', 'label_hi' => 'वाणिज्य'],
             ['value' => 'science', 'label_en' => 'Science', 'label_hi' => 'विज्ञान'],
         ];
+
+        if (in_array((string) $className, ['11', '12'], true)) {
+            $options[] = ['value' => 'agriculture', 'label_en' => 'Agriculture', 'label_hi' => 'कृषि'];
+        }
+
+        return $options;
     }
 
     protected function patternOptions(array $filters): array
     {
-        $patterns = Subject::query()
-            ->when($filters['class_id'] ?? null, fn ($query, $classId) => $query->where('class_id', (int) $classId))
+        if (($filters['class_id'] ?? null) === null) {
+            return [[
+                'value' => '',
+                'label_en' => '-Select Subject-',
+                'label_hi' => '-विषय चुनें-',
+            ]];
+        }
+
+        return Subject::query()
+            ->where('is_active', true)
+            ->where('class_id', (int) $filters['class_id'])
             ->when(($filters['stream'] ?? null) && ($filters['stream'] ?? null) !== 'all', function ($query) use ($filters) {
                 $query->where(function ($streamQuery) use ($filters): void {
                     $streamQuery
@@ -370,25 +373,165 @@ class MarkEntryController extends Controller
                         ->orWhere('stream', 'all');
                 });
             })
-            ->whereNotNull('pattern_name_en')
-            ->orderBy('pattern_name_en')
-            ->pluck('pattern_name_en')
-            ->unique()
-            ->values()
-            ->map(fn (string $pattern) => [
-                'value' => $pattern,
-                'label_en' => $pattern,
-                'label_hi' => $pattern,
+            ->orderBy('sort_order')
+            ->orderBy('name_en')
+            ->get()
+            ->map(fn (Subject $subject) => [
+                'value' => (string) $subject->id,
+                'label_en' => $subject->name_en ?? $subject->name,
+                'label_hi' => $subject->name_hi ?: $subject->name_en ?: $subject->name,
+            ])
+            ->prepend([
+                'value' => '0',
+                'label_en' => 'All',
+                'label_hi' => 'सभी',
             ])
             ->prepend([
                 'value' => '',
-                'label_en' => 'All patterns',
-                'label_hi' => 'सभी पैटर्न',
+                'label_en' => '-Select Subject-',
+                'label_hi' => '-विषय चुनें-',
             ])
             ->values()
             ->all();
+    }
 
-        return $patterns;
+    protected function classOptions(Collection $classes): array
+    {
+        return $classes
+            ->map(fn (SchoolClass $class) => [
+                'value' => (string) ($class->name_en ?? $class->name),
+                'label_en' => (string) ($class->name_en ?? $class->name),
+                'label_hi' => (string) ($class->name_hi ?: $class->name_en ?: $class->name),
+            ])
+            ->unique('value')
+            ->filter(fn (array $option) => in_array($option['value'], ['6', '7', '8', '9', '10', '11', '12'], true))
+            ->sortBy(fn (array $option) => (int) $option['value'])
+            ->values()
+            ->all();
+    }
+
+    protected function sectionOptions(Collection $classes, ?string $selectedClassName): array
+    {
+        return $classes
+            ->filter(function (SchoolClass $class) use ($selectedClassName): bool {
+                if ($selectedClassName === null) {
+                    return false;
+                }
+
+                return (string) ($class->name_en ?? $class->name) === $selectedClassName;
+            })
+            ->map(fn (SchoolClass $class) => [
+                'value' => (string) ($class->section_en ?? $class->section),
+                'label_en' => (string) ($class->section_en ?? $class->section),
+                'label_hi' => (string) ($class->section_hi ?: $class->section_en ?: $class->section),
+            ])
+            ->unique('value')
+            ->values()
+            ->all();
+    }
+
+    protected function sessionOptions(string $selectedSession): array
+    {
+        return [[
+            'value' => $selectedSession,
+            'label_en' => $selectedSession,
+            'label_hi' => $selectedSession,
+        ]];
+    }
+
+    protected function assessmentOptions(string $sessionLabel): array
+    {
+        foreach ($this->assessmentDefinitions() as $definition) {
+            MarkAssessment::query()->updateOrCreate(
+                [
+                    'session_label' => $sessionLabel,
+                    'name_en' => $definition['name_en'],
+                ],
+                [
+                    'name' => $definition['name_en'],
+                    'name_hi' => $definition['name_hi'],
+                    'is_active' => true,
+                ],
+            );
+        }
+
+        return MarkAssessment::query()
+            ->where('is_active', true)
+            ->where('session_label', $sessionLabel)
+            ->orderByRaw("FIELD(name_en, 'First Term Exam', 'Second Term Exam', 'Half Yearly Exam', 'Annual Exam', 'Third Term Exam')")
+            ->get()
+            ->map(fn (MarkAssessment $assessment) => [
+                'id' => $assessment->id,
+                'session_label' => $assessment->session_label,
+                'label_en' => $assessment->name_en ?? $assessment->name,
+                'label_hi' => $assessment->name_hi ?: $assessment->name_en ?: $assessment->name,
+            ])
+            ->values()
+            ->all();
+    }
+
+    protected function classSectionMap(Collection $classes): array
+    {
+        return $classes
+            ->mapWithKeys(fn (SchoolClass $class) => [
+                ($class->name_en ?? $class->name).'::'.($class->section_en ?? $class->section) => (string) $class->id,
+            ])
+            ->all();
+    }
+
+    protected function assessmentDefinitions(): array
+    {
+        return [
+            ['name_en' => 'First Term Exam', 'name_hi' => 'प्रथम परीक्षण'],
+            ['name_en' => 'Second Term Exam', 'name_hi' => 'द्वितीय परीक्षण'],
+            ['name_en' => 'Half Yearly Exam', 'name_hi' => 'अर्द्धवार्षिक परीक्षा'],
+            ['name_en' => 'Annual Exam', 'name_hi' => 'वार्षिक परीक्षा'],
+            ['name_en' => 'Third Term Exam', 'name_hi' => 'तृतीय परीक्षण'],
+        ];
+    }
+
+    protected function resolveSelectedClass(Request $request): ?SchoolClass
+    {
+        $classId = $this->cleanString($request->query('class_id'));
+
+        if ($classId !== null) {
+            return SchoolClass::query()->find((int) $classId);
+        }
+
+        $className = $this->cleanString($request->query('class_name'));
+        $section = $this->cleanString($request->query('section'));
+
+        if ($className === null || $section === null) {
+            return null;
+        }
+
+        return SchoolClass::query()
+            ->where(function ($query) use ($className): void {
+                $query->where('name_en', $className)
+                    ->orWhere('name', $className);
+            })
+            ->where(function ($query) use ($section): void {
+                $query->where('section_en', $section)
+                    ->orWhere('section', $section);
+            })
+            ->first();
+    }
+
+    protected function selectedClassName(Request $request, ?SchoolClass $selectedClass): ?string
+    {
+        return $this->cleanString($request->query('class_name'))
+            ?? ($selectedClass ? (string) ($selectedClass->name_en ?? $selectedClass->name) : null);
+    }
+
+    protected function selectedSectionName(Request $request, ?SchoolClass $selectedClass): ?string
+    {
+        return $this->cleanString($request->query('section'))
+            ?? ($selectedClass ? (string) ($selectedClass->section_en ?? $selectedClass->section) : null);
+    }
+
+    protected function shouldLoadMarkEntryData(array $filters): bool
+    {
+        return ($filters['class_id'] ?? null) !== null;
     }
 
     protected function subjectHeaderMap(Collection $subjects): array
@@ -490,7 +633,7 @@ class MarkEntryController extends Controller
     {
         $stream = strtolower((string) ($this->cleanString($value) ?? 'all'));
 
-        return in_array($stream, ['arts', 'commerce', 'science', 'all'], true) ? $stream : 'all';
+        return in_array($stream, ['arts', 'commerce', 'science', 'agriculture', 'all'], true) ? $stream : 'all';
     }
 
     protected function defaultSessionLabel(): string
@@ -521,6 +664,8 @@ class MarkEntryController extends Controller
             'session_label' => $payload['session_label'] ?? $assessment?->session_label,
             'assessment_id' => $payload['assessment_id'] ?? null,
             'class_id' => $payload['class_id'] ?? null,
+            'class_name' => $payload['class_name'] ?? null,
+            'section' => $payload['section'] ?? null,
             'stream' => $payload['stream'] ?? 'all',
             'pattern' => $payload['pattern'] ?? null,
         ], fn ($value) => $value !== null && $value !== '');

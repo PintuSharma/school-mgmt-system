@@ -12,8 +12,20 @@ type AssessmentOption = {
     label_hi: string;
 };
 
+type SessionOption = {
+    value: string;
+    label_en: string;
+    label_hi: string;
+};
+
 type ClassOption = {
-    id: number;
+    value: string;
+    label_en: string;
+    label_hi: string;
+};
+
+type SectionOption = {
+    value: string;
     label_en: string;
     label_hi: string;
 };
@@ -56,12 +68,16 @@ type MarksPageProps = {
         session_label: string;
         assessment_id: string | null;
         class_id: string | null;
+        class_name: string | null;
+        section: string | null;
         stream: string;
         pattern: string | null;
     };
+    session_options: SessionOption[];
     assessment_options: AssessmentOption[];
     class_options: ClassOption[];
-    stream_options: Option[];
+    section_options: SectionOption[];
+    class_section_map: Record<string, string>;
     pattern_options: Option[];
     subject_columns: SubjectColumn[];
     student_rows: StudentRow[];
@@ -77,6 +93,11 @@ type MarksPageProps = {
 const inputClassName =
     'block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/85 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-violet-400';
 
+const legacySelectClassName =
+    'h-11 w-full rounded-sm border border-[#2e5ea7] bg-white px-4 text-sm text-[#1c2f4d] shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] outline-none transition focus:border-[#4d90fe] focus:ring-2 focus:ring-[#93c5fd]';
+
+const legacyLabelClassName = 'text-[15px] font-medium text-[#111827]';
+
 function subjectLabel(subject: SubjectColumn, language: 'en' | 'hi') {
     return language === 'hi'
         ? subject.name_hi || subject.name_en
@@ -86,9 +107,11 @@ function subjectLabel(subject: SubjectColumn, language: 'en' | 'hi') {
 export default function MarksIndex({
     can_manage,
     filters,
+    session_options,
     assessment_options,
     class_options,
-    stream_options,
+    section_options,
+    class_section_map,
     pattern_options,
     subject_columns,
     student_rows,
@@ -99,6 +122,8 @@ export default function MarksIndex({
     const filterForm = useForm({
         session_label: filters.session_label,
         assessment_id: filters.assessment_id ?? '',
+        class_name: filters.class_name ?? '',
+        section: filters.section ?? '',
         class_id: filters.class_id ?? '',
         stream: filters.stream ?? 'all',
         pattern: filters.pattern ?? '',
@@ -165,13 +190,127 @@ export default function MarksIndex({
         assessmentForm.setData('session_label', filters.session_label);
     }, [filters, subject_columns, student_rows]);
 
+    React.useEffect(() => {
+        const classId =
+            filterForm.data.class_name && filterForm.data.section
+                ? class_section_map[
+                      `${filterForm.data.class_name}::${filterForm.data.section}`
+                  ] ?? ''
+                : '';
+
+        if (classId !== filterForm.data.class_id) {
+            filterForm.setData('class_id', classId);
+        }
+    }, [
+        class_section_map,
+        filterForm,
+        filterForm.data.class_id,
+        filterForm.data.class_name,
+        filterForm.data.section,
+    ]);
+
+    const selectedClassIsSeniorSecondary = ['11', '12'].includes(
+        filterForm.data.class_name,
+    );
+
+    React.useEffect(() => {
+        if (
+            !selectedClassIsSeniorSecondary &&
+            filterForm.data.stream === 'agriculture'
+        ) {
+            filterForm.setData('stream', 'all');
+        }
+    }, [filterForm, filterForm.data.stream, selectedClassIsSeniorSecondary]);
+
+    const availableSectionOptions = Object.keys(class_section_map)
+        .filter((key) => key.startsWith(`${filterForm.data.class_name}::`))
+        .map((key) => key.split('::')[1])
+        .filter(Boolean)
+        .map((value) => {
+            const matchedOption = section_options.find(
+                (option) => option.value === value,
+            );
+
+            return (
+                matchedOption ?? {
+                    value,
+                    label_en: value,
+                    label_hi: value,
+                }
+            );
+        });
+
+    const availableStreamOptions: Option[] = [
+        { value: 'all', label_en: 'All', label_hi: 'सभी' },
+        { value: 'arts', label_en: 'Arts', label_hi: 'कला' },
+        { value: 'commerce', label_en: 'Commerce', label_hi: 'वाणिज्य' },
+        { value: 'science', label_en: 'Science', label_hi: 'विज्ञान' },
+        ...(selectedClassIsSeniorSecondary
+            ? [
+                  {
+                      value: 'agriculture',
+                      label_en: 'Agriculture',
+                      label_hi: 'कृषि',
+                  },
+              ]
+            : []),
+    ];
+
+    React.useEffect(() => {
+        if (
+            filterForm.data.pattern &&
+            !pattern_options.some(
+                (option) => option.value === filterForm.data.pattern,
+            )
+        ) {
+            filterForm.setData('pattern', '');
+        }
+    }, [filterForm, filterForm.data.pattern, pattern_options]);
+
+    const hasSelectedBaseFilters = Boolean(filterForm.data.class_id);
+
+    const renderSelectOptions = (
+        options: Option[] | SessionOption[] | ClassOption[] | SectionOption[],
+    ) =>
+        options.map((option) => (
+            <option key={option.value || 'all'} value={option.value}>
+                {language === 'hi' ? option.label_hi : option.label_en}
+            </option>
+        ));
+
+    const submitFilters = (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+
+        const resolvedClassId =
+            filterForm.data.class_name && filterForm.data.section
+                ? class_section_map[
+                      `${filterForm.data.class_name}::${filterForm.data.section}`
+                  ] ?? ''
+                : '';
+
+        router.get(
+            routes.index,
+            {
+                ...filterForm.data,
+                class_id: resolvedClassId,
+                stream: selectedClassIsSeniorSecondary
+                    ? filterForm.data.stream
+                    : 'all',
+            },
+            {
+                preserveState: true,
+                preserveScroll: true,
+            },
+        );
+    };
+
     return (
         <div className="space-y-6">
             <DashboardSection
                 title="Marks Entry System"
-                subtitle="Filter by session, class, stream, pattern, and assessment, then enter marks manually or import an Excel sheet using the same subject setup."
+                subtitle="Filter by session, exam, class, section, stream, and subject, then click Show to load students for marks entry."
             >
-                <div className="mb-5 flex items-center gap-3">
+                <div className="mb-5 flex items-center justify-between gap-3">
                     <div className="inline-flex rounded-full border border-[var(--dashboard-line)] bg-white p-1">
                         {(['en', 'hi'] as const).map((option) => (
                             <button
@@ -186,168 +325,248 @@ export default function MarksIndex({
                     </div>
                 </div>
 
-                <form
-                    className="grid gap-4 lg:grid-cols-3"
-                    onSubmit={(event) => {
-                        event.preventDefault();
-                        router.get(routes.index, filterForm.data, {
-                            preserveState: true,
-                            preserveScroll: true,
-                        });
-                    }}
-                >
-                    <div>
-                        <label className="mb-2 block text-sm font-semibold">
-                            Session
-                        </label>
-                        <input
-                            className={inputClassName}
-                            value={filterForm.data.session_label}
-                            onChange={(event) =>
-                                filterForm.setData(
-                                    'session_label',
-                                    event.target.value,
-                                )
-                            }
-                            placeholder="2026-27"
-                        />
+                <div className="overflow-hidden rounded-[6px] border border-[#b7d7f4] bg-[#f7f8fb]">
+                    <div className="grid gap-4 bg-[#0f86d5] px-5 py-4 text-sm text-white lg:grid-cols-[1.6fr_1fr]">
+                        <div className="font-medium">
+                            Note:- विद्यार्थियों का परीक्षा परिणाम भरने के लिये यदि
+                            विद्यार्थी Absent तो <span className="font-bold text-[#ffef3a]">1</span>{' '}
+                            और Medical तो <span className="font-bold text-[#ffef3a]">2</span>{' '}
+                            प्रवेश करें।
+                        </div>
+                        <div className="text-left font-medium text-[#ffef3a] lg:text-right">
+                            1. Result Entry Instructions ({filterForm.data.session_label})
+                        </div>
                     </div>
 
-                    <div>
-                        <label className="mb-2 block text-sm font-semibold">
-                            Assessment
-                        </label>
-                        <select
-                            className={inputClassName}
-                            value={filterForm.data.assessment_id}
-                            onChange={(event) =>
-                                filterForm.setData(
-                                    'assessment_id',
-                                    event.target.value,
-                                )
-                            }
-                        >
-                            <option value="">Select assessment</option>
-                            {assessment_options
-                                .filter(
-                                    (option) =>
-                                        !filterForm.data.session_label ||
-                                        option.session_label ===
-                                            filterForm.data.session_label,
-                                )
-                                .map((option) => (
-                                    <option
-                                        key={option.id}
-                                        value={String(option.id)}
-                                    >
-                                        {language === 'hi'
-                                            ? option.label_hi
-                                            : option.label_en}
-                                    </option>
-                                ))}
-                        </select>
+                    <div className="border-y border-[#cfe3f7] bg-white px-5 py-8">
+                        <div className="overflow-hidden rounded-[4px] border border-[#c7d9ea]">
+                            <div className="bg-[#051f2e] px-5 py-3 text-base font-semibold text-white">
+                                Select the appropriate option
+                            </div>
+
+                            <form
+                                className="space-y-4 bg-white px-4 py-5 sm:px-6"
+                                onSubmit={submitFilters}
+                            >
+                                <div className="grid gap-4 lg:grid-cols-2">
+                                    <div className="grid items-center gap-3 md:grid-cols-[140px_minmax(0,1fr)]">
+                                        <label className={legacyLabelClassName}>
+                                            Session
+                                        </label>
+                                        <select
+                                            className={legacySelectClassName}
+                                            value={filterForm.data.session_label}
+                                            onChange={(event) =>
+                                                filterForm.setData(
+                                                    'session_label',
+                                                    event.target.value,
+                                                )
+                                            }
+                                        >
+                                            {renderSelectOptions(session_options)}
+                                        </select>
+                                    </div>
+
+                                    <div className="grid items-center gap-3 md:grid-cols-[140px_minmax(0,1fr)]">
+                                        <label className={legacyLabelClassName}>
+                                            Class
+                                        </label>
+                                        <select
+                                            className={legacySelectClassName}
+                                            value={filterForm.data.class_name}
+                                            onChange={(event) =>
+                                                filterForm.setData({
+                                                    ...filterForm.data,
+                                                    class_name:
+                                                        event.target.value,
+                                                    section: '',
+                                                    class_id: '',
+                                                    pattern: '',
+                                                    stream:
+                                                        ['11', '12'].includes(
+                                                            event.target.value,
+                                                        ) ||
+                                                        filterForm.data
+                                                            .stream !==
+                                                            'agriculture'
+                                                            ? filterForm.data
+                                                                  .stream
+                                                            : 'all',
+                                                })
+                                            }
+                                        >
+                                            <option value="">-Select Class-</option>
+                                            {renderSelectOptions(class_options)}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div className="grid gap-4 lg:grid-cols-2">
+                                    <div className="grid items-center gap-3 md:grid-cols-[140px_minmax(0,1fr)]">
+                                        <label className={legacyLabelClassName}>
+                                            Section
+                                        </label>
+                                        <select
+                                            className={legacySelectClassName}
+                                            value={filterForm.data.section}
+                                            onChange={(event) =>
+                                                filterForm.setData(
+                                                    'section',
+                                                    event.target.value,
+                                                )
+                                            }
+                                            disabled={!filterForm.data.class_name}
+                                        >
+                                            <option value="">Select Section</option>
+                                            {renderSelectOptions(
+                                                availableSectionOptions,
+                                            )}
+                                        </select>
+                                    </div>
+
+                                    <div className="grid items-center gap-3 md:grid-cols-[140px_minmax(0,1fr)]">
+                                        <label className={legacyLabelClassName}>
+                                            Pattern
+                                        </label>
+                                        <select
+                                            className={legacySelectClassName}
+                                            value={filterForm.data.pattern}
+                                            onChange={(event) =>
+                                                filterForm.setData(
+                                                    'pattern',
+                                                    event.target.value,
+                                                )
+                                            }
+                                            disabled={!filterForm.data.class_id}
+                                        >
+                                            {renderSelectOptions(
+                                                pattern_options,
+                                            )}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                {selectedClassIsSeniorSecondary ? (
+                                    <div className="grid gap-4 lg:grid-cols-2">
+                                        <div className="grid items-center gap-3 md:grid-cols-[140px_minmax(0,1fr)]">
+                                            <label className={legacyLabelClassName}>
+                                                Stream
+                                            </label>
+                                            <select
+                                                className={legacySelectClassName}
+                                                value={filterForm.data.stream}
+                                                onChange={(event) =>
+                                                    filterForm.setData(
+                                                        'stream',
+                                                        event.target.value,
+                                                    )
+                                                }
+                                            >
+                                                <option value="all">
+                                                    --Select Stream --
+                                                </option>
+                                                {renderSelectOptions(
+                                                    availableStreamOptions.filter(
+                                                        (option) =>
+                                                            option.value !==
+                                                            'all',
+                                                    ),
+                                                )}
+                                            </select>
+                                        </div>
+
+                                        <div />
+                                    </div>
+                                ) : null}
+
+                                <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
+                                    <div className="grid items-center gap-3 md:grid-cols-[140px_minmax(0,1fr)]">
+                                        <label className={legacyLabelClassName}>
+                                            Exam Accessment
+                                        </label>
+                                        <div>
+                                            <select
+                                                className={legacySelectClassName}
+                                                value={filterForm.data.assessment_id}
+                                                onChange={(event) =>
+                                                    filterForm.setData(
+                                                        'assessment_id',
+                                                        event.target.value,
+                                                    )
+                                                }
+                                            >
+                                                <option value="">
+                                                    -Select Exam -
+                                                </option>
+                                                {assessment_options.map(
+                                                    (option) => (
+                                                        <option
+                                                            key={option.id}
+                                                            value={String(
+                                                                option.id,
+                                                            )}
+                                                        >
+                                                            {language === 'hi'
+                                                                ? option.label_hi
+                                                                : option.label_en}
+                                                        </option>
+                                                    ),
+                                                )}
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex items-center justify-start gap-3 lg:justify-center">
+                                        <button
+                                            type="submit"
+                                            className="inline-flex h-10 items-center justify-center rounded-[4px] bg-[#4d8fd8] px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3b7cc4]"
+                                        >
+                                            Show
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="inline-flex h-10 items-center justify-center rounded-[4px] bg-[#58b64d] px-6 text-sm font-semibold text-white shadow-sm transition hover:bg-[#44963a]"
+                                            onClick={() => {
+                                                filterForm.setData({
+                                                    session_label:
+                                                        filters.session_label,
+                                                    assessment_id: '',
+                                                    class_name: '',
+                                                    section: '',
+                                                    class_id: '',
+                                                    stream: 'all',
+                                                    pattern: '',
+                                                });
+                                            }}
+                                        >
+                                            Reset
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
                     </div>
 
-                    <div>
-                        <label className="mb-2 block text-sm font-semibold">
-                            Class
-                        </label>
-                        <select
-                            className={inputClassName}
-                            value={filterForm.data.class_id}
-                            onChange={(event) =>
-                                filterForm.setData(
-                                    'class_id',
-                                    event.target.value,
-                                )
-                            }
-                        >
-                            <option value="">Select class</option>
-                            {class_options.map((option) => (
-                                <option
-                                    key={option.id}
-                                    value={String(option.id)}
-                                >
-                                    {language === 'hi'
-                                        ? option.label_hi
-                                        : option.label_en}
-                                </option>
-                            ))}
-                        </select>
+                    <div className="bg-[#ff120d] px-5 py-4 text-sm font-semibold text-white">
+                        आवश्यक सूचना ! विद्यार्थियों का परीक्षा परिणाम भरने के लिये
+                        रोल नं. का भरना आवश्यक है |
                     </div>
 
-                    <div>
-                        <label className="mb-2 block text-sm font-semibold">
-                            Stream
-                        </label>
-                        <select
-                            className={inputClassName}
-                            value={filterForm.data.stream}
-                            onChange={(event) =>
-                                filterForm.setData('stream', event.target.value)
-                            }
-                        >
-                            {stream_options.map((option) => (
-                                <option key={option.value} value={option.value}>
-                                    {language === 'hi'
-                                        ? option.label_hi
-                                        : option.label_en}
-                                </option>
-                            ))}
-                        </select>
+                    <div className="grid gap-4 bg-[#0f86d5] px-5 py-5 text-sm text-white lg:grid-cols-[1.4fr_1fr]">
+                        <div className="space-y-2">
+                            <div>
+                                Note:- रोल नंबर प्रविष्ट विद्यार्थियों की संख्या :
+                            </div>
+                            <div>
+                                कृपया विद्यार्थी का परीक्षा परिणाम भरने से पहले रोल
+                                नंबर की प्रविष्टि सुनिश्चित करे
+                            </div>
+                        </div>
+                        <div className="self-center text-left font-semibold text-[#ffef3a] lg:text-center">
+                            1. ENTRY OF STUDENTS ROLL NO. FOR CURRENT SESSION
+                        </div>
                     </div>
-
-                    <div>
-                        <label className="mb-2 block text-sm font-semibold">
-                            Pattern
-                        </label>
-                        <select
-                            className={inputClassName}
-                            value={filterForm.data.pattern}
-                            onChange={(event) =>
-                                filterForm.setData(
-                                    'pattern',
-                                    event.target.value,
-                                )
-                            }
-                        >
-                            {pattern_options.map((option) => (
-                                <option
-                                    key={option.value || 'all'}
-                                    value={option.value}
-                                >
-                                    {language === 'hi'
-                                        ? option.label_hi
-                                        : option.label_en}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-
-                    <div className="flex items-end gap-3">
-                        <button
-                            type="submit"
-                            className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg"
-                        >
-                            Show
-                        </button>
-                        <button
-                            type="button"
-                            className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-white px-5 py-3 text-sm font-semibold text-[var(--dashboard-heading)]"
-                            onClick={() => {
-                                filterForm.setData({
-                                    session_label: filters.session_label,
-                                    assessment_id: '',
-                                    class_id: '',
-                                    stream: 'all',
-                                    pattern: '',
-                                });
-                            }}
-                        >
-                            Reset
-                        </button>
-                    </div>
-                </form>
+                </div>
             </DashboardSection>
 
             {can_manage ? (
@@ -362,15 +581,11 @@ export default function MarksIndex({
                                 event.preventDefault();
                                 assessmentForm.post(routes.create_assessment, {
                                     preserveScroll: true,
-                                    onSuccess: () =>
-                                        assessmentForm.reset(
-                                            'name_en',
-                                            'name_hi',
-                                        ),
+                                    onSuccess: () => assessmentForm.reset('name_en'),
                                 });
                             }}
                         >
-                            <input
+                            <select
                                 className={inputClassName}
                                 value={assessmentForm.data.session_label}
                                 onChange={(event) =>
@@ -379,13 +594,18 @@ export default function MarksIndex({
                                         event.target.value,
                                     )
                                 }
-                                placeholder="Session"
-                            />
+                            >
+                                {session_options.map((option) => (
+                                    <option key={option.value} value={option.value}>
+                                        {option.label_en}
+                                    </option>
+                                ))}
+                            </select>
                             <InputError
                                 className="mt-1"
                                 message={assessmentForm.errors.session_label}
                             />
-                            <input
+                            <select
                                 className={inputClassName}
                                 value={assessmentForm.data.name_en}
                                 onChange={(event) =>
@@ -394,22 +614,25 @@ export default function MarksIndex({
                                         event.target.value,
                                     )
                                 }
-                                placeholder="Assessment name in English"
-                            />
+                            >
+                                <option value="">Select exam</option>
+                                <option value="First Term Exam">
+                                    First Term Exam
+                                </option>
+                                <option value="Second Term Exam">
+                                    Second Term Exam
+                                </option>
+                                <option value="Half Yearly Exam">
+                                    Half Yearly Exam
+                                </option>
+                                <option value="Annual Exam">Annual Exam</option>
+                                <option value="Third Term Exam">
+                                    Third Term Exam
+                                </option>
+                            </select>
                             <InputError
                                 className="mt-1"
                                 message={assessmentForm.errors.name_en}
-                            />
-                            <input
-                                className={inputClassName}
-                                value={assessmentForm.data.name_hi}
-                                onChange={(event) =>
-                                    assessmentForm.setData(
-                                        'name_hi',
-                                        event.target.value,
-                                    )
-                                }
-                                placeholder="Assessment name in Hindi"
                             />
                             <button
                                 type="submit"
@@ -470,12 +693,17 @@ export default function MarksIndex({
 
             <DashboardSection
                 title="Manual Marks Entry"
-                subtitle="The table below follows the selected class, stream, pattern, and assessment. Blank values are ignored, and saving again updates existing marks."
+                subtitle="The table below follows the selected class, section, stream, pattern, subject, and exam. Blank values are ignored, and saving again updates existing marks."
             >
-                {subject_columns.length === 0 || student_rows.length === 0 ? (
+                {!hasSelectedBaseFilters ? (
                     <div className="rounded-[20px] border border-dashed border-[var(--dashboard-line)] bg-white/70 px-5 py-8 text-center text-sm text-[var(--dashboard-muted)]">
-                        Select a class and configure subjects to begin marks
-                        entry.
+                        Select session, exam, class, section, and other filters,
+                        then click Show to load students.
+                    </div>
+                ) : subject_columns.length === 0 || student_rows.length === 0 ? (
+                    <div className="rounded-[20px] border border-dashed border-[var(--dashboard-line)] bg-white/70 px-5 py-8 text-center text-sm text-[var(--dashboard-muted)]">
+                        No students or subjects matched this class-section and
+                        subject filter.
                     </div>
                 ) : (
                     <form

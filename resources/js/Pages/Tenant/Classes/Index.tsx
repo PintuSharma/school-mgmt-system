@@ -1,7 +1,7 @@
 import DataTable from '@/Components/DataTable';
 import TenantLayout from '@/Layouts/TenantLayout';
-import { Link } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import { Link, router } from '@inertiajs/react';
+import { Plus, Trash2 } from 'lucide-react';
 import React from 'react';
 
 type ClassRow = {
@@ -16,6 +16,7 @@ type ClassRow = {
     grade_en: string | null;
     grade_hi: string | null;
     students_count: number;
+    destroy_url: string | null;
 };
 
 type ClassesProps = {
@@ -86,6 +87,47 @@ export default function ClassesIndex({
                     { label: 'Section', key: 'display_section' },
                     { label: 'Grade', key: 'display_grade' },
                     { label: 'Students', key: 'students_count' },
+                    {
+                        label: 'Action',
+                        key: 'destroy_url',
+                        render: (row: ClassRow & {
+                            display_name: string;
+                            display_section: string | null;
+                            display_grade: string | null;
+                        }) => {
+                            if (!can_manage || !row.destroy_url) {
+                                return 'NA';
+                            }
+
+                            const destroyUrl = row.destroy_url;
+
+                            return (
+                                <button
+                                    type="button"
+                                    className="inline-flex items-center gap-2 rounded-[12px] border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100"
+                                    onClick={() => {
+                                        const sectionLabel =
+                                            row.display_section || 'No Section';
+
+                                        if (
+                                            !window.confirm(
+                                                `Delete ${row.display_name} - ${sectionLabel}?`,
+                                            )
+                                        ) {
+                                            return;
+                                        }
+
+                                        router.delete(destroyUrl, {
+                                            preserveScroll: true,
+                                        });
+                                    }}
+                                >
+                                    <Trash2 className="size-3.5" />
+                                    Delete
+                                </button>
+                            );
+                        },
+                    },
                 ]}
                 rows={localizedRows}
             />

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Tenant\SchoolClass;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Redirect;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -30,6 +31,7 @@ class ClassController extends Controller
                 'grade_en' => $class->grade_en ?? $class->grade,
                 'grade_hi' => $class->grade_hi,
                 'students_count' => $class->students_count,
+                'destroy_url' => $canManage ? route('tenant.classes.destroy', $class) : null,
             ]),
             'can_manage' => $canManage,
             'routes' => [
@@ -44,7 +46,7 @@ class ClassController extends Controller
             'school_class' => [
                 'name_en' => '',
                 'name_hi' => '',
-                'section_en' => '',
+                'section_en' => 'A, B',
                 'section_hi' => '',
                 'grade_en' => '',
                 'grade_hi' => '',
@@ -66,42 +68,67 @@ class ClassController extends Controller
         ]);
 
         $name = $this->cleanString($validated['name_en'] ?? null);
-        $section = $this->cleanString($validated['section_en'] ?? null);
         $grade = $this->cleanString($validated['grade_en'] ?? null);
+        $sections = $this->normalizeSections($validated['section_en'] ?? null);
+        $sectionHindi = $this->normalizeParallelSections($validated['section_hi'] ?? null, $sections);
 
-        $exists = SchoolClass::query()
-            ->where('name_en', $name)
-            ->where(function ($query) use ($section) {
-                if ($section === null) {
-                    $query->whereNull('section_en');
+        $duplicateSections = collect($sections)
+            ->filter(function (?string $section) use ($name): bool {
+                return SchoolClass::query()
+                    ->where('name_en', $name)
+                    ->where(function ($query) use ($section) {
+                        if ($section === null) {
+                            $query->whereNull('section_en');
 
-                    return;
-                }
+                            return;
+                        }
 
-                $query->where('section_en', $section);
+                        $query->where('section_en', $section);
+                    })
+                    ->exists();
             })
-            ->exists();
+            ->map(fn (?string $section) => $section ?? 'No Section')
+            ->values();
 
-        if ($exists) {
+        if ($duplicateSections->isNotEmpty()) {
             return Redirect::back()->withErrors([
-                'section' => 'This class and section already exist.',
+                'section_en' => 'These sections already exist for this class: '.$duplicateSections->join(', '),
             ]);
         }
 
-        SchoolClass::create([
-            'name' => $name,
-            'name_en' => $name,
-            'name_hi' => $this->cleanString($validated['name_hi'] ?? null),
-            'section' => $section,
-            'section_en' => $section,
-            'section_hi' => $this->cleanString($validated['section_hi'] ?? null),
-            'grade' => $grade,
-            'grade_en' => $grade,
-            'grade_hi' => $this->cleanString($validated['grade_hi'] ?? null),
-            'teacher_id' => null,
-        ]);
+        foreach ($sections as $index => $section) {
+            SchoolClass::create([
+                'name' => $name,
+                'name_en' => $name,
+                'name_hi' => $this->cleanString($validated['name_hi'] ?? null),
+                'section' => $section,
+                'section_en' => $section,
+                'section_hi' => $sectionHindi->get($index),
+                'grade' => $grade,
+                'grade_en' => $grade,
+                'grade_hi' => $this->cleanString($validated['grade_hi'] ?? null),
+                'teacher_id' => null,
+            ]);
+        }
 
-        return Redirect::route('tenant.classes.index')->with('success', 'Class created successfully.');
+        return Redirect::route('tenant.classes.index')->with(
+            'success',
+            'Class sections created successfully: '.collect($sections)->map(fn (?string $section) => $section ?? 'No Section')->join(', '),
+        );
+    }
+
+    public function destroy(SchoolClass $schoolClass): RedirectResponse
+    {
+        if ($schoolClass->students()->exists()) {
+            return Redirect::route('tenant.classes.index')->with(
+                'error',
+                'This section cannot be deleted because students are assigned to it.',
+            );
+        }
+
+        $schoolClass->delete();
+
+        return Redirect::route('tenant.classes.index')->with('success', 'Class section deleted successfully.');
     }
 
     protected function canManageClasses(Request $request): bool
@@ -125,5 +152,48 @@ class ClassController extends Controller
         $cleaned = trim((string) $value);
 
         return $cleaned === '' ? null : $cleaned;
+    }
+
+    /**
+     * @return array<int, string|null>
+     */
+    protected function normalizeSections(mixed $value): array
+    {
+        $sections = collect(preg_split('/[\r\n,]+/', (string) ($value ?? '')))
+            ->map(fn (string $section) => $this->cleanString($section))
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        if ($sections === []) {
+            return ['A', 'B'];
+        }
+
+        return $sections;
+    }
+
+    /**
+     * @param  array<int, string|null>  $sourceSections
+     * @return Collection<int, string|null>
+     */
+    protected function normalizeParallelSections(mixed $value, array $sourceSections): Collection
+    {
+        $parallel = collect(preg_split('/[\r\n,]+/', (string) ($value ?? '')))
+            ->map(fn (string $section) => $this->cleanString($section))
+            ->filter()
+            ->values();
+
+        if ($parallel->isEmpty()) {
+            return collect($sourceSections)->map(fn () => null)->values();
+        }
+
+        if ($parallel->count() === 1) {
+            return collect($sourceSections)->map(fn () => $parallel->first())->values();
+        }
+
+        return collect($sourceSections)
+            ->map(fn ($_section, int $index) => $parallel->get($index))
+            ->values();
     }
 }

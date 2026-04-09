@@ -20,6 +20,11 @@ type Student = {
     edit_url: string;
 };
 
+type FilterOption = {
+    value: string;
+    label: string;
+};
+
 type StudentsProps = {
     students: {
         data: Student[];
@@ -39,7 +44,12 @@ type StudentsProps = {
     can_manage: boolean;
     filters: {
         search: string;
+        class_name: string;
+        section: string;
+        has_active_filters: boolean;
     };
+    class_options: FilterOption[];
+    section_options: FilterOption[];
     expected_headers: string[];
 };
 
@@ -51,12 +61,44 @@ export default function StudentIndex({
     routes,
     can_manage,
     filters,
+    class_options,
+    section_options,
     expected_headers,
 }: StudentsProps) {
     const importForm = useForm<{ student_file: File | null }>({
         student_file: null,
     });
     const [search, setSearch] = React.useState(filters.search);
+    const [className, setClassName] = React.useState(filters.class_name);
+    const [section, setSection] = React.useState(filters.section);
+
+    React.useEffect(() => {
+        setSearch(filters.search);
+        setClassName(filters.class_name);
+        setSection(filters.section);
+    }, [filters.class_name, filters.search, filters.section]);
+
+    const applyFilters = () => {
+        const payload: Record<string, string> = {};
+
+        if (className.trim()) {
+            payload.class_name = className.trim();
+        }
+
+        if (section.trim()) {
+            payload.section = section.trim();
+        }
+
+        if (search.trim()) {
+            payload.search = search.trim();
+        }
+
+        router.get(window.location.pathname, payload, {
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+        });
+    };
 
     return (
         <div className="space-y-6">
@@ -148,22 +190,18 @@ export default function StudentIndex({
 
             <DashboardSection
                 title="Student Records"
-                subtitle={`${students.total} student record${students.total === 1 ? '' : 's'} currently available for this school.`}
+                subtitle={
+                    filters.has_active_filters
+                        ? `${students.total} student record${students.total === 1 ? '' : 's'} found for the selected filter.`
+                        : 'Choose a class and optional section filter before loading student records.'
+                }
             >
                 <div className="space-y-4">
                     <form
-                        className="flex flex-col gap-3 sm:flex-row sm:items-center"
+                        className="grid gap-3 lg:grid-cols-[minmax(0,1fr),220px,220px,140px]"
                         onSubmit={(event) => {
                             event.preventDefault();
-                            router.get(
-                                window.location.pathname,
-                                search.trim() ? { search: search.trim() } : {},
-                                {
-                                    preserveState: true,
-                                    preserveScroll: true,
-                                    replace: true,
-                                },
-                            );
+                            applyFilters();
                         }}
                     >
                         <div className="relative w-full sm:max-w-xl">
@@ -186,15 +224,6 @@ export default function StudentIndex({
                                     className="absolute top-1/2 right-3 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-[var(--dashboard-muted)] transition hover:bg-[var(--dashboard-chip)] hover:text-[var(--dashboard-heading)]"
                                     onClick={() => {
                                         setSearch('');
-                                        router.get(
-                                            window.location.pathname,
-                                            {},
-                                            {
-                                                preserveState: true,
-                                                preserveScroll: true,
-                                                replace: true,
-                                            },
-                                        );
                                     }}
                                 >
                                     <X className="size-4" strokeWidth={2.25} />
@@ -202,13 +231,49 @@ export default function StudentIndex({
                             ) : null}
                         </div>
 
+                        <select
+                            className={inputClassName}
+                            value={className}
+                            onChange={(event) => {
+                                setClassName(event.target.value);
+                                setSection('');
+                            }}
+                        >
+                            <option value="">All classes</option>
+                            {class_options.map((option) => (
+                                <option key={option.value} value={option.value}>
+                                    {option.label}
+                                </option>
+                            ))}
+                        </select>
+
+                        <select
+                            className={inputClassName}
+                            value={section}
+                            onChange={(event) => setSection(event.target.value)}
+                            disabled={!className}
+                        >
+                            <option value="">All sections</option>
+                            {section_options.map((option) => (
+                                <option key={option.value} value={option.value}>
+                                    {option.label}
+                                </option>
+                            ))}
+                        </select>
+
                         <button
                             type="submit"
                             className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 sm:self-auto"
                         >
-                            Search
+                            Filter
                         </button>
                     </form>
+
+                    {!filters.has_active_filters ? (
+                        <div className="rounded-[18px] border border-dashed border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/40 px-4 py-5 text-sm text-[var(--dashboard-muted)]">
+                            Select a class first, then optionally choose a section or add a search term to load students.
+                        </div>
+                    ) : null}
 
                     <DataTable
                         columns={[

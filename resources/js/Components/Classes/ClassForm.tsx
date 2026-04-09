@@ -57,7 +57,7 @@ export default function ClassForm({
 
             <FormCard
                 title="Class details"
-                description="Manage separate English and Hindi labels for class name, section, and grade."
+                description="Manage separate English and Hindi labels for class name, section, and grade. Leave section empty to create default A and B sections, or enter multiple sections like A, B, C."
             >
                 <form
                     className="grid gap-4 md:grid-cols-2"
@@ -93,12 +93,14 @@ export default function ClassForm({
                         value={form.data.section_en}
                         onChange={(value) => form.setData('section_en', value)}
                         error={form.errors.section_en}
+                        placeholder="A, B"
                     />
                     <Field
                         label="Section (Hindi)"
                         value={form.data.section_hi}
                         onChange={(value) => form.setData('section_hi', value)}
                         error={form.errors.section_hi}
+                        placeholder="अ, ब"
                     />
                     <Field
                         label="Grade Group (English)"
@@ -139,11 +141,13 @@ function Field({
     value,
     onChange,
     error,
+    placeholder,
 }: {
     label: string;
     value: string;
     onChange: (value: string) => void;
     error?: string;
+    placeholder?: string;
 }) {
     return (
         <div>
@@ -154,6 +158,7 @@ function Field({
                 className={inputClassName}
                 type="text"
                 value={value}
+                placeholder={placeholder}
                 onChange={(event) => onChange(event.target.value)}
             />
             <InputError className="mt-2" message={error} />
