@@ -1,6 +1,8 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { CheckCircle2, CreditCard, Globe2, QrCode, ShieldCheck, Sparkles } from 'lucide-react';
 import React from 'react';
+import { DomainStatusCard } from '@/components/domain/domain-status-card';
+import { useDomainCheck } from '@/hooks/use-domain-check';
 
 type FlashProps = {
     flash?: {
@@ -48,6 +50,8 @@ export default function SchoolWebsiteRequestCreate({ plans, gateway }: Props) {
 
     const selectedPlan =
         plans.find((plan) => String(plan.id) === form.data.plan_id) ?? null;
+    const { loading: domainCheckLoading, result: domainCheckResult, refetch: refetchDomainCheck } =
+        useDomainCheck(form.data.desired_domain);
 
     return (
         <div className="min-h-screen bg-[radial-gradient(circle_at_top,#dbeafe_0%,transparent_32%),linear-gradient(180deg,#f8fafc_0%,#ecfeff_44%,#f8fafc_100%)] px-4 py-8 sm:px-6 lg:px-8">
@@ -272,6 +276,14 @@ export default function SchoolWebsiteRequestCreate({ plans, gateway }: Props) {
                                     />
                                 </div>
                                 <div className="mt-4">
+                                    <DomainStatusCard
+                                        domain={form.data.desired_domain}
+                                        loading={domainCheckLoading}
+                                        result={domainCheckResult}
+                                        onRefresh={refetchDomainCheck}
+                                    />
+                                </div>
+                                <div className="mt-4">
                                     <TextAreaField
                                         label="Message"
                                         value={form.data.message}
@@ -321,6 +333,15 @@ export default function SchoolWebsiteRequestCreate({ plans, gateway }: Props) {
                                     ? 'This plan is marked for automatic school website provisioning after successful payment, subject to domain availability.'
                                     : 'This plan takes payment first and then moves into superadmin approval before the website is provisioned.'}
                             </div>
+                            {domainCheckResult?.expires_at ? (
+                                <div className="mt-4 rounded-[20px] border border-amber-200 bg-amber-50 px-4 py-4 text-sm leading-6 text-amber-900">
+                                    Existing registration expires on{' '}
+                                    {new Date(domainCheckResult.expires_at).toLocaleString()}.
+                                    {domainCheckResult.can_renew
+                                        ? ' Renewal can continue in GoDaddy from the card above.'
+                                        : ' If you already own it outside this account, renew it from your registrar.'}
+                                </div>
+                            ) : null}
                         </div>
 
                         <div className="rounded-[30px] border border-slate-200/80 bg-white/90 p-6 shadow-sm">

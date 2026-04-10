@@ -5,20 +5,22 @@ namespace App\Http\Controllers;
 use App\Models\Central\PaymentTransaction;
 use App\Models\Central\Plan;
 use App\Models\Central\SchoolWebsiteRequest;
+use App\Services\Domains\GoDaddyDomainService;
 use App\Services\Payments\PaymentService;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
-use Throwable;
 use Inertia\Inertia;
 use Inertia\Response;
+use Throwable;
 
 class SchoolWebsiteRequestController extends Controller
 {
-    public function __construct(protected PaymentService $paymentService)
-    {
-    }
+    public function __construct(
+        protected PaymentService $paymentService,
+        protected GoDaddyDomainService $goDaddyDomainService,
+    ) {}
 
     public function create(): Response
     {
@@ -63,9 +65,11 @@ class SchoolWebsiteRequestController extends Controller
         ]);
 
         $plan = Plan::query()->findOrFail($data['plan_id']);
+        $domainStatus = $this->goDaddyDomainService->inspect($data['desired_domain']);
 
         $websiteRequest = SchoolWebsiteRequest::create([
             ...$data,
+            ...$this->goDaddyDomainService->toPersistenceAttributes($domainStatus),
             'status' => 'pending-payment',
             'payment_status' => 'pending',
             'theme_key' => $data['theme_key'] ?? $plan->default_theme_key ?? 'ocean',

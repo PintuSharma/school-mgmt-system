@@ -2,6 +2,7 @@
 
 namespace App\Models\Central;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -23,6 +24,12 @@ class SchoolWebsiteRequest extends Model
         'board',
         'location',
         'desired_domain',
+        'domain_lookup_domain',
+        'domain_status',
+        'domain_checked_at',
+        'domain_expires_at',
+        'domain_renewal_url',
+        'domain_status_meta',
         'plan_id',
         'theme_key',
         'message',
@@ -36,7 +43,10 @@ class SchoolWebsiteRequest extends Model
 
     protected $casts = [
         'approved_at' => 'datetime',
+        'domain_checked_at' => 'datetime',
+        'domain_expires_at' => 'datetime',
         'approval_payload' => 'array',
+        'domain_status_meta' => 'array',
     ];
 
     public function plan(): BelongsTo
@@ -46,7 +56,7 @@ class SchoolWebsiteRequest extends Model
 
     public function approver(): BelongsTo
     {
-        return $this->belongsTo(\App\Models\User::class, 'approved_by');
+        return $this->belongsTo(User::class, 'approved_by');
     }
 
     public function tenant(): BelongsTo

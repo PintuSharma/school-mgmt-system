@@ -1,6 +1,8 @@
 import { Link, useForm } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import FormCard from '@/Components/FormCard';
+import { DomainStatusCard } from '@/components/domain/domain-status-card';
+import { useDomainCheck } from '@/hooks/use-domain-check';
 import admin from '@/routes/admin';
 import React from 'react';
 
@@ -46,6 +48,8 @@ export default function TenantEdit({ tenant, plans, themes }: Props) {
         admission_note: tenant.admission_note ?? '',
         theme_key: tenant.theme_key ?? 'ocean',
     });
+    const { loading: domainCheckLoading, result: domainCheckResult, refetch: refetchDomainCheck } =
+        useDomainCheck(form.data.domain);
 
     return (
         <div className="row">
@@ -91,6 +95,14 @@ export default function TenantEdit({ tenant, plans, themes }: Props) {
                                     form.setData('domain', event.target.value)
                                 }
                                 placeholder="ggssmandar.test"
+                            />
+                        </div>
+                        <div className="mb-3">
+                            <DomainStatusCard
+                                domain={form.data.domain}
+                                loading={domainCheckLoading}
+                                result={domainCheckResult}
+                                onRefresh={refetchDomainCheck}
                             />
                         </div>
                         <div className="mb-3">

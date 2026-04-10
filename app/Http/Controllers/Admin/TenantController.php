@@ -11,7 +11,6 @@ use App\Support\SchoolThemeCatalog;
 use App\Support\TenantSuperAdminAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
-use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
@@ -19,9 +18,7 @@ class TenantController extends Controller
 {
     public function __construct(
         protected TenantProvisioner $tenantProvisioner,
-    )
-    {
-    }
+    ) {}
 
     public function index()
     {
@@ -158,7 +155,6 @@ class TenantController extends Controller
         validator(['domain' => $domainInput], [
             'domain' => ['required', 'string', 'max:255', $domainRule],
         ])->validate();
-
         $tenantData = $tenant->data ?? [];
         $tenantData['name'] = $data['name'];
         $tenantData['plan'] = $plan->slug;

@@ -1,6 +1,8 @@
 import { Link, useForm } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import FormCard from '@/Components/FormCard';
+import { DomainStatusCard } from '@/components/domain/domain-status-card';
+import { useDomainCheck } from '@/hooks/use-domain-check';
 import React from 'react';
 
 type Plan = {
@@ -99,6 +101,8 @@ export default function SchoolWebsiteRequestEdit({
         form.data.slug,
         databaseTemplate.suffix,
     );
+    const { loading: domainCheckLoading, result: domainCheckResult, refetch: refetchDomainCheck } =
+        useDomainCheck(form.data.domain);
 
     return (
         <div className="row g-4">
@@ -236,6 +240,14 @@ export default function SchoolWebsiteRequestEdit({
                                         )
                                     }
                                     required
+                                />
+                            </div>
+                            <div className="col-12">
+                                <DomainStatusCard
+                                    domain={form.data.domain}
+                                    loading={domainCheckLoading}
+                                    result={domainCheckResult}
+                                    onRefresh={refetchDomainCheck}
                                 />
                             </div>
                             <div className="col-md-6">

@@ -10,4 +10,8 @@ class Domain extends BaseDomain
     use HasFactory;
 
     protected $connection = 'central';
+
+    protected $casts = [
+        'is_primary' => 'boolean',
+    ];
 }

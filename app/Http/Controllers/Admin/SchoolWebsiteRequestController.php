@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Central\Plan;
 use App\Models\Central\SchoolWebsiteRequest;
+use App\Services\Domains\GoDaddyDomainService;
 use App\Services\TenantProvisioner;
 use App\Support\SchoolThemeCatalog;
 use Illuminate\Http\Request;
@@ -15,9 +16,10 @@ use Inertia\Response;
 
 class SchoolWebsiteRequestController extends Controller
 {
-    public function __construct(protected TenantProvisioner $tenantProvisioner)
-    {
-    }
+    public function __construct(
+        protected TenantProvisioner $tenantProvisioner,
+        protected GoDaddyDomainService $goDaddyDomainService,
+    ) {}
 
     public function index(): Response
     {
@@ -124,6 +126,12 @@ class SchoolWebsiteRequestController extends Controller
             'tenant_admin_email' => 'nullable|email|max:255',
             'tenant_admin_password' => 'nullable|string|max:255',
         ]);
+
+        $domainStatus = $this->goDaddyDomainService->inspect($data['domain']);
+        $schoolWebsiteRequest->update(
+            $this->goDaddyDomainService->toPersistenceAttributes($domainStatus)
+        );
+        $data['domain_status_payload'] = $domainStatus;
 
         $tenant = $this->tenantProvisioner->provision($data, $schoolWebsiteRequest, $request->user()?->id);
 

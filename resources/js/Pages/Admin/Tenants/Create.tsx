@@ -1,6 +1,8 @@
 import { Link, useForm } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import FormCard from '@/Components/FormCard';
+import { DomainStatusCard } from '@/components/domain/domain-status-card';
+import { useDomainCheck } from '@/hooks/use-domain-check';
 import admin from '@/routes/admin';
 import React from 'react';
 
@@ -69,10 +71,19 @@ export default function TenantCreate({
     const adminEmail = normalizedDomain
         ? `admin@${normalizedDomain}`
         : 'admin@school-domain';
+    const { loading: domainCheckLoading, result: domainCheckResult, refetch: refetchDomainCheck } =
+        useDomainCheck(form.data.domain);
+    const domainCheckMatchesInput =
+        domainCheckResult?.normalized_domain === normalizedDomain;
+    const domainCanBeUsedForTenant =
+        domainCheckResult?.can_use_for_tenant ?? false;
     const schoolStepComplete = Boolean(
         form.data.name && form.data.slug && form.data.plan_id,
     );
-    const domainStepComplete = Boolean(form.data.domain.trim());
+    const domainStepComplete = Boolean(form.data.domain.trim())
+        && !domainCheckLoading
+        && domainCheckMatchesInput
+        && domainCanBeUsedForTenant;
     const readyToSubmit =
         schoolStepComplete && domainStepComplete && currentStep === 4;
     const firstError = getFirstError(form.errors);
@@ -326,6 +337,30 @@ export default function TenantCreate({
                                         {adminEmail}
                                     </div>
                                 </div>
+                                <div className="mt-3">
+                                    <DomainStatusCard
+                                        domain={form.data.domain}
+                                        loading={domainCheckLoading}
+                                        result={domainCheckResult}
+                                        onRefresh={refetchDomainCheck}
+                                    />
+                                </div>
+                                {form.data.domain.trim() &&
+                                domainCheckMatchesInput &&
+                                domainCheckResult?.assigned_to_tenant ? (
+                                    <div className="alert alert-danger mt-3 mb-0">
+                                        This domain is already assigned to another tenant in this system.
+                                    </div>
+                                ) : null}
+                                {form.data.domain.trim() &&
+                                domainCheckMatchesInput &&
+                                !domainCheckLoading &&
+                                !domainCheckResult?.assigned_to_tenant &&
+                                !domainCanBeUsedForTenant ? (
+                                    <div className="alert alert-warning mt-3 mb-0">
+                                        GoDaddy could not confirm this domain yet. Please use a valid domain or recheck before continuing.
+                                    </div>
+                                ) : null}
                             </div>
                         )}
 
@@ -596,7 +631,10 @@ export default function TenantCreate({
                                     type="button"
                                     className="btn btn-primary flex-fill"
                                     onClick={goNext}
-                                    disabled={form.processing}
+                                    disabled={
+                                        form.processing
+                                        || (currentStep === 2 && !domainStepComplete)
+                                    }
                                 >
                                     Next step
                                 </button>

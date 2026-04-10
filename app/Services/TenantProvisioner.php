@@ -20,7 +20,7 @@ use Throwable;
 class TenantProvisioner
 {
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function provision(array $data, ?SchoolWebsiteRequest $websiteRequest = null, ?int $approvedBy = null): Tenant
     {

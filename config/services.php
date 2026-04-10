@@ -40,4 +40,17 @@ return [
         'key_secret' => env('RAZORPAY_KEY_SECRET'),
     ],
 
+    'godaddy' => [
+        'base_url' => env('GODADDY_BASE_URL', 'https://api.godaddy.com'),
+        'key' => env('GODADDY_API_KEY'),
+        'secret' => env('GODADDY_API_SECRET'),
+        'shopper_id' => env('GODADDY_SHOPPER_ID'),
+        'timeout' => env('GODADDY_TIMEOUT', 10),
+        'purchase_url_template' => env(
+            'GODADDY_PURCHASE_URL_TEMPLATE',
+            'https://www.godaddy.com/domainsearch/find?domainToCheck=:domain',
+        ),
+        'renew_url_template' => env('GODADDY_RENEW_URL_TEMPLATE'),
+    ],
+
 ];

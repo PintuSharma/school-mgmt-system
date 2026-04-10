@@ -6,33 +6,95 @@ use App\Models\Central\Tenant;
 use App\Models\User;
 use App\Services\TenantProvisioner;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Spatie\Permission\Middleware\PermissionMiddleware;
 
 uses(RefreshDatabase::class);
 
-test('a visitor can submit a school website request', function () {
+beforeEach(function () {
+    config()->set('services.godaddy.key', 'test-key');
+    config()->set('services.godaddy.secret', 'test-secret');
+});
+
+test('a visitor can submit a school website request with godaddy domain metadata', function () {
+    Http::fake([
+        'https://api.godaddy.com/v1/domains/available*' => Http::response([
+            'available' => false,
+        ]),
+        'https://api.godaddy.com/v1/domains/sunrise.edu' => Http::response([
+            'domain' => 'sunrise.edu',
+            'expires' => '2027-05-01T00:00:00Z',
+        ]),
+    ]);
+
+    $plan = Plan::create([
+        'name' => 'Launch',
+        'slug' => 'launch',
+        'price' => 49,
+        'description' => 'Starter plan',
+        'features' => ['Website', 'Portal'],
+        'is_active' => true,
+    ]);
+
     $response = $this->post(route('school-website-request.store'), [
         'requester_name' => 'Ravi Sharma',
         'requester_email' => 'ravi@example.com',
         'requester_phone' => '9999999999',
         'school_name' => 'Sunrise Public School',
-        'school_email' => 'office@sunrise.test',
+        'school_email' => 'office@sunrise.edu',
         'school_phone' => '8888888888',
         'board' => 'CBSE',
         'location' => 'Jaipur',
-        'desired_domain' => 'sunrise.test',
+        'desired_domain' => 'portal.sunrise.edu',
+        'plan_id' => $plan->id,
         'message' => 'Need a branded school website with admission and contact pages.',
     ]);
 
-    $response->assertRedirect(route('school-website-request.create'));
+    $websiteRequest = SchoolWebsiteRequest::query()->firstOrFail();
+
+    $response->assertRedirect(route('school-website-request.checkout', [
+        'paymentTransaction' => $websiteRequest->paymentTransactions()->firstOrFail()->uuid,
+    ]));
 
     $this->assertDatabaseHas('school_website_requests', [
         'requester_email' => 'ravi@example.com',
         'school_name' => 'Sunrise Public School',
-        'status' => 'pending',
+        'status' => 'pending-payment',
+        'payment_status' => 'pending',
+        'domain_lookup_domain' => 'sunrise.edu',
+        'domain_status' => 'registered',
     ]);
+
+    expect($websiteRequest->domain_expires_at?->toIso8601String())->toBe('2027-05-01T00:00:00+00:00');
+});
+
+test('domain check endpoint returns godaddy availability details', function () {
+    Http::fake([
+        'https://api.godaddy.com/v1/domains/available*' => Http::response([
+            'available' => true,
+        ]),
+    ]);
+
+    $response = $this->getJson(route('domain-check', [
+        'domain' => 'greenvalleyschool.com',
+    ]));
+
+    $response
+        ->assertOk()
+        ->assertJsonPath('result.normalized_domain', 'greenvalleyschool.com')
+        ->assertJsonPath('result.lookup_domain', 'greenvalleyschool.com')
+        ->assertJsonPath('result.status', 'available')
+        ->assertJsonPath('result.available', true);
 });
 
 test('an admin can approve a school website request through the provisioner', function () {
+    Http::fake([
+        'https://api.godaddy.com/v1/domains/available*' => Http::response([
+            'available' => true,
+        ]),
+    ]);
+    $this->withoutMiddleware(PermissionMiddleware::class);
+
     $user = User::factory()->create([
         'email_verified_at' => now(),
     ]);
@@ -58,12 +120,13 @@ test('an admin can approve a school website request through the provisioner', fu
         'data' => ['name' => 'Green Valley School'],
     ]);
 
-    $provisioner = \Mockery::mock(TenantProvisioner::class);
+    $provisioner = Mockery::mock(TenantProvisioner::class);
     $provisioner->shouldReceive('provision')
         ->once()
         ->withArgs(function (array $payload, SchoolWebsiteRequest $requestModel, int $approvedBy) use ($websiteRequest, $user, $plan) {
             return $payload['slug'] === 'green-valley-school'
                 && (int) $payload['plan_id'] === $plan->id
+                && ($payload['domain_status_payload']['status'] ?? null) === 'available'
                 && $requestModel->is($websiteRequest)
                 && $approvedBy === $user->id;
         })
@@ -83,14 +146,14 @@ test('an admin can approve a school website request through the provisioner', fu
     $response = $this->actingAs($user)->post(route('admin.school-website-requests.approve', $websiteRequest), [
         'name' => 'Green Valley School',
         'slug' => 'green-valley-school',
-        'domain' => 'greenvalley.test',
+        'domain' => 'greenvalley.edu',
         'plan_id' => $plan->id,
         'theme_key' => 'ocean',
         'board' => 'State Board',
         'location' => 'Udaipur',
         'principal' => 'Mrs. Patel',
         'phone' => '7777777777',
-        'email' => 'office@greenvalley.test',
+        'email' => 'office@greenvalley.edu',
         'slogan' => 'Learning for life',
         'established' => '2010',
         'overview' => 'School overview',
@@ -98,7 +161,7 @@ test('an admin can approve a school website request through the provisioner', fu
         'hero_description' => 'School website',
         'admission_note' => 'Admissions open',
         'tenant_admin_name' => 'Anita',
-        'tenant_admin_email' => 'admin@greenvalley.test',
+        'tenant_admin_email' => 'admin@greenvalley.edu',
         'tenant_admin_password' => 'password',
     ]);
 
@@ -108,5 +171,7 @@ test('an admin can approve a school website request through the provisioner', fu
         'id' => $websiteRequest->id,
         'status' => 'approved',
         'approved_tenant_id' => $tenant->id,
+        'domain_lookup_domain' => 'greenvalley.edu',
+        'domain_status' => 'available',
     ]);
 });
