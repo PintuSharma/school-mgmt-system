@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\HomeController;
+use App\Http\Controllers\CentralSiteController;
 use App\Http\Controllers\SchoolWebsiteRequestController;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Route;
@@ -14,7 +14,14 @@ Route::domain('{central_domain}')
     ->where(['central_domain' => $centralDomainPattern])
     ->middleware('central.domain')
     ->group(function () {
-        Route::get('/', HomeController::class)->name('home');
+        Route::controller(CentralSiteController::class)->group(function () {
+            Route::get('/', 'home')->name('home');
+            Route::get('/about', 'about')->name('central.about');
+            Route::get('/modules', 'modules')->name('central.modules');
+            Route::get('/facilities', 'facilities')->name('central.facilities');
+            Route::get('/blog', 'blog')->name('central.blog');
+            Route::get('/contact', 'contact')->name('central.contact');
+        });
     });
 
 Route::middleware('central.domain')->group(function () {
