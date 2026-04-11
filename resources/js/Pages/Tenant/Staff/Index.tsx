@@ -1,5 +1,6 @@
 import DataTable from '@/Components/DataTable';
 import { DashboardSection, MetricCard } from '@/Components/DashboardPrimitives';
+import Select2MultiSelect from '@/Components/Select2MultiSelect';
 import TenantLayout from '@/Layouts/TenantLayout';
 import InputError from '@/components/input-error';
 import { Link, router, useForm } from '@inertiajs/react';
@@ -326,25 +327,13 @@ function ClassTeacherAssignmentForm({
                 });
             }}
         >
-            <select
-                multiple
-                className="block min-h-28 w-full rounded-[14px] border border-[var(--dashboard-line)] bg-white/85 px-3 py-2 text-xs text-[var(--dashboard-heading)] outline-none transition focus:border-violet-400"
+            <Select2MultiSelect
+                className="block w-full rounded-[14px] border border-[var(--dashboard-line)] bg-white/85 text-xs text-[var(--dashboard-heading)]"
+                options={classOptions}
+                placeholder="Search and select classes"
                 value={form.data.class_ids}
-                onChange={(event) =>
-                    form.setData(
-                        'class_ids',
-                        Array.from(event.target.selectedOptions).map(
-                            (option) => option.value,
-                        ),
-                    )
-                }
-            >
-                {classOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                        {option.label}
-                    </option>
-                ))}
-            </select>
+                onChange={(value) => form.setData('class_ids', value)}
+            />
 
             {member.class_teacher_labels.length > 0 ? (
                 <p className="text-xs text-[var(--dashboard-muted)]">
@@ -352,7 +341,8 @@ function ClassTeacherAssignmentForm({
                 </p>
             ) : (
                 <p className="text-xs text-[var(--dashboard-muted)]">
-                    No class teacher assignment
+                    No class teacher assignment. One teacher can hold multiple
+                    classes such as Class 1 and Class 2.
                 </p>
             )}
 
