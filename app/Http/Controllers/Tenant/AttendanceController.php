@@ -104,7 +104,10 @@ class AttendanceController extends Controller
                 'name' => $class->name_en ?? $class->name,
                 'section' => $class->section_en ?? $class->section,
                 'label' => trim(($class->name_en ?? $class->name).' '.(($class->section_en ?? $class->section) ? '- '.($class->section_en ?? $class->section) : '')),
-                'is_assigned' => (bool) ($class->teacher_id && $currentStaffId === $class->teacher_id),
+                'is_assigned' => (bool) (
+                    ($class->teacher_id && $currentStaffId === $class->teacher_id)
+                    || ($class->classTeacherAssignment && $class->classTeacherAssignment->staff_id === $currentStaffId)
+                ),
             ])->values()->all(),
             'class_name_options' => $classes
                 ->map(fn (SchoolClass $class) => $class->name_en ?? $class->name)
@@ -294,9 +297,21 @@ class AttendanceController extends Controller
     protected function availableClasses($user): Collection
     {
         $query = SchoolClass::query()
-            ->with('teacher:id,name,user_id')
+            ->with(['teacher:id,name,user_id', 'classTeacherAssignment'])
             ->orderBy('name_en')
             ->orderBy('section_en');
+
+        if ($user && method_exists($user, 'hasRole') && $user->hasRole('staff')) {
+            $staffId = $this->currentStaffId($user->id);
+
+            if ($staffId) {
+                $query->where(function (Builder $builder) use ($staffId): void {
+                    $builder
+                        ->where('teacher_id', $staffId)
+                        ->orWhereHas('classTeacherAssignment', fn (Builder $assignmentQuery) => $assignmentQuery->where('staff_id', $staffId));
+                });
+            }
+        }
 
         return $query->get();
     }

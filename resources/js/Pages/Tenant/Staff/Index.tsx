@@ -25,8 +25,16 @@ type StaffMember = {
     email: string | null;
     login_email: string | null;
     has_login: boolean;
+    class_teacher_class_ids: string[];
+    class_teacher_labels: string[];
     edit_url: string;
     delete_url: string;
+    assign_classes_url: string;
+};
+
+type ClassOption = {
+    value: string;
+    label: string;
 };
 
 type Props = {
@@ -49,6 +57,7 @@ type Props = {
         create: string;
         import: string;
     };
+    class_options: ClassOption[];
     expected_headers: string[];
 };
 
@@ -59,6 +68,7 @@ export default function StaffIndex({
     staff,
     stats,
     routes,
+    class_options,
     expected_headers,
 }: Props) {
     const importForm = useForm<{ staff_file: File | null }>({
@@ -186,6 +196,16 @@ export default function StaffIndex({
                             { label: 'Subject', key: 'subject' },
                             { label: 'Mobile', key: 'mobile_no' },
                             {
+                                label: 'Class Teacher',
+                                key: 'class_teacher_labels',
+                                render: (member: StaffMember) => (
+                                    <ClassTeacherAssignmentForm
+                                        member={member}
+                                        classOptions={class_options}
+                                    />
+                                ),
+                            },
+                            {
                                 label: 'Login',
                                 key: 'has_login',
                                 render: (member: StaffMember) =>
@@ -278,6 +298,74 @@ export default function StaffIndex({
                 </div>
             </DashboardSection>
         </div>
+    );
+}
+
+function ClassTeacherAssignmentForm({
+    member,
+    classOptions,
+}: {
+    member: StaffMember;
+    classOptions: ClassOption[];
+}) {
+    const form = useForm<{ class_ids: string[] }>({
+        class_ids: member.class_teacher_class_ids ?? [],
+    });
+
+    React.useEffect(() => {
+        form.setData('class_ids', member.class_teacher_class_ids ?? []);
+    }, [member.class_teacher_class_ids]);
+
+    return (
+        <form
+            className="space-y-2"
+            onSubmit={(event) => {
+                event.preventDefault();
+                form.post(member.assign_classes_url, {
+                    preserveScroll: true,
+                });
+            }}
+        >
+            <select
+                multiple
+                className="block min-h-28 w-full rounded-[14px] border border-[var(--dashboard-line)] bg-white/85 px-3 py-2 text-xs text-[var(--dashboard-heading)] outline-none transition focus:border-violet-400"
+                value={form.data.class_ids}
+                onChange={(event) =>
+                    form.setData(
+                        'class_ids',
+                        Array.from(event.target.selectedOptions).map(
+                            (option) => option.value,
+                        ),
+                    )
+                }
+            >
+                {classOptions.map((option) => (
+                    <option key={option.value} value={option.value}>
+                        {option.label}
+                    </option>
+                ))}
+            </select>
+
+            {member.class_teacher_labels.length > 0 ? (
+                <p className="text-xs text-[var(--dashboard-muted)]">
+                    Assigned: {member.class_teacher_labels.join(', ')}
+                </p>
+            ) : (
+                <p className="text-xs text-[var(--dashboard-muted)]">
+                    No class teacher assignment
+                </p>
+            )}
+
+            <InputError className="mt-1" message={form.errors.class_ids} />
+
+            <button
+                type="submit"
+                className="inline-flex items-center rounded-[12px] bg-[var(--dashboard-button)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-button-foreground)] shadow-lg disabled:opacity-60"
+                disabled={form.processing}
+            >
+                {form.processing ? 'Saving...' : 'Save classes'}
+            </button>
+        </form>
     );
 }
 

@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use Database\Seeders\TenantRoleAndPermissionSeeder;
 use Illuminate\Database\Migrations\Migration;
+use App\Models\Central\Tenant;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Config;
@@ -38,6 +40,14 @@ return new class extends Migration
         if ($tenantExitCode !== 0) {
             throw new RuntimeException('Tenant attendance migration failed: '.trim(Artisan::output()));
         }
+
+        Tenant::query()->get()->each(function (Tenant $tenant): void {
+            $this->restoreTenantConnectionConfiguration();
+
+            $tenant->run(function (): void {
+                app(TenantRoleAndPermissionSeeder::class)->run();
+            });
+        });
 
         $this->restoreTenantConnectionConfiguration();
     }

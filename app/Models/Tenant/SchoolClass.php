@@ -8,6 +8,7 @@ use App\Models\Tenant\BaseModel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class SchoolClass extends BaseModel
 {
@@ -46,5 +47,15 @@ class SchoolClass extends BaseModel
     public function teacher(): BelongsTo
     {
         return $this->belongsTo(Staff::class, 'teacher_id');
+    }
+
+    public function classTeacherAssignment(): HasOne
+    {
+        return $this->hasOne(ClassTeacherAssignment::class, 'class_id');
+    }
+
+    public function classTeacher(): HasOne
+    {
+        return $this->hasOne(ClassTeacherAssignment::class, 'class_id')->with('staff');
     }
 }

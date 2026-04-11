@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Tenant;
 
 use App\Http\Controllers\Controller;
+use App\Models\Tenant\SchoolClass;
 use App\Models\Tenant\Staff;
 use App\Models\Tenant\User;
 use App\Support\StaffSpreadsheetImporter;
@@ -29,7 +30,7 @@ class StaffController extends Controller
     public function index(): Response
     {
         $staff = Staff::query()
-            ->with('user:id,email')
+            ->with(['user:id,email', 'classTeacherClasses:id,name,name_en,section,section_en'])
             ->orderBy('name')
             ->paginate(12)
             ->through(fn (Staff $member) => $this->staffPayload($member));
@@ -51,6 +52,16 @@ class StaffController extends Controller
                 'create' => route('tenant.staff.create'),
                 'import' => route('tenant.staff.import'),
             ],
+            'class_options' => SchoolClass::query()
+                ->orderBy('name_en')
+                ->orderBy('section_en')
+                ->get()
+                ->map(fn (SchoolClass $class) => [
+                    'value' => (string) $class->id,
+                    'label' => trim(($class->name_en ?? $class->name).' '.(($class->section_en ?? $class->section) ? '- '.($class->section_en ?? $class->section) : '')),
+                ])
+                ->values()
+                ->all(),
             'expected_headers' => [
                 'Name',
                 'EmployeeID',
@@ -218,6 +229,61 @@ class StaffController extends Controller
         return Redirect::route('tenant.staff.index')->with('success', $summary);
     }
 
+    public function updateClassTeacherAssignments(Request $request, Staff $staff): RedirectResponse
+    {
+        $validated = $request->validate([
+            'class_ids' => ['nullable', 'array'],
+            'class_ids.*' => ['integer', 'exists:classes,id'],
+        ]);
+
+        $classIds = collect($validated['class_ids'] ?? [])
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values();
+
+        DB::transaction(function () use ($staff, $classIds): void {
+            if ($classIds->isNotEmpty()) {
+                SchoolClass::query()
+                    ->whereIn('id', $classIds)
+                    ->update(['teacher_id' => $staff->id]);
+
+                DB::table('class_teacher_assignments')
+                    ->whereIn('class_id', $classIds)
+                    ->where('staff_id', '!=', $staff->id)
+                    ->delete();
+            }
+
+            DB::table('class_teacher_assignments')
+                ->where('staff_id', $staff->id)
+                ->whereNotIn('class_id', $classIds->all())
+                ->delete();
+
+            foreach ($classIds as $classId) {
+                DB::table('class_teacher_assignments')->updateOrInsert(
+                    ['class_id' => $classId],
+                    [
+                        'staff_id' => $staff->id,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ],
+                );
+            }
+
+            $removeIds = SchoolClass::query()
+                ->where('teacher_id', $staff->id)
+                ->whereNotIn('id', $classIds->all())
+                ->pluck('id');
+
+            if ($removeIds->isNotEmpty()) {
+                SchoolClass::query()
+                    ->whereIn('id', $removeIds)
+                    ->update(['teacher_id' => null]);
+            }
+        });
+
+        return Redirect::route('tenant.staff.index')->with('success', 'Class teacher assignments updated successfully.');
+    }
+
     protected function syncUserAccount(?User $user, array $validated): ?User
     {
         $email = $this->cleanString($validated['email'] ?? null);
@@ -316,8 +382,14 @@ class StaffController extends Controller
             'email' => $staff->email,
             'login_email' => $staff->user?->email,
             'has_login' => $staff->user !== null,
+            'class_teacher_class_ids' => $staff->classTeacherClasses->pluck('id')->map(fn ($id) => (string) $id)->values()->all(),
+            'class_teacher_labels' => $staff->classTeacherClasses
+                ->map(fn (SchoolClass $class) => trim(($class->name_en ?? $class->name).' '.(($class->section_en ?? $class->section) ? '- '.($class->section_en ?? $class->section) : '')))
+                ->values()
+                ->all(),
             'edit_url' => route('tenant.staff.edit', $staff),
             'delete_url' => route('tenant.staff.destroy', $staff),
+            'assign_classes_url' => route('tenant.staff.class-teacher-assignments.update', $staff),
         ];
     }
 

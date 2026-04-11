@@ -104,6 +104,7 @@ Route::middleware([
         Route::post('staff', [StaffController::class, 'store'])->middleware('permission:tenant.staff.manage,tenant')->name('tenant.staff.store');
         Route::get('staff/{staff}/edit', [StaffController::class, 'edit'])->middleware('permission:tenant.staff.manage,tenant')->name('tenant.staff.edit');
         Route::patch('staff/{staff}', [StaffController::class, 'update'])->middleware('permission:tenant.staff.manage,tenant')->name('tenant.staff.update');
+        Route::post('staff/{staff}/class-teacher-assignments', [StaffController::class, 'updateClassTeacherAssignments'])->middleware('permission:tenant.staff.manage,tenant')->name('tenant.staff.class-teacher-assignments.update');
         Route::delete('staff/{staff}', [StaffController::class, 'destroy'])->middleware('permission:tenant.staff.manage,tenant')->name('tenant.staff.destroy');
         Route::post('staff/import', [StaffController::class, 'import'])->middleware('permission:tenant.staff.manage,tenant')->name('tenant.staff.import');
         Route::get('classes', [ClassController::class, 'index'])->middleware('permission:tenant.classes.view,tenant')->name('tenant.classes.index');
