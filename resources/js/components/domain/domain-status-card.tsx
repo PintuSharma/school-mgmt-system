@@ -83,6 +83,15 @@ export function DomainStatusCard({
                 </div>
             ) : null}
 
+            {result?.error ? (
+                <div className="mt-4 rounded-[16px] border border-rose-200 bg-rose-50 px-3 py-3 text-sm text-rose-800">
+                    <div className="text-[11px] font-bold tracking-[0.18em] uppercase opacity-70">
+                        GoDaddy error
+                    </div>
+                    <div className="mt-1 break-words">{formatError(result.error)}</div>
+                </div>
+            ) : null}
+
             {result?.purchase_url && result.available ? (
                 <div className="mt-4">
                     <a
@@ -158,4 +167,12 @@ function formatDateTime(value: string) {
     }
 
     return parsed.toLocaleString();
+}
+
+function formatError(error: string) {
+    return error
+        .replace(/^HTTP request returned status code \d+:\s*/i, '')
+        .replace(/\\n/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
 }

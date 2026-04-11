@@ -11,6 +11,7 @@ export type StoryCard = {
 export const siteLinks: SiteLink[] = [
     { label: 'Home', href: '/' },
     { label: 'About', href: '/about' },
+    { label: 'Pricing', href: '/pricing' },
     { label: 'Modules', href: '/modules' },
     { label: 'Facilities', href: '/facilities' },
     { label: 'Blog', href: '/blog' },
@@ -149,6 +150,7 @@ export const footerGroups = [
         links: [
             { label: 'Home', href: '/' },
             { label: 'About', href: '/about' },
+            { label: 'Pricing', href: '/pricing' },
             { label: 'Modules', href: '/modules' },
         ],
     },

@@ -23,6 +23,11 @@ class CentralSiteController extends Controller
         return Inertia::render('central-site/about', $this->sharedProps($request));
     }
 
+    public function pricing(Request $request): Response
+    {
+        return Inertia::render('central-site/pricing', $this->sharedProps($request));
+    }
+
     public function modules(Request $request): Response
     {
         return Inertia::render('central-site/modules', $this->sharedProps($request));

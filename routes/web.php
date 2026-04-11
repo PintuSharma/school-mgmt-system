@@ -18,6 +18,7 @@ Route::domain('{central_domain}')
         Route::controller(CentralSiteController::class)->group(function () {
             Route::get('/', 'home')->name('home');
             Route::get('/about', 'about')->name('central.about');
+            Route::get('/pricing', 'pricing')->name('central.pricing');
             Route::get('/modules', 'modules')->name('central.modules');
             Route::get('/facilities', 'facilities')->name('central.facilities');
             Route::get('/blog', 'blog')->name('central.blog');

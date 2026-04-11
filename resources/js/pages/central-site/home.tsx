@@ -15,6 +15,7 @@ import {
     ArrowRight,
     BadgeCheck,
     Orbit,
+    Rocket,
     Sparkles,
     Star,
 } from 'lucide-react';
@@ -57,15 +58,23 @@ export default function CentralHomePage(props: SharedCentralPageProps) {
             <section className="mx-auto max-w-7xl px-5 py-6 md:px-6 md:py-10">
                 <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
                     <Card className="central-panel central-fade-up">
-                        <div className="central-section-kicker">Why this matters</div>
+                        <div className="central-section-kicker">
+                            Why this matters
+                        </div>
                         <h2 className="mt-4 font-[Sora] text-3xl font-semibold tracking-tight text-slate-950">
-                            The frontend now sells the platform before the dashboard has to.
+                            The frontend now sells the platform before the
+                            dashboard has to.
                         </h2>
                         <p className="mt-4 max-w-2xl text-base leading-8 text-slate-600">
-                            A stronger public experience helps schools trust the product faster, understand the multi-school model, and move smoothly into onboarding or admin access.
+                            A stronger public experience helps schools trust the
+                            product faster, understand the multi-school model,
+                            and move smoothly into onboarding or admin access.
                         </p>
                         <div className="mt-8 flex flex-wrap gap-3">
-                            <Button asChild className="rounded-full bg-slate-950 text-white">
+                            <Button
+                                asChild
+                                className="rounded-full bg-slate-950 text-white"
+                            >
                                 <Link href="/modules">
                                     Explore Modules
                                     <ArrowRight className="ml-2 size-4" />
@@ -76,7 +85,9 @@ export default function CentralHomePage(props: SharedCentralPageProps) {
                                 variant="outline"
                                 className="rounded-full border-slate-300 bg-white/75"
                             >
-                                <Link href="/contact">Talk to the Platform</Link>
+                                <Link href="/contact">
+                                    Talk to the Platform
+                                </Link>
                             </Button>
                         </div>
                     </Card>
@@ -112,9 +123,12 @@ export default function CentralHomePage(props: SharedCentralPageProps) {
             <section className="mx-auto max-w-7xl px-5 py-6 md:px-6 md:py-10">
                 <div className="flex items-end justify-between gap-6">
                     <div>
-                        <div className="central-section-kicker">Platform preview</div>
+                        <div className="central-section-kicker">
+                            Platform preview
+                        </div>
                         <h2 className="mt-4 font-[Sora] text-3xl font-semibold text-slate-950">
-                            Key modules now introduced through a cleaner public narrative.
+                            Key modules now introduced through a cleaner public
+                            narrative.
                         </h2>
                     </div>
                     <Button
@@ -147,54 +161,80 @@ export default function CentralHomePage(props: SharedCentralPageProps) {
             <section className="mx-auto max-w-7xl px-5 py-6 md:px-6 md:py-10">
                 <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
                     <Card className="central-panel">
-                        <div className="central-section-kicker">Plans</div>
+                        <div className="central-section-kicker">
+                            Pricing Preview
+                        </div>
                         <h2 className="mt-4 font-[Sora] text-3xl font-semibold text-slate-950">
-                            Launch paths that fit different school growth stages.
+                            Pricing now has its own dedicated page with more
+                            room to compare plans properly.
                         </h2>
-                        <div className="mt-8 grid gap-4">
-                            {props.plans.map((plan) => (
+                        <p className="mt-4 max-w-2xl text-base leading-8 text-slate-600">
+                            The homepage now gives a quick snapshot, while the
+                            new pricing page explains rollout fit, plan
+                            highlights, and next steps in a cleaner way.
+                        </p>
+                        <div className="mt-8 grid gap-4 md:grid-cols-3">
+                            {props.plans.map((plan, index) => (
                                 <div
                                     key={plan.slug}
-                                    className="rounded-[28px] border border-white/70 bg-white/85 px-6 py-6 shadow-[0_16px_40px_rgba(15,23,42,0.08)]"
+                                    className="rounded-[28px] border border-white/70 bg-white/85 px-5 py-5 shadow-[0_16px_40px_rgba(15,23,42,0.08)]"
                                 >
-                                    <div className="flex flex-wrap items-start justify-between gap-4">
-                                        <div>
-                                            <div className="font-[Sora] text-xl font-semibold text-slate-950">
-                                                {plan.name}
-                                            </div>
-                                            <div className="mt-2 text-sm leading-7 text-slate-600">
-                                                {plan.description}
-                                            </div>
+                                    <div className="flex items-center justify-between gap-3">
+                                        <div className="font-[Sora] text-xl font-semibold text-slate-950">
+                                            {plan.name}
                                         </div>
-                                        <div className="rounded-full bg-slate-950 px-4 py-2 text-sm font-semibold text-white">
-                                            {plan.price}
-                                        </div>
-                                    </div>
-                                    <div className="mt-5 flex flex-wrap gap-2">
-                                        {plan.features.map((feature) => (
-                                            <span key={feature} className="central-chip">
-                                                {feature}
+                                        {index === 1 ? (
+                                            <span className="rounded-full bg-orange-100 px-3 py-1 text-[11px] font-semibold tracking-[0.18em] text-orange-600 uppercase">
+                                                Popular
                                             </span>
-                                        ))}
+                                        ) : null}
+                                    </div>
+                                    <div className="mt-4 text-2xl font-semibold text-slate-950">
+                                        {plan.price}
+                                    </div>
+                                    <div className="mt-3 text-sm leading-7 text-slate-600">
+                                        {plan.description}
+                                    </div>
+                                    <div className="mt-4 flex items-center gap-2 text-sm text-slate-500">
+                                        <span className="inline-flex rounded-full bg-slate-100 p-2 text-slate-700">
+                                            <Rocket className="size-4" />
+                                        </span>
+                                        <span>
+                                            {plan.autoProvision
+                                                ? 'Auto-provisioning available'
+                                                : 'Managed provisioning'}
+                                        </span>
                                     </div>
                                 </div>
                             ))}
+                        </div>
+                        <div className="mt-8">
+                            <Button
+                                asChild
+                                className="rounded-full bg-slate-950 text-white"
+                            >
+                                <Link href="/pricing">
+                                    View Pricing Page
+                                    <ArrowRight className="ml-2 size-4" />
+                                </Link>
+                            </Button>
                         </div>
                     </Card>
 
                     <Card className="central-panel bg-[linear-gradient(180deg,rgba(15,23,42,0.96)_0%,rgba(30,41,59,0.96)_100%)] text-white">
                         <div className="central-section-kicker text-orange-300">
-                            What changed
+                            Pricing notes
                         </div>
                         <h2 className="mt-4 font-[Sora] text-3xl font-semibold">
-                            Separate pages, stronger motion, cleaner hierarchy.
+                            Simple for launch teams, flexible enough for larger
+                            rollouts.
                         </h2>
                         <div className="mt-8 space-y-4">
                             {[
-                                'A sticky glass header and mobile menu',
-                                'A more expressive color system and typography mix',
-                                'Animated cards, glowing background shapes, and softer reveals',
-                                'Dedicated frontend pages for Home, About, Modules, Facilities, Blog, and Contact',
+                                'Plans are ordered from lighter rollout needs to more operationally mature setups.',
+                                'The new pricing page gives each plan enough breathing room to feel easier to compare.',
+                                'Visitors can move directly from pricing into the website request and checkout flow.',
+                                'Custom rollout conversations can still start from the request form when a school needs something more tailored.',
                             ].map((item) => (
                                 <div
                                     key={item}
@@ -209,6 +249,25 @@ export default function CentralHomePage(props: SharedCentralPageProps) {
                                 </div>
                             ))}
                         </div>
+                        <div className="mt-8 rounded-[24px] border border-white/10 bg-white/8 px-5 py-5">
+                            <div className="text-sm font-semibold tracking-[0.2em] text-white/55 uppercase">
+                                Next step
+                            </div>
+                            <p className="mt-3 text-sm leading-7 text-white/75">
+                                Share your school name, preferred domain, and
+                                selected plan to start the onboarding
+                                conversation.
+                            </p>
+                            <Button
+                                asChild
+                                className="mt-5 rounded-full bg-white text-slate-950 hover:bg-white/90"
+                            >
+                                <Link href="/school-website-request">
+                                    Request Website
+                                    <ArrowRight className="ml-2 size-4" />
+                                </Link>
+                            </Button>
+                        </div>
                     </Card>
                 </div>
             </section>
@@ -216,7 +275,9 @@ export default function CentralHomePage(props: SharedCentralPageProps) {
             <section className="mx-auto max-w-7xl px-5 py-8 md:px-6 md:py-12">
                 <div className="flex items-end justify-between gap-6">
                     <div>
-                        <div className="central-section-kicker">From the blog</div>
+                        <div className="central-section-kicker">
+                            From the blog
+                        </div>
                         <h2 className="mt-4 font-[Sora] text-3xl font-semibold text-slate-950">
                             Recent platform stories and rollout updates.
                         </h2>

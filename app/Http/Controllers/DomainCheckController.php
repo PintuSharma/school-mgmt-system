@@ -25,6 +25,7 @@ class DomainCheckController extends Controller
         $godaddyAllowsTenantUse = in_array($godaddyStatus, [
             'available',
             'registered',
+            'not_configured',
             'unsupported',
         ], true);
 

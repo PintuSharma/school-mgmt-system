@@ -361,6 +361,15 @@ export default function TenantCreate({
                                         GoDaddy could not confirm this domain yet. Please use a valid domain or recheck before continuing.
                                     </div>
                                 ) : null}
+                                {form.data.domain.trim() &&
+                                domainCheckMatchesInput &&
+                                !domainCheckLoading &&
+                                domainCheckResult?.status === 'not_configured' &&
+                                !domainCheckResult?.assigned_to_tenant ? (
+                                    <div className="alert alert-info mt-3 mb-0">
+                                        GoDaddy lookup is not configured, but you can still continue as long as this domain is not already used in this app.
+                                    </div>
+                                ) : null}
                             </div>
                         )}
 
