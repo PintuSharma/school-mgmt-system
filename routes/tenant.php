@@ -113,6 +113,9 @@ Route::middleware([
         Route::get('subjects', [SubjectController::class, 'index'])->middleware('permission:tenant.subjects.view,tenant')->name('tenant.subjects.index');
         Route::post('subjects', [SubjectController::class, 'store'])->middleware('role_or_permission:admin|tenant.subjects.manage,tenant')->name('tenant.subjects.store');
         Route::get('attendance', [AttendanceController::class, 'index'])->middleware('permission:tenant.attendance.view,tenant')->name('tenant.attendance.index');
+        Route::post('attendance', [AttendanceController::class, 'store'])->middleware('permission:tenant.attendance.view,tenant')->name('tenant.attendance.store');
+        Route::post('attendance/send-absence-alerts', [AttendanceController::class, 'sendAbsenceAlerts'])->middleware('permission:tenant.attendance.view,tenant')->name('tenant.attendance.send-absence-alerts');
+        Route::post('attendance/send-report', [AttendanceController::class, 'sendReport'])->middleware('permission:tenant.attendance.view,tenant')->name('tenant.attendance.send-report');
         Route::get('announcements', [AnnouncementController::class, 'index'])->middleware('permission:tenant.announcements.view,tenant')->name('tenant.announcements.index');
         Route::post('announcements', [AnnouncementController::class, 'store'])->middleware('permission:tenant.announcements.manage,tenant')->name('tenant.announcements.store');
         Route::get('fees', [FeeController::class, 'index'])->middleware('permission:tenant.fees.view,tenant')->name('tenant.fees.index');

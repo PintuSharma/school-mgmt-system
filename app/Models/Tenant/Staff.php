@@ -4,6 +4,7 @@ namespace App\Models\Tenant;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Staff extends BaseModel
 {
@@ -37,5 +38,10 @@ class Staff extends BaseModel
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function assignedClasses(): HasMany
+    {
+        return $this->hasMany(SchoolClass::class, 'teacher_id');
     }
 }

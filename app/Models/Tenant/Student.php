@@ -5,6 +5,7 @@ namespace App\Models\Tenant;
 use App\Models\Tenant\BaseModel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 use App\Models\Tenant\SchoolClass;
 
@@ -61,5 +62,15 @@ class Student extends BaseModel
     public function schoolClass(): BelongsTo
     {
         return $this->belongsTo(SchoolClass::class, 'class_id');
+    }
+
+    public function attendanceRecords(): HasMany
+    {
+        return $this->hasMany(Attendance::class);
+    }
+
+    public function attendanceNotifications(): HasMany
+    {
+        return $this->hasMany(AttendanceNotification::class);
     }
 }
