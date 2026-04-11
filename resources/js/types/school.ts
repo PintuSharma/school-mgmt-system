@@ -46,6 +46,29 @@ export type SchoolBlogPost = {
     tags: string[];
 };
 
+export type SchoolGalleryMedia = {
+    id: number;
+    media_type: 'image' | 'video';
+    file_url: string;
+};
+
+export type SchoolGalleryEvent = {
+    title: string;
+    slug: string;
+    excerpt: string | null;
+    event_date: string | null;
+    location: string | null;
+    cover_image_url: string | null;
+    views_count: number;
+    shares_count: number;
+    likes_count: number;
+    comments_count: number;
+    images_count: number;
+    videos_count: number;
+    show_url: string;
+    media?: SchoolGalleryMedia[];
+};
+
 export type SchoolTheme = {
     primary: string;
     secondary: string;
@@ -110,6 +133,7 @@ export type SchoolSections = {
     admission_steps: SchoolStep[];
     documents_required: string[];
     blog_posts: SchoolBlogPost[];
+    recent_gallery_events: SchoolGalleryEvent[];
     contact_hours: Record<string, string>;
 };
 

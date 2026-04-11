@@ -58,6 +58,8 @@ class PermissionCatalog
             'tenant.home-slider.manage',
             'tenant.facilities.view',
             'tenant.facilities.manage',
+            'tenant.gallery.view',
+            'tenant.gallery.manage',
             'tenant.blogs.manage',
             'tenant.students.view',
             'tenant.students.manage',
@@ -96,6 +98,7 @@ class PermissionCatalog
             'staff' => [
                 'tenant.dashboard.view',
                 'tenant.facilities.view',
+                'tenant.gallery.view',
                 'tenant.students.view',
                 'tenant.classes.view',
                 'tenant.subjects.view',

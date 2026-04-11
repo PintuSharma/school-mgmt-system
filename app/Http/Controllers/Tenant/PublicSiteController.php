@@ -3,11 +3,16 @@
 namespace App\Http\Controllers\Tenant;
 
 use App\Http\Controllers\Controller;
+use App\Models\Tenant\GalleryEvent;
+use App\Models\Tenant\GalleryEventComment;
+use App\Models\Tenant\GalleryEventLike;
 use App\Support\SchoolWebsiteData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Redirect;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 
 class PublicSiteController extends Controller
 {
@@ -38,6 +43,75 @@ class PublicSiteController extends Controller
         return $this->renderPage($request, 'tenant-website/facilities', 'Facilities', 'Campus support, infrastructure, and services.');
     }
 
+    public function gallery(Request $request): Response
+    {
+        $page = $this->basePageProps($request, 'Gallery', 'School photos, videos, celebrations, and recent campus events.');
+
+        return Inertia::render('tenant-website/gallery', array_merge($page, [
+            'gallery' => [
+                'events' => GalleryEvent::query()
+                    ->published()
+                    ->with('media')
+                    ->withCount([
+                        'likes',
+                        'comments as comments_count' => fn ($query) => $query->approved(),
+                    ])
+                    ->orderByDesc('event_date')
+                    ->orderByDesc('is_featured')
+                    ->orderBy('sort_order')
+                    ->orderByDesc('id')
+                    ->get()
+                    ->map(fn (GalleryEvent $event): array => $this->galleryEventCardPayload($event))
+                    ->all(),
+            ],
+        ]));
+    }
+
+    public function galleryShow(Request $request, GalleryEvent $galleryEvent): Response
+    {
+        abort_unless($galleryEvent->is_published, 404);
+
+        $viewSessionKey = 'gallery-event-viewed-'.$galleryEvent->id;
+
+        if (! $request->session()->has($viewSessionKey)) {
+            $galleryEvent->increment('views_count');
+            $request->session()->put($viewSessionKey, true);
+        }
+
+        $galleryEvent->load([
+            'media',
+            'comments' => fn ($query) => $query->approved()->latest()->limit(50),
+        ])->loadCount([
+            'likes',
+            'comments as comments_count' => fn ($query) => $query->approved(),
+        ]);
+
+        $page = $this->basePageProps($request, 'Gallery', 'School photos, videos, celebrations, and recent campus events.');
+
+        return Inertia::render('tenant-website/gallery-show', array_merge($page, [
+            'gallery_event' => [
+                ...$this->galleryEventCardPayload($galleryEvent),
+                'description' => $galleryEvent->description,
+                'media' => $galleryEvent->media->map(fn ($media): array => [
+                    'id' => $media->id,
+                    'media_type' => $media->media_type,
+                    'file_url' => $media->file_url,
+                ])->values()->all(),
+                'comments' => $galleryEvent->comments->map(fn (GalleryEventComment $comment): array => [
+                    'id' => $comment->id,
+                    'author_name' => $comment->author_name,
+                    'body' => $comment->body,
+                    'created_at' => $comment->created_at?->format('d M Y h:i A'),
+                ])->values()->all(),
+                'interaction_urls' => [
+                    'like' => route('tenant.website.gallery.like', $galleryEvent),
+                    'comment' => route('tenant.website.gallery.comments.store', $galleryEvent),
+                    'share' => route('tenant.website.gallery.share', $galleryEvent),
+                ],
+            ],
+        ]));
+    }
+
     public function blogs(Request $request): Response
     {
         return $this->renderPage($request, 'tenant-website/blogs', 'Blogs', 'Stories, academic updates, and school communication posts.');
@@ -48,7 +122,63 @@ class PublicSiteController extends Controller
         return $this->renderPage($request, 'tenant-website/contact', 'Contact', 'Contact details, office hours, and school support information.');
     }
 
+    public function galleryLike(Request $request, GalleryEvent $galleryEvent): RedirectResponse
+    {
+        abort_unless($galleryEvent->is_published && $galleryEvent->allow_likes, 404);
+
+        $sessionKey = $request->session()->getId();
+
+        GalleryEventLike::query()->firstOrCreate([
+            'gallery_event_id' => $galleryEvent->id,
+            'session_key' => $sessionKey,
+        ], [
+            'ip_address' => $request->ip(),
+        ]);
+
+        return Redirect::back();
+    }
+
+    public function galleryComment(Request $request, GalleryEvent $galleryEvent): RedirectResponse
+    {
+        abort_unless($galleryEvent->is_published && $galleryEvent->allow_comments, 404);
+
+        $validated = $request->validate([
+            'author_name' => ['required', 'string', 'max:120'],
+            'author_email' => ['nullable', 'email', 'max:255'],
+            'body' => ['required', 'string', 'max:1000'],
+        ]);
+
+        GalleryEventComment::query()->create([
+            'gallery_event_id' => $galleryEvent->id,
+            'author_name' => $validated['author_name'],
+            'author_email' => $validated['author_email'] ?? null,
+            'body' => $validated['body'],
+            'is_approved' => true,
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+        ]);
+
+        return Redirect::back();
+    }
+
+    public function galleryShare(GalleryEvent $galleryEvent): RedirectResponse
+    {
+        abort_unless($galleryEvent->is_published && $galleryEvent->allow_sharing, 404);
+
+        $galleryEvent->increment('shares_count');
+
+        return Redirect::back();
+    }
+
     protected function renderPage(Request $request, string $component, string $pageName, string $description): Response
+    {
+        return Inertia::render($component, $this->basePageProps($request, $pageName, $description));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function basePageProps(Request $request, string $pageName, string $description): array
     {
         $tenant = tenant();
         abort_unless($tenant !== null, 404);
@@ -61,7 +191,7 @@ class PublicSiteController extends Controller
             'dashboard' => route('tenant.dashboard'),
         ];
 
-        return Inertia::render($component, [
+        return [
             'host' => $host,
             'authenticated' => $authenticated,
             'links' => $links,
@@ -76,11 +206,43 @@ class PublicSiteController extends Controller
                     ['label' => 'Academics', 'href' => route('tenant.website.academics'), 'key' => 'Academics'],
                     ['label' => 'Admissions', 'href' => route('tenant.website.admissions'), 'key' => 'Admissions'],
                     ['label' => 'Facilities', 'href' => route('tenant.website.facilities'), 'key' => 'Facilities'],
+                    ['label' => 'Gallery', 'href' => route('tenant.website.gallery'), 'key' => 'Gallery'],
                     ['label' => 'Board Results', 'href' => route('tenant.website.board-results'), 'key' => 'Board Results'],
                     ['label' => 'Blogs', 'href' => route('tenant.website.blogs'), 'key' => 'Blogs'],
                     ['label' => 'Contact', 'href' => route('tenant.website.contact'), 'key' => 'Contact'],
                 ],
             ],
-        ]);
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function galleryEventCardPayload(GalleryEvent $event): array
+    {
+        $event->loadMissing('media');
+
+        return [
+            'id' => $event->id,
+            'title' => $event->title,
+            'slug' => $event->slug,
+            'excerpt' => $event->excerpt,
+            'description' => $event->description,
+            'event_date' => $event->event_date?->format('d M Y') ?? $event->created_at?->format('d M Y'),
+            'location' => $event->location,
+            'cover_image_url' => $event->cover_image_url,
+            'views_count' => $event->views_count,
+            'shares_count' => $event->shares_count,
+            'likes_count' => $event->likes_count ?? 0,
+            'comments_count' => $event->comments_count ?? 0,
+            'images_count' => $event->media->where('media_type', 'image')->count(),
+            'videos_count' => $event->media->where('media_type', 'video')->count(),
+            'media' => $event->media->map(fn ($media): array => [
+                'id' => $media->id,
+                'media_type' => $media->media_type,
+                'file_url' => $media->file_url,
+            ])->values()->all(),
+            'show_url' => route('tenant.website.gallery.show', $event),
+        ];
     }
 }

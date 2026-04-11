@@ -159,6 +159,7 @@ class DemoTenantSeeder extends Seeder
             $this->call([
                 TenantBlogSeeder::class,
                 TenantFacilitySeeder::class,
+                TenantDemoGallerySeeder::class,
                 TenantDemoExamDatesheetSeeder::class,
                 TenantDemoMarksEntrySeeder::class,
                 TenantDemoQuestionPaperSeeder::class,

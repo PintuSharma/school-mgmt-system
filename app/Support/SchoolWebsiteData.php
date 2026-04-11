@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\Central\Tenant;
 use App\Models\Tenant\BlogPost;
 use App\Models\Tenant\Facility;
+use App\Models\Tenant\GalleryEvent;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
@@ -75,6 +76,7 @@ class SchoolWebsiteData
         $profile['admission_steps'] = $this->resolveAdmissionSteps($profile);
         $profile['documents_required'] = $this->resolveDocumentsRequired($profile);
         $profile['blog_posts'] = $this->resolveBlogPosts($profile);
+        $profile['recent_gallery_events'] = $this->resolveRecentGalleryEvents($profile);
         $profile['contact_hours'] = [
             'School Office' => 'Monday to Saturday, 9:00 AM to 3:00 PM',
             'Admissions Desk' => 'Monday to Friday, 10:00 AM to 1:00 PM',
@@ -102,6 +104,7 @@ class SchoolWebsiteData
                 'admission_steps' => $profile['admission_steps'],
                 'documents_required' => $profile['documents_required'],
                 'blog_posts' => $profile['blog_posts'],
+                'recent_gallery_events' => $profile['recent_gallery_events'],
                 'contact_hours' => $profile['contact_hours'],
             ],
         ];
@@ -359,6 +362,81 @@ class SchoolWebsiteData
     }
 
     /**
+     * @return array<int, array<string, mixed>>
+     */
+    protected function resolveRecentGalleryEvents(array $profile): array
+    {
+        if ($this->tenantGalleryAvailable()) {
+            $events = GalleryEvent::query()
+                ->published()
+                ->with('media')
+                ->withCount([
+                    'likes',
+                    'comments as comments_count' => fn ($query) => $query->approved(),
+                ])
+                ->orderByDesc('event_date')
+                ->orderByDesc('is_featured')
+                ->orderBy('sort_order')
+                ->orderByDesc('id')
+                ->limit(3)
+                ->get()
+                ->map(fn (GalleryEvent $event): array => [
+                    'title' => $event->title,
+                    'slug' => $event->slug,
+                    'excerpt' => $event->excerpt ?? Str::limit(strip_tags($event->description), 150),
+                    'event_date' => $event->event_date?->format('d M Y') ?? $event->created_at?->format('d M Y'),
+                    'location' => $event->location,
+                    'cover_image_url' => $event->cover_image_url,
+                    'views_count' => $event->views_count,
+                    'shares_count' => $event->shares_count,
+                    'likes_count' => $event->likes_count,
+                    'comments_count' => $event->comments_count,
+                    'images_count' => $event->media->where('media_type', 'image')->count(),
+                    'videos_count' => $event->media->where('media_type', 'video')->count(),
+                    'show_url' => route('tenant.website.gallery.show', $event),
+                ])
+                ->all();
+
+            if ($events !== []) {
+                return $events;
+            }
+        }
+
+        return [
+            [
+                'title' => 'Annual function memories',
+                'slug' => 'annual-function-memories',
+                'excerpt' => 'Highlights from the latest school celebration, performances, and award moments.',
+                'event_date' => 'Recent Event',
+                'location' => $profile['location'] ?? null,
+                'cover_image_url' => null,
+                'views_count' => 0,
+                'shares_count' => 0,
+                'likes_count' => 0,
+                'comments_count' => 0,
+                'images_count' => 12,
+                'videos_count' => 2,
+                'show_url' => route('tenant.website.gallery'),
+            ],
+            [
+                'title' => 'Sports day showcase',
+                'slug' => 'sports-day-showcase',
+                'excerpt' => 'Track events, team spirit, and student achievements from the campus ground.',
+                'event_date' => 'Recent Event',
+                'location' => $profile['location'] ?? null,
+                'cover_image_url' => null,
+                'views_count' => 0,
+                'shares_count' => 0,
+                'likes_count' => 0,
+                'comments_count' => 0,
+                'images_count' => 8,
+                'videos_count' => 1,
+                'show_url' => route('tenant.website.gallery'),
+            ],
+        ];
+    }
+
+    /**
      * @param array<string, mixed> $profile
      * @return array<int, string>
      */
@@ -436,6 +514,15 @@ class SchoolWebsiteData
                 'tags' => ['Operations'],
             ],
         ];
+    }
+
+    protected function tenantGalleryAvailable(): bool
+    {
+        try {
+            return GalleryEvent::query()->getModel()->getConnection()->getSchemaBuilder()->hasTable('gallery_events');
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     /**

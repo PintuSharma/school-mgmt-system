@@ -8,6 +8,7 @@ import {
     CalendarRange,
     CreditCard,
     FileText,
+    ImagePlay,
     GraduationCap,
     LayoutDashboard,
     Megaphone,
@@ -46,6 +47,12 @@ const navLinks = [
         label: 'Facilities',
         icon: Building2,
         permissions: ['tenant.facilities.view'],
+    },
+    {
+        href: '/gallery/manage',
+        label: 'Gallery',
+        icon: ImagePlay,
+        permissions: ['tenant.gallery.view'],
     },
     {
         href: '/blogs/manage',

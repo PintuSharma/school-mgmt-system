@@ -7,7 +7,7 @@ import {
 } from '@/components/school/website-language';
 import type { SchoolHeroSlide, SchoolWebsiteProps } from '@/types/school';
 import { Link } from '@inertiajs/react';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, Heart, ImageIcon, MapPin, MessageCircle } from 'lucide-react';
 import React from 'react';
 
 export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
@@ -15,6 +15,8 @@ export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
     const contactHref =
         props.page.nav.find((item) => item.key === 'Contact')?.href ??
         props.links.login;
+    const galleryHref =
+        props.page.nav.find((item) => item.key === 'Gallery')?.href ?? '/gallery';
 
     return (
         <TenantWebsiteLayout
@@ -86,6 +88,102 @@ export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
                     ))}
                 </div>
             </div>
+
+            <section className="mt-8">
+                <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                        <div
+                            className="text-sm font-semibold tracking-[0.22em] uppercase"
+                            style={{ color: school.theme.primary }}
+                        >
+                            Recent Events
+                        </div>
+                        <h2 className="mt-3 text-3xl font-semibold tracking-tight">
+                            Fresh moments from campus life.
+                        </h2>
+                    </div>
+                    <Button asChild variant="ghost">
+                        <Link href={galleryHref}>Open gallery</Link>
+                    </Button>
+                </div>
+
+                <div className="grid gap-6 lg:grid-cols-3">
+                    {sections.recent_gallery_events.map((event) => (
+                        <Card
+                            key={event.slug}
+                            className="overflow-hidden rounded-[30px] border-black/5 p-0 shadow-sm"
+                        >
+                            <div className="aspect-[4/3] bg-slate-100">
+                                {event.cover_image_url ? (
+                                    <img
+                                        src={event.cover_image_url}
+                                        alt={event.title}
+                                        className="h-full w-full object-cover"
+                                    />
+                                ) : (
+                                    <div
+                                        className="flex h-full items-center justify-center text-white"
+                                        style={{
+                                            background: `linear-gradient(135deg, ${school.theme.primary}, ${school.theme.secondary})`,
+                                        }}
+                                    >
+                                        <ImageIcon className="size-10" />
+                                    </div>
+                                )}
+                            </div>
+                            <div className="px-6 py-6">
+                                <div className="flex flex-wrap gap-2 text-xs font-semibold tracking-[0.18em] text-slate-500 uppercase">
+                                    <span className="rounded-full bg-slate-100 px-3 py-1">
+                                        {event.images_count} images
+                                    </span>
+                                    <span className="rounded-full bg-slate-100 px-3 py-1">
+                                        {event.videos_count} videos
+                                    </span>
+                                </div>
+                                <h3 className="mt-4 text-xl font-semibold text-slate-950">
+                                    {event.title}
+                                </h3>
+                                <p className="mt-3 text-sm leading-6 text-slate-600">
+                                    {event.excerpt}
+                                </p>
+                                <div className="mt-4 grid gap-2 text-sm text-slate-500">
+                                    <div className="flex items-center gap-2">
+                                        <CalendarDays className="size-4" />
+                                        <span>{event.event_date ?? 'Recent event'}</span>
+                                    </div>
+                                    {event.location && (
+                                        <div className="flex items-center gap-2">
+                                            <MapPin className="size-4" />
+                                            <span>{event.location}</span>
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="mt-5 flex flex-wrap gap-3 text-sm text-slate-500">
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1">
+                                        <Heart className="size-4" />
+                                        {event.likes_count}
+                                    </span>
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1">
+                                        <MessageCircle className="size-4" />
+                                        {event.comments_count}
+                                    </span>
+                                </div>
+                                <div className="mt-6">
+                                    <Link
+                                        href={event.show_url}
+                                        className="inline-flex items-center rounded-full px-5 py-3 text-sm font-semibold text-white no-underline shadow-lg"
+                                        style={{
+                                            background: `linear-gradient(135deg, ${school.theme.primary}, ${school.theme.secondary})`,
+                                        }}
+                                    >
+                                        View event
+                                    </Link>
+                                </div>
+                            </div>
+                        </Card>
+                    ))}
+                </div>
+            </section>
         </TenantWebsiteLayout>
     );
 }
