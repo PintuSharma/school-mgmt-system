@@ -31,6 +31,16 @@ class AttendanceController extends Controller
 
     public function index(Request $request): Response
     {
+        return Inertia::render('Tenant/Attendance/Index', $this->attendancePageData($request));
+    }
+
+    public function reports(Request $request): Response
+    {
+        return Inertia::render('Tenant/Attendance/Reports', $this->attendancePageData($request));
+    }
+
+    protected function attendancePageData(Request $request): array
+    {
         $user = $request->user('tenant');
         $sessions = AcademicSession::query()->orderByDesc('start_date')->get();
         $currentSession = $sessions->firstWhere('is_current', true) ?? $sessions->first();
@@ -82,7 +92,7 @@ class AttendanceController extends Controller
         $selectedStudentId = $request->integer('report_student_id') ?: $students->first()?->id;
         $selectedStudent = $selectedStudentId ? $students->firstWhere('id', $selectedStudentId) : null;
 
-        return Inertia::render('Tenant/Attendance/Index', [
+        return [
             'filters' => [
                 'session_id' => (string) $sessionId,
                 'class_id' => $selectedClass?->id ? (string) $selectedClass->id : '',
@@ -148,11 +158,13 @@ class AttendanceController extends Controller
             ],
             'routes' => [
                 'index' => route('tenant.attendance.index'),
+                'reports' => route('tenant.attendance.reports'),
+                'logs' => route('tenant.attendance.logs'),
                 'save' => route('tenant.attendance.store'),
                 'send_absence_alerts' => route('tenant.attendance.send-absence-alerts'),
                 'send_report' => route('tenant.attendance.send-report'),
             ],
-        ]);
+        ];
     }
 
     public function store(Request $request): RedirectResponse

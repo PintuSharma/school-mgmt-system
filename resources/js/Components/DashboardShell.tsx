@@ -3,6 +3,7 @@ import { Link, router, usePage } from '@inertiajs/react';
 import clsx from 'clsx';
 import {
     Bell,
+    ChevronDown,
     ChevronLeft,
     ChevronRight,
     Eye,
@@ -47,6 +48,7 @@ type NavLink = {
     roles?: string[];
     feature?: string;
     exact?: boolean;
+    children?: NavLink[];
 };
 
 type FlashProps = {
@@ -108,6 +110,65 @@ function resolvePath(url: string): string {
     ).pathname;
 }
 
+function filterVisibleNavLinks(
+    links: NavLink[],
+    userRoles: string[],
+    userPermissions: string[],
+    tenantFeatures: string[],
+): NavLink[] {
+    return links.reduce<NavLink[]>((visible, link) => {
+            const roleAllowed =
+                !link.roles ||
+                link.roles.some((role) => userRoles.includes(role));
+            const permissionAllowed =
+                !link.permissions ||
+                link.permissions.some((permission) =>
+                    userPermissions.includes(permission),
+                );
+            const featureAllowed =
+                !link.feature || tenantFeatures.includes(link.feature);
+            const accessAllowed =
+                link.roles && link.permissions
+                    ? roleAllowed || permissionAllowed
+                    : roleAllowed && permissionAllowed;
+            const visibleChildren = link.children
+                ? filterVisibleNavLinks(
+                      link.children,
+                      userRoles,
+                      userPermissions,
+                      tenantFeatures,
+                  )
+                : undefined;
+
+            if ((!accessAllowed || !featureAllowed) && !visibleChildren?.length) {
+                return visible;
+            }
+
+            visible.push({
+                ...link,
+                children: visibleChildren,
+            });
+
+            return visible;
+        }, []);
+}
+
+function flattenNavLinks(links: NavLink[]): NavLink[] {
+    return links.flatMap((link) =>
+        link.children?.length ? [link, ...flattenNavLinks(link.children)] : [link],
+    );
+}
+
+function isNavLinkActive(link: NavLink, currentPath: string): boolean {
+    const pathname = resolvePath(toUrl(link.href));
+
+    if (isPathActive(currentPath, pathname, link.exact)) {
+        return true;
+    }
+
+    return link.children?.some((child) => isNavLinkActive(child, currentPath)) ?? false;
+}
+
 export default function DashboardShell({
     children,
     title,
@@ -137,23 +198,13 @@ export default function DashboardShell({
     const tenantFeatures = page.props.tenantContext?.features ?? [];
     const getInitials = useInitials();
     const { resolvedAppearance, updateAppearance } = useAppearance();
-    const visibleNavLinks = navLinks.filter((link) => {
-        const roleAllowed =
-            !link.roles || link.roles.some((role) => userRoles.includes(role));
-        const permissionAllowed =
-            !link.permissions ||
-            link.permissions.some((permission) =>
-                userPermissions.includes(permission),
-            );
-        const featureAllowed =
-            !link.feature || tenantFeatures.includes(link.feature);
-        const accessAllowed =
-            link.roles && link.permissions
-                ? roleAllowed || permissionAllowed
-                : roleAllowed && permissionAllowed;
-
-        return accessAllowed && featureAllowed;
-    });
+    const visibleNavLinks = filterVisibleNavLinks(
+        navLinks,
+        userRoles,
+        userPermissions,
+        tenantFeatures,
+    );
+    const flatNavLinks = flattenNavLinks(visibleNavLinks);
 
     const appearanceOptions = [
         { label: 'Normal', value: 'light' as const, icon: SunMedium },
@@ -178,7 +229,7 @@ export default function DashboardShell({
     ];
 
     const currentSection =
-        visibleNavLinks.find((link) => {
+        flatNavLinks.find((link) => {
             const pathname = new URL(
                 toUrl(link.href),
                 typeof window === 'undefined'
@@ -188,6 +239,121 @@ export default function DashboardShell({
 
             return isPathActive(currentPath, pathname, link.exact);
         })?.label ?? 'Overview';
+
+    const renderNavItem = (
+        link: NavLink,
+        isMobile = false,
+        level = 0,
+    ): React.ReactNode => {
+        const pathname = resolvePath(toUrl(link.href));
+        const isActive = isNavLinkActive(link, currentPath);
+        const hasChildren = Boolean(link.children?.length);
+
+        if (hasChildren) {
+            return (
+                <div key={`${isMobile ? 'mobile-' : ''}${toUrl(link.href)}`}>
+                    <div
+                        className={clsx(
+                            'flex items-center rounded-[18px] px-4 py-3 text-sm',
+                            level > 0 && 'ml-4',
+                            isActive
+                                ? clsx(
+                                      activeItemClassName,
+                                      activeItemTextClassName,
+                                      'shadow-sm',
+                                  )
+                                : 'text-[var(--dashboard-sidebar-foreground)] hover:bg-white/70 dark:hover:bg-white/5',
+                        )}
+                    >
+                        <span
+                            className={clsx(
+                                'flex size-10 shrink-0 items-center justify-center rounded-[14px]',
+                                isActive
+                                    ? activeItemIconClassName
+                                    : 'bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)]',
+                            )}
+                        >
+                            <link.icon
+                                className={clsx('size-4', isActive && 'text-white')}
+                            />
+                        </span>
+                        <div className="min-w-0 flex-1 pl-3">
+                            <div className="truncate font-semibold">
+                                {link.label}
+                            </div>
+                            <div className="truncate text-xs text-[var(--dashboard-sidebar-muted)]">
+                                Menu section
+                            </div>
+                        </div>
+                        <ChevronDown className="size-4 opacity-70" />
+                    </div>
+
+                    <div className={clsx('mt-2 space-y-2', level > 0 && 'ml-4')}>
+                        {link.children?.map((child) =>
+                            renderNavItem(child, isMobile, level + 1),
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        return (
+            <Link
+                key={`${isMobile ? 'mobile-' : ''}${toUrl(link.href)}`}
+                href={link.href}
+                onClick={() => {
+                    setCurrentPath(pathname);
+                    if (isMobile) {
+                        setMobileNavOpen(false);
+                    }
+                }}
+                className={clsx(
+                    'flex items-center rounded-[18px] px-4 py-3 text-sm transition duration-200',
+                    isMobile || collapsed ? 'gap-3' : 'gap-3',
+                    !isMobile && collapsed ? 'justify-center' : '',
+                    level > 0 && !collapsed && 'ml-6',
+                    isActive
+                        ? clsx(
+                              activeItemClassName,
+                              activeItemTextClassName,
+                              'shadow-sm',
+                          )
+                        : isMobile
+                          ? 'bg-[var(--dashboard-chip)]/80 text-[var(--dashboard-heading)]'
+                          : 'text-[var(--dashboard-sidebar-foreground)] hover:bg-white/70 dark:hover:bg-white/5',
+                )}
+                title={!isMobile && collapsed ? link.label : undefined}
+            >
+                <span
+                    className={clsx(
+                        'flex size-10 shrink-0 items-center justify-center rounded-[14px]',
+                        isActive
+                            ? activeItemIconClassName
+                            : isMobile
+                              ? 'bg-white/80 dark:bg-white/5'
+                              : 'bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)]',
+                    )}
+                >
+                    <link.icon className={clsx('size-4', isActive && 'text-white')} />
+                </span>
+                {(isMobile || !collapsed) && (
+                    <div className="min-w-0 flex-1">
+                        <div className="truncate font-semibold">{link.label}</div>
+                        <div
+                            className={clsx(
+                                'truncate text-xs',
+                                isMobile
+                                    ? 'text-[var(--dashboard-muted)]'
+                                    : 'text-[var(--dashboard-sidebar-muted)]',
+                            )}
+                        >
+                            {isActive ? 'Currently active' : 'Open section'}
+                        </div>
+                    </div>
+                )}
+            </Link>
+        );
+    };
 
     return (
         <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.7),transparent_28%),radial-gradient(circle_at_top_right,rgba(109,40,217,0.15),transparent_30%),linear-gradient(180deg,var(--dashboard-page)_0%,color-mix(in_srgb,var(--dashboard-page)_84%,white)_100%)] text-foreground">
@@ -255,67 +421,7 @@ export default function DashboardShell({
                     )}
 
                     <nav className="relative min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-2">
-                        {visibleNavLinks.map((link) => {
-                            const pathname = new URL(
-                                toUrl(link.href),
-                                typeof window === 'undefined'
-                                    ? 'http://localhost'
-                                    : window.location.origin,
-                            ).pathname;
-                            const isActive = isPathActive(
-                                currentPath,
-                                pathname,
-                                link.exact,
-                            );
-
-                            return (
-                                <Link
-                                    key={toUrl(link.href)}
-                                    href={link.href}
-                                    onClick={() => setCurrentPath(pathname)}
-                                    className={clsx(
-                                        'flex items-center rounded-[18px] px-4 py-3 text-sm transition duration-200',
-                                        collapsed ? 'justify-center' : 'gap-3',
-                                        isActive
-                                            ? clsx(
-                                                  activeItemClassName,
-                                                  activeItemTextClassName,
-                                                  'shadow-sm',
-                                              )
-                                            : 'text-[var(--dashboard-sidebar-foreground)] hover:bg-white/70 dark:hover:bg-white/5',
-                                    )}
-                                    title={collapsed ? link.label : undefined}
-                                >
-                                    <span
-                                        className={clsx(
-                                            'flex size-10 shrink-0 items-center justify-center rounded-[14px]',
-                                            isActive
-                                                ? activeItemIconClassName
-                                                : 'bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)]',
-                                        )}
-                                    >
-                                        <link.icon
-                                            className={clsx(
-                                                'size-4',
-                                                isActive && 'text-white',
-                                            )}
-                                        />
-                                    </span>
-                                    {!collapsed && (
-                                        <div className="min-w-0 flex-1">
-                                            <div className="truncate font-semibold">
-                                                {link.label}
-                                            </div>
-                                            <div className="truncate text-xs text-[var(--dashboard-sidebar-muted)]">
-                                                {isActive
-                                                    ? 'Currently active'
-                                                    : 'Open section'}
-                                            </div>
-                                        </div>
-                                    )}
-                                </Link>
-                            );
-                        })}
+                        {visibleNavLinks.map((link) => renderNavItem(link))}
                     </nav>
 
                     {!collapsed && user && (
@@ -629,60 +735,7 @@ export default function DashboardShell({
                         </div>
 
                         <nav className="space-y-2">
-                            {visibleNavLinks.map((link) => {
-                                const pathname = resolvePath(toUrl(link.href));
-                                const isActive = isPathActive(
-                                    currentPath,
-                                    pathname,
-                                    link.exact,
-                                );
-
-                                return (
-                                    <Link
-                                        key={`mobile-${toUrl(link.href)}`}
-                                        href={link.href}
-                                        className={clsx(
-                                            'flex items-center gap-3 rounded-[18px] px-4 py-3 text-sm',
-                                            isActive
-                                                ? clsx(
-                                                      activeItemClassName,
-                                                      activeItemTextClassName,
-                                                  )
-                                                : 'bg-[var(--dashboard-chip)]/80 text-[var(--dashboard-heading)]',
-                                        )}
-                                        onClick={() => {
-                                            setCurrentPath(pathname);
-                                            setMobileNavOpen(false);
-                                        }}
-                                    >
-                                        <span
-                                            className={clsx(
-                                                'flex size-10 items-center justify-center rounded-[14px]',
-                                                isActive
-                                                    ? activeItemIconClassName
-                                                    : 'bg-white/80 dark:bg-white/5',
-                                            )}
-                                        >
-                                            <link.icon
-                                                className={clsx(
-                                                    'size-4',
-                                                    isActive && 'text-white',
-                                                )}
-                                            />
-                                        </span>
-                                        <div className="min-w-0">
-                                            <div className="font-semibold">
-                                                {link.label}
-                                            </div>
-                                            <div className="text-xs text-[var(--dashboard-muted)]">
-                                                {isActive
-                                                    ? 'Currently open'
-                                                    : 'Open section'}
-                                            </div>
-                                        </div>
-                                    </Link>
-                                );
-                            })}
+                            {visibleNavLinks.map((link) => renderNavItem(link, true))}
                         </nav>
                     </div>
                 </SheetContent>
