@@ -81,6 +81,43 @@ class FeeController extends Controller
             ->withQueryString()
             ->through(fn (Fee $fee) => $this->feePayload($fee, $scopeStudent !== null));
 
+        $selectedClassStudents = [];
+
+        if ($canViewAll && $status === '') {
+            $selectedClassStudents = Student::query()
+                ->with('schoolClass:id,name,section')
+                ->where('is_active', true)
+                ->when($classId > 0, fn ($query) => $query->where('class_id', $classId))
+                ->when($search !== '', function ($query) use ($search): void {
+                    $query->where(function ($studentQuery) use ($search): void {
+                        $studentQuery
+                            ->where('first_name', 'like', "%{$search}%")
+                            ->orWhere('last_name', 'like', "%{$search}%")
+                            ->orWhere('admission_number', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
+                    });
+                })
+                ->leftJoin('classes', 'students.class_id', '=', 'classes.id')
+                ->select('students.*')
+                ->orderByRaw(SchoolClassCatalog::numericOrderCase('classes'))
+                ->orderByRaw(SchoolClassCatalog::displayOrderColumn('classes'))
+                ->orderByRaw(SchoolClassCatalog::sectionOrderColumn('classes'))
+                ->orderBy('class_roll_no')
+                ->orderBy('admission_number')
+                ->orderBy('first_name')
+                ->orderBy('last_name')
+                ->get()
+                ->map(fn (Student $student) => [
+                    'id' => $student->id,
+                    'name' => trim($student->first_name.' '.$student->last_name),
+                    'admission_number' => $student->admission_number,
+                    'email' => $student->email,
+                    'class_name' => $this->classLabel($student->schoolClass),
+                ])
+                ->values()
+                ->all();
+        }
+
         $summaryQuery = Fee::query()
             ->when($scopeStudent, fn ($query) => $query->where('student_id', $scopeStudent->id));
 
@@ -136,6 +173,7 @@ class FeeController extends Controller
             'student' => $scopeStudent ? $this->studentSummary($scopeStudent) : null,
             'structures' => $structures,
             'fees' => $fees,
+            'selected_class_students' => $selectedClassStudents,
             'classes' => SchoolClass::query()
                 ->orderByRaw(SchoolClassCatalog::numericOrderCase())
                 ->orderByRaw(SchoolClassCatalog::displayOrderColumn())
