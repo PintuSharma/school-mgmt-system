@@ -10,6 +10,7 @@ use App\Models\Tenant\QuestionPaperSection;
 use App\Models\Tenant\SchoolClass;
 use App\Models\Tenant\Subject;
 use App\Support\MpdfHtmlWriter;
+use App\Support\SchoolClassCatalog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Http\Request;
@@ -62,11 +63,14 @@ class QuestionPaperController extends Controller
     public function create(): Response
     {
         $classes = SchoolClass::query()
-            ->orderBy('name_en')
-            ->orderBy('section_en')
+            ->orderByRaw(SchoolClassCatalog::numericOrderCase())
+            ->orderByRaw(SchoolClassCatalog::displayOrderColumn())
+            ->orderByRaw(SchoolClassCatalog::sectionOrderColumn())
             ->get()
             ->map(fn (SchoolClass $class) => [
                 'id' => $class->id,
+                'name' => (string) ($class->name_en ?? $class->name),
+                'section' => (string) ($class->section_en ?? $class->section ?? ''),
                 'label' => collect([
                     $class->name_en ?? $class->name,
                     $class->section_en ?? $class->section,

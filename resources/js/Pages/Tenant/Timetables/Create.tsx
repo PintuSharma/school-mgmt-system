@@ -7,6 +7,8 @@ import React from 'react';
 
 type Option = {
     id: number;
+    name?: string;
+    section?: string;
     label_en: string;
     label_hi: string | null;
     class_id?: number | null;
@@ -28,6 +30,8 @@ type PeriodDraft = {
 
 type EntryDraft = {
     class_id: string;
+    class_name: string;
+    section: string;
     day_key: string;
     period_number: string;
     subject_id: string;
@@ -67,6 +71,8 @@ const textareaClassName = `${inputClassName} min-h-[90px]`;
 function blankEntry(dayKey = 'monday', periodNumber = '1'): EntryDraft {
     return {
         class_id: '',
+        class_name: '',
+        section: '',
         day_key: dayKey,
         period_number: periodNumber,
         subject_id: '',
@@ -612,7 +618,7 @@ export default function TimetableCreate({
                                             ) : null}
                                         </div>
 
-                                        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+                                        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-6">
                                             <Field
                                                 label="Class"
                                                 error={
@@ -623,15 +629,17 @@ export default function TimetableCreate({
                                             >
                                                 <select
                                                     className={inputClassName}
-                                                    value={entry.class_id}
+                                                    value={entry.class_name}
                                                     onChange={(event) =>
                                                         updateEntry(
                                                             entryIndex,
                                                             (item) => ({
                                                                 ...item,
-                                                                class_id:
+                                                                class_id: '',
+                                                                class_name:
                                                                     event.target
                                                                         .value,
+                                                                section: '',
                                                                 subject_id: '',
                                                             }),
                                                         )
@@ -640,20 +648,94 @@ export default function TimetableCreate({
                                                     <option value="">
                                                         Select class
                                                     </option>
-                                                    {class_options.map(
-                                                        (option) => (
+                                                    {Array.from(
+                                                        new Set(
+                                                            class_options.map(
+                                                                (option) =>
+                                                                    option.name,
+                                                            ),
+                                                        ),
+                                                    )
+                                                        .filter(Boolean)
+                                                        .map((name) => (
                                                             <option
-                                                                key={option.id}
+                                                                key={name}
+                                                                value={name}
+                                                            >
+                                                                {name}
+                                                            </option>
+                                                        ))}
+                                                </select>
+                                            </Field>
+                                            <Field
+                                                label="Section"
+                                                error={
+                                                    form.errors[
+                                                        `entries.${entryIndex}.class_id`
+                                                    ]
+                                                }
+                                            >
+                                                <select
+                                                    className={inputClassName}
+                                                    value={entry.section}
+                                                    onChange={(event) =>
+                                                        updateEntry(
+                                                            entryIndex,
+                                                            (item) => {
+                                                                const matchedClass =
+                                                                    class_options.find(
+                                                                        (
+                                                                            option,
+                                                                        ) =>
+                                                                            option.name ===
+                                                                                item.class_name &&
+                                                                            option.section ===
+                                                                                event
+                                                                                    .target
+                                                                                    .value,
+                                                                    );
+
+                                                                return {
+                                                                    ...item,
+                                                                    section:
+                                                                        event
+                                                                            .target
+                                                                            .value,
+                                                                    class_id:
+                                                                        matchedClass
+                                                                            ? String(
+                                                                                  matchedClass.id,
+                                                                              )
+                                                                            : '',
+                                                                    subject_id:
+                                                                        '',
+                                                                };
+                                                            },
+                                                        )
+                                                    }
+                                                    disabled={!entry.class_name}
+                                                >
+                                                    <option value="">
+                                                        Select section
+                                                    </option>
+                                                    {class_options
+                                                        .filter(
+                                                            (option) =>
+                                                                option.name ===
+                                                                entry.class_name,
+                                                        )
+                                                        .map((option) => (
+                                                            <option
+                                                                key={`${option.name}-${option.section}-${option.id}`}
                                                                 value={
-                                                                    option.id
+                                                                    option.section
                                                                 }
                                                             >
                                                                 {
-                                                                    option.label_en
+                                                                    option.section
                                                                 }
                                                             </option>
-                                                        ),
-                                                    )}
+                                                        ))}
                                                 </select>
                                             </Field>
                                             <Field

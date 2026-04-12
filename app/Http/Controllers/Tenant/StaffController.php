@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Tenant\SchoolClass;
 use App\Models\Tenant\Staff;
 use App\Models\Tenant\User;
+use App\Support\SchoolClassCatalog;
 use App\Support\StaffSpreadsheetImporter;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -53,8 +54,9 @@ class StaffController extends Controller
                 'import' => route('tenant.staff.import'),
             ],
             'class_options' => SchoolClass::query()
-                ->orderBy('name_en')
-                ->orderBy('section_en')
+                ->orderByRaw(SchoolClassCatalog::numericOrderCase())
+                ->orderByRaw(SchoolClassCatalog::displayOrderColumn())
+                ->orderByRaw(SchoolClassCatalog::sectionOrderColumn())
                 ->get()
                 ->map(fn (SchoolClass $class) => [
                     'value' => (string) $class->id,

@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Tenant;
 
 use App\Http\Controllers\Controller;
 use App\Models\Tenant\SchoolClass;
+use App\Support\SchoolClassCatalog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Redirect;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -16,7 +16,11 @@ class ClassController extends Controller
     public function index(Request $request): Response
     {
         $canManage = $this->canManageClasses($request);
-        $classes = SchoolClass::withCount('students')->orderBy('name_en')->orderBy('section_en')->paginate(12);
+        $classes = SchoolClass::withCount('students')
+            ->orderByRaw(SchoolClassCatalog::numericOrderCase())
+            ->orderByRaw(SchoolClassCatalog::displayOrderColumn())
+            ->orderByRaw(SchoolClassCatalog::sectionOrderColumn())
+            ->paginate(12);
 
         return Inertia::render('Tenant/Classes/Index', [
             'classes' => $classes->through(fn (SchoolClass $class) => [
@@ -44,13 +48,11 @@ class ClassController extends Controller
     {
         return Inertia::render('Tenant/Classes/Create', [
             'school_class' => [
-                'name_en' => '',
-                'name_hi' => '',
-                'section_en' => 'A, B',
-                'section_hi' => '',
-                'grade_en' => '',
-                'grade_hi' => '',
+                'name_en' => '1',
+                'section_en' => 'A',
             ],
+            'class_name_options' => SchoolClassCatalog::classNames(),
+            'section_options' => SchoolClassCatalog::sectionNames(),
             'submit_url' => route('tenant.classes.store'),
             'index_url' => route('tenant.classes.index'),
         ]);
@@ -59,61 +61,35 @@ class ClassController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'name_en' => ['required', 'string', 'max:255'],
-            'name_hi' => ['nullable', 'string', 'max:255'],
-            'section_en' => ['nullable', 'string', 'max:255'],
-            'section_hi' => ['nullable', 'string', 'max:255'],
-            'grade_en' => ['nullable', 'string', 'max:255'],
-            'grade_hi' => ['nullable', 'string', 'max:255'],
+            'name_en' => ['required', 'string', 'in:'.implode(',', SchoolClassCatalog::classNames())],
+            'section_en' => ['required', 'string', 'in:'.implode(',', SchoolClassCatalog::sectionNames())],
         ]);
 
-        $name = $this->cleanString($validated['name_en'] ?? null);
-        $grade = $this->cleanString($validated['grade_en'] ?? null);
-        $sections = $this->normalizeSections($validated['section_en'] ?? null);
-        $sectionHindi = $this->normalizeParallelSections($validated['section_hi'] ?? null, $sections);
+        $name = $validated['name_en'];
+        $section = $validated['section_en'];
 
-        $duplicateSections = collect($sections)
-            ->filter(function (?string $section) use ($name): bool {
-                return SchoolClass::query()
-                    ->where('name_en', $name)
-                    ->where(function ($query) use ($section) {
-                        if ($section === null) {
-                            $query->whereNull('section_en');
-
-                            return;
-                        }
-
-                        $query->where('section_en', $section);
-                    })
-                    ->exists();
-            })
-            ->map(fn (?string $section) => $section ?? 'No Section')
-            ->values();
-
-        if ($duplicateSections->isNotEmpty()) {
+        if (SchoolClass::query()->where('name_en', $name)->where('section_en', $section)->exists()) {
             return Redirect::back()->withErrors([
-                'section_en' => 'These sections already exist for this class: '.$duplicateSections->join(', '),
+                'section_en' => 'This class and section already exists.',
             ]);
         }
 
-        foreach ($sections as $index => $section) {
-            SchoolClass::create([
-                'name' => $name,
-                'name_en' => $name,
-                'name_hi' => $this->cleanString($validated['name_hi'] ?? null),
-                'section' => $section,
-                'section_en' => $section,
-                'section_hi' => $sectionHindi->get($index),
-                'grade' => $grade,
-                'grade_en' => $grade,
-                'grade_hi' => $this->cleanString($validated['grade_hi'] ?? null),
-                'teacher_id' => null,
-            ]);
-        }
+        SchoolClass::create([
+            'name' => $name,
+            'name_en' => $name,
+            'name_hi' => $name,
+            'section' => $section,
+            'section_en' => $section,
+            'section_hi' => $section,
+            'grade' => SchoolClassCatalog::gradeEn($name),
+            'grade_en' => SchoolClassCatalog::gradeEn($name),
+            'grade_hi' => SchoolClassCatalog::gradeHi($name),
+            'teacher_id' => null,
+        ]);
 
         return Redirect::route('tenant.classes.index')->with(
             'success',
-            'Class sections created successfully: '.collect($sections)->map(fn (?string $section) => $section ?? 'No Section')->join(', '),
+            'Class section created successfully.',
         );
     }
 
@@ -141,59 +117,5 @@ class ClassController extends Controller
 
         return $user->can('tenant.classes.manage')
             || (method_exists($user, 'hasRole') && $user->hasRole('admin'));
-    }
-
-    protected function cleanString(mixed $value): ?string
-    {
-        if ($value === null) {
-            return null;
-        }
-
-        $cleaned = trim((string) $value);
-
-        return $cleaned === '' ? null : $cleaned;
-    }
-
-    /**
-     * @return array<int, string|null>
-     */
-    protected function normalizeSections(mixed $value): array
-    {
-        $sections = collect(preg_split('/[\r\n,]+/', (string) ($value ?? '')))
-            ->map(fn (string $section) => $this->cleanString($section))
-            ->filter()
-            ->unique()
-            ->values()
-            ->all();
-
-        if ($sections === []) {
-            return ['A', 'B'];
-        }
-
-        return $sections;
-    }
-
-    /**
-     * @param  array<int, string|null>  $sourceSections
-     * @return Collection<int, string|null>
-     */
-    protected function normalizeParallelSections(mixed $value, array $sourceSections): Collection
-    {
-        $parallel = collect(preg_split('/[\r\n,]+/', (string) ($value ?? '')))
-            ->map(fn (string $section) => $this->cleanString($section))
-            ->filter()
-            ->values();
-
-        if ($parallel->isEmpty()) {
-            return collect($sourceSections)->map(fn () => null)->values();
-        }
-
-        if ($parallel->count() === 1) {
-            return collect($sourceSections)->map(fn () => $parallel->first())->values();
-        }
-
-        return collect($sourceSections)
-            ->map(fn ($_section, int $index) => $parallel->get($index))
-            ->values();
     }
 }

@@ -6,6 +6,7 @@ use App\Models\Tenant\SchoolClass;
 use App\Models\Tenant\Staff;
 use App\Models\Tenant\Timetable;
 use App\Models\Tenant\User;
+use App\Support\SchoolClassCatalog;
 use Illuminate\Database\Seeder;
 
 class TenantDemoTimetableSeeder extends Seeder
@@ -147,21 +148,19 @@ class TenantDemoTimetableSeeder extends Seeder
      */
     protected function classes(): array
     {
-        return [
-            ['key' => '1', 'name_en' => 'I', 'name_hi' => 'I', 'section_en' => null, 'section_hi' => null, 'grade_en' => 'Primary', 'grade_hi' => 'प्राथमिक'],
-            ['key' => '2', 'name_en' => 'II', 'name_hi' => 'II', 'section_en' => null, 'section_hi' => null, 'grade_en' => 'Primary', 'grade_hi' => 'प्राथमिक'],
-            ['key' => '3', 'name_en' => 'III', 'name_hi' => 'III', 'section_en' => null, 'section_hi' => null, 'grade_en' => 'Primary', 'grade_hi' => 'प्राथमिक'],
-            ['key' => '4', 'name_en' => 'IV', 'name_hi' => 'IV', 'section_en' => null, 'section_hi' => null, 'grade_en' => 'Primary', 'grade_hi' => 'प्राथमिक'],
-            ['key' => '5', 'name_en' => 'V', 'name_hi' => 'V', 'section_en' => null, 'section_hi' => null, 'grade_en' => 'Primary', 'grade_hi' => 'प्राथमिक'],
-            ['key' => '6', 'name_en' => 'VI', 'name_hi' => 'VI', 'section_en' => null, 'section_hi' => null, 'grade_en' => 'Middle', 'grade_hi' => 'मिडिल'],
-            ['key' => '7', 'name_en' => 'VII', 'name_hi' => 'VII', 'section_en' => null, 'section_hi' => null, 'grade_en' => 'Middle', 'grade_hi' => 'मिडिल'],
-            ['key' => '8', 'name_en' => 'VIII', 'name_hi' => 'VIII', 'section_en' => null, 'section_hi' => null, 'grade_en' => 'Middle', 'grade_hi' => 'मिडिल'],
-            ['key' => '9A', 'name_en' => 'IX', 'name_hi' => 'IX', 'section_en' => 'A', 'section_hi' => 'A', 'grade_en' => 'Secondary', 'grade_hi' => 'माध्यमिक'],
-            ['key' => '9B', 'name_en' => 'IX', 'name_hi' => 'IX', 'section_en' => 'B', 'section_hi' => 'B', 'grade_en' => 'Secondary', 'grade_hi' => 'माध्यमिक'],
-            ['key' => '10', 'name_en' => 'X', 'name_hi' => 'X', 'section_en' => null, 'section_hi' => null, 'grade_en' => 'Secondary', 'grade_hi' => 'माध्यमिक'],
-            ['key' => '11', 'name_en' => 'XI', 'name_hi' => 'XI', 'section_en' => null, 'section_hi' => null, 'grade_en' => 'Senior Secondary', 'grade_hi' => 'उच्च माध्यमिक'],
-            ['key' => '12', 'name_en' => 'XII', 'name_hi' => 'XII', 'section_en' => null, 'section_hi' => null, 'grade_en' => 'Senior Secondary', 'grade_hi' => 'उच्च माध्यमिक'],
-        ];
+        return collect(SchoolClassCatalog::classes())
+            ->filter(fn (array $class) => $class['section_en'] === 'A')
+            ->map(fn (array $class) => [
+                'key' => $class['name_en'],
+                'name_en' => $class['name_en'],
+                'name_hi' => $class['name_hi'],
+                'section_en' => $class['section_en'],
+                'section_hi' => $class['section_hi'],
+                'grade_en' => $class['grade_en'],
+                'grade_hi' => $class['grade_hi'],
+            ])
+            ->values()
+            ->all();
     }
 
     /**

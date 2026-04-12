@@ -10,6 +10,7 @@ use App\Models\Tenant\Student;
 use App\Services\Tenant\AnnouncementRecipientResolver;
 use App\Services\Tenant\AnnouncementSender;
 use App\Support\SchoolCommunicationSettings;
+use App\Support\SchoolClassCatalog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
@@ -69,11 +70,14 @@ class AnnouncementController extends Controller
                 ->values()
                 ->all(),
             'classes' => SchoolClass::query()
-                ->orderBy('name')
-                ->orderBy('section')
+                ->orderByRaw(SchoolClassCatalog::numericOrderCase())
+                ->orderByRaw(SchoolClassCatalog::displayOrderColumn())
+                ->orderByRaw(SchoolClassCatalog::sectionOrderColumn())
                 ->get()
                 ->map(fn (SchoolClass $class): array => [
                     'id' => $class->id,
+                    'name' => (string) $class->name,
+                    'section' => (string) ($class->section ?? ''),
                     'label' => trim($class->name.' '.($class->section ? '- '.$class->section : '')),
                 ])
                 ->values()

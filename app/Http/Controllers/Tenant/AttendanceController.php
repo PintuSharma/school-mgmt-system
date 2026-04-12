@@ -11,6 +11,7 @@ use App\Models\Tenant\Staff;
 use App\Models\Tenant\Student;
 use App\Services\Tenant\AttendanceMessagingService;
 use App\Support\SchoolCommunicationSettings;
+use App\Support\SchoolClassCatalog;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -311,8 +312,9 @@ class AttendanceController extends Controller
     {
         $query = SchoolClass::query()
             ->with(['teacher:id,name,user_id', 'classTeacherAssignment'])
-            ->orderBy('name_en')
-            ->orderBy('section_en');
+            ->orderByRaw(SchoolClassCatalog::numericOrderCase())
+            ->orderByRaw(SchoolClassCatalog::displayOrderColumn())
+            ->orderByRaw(SchoolClassCatalog::sectionOrderColumn());
 
         if ($user && method_exists($user, 'hasRole') && $user->hasRole('staff')) {
             $staffId = $this->currentStaffId($user->id);

@@ -16,13 +16,13 @@ class TenantDemoQuestionPaperSeeder extends Seeder
         $class = SchoolClass::query()->firstOrCreate(
             [
                 'name_en' => '10',
-                'section_en' => null,
+                'section_en' => 'A',
             ],
             [
                 'name' => '10',
                 'name_hi' => '10',
-                'section' => null,
-                'section_hi' => null,
+                'section' => 'A',
+                'section_hi' => 'A',
                 'grade' => 'Secondary',
                 'grade_en' => 'Secondary',
                 'grade_hi' => 'माध्यमिक',

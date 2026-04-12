@@ -9,6 +9,7 @@ use App\Models\Tenant\Student;
 use App\Models\Tenant\StudentMark;
 use App\Models\Tenant\Subject;
 use App\Support\MarkSpreadsheetImporter;
+use App\Support\SchoolClassCatalog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -34,8 +35,9 @@ class MarkEntryController extends Controller
 
         $assessmentOptions = $this->assessmentOptions($filters['session_label']);
         $classes = SchoolClass::query()
-            ->orderBy('name_en')
-            ->orderBy('section_en')
+            ->orderByRaw(SchoolClassCatalog::numericOrderCase())
+            ->orderByRaw(SchoolClassCatalog::displayOrderColumn())
+            ->orderByRaw(SchoolClassCatalog::sectionOrderColumn())
             ->get();
 
         $availableSubjectOptions = $this->patternOptions($filters);

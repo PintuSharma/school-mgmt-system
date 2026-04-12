@@ -1,4 +1,12 @@
 import TenantLayout from '@/Layouts/TenantLayout';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { router, useForm } from '@inertiajs/react';
 import {
     BadgeIndianRupee,
@@ -92,6 +100,8 @@ type Props = {
     fees: PaginatedFees;
     classes: Array<{
         id: number;
+        name: string;
+        section: string;
         label: string;
     }>;
     filters: {
@@ -163,11 +173,35 @@ export default function FeesIndex(props: Props) {
 
     const structureForm = useForm({
         class_id: '',
+        class_name: '',
+        section: '',
         title: '',
         amount: '',
         due_date: '',
         description: '',
     });
+    const [selectedFilterClassName, setSelectedFilterClassName] =
+        React.useState('');
+    const [selectedFilterSection, setSelectedFilterSection] =
+        React.useState('');
+    const classNames = React.useMemo(
+        () =>
+            Array.from(new Set(classes.map((item) => item.name)))
+                .filter(Boolean)
+                .sort((left, right) => {
+                    const leftNumber = Number(left);
+                    const rightNumber = Number(right);
+
+                    if (!Number.isNaN(leftNumber) && !Number.isNaN(rightNumber)) {
+                        return leftNumber - rightNumber;
+                    }
+
+                    return left.localeCompare(right, undefined, {
+                        numeric: true,
+                    });
+                }),
+        [classes],
+    );
 
     const manualForm = useForm({
         fee_id: '',
@@ -184,6 +218,25 @@ export default function FeesIndex(props: Props) {
 
     const activeManualFee = fees.data.find((fee) => fee.id === selectedManualFeeId);
     const activeExemptFee = fees.data.find((fee) => fee.id === selectedExemptFeeId);
+
+    React.useEffect(() => {
+        const selectedClass = classes.find(
+            (item) => String(item.id) === filters.class_id,
+        );
+
+        setSelectedFilterClassName(selectedClass?.name ?? '');
+        setSelectedFilterSection(selectedClass?.section ?? '');
+    }, [classes, filters.class_id]);
+
+    const closeManualModal = () => {
+        setSelectedManualFeeId(null);
+        manualForm.reset();
+    };
+
+    const closeExemptModal = () => {
+        setSelectedExemptFeeId(null);
+        exemptionForm.reset();
+    };
 
     const applyFilters = (next: Partial<typeof filters>) => {
         router.get(
@@ -389,17 +442,67 @@ export default function FeesIndex(props: Props) {
                                 </span>
                                 <select
                                     className="rounded-[16px] border border-[var(--dashboard-line)] bg-white px-4 py-3 text-sm"
-                                    value={structureForm.data.class_id}
+                                    value={structureForm.data.class_name}
                                     onChange={(event) =>
-                                        structureForm.setData('class_id', event.target.value)
+                                        structureForm.setData({
+                                            ...structureForm.data,
+                                            class_name: event.target.value,
+                                            section: '',
+                                            class_id: '',
+                                        })
                                     }
                                 >
                                     <option value="">Select class</option>
-                                    {classes.map((schoolClass) => (
-                                        <option key={schoolClass.id} value={schoolClass.id}>
-                                            {schoolClass.label}
+                                    {classNames.map((name) => (
+                                        <option key={name} value={name}>
+                                            {name}
                                         </option>
                                     ))}
+                                </select>
+                            </label>
+                            <label className="grid gap-2 text-sm">
+                                <span className="font-medium text-[var(--dashboard-heading)]">
+                                    Section
+                                </span>
+                                <select
+                                    className="rounded-[16px] border border-[var(--dashboard-line)] bg-white px-4 py-3 text-sm"
+                                    value={structureForm.data.section}
+                                    onChange={(event) => {
+                                        const nextSection = event.target.value;
+                                        const matchedClass = classes.find(
+                                            (schoolClass) =>
+                                                schoolClass.name ===
+                                                    structureForm.data
+                                                        .class_name &&
+                                                schoolClass.section ===
+                                                    nextSection,
+                                        );
+
+                                        structureForm.setData({
+                                            ...structureForm.data,
+                                            section: nextSection,
+                                            class_id: matchedClass
+                                                ? String(matchedClass.id)
+                                                : '',
+                                        });
+                                    }}
+                                    disabled={!structureForm.data.class_name}
+                                >
+                                    <option value="">Select section</option>
+                                    {classes
+                                        .filter(
+                                            (schoolClass) =>
+                                                schoolClass.name ===
+                                                structureForm.data.class_name,
+                                        )
+                                        .map((schoolClass) => (
+                                            <option
+                                                key={`${schoolClass.name}-${schoolClass.section}-${schoolClass.id}`}
+                                                value={schoolClass.section}
+                                            >
+                                                {schoolClass.section}
+                                            </option>
+                                        ))}
                                 </select>
                             </label>
                             <FormInput label="Fee title" value={structureForm.data.title} onChange={(value) => structureForm.setData('title', value)} placeholder="Annual fee 2026-27" />
@@ -491,17 +594,62 @@ export default function FeesIndex(props: Props) {
                             </label>
                             <select
                                 className="w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white px-4 py-3 text-sm"
-                                value={filters.class_id}
-                                onChange={(event) =>
-                                    applyFilters({ class_id: event.target.value })
-                                }
+                                value={selectedFilterClassName}
+                                onChange={(event) => {
+                                    setSelectedFilterClassName(event.target.value);
+                                    setSelectedFilterSection('');
+                                    applyFilters({ class_id: '' });
+                                }}
                             >
                                 <option value="">All classes</option>
-                                {classes.map((schoolClass) => (
-                                    <option key={schoolClass.id} value={schoolClass.id}>
-                                        {schoolClass.label}
+                                {classNames.map((name) => (
+                                    <option key={name} value={name}>
+                                        {name}
                                     </option>
                                 ))}
+                            </select>
+                        </div>
+                    ) : null}
+                    {permissions.can_view_all ? (
+                        <div className="min-w-[180px]">
+                            <label className="mb-2 block text-sm font-medium text-[var(--dashboard-heading)]">
+                                Section
+                            </label>
+                            <select
+                                className="w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white px-4 py-3 text-sm"
+                                value={selectedFilterSection}
+                                onChange={(event) => {
+                                    const nextSection = event.target.value;
+                                    setSelectedFilterSection(nextSection);
+                                    const matchedClass = classes.find(
+                                        (schoolClass) =>
+                                            schoolClass.name ===
+                                                selectedFilterClassName &&
+                                            schoolClass.section === nextSection,
+                                    );
+                                    applyFilters({
+                                        class_id: matchedClass
+                                            ? String(matchedClass.id)
+                                            : '',
+                                    });
+                                }}
+                                disabled={!selectedFilterClassName}
+                            >
+                                <option value="">All sections</option>
+                                {classes
+                                    .filter(
+                                        (schoolClass) =>
+                                            schoolClass.name ===
+                                            selectedFilterClassName,
+                                    )
+                                    .map((schoolClass) => (
+                                        <option
+                                            key={`${schoolClass.name}-${schoolClass.section}-${schoolClass.id}`}
+                                            value={schoolClass.section}
+                                        >
+                                            {schoolClass.section}
+                                        </option>
+                                    ))}
                             </select>
                         </div>
                     ) : null}
@@ -648,68 +796,106 @@ export default function FeesIndex(props: Props) {
                 </div>
             </section>
 
-            {permissions.can_manage && activeManualFee ? (
-                <section className="rounded-[28px] border border-[var(--dashboard-line)] bg-white/85 p-6 shadow-sm dark:bg-white/5">
-                    <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
-                        Manual collection
-                    </div>
-                    <h2 className="mt-2 text-xl font-semibold text-[var(--dashboard-heading)]">
-                        Collect {activeManualFee.title} for {activeManualFee.student_name}
-                    </h2>
-                    <form
-                        className="mt-5 grid gap-4 md:grid-cols-2"
-                        onSubmit={(event) => {
-                            event.preventDefault();
-                            manualForm.post(routes.manual_collect);
-                        }}
-                    >
-                        <FormInput label="Amount" value={`INR ${activeManualFee.amount}`} onChange={() => undefined} disabled />
-                        <FormInput label="Paid at" type="date" value={manualForm.data.paid_at} onChange={(value) => manualForm.setData('paid_at', value)} />
-                        <FormInput label="Reference number" value={manualForm.data.payment_reference} onChange={(value) => manualForm.setData('payment_reference', value)} />
-                        <FormTextarea label="Notes" value={manualForm.data.notes} onChange={(value) => manualForm.setData('notes', value)} />
-                        <div className="md:col-span-2 flex gap-3">
-                            <PrimaryButton type="submit" disabled={manualForm.processing}>
-                                {manualForm.processing ? 'Saving...' : 'Mark as paid'}
-                            </PrimaryButton>
-                            <SecondaryButton onClick={() => setSelectedManualFeeId(null)}>
-                                Cancel
-                            </SecondaryButton>
-                        </div>
-                    </form>
-                </section>
-            ) : null}
+            <Dialog
+                open={permissions.can_manage && Boolean(activeManualFee)}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        closeManualModal();
+                    }
+                }}
+            >
+                <DialogContent className="max-w-2xl rounded-[28px] border border-[var(--dashboard-line)] bg-white p-0 shadow-xl sm:max-w-2xl [&>button]:right-5 [&>button]:top-5">
+                    {activeManualFee ? (
+                        <div className="overflow-hidden rounded-[28px]">
+                            <DialogHeader className="border-b border-[var(--dashboard-line)] px-6 py-5 text-left">
+                                <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
+                                    Manual collection
+                                </div>
+                                <DialogTitle className="text-xl font-semibold text-[var(--dashboard-heading)]">
+                                    Collect {activeManualFee.title} for {activeManualFee.student_name}
+                                </DialogTitle>
+                                <DialogDescription className="text-sm leading-6 text-[var(--dashboard-muted)]">
+                                    Record an offline payment and update the fee status immediately.
+                                </DialogDescription>
+                            </DialogHeader>
 
-            {permissions.can_manage && activeExemptFee ? (
-                <section className="rounded-[28px] border border-[var(--dashboard-line)] bg-white/85 p-6 shadow-sm dark:bg-white/5">
-                    <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
-                        Fee exemption
-                    </div>
-                    <h2 className="mt-2 text-xl font-semibold text-[var(--dashboard-heading)]">
-                        Add exemption for {activeExemptFee.student_name}
-                    </h2>
-                    <form
-                        className="mt-5 grid gap-4 md:grid-cols-2"
-                        onSubmit={(event) => {
-                            event.preventDefault();
-                            exemptionForm.post(routes.exempt);
-                        }}
-                    >
-                        <FormInput label="Base amount" value={`INR ${activeExemptFee.base_amount}`} onChange={() => undefined} disabled />
-                        <FormInput label="Exempted amount" type="number" value={exemptionForm.data.exempted_amount} onChange={(value) => exemptionForm.setData('exempted_amount', value)} />
-                        <div className="md:col-span-2">
-                            <FormTextarea label="Reason" value={exemptionForm.data.reason} onChange={(value) => exemptionForm.setData('reason', value)} />
+                            <form
+                                className="grid gap-4 px-6 py-6 md:grid-cols-2"
+                                onSubmit={(event) => {
+                                    event.preventDefault();
+                                    manualForm.post(routes.manual_collect, {
+                                        onSuccess: () => closeManualModal(),
+                                    });
+                                }}
+                            >
+                                <FormInput label="Amount" value={`INR ${activeManualFee.amount}`} onChange={() => undefined} disabled />
+                                <FormInput label="Paid at" type="date" value={manualForm.data.paid_at} onChange={(value) => manualForm.setData('paid_at', value)} />
+                                <FormInput label="Reference number" value={manualForm.data.payment_reference} onChange={(value) => manualForm.setData('payment_reference', value)} />
+                                <FormTextarea label="Notes" value={manualForm.data.notes} onChange={(value) => manualForm.setData('notes', value)} />
+                                <DialogFooter className="md:col-span-2 border-t border-[var(--dashboard-line)] pt-4 sm:justify-between">
+                                    <SecondaryButton onClick={closeManualModal}>
+                                        Cancel
+                                    </SecondaryButton>
+                                    <PrimaryButton type="submit" disabled={manualForm.processing}>
+                                        {manualForm.processing ? 'Saving...' : 'Mark as paid'}
+                                    </PrimaryButton>
+                                </DialogFooter>
+                            </form>
                         </div>
-                        <div className="md:col-span-2 flex gap-3">
-                            <PrimaryButton type="submit" disabled={exemptionForm.processing}>
-                                {exemptionForm.processing ? 'Saving...' : 'Save exemption'}
-                            </PrimaryButton>
-                            <SecondaryButton onClick={() => setSelectedExemptFeeId(null)}>
-                                Cancel
-                            </SecondaryButton>
+                    ) : null}
+                </DialogContent>
+            </Dialog>
+
+            <Dialog
+                open={permissions.can_manage && Boolean(activeExemptFee)}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        closeExemptModal();
+                    }
+                }}
+            >
+                <DialogContent className="max-w-2xl rounded-[28px] border border-[var(--dashboard-line)] bg-white p-0 shadow-xl sm:max-w-2xl [&>button]:right-5 [&>button]:top-5">
+                    {activeExemptFee ? (
+                        <div className="overflow-hidden rounded-[28px]">
+                            <DialogHeader className="border-b border-[var(--dashboard-line)] px-6 py-5 text-left">
+                                <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
+                                    Fee exemption
+                                </div>
+                                <DialogTitle className="text-xl font-semibold text-[var(--dashboard-heading)]">
+                                    Add exemption for {activeExemptFee.student_name}
+                                </DialogTitle>
+                                <DialogDescription className="text-sm leading-6 text-[var(--dashboard-muted)]">
+                                    Apply a partial or full exemption and save the reason with the fee record.
+                                </DialogDescription>
+                            </DialogHeader>
+
+                            <form
+                                className="grid gap-4 px-6 py-6 md:grid-cols-2"
+                                onSubmit={(event) => {
+                                    event.preventDefault();
+                                    exemptionForm.post(routes.exempt, {
+                                        onSuccess: () => closeExemptModal(),
+                                    });
+                                }}
+                            >
+                                <FormInput label="Base amount" value={`INR ${activeExemptFee.base_amount}`} onChange={() => undefined} disabled />
+                                <FormInput label="Exempted amount" type="number" value={exemptionForm.data.exempted_amount} onChange={(value) => exemptionForm.setData('exempted_amount', value)} />
+                                <div className="md:col-span-2">
+                                    <FormTextarea label="Reason" value={exemptionForm.data.reason} onChange={(value) => exemptionForm.setData('reason', value)} />
+                                </div>
+                                <DialogFooter className="md:col-span-2 border-t border-[var(--dashboard-line)] pt-4 sm:justify-between">
+                                    <SecondaryButton onClick={closeExemptModal}>
+                                        Cancel
+                                    </SecondaryButton>
+                                    <PrimaryButton type="submit" disabled={exemptionForm.processing}>
+                                        {exemptionForm.processing ? 'Saving...' : 'Save exemption'}
+                                    </PrimaryButton>
+                                </DialogFooter>
+                            </form>
                         </div>
-                    </form>
-                </section>
-            ) : null}
+                    ) : null}
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }

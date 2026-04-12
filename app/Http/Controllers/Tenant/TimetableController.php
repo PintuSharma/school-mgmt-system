@@ -9,6 +9,7 @@ use App\Models\Tenant\Subject;
 use App\Models\Tenant\Timetable;
 use App\Models\Tenant\TimetableEntry;
 use App\Support\MpdfHtmlWriter;
+use App\Support\SchoolClassCatalog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -315,6 +316,8 @@ class TimetableController extends Controller
             'entries' => [
                 [
                     'class_id' => '',
+                    'class_name' => '',
+                    'section' => '',
                     'day_key' => 'monday',
                     'period_number' => '1',
                     'subject_id' => '',
@@ -333,11 +336,14 @@ class TimetableController extends Controller
     protected function classOptions(): array
     {
         return SchoolClass::query()
-            ->orderBy('name_en')
-            ->orderBy('section_en')
+            ->orderByRaw(SchoolClassCatalog::numericOrderCase())
+            ->orderByRaw(SchoolClassCatalog::displayOrderColumn())
+            ->orderByRaw(SchoolClassCatalog::sectionOrderColumn())
             ->get()
             ->map(fn (SchoolClass $class) => [
                 'id' => $class->id,
+                'name' => (string) ($class->name_en ?? $class->name),
+                'section' => (string) ($class->section_en ?? $class->section ?? ''),
                 'label_en' => $this->classLabel($class, 'en'),
                 'label_hi' => $this->classLabel($class, 'hi'),
             ])

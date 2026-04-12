@@ -13,6 +13,7 @@ use App\Models\Tenant\Student;
 use App\Models\Tenant\User;
 use App\Services\Payments\PaymentService;
 use App\Support\MpdfHtmlWriter;
+use App\Support\SchoolClassCatalog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -136,11 +137,14 @@ class FeeController extends Controller
             'structures' => $structures,
             'fees' => $fees,
             'classes' => SchoolClass::query()
-                ->orderBy('name')
-                ->orderBy('section')
+                ->orderByRaw(SchoolClassCatalog::numericOrderCase())
+                ->orderByRaw(SchoolClassCatalog::displayOrderColumn())
+                ->orderByRaw(SchoolClassCatalog::sectionOrderColumn())
                 ->get(['id', 'name', 'section'])
                 ->map(fn (SchoolClass $class) => [
                     'id' => $class->id,
+                    'name' => (string) $class->name,
+                    'section' => (string) ($class->section ?? ''),
                     'label' => $this->classLabel($class),
                 ])
                 ->all(),

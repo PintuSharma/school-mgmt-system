@@ -292,13 +292,13 @@ class TenantDemoMarksEntrySeeder extends Seeder
         return SchoolClass::query()->firstOrCreate(
             [
                 'name_en' => $name,
-                'section_en' => null,
+                'section_en' => 'A',
             ],
             [
                 'name' => $name,
                 'name_hi' => $name,
-                'section' => null,
-                'section_hi' => null,
+                'section' => 'A',
+                'section_hi' => 'A',
                 'grade' => 'Senior Secondary',
                 'grade_en' => 'Senior Secondary',
                 'grade_hi' => $gradeHi,

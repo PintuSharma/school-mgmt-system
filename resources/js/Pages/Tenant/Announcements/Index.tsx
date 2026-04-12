@@ -7,6 +7,8 @@ type Option = {
     id: number;
     label: string;
     class_name?: string;
+    name?: string;
+    section?: string;
 };
 
 type RecentAnnouncement = {
@@ -70,9 +72,28 @@ export default function AnnouncementIndex({
     recent_announcements,
 }: Props) {
     const form = useForm<FormData>(form_defaults);
+    const classNames = React.useMemo(
+        () => Array.from(new Set(classes.map((item) => item.name))).filter(Boolean),
+        [classes],
+    );
+    const selectedClass = React.useMemo(
+        () => classes.find((item) => String(item.id) === form.data.class_id),
+        [classes, form.data.class_id],
+    );
+    const [selectedClassName, setSelectedClassName] = React.useState(
+        selectedClass?.name ?? '',
+    );
+    const [selectedSection, setSelectedSection] = React.useState(
+        selectedClass?.section ?? '',
+    );
 
     const singleDisabled = !communication.allow_single;
     const bulkDisabled = !communication.allow_bulk;
+
+    React.useEffect(() => {
+        setSelectedClassName(selectedClass?.name ?? '');
+        setSelectedSection(selectedClass?.section ?? '');
+    }, [selectedClass]);
 
     const applyAnnouncementType = (value: FormData['announcement_type']) => {
         if (value === 'absence_alert') {
@@ -302,25 +323,76 @@ export default function AnnouncementIndex({
                                         </label>
                                         <select
                                             className="form-select"
-                                            value={form.data.class_id}
-                                            onChange={(event) =>
-                                                form.setData(
-                                                    'class_id',
+                                            value={selectedClassName}
+                                            onChange={(event) => {
+                                                setSelectedClassName(
                                                     event.target.value,
-                                                )
-                                            }
+                                                );
+                                                setSelectedSection('');
+                                                form.setData('class_id', '');
+                                            }}
                                         >
                                             <option value="">
                                                 All classes
                                             </option>
-                                            {classes.map((schoolClass) => (
-                                                <option
-                                                    key={schoolClass.id}
-                                                    value={schoolClass.id}
-                                                >
-                                                    {schoolClass.label}
+                                            {classNames.map((name) => (
+                                                <option key={name} value={name}>
+                                                    {name}
                                                 </option>
                                             ))}
+                                        </select>
+                                    </div>
+                                )}
+                                {form.data.audience === 'students' && (
+                                    <div className="col-md-6">
+                                        <label className="form-label">
+                                            Section
+                                        </label>
+                                        <select
+                                            className="form-select"
+                                            value={selectedSection}
+                                            onChange={(event) => {
+                                                const nextSection =
+                                                    event.target.value;
+                                                setSelectedSection(nextSection);
+                                                const matchedClass =
+                                                    classes.find(
+                                                        (schoolClass) =>
+                                                            schoolClass.name ===
+                                                                selectedClassName &&
+                                                            schoolClass.section ===
+                                                                nextSection,
+                                                    );
+                                                form.setData(
+                                                    'class_id',
+                                                    matchedClass
+                                                        ? String(
+                                                              matchedClass.id,
+                                                          )
+                                                        : '',
+                                                );
+                                            }}
+                                            disabled={!selectedClassName}
+                                        >
+                                            <option value="">
+                                                All sections
+                                            </option>
+                                            {classes
+                                                .filter(
+                                                    (schoolClass) =>
+                                                        schoolClass.name ===
+                                                        selectedClassName,
+                                                )
+                                                .map((schoolClass) => (
+                                                    <option
+                                                        key={`${schoolClass.name}-${schoolClass.section}-${schoolClass.id}`}
+                                                        value={
+                                                            schoolClass.section
+                                                        }
+                                                    >
+                                                        {schoolClass.section}
+                                                    </option>
+                                                ))}
                                         </select>
                                     </div>
                                 )}

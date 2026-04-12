@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tenant;
 use App\Http\Controllers\Controller;
 use App\Models\Tenant\SchoolClass;
 use App\Models\Tenant\Subject;
+use App\Support\SchoolClassCatalog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
@@ -51,11 +52,14 @@ class SubjectController extends Controller
             ]),
             'can_manage' => $canManage,
             'class_options' => SchoolClass::query()
-                ->orderBy('name_en')
-                ->orderBy('section_en')
+                ->orderByRaw(SchoolClassCatalog::numericOrderCase())
+                ->orderByRaw(SchoolClassCatalog::displayOrderColumn())
+                ->orderByRaw(SchoolClassCatalog::sectionOrderColumn())
                 ->get()
                 ->map(fn (SchoolClass $class) => [
                     'id' => $class->id,
+                    'name' => (string) ($class->name_en ?? $class->name),
+                    'section' => (string) ($class->section_en ?? $class->section ?? ''),
                     'label_en' => trim(($class->name_en ?? $class->name).' '.(($class->section_en ?? $class->section) ? '- '.($class->section_en ?? $class->section) : '')),
                     'label_hi' => trim(($class->name_hi ?: $class->name_en ?: $class->name).' '.($class->section_hi ? '- '.$class->section_hi : '')),
                 ])

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Tenant\SchoolClass;
 use App\Models\Tenant\Student;
 use App\Models\Tenant\User;
+use App\Support\SchoolClassCatalog;
 use App\Support\StudentSpreadsheetImporter;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -82,6 +83,7 @@ class StudentController extends Controller
             ],
             'class_options' => $this->classFilterOptions(),
             'section_options' => $this->sectionFilterOptions($className),
+            'section_map' => $this->sectionFilterMap(),
             'expected_headers' => [
                 'Class',
                 'Section',
@@ -350,6 +352,8 @@ class StudentController extends Controller
             ->get()
             ->map(fn (SchoolClass $class) => [
                 'value' => $class->id,
+                'name' => (string) ($class->name_en ?? $class->name),
+                'section' => (string) ($class->section_en ?? $class->section ?? ''),
                 'label' => trim($class->name.' '.($class->section ? '- '.$class->section : '')),
             ])
             ->values()
@@ -401,6 +405,33 @@ class StudentController extends Controller
                 'label' => $class->section,
             ])
             ->values()
+            ->all();
+    }
+
+    /**
+     * @return array<string, array<int, array<string, string>>>
+     */
+    protected function sectionFilterMap(): array
+    {
+        return SchoolClass::query()
+            ->select('name', 'section')
+            ->whereNotNull('name')
+            ->where('name', '!=', '')
+            ->whereNotNull('section')
+            ->where('section', '!=', '')
+            ->orderByRaw(SchoolClassCatalog::numericOrderCase())
+            ->orderByRaw(SchoolClassCatalog::displayOrderColumn())
+            ->orderBy('section')
+            ->get()
+            ->groupBy('name')
+            ->map(fn ($classes) => $classes
+                ->map(fn (SchoolClass $class) => [
+                    'value' => $class->section,
+                    'label' => $class->section,
+                ])
+                ->unique('value')
+                ->values()
+                ->all())
             ->all();
     }
 
@@ -724,30 +755,19 @@ class StudentController extends Controller
 
     protected function resolveClassId(mixed $className, mixed $section): ?int
     {
-        $name = $this->cleanString($className);
-        $sectionName = $this->cleanString($section);
+        $name = SchoolClassCatalog::normalizeClassName($this->cleanString($className));
+        $sectionName = SchoolClassCatalog::normalizeSection($this->cleanString($section)) ?? 'A';
 
-        if ($name === null && $sectionName === null) {
+        if ($name === null) {
             return null;
         }
 
-        $class = SchoolClass::query()->firstOrCreate(
-            [
-                'name_en' => $name ?? 'Unassigned',
-                'section_en' => $sectionName,
-            ],
-            [
-                'name' => $name ?? 'Unassigned',
-                'name_hi' => null,
-                'section' => $sectionName,
-                'section_hi' => null,
-                'grade' => $name,
-                'grade_en' => $name,
-                'grade_hi' => null,
-            ],
-        );
+        $class = SchoolClass::query()
+            ->where('name_en', $name)
+            ->where('section_en', $sectionName)
+            ->first();
 
-        return (int) $class->id;
+        return $class ? (int) $class->id : null;
     }
 
     protected function resolveStudentEmail(array $row): string

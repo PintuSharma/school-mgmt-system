@@ -6,17 +6,15 @@ import React from 'react';
 
 type ClassFormValues = {
     name_en: string;
-    name_hi: string;
     section_en: string;
-    section_hi: string;
-    grade_en: string;
-    grade_hi: string;
 };
 
 type Props = {
     title: string;
     description: string;
     schoolClass: ClassFormValues;
+    classNameOptions: string[];
+    sectionOptions: string[];
     submitUrl: string;
     indexUrl: string;
 };
@@ -28,6 +26,8 @@ export default function ClassForm({
     title,
     description,
     schoolClass,
+    classNameOptions,
+    sectionOptions,
     submitUrl,
     indexUrl,
 }: Props) {
@@ -57,7 +57,7 @@ export default function ClassForm({
 
             <FormCard
                 title="Class details"
-                description="Manage separate English and Hindi labels for class name, section, and grade. Leave section empty to create default A and B sections, or enter multiple sections like A, B, C."
+                description="Create one class-section pair at a time using the standard school structure: classes 1 to 12 and sections A or B."
             >
                 <form
                     className="grid gap-4 md:grid-cols-2"
@@ -66,53 +66,19 @@ export default function ClassForm({
                         form.post(submitUrl);
                     }}
                 >
-                    <div className="rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-4 py-4 md:col-span-2">
-                        <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
-                            Multilingual content
-                        </div>
-                        <p className="mt-1 text-xs text-[var(--dashboard-muted)]">
-                            Fill English and Hindi labels together. Hindi can
-                            stay empty if you want English fallback for now.
-                        </p>
-                    </div>
-
-                    <Field
-                        label="Class Name (English)"
+                    <SelectField
+                        label="Class"
                         value={form.data.name_en}
+                        options={classNameOptions}
                         onChange={(value) => form.setData('name_en', value)}
                         error={form.errors.name_en}
                     />
-                    <Field
-                        label="Class Name (Hindi)"
-                        value={form.data.name_hi}
-                        onChange={(value) => form.setData('name_hi', value)}
-                        error={form.errors.name_hi}
-                    />
-                    <Field
-                        label="Section (English)"
+                    <SelectField
+                        label="Section"
                         value={form.data.section_en}
+                        options={sectionOptions}
                         onChange={(value) => form.setData('section_en', value)}
                         error={form.errors.section_en}
-                        placeholder="A, B"
-                    />
-                    <Field
-                        label="Section (Hindi)"
-                        value={form.data.section_hi}
-                        onChange={(value) => form.setData('section_hi', value)}
-                        error={form.errors.section_hi}
-                        placeholder="अ, ब"
-                    />
-                    <Field
-                        label="Grade Group (English)"
-                        value={form.data.grade_en}
-                        onChange={(value) => form.setData('grade_en', value)}
-                        error={form.errors.grade_en}
-                    />
-                    <Field
-                        label="Grade Group (Hindi)"
-                        value={form.data.grade_hi}
-                        onChange={(value) => form.setData('grade_hi', value)}
-                        error={form.errors.grade_hi}
                     />
 
                     <div className="flex flex-col gap-3 pt-2 sm:flex-row md:col-span-2">
@@ -161,6 +127,40 @@ function Field({
                 placeholder={placeholder}
                 onChange={(event) => onChange(event.target.value)}
             />
+            <InputError className="mt-2" message={error} />
+        </div>
+    );
+}
+
+function SelectField({
+    label,
+    value,
+    onChange,
+    error,
+    options,
+}: {
+    label: string;
+    value: string;
+    onChange: (value: string) => void;
+    error?: string;
+    options: string[];
+}) {
+    return (
+        <div>
+            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                {label}
+            </label>
+            <select
+                className={inputClassName}
+                value={value}
+                onChange={(event) => onChange(event.target.value)}
+            >
+                {options.map((option) => (
+                    <option key={option} value={option}>
+                        {option}
+                    </option>
+                ))}
+            </select>
             <InputError className="mt-2" message={error} />
         </div>
     );

@@ -32,6 +32,8 @@ type SubjectRow = {
 
 type ClassOption = {
     id: number;
+    name: string;
+    section: string;
     label_en: string;
     label_hi: string;
 };
@@ -77,8 +79,17 @@ export default function SubjectsIndex({
     routes,
 }: SubjectsProps) {
     const [language, setLanguage] = React.useState<'en' | 'hi'>('en');
+    const classNames = React.useMemo(
+        () =>
+            Array.from(new Set(class_options.map((option) => option.name))).filter(
+                Boolean,
+            ),
+        [class_options],
+    );
     const form = useForm({
-        class_id: class_options[0]?.id ? String(class_options[0].id) : '',
+        class_id: '',
+        class_name: '',
+        section: '',
         name_en: '',
         name_hi: '',
         code_en: '',
@@ -91,6 +102,13 @@ export default function SubjectsIndex({
         pass_marks: '',
         sort_order: '0',
     });
+    const availableSections = React.useMemo(
+        () =>
+            class_options.filter(
+                (option) => option.name === form.data.class_name,
+            ),
+        [class_options, form.data.class_name],
+    );
 
     const rows = subjects.data.map((row) => {
         const className = row.school_class
@@ -198,20 +216,62 @@ export default function SubjectsIndex({
                             </label>
                             <select
                                 className={inputClassName}
-                                value={form.data.class_id}
+                                value={form.data.class_name}
                                 onChange={(event) =>
-                                    form.setData('class_id', event.target.value)
+                                    form.setData({
+                                        ...form.data,
+                                        class_name: event.target.value,
+                                        section: '',
+                                        class_id: '',
+                                    })
                                 }
                             >
                                 <option value="">Select class</option>
-                                {class_options.map((option) => (
+                                {classNames.map((name) => (
+                                    <option key={name} value={name}>
+                                        {name}
+                                    </option>
+                                ))}
+                            </select>
+                            <InputError
+                                className="mt-2"
+                                message={form.errors.class_id}
+                            />
+                        </div>
+
+                        <div>
+                            <label className="mb-2 block text-sm font-semibold">
+                                Section
+                            </label>
+                            <select
+                                className={inputClassName}
+                                value={form.data.section}
+                                onChange={(event) => {
+                                    const nextSection = event.target.value;
+                                    const matchedClass = class_options.find(
+                                        (option) =>
+                                            option.name ===
+                                                form.data.class_name &&
+                                            option.section === nextSection,
+                                    );
+
+                                    form.setData({
+                                        ...form.data,
+                                        section: nextSection,
+                                        class_id: matchedClass
+                                            ? String(matchedClass.id)
+                                            : '',
+                                    });
+                                }}
+                                disabled={!form.data.class_name}
+                            >
+                                <option value="">Select section</option>
+                                {availableSections.map((option) => (
                                     <option
-                                        key={option.id}
-                                        value={String(option.id)}
+                                        key={`${option.name}-${option.section}-${option.id}`}
+                                        value={option.section}
                                     >
-                                        {language === 'hi'
-                                            ? option.label_hi
-                                            : option.label_en}
+                                        {option.section}
                                     </option>
                                 ))}
                             </select>

@@ -50,6 +50,7 @@ type StudentsProps = {
     };
     class_options: FilterOption[];
     section_options: FilterOption[];
+    section_map: Record<string, FilterOption[]>;
     expected_headers: string[];
 };
 
@@ -63,6 +64,7 @@ export default function StudentIndex({
     filters,
     class_options,
     section_options,
+    section_map,
     expected_headers,
 }: StudentsProps) {
     const importForm = useForm<{ student_file: File | null }>({
@@ -77,6 +79,11 @@ export default function StudentIndex({
         setClassName(filters.class_name);
         setSection(filters.section);
     }, [filters.class_name, filters.search, filters.section]);
+
+    const availableSectionOptions = React.useMemo(
+        () => section_map[className] ?? section_options,
+        [className, section_map, section_options],
+    );
 
     const applyFilters = () => {
         const payload: Record<string, string> = {};
@@ -254,7 +261,7 @@ export default function StudentIndex({
                             disabled={!className}
                         >
                             <option value="">All sections</option>
-                            {section_options.map((option) => (
+                            {availableSectionOptions.map((option) => (
                                 <option key={option.value} value={option.value}>
                                     {option.label}
                                 </option>

@@ -7,6 +7,8 @@ import React from 'react';
 
 type ClassOption = {
     id: number;
+    name: string;
+    section: string;
     label: string;
 };
 
@@ -109,12 +111,44 @@ export default function QuestionPaperCreate({
     index_url,
 }: Props) {
     const form = useForm<PaperForm>(paper);
+    const selectedClassOption = React.useMemo(
+        () =>
+            class_options.find(
+                (option) => option.id === Number(form.data.class_id),
+            ) ?? null,
+        [class_options, form.data.class_id],
+    );
+    const [selectedClassName, setSelectedClassName] = React.useState(
+        selectedClassOption?.name ?? '',
+    );
+    const [selectedSection, setSelectedSection] = React.useState(
+        selectedClassOption?.section ?? '',
+    );
     const selectedClassId = form.data.class_id
         ? Number(form.data.class_id)
         : null;
+    const classNames = React.useMemo(
+        () =>
+            Array.from(new Set(class_options.map((option) => option.name))).filter(
+                Boolean,
+            ),
+        [class_options],
+    );
+    const availableSections = React.useMemo(
+        () =>
+            class_options.filter(
+                (option) => option.name === selectedClassName,
+            ),
+        [class_options, selectedClassName],
+    );
     const filteredSubjects = subject_options.filter(
         (subject) => !selectedClassId || subject.class_id === selectedClassId,
     );
+
+    React.useEffect(() => {
+        setSelectedClassName(selectedClassOption?.name ?? '');
+        setSelectedSection(selectedClassOption?.section ?? '');
+    }, [selectedClassOption]);
 
     const updateSection = (
         sectionIndex: number,
@@ -219,19 +253,52 @@ export default function QuestionPaperCreate({
                         <Field label="Class" error={form.errors.class_id}>
                             <select
                                 className={inputClassName}
-                                value={form.data.class_id}
+                                value={selectedClassName}
                                 onChange={(event) => {
-                                    form.setData(
-                                        'class_id',
-                                        event.target.value,
-                                    );
+                                    setSelectedClassName(event.target.value);
+                                    setSelectedSection('');
+                                    form.setData('class_id', '');
                                     form.setData('subject_id', '');
                                 }}
                             >
                                 <option value="">Select class</option>
-                                {class_options.map((option) => (
-                                    <option key={option.id} value={option.id}>
-                                        {option.label}
+                                {classNames.map((name) => (
+                                    <option key={name} value={name}>
+                                        {name}
+                                    </option>
+                                ))}
+                            </select>
+                        </Field>
+                        <Field label="Section" error={form.errors.class_id}>
+                            <select
+                                className={inputClassName}
+                                value={selectedSection}
+                                onChange={(event) => {
+                                    const nextSection = event.target.value;
+                                    setSelectedSection(nextSection);
+                                    const matchedClass = class_options.find(
+                                        (option) =>
+                                            option.name ===
+                                                selectedClassName &&
+                                            option.section === nextSection,
+                                    );
+                                    form.setData(
+                                        'class_id',
+                                        matchedClass
+                                            ? String(matchedClass.id)
+                                            : '',
+                                    );
+                                    form.setData('subject_id', '');
+                                }}
+                                disabled={!selectedClassName}
+                            >
+                                <option value="">Select section</option>
+                                {availableSections.map((option) => (
+                                    <option
+                                        key={`${option.name}-${option.section}-${option.id}`}
+                                        value={option.section}
+                                    >
+                                        {option.section}
                                     </option>
                                 ))}
                             </select>

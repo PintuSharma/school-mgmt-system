@@ -16,13 +16,13 @@ class TenantDemoExamDatesheetSeeder extends Seeder
                 $class = SchoolClass::query()->firstOrCreate(
                     [
                         'name_en' => (string) $classNumber,
-                        'section_en' => null,
+                        'section_en' => 'A',
                     ],
                     [
                         'name' => (string) $classNumber,
                         'name_hi' => (string) $classNumber,
-                        'section' => null,
-                        'section_hi' => null,
+                        'section' => 'A',
+                        'section_hi' => 'A',
                         'grade' => $this->gradeEn($classNumber),
                         'grade_en' => $this->gradeEn($classNumber),
                         'grade_hi' => $this->gradeHi($classNumber),
