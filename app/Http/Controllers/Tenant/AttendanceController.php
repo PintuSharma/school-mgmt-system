@@ -79,16 +79,17 @@ class AttendanceController extends Controller
             ? Student::query()
                 ->where('class_id', $selectedClass->id)
                 ->where('is_active', true)
-                ->orderByRaw('CASE WHEN class_roll_no IS NULL OR class_roll_no = "" THEN 1 ELSE 0 END')
-                ->orderBy('class_roll_no')
-                ->orderBy('admission_number')
                 ->orderBy('first_name')
                 ->orderBy('last_name')
+                ->orderBy('admission_number')
+                ->orderBy('class_roll_no')
                 ->get()
             : collect();
 
         $attendance = $this->attendanceRecords($sessionId, $selectedClass?->id, $date);
-        $studentRows = $students->map(fn (Student $student) => $this->studentRow($student, $attendance))->values();
+        $studentRows = $students
+            ->values()
+            ->map(fn (Student $student, int $index) => $this->studentRow($student, $attendance, $index + 1));
         $selectedStudentId = $request->integer('report_student_id') ?: $students->first()?->id;
         $selectedStudent = $selectedStudentId ? $students->firstWhere('id', $selectedStudentId) : null;
 
@@ -175,7 +176,7 @@ class AttendanceController extends Controller
             'date' => ['required', 'date'],
             'entries' => ['required', 'array', 'min:1'],
             'entries.*.student_id' => ['required', 'integer', 'exists:students,id'],
-            'entries.*.status' => ['required', Rule::in(['present', 'absent', 'late'])],
+            'entries.*.status' => ['required', Rule::in(['present', 'absent', 'late', 'leave'])],
             'entries.*.notes' => ['nullable', 'string', 'max:500'],
             'send_absence_alerts' => ['nullable', 'boolean'],
             'absence_days' => ['nullable', 'integer', 'min:2', 'max:15'],
@@ -342,13 +343,14 @@ class AttendanceController extends Controller
             ->keyBy('student_id');
     }
 
-    protected function studentRow(Student $student, Collection $attendance): array
+    protected function studentRow(Student $student, Collection $attendance, int $serialNumber): array
     {
         /** @var Attendance|null $record */
         $record = $attendance->get($student->id);
 
         return [
             'id' => $student->id,
+            'serial_number' => $serialNumber,
             'sr_no' => $student->admission_number ?: $student->class_roll_no ?: 'N/A',
             'name' => trim($student->first_name.' '.$student->last_name),
             'father_name' => $student->father_name ?: 'N/A',

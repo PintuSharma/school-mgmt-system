@@ -1,7 +1,7 @@
 import { DashboardSection, MetricCard } from '@/Components/DashboardPrimitives';
 import TenantLayout from '@/Layouts/TenantLayout';
 import InputError from '@/components/input-error';
-import { router, useForm } from '@inertiajs/react';
+import { Link, router, useForm } from '@inertiajs/react';
 import { BellRing, CalendarDays, CheckCheck, Search, UserX, Users } from 'lucide-react';
 import React from 'react';
 
@@ -18,11 +18,12 @@ type SessionOption = {
 
 type StudentRow = {
     id: number;
+    serial_number: number;
     sr_no: string;
     name: string;
     father_name: string;
     contact_number: string | null;
-    status: 'present' | 'absent' | 'late';
+    status: 'present' | 'absent' | 'late' | 'leave';
     notes: string;
     is_marked: boolean;
 };
@@ -53,6 +54,7 @@ type AttendancePageProps = {
     };
     routes: {
         index: string;
+        reports: string;
         save: string;
         send_absence_alerts: string;
     };
@@ -65,13 +67,15 @@ const statusClassNames: Record<StudentRow['status'], string> = {
     present: 'border-emerald-200 bg-emerald-50 text-emerald-700',
     absent: 'border-rose-200 bg-rose-50 text-rose-700',
     late: 'border-amber-200 bg-amber-50 text-amber-700',
+    leave: 'border-sky-200 bg-sky-50 text-sky-700',
 };
 
-function statusButtonClass(active: boolean, tone: 'present' | 'absent' | 'late') {
+function statusButtonClass(active: boolean, tone: StudentRow['status']) {
     const tones = {
         present: active ? 'bg-emerald-600 text-white shadow-lg' : 'bg-white text-emerald-700',
         absent: active ? 'bg-rose-600 text-white shadow-lg' : 'bg-white text-rose-700',
         late: active ? 'bg-amber-500 text-white shadow-lg' : 'bg-white text-amber-700',
+        leave: active ? 'bg-sky-600 text-white shadow-lg' : 'bg-white text-sky-700',
     };
 
     return `rounded-full border px-3 py-1.5 text-xs font-semibold transition ${tones[tone]}`;
@@ -103,7 +107,7 @@ export default function AttendanceIndex({
         send_absence_alerts: boolean;
         entries: {
             student_id: number;
-            status: 'present' | 'absent' | 'late';
+            status: StudentRow['status'];
             notes: string;
         }[];
     }>({
@@ -204,7 +208,7 @@ export default function AttendanceIndex({
         );
     };
 
-    const updateStatus = (studentId: number, status: 'present' | 'absent' | 'late') => {
+    const updateStatus = (studentId: number, status: StudentRow['status']) => {
         saveForm.setData(
             'entries',
             saveForm.data.entries.map((entry) =>
@@ -213,16 +217,7 @@ export default function AttendanceIndex({
         );
     };
 
-    const updateNotes = (studentId: number, notes: string) => {
-        saveForm.setData(
-            'entries',
-            saveForm.data.entries.map((entry) =>
-                entry.student_id === studentId ? { ...entry, notes } : entry,
-            ),
-        );
-    };
-
-    const bulkUpdateVisible = (status: 'present' | 'absent' | 'late') => {
+    const bulkUpdateVisible = (status: StudentRow['status']) => {
         saveForm.setData(
             'entries',
             saveForm.data.entries.map((entry) =>
@@ -336,15 +331,24 @@ export default function AttendanceIndex({
                 <div className="mt-5 flex flex-col gap-4 xl:flex-row">
                     <div className="flex-1 space-y-4">
                         <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-                            <div className="relative w-full xl:max-w-md">
-                                <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[var(--dashboard-muted)]" />
-                                <input
-                                    className={`${inputClassName} pl-11`}
-                                    type="search"
-                                    placeholder="Search by student, father name, SR no., or mobile"
-                                    value={search}
-                                    onChange={(event) => setSearch(event.target.value)}
-                                />
+                            <div className="flex min-w-0 flex-1 flex-col gap-3 lg:flex-row lg:items-center">
+                                <div className="relative min-w-0 flex-1">
+                                    <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[var(--dashboard-muted)]" />
+                                    <input
+                                        className={`${inputClassName} pl-11`}
+                                        type="search"
+                                        placeholder="Search by student, father name, SR no., or mobile"
+                                        value={search}
+                                        onChange={(event) => setSearch(event.target.value)}
+                                    />
+                                </div>
+
+                                <Link
+                                    href={routes.reports}
+                                    className="inline-flex h-11 items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] px-4 text-sm font-semibold text-[var(--dashboard-heading)] whitespace-nowrap"
+                                >
+                                    All attendance
+                                </Link>
                             </div>
 
                             <div className="flex flex-wrap gap-2">
@@ -353,21 +357,28 @@ export default function AttendanceIndex({
                                     className="rounded-full bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-lg"
                                     onClick={() => bulkUpdateVisible('present')}
                                 >
-                                    Mark visible present
+                                    All present
                                 </button>
                                 <button
                                     type="button"
                                     className="rounded-full bg-rose-600 px-4 py-2 text-xs font-semibold text-white shadow-lg"
                                     onClick={() => bulkUpdateVisible('absent')}
                                 >
-                                    Mark visible absent
+                                    All absent
                                 </button>
                                 <button
                                     type="button"
                                     className="rounded-full bg-amber-500 px-4 py-2 text-xs font-semibold text-white shadow-lg"
                                     onClick={() => bulkUpdateVisible('late')}
                                 >
-                                    Mark visible late
+                                    All late
+                                </button>
+                                <button
+                                    type="button"
+                                    className="rounded-full bg-sky-600 px-4 py-2 text-xs font-semibold text-white shadow-lg"
+                                    onClick={() => bulkUpdateVisible('leave')}
+                                >
+                                    All leave
                                 </button>
                             </div>
                         </div>
@@ -399,6 +410,9 @@ export default function AttendanceIndex({
                                                 <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
                                                     <div className="min-w-0">
                                                         <div className="flex flex-wrap items-center gap-2">
+                                                            <span className="rounded-full border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-2.5 py-1 text-[11px] font-semibold text-[var(--dashboard-muted)]">
+                                                                #{row.serial_number}
+                                                            </span>
                                                             <h3 className="text-base font-semibold text-[var(--dashboard-heading)]">
                                                                 {row.name}
                                                             </h3>
@@ -435,15 +449,15 @@ export default function AttendanceIndex({
                                                         >
                                                             Late
                                                         </button>
+                                                        <button
+                                                            type="button"
+                                                            className={statusButtonClass(currentStatus === 'leave', 'leave')}
+                                                            onClick={() => updateStatus(row.id, 'leave')}
+                                                        >
+                                                            On leave
+                                                        </button>
                                                     </div>
                                                 </div>
-
-                                                <textarea
-                                                    className="mt-3 block min-h-20 w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/90 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-violet-400"
-                                                    placeholder="Optional note"
-                                                    value={entry?.notes ?? ''}
-                                                    onChange={(event) => updateNotes(row.id, event.target.value)}
-                                                />
                                             </div>
                                         );
                                     })
