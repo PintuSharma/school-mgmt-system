@@ -94,7 +94,6 @@ export default function AttendanceIndex({
         section: filters.section,
         class_id: filters.class_id,
         date: filters.date,
-        absence_days: filters.absence_days,
     });
     const saveForm = useForm<{
         session_id: string;
@@ -196,7 +195,6 @@ export default function AttendanceIndex({
                 class_name: filterForm.data.class_name,
                 section: filterForm.data.section,
                 date: filterForm.data.date,
-                absence_days: filterForm.data.absence_days,
             },
             {
                 preserveState: true,
@@ -271,7 +269,7 @@ export default function AttendanceIndex({
                 subtitle="Select session, class, section, and date first. The list defaults to present so staff can search and change only exceptions."
             >
                 <form
-                    className="grid gap-3 lg:grid-cols-6"
+                    className="grid gap-3 lg:grid-cols-5"
                     onSubmit={(event) => {
                         event.preventDefault();
                         applyFilters();
@@ -325,16 +323,6 @@ export default function AttendanceIndex({
                         type="date"
                         value={filterForm.data.date}
                         onChange={(event) => filterForm.setData('date', event.target.value)}
-                    />
-
-                    <input
-                        className={inputClassName}
-                        type="number"
-                        min={2}
-                        max={15}
-                        value={filterForm.data.absence_days}
-                        onChange={(event) => filterForm.setData('absence_days', event.target.value)}
-                        placeholder="Alert after days"
                     />
 
                     <button

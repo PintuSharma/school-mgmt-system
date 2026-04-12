@@ -85,28 +85,6 @@ const navLinks = [
         permissions: ['tenant.attendance.view'],
     },
     {
-        href: '/reports/attendance',
-        label: 'Reports',
-        icon: FileText,
-        permissions: ['tenant.attendance.view'],
-        children: [
-            {
-                href: '/reports/attendance',
-                label: 'Attendance',
-                icon: FileText,
-                permissions: ['tenant.attendance.view'],
-                exact: true,
-            },
-            {
-                href: '/attendance/logs',
-                label: 'Logs',
-                icon: FileText,
-                permissions: ['tenant.attendance.view'],
-                exact: true,
-            },
-        ],
-    },
-    {
         href: '/announcements',
         label: 'Announcements',
         icon: Megaphone,
@@ -171,6 +149,28 @@ const navLinks = [
         href: '/chat',
         label: 'Support Chat',
         icon: MessageSquare,
+    },
+    {
+        href: '/reports/attendance',
+        label: 'Reports',
+        icon: FileText,
+        permissions: ['tenant.attendance.view'],
+        children: [
+            {
+                href: '/reports/attendance',
+                label: 'Attendance',
+                icon: FileText,
+                permissions: ['tenant.attendance.view'],
+                exact: true,
+            },
+            {
+                href: '/attendance/logs',
+                label: 'Logs',
+                icon: FileText,
+                permissions: ['tenant.attendance.view'],
+                exact: true,
+            },
+        ],
     },
 ];
 
