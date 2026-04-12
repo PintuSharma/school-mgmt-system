@@ -54,10 +54,6 @@ Route::middleware([
     Route::get('admissions', [PublicSiteController::class, 'admissions'])->name('tenant.website.admissions');
     Route::get('facilities', [PublicSiteController::class, 'facilities'])->name('tenant.website.facilities');
     Route::get('gallery', [PublicSiteController::class, 'gallery'])->name('tenant.website.gallery');
-    Route::get('gallery/{galleryEvent:slug}', [PublicSiteController::class, 'galleryShow'])->name('tenant.website.gallery.show');
-    Route::post('gallery/{galleryEvent:slug}/like', [PublicSiteController::class, 'galleryLike'])->name('tenant.website.gallery.like');
-    Route::post('gallery/{galleryEvent:slug}/comments', [PublicSiteController::class, 'galleryComment'])->name('tenant.website.gallery.comments.store');
-    Route::post('gallery/{galleryEvent:slug}/share', [PublicSiteController::class, 'galleryShare'])->name('tenant.website.gallery.share');
     Route::get('blogs', [PublicSiteController::class, 'blogs'])->name('tenant.website.blogs');
     Route::get('contact', [PublicSiteController::class, 'contact'])->name('tenant.website.contact');
     Route::get('board-results', [BoardResultController::class, 'publicIndex'])->name('tenant.website.board-results');
@@ -183,4 +179,9 @@ Route::middleware([
         Route::get('chat', [SchoolChatController::class, 'index'])->name('tenant.chat.index');
         Route::post('chat/messages', [SchoolChatController::class, 'store'])->name('tenant.chat.store');
     });
+
+    Route::get('gallery/{galleryEvent:slug}', [PublicSiteController::class, 'galleryShow'])->name('tenant.website.gallery.show');
+    Route::post('gallery/{galleryEvent:slug}/like', [PublicSiteController::class, 'galleryLike'])->name('tenant.website.gallery.like');
+    Route::post('gallery/{galleryEvent:slug}/comments', [PublicSiteController::class, 'galleryComment'])->name('tenant.website.gallery.comments.store');
+    Route::post('gallery/{galleryEvent:slug}/share', [PublicSiteController::class, 'galleryShare'])->name('tenant.website.gallery.share');
 });
