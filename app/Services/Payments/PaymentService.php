@@ -233,7 +233,10 @@ class PaymentService
         }
 
         try {
-            if ($transaction->purpose_type === PaymentTransaction::PURPOSE_TENANT_PRODUCT) {
+            if (in_array($transaction->purpose_type, [
+                PaymentTransaction::PURPOSE_TENANT_PRODUCT,
+                PaymentTransaction::PURPOSE_STUDENT_FEE,
+            ], true)) {
                 $transaction->update([
                     'fulfillment_status' => 'succeeded',
                     'fulfilled_at' => now(),

@@ -94,7 +94,7 @@ const navLinks = [
         href: '/fees',
         label: 'Fees',
         icon: CreditCard,
-        permissions: ['tenant.fees.view'],
+        permissions: ['tenant.fees.view', 'tenant.fees.pay'],
     },
     {
         href: '/exams',

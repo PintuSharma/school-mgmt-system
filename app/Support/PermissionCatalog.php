@@ -73,6 +73,8 @@ class PermissionCatalog
             'tenant.announcements.view',
             'tenant.announcements.manage',
             'tenant.fees.view',
+            'tenant.fees.manage',
+            'tenant.fees.pay',
             'tenant.exams.view',
             'tenant.marks.view',
             'tenant.marks.manage',
@@ -104,6 +106,8 @@ class PermissionCatalog
                 'tenant.subjects.view',
                 'tenant.attendance.view',
                 'tenant.announcements.view',
+                'tenant.fees.view',
+                'tenant.fees.manage',
                 'tenant.marks.view',
                 'tenant.marks.manage',
                 'tenant.board-results.view',
@@ -115,7 +119,9 @@ class PermissionCatalog
                 'tenant.posters.view',
                 'tenant.posters.manage',
             ],
-            'student' => [],
+            'student' => [
+                'tenant.fees.pay',
+            ],
         ];
     }
 

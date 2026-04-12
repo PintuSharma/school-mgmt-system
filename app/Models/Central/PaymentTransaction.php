@@ -13,6 +13,7 @@ class PaymentTransaction extends Model
 
     public const PURPOSE_TENANT_PRODUCT = 'tenant-product';
     public const PURPOSE_SCHOOL_PLAN = 'school-plan';
+    public const PURPOSE_STUDENT_FEE = 'student-fee';
 
     protected $connection = 'central';
 

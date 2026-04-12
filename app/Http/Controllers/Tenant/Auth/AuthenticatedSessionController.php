@@ -31,7 +31,12 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return Redirect::intended(route('tenant.dashboard'));
+        $user = Auth::guard('tenant')->user();
+        $defaultRoute = $user && method_exists($user, 'can') && $user->can('tenant.dashboard.view')
+            ? route('tenant.dashboard')
+            : route('tenant.fees.index');
+
+        return Redirect::intended($defaultRoute);
     }
 
     public function destroy(Request $request)

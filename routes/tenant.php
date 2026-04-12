@@ -117,7 +117,14 @@ Route::middleware([
         Route::post('attendance/send-report', [AttendanceController::class, 'sendReport'])->middleware('permission:tenant.attendance.view,tenant')->name('tenant.attendance.send-report');
         Route::get('announcements', [AnnouncementController::class, 'index'])->middleware('permission:tenant.announcements.view,tenant')->name('tenant.announcements.index');
         Route::post('announcements', [AnnouncementController::class, 'store'])->middleware('permission:tenant.announcements.manage,tenant')->name('tenant.announcements.store');
-        Route::get('fees', [FeeController::class, 'index'])->middleware('permission:tenant.fees.view,tenant')->name('tenant.fees.index');
+        Route::get('fees', [FeeController::class, 'index'])->middleware('role_or_permission:admin|tenant.fees.view|tenant.fees.pay,tenant')->name('tenant.fees.index');
+        Route::patch('fees/settings', [FeeController::class, 'updateSettings'])->middleware('role_or_permission:admin|tenant.fees.manage,tenant')->name('tenant.fees.settings');
+        Route::post('fees/structures', [FeeController::class, 'storeStructure'])->middleware('role_or_permission:admin|tenant.fees.manage,tenant')->name('tenant.fees.structures.store');
+        Route::post('fees/collect', [FeeController::class, 'collect'])->middleware('role_or_permission:admin|tenant.fees.manage,tenant')->name('tenant.fees.collect');
+        Route::post('fees/exempt', [FeeController::class, 'exempt'])->middleware('role_or_permission:admin|tenant.fees.manage,tenant')->name('tenant.fees.exempt');
+        Route::post('fees/online/order', [FeeController::class, 'createOnlineOrder'])->middleware('role_or_permission:admin|tenant.fees.manage|tenant.fees.pay,tenant')->name('tenant.fees.online.order');
+        Route::post('fees/online/verify', [FeeController::class, 'verifyOnlineOrder'])->middleware('role_or_permission:admin|tenant.fees.manage|tenant.fees.pay,tenant')->name('tenant.fees.online.verify');
+        Route::get('fees/{fee}/receipt', [FeeController::class, 'receipt'])->middleware('role_or_permission:admin|tenant.fees.view|tenant.fees.pay,tenant')->name('tenant.fees.receipt');
         Route::get('exams', [ExamController::class, 'index'])->middleware('permission:tenant.exams.view,tenant')->name('tenant.exams.index');
         Route::middleware(['tenant.feature:marks-entry-system'])->group(function () {
             Route::get('marks', [MarkEntryController::class, 'index'])->middleware('permission:tenant.marks.view,tenant')->name('tenant.marks.index');
