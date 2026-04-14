@@ -46,7 +46,9 @@ Route::middleware(['web', 'central.domain', 'auth'])
         Route::post('announcements', [AnnouncementController::class, 'store'])->middleware('permission:admin.announcements.manage')->name('announcements.store');
         Route::get('e-content', [EContentController::class, 'index'])->middleware('permission:admin.e-content.manage')->name('e-content.index');
         Route::get('e-content/create', [EContentController::class, 'create'])->middleware('permission:admin.e-content.manage')->name('e-content.create');
+        Route::get('e-content/{eContent}/edit', [EContentController::class, 'edit'])->middleware('permission:admin.e-content.manage')->name('e-content.edit');
         Route::post('e-content', [EContentController::class, 'store'])->middleware('permission:admin.e-content.manage')->name('e-content.store');
+        Route::patch('e-content/{eContent}', [EContentController::class, 'update'])->middleware('permission:admin.e-content.manage')->name('e-content.update');
         Route::post('e-content/{eContent}/approve', [EContentController::class, 'approve'])->middleware('permission:admin.e-content.manage')->name('e-content.approve');
         Route::post('e-content/{eContent}/reject', [EContentController::class, 'reject'])->middleware('permission:admin.e-content.manage')->name('e-content.reject');
         Route::delete('e-content/{eContent}', [EContentController::class, 'destroy'])->middleware('permission:admin.e-content.manage')->name('e-content.destroy');

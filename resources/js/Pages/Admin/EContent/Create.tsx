@@ -7,61 +7,117 @@ type Option = {
     label: string;
 };
 
+type InteractionOption = {
+    id: string;
+    label_en: string;
+    label_hi: string;
+    is_correct: boolean;
+    feedback_en: string;
+    feedback_hi: string;
+};
+
+type InteractionItem = {
+    interaction_type: 'quiz' | 'question_answer';
+    trigger_at_seconds: string;
+    title_en: string;
+    title_hi: string;
+    prompt_en: string;
+    prompt_hi: string;
+    answer_en: string;
+    answer_hi: string;
+    options: InteractionOption[];
+};
+
+type EditableContent = {
+    id: number;
+    class_name: string;
+    section_name: string | null;
+    language_mode: 'english' | 'hindi' | 'bilingual';
+    title_en: string;
+    title_hi: string | null;
+    board_name_en: string;
+    board_name_hi: string | null;
+    subject_name_en: string;
+    subject_name_hi: string | null;
+    lesson_name_en: string | null;
+    lesson_name_hi: string | null;
+    topic_covered_en: string;
+    topic_covered_hi: string | null;
+    content_type: 'document' | 'video' | 'link' | 'worksheet' | 'notes';
+    description_en: string | null;
+    description_hi: string | null;
+    external_url: string | null;
+    duration_seconds: number | null;
+    display_order: number | null;
+    is_published: boolean;
+    file_name: string | null;
+    interactions: InteractionItem[];
+};
+
 type Props = {
+    mode?: 'create' | 'edit';
+    content?: EditableContent | null;
     class_options: Option[];
     section_options: Option[];
     routes: {
         index: string;
         store: string;
+        update?: string | null;
     };
 };
 
 export default function AdminEContentCreate({
+    mode = 'create',
+    content = null,
     class_options,
     section_options,
     routes,
 }: Props) {
+    const isEditMode = mode === 'edit' && content !== null;
+
     const form = useForm({
-        class_name: '',
-        section_name: '',
-        language_mode: 'bilingual',
-        title_en: '',
-        title_hi: '',
-        board_name_en: 'RBSE',
-        board_name_hi: 'आरबीएसई',
-        subject_name_en: '',
-        subject_name_hi: '',
-        lesson_name_en: '',
-        lesson_name_hi: '',
-        topic_covered_en: '',
-        topic_covered_hi: '',
-        content_type: 'document',
-        description_en: '',
-        description_hi: '',
-        external_url: '',
-        duration_seconds: '',
-        display_order: '0',
-        interactions: [] as Array<{
-            interaction_type: 'quiz' | 'question_answer';
-            trigger_at_seconds: string;
-            title_en: string;
-            title_hi: string;
-            prompt_en: string;
-            prompt_hi: string;
-            answer_en: string;
-            answer_hi: string;
-            options: Array<{
-                id: string;
-                label_en: string;
-                label_hi: string;
-                is_correct: boolean;
-                feedback_en: string;
-                feedback_hi: string;
-            }>;
-        }>,
+        class_name: content?.class_name ?? '',
+        section_name: content?.section_name ?? '',
+        language_mode: content?.language_mode ?? ('bilingual' as const),
+        title_en: content?.title_en ?? '',
+        title_hi: content?.title_hi ?? '',
+        board_name_en: content?.board_name_en ?? 'RBSE',
+        board_name_hi: content?.board_name_hi ?? 'आरबीएसई',
+        subject_name_en: content?.subject_name_en ?? '',
+        subject_name_hi: content?.subject_name_hi ?? '',
+        lesson_name_en: content?.lesson_name_en ?? '',
+        lesson_name_hi: content?.lesson_name_hi ?? '',
+        topic_covered_en: content?.topic_covered_en ?? '',
+        topic_covered_hi: content?.topic_covered_hi ?? '',
+        content_type: content?.content_type ?? ('document' as const),
+        description_en: content?.description_en ?? '',
+        description_hi: content?.description_hi ?? '',
+        external_url: content?.external_url ?? '',
+        duration_seconds:
+            content?.duration_seconds !== null && content?.duration_seconds !== undefined
+                ? String(content.duration_seconds)
+                : '',
+        display_order:
+            content?.display_order !== null && content?.display_order !== undefined
+                ? String(content.display_order)
+                : '0',
+        interactions: content?.interactions ?? ([] as InteractionItem[]),
         attachment: null as File | null,
-        is_published: true,
+        is_published: content?.is_published ?? true,
     });
+
+    const submit = (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+
+        if (isEditMode && routes.update) {
+            form.transform((data) => ({ ...data, _method: 'patch' }));
+            form.post(routes.update, { forceFormData: true });
+
+            return;
+        }
+
+        form.post(routes.store, { forceFormData: true });
+    };
 
     return (
         <div className="space-y-6 lg:space-y-7">
@@ -69,13 +125,16 @@ export default function AdminEContentCreate({
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                     <div>
                         <div className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-bold tracking-[0.24em] uppercase text-white/75">
-                            Create Shared E-Content
+                            {isEditMode ? 'Edit Shared E-Content' : 'Create Shared E-Content'}
                         </div>
                         <h1 className="mt-4 text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">
-                            Upload central multilingual content
+                            {isEditMode
+                                ? 'Update central multilingual content'
+                                : 'Upload central multilingual content'}
                         </h1>
                         <p className="mt-3 max-w-2xl text-sm leading-7 text-white/80 sm:text-[15px]">
-                            Create approved study material for all schools with class, board, subject, topic, and Hindi-English content fields.
+                            Create or update approved study material with class, board, subject,
+                            lesson, topic, and Hindi-English content fields.
                         </p>
                     </div>
                     <Link
@@ -87,13 +146,7 @@ export default function AdminEContentCreate({
                 </div>
             </section>
 
-            <form
-                className="grid gap-4 rounded-[24px] border border-[var(--dashboard-line)] bg-white p-5 md:grid-cols-2"
-                onSubmit={(event) => {
-                    event.preventDefault();
-                    form.post(routes.store, { forceFormData: true });
-                }}
-            >
+            <form className="grid gap-4 rounded-[24px] border border-[var(--dashboard-line)] bg-white p-5 md:grid-cols-2" onSubmit={submit}>
                 <Field label="Title (English)" value={form.data.title_en} onChange={(value) => form.setData('title_en', value)} error={form.errors.title_en} />
                 <Field label="Title (Hindi)" value={form.data.title_hi} onChange={(value) => form.setData('title_hi', value)} error={form.errors.title_hi} />
                 <SelectField label="Class" value={form.data.class_name} onChange={(value) => form.setData('class_name', value)} options={class_options} error={form.errors.class_name} placeholder="Select class" />
@@ -109,14 +162,14 @@ export default function AdminEContentCreate({
                 <SelectField
                     label="Content Type"
                     value={form.data.content_type}
-                    onChange={(value) => form.setData('content_type', value)}
+                    onChange={(value) => form.setData('content_type', value as typeof form.data.content_type)}
                     options={['document', 'video', 'link', 'worksheet', 'notes'].map((option) => ({ value: option, label: option }))}
                     error={form.errors.content_type}
                 />
                 <SelectField
                     label="Language Mode"
                     value={form.data.language_mode}
-                    onChange={(value) => form.setData('language_mode', value)}
+                    onChange={(value) => form.setData('language_mode', value as typeof form.data.language_mode)}
                     options={[
                         { value: 'english', label: 'English' },
                         { value: 'hindi', label: 'Hindi' },
@@ -130,8 +183,11 @@ export default function AdminEContentCreate({
                 <Field label="Video Duration (seconds)" value={form.data.duration_seconds} onChange={(value) => form.setData('duration_seconds', value)} error={form.errors.duration_seconds} />
                 <Field label="Display Order" value={form.data.display_order} onChange={(value) => form.setData('display_order', value)} error={form.errors.display_order} />
                 <div>
-                    <label className={fieldLabelClassName}>Attachment</label>
+                    <label className={fieldLabelClassName}>{isEditMode ? 'Replace Attachment' : 'Attachment'}</label>
                     <input type="file" className={fieldClassName} onChange={(event) => form.setData('attachment', event.target.files?.[0] ?? null)} />
+                    {isEditMode && content?.file_name ? (
+                        <p className="mt-2 text-xs text-[var(--dashboard-muted)]">Current file: {content.file_name}</p>
+                    ) : null}
                     <ErrorText message={form.errors.attachment} />
                 </div>
                 <SelectField
@@ -153,7 +209,7 @@ export default function AdminEContentCreate({
                 ) : null}
                 <div className="md:col-span-2 flex gap-3">
                     <button type="submit" className="rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)]" disabled={form.processing}>
-                        {form.processing ? 'Saving...' : 'Upload central content'}
+                        {form.processing ? (isEditMode ? 'Updating...' : 'Saving...') : isEditMode ? 'Update content' : 'Upload central content'}
                     </button>
                     <Link href={routes.index} className="rounded-[16px] border border-[var(--dashboard-line)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline">
                         Cancel
@@ -218,44 +274,8 @@ function TimedInteractionEditor({
     interactions,
     onChange,
 }: {
-    interactions: Array<{
-        interaction_type: 'quiz' | 'question_answer';
-        trigger_at_seconds: string;
-        title_en: string;
-        title_hi: string;
-        prompt_en: string;
-        prompt_hi: string;
-        answer_en: string;
-        answer_hi: string;
-        options: Array<{
-            id: string;
-            label_en: string;
-            label_hi: string;
-            is_correct: boolean;
-            feedback_en: string;
-            feedback_hi: string;
-        }>;
-    }>;
-    onChange: (
-        interactions: Array<{
-            interaction_type: 'quiz' | 'question_answer';
-            trigger_at_seconds: string;
-            title_en: string;
-            title_hi: string;
-            prompt_en: string;
-            prompt_hi: string;
-            answer_en: string;
-            answer_hi: string;
-            options: Array<{
-                id: string;
-                label_en: string;
-                label_hi: string;
-                is_correct: boolean;
-                feedback_en: string;
-                feedback_hi: string;
-            }>;
-        }>,
-    ) => void;
+    interactions: InteractionItem[];
+    onChange: (interactions: InteractionItem[]) => void;
 }) {
     const addInteraction = () => {
         onChange([
@@ -408,54 +428,11 @@ function updateInteraction<T extends object>(
 }
 
 function updateOption(
-    interactions: Array<{
-        interaction_type: 'quiz' | 'question_answer';
-        trigger_at_seconds: string;
-        title_en: string;
-        title_hi: string;
-        prompt_en: string;
-        prompt_hi: string;
-        answer_en: string;
-        answer_hi: string;
-        options: Array<{
-            id: string;
-            label_en: string;
-            label_hi: string;
-            is_correct: boolean;
-            feedback_en: string;
-            feedback_hi: string;
-        }>;
-    }>,
+    interactions: InteractionItem[],
     index: number,
     optionIndex: number,
-    patch: Partial<{
-        id: string;
-        label_en: string;
-        label_hi: string;
-        is_correct: boolean;
-        feedback_en: string;
-        feedback_hi: string;
-    }>,
-    onChange: (
-        interactions: Array<{
-            interaction_type: 'quiz' | 'question_answer';
-            trigger_at_seconds: string;
-            title_en: string;
-            title_hi: string;
-            prompt_en: string;
-            prompt_hi: string;
-            answer_en: string;
-            answer_hi: string;
-            options: Array<{
-                id: string;
-                label_en: string;
-                label_hi: string;
-                is_correct: boolean;
-                feedback_en: string;
-                feedback_hi: string;
-            }>;
-        }>,
-    ) => void,
+    patch: Partial<InteractionOption>,
+    onChange: (interactions: InteractionItem[]) => void,
 ) {
     onChange(
         interactions.map((interaction, interactionIndex) =>
