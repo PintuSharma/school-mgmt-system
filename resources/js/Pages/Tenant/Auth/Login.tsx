@@ -12,9 +12,10 @@ export default function TenantLogin() {
         >
             <div className="card shadow-sm" style={{ width: 420 }}>
                 <div className="card-body p-5">
-                    <h4 className="mb-3">School Admin Login</h4>
+                    <h4 className="mb-3">School Portal Login</h4>
                     <p className="text-muted">
-                        Use tenant administrator credentials to continue.
+                        Students, staff, and school admins can log in here with
+                        their tenant credentials.
                     </p>
                     <form
                         onSubmit={(event) => {

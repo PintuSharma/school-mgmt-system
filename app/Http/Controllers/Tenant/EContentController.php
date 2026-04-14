@@ -1,0 +1,324 @@
+<?php
+
+namespace App\Http\Controllers\Tenant;
+
+use App\Http\Controllers\Controller;
+use App\Models\Central\AdminEContent;
+use App\Models\Tenant\SchoolClass;
+use App\Models\Tenant\Student;
+use App\Models\Tenant\User;
+use App\Support\SchoolClassCatalog;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Inertia\Inertia;
+use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
+
+class EContentController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $user = $request->user('tenant');
+        abort_unless($user instanceof User, HttpResponse::HTTP_FORBIDDEN);
+
+        $isManager = $user->can('tenant.e-content.manage') || $user->hasRole('admin');
+        $student = $this->resolveStudentForUser($user);
+        $selectedClassId = $isManager
+            ? $request->integer('class_id')
+            : (int) ($student?->class_id ?? 0);
+
+        abort_if(! $isManager && ! $student, HttpResponse::HTTP_FORBIDDEN, 'Student account is not linked to a student record.');
+
+        $classes = SchoolClass::query()
+            ->orderByRaw(SchoolClassCatalog::numericOrderCase())
+            ->orderByRaw(SchoolClassCatalog::displayOrderColumn())
+            ->orderByRaw(SchoolClassCatalog::sectionOrderColumn())
+            ->get(['id', 'name', 'name_en', 'name_hi', 'section', 'section_en', 'section_hi']);
+
+        $selectedClass = $selectedClassId > 0
+            ? $classes->firstWhere('id', $selectedClassId)
+            : null;
+
+        $currentTenantId = (string) (tenant()?->id ?? '');
+
+        $globalItems = $this->approvedContentQuery($selectedClass)
+            ->with(['uploader:id,name', 'tenant.domains'])
+            ->orderByRaw('COALESCE(published_at, approved_at, created_at) desc')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (AdminEContent $content) => $this->transformForTenant($content, $currentTenantId, $isManager));
+
+        $schoolItems = collect();
+
+        if ($isManager) {
+            $schoolItems = $this->schoolSubmissionQuery($currentTenantId, $selectedClass)
+                ->with('tenant.domains')
+                ->orderByRaw('COALESCE(reviewed_at, created_at) desc')
+                ->orderByDesc('id')
+                ->get()
+                ->map(fn (AdminEContent $content) => $this->transformForTenant($content, $currentTenantId, true));
+        }
+
+        $contentItems = $schoolItems
+            ->concat($globalItems->whereNotIn('id', $schoolItems->pluck('id')->all()))
+            ->values()
+            ->all();
+
+        return Inertia::render('Tenant/EContent/Index', [
+            'mode' => $isManager ? 'manage' : 'student',
+            'student' => $student ? [
+                'name' => trim($student->first_name.' '.$student->last_name),
+                'class_name' => $this->classLabel($student->schoolClass),
+            ] : null,
+            'filters' => [
+                'class_id' => $selectedClassId > 0 ? (string) $selectedClassId : '',
+            ],
+            'class_options' => $classes->map(fn (SchoolClass $class) => [
+                'value' => (string) $class->id,
+                'label' => $this->classLabel($class),
+            ])->values()->all(),
+            'contents' => $contentItems,
+            'routes' => [
+                'index' => route('tenant.e-content.index'),
+                'create' => $isManager ? route('tenant.e-content.create') : null,
+                'store' => $isManager ? route('tenant.e-content.store') : null,
+            ],
+        ]);
+    }
+
+    public function create(Request $request): Response
+    {
+        $user = $request->user('tenant');
+        abort_unless($user instanceof User && ($user->can('tenant.e-content.manage') || $user->hasRole('admin')), HttpResponse::HTTP_FORBIDDEN);
+
+        $classes = SchoolClass::query()
+            ->orderByRaw(SchoolClassCatalog::numericOrderCase())
+            ->orderByRaw(SchoolClassCatalog::displayOrderColumn())
+            ->orderByRaw(SchoolClassCatalog::sectionOrderColumn())
+            ->get(['id', 'name', 'name_en', 'section', 'section_en']);
+
+        return Inertia::render('Tenant/EContent/Create', [
+            'class_options' => $classes->map(fn (SchoolClass $class) => [
+                'value' => (string) $class->id,
+                'label' => $this->classLabel($class),
+            ])->values()->all(),
+            'routes' => [
+                'index' => route('tenant.e-content.index'),
+                'store' => route('tenant.e-content.store'),
+            ],
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $user = $request->user('tenant');
+        abort_unless($user instanceof User && ($user->can('tenant.e-content.manage') || $user->hasRole('admin')), HttpResponse::HTTP_FORBIDDEN);
+
+        $validated = $request->validate([
+            'class_id' => ['required', 'integer', 'exists:classes,id'],
+            'language_mode' => ['required', 'in:english,hindi,bilingual'],
+            'title_en' => ['required', 'string', 'max:255'],
+            'title_hi' => ['nullable', 'string', 'max:255'],
+            'board_name_en' => ['required', 'string', 'max:255'],
+            'board_name_hi' => ['nullable', 'string', 'max:255'],
+            'subject_name_en' => ['required', 'string', 'max:255'],
+            'subject_name_hi' => ['nullable', 'string', 'max:255'],
+            'topic_covered_en' => ['required', 'string', 'max:255'],
+            'topic_covered_hi' => ['nullable', 'string', 'max:255'],
+            'content_type' => ['required', 'in:document,video,link,worksheet,notes'],
+            'description_en' => ['nullable', 'string', 'max:5000'],
+            'description_hi' => ['nullable', 'string', 'max:5000'],
+            'external_url' => ['nullable', 'url', 'max:2048'],
+            'attachment' => ['nullable', 'file', 'max:20480'],
+        ]);
+
+        if (! $request->hasFile('attachment') && blank($validated['external_url'] ?? null)) {
+            return Redirect::back()
+                ->withErrors(['attachment' => 'Upload a file or add an external URL.'])
+                ->withInput();
+        }
+
+        $class = SchoolClass::query()->findOrFail((int) $validated['class_id']);
+        $file = $validated['attachment'] ?? null;
+        $storedPath = $file instanceof UploadedFile ? $this->storeAttachment($file) : null;
+
+        AdminEContent::query()->create([
+            'tenant_id' => (string) (tenant()?->id ?? ''),
+            'source_type' => 'school',
+            'status' => 'pending',
+            'class_name' => (string) ($class->name_en ?: $class->name),
+            'class_name_hi' => $this->nullableTrim($class->name_hi) ?: (string) ($class->name_en ?: $class->name),
+            'section_name' => $this->nullableTrim($class->section_en ?: $class->section),
+            'section_name_hi' => $this->nullableTrim($class->section_hi) ?: $this->nullableTrim($class->section_en ?: $class->section),
+            'uploaded_by' => null,
+            'submitted_by_name' => $user->name,
+            'submitted_by_email' => $user->email,
+            'language_mode' => $validated['language_mode'],
+            'title' => $this->primaryCopy($validated['title_en'], $validated['title_hi'] ?? null, $validated['language_mode']),
+            'title_en' => $this->nullableTrim($validated['title_en']),
+            'title_hi' => $this->nullableTrim($validated['title_hi'] ?? null),
+            'board_name' => $this->primaryCopy($validated['board_name_en'], $validated['board_name_hi'] ?? null, $validated['language_mode']),
+            'board_name_en' => $this->nullableTrim($validated['board_name_en']),
+            'board_name_hi' => $this->nullableTrim($validated['board_name_hi'] ?? null),
+            'subject_name' => $this->primaryCopy($validated['subject_name_en'], $validated['subject_name_hi'] ?? null, $validated['language_mode']),
+            'subject_name_en' => $this->nullableTrim($validated['subject_name_en']),
+            'subject_name_hi' => $this->nullableTrim($validated['subject_name_hi'] ?? null),
+            'topic_covered' => $this->primaryCopy($validated['topic_covered_en'], $validated['topic_covered_hi'] ?? null, $validated['language_mode']),
+            'topic_covered_en' => $this->nullableTrim($validated['topic_covered_en']),
+            'topic_covered_hi' => $this->nullableTrim($validated['topic_covered_hi'] ?? null),
+            'content_type' => $validated['content_type'],
+            'description' => $this->primaryCopy($validated['description_en'] ?? null, $validated['description_hi'] ?? null, $validated['language_mode']),
+            'description_en' => $this->nullableTrim($validated['description_en'] ?? null),
+            'description_hi' => $this->nullableTrim($validated['description_hi'] ?? null),
+            'external_url' => $this->nullableTrim($validated['external_url'] ?? null),
+            'file_path' => $storedPath,
+            'file_name' => $file?->getClientOriginalName(),
+            'file_size' => $file?->getSize(),
+            'comments' => [],
+            'is_published' => false,
+            'published_at' => null,
+        ]);
+
+        return Redirect::route('tenant.e-content.index')->with('success', 'School e-content submitted for super admin approval.');
+    }
+
+    public function destroy(Request $request, AdminEContent $eContent): RedirectResponse
+    {
+        $user = $request->user('tenant');
+        abort_unless($user instanceof User && ($user->can('tenant.e-content.manage') || $user->hasRole('admin')), HttpResponse::HTTP_FORBIDDEN);
+        abort_unless($eContent->tenant_id === (string) (tenant()?->id ?? ''), HttpResponse::HTTP_FORBIDDEN);
+
+        if ($eContent->file_path) {
+            Storage::disk('public')->delete($eContent->file_path);
+        }
+
+        $eContent->delete();
+
+        return Redirect::route('tenant.e-content.index')->with('success', 'School e-content deleted successfully.');
+    }
+
+    protected function resolveStudentForUser(User $user): ?Student
+    {
+        if ($user->student_id) {
+            return Student::query()
+                ->with('schoolClass:id,name,name_en,name_hi,section,section_en,section_hi')
+                ->find($user->student_id);
+        }
+
+        return Student::query()
+            ->with('schoolClass:id,name,name_en,name_hi,section,section_en,section_hi')
+            ->firstWhere('email', $user->email);
+    }
+
+    protected function classLabel(?SchoolClass $class): ?string
+    {
+        if (! $class) {
+            return null;
+        }
+
+        return trim(($class->name_en ?: $class->name).' '.(($class->section_en ?: $class->section) ? '- '.($class->section_en ?: $class->section) : ''));
+    }
+
+    protected function approvedContentQuery(?SchoolClass $class)
+    {
+        return AdminEContent::query()
+            ->approvedVisible()
+            ->when($class, function ($query) use ($class): void {
+                $query->where('class_name', (string) ($class->name_en ?: $class->name))
+                    ->where(function ($scope) use ($class): void {
+                        $scope->whereNull('section_name')
+                            ->orWhere('section_name', (string) ($class->section_en ?: $class->section));
+                    });
+            });
+    }
+
+    protected function schoolSubmissionQuery(string $tenantId, ?SchoolClass $class)
+    {
+        return AdminEContent::query()
+            ->where('tenant_id', $tenantId)
+            ->where('source_type', 'school')
+            ->when($class, function ($query) use ($class): void {
+                $query->where('class_name', (string) ($class->name_en ?: $class->name))
+                    ->where(function ($scope) use ($class): void {
+                        $scope->whereNull('section_name')
+                            ->orWhere('section_name', (string) ($class->section_en ?: $class->section));
+                    });
+            });
+    }
+
+    protected function transformForTenant(AdminEContent $content, string $currentTenantId, bool $isManager): array
+    {
+        return [
+            'id' => $content->id,
+            'key' => 'content-'.$content->id,
+            'status' => $content->status,
+            'source_type' => $content->source_type,
+            'source_label' => $content->sourceLabel($currentTenantId),
+            'class_name' => trim($content->class_name.($content->section_name ? ' - '.$content->section_name : '')),
+            'title_en' => $content->title_en ?: $content->title,
+            'title_hi' => $content->title_hi,
+            'board_name_en' => $content->board_name_en ?: $content->board_name,
+            'board_name_hi' => $content->board_name_hi,
+            'subject_name_en' => $content->subject_name_en ?: $content->subject_name,
+            'subject_name_hi' => $content->subject_name_hi,
+            'topic_covered_en' => $content->topic_covered_en ?: $content->topic_covered,
+            'topic_covered_hi' => $content->topic_covered_hi,
+            'description_en' => $content->description_en ?: $content->description,
+            'description_hi' => $content->description_hi,
+            'content_type' => $content->content_type,
+            'language_mode' => $content->language_mode,
+            'published_at' => $content->published_at?->format('d M Y'),
+            'reviewed_at' => $content->reviewed_at?->format('d M Y h:i A'),
+            'rejection_reason' => $content->rejection_reason,
+            'file_url' => $content->file_path ? asset('storage/'.ltrim($content->file_path, '/')) : null,
+            'file_name' => $content->file_name,
+            'external_url' => $content->external_url,
+            'submitted_by' => $content->submitterLabel(),
+            'stats' => [
+                'likes' => $content->like_count,
+                'dislikes' => $content->dislike_count,
+                'views' => $content->view_count,
+                'shares' => $content->share_count,
+                'comments' => $content->comment_count,
+            ],
+            'delete_url' => $isManager && $content->tenant_id === $currentTenantId
+                ? route('tenant.e-content.destroy', $content)
+                : null,
+        ];
+    }
+
+    protected function primaryCopy(?string $englishValue, ?string $hindiValue, string $languageMode): ?string
+    {
+        $english = $this->nullableTrim($englishValue);
+        $hindi = $this->nullableTrim($hindiValue);
+
+        if ($languageMode === 'hindi') {
+            return $hindi ?: $english;
+        }
+
+        return $english ?: $hindi;
+    }
+
+    protected function nullableTrim(mixed $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $cleaned = trim((string) $value);
+
+        return $cleaned === '' ? null : $cleaned;
+    }
+
+    protected function storeAttachment(UploadedFile $file): string
+    {
+        $tenantKey = (string) (tenant()?->id ?? 'tenant');
+        $filename = Str::uuid()->toString().'.'.($file->getClientOriginalExtension() ?: $file->extension() ?: 'bin');
+
+        return $file->storeAs("e-content/schools/{$tenantKey}", $filename, 'public');
+    }
+}

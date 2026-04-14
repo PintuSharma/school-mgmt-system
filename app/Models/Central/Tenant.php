@@ -35,4 +35,9 @@ class Tenant extends BaseTenant implements TenantWithDatabase
     {
         return $this->hasMany(SchoolChat::class);
     }
+
+    public function eContents(): HasMany
+    {
+        return $this->hasMany(AdminEContent::class, 'tenant_id');
+    }
 }

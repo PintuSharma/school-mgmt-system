@@ -161,6 +161,7 @@ class DemoTenantSeeder extends Seeder
                 TenantFacilitySeeder::class,
                 TenantDemoGallerySeeder::class,
                 TenantDemoExamDatesheetSeeder::class,
+                TenantDemoEContentSeeder::class,
                 TenantDemoMarksEntrySeeder::class,
                 TenantDemoQuestionPaperSeeder::class,
                 TenantDemoTimetableSeeder::class,

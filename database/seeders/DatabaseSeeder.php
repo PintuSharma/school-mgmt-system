@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             FeatureSeeder::class,
             PlanSeeder::class,
             BlogSeeder::class,
+            AdminDemoEContentSeeder::class,
             DemoTenantSeeder::class,
             TenantIdCardBrandingSeeder::class,
         ]);

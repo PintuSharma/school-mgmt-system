@@ -58,4 +58,5 @@ class SchoolClass extends BaseModel
     {
         return $this->hasOne(ClassTeacherAssignment::class, 'class_id')->with('staff');
     }
+
 }

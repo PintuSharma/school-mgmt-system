@@ -521,6 +521,12 @@ class FeeController extends Controller
 
     protected function resolveStudentForUser(User $user): ?Student
     {
+        if ($user->student_id) {
+            return Student::query()
+                ->with('schoolClass:id,name,section')
+                ->find($user->student_id);
+        }
+
         return Student::query()
             ->with('schoolClass:id,name,section')
             ->firstWhere('email', $user->email);

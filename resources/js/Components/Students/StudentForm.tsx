@@ -38,6 +38,10 @@ type StudentFormValues = {
     minority_status: string;
     class_id: string;
     is_active: boolean;
+    portal_access_enabled: boolean;
+    portal_password: string;
+    portal_password_confirmation: string;
+    portal_email: string;
 };
 
 type ClassOption = {
@@ -192,6 +196,13 @@ export default function StudentForm({
                         value={form.data.email}
                         onChange={(value) => form.setData('email', value)}
                         error={form.errors.email}
+                    />
+                    <Field
+                        label="Portal Login Email"
+                        type="email"
+                        value={form.data.portal_email}
+                        onChange={(value) => form.setData('portal_email', value)}
+                        error={form.errors.portal_email}
                     />
                     <Field
                         label="Date of Admission"
@@ -460,6 +471,59 @@ export default function StudentForm({
                             className="mt-2"
                             message={form.errors.is_active}
                         />
+                    </div>
+
+                    <div>
+                        <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                            Student Portal Access
+                        </label>
+                        <select
+                            className={inputClassName}
+                            value={form.data.portal_access_enabled ? '1' : '0'}
+                            onChange={(event) =>
+                                form.setData(
+                                    'portal_access_enabled',
+                                    event.target.value === '1',
+                                )
+                            }
+                        >
+                            <option value="1">Enabled</option>
+                            <option value="0">Disabled</option>
+                        </select>
+                        <InputError
+                            className="mt-2"
+                            message={form.errors.portal_access_enabled}
+                        />
+                    </div>
+
+                    <Field
+                        label={
+                            method === 'patch'
+                                ? 'New Portal Password'
+                                : 'Portal Password'
+                        }
+                        type="password"
+                        value={form.data.portal_password}
+                        onChange={(value) =>
+                            form.setData('portal_password', value)
+                        }
+                        error={form.errors.portal_password}
+                    />
+                    <Field
+                        label="Confirm Portal Password"
+                        type="password"
+                        value={form.data.portal_password_confirmation}
+                        onChange={(value) =>
+                            form.setData('portal_password_confirmation', value)
+                        }
+                        error={form.errors.portal_password_confirmation}
+                    />
+
+                    <div className="md:col-span-2">
+                        <div className="rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-4 py-3 text-sm text-[var(--dashboard-muted)]">
+                            Students use the normal tenant login page with the
+                            portal email and password from this form.
+                        </div>
                     </div>
 
                     <div className="md:col-span-2">

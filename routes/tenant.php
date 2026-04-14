@@ -10,6 +10,7 @@ use App\Http\Controllers\Tenant\BoardResultController;
 use App\Http\Controllers\Tenant\ClassController;
 use App\Http\Controllers\Tenant\DashboardController;
 use App\Http\Controllers\Tenant\ExamController;
+use App\Http\Controllers\Tenant\EContentController;
 use App\Http\Controllers\Tenant\FacilityController;
 use App\Http\Controllers\Tenant\FeaturePaymentController;
 use App\Http\Controllers\Tenant\FeeController;
@@ -115,6 +116,10 @@ Route::middleware([
         Route::post('attendance', [AttendanceController::class, 'store'])->middleware('permission:tenant.attendance.view,tenant')->name('tenant.attendance.store');
         Route::post('attendance/send-absence-alerts', [AttendanceController::class, 'sendAbsenceAlerts'])->middleware('permission:tenant.attendance.view,tenant')->name('tenant.attendance.send-absence-alerts');
         Route::post('attendance/send-report', [AttendanceController::class, 'sendReport'])->middleware('permission:tenant.attendance.view,tenant')->name('tenant.attendance.send-report');
+        Route::get('e-content', [EContentController::class, 'index'])->middleware('permission:tenant.e-content.view,tenant')->name('tenant.e-content.index');
+        Route::get('e-content/create', [EContentController::class, 'create'])->middleware('role_or_permission:admin|tenant.e-content.manage,tenant')->name('tenant.e-content.create');
+        Route::post('e-content', [EContentController::class, 'store'])->middleware('role_or_permission:admin|tenant.e-content.manage,tenant')->name('tenant.e-content.store');
+        Route::delete('e-content/{eContent}', [EContentController::class, 'destroy'])->middleware('role_or_permission:admin|tenant.e-content.manage,tenant')->name('tenant.e-content.destroy');
         Route::get('announcements', [AnnouncementController::class, 'index'])->middleware('permission:tenant.announcements.view,tenant')->name('tenant.announcements.index');
         Route::post('announcements', [AnnouncementController::class, 'store'])->middleware('permission:tenant.announcements.manage,tenant')->name('tenant.announcements.store');
         Route::get('fees', [FeeController::class, 'index'])->middleware('role_or_permission:admin|tenant.fees.view|tenant.fees.pay,tenant')->name('tenant.fees.index');

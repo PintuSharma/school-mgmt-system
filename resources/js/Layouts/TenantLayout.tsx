@@ -85,6 +85,12 @@ const navLinks = [
         permissions: ['tenant.attendance.view'],
     },
     {
+        href: '/e-content',
+        label: 'E-Content',
+        icon: BookText,
+        permissions: ['tenant.e-content.view'],
+    },
+    {
         href: '/announcements',
         label: 'Announcements',
         icon: Megaphone,

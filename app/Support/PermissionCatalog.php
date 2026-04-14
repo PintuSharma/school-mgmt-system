@@ -18,6 +18,7 @@ class PermissionCatalog
             'admin.tenants.view',
             'admin.tenants.manage',
             'admin.tenants.login',
+            'admin.e-content.manage',
             'admin.plans.manage',
             'admin.blogs.manage',
             'admin.school-website-requests.manage',
@@ -54,6 +55,8 @@ class PermissionCatalog
     {
         return [
             'tenant.dashboard.view',
+            'tenant.e-content.view',
+            'tenant.e-content.manage',
             'tenant.website-settings.manage',
             'tenant.home-slider.manage',
             'tenant.facilities.view',
@@ -99,6 +102,7 @@ class PermissionCatalog
             'admin' => self::tenantPermissions(),
             'staff' => [
                 'tenant.dashboard.view',
+                'tenant.e-content.view',
                 'tenant.facilities.view',
                 'tenant.gallery.view',
                 'tenant.students.view',
@@ -120,6 +124,8 @@ class PermissionCatalog
                 'tenant.posters.manage',
             ],
             'student' => [
+                'tenant.dashboard.view',
+                'tenant.e-content.view',
                 'tenant.fees.pay',
             ],
         ];

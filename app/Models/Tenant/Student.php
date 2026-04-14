@@ -6,6 +6,7 @@ use App\Models\Tenant\BaseModel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 use App\Models\Tenant\SchoolClass;
 
@@ -72,5 +73,10 @@ class Student extends BaseModel
     public function attendanceNotifications(): HasMany
     {
         return $this->hasMany(AttendanceNotification::class);
+    }
+
+    public function portalUser(): HasOne
+    {
+        return $this->hasOne(User::class);
     }
 }

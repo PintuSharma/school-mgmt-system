@@ -1,5 +1,6 @@
 import {
     BookText,
+    BookOpenCheck,
     ClipboardList,
     CreditCard,
     Globe2,
@@ -40,6 +41,12 @@ const navLinks = [
         label: 'Broadcasts',
         icon: Megaphone,
         permissions: ['admin.announcements.manage'],
+    },
+    {
+        href: '/admin/e-content',
+        label: 'E-Content',
+        icon: BookOpenCheck,
+        permissions: ['admin.e-content.manage'],
     },
     {
         href: '/admin/communication-settings',

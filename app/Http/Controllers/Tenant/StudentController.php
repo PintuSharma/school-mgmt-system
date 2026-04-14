@@ -125,7 +125,7 @@ class StudentController extends Controller
 
     public function edit(Student $student): Response
     {
-        $student->load('schoolClass');
+        $student->load(['schoolClass', 'portalUser']);
 
         return Inertia::render('Tenant/Students/Edit', [
             'student' => $this->studentFormPayload($student),
@@ -139,10 +139,14 @@ class StudentController extends Controller
     {
         $validated = $request->validate($this->rules());
 
-        Student::create([
-            ...$this->normalizeStudentFormPayload($validated),
-            'uuid' => (string) Str::uuid(),
-        ]);
+        DB::transaction(function () use ($validated): void {
+            $student = Student::create([
+                ...$this->normalizeStudentFormPayload($validated),
+                'uuid' => (string) Str::uuid(),
+            ]);
+
+            $this->syncPortalUserAccount($student, $validated);
+        });
 
         return Redirect::route('tenant.students.index')->with('success', 'Student created successfully.');
     }
@@ -151,7 +155,10 @@ class StudentController extends Controller
     {
         $validated = $request->validate($this->rules($student));
 
-        $student->update($this->normalizeStudentFormPayload($validated, $student));
+        DB::transaction(function () use ($student, $validated): void {
+            $student->update($this->normalizeStudentFormPayload($validated, $student));
+            $this->syncPortalUserAccount($student->fresh(['portalUser']), $validated);
+        });
 
         return Redirect::route('tenant.students.index')->with('success', 'Student updated successfully.');
     }
@@ -193,16 +200,18 @@ class StudentController extends Controller
                 if ($existing) {
                     $existingUser = $this->resolveImportedUser($existing, $payload);
                     $existing->update($payload);
+                    $userPayload['student_id'] = $existing->id;
                     $this->syncImportedUserAccount($existingUser, $userPayload);
                     $updated++;
 
                     return;
                 }
 
-                Student::create([
+                $student = Student::create([
                     ...$payload,
                     'uuid' => (string) Str::uuid(),
                 ]);
+                $userPayload['student_id'] = $student->id;
                 $this->syncImportedUserAccount(null, $userPayload);
                 $created++;
             });
@@ -255,6 +264,8 @@ class StudentController extends Controller
      */
     protected function studentFormPayload(Student $student): array
     {
+        $portalUser = $student->portalUser;
+
         return [
             'first_name' => $student->first_name,
             'last_name' => $student->last_name,
@@ -289,6 +300,10 @@ class StudentController extends Controller
             'minority_status' => $student->minority_status ?? '',
             'class_id' => $student->class_id ? (string) $student->class_id : '',
             'is_active' => $student->is_active,
+            'portal_access_enabled' => $portalUser !== null,
+            'portal_password' => '',
+            'portal_password_confirmation' => '',
+            'portal_email' => $portalUser?->email ?? $student->email,
         ];
     }
 
@@ -331,6 +346,10 @@ class StudentController extends Controller
             'minority_status' => '',
             'class_id' => '',
             'is_active' => true,
+            'portal_access_enabled' => true,
+            'portal_password' => '',
+            'portal_password_confirmation' => '',
+            'portal_email' => '',
         ];
     }
 
@@ -440,6 +459,17 @@ class StudentController extends Controller
      */
     protected function rules(?Student $student = null): array
     {
+        $portalUserId = $student?->portalUser?->id;
+        $portalPasswordRules = ['nullable', 'string', 'min:8', 'confirmed'];
+
+        if ($student === null) {
+            array_unshift($portalPasswordRules, Rule::requiredIf(static fn () => request()->boolean('portal_access_enabled')));
+        } else {
+            array_unshift($portalPasswordRules, Rule::requiredIf(
+                static fn () => request()->boolean('portal_access_enabled') && $portalUserId === null
+            ));
+        }
+
         return [
             'first_name' => ['required', 'string', 'max:255'],
             'last_name' => ['nullable', 'string', 'max:255'],
@@ -474,6 +504,9 @@ class StudentController extends Controller
             'minority_status' => ['nullable', 'string', 'max:255'],
             'class_id' => ['nullable', 'integer', 'exists:classes,id'],
             'is_active' => ['required', 'boolean'],
+            'portal_access_enabled' => ['required', 'boolean'],
+            'portal_password' => $portalPasswordRules,
+            'portal_email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore($portalUserId)],
         ];
     }
 
@@ -687,6 +720,8 @@ class StudentController extends Controller
             'phone' => $this->cleanPhone($row['phone'] ?? null),
             'admission_number' => $studentPayload['admission_number'] ?? null,
             'srno' => $this->cleanString($row['srno'] ?? null),
+            'student_id' => null,
+            'is_active' => (bool) ($studentPayload['is_active'] ?? true),
         ];
     }
 
@@ -722,6 +757,7 @@ class StudentController extends Controller
             'name' => $name !== '' ? $name : 'Student User',
             'email' => strtolower($email),
             'phone' => $this->cleanPhone($payload['phone'] ?? null),
+            'student_id' => $payload['student_id'] ?? null,
         ];
 
         if (! $user) {
@@ -739,6 +775,57 @@ class StudentController extends Controller
         $user->syncRoles(['student']);
 
         return $user;
+    }
+
+    protected function syncPortalUserAccount(Student $student, array $payload): void
+    {
+        $shouldEnablePortal = (bool) ($payload['portal_access_enabled'] ?? false);
+        $portalUser = $student->portalUser;
+
+        if (! $shouldEnablePortal) {
+            if ($portalUser && $portalUser->hasRole('student')) {
+                $portalUser->delete();
+            }
+
+            return;
+        }
+
+        $email = strtolower((string) ($this->cleanString($payload['portal_email'] ?? null) ?? $student->email));
+        $password = $this->cleanString($payload['portal_password'] ?? null);
+        $name = trim($student->first_name.' '.$student->last_name);
+
+        if (! $portalUser) {
+            $portalUser = User::query()->firstWhere('student_id', $student->id);
+        }
+
+        if (! $portalUser) {
+            $portalUser = User::query()->firstWhere('email', $email);
+
+            if ($portalUser && ! $portalUser->hasRole('student')) {
+                $portalUser = null;
+            }
+        }
+
+        $attributes = [
+            'name' => $name !== '' ? $name : 'Student User',
+            'email' => $email,
+            'phone' => $student->contact_number,
+            'student_id' => $student->id,
+        ];
+
+        if ($password !== null) {
+            $attributes['password'] = Hash::make($password);
+        } elseif (! $portalUser) {
+            $attributes['password'] = Hash::make('Student@123');
+        }
+
+        if ($portalUser) {
+            $portalUser->update($attributes);
+        } else {
+            $portalUser = User::query()->create($attributes);
+        }
+
+        $portalUser->syncRoles(['student']);
     }
 
     protected function canManageStudents(Request $request): bool

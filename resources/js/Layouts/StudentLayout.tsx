@@ -1,0 +1,53 @@
+import {
+    BookOpen,
+    CreditCard,
+    LayoutDashboard,
+} from 'lucide-react';
+import React from 'react';
+import DashboardShell from '@/Components/DashboardShell';
+
+const navLinks = [
+    {
+        href: '/dashboard',
+        label: 'Dashboard',
+        icon: LayoutDashboard,
+        permissions: ['tenant.dashboard.view'],
+        exact: true,
+    },
+    {
+        href: '/e-content',
+        label: 'E-Content',
+        icon: BookOpen,
+        permissions: ['tenant.e-content.view'],
+    },
+    {
+        href: '/fees',
+        label: 'Fees',
+        icon: CreditCard,
+        permissions: ['tenant.fees.pay'],
+    },
+];
+
+type StudentLayoutProps = {
+    children: React.ReactNode;
+    title?: string;
+};
+
+export default function StudentLayout({
+    children,
+    title = 'Student Dashboard',
+}: StudentLayoutProps) {
+    return (
+        <DashboardShell
+            title={title}
+            subtitle="Track your attendance, fees, and class learning materials from one student portal."
+            panelLabel="Student"
+            navLinks={navLinks}
+            accentClassName="bg-gradient-to-br from-sky-500 via-cyan-500 to-emerald-500"
+            activeItemClassName="bg-[linear-gradient(135deg,rgba(14,165,233,0.16),rgba(16,185,129,0.18))]"
+            activeItemIconClassName="bg-gradient-to-br from-sky-500 via-cyan-500 to-emerald-500"
+        >
+            {children}
+        </DashboardShell>
+    );
+}

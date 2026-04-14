@@ -1,3 +1,4 @@
+import StudentLayout from '@/Layouts/StudentLayout';
 import TenantLayout from '@/Layouts/TenantLayout';
 import {
     Dialog,
@@ -1187,4 +1188,9 @@ async function postJson(url: string, payload: Record<string, unknown>) {
     return data;
 }
 
-FeesIndex.layout = (page: React.ReactNode) => <TenantLayout>{page}</TenantLayout>;
+FeesIndex.layout = (page: React.ReactElement<{ mode?: 'manage' | 'student' }>) =>
+    page.props.mode === 'student' ? (
+        <StudentLayout title="Fees">{page}</StudentLayout>
+    ) : (
+        <TenantLayout title="Fees">{page}</TenantLayout>
+    );
