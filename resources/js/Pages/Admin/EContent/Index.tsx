@@ -22,6 +22,8 @@ type ContentItem = {
     board_name_hi: string | null;
     subject_name_en: string | null;
     subject_name_hi: string | null;
+    lesson_name_en: string | null;
+    lesson_name_hi: string | null;
     topic_covered_en: string | null;
     topic_covered_hi: string | null;
     description_en: string | null;
@@ -56,11 +58,18 @@ type Props = {
         section_name: string;
         status: string;
         source_type: string;
+        subject: string;
+        lesson: string;
+        topic: string;
+        search: string;
     };
     class_options: Option[];
     section_options: Option[];
     status_options: Option[];
     source_options: Option[];
+    subject_options: Option[];
+    lesson_options: Option[];
+    topic_options: Option[];
     contents: ContentItem[];
     summary: {
         total: number;
@@ -80,6 +89,9 @@ export default function AdminEContentIndex({
     section_options,
     status_options,
     source_options,
+    subject_options,
+    lesson_options,
+    topic_options,
     contents,
     summary,
     routes,
@@ -95,6 +107,10 @@ export default function AdminEContentIndex({
                 section_name: next.section_name ?? filters.section_name,
                 status: next.status ?? filters.status,
                 source_type: next.source_type ?? filters.source_type,
+                subject: next.subject ?? filters.subject,
+                lesson: next.lesson ?? filters.lesson,
+                topic: next.topic ?? filters.topic,
+                search: next.search ?? filters.search,
             },
             { preserveState: true, preserveScroll: true, replace: true },
         );
@@ -121,6 +137,7 @@ export default function AdminEContentIndex({
                             Review Filters
                         </div>
                         <div className="mt-4 grid gap-3">
+                            <input className={heroSelectClassName} value={filters.search} onChange={(event) => applyFilters({ search: event.target.value })} placeholder="Search title, lesson, topic" />
                             <select className={heroSelectClassName} value={filters.class_name} onChange={(event) => applyFilters({ class_name: event.target.value })}>
                                 <option value="">All classes</option>
                                 {class_options.map((option) => (
@@ -148,6 +165,30 @@ export default function AdminEContentIndex({
                             <select className={heroSelectClassName} value={filters.source_type} onChange={(event) => applyFilters({ source_type: event.target.value })}>
                                 <option value="">All sources</option>
                                 {source_options.map((option) => (
+                                    <option key={option.value} value={option.value} className="text-slate-900">
+                                        {option.label}
+                                    </option>
+                                ))}
+                            </select>
+                            <select className={heroSelectClassName} value={filters.subject} onChange={(event) => applyFilters({ subject: event.target.value })}>
+                                <option value="">All subjects</option>
+                                {subject_options.map((option) => (
+                                    <option key={option.value} value={option.value} className="text-slate-900">
+                                        {option.label}
+                                    </option>
+                                ))}
+                            </select>
+                            <select className={heroSelectClassName} value={filters.lesson} onChange={(event) => applyFilters({ lesson: event.target.value })}>
+                                <option value="">All lessons</option>
+                                {lesson_options.map((option) => (
+                                    <option key={option.value} value={option.value} className="text-slate-900">
+                                        {option.label}
+                                    </option>
+                                ))}
+                            </select>
+                            <select className={heroSelectClassName} value={filters.topic} onChange={(event) => applyFilters({ topic: event.target.value })}>
+                                <option value="">All topics</option>
+                                {topic_options.map((option) => (
                                     <option key={option.value} value={option.value} className="text-slate-900">
                                         {option.label}
                                     </option>
@@ -201,6 +242,7 @@ export default function AdminEContentIndex({
                             const title = language === 'hi' ? content.title_hi || content.title_en : content.title_en || content.title_hi;
                             const board = language === 'hi' ? content.board_name_hi || content.board_name_en : content.board_name_en || content.board_name_hi;
                             const subject = language === 'hi' ? content.subject_name_hi || content.subject_name_en : content.subject_name_en || content.subject_name_hi;
+                            const lesson = language === 'hi' ? content.lesson_name_hi || content.lesson_name_en : content.lesson_name_en || content.lesson_name_hi;
                             const topic = language === 'hi' ? content.topic_covered_hi || content.topic_covered_en : content.topic_covered_en || content.topic_covered_hi;
                             const description = language === 'hi' ? content.description_hi || content.description_en : content.description_en || content.description_hi;
 
@@ -222,6 +264,7 @@ export default function AdminEContentIndex({
                                             <p className="text-sm leading-6 text-[var(--dashboard-muted)]">{description || 'No description added.'}</p>
                                             <div className="grid gap-2 text-sm text-[var(--dashboard-muted)] md:grid-cols-2">
                                                 <div>Topic covered: {topic || 'Not added'}</div>
+                                                <div>Lesson: {lesson || 'Not added'}</div>
                                                 <div>Language: {content.language_mode}</div>
                                                 <div>Submitted by: {content.submitter_name || 'Unknown'}</div>
                                                 <div>Reviewer: {content.reviewer_name || 'Not reviewed yet'}</div>

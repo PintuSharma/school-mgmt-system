@@ -26,12 +26,15 @@ export default function TenantEContentCreate({
         board_name_hi: 'आरबीएसई',
         subject_name_en: '',
         subject_name_hi: '',
+        lesson_name_en: '',
+        lesson_name_hi: '',
         topic_covered_en: '',
         topic_covered_hi: '',
         content_type: 'document',
         description_en: '',
         description_hi: '',
         external_url: '',
+        duration_seconds: '',
         attachment: null as File | null,
     });
 
@@ -84,6 +87,8 @@ export default function TenantEContentCreate({
                 <Field label="Board (Hindi)" value={form.data.board_name_hi} onChange={(value) => form.setData('board_name_hi', value)} error={form.errors.board_name_hi} />
                 <Field label="Subject (English)" value={form.data.subject_name_en} onChange={(value) => form.setData('subject_name_en', value)} error={form.errors.subject_name_en} />
                 <Field label="Subject (Hindi)" value={form.data.subject_name_hi} onChange={(value) => form.setData('subject_name_hi', value)} error={form.errors.subject_name_hi} />
+                <Field label="Lesson (English)" value={form.data.lesson_name_en} onChange={(value) => form.setData('lesson_name_en', value)} error={form.errors.lesson_name_en} />
+                <Field label="Lesson (Hindi)" value={form.data.lesson_name_hi} onChange={(value) => form.setData('lesson_name_hi', value)} error={form.errors.lesson_name_hi} />
                 <Field label="Topic Covered (English)" value={form.data.topic_covered_en} onChange={(value) => form.setData('topic_covered_en', value)} error={form.errors.topic_covered_en} />
                 <Field label="Topic Covered (Hindi)" value={form.data.topic_covered_hi} onChange={(value) => form.setData('topic_covered_hi', value)} error={form.errors.topic_covered_hi} />
                 <SelectField
@@ -94,6 +99,7 @@ export default function TenantEContentCreate({
                     error={form.errors.content_type}
                 />
                 <Field label="External URL" value={form.data.external_url} onChange={(value) => form.setData('external_url', value)} error={form.errors.external_url} />
+                <Field label="Video Duration (seconds)" value={form.data.duration_seconds} onChange={(value) => form.setData('duration_seconds', value)} error={form.errors.duration_seconds} />
                 <TextAreaField label="Description (English)" value={form.data.description_en} onChange={(value) => form.setData('description_en', value)} error={form.errors.description_en} />
                 <TextAreaField label="Description (Hindi)" value={form.data.description_hi} onChange={(value) => form.setData('description_hi', value)} error={form.errors.description_hi} />
                 <div>

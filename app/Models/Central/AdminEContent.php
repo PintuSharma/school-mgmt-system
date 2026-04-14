@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class AdminEContent extends Model
 {
@@ -36,9 +37,15 @@ class AdminEContent extends Model
         'subject_name',
         'subject_name_en',
         'subject_name_hi',
+        'subject_slug',
+        'lesson_name',
+        'lesson_name_en',
+        'lesson_name_hi',
+        'lesson_slug',
         'topic_covered',
         'topic_covered_en',
         'topic_covered_hi',
+        'topic_slug',
         'content_type',
         'description',
         'description_en',
@@ -47,6 +54,8 @@ class AdminEContent extends Model
         'file_path',
         'file_name',
         'file_size',
+        'duration_seconds',
+        'display_order',
         'like_count',
         'dislike_count',
         'view_count',
@@ -60,6 +69,8 @@ class AdminEContent extends Model
     protected $casts = [
         'comments' => 'array',
         'is_published' => 'boolean',
+        'duration_seconds' => 'integer',
+        'display_order' => 'integer',
         'reviewed_at' => 'datetime',
         'approved_at' => 'datetime',
         'published_at' => 'datetime',
@@ -78,6 +89,15 @@ class AdminEContent extends Model
     public function tenant(): BelongsTo
     {
         return $this->belongsTo(Tenant::class, 'tenant_id');
+    }
+
+    public function interactions(): HasMany
+    {
+        return $this->hasMany(AdminEContentInteraction::class, 'admin_e_content_id')
+            ->where('is_active', true)
+            ->orderBy('trigger_at_seconds')
+            ->orderBy('sort_order')
+            ->orderBy('id');
     }
 
     public function scopeApprovedVisible(Builder $query): Builder

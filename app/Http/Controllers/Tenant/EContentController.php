@@ -42,11 +42,19 @@ class EContentController extends Controller
         $selectedClass = $selectedClassId > 0
             ? $classes->firstWhere('id', $selectedClassId)
             : null;
+        $selectedSubject = $this->nullableTrim($request->string('subject')->toString());
+        $selectedLesson = $this->nullableTrim($request->string('lesson')->toString());
+        $selectedTopic = $this->nullableTrim($request->string('topic')->toString());
+        $search = $this->nullableTrim($request->string('search')->toString());
 
         $currentTenantId = (string) (tenant()?->id ?? '');
 
         $globalItems = $this->approvedContentQuery($selectedClass)
-            ->with(['uploader:id,name', 'tenant.domains'])
+            ->with(['uploader:id,name', 'tenant.domains', 'interactions'])
+            ->when($selectedSubject !== null, fn ($query) => $this->applyLearningFilter($query, 'subject', $selectedSubject))
+            ->when($selectedLesson !== null, fn ($query) => $this->applyLearningFilter($query, 'lesson', $selectedLesson))
+            ->when($selectedTopic !== null, fn ($query) => $this->applyLearningFilter($query, 'topic', $selectedTopic))
+            ->when($search !== null, fn ($query) => $this->applySearchFilter($query, $search))
             ->orderByRaw('COALESCE(published_at, approved_at, created_at) desc')
             ->orderByDesc('id')
             ->get()
@@ -56,7 +64,11 @@ class EContentController extends Controller
 
         if ($isManager) {
             $schoolItems = $this->schoolSubmissionQuery($currentTenantId, $selectedClass)
-                ->with('tenant.domains')
+                ->with(['tenant.domains', 'interactions'])
+                ->when($selectedSubject !== null, fn ($query) => $this->applyLearningFilter($query, 'subject', $selectedSubject))
+                ->when($selectedLesson !== null, fn ($query) => $this->applyLearningFilter($query, 'lesson', $selectedLesson))
+                ->when($selectedTopic !== null, fn ($query) => $this->applyLearningFilter($query, 'topic', $selectedTopic))
+                ->when($search !== null, fn ($query) => $this->applySearchFilter($query, $search))
                 ->orderByRaw('COALESCE(reviewed_at, created_at) desc')
                 ->orderByDesc('id')
                 ->get()
@@ -76,12 +88,19 @@ class EContentController extends Controller
             ] : null,
             'filters' => [
                 'class_id' => $selectedClassId > 0 ? (string) $selectedClassId : '',
+                'subject' => $selectedSubject ?? '',
+                'lesson' => $selectedLesson ?? '',
+                'topic' => $selectedTopic ?? '',
+                'search' => $search ?? '',
             ],
             'class_options' => $classes->map(fn (SchoolClass $class) => [
                 'value' => (string) $class->id,
                 'label' => $this->classLabel($class),
             ])->values()->all(),
             'contents' => $contentItems,
+            'subject_options' => $this->buildFilterOptions($contentItems, ['subject_name_en', 'subject_name_hi']),
+            'lesson_options' => $this->buildFilterOptions($contentItems, ['lesson_name_en', 'lesson_name_hi']),
+            'topic_options' => $this->buildFilterOptions($contentItems, ['topic_covered_en', 'topic_covered_hi']),
             'routes' => [
                 'index' => route('tenant.e-content.index'),
                 'create' => $isManager ? route('tenant.e-content.create') : null,
@@ -127,6 +146,8 @@ class EContentController extends Controller
             'board_name_hi' => ['nullable', 'string', 'max:255'],
             'subject_name_en' => ['required', 'string', 'max:255'],
             'subject_name_hi' => ['nullable', 'string', 'max:255'],
+            'lesson_name_en' => ['nullable', 'string', 'max:255'],
+            'lesson_name_hi' => ['nullable', 'string', 'max:255'],
             'topic_covered_en' => ['required', 'string', 'max:255'],
             'topic_covered_hi' => ['nullable', 'string', 'max:255'],
             'content_type' => ['required', 'in:document,video,link,worksheet,notes'],
@@ -134,6 +155,7 @@ class EContentController extends Controller
             'description_hi' => ['nullable', 'string', 'max:5000'],
             'external_url' => ['nullable', 'url', 'max:2048'],
             'attachment' => ['nullable', 'file', 'max:20480'],
+            'duration_seconds' => ['nullable', 'integer', 'min:0', 'max:86400'],
         ]);
 
         if (! $request->hasFile('attachment') && blank($validated['external_url'] ?? null)) {
@@ -167,9 +189,15 @@ class EContentController extends Controller
             'subject_name' => $this->primaryCopy($validated['subject_name_en'], $validated['subject_name_hi'] ?? null, $validated['language_mode']),
             'subject_name_en' => $this->nullableTrim($validated['subject_name_en']),
             'subject_name_hi' => $this->nullableTrim($validated['subject_name_hi'] ?? null),
+            'subject_slug' => $this->buildSlug($validated['subject_name_en'], $validated['subject_name_hi'] ?? null),
+            'lesson_name' => $this->primaryCopy($validated['lesson_name_en'] ?? null, $validated['lesson_name_hi'] ?? null, $validated['language_mode']),
+            'lesson_name_en' => $this->nullableTrim($validated['lesson_name_en'] ?? null),
+            'lesson_name_hi' => $this->nullableTrim($validated['lesson_name_hi'] ?? null),
+            'lesson_slug' => $this->buildSlug($validated['lesson_name_en'] ?? null, $validated['lesson_name_hi'] ?? null),
             'topic_covered' => $this->primaryCopy($validated['topic_covered_en'], $validated['topic_covered_hi'] ?? null, $validated['language_mode']),
             'topic_covered_en' => $this->nullableTrim($validated['topic_covered_en']),
             'topic_covered_hi' => $this->nullableTrim($validated['topic_covered_hi'] ?? null),
+            'topic_slug' => $this->buildSlug($validated['topic_covered_en'], $validated['topic_covered_hi'] ?? null),
             'content_type' => $validated['content_type'],
             'description' => $this->primaryCopy($validated['description_en'] ?? null, $validated['description_hi'] ?? null, $validated['language_mode']),
             'description_en' => $this->nullableTrim($validated['description_en'] ?? null),
@@ -178,6 +206,7 @@ class EContentController extends Controller
             'file_path' => $storedPath,
             'file_name' => $file?->getClientOriginalName(),
             'file_size' => $file?->getSize(),
+            'duration_seconds' => $validated['duration_seconds'] ?? null,
             'comments' => [],
             'is_published' => false,
             'published_at' => null,
@@ -265,6 +294,8 @@ class EContentController extends Controller
             'board_name_hi' => $content->board_name_hi,
             'subject_name_en' => $content->subject_name_en ?: $content->subject_name,
             'subject_name_hi' => $content->subject_name_hi,
+            'lesson_name_en' => $content->lesson_name_en ?: $content->lesson_name,
+            'lesson_name_hi' => $content->lesson_name_hi,
             'topic_covered_en' => $content->topic_covered_en ?: $content->topic_covered,
             'topic_covered_hi' => $content->topic_covered_hi,
             'description_en' => $content->description_en ?: $content->description,
@@ -278,6 +309,7 @@ class EContentController extends Controller
             'file_name' => $content->file_name,
             'external_url' => $content->external_url,
             'submitted_by' => $content->submitterLabel(),
+            'interactive_payload' => $this->interactivePayload($content),
             'stats' => [
                 'likes' => $content->like_count,
                 'dislikes' => $content->dislike_count,
@@ -320,5 +352,87 @@ class EContentController extends Controller
         $filename = Str::uuid()->toString().'.'.($file->getClientOriginalExtension() ?: $file->extension() ?: 'bin');
 
         return $file->storeAs("e-content/schools/{$tenantKey}", $filename, 'public');
+    }
+
+    protected function interactivePayload(AdminEContent $content): ?array
+    {
+        if ($content->relationLoaded('interactions') && $content->interactions->isNotEmpty()) {
+            return [
+                'duration_seconds' => $content->duration_seconds,
+                'subtitle_en' => $content->description_en ?: $content->description,
+                'subtitle_hi' => $content->description_hi,
+                'resources' => [],
+                'checkpoints' => $content->interactions->map(fn ($interaction) => [
+                    'id' => 'interaction-'.$interaction->id,
+                    'type' => $interaction->interaction_type,
+                    'time_seconds' => $interaction->trigger_at_seconds,
+                    'title_en' => $interaction->title_en,
+                    'title_hi' => $interaction->title_hi,
+                    'prompt_en' => $interaction->prompt_en,
+                    'prompt_hi' => $interaction->prompt_hi,
+                    'answer_en' => $interaction->answer_en,
+                    'answer_hi' => $interaction->answer_hi,
+                    'options' => $interaction->options,
+                ])->values()->all(),
+            ];
+        }
+
+        return data_get($content->comments, 'interactive_demo');
+    }
+
+    protected function applyLearningFilter($query, string $type, string $value): void
+    {
+        $slug = Str::slug($value);
+        $columnMap = [
+            'subject' => ['subject_name', 'subject_name_en', 'subject_name_hi', 'subject_slug'],
+            'lesson' => ['lesson_name', 'lesson_name_en', 'lesson_name_hi', 'lesson_slug'],
+            'topic' => ['topic_covered', 'topic_covered_en', 'topic_covered_hi', 'topic_slug'],
+        ];
+
+        $columns = $columnMap[$type] ?? [];
+
+        $query->where(function ($scope) use ($columns, $value, $slug): void {
+            foreach ($columns as $index => $column) {
+                $candidate = str_ends_with($column, '_slug') ? $slug : $value;
+
+                if ($index === 0) {
+                    $scope->where($column, $candidate);
+                } else {
+                    $scope->orWhere($column, $candidate);
+                }
+            }
+        });
+    }
+
+    protected function applySearchFilter($query, string $search): void
+    {
+        $query->where(function ($scope) use ($search): void {
+            $scope->where('title', 'like', "%{$search}%")
+                ->orWhere('title_en', 'like', "%{$search}%")
+                ->orWhere('title_hi', 'like', "%{$search}%")
+                ->orWhere('subject_name_en', 'like', "%{$search}%")
+                ->orWhere('lesson_name_en', 'like', "%{$search}%")
+                ->orWhere('topic_covered_en', 'like', "%{$search}%");
+        });
+    }
+
+    protected function buildFilterOptions(array $items, array $keys): array
+    {
+        return collect($items)
+            ->flatMap(fn (array $item) => collect($keys)->map(fn ($key) => $item[$key] ?? null))
+            ->filter(fn ($value) => is_string($value) && trim($value) !== '')
+            ->map(fn ($value) => trim((string) $value))
+            ->unique()
+            ->sort()
+            ->values()
+            ->map(fn (string $value) => ['value' => $value, 'label' => $value])
+            ->all();
+    }
+
+    protected function buildSlug(?string $primary, ?string $secondary = null): ?string
+    {
+        $source = $this->nullableTrim($primary) ?: $this->nullableTrim($secondary);
+
+        return $source ? Str::slug($source) : null;
     }
 }

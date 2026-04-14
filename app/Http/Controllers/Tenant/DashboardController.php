@@ -87,7 +87,7 @@ class DashboardController extends Controller
         $availableContentCount = (clone $sharedContentQuery)->count();
 
         $sharedContent = $sharedContentQuery
-            ->with(['uploader:id,name', 'tenant.domains'])
+            ->with(['uploader:id,name', 'tenant.domains', 'interactions'])
             ->orderByRaw('COALESCE(published_at, approved_at, created_at) desc')
             ->orderByDesc('id')
             ->get()
@@ -98,6 +98,12 @@ class DashboardController extends Controller
                 'title_hi' => $content->title_hi,
                 'description_en' => $content->description_en ?: $content->description,
                 'description_hi' => $content->description_hi,
+                'subject_name_en' => $content->subject_name_en ?: $content->subject_name,
+                'subject_name_hi' => $content->subject_name_hi,
+                'lesson_name_en' => $content->lesson_name_en ?: $content->lesson_name,
+                'lesson_name_hi' => $content->lesson_name_hi,
+                'topic_covered_en' => $content->topic_covered_en ?: $content->topic_covered,
+                'topic_covered_hi' => $content->topic_covered_hi,
                 'content_type' => $content->content_type,
                 'class_name' => trim($content->class_name.($content->section_name ? ' - '.$content->section_name : '')),
                 'file_url' => $content->file_path ? asset('storage/'.ltrim($content->file_path, '/')) : null,
@@ -106,12 +112,32 @@ class DashboardController extends Controller
                 'published_at' => $content->published_at?->format('d M Y'),
                 'uploaded_by' => $content->submitterLabel(),
                 'source_label' => $content->sourceLabel((string) (tenant()?->id ?? '')),
+                'duration_seconds' => $content->duration_seconds,
+                'interactive_payload' => $content->interactions->isNotEmpty()
+                    ? [
+                        'duration_seconds' => $content->duration_seconds,
+                        'subtitle_en' => $content->description_en ?: $content->description,
+                        'subtitle_hi' => $content->description_hi,
+                        'resources' => [],
+                        'checkpoints' => $content->interactions->map(fn ($interaction) => [
+                            'id' => 'interaction-'.$interaction->id,
+                            'type' => $interaction->interaction_type,
+                            'time_seconds' => $interaction->trigger_at_seconds,
+                            'title_en' => $interaction->title_en,
+                            'title_hi' => $interaction->title_hi,
+                            'prompt_en' => $interaction->prompt_en,
+                            'prompt_hi' => $interaction->prompt_hi,
+                            'answer_en' => $interaction->answer_en,
+                            'answer_hi' => $interaction->answer_hi,
+                            'options' => $interaction->options,
+                        ])->values()->all(),
+                    ]
+                    : data_get($content->comments, 'interactive_demo'),
                 'sort_at' => optional($content->published_at)->timestamp ?? optional($content->created_at)->timestamp ?? 0,
             ]);
 
         $classContent = $sharedContent
             ->sortByDesc(fn (array $content) => $content['sort_at'])
-            ->take(6)
             ->values()
             ->map(function (array $content): array {
                 unset($content['sort_at']);
