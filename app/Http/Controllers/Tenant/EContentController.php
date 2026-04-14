@@ -39,13 +39,28 @@ class EContentController extends Controller
             ->orderByRaw(SchoolClassCatalog::sectionOrderColumn())
             ->get(['id', 'name', 'name_en', 'name_hi', 'section', 'section_en', 'section_hi']);
 
-        $selectedClass = $selectedClassId > 0
-            ? $classes->firstWhere('id', $selectedClassId)
-            : null;
+        $selectedClass = $selectedClassId > 0 ? $classes->firstWhere('id', $selectedClassId) : null;
+        $selectedStatus = $this->normalizeEnum((string) $request->string('status'), ['approved', 'pending', 'rejected']);
+        if ($isManager && ! $request->has('status')) {
+            $selectedStatus = 'pending';
+        }
+
+        $selectedSource = $this->normalizeEnum((string) $request->string('source_type'), ['super_admin', 'school']);
+        if ($isManager && ! $request->has('source_type')) {
+            $selectedSource = 'school';
+        }
+
+        $selectedContentType = $this->normalizeEnum((string) $request->string('content_type'), ['document', 'video', 'link', 'worksheet', 'notes']);
+        if ($isManager && ! $request->has('content_type')) {
+            $selectedContentType = 'video';
+        }
+
         $selectedSubject = $this->nullableTrim($request->string('subject')->toString());
         $selectedLesson = $this->nullableTrim($request->string('lesson')->toString());
         $selectedTopic = $this->nullableTrim($request->string('topic')->toString());
         $search = $this->nullableTrim($request->string('search')->toString());
+        $perPage = max(6, min(36, (int) $request->integer('per_page', 12)));
+        $currentPage = max(1, (int) $request->integer('page', 1));
 
         $currentTenantId = (string) (tenant()?->id ?? '');
 
@@ -75,8 +90,37 @@ class EContentController extends Controller
                 ->map(fn (AdminEContent $content) => $this->transformForTenant($content, $currentTenantId, true));
         }
 
-        $contentItems = $schoolItems
+        $baseCollection = $schoolItems
             ->concat($globalItems->whereNotIn('id', $schoolItems->pluck('id')->all()))
+            ->sortByDesc('id')
+            ->values();
+
+        $filteredCollection = $baseCollection
+            ->when($selectedStatus !== null, fn ($rows) => $rows->where('status', $selectedStatus))
+            ->when($selectedSource !== null, fn ($rows) => $rows->where('source_type', $selectedSource))
+            ->when($selectedContentType !== null, fn ($rows) => $rows->where('content_type', $selectedContentType))
+            ->values();
+
+        $total = $filteredCollection->count();
+        $lastPage = max(1, (int) ceil(max(1, $total) / $perPage));
+        $currentPage = min($currentPage, $lastPage);
+        $contents = $filteredCollection
+            ->forPage($currentPage, $perPage)
+            ->values()
+            ->all();
+
+        $summaryCollection = $baseCollection
+            ->when($selectedSource !== null, fn ($rows) => $rows->where('source_type', $selectedSource))
+            ->when($selectedContentType !== null, fn ($rows) => $rows->where('content_type', $selectedContentType))
+            ->values();
+
+        $lessonCards = collect($contents)
+            ->map(fn (array $item): ?array => (filled($item['lesson_name_en'] ?? null) || filled($item['lesson_name_hi'] ?? null))
+                ? ['value' => (string) ($item['lesson_name_en'] ?: $item['lesson_name_hi']), 'label' => (string) ($item['lesson_name_en'] ?: $item['lesson_name_hi'])]
+                : null)
+            ->filter()
+            ->unique('value')
+            ->sortBy('label')
             ->values()
             ->all();
 
@@ -88,19 +132,57 @@ class EContentController extends Controller
             ] : null,
             'filters' => [
                 'class_id' => $selectedClassId > 0 ? (string) $selectedClassId : '',
+                'status' => $selectedStatus ?? '',
+                'source_type' => $selectedSource ?? '',
+                'content_type' => $selectedContentType ?? '',
                 'subject' => $selectedSubject ?? '',
                 'lesson' => $selectedLesson ?? '',
                 'topic' => $selectedTopic ?? '',
                 'search' => $search ?? '',
+                'per_page' => (string) $perPage,
             ],
             'class_options' => $classes->map(fn (SchoolClass $class) => [
                 'value' => (string) $class->id,
                 'label' => $this->classLabel($class),
             ])->values()->all(),
-            'contents' => $contentItems,
-            'subject_options' => $this->buildFilterOptions($contentItems, ['subject_name_en', 'subject_name_hi']),
-            'lesson_options' => $this->buildFilterOptions($contentItems, ['lesson_name_en', 'lesson_name_hi']),
-            'topic_options' => $this->buildFilterOptions($contentItems, ['topic_covered_en', 'topic_covered_hi']),
+            'status_options' => [
+                ['value' => '', 'label' => 'All statuses'],
+                ['value' => 'approved', 'label' => 'Approved'],
+                ['value' => 'pending', 'label' => 'Pending'],
+                ['value' => 'rejected', 'label' => 'Rejected'],
+            ],
+            'source_options' => [
+                ['value' => '', 'label' => 'All sources'],
+                ['value' => 'school', 'label' => 'School Submission'],
+                ['value' => 'super_admin', 'label' => 'Super Admin'],
+            ],
+            'content_type_options' => [
+                ['value' => '', 'label' => 'All types'],
+                ['value' => 'video', 'label' => 'Video'],
+                ['value' => 'document', 'label' => 'Document'],
+                ['value' => 'link', 'label' => 'Link'],
+                ['value' => 'worksheet', 'label' => 'Worksheet'],
+                ['value' => 'notes', 'label' => 'Notes'],
+            ],
+            'contents' => $contents,
+            'lesson_cards' => $lessonCards,
+            'subject_options' => $this->buildFilterOptions($filteredCollection->all(), ['subject_name_en', 'subject_name_hi']),
+            'lesson_options' => $this->buildFilterOptions($filteredCollection->all(), ['lesson_name_en', 'lesson_name_hi']),
+            'topic_options' => $this->buildFilterOptions($filteredCollection->all(), ['topic_covered_en', 'topic_covered_hi']),
+            'summary' => [
+                'total' => $summaryCollection->count(),
+                'pending' => $summaryCollection->where('status', 'pending')->count(),
+                'approved' => $summaryCollection->where('status', 'approved')->count(),
+                'rejected' => $summaryCollection->where('status', 'rejected')->count(),
+            ],
+            'pagination' => [
+                'current_page' => $currentPage,
+                'last_page' => $lastPage,
+                'per_page' => $perPage,
+                'total' => $total,
+                'from' => $total === 0 ? null : (($currentPage - 1) * $perPage) + 1,
+                'to' => $total === 0 ? null : min($currentPage * $perPage, $total),
+            ],
             'routes' => [
                 'index' => route('tenant.e-content.index'),
                 'create' => $isManager ? route('tenant.e-content.create') : null,
@@ -434,5 +516,12 @@ class EContentController extends Controller
         $source = $this->nullableTrim($primary) ?: $this->nullableTrim($secondary);
 
         return $source ? Str::slug($source) : null;
+    }
+
+    protected function normalizeEnum(string $value, array $allowed): ?string
+    {
+        $normalized = trim($value);
+
+        return in_array($normalized, $allowed, true) ? $normalized : null;
     }
 }
