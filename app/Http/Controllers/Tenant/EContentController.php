@@ -27,11 +27,15 @@ class EContentController extends Controller
 
         $isManager = $user->can('tenant.e-content.manage') || $user->hasRole('admin');
         $student = $this->resolveStudentForUser($user);
-        $selectedClassId = $isManager
-            ? $request->integer('class_id')
-            : (int) ($student?->class_id ?? 0);
-
         abort_if(! $isManager && ! $student, HttpResponse::HTTP_FORBIDDEN, 'Student account is not linked to a student record.');
+
+        $currentTenantId = (string) (tenant()?->id ?? '');
+
+        if (! $isManager && $student instanceof Student) {
+            return $this->studentIndex($request, $student, $currentTenantId);
+        }
+
+        $selectedClassId = $request->integer('class_id');
 
         $classes = SchoolClass::query()
             ->orderByRaw(SchoolClassCatalog::numericOrderCase())
@@ -62,9 +66,7 @@ class EContentController extends Controller
         $perPage = max(6, min(36, (int) $request->integer('per_page', 12)));
         $currentPage = max(1, (int) $request->integer('page', 1));
 
-        $currentTenantId = (string) (tenant()?->id ?? '');
-
-        $globalItems = $this->approvedContentQuery($selectedClass)
+        $globalItems = $this->approvedContentQuery($selectedClass, $currentTenantId)
             ->with(['uploader:id,name', 'tenant.domains', 'interactions'])
             ->when($selectedSubject !== null, fn ($query) => $this->applyLearningFilter($query, 'subject', $selectedSubject))
             ->when($selectedLesson !== null, fn ($query) => $this->applyLearningFilter($query, 'lesson', $selectedLesson))
@@ -125,11 +127,6 @@ class EContentController extends Controller
             ->all();
 
         return Inertia::render('Tenant/EContent/Index', [
-            'mode' => $isManager ? 'manage' : 'student',
-            'student' => $student ? [
-                'name' => trim($student->first_name.' '.$student->last_name),
-                'class_name' => $this->classLabel($student->schoolClass),
-            ] : null,
             'filters' => [
                 'class_id' => $selectedClassId > 0 ? (string) $selectedClassId : '',
                 'status' => $selectedStatus ?? '',
@@ -187,6 +184,59 @@ class EContentController extends Controller
                 'index' => route('tenant.e-content.index'),
                 'create' => $isManager ? route('tenant.e-content.create') : null,
                 'store' => $isManager ? route('tenant.e-content.store') : null,
+            ],
+        ]);
+    }
+
+    protected function studentIndex(Request $request, Student $student, string $currentTenantId): Response
+    {
+        $contentItems = $this->approvedContentQuery($student->schoolClass, $currentTenantId)
+            ->with(['interactions'])
+            ->orderByRaw('CASE WHEN display_order IS NULL THEN 1 ELSE 0 END')
+            ->orderBy('display_order')
+            ->orderByRaw('COALESCE(published_at, approved_at, created_at) desc')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (AdminEContent $content) => $this->transformForStudent($content, $currentTenantId))
+            ->values();
+
+        $subjects = $this->buildStudentSubjectTree($contentItems->all());
+        $selectedSubjectId = $this->nullableTrim($request->string('subject')->toString());
+        $selectedLessonId = $this->nullableTrim($request->string('lesson')->toString());
+        $selectedSubject = collect($subjects)->firstWhere('id', $selectedSubjectId);
+
+        if (! is_array($selectedSubject)) {
+            $selectedSubjectId = null;
+            $selectedLessonId = null;
+        } else {
+            $selectedLesson = collect($selectedSubject['lessons'] ?? [])->firstWhere('id', $selectedLessonId);
+
+            if (! is_array($selectedLesson)) {
+                $selectedLessonId = null;
+            }
+        }
+
+        return Inertia::render('Tenant/EContent/StudentIndex', [
+            'student' => [
+                'name' => trim($student->first_name.' '.$student->last_name),
+                'first_name' => $student->first_name,
+                'class_name' => $this->classLabel($student->schoolClass),
+            ],
+            'library' => [
+                'subject_count' => count($subjects),
+                'lesson_count' => collect($subjects)->sum('lesson_count'),
+                'video_count' => $contentItems->where('content_type', 'video')->count(),
+                'resource_count' => $contentItems->where('content_type', '!=', 'video')->count(),
+                'total_count' => $contentItems->count(),
+            ],
+            'subjects' => $subjects,
+            'selected' => [
+                'subject_id' => $selectedSubjectId,
+                'lesson_id' => $selectedLessonId,
+            ],
+            'routes' => [
+                'dashboard' => route('tenant.dashboard'),
+                'index' => route('tenant.e-content.index'),
             ],
         ]);
     }
@@ -334,10 +384,20 @@ class EContentController extends Controller
         return trim(($class->name_en ?: $class->name).' '.(($class->section_en ?: $class->section) ? '- '.($class->section_en ?: $class->section) : ''));
     }
 
-    protected function approvedContentQuery(?SchoolClass $class)
+    protected function approvedContentQuery(?SchoolClass $class, string $currentTenantId)
     {
         return AdminEContent::query()
             ->approvedVisible()
+            ->where(function ($query) use ($currentTenantId): void {
+                $query->where('source_type', 'super_admin');
+
+                if ($currentTenantId !== '') {
+                    $query->orWhere(function ($scope) use ($currentTenantId): void {
+                        $scope->where('source_type', 'school')
+                            ->where('tenant_id', $currentTenantId);
+                    });
+                }
+            })
             ->when($class, function ($query) use ($class): void {
                 $query->where('class_name', (string) ($class->name_en ?: $class->name))
                     ->where(function ($scope) use ($class): void {
@@ -403,6 +463,113 @@ class EContentController extends Controller
                 ? route('tenant.e-content.destroy', $content)
                 : null,
         ];
+    }
+
+    protected function transformForStudent(AdminEContent $content, string $currentTenantId): array
+    {
+        $subjectLabel = $this->nullableTrim($content->subject_name_en ?: $content->subject_name_hi ?: $content->subject_name) ?: 'General Subject';
+        $lessonLabel = $this->nullableTrim($content->lesson_name_en ?: $content->lesson_name_hi ?: $content->topic_covered_en ?: $content->topic_covered_hi) ?: 'General Lesson';
+
+        return [
+            'id' => $content->id,
+            'key' => 'content-'.$content->id,
+            'source_type' => $content->source_type,
+            'source_label' => $content->sourceLabel($currentTenantId),
+            'class_name' => trim($content->class_name.($content->section_name ? ' - '.$content->section_name : '')),
+            'title_en' => $content->title_en ?: $content->title,
+            'title_hi' => $content->title_hi,
+            'board_name_en' => $content->board_name_en ?: $content->board_name,
+            'board_name_hi' => $content->board_name_hi,
+            'subject_name_en' => $content->subject_name_en ?: $content->subject_name,
+            'subject_name_hi' => $content->subject_name_hi,
+            'lesson_name_en' => $content->lesson_name_en ?: $content->lesson_name,
+            'lesson_name_hi' => $content->lesson_name_hi,
+            'topic_covered_en' => $content->topic_covered_en ?: $content->topic_covered,
+            'topic_covered_hi' => $content->topic_covered_hi,
+            'description_en' => $content->description_en ?: $content->description,
+            'description_hi' => $content->description_hi,
+            'content_type' => $content->content_type,
+            'published_at' => $content->published_at?->format('d M Y'),
+            'file_url' => $content->file_path ? asset('storage/'.ltrim($content->file_path, '/')) : null,
+            'file_name' => $content->file_name,
+            'external_url' => $content->external_url,
+            'duration_seconds' => $content->duration_seconds,
+            'interactive_payload' => $this->interactivePayload($content),
+            'subject_key' => $content->subject_slug ?: Str::slug($subjectLabel) ?: 'subject-'.$content->id,
+            'lesson_key' => $content->lesson_slug ?: Str::slug($lessonLabel) ?: 'lesson-'.$content->id,
+            'subject_sort' => Str::lower($subjectLabel),
+            'lesson_sort' => Str::lower($lessonLabel),
+        ];
+    }
+
+    protected function buildStudentSubjectTree(array $items): array
+    {
+        return collect($items)
+            ->groupBy('subject_key')
+            ->map(function ($subjectItems, $subjectKey): array {
+                $subject = $subjectItems->first();
+
+                $lessons = collect($subjectItems)
+                    ->groupBy('lesson_key')
+                    ->map(function ($lessonItems, $lessonKey): array {
+                        $lesson = $lessonItems->first();
+                        $videos = collect($lessonItems)
+                            ->where('content_type', 'video')
+                            ->values()
+                            ->map(fn (array $item) => $this->presentStudentContentItem($item))
+                            ->all();
+                        $resources = collect($lessonItems)
+                            ->reject(fn (array $item) => $item['content_type'] === 'video')
+                            ->values()
+                            ->map(fn (array $item) => $this->presentStudentContentItem($item))
+                            ->all();
+
+                        return [
+                            'id' => $lessonKey,
+                            'name_en' => $lesson['lesson_name_en'] ?: $lesson['topic_covered_en'] ?: $lesson['title_en'],
+                            'name_hi' => $lesson['lesson_name_hi'] ?: $lesson['topic_covered_hi'] ?: $lesson['title_hi'],
+                            'video_count' => count($videos),
+                            'resource_count' => count($resources),
+                            'videos' => $videos,
+                            'resources' => $resources,
+                            'sort_label' => $lesson['lesson_sort'],
+                        ];
+                    })
+                    ->sortBy('sort_label')
+                    ->values()
+                    ->map(function (array $lesson): array {
+                        unset($lesson['sort_label']);
+
+                        return $lesson;
+                    })
+                    ->all();
+
+                return [
+                    'id' => (string) $subjectKey,
+                    'name_en' => $subject['subject_name_en'] ?: $subject['title_en'],
+                    'name_hi' => $subject['subject_name_hi'] ?: $subject['title_hi'],
+                    'lesson_count' => count($lessons),
+                    'video_count' => collect($lessons)->sum('video_count'),
+                    'resource_count' => collect($lessons)->sum('resource_count'),
+                    'lessons' => $lessons,
+                    'sort_label' => $subject['subject_sort'],
+                ];
+            })
+            ->sortBy('sort_label')
+            ->values()
+            ->map(function (array $subject): array {
+                unset($subject['sort_label']);
+
+                return $subject;
+            })
+            ->all();
+    }
+
+    protected function presentStudentContentItem(array $item): array
+    {
+        unset($item['subject_key'], $item['lesson_key'], $item['subject_sort'], $item['lesson_sort']);
+
+        return $item;
     }
 
     protected function primaryCopy(?string $englishValue, ?string $hindiValue, string $languageMode): ?string

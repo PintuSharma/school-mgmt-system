@@ -1,5 +1,4 @@
 import { DashboardSection, MetricCard } from '@/Components/DashboardPrimitives';
-import StudentLayout from '@/Layouts/StudentLayout';
 import TenantLayout from '@/Layouts/TenantLayout';
 import { Link, router } from '@inertiajs/react';
 import { CheckCircle2, Clock3, FileText, Trash2, Video, XCircle } from 'lucide-react';
@@ -49,11 +48,6 @@ type ContentItem = {
 };
 
 type Props = {
-    mode: 'manage' | 'student';
-    student: {
-        name: string;
-        class_name: string | null;
-    } | null;
     filters: {
         class_id: string;
         status: string;
@@ -94,8 +88,6 @@ type Props = {
 };
 
 export default function TenantEContentIndex({
-    mode,
-    student,
     filters,
     class_options,
     status_options,
@@ -109,7 +101,7 @@ export default function TenantEContentIndex({
     pagination,
     routes,
 }: Props) {
-    const isManager = mode === 'manage';
+    const isManager = true;
     const [language, setLanguage] = React.useState<'en' | 'hi'>('en');
     const [draftFilters, setDraftFilters] = React.useState<Props['filters']>(filters);
 
@@ -179,9 +171,8 @@ export default function TenantEContentIndex({
                             Video approval and lesson review queue
                         </h1>
                         <p className="mt-3 max-w-2xl text-sm leading-7 text-white/80 sm:text-[15px]">
-                            {isManager
-                                ? 'Use the same review-style workflow as superadmin to browse lessons and review video content.'
-                                : `Content feed for ${student?.class_name || 'your class'} with the same filter experience.`}
+                            Use the same review-style workflow as superadmin to browse lessons and
+                            review video content.
                         </p>
                     </div>
 
@@ -201,29 +192,23 @@ export default function TenantEContentIndex({
                                 }
                                 placeholder="Search title, lesson"
                             />
-                            {isManager ? (
-                                <select
-                                    className={headerFieldClassName}
-                                    value={draftFilters.class_id}
-                                    onChange={(event) =>
-                                        setDraftFilters((current) => ({
-                                            ...current,
-                                            class_id: event.target.value,
-                                        }))
-                                    }
-                                >
-                                    <option value="">All classes</option>
-                                    {class_options.map((option) => (
-                                        <option key={option.value} value={option.value}>
-                                            {option.label}
-                                        </option>
-                                    ))}
-                                </select>
-                            ) : (
-                                <div className="rounded-[12px] border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
-                                    {student?.class_name || 'Assigned class'}
-                                </div>
-                            )}
+                            <select
+                                className={headerFieldClassName}
+                                value={draftFilters.class_id}
+                                onChange={(event) =>
+                                    setDraftFilters((current) => ({
+                                        ...current,
+                                        class_id: event.target.value,
+                                    }))
+                                }
+                            >
+                                <option value="">All classes</option>
+                                {class_options.map((option) => (
+                                    <option key={option.value} value={option.value}>
+                                        {option.label}
+                                    </option>
+                                ))}
+                            </select>
                             <select
                                 className={headerFieldClassName}
                                 value={draftFilters.status}
@@ -665,12 +650,6 @@ const statusTone: Record<'approved' | 'pending' | 'rejected', 'emerald' | 'amber
     rejected: 'rose',
 };
 
-TenantEContentIndex.layout = (page: React.ReactElement<{ mode?: 'manage' | 'student' }>) => {
-    const props = page.props;
-
-    if (props.mode === 'student') {
-        return <StudentLayout title="Class E-Content">{page}</StudentLayout>;
-    }
-
+TenantEContentIndex.layout = (page: React.ReactElement) => {
     return <TenantLayout title="School E-Content">{page}</TenantLayout>;
 };
