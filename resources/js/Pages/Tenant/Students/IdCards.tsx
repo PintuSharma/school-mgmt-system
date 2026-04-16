@@ -160,6 +160,8 @@ export default function StudentIdCards({
     const [previewLoadingId, setPreviewLoadingId] = React.useState<number | null>(
         null,
     );
+    const [currentPage, setCurrentPage] = React.useState(1);
+    const [itemsPerPage, setItemsPerPage] = React.useState(100);
 
     // Sort students by class (1-12) and then by name (A-Z)
     const sortedStudents = React.useMemo(() => {
@@ -177,6 +179,17 @@ export default function StudentIdCards({
             return (a.name ?? '').localeCompare(b.name ?? '');
         });
     }, [students]);
+
+    // Pagination logic
+    const totalPages = Math.ceil(sortedStudents.length / itemsPerPage);
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    const paginatedStudents = sortedStudents.slice(startIndex, endIndex);
+
+    // Reset to page 1 when items per page changes
+    React.useEffect(() => {
+        setCurrentPage(1);
+    }, [itemsPerPage]);
 
     const allSelected = students.length > 0 && selectedIds.length === students.length;
     const previewCardStudent = sortedStudents[0] ?? null;
@@ -643,6 +656,9 @@ export default function StudentIdCards({
                                         Select
                                     </th>
                                     <th className="px-4 py-3 font-semibold">
+                                        #
+                                    </th>
+                                    <th className="px-4 py-3 font-semibold">
                                         Student
                                     </th>
                                     <th className="px-4 py-3 font-semibold">
@@ -660,10 +676,11 @@ export default function StudentIdCards({
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-[var(--dashboard-line)] bg-white/80">
-                                {sortedStudents.map((student) => {
+                                {paginatedStudents.map((student, index) => {
                                     const selected = selectedIds.includes(
                                         student.id,
                                     );
+                                    const serialNumber = (currentPage - 1) * itemsPerPage + index + 1;
 
                                     return (
                                         <tr key={student.id}>
@@ -677,6 +694,9 @@ export default function StudentIdCards({
                                                         )
                                                     }
                                                 />
+                                            </td>
+                                            <td className="px-4 py-3 text-center font-medium text-[var(--dashboard-heading)]">
+                                                {serialNumber}
                                             </td>
                                             <td className="px-4 py-3">
                                                 <div className="flex items-center gap-3">
@@ -742,6 +762,50 @@ export default function StudentIdCards({
                                 })}
                             </tbody>
                         </table>
+                    </div>
+
+                    {/* Pagination Controls */}
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex items-center gap-2">
+                            <label className="text-sm font-medium text-[var(--dashboard-heading)]">Items per page:</label>
+                            <select
+                                value={itemsPerPage}
+                                onChange={(e) => setItemsPerPage(Number(e.target.value))}
+                                className="rounded-[12px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-violet-400 dark:bg-white/5"
+                            >
+                                <option value={100}>100</option>
+                                <option value={200}>200</option>
+                                <option value={300}>300</option>
+                                <option value={400}>400</option>
+                                <option value={500}>500</option>
+                            </select>
+                        </div>
+
+                        <div className="text-sm text-[var(--dashboard-muted)]">
+                            Showing {startIndex + 1} to {Math.min(endIndex, sortedStudents.length)} of {sortedStudents.length} students
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                                disabled={currentPage === 1}
+                                className="inline-flex items-center justify-center rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-sm font-semibold text-[var(--dashboard-heading)] transition hover:opacity-90 disabled:opacity-50"
+                            >
+                                Previous
+                            </button>
+                            <span className="px-3 py-2 text-sm font-medium text-[var(--dashboard-heading)]">
+                                Page {currentPage} of {totalPages || 1}
+                            </span>
+                            <button
+                                type="button"
+                                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                                disabled={currentPage === totalPages}
+                                className="inline-flex items-center justify-center rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-sm font-semibold text-[var(--dashboard-heading)] transition hover:opacity-90 disabled:opacity-50"
+                            >
+                                Next
+                            </button>
+                        </div>
                     </div>
                 </div>
             </DashboardSection>
