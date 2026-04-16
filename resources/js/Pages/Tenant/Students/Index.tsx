@@ -85,6 +85,36 @@ export default function StudentIndex({
         [className, section_map, section_options],
     );
 
+    const sortedClassOptions = React.useMemo(() => {
+        return [...class_options].sort((a, b) => {
+            const numA = parseInt(a.value.match(/\d+/)?.[0] || '999', 10);
+            const numB = parseInt(b.value.match(/\d+/)?.[0] || '999', 10);
+            return numA - numB;
+        });
+    }, [class_options]);
+
+    const sortedStudents = React.useMemo(() => {
+        return [...students.data].sort((a, b) => {
+            // Extract numeric class (e.g., "Class 1" -> 1)
+            const getClassNumber = (className: string | null) => {
+                if (!className) return 999;
+                const match = className.match(/\d+/);
+                return match ? parseInt(match[0], 10) : 999;
+            };
+
+            const classA = getClassNumber(a.class_name);
+            const classB = getClassNumber(b.class_name);
+
+            // Sort by class number first
+            if (classA !== classB) {
+                return classA - classB;
+            }
+
+            // If same class, sort by name alphabetically
+            return a.name.localeCompare(b.name);
+        });
+    }, [students.data]);
+
     const applyFilters = () => {
         const payload: Record<string, string> = {};
 
@@ -197,27 +227,23 @@ export default function StudentIndex({
 
             <DashboardSection
                 title="Student Records"
-                subtitle={
-                    filters.has_active_filters
-                        ? `${students.total} student record${students.total === 1 ? '' : 's'} found for the selected filter.`
-                        : 'Choose a class and optional section filter before loading student records.'
-                }
+                subtitle={`${students.total} student record${students.total === 1 ? '' : 's'} found${filters.has_active_filters ? ' for the selected filter.' : ''}`}
             >
                 <div className="space-y-4">
                     <form
-                        className="grid gap-3 lg:grid-cols-[minmax(0,1fr),220px,220px,140px]"
+                        className="flex flex-wrap items-end gap-3"
                         onSubmit={(event) => {
                             event.preventDefault();
                             applyFilters();
                         }}
                     >
-                        <div className="relative w-full sm:max-w-xl">
+                        <div className="relative flex-1 min-w-xs">
                             <Search
                                 className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[var(--dashboard-muted)]"
                                 strokeWidth={2.25}
                             />
                             <input
-                                className={`${inputClassName} pr-11 pl-13`}
+                                className={`${inputClassName} pr-11 pl-11 w-full`}
                                 type="search"
                                 value={search}
                                 onChange={(event) =>
@@ -235,52 +261,89 @@ export default function StudentIndex({
                                 >
                                     <X className="size-4" strokeWidth={2.25} />
                                 </button>
-                            ) : null}
+                            ) : (
+                                <button
+                                    type="submit"
+                                    className="absolute top-1/2 right-3 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-[var(--dashboard-muted)] transition hover:bg-[var(--dashboard-chip)] hover:text-[var(--dashboard-heading)]"
+                                >
+                                    <Search className="size-4" strokeWidth={2.25} />
+                                </button>
+                            )}
                         </div>
 
-                        <select
-                            className={inputClassName}
-                            value={className}
-                            onChange={(event) => {
-                                setClassName(event.target.value);
-                                setSection('');
-                            }}
-                        >
-                            <option value="">All classes</option>
-                            {class_options.map((option) => (
-                                <option key={option.value} value={option.value}>
-                                    {option.label}
-                                </option>
-                            ))}
-                        </select>
+                        <div className="relative w-52">
+                            <select
+                                className={`${inputClassName} appearance-none pr-10`}
+                                value={className}
+                                onChange={(event) => {
+                                    setClassName(event.target.value);
+                                    setSection('');
+                                }}
+                            >
+                                <option value="">All classes</option>
+                                {sortedClassOptions.map((option) => (
+                                    <option key={option.value} value={option.value}>
+                                        {option.label}
+                                    </option>
+                                ))}
+                            </select>
+                            <div className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2">
+                                <svg className="size-5 text-[var(--dashboard-muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                                </svg>
+                            </div>
+                        </div>
 
-                        <select
-                            className={inputClassName}
-                            value={section}
-                            onChange={(event) => setSection(event.target.value)}
-                            disabled={!className}
+                        <div className="relative w-52">
+                            <select
+                                className={`${inputClassName} appearance-none pr-10`}
+                                value={section}
+                                onChange={(event) => setSection(event.target.value)}
+                                disabled={!className}
+                            >
+                                <option value="">All sections</option>
+                                {availableSectionOptions.map((option) => (
+                                    <option key={option.value} value={option.value}>
+                                        {option.label}
+                                    </option>
+                                ))}
+                            </select>
+                            <div className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2">
+                                <svg className="size-5 text-[var(--dashboard-muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                                </svg>
+                            </div>
+                        </div>
+
+                        <button
+                            type="button"
+                            className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-heading)] transition hover:bg-[var(--dashboard-chip)]/90 active:scale-95 disabled:opacity-40 whitespace-nowrap"
+                            onClick={() => {
+                                setSearch('');
+                                setClassName('');
+                                setSection('');
+                                router.get(window.location.pathname, {}, {
+                                    preserveState: true,
+                                    preserveScroll: true,
+                                    replace: true,
+                                });
+                            }}
+                            disabled={!search && !className && !section}
                         >
-                            <option value="">All sections</option>
-                            {availableSectionOptions.map((option) => (
-                                <option key={option.value} value={option.value}>
-                                    {option.label}
-                                </option>
-                            ))}
-                        </select>
+                            Reset
+                        </button>
 
                         <button
                             type="submit"
-                            className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 sm:self-auto"
+                            className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-6 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:shadow-xl hover:opacity-95 active:scale-95 whitespace-nowrap"
                         >
                             Filter
                         </button>
                     </form>
 
-                    {!filters.has_active_filters ? (
-                        <div className="rounded-[18px] border border-dashed border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/40 px-4 py-5 text-sm text-[var(--dashboard-muted)]">
-                            Select a class first, then optionally choose a section or add a search term to load students.
-                        </div>
-                    ) : null}
+                    <div className="rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-4 py-4 text-sm text-[var(--dashboard-muted)]">
+                        Use the search box or class/section filters to refine the list, or clear filters to show all students.
+                    </div>
 
                     <DataTable
                         columns={[
@@ -327,7 +390,7 @@ export default function StudentIndex({
                                 ),
                             },
                         ]}
-                        rows={students.data}
+                        rows={sortedStudents}
                     />
 
                     {students.last_page > 1 ? (

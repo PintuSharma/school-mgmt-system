@@ -45,7 +45,6 @@ class StudentController extends Controller
             ->with('schoolClass:id,name,section')
             ->leftJoin('classes', 'students.class_id', '=', 'classes.id')
             ->select('students.*')
-            ->when(! $hasActiveFilters, fn (Builder $query) => $query->whereRaw('1 = 0'))
             ->when($className !== null, fn (Builder $query) => $query->where('classes.name', $className))
             ->when($section !== null, fn (Builder $query) => $query->where('classes.section', $section))
             ->when($search !== null, function ($query) use ($search): void {
@@ -63,7 +62,7 @@ class StudentController extends Controller
                 });
             })
             ->tap(fn (Builder $query) => $this->applyClassWiseOrdering($query))
-            ->paginate(12)
+            ->paginate(100)
             ->withQueryString()
             ->through(fn (Student $student) => $this->studentPayload($student));
 
@@ -384,19 +383,21 @@ class StudentController extends Controller
      */
     protected function classFilterOptions(): array
     {
+        $orderExpression = "COALESCE(NULLIF(MIN(grade_en), ''), NULLIF(MIN(name_en), ''), NULLIF(MIN(grade), ''), MIN(name))";
+
         return SchoolClass::query()
             ->select('name')
             ->whereNotNull('name')
             ->where('name', '!=', '')
+            ->groupBy('name')
             ->orderByRaw(
                 "CASE
-                    WHEN COALESCE(NULLIF(grade_en, ''), NULLIF(name_en, ''), NULLIF(grade, ''), name) REGEXP '^[0-9]+'
-                        THEN CAST(COALESCE(NULLIF(grade_en, ''), NULLIF(name_en, ''), NULLIF(grade, ''), name) AS UNSIGNED)
+                    WHEN {$orderExpression} REGEXP '^[0-9]+'
+                        THEN CAST({$orderExpression} AS UNSIGNED)
                     ELSE 999
                 END"
             )
-            ->orderByRaw("COALESCE(NULLIF(grade_en, ''), NULLIF(name_en, ''), NULLIF(grade, ''), name)")
-            ->distinct()
+            ->orderByRaw($orderExpression)
             ->get()
             ->map(fn (SchoolClass $class) => [
                 'value' => $class->name,
