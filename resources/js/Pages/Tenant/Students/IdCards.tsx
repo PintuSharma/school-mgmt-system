@@ -161,8 +161,25 @@ export default function StudentIdCards({
         null,
     );
 
+    // Sort students by class (1-12) and then by name (A-Z)
+    const sortedStudents = React.useMemo(() => {
+        return [...students].sort((a, b) => {
+            // Extract class number from class_name (e.g., "Class 1" -> 1)
+            const classA = a.class_name ? parseInt(a.class_name.match(/\d+/)?.[0] ?? '0', 10) : 0;
+            const classB = b.class_name ? parseInt(b.class_name.match(/\d+/)?.[0] ?? '0', 10) : 0;
+
+            // Sort by class numerically first
+            if (classA !== classB) {
+                return classA - classB;
+            }
+
+            // If same class, sort by name alphabetically
+            return (a.name ?? '').localeCompare(b.name ?? '');
+        });
+    }, [students]);
+
     const allSelected = students.length > 0 && selectedIds.length === students.length;
-    const previewCardStudent = students[0] ?? null;
+    const previewCardStudent = sortedStudents[0] ?? null;
     const canDownloadPreview = !payment.is_unlocked && selectedIds.length === 1;
 
     React.useEffect(() => {
@@ -586,7 +603,7 @@ export default function StudentIdCards({
                                 setSelectedIds(
                                     allSelected
                                         ? []
-                                        : students.map((student) => student.id),
+                                        : sortedStudents.map((student) => student.id),
                                 )
                             }
                         >
@@ -643,7 +660,7 @@ export default function StudentIdCards({
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-[var(--dashboard-line)] bg-white/80">
-                                {students.map((student) => {
+                                {sortedStudents.map((student) => {
                                     const selected = selectedIds.includes(
                                         student.id,
                                     );
