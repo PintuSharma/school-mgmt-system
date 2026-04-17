@@ -828,7 +828,7 @@ function DefaultThemeNavigation({
                     )}
                     onClick={() => setLanguage(language === 'en' ? 'hi' : 'en')}
                 >
-                    {language === 'en' ? 'English' : 'हिंदी'}
+                    {language === 'en' ? 'Eng' : 'हिंदी'}
                 </button>
                 {page.nav.map((item: any) => (
                     <Link
@@ -881,7 +881,7 @@ function DefaultThemeNavigation({
                     )}
                     onClick={() => setLanguage(language === 'en' ? 'hi' : 'en')}
                 >
-                    {language === 'en' ? 'English' : 'हिंदी'}
+                    {language === 'en' ? 'Eng' : 'हिंदी'}
                 </button>
                 <Button
                     asChild

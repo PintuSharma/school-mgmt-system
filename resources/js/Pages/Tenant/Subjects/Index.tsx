@@ -155,7 +155,7 @@ export default function SubjectsIndex({
                 subtitle="Configure class-wise subjects with stream, pattern, and bilingual labels so marks entry can use the same subject table."
             >
                 <div className="mb-4 flex items-center gap-3">
-                    <div className="inline-flex rounded-full border border-[var(--dashboard-line)] bg-white p-1">
+                    <div className="inline-flex rounded-full border border-[var(--dashboard-line)] bg-white ">
                         {(['en', 'hi'] as const).map((option) => (
                             <button
                                 key={option}

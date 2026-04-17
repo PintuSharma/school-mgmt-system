@@ -311,7 +311,7 @@ export default function MarksIndex({
                 subtitle="Filter by session, exam, class, section, stream, and subject, then click Show to load students for marks entry."
             >
                 <div className="mb-5 flex items-center justify-between gap-3">
-                    <div className="inline-flex rounded-full border border-[var(--dashboard-line)] bg-white p-1">
+                    <div className="inline-flex rounded-full border border-[var(--dashboard-line)] bg-white ">
                         {(['en', 'hi'] as const).map((option) => (
                             <button
                                 key={option}

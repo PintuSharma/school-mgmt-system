@@ -16,7 +16,7 @@ export default function ForestThemeNavigation({
     if (mobile) {
         return (
             <div className="mt-4 grid gap-2 rounded-3xl border border-white/10 bg-emerald-950/92 p-4 text-white shadow-xl backdrop-blur md:hidden">
-                <div className="mb-2 inline-flex rounded-full border border-white/10 bg-white/8 p-1">
+                <div className="mb-2 inline-flex overflow-hidden rounded-full border border-white/10 bg-white/8 ">
                     {(['en', 'hi'] as const).map((option) => (
                         <button
                             key={option}
@@ -29,7 +29,7 @@ export default function ForestThemeNavigation({
                             )}
                             onClick={() => setLanguage(option)}
                         >
-                            {option === 'en' ? 'English' : 'हिंदी'}
+                            {option === 'en' ? 'Eng' : 'हिंदी'}
                         </button>
                     ))}
                 </div>
@@ -80,7 +80,7 @@ export default function ForestThemeNavigation({
             </nav>
 
             <div className="hidden items-center gap-2 md:flex">
-                <div className="inline-flex rounded-full border border-white/10 bg-white/8 p-1 backdrop-blur">
+                <div className="inline-flex overflow-hidden rounded-full border border-white/10 bg-white/8 backdrop-blur">
                     {(['en', 'hi'] as const).map((option) => (
                         <button
                             key={option}
@@ -93,7 +93,7 @@ export default function ForestThemeNavigation({
                             )}
                             onClick={() => setLanguage(option)}
                         >
-                            {option === 'en' ? 'English' : 'हिंदी'}
+                            {option === 'en' ? 'Eng' : 'हिंदी'}
                         </button>
                     ))}
                 </div>

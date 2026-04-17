@@ -29,7 +29,7 @@ export default function SunriseThemeNavigation({
                             )}
                             onClick={() => setLanguage(option)}
                         >
-                            {option === 'en' ? 'English' : 'हिंदी'}
+                            {option === 'en' ? 'Eng' : 'हिंदी'}
                         </button>
                     ))}
                 </div>
@@ -78,7 +78,7 @@ export default function SunriseThemeNavigation({
             </nav>
 
             <div className="hidden items-center gap-3 md:flex">
-                <div className="inline-flex border border-[#f1d5bd] bg-[#fff7ed] p-1">
+                <div className="inline-flex border border-[#f1d5bd] bg-[#fff7ed]">
                     {(['en', 'hi'] as const).map((option) => (
                         <button
                             key={option}
@@ -91,7 +91,7 @@ export default function SunriseThemeNavigation({
                             )}
                             onClick={() => setLanguage(option)}
                         >
-                            {option === 'en' ? 'English' : 'हिंदी'}
+                            {option === 'en' ? 'Eng' : 'हिंदी'}
                         </button>
                     ))}
                 </div>

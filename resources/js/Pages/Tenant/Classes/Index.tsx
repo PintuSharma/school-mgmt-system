@@ -57,7 +57,7 @@ export default function ClassesIndex({
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                     <h3 className="mb-0">Classes</h3>
-                    <div className="inline-flex rounded-full border border-[var(--dashboard-line)] bg-white p-1">
+                    <div className="inline-flex rounded-full border border-[var(--dashboard-line)] bg-white">
                         {(['en', 'hi'] as const).map((option) => (
                             <button
                                 key={option}

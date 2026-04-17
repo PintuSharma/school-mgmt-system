@@ -17,7 +17,7 @@ export default function OceanThemeNavigation({
     if (mobile) {
         return (
             <div className="mt-4 grid gap-2 rounded-3xl border border-black/5 bg-white/95 p-4 shadow-lg shadow-slate-900/5 md:hidden">
-                <div className="mb-2 inline-flex rounded-full border border-black/10 bg-slate-50 p-1">
+                <div className="mb-2 inline-flex overflow-hidden rounded-full border border-black/10 bg-slate-50 ">
                     {(['en', 'hi'] as const).map((option) => (
                         <button
                             key={option}
@@ -30,7 +30,7 @@ export default function OceanThemeNavigation({
                             )}
                             onClick={() => setLanguage(option)}
                         >
-                            {option === 'en' ? 'English' : 'हिंदी'}
+                            {option === 'en' ? 'Eng' : 'हिंदी'}
                         </button>
                     ))}
                 </div>
@@ -81,7 +81,7 @@ export default function OceanThemeNavigation({
             </nav>
 
             <div className="hidden items-center gap-2 md:flex">
-                <div className="inline-flex rounded-full border border-black/10 bg-white p-1">
+                <div className="inline-flex overflow-hidden rounded-full border border-black/10 bg-white">
                     {(['en', 'hi'] as const).map((option) => (
                         <button
                             key={option}
@@ -94,7 +94,7 @@ export default function OceanThemeNavigation({
                             )}
                             onClick={() => setLanguage(option)}
                         >
-                            {option === 'en' ? 'English' : 'हिंदी'}
+                            {option === 'en' ? 'Eng' : 'हिंदी'}
                         </button>
                     ))}
                 </div>
