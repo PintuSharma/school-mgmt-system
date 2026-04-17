@@ -100,7 +100,7 @@ export default function ThemeShell({
 
     return (
         <div
-            className={cn('min-h-screen text-slate-900', config?.pageClassName)}
+            className={cn('min-h-screen overflow-x-hidden text-slate-900', config?.pageClassName)}
             style={
                 config?.pageStyle ?? {
                     backgroundImage: `radial-gradient(circle at top left, ${school.theme.accent}, transparent 22%), linear-gradient(180deg, #ffffff 0%, ${school.theme.surface} 58%, #ffffff 100%)`,
@@ -111,19 +111,19 @@ export default function ThemeShell({
 
             <header
                 className={cn(
-                    'sticky top-0 z-40 border-b border-black/5 bg-white/85 backdrop-blur',
+                    'sticky top-0 z-40 border-b border-black/5 bg-white/85 backdrop-blur overflow-x-hidden',
                     config?.headerClassName,
                 )}
             >
-                <div className="mx-auto max-w-7xl px-5 py-4">
-                    <div className="flex items-center justify-between gap-4">
+                <div className="mx-auto w-full max-w-full px-3 py-3 sm:px-6">
+                    <div className="flex items-center justify-between gap-4 sm:gap-6">
                         <Link
                             href={page.nav[0]?.href ?? '/'}
-                            className="flex items-center gap-3"
+                            className="flex flex-shrink-0 items-center gap-2 sm:gap-2.5 min-w-0"
                         >
                             <span
                                 className={cn(
-                                    'inline-flex size-12 items-center justify-center rounded-2xl text-white shadow-lg',
+                                    'inline-flex size-9 sm:size-10 flex-shrink-0 items-center justify-center rounded-xl text-white shadow-lg',
                                     config?.brandMarkClassName,
                                 )}
                                 style={
@@ -132,38 +132,19 @@ export default function ThemeShell({
                                     }
                                 }
                             >
-                                <GraduationCap className="size-5" />
+                                <GraduationCap className="size-4 sm:size-5" />
                             </span>
-                            <div>
+                            <div className="min-w-0 flex-shrink-0 hidden sm:block">
                                 <div
                                     className={cn(
-                                        'text-xs font-semibold tracking-[0.24em] text-slate-500 uppercase',
+                                        'truncate text-xs font-bold tracking-wider text-slate-700 uppercase',
                                         config?.brandKickerClassName,
                                     )}
                                 >
                                     {school.short_name}
                                 </div>
-                                <div
-                                    className={cn(
-                                        'text-lg font-semibold',
-                                        config?.brandNameClassName,
-                                    )}
-                                >
-                                    {school.name}
-                                </div>
                             </div>
                         </Link>
-
-                        <button
-                            type="button"
-                            className={cn(
-                                'inline-flex rounded-xl border p-2 md:hidden',
-                                config?.mobileMenuButtonClassName,
-                            )}
-                            onClick={() => setMenuOpen((value) => !value)}
-                        >
-                            <Menu className="size-5" />
-                        </button>
 
                         <Navigation
                             page={page}
@@ -173,6 +154,17 @@ export default function ThemeShell({
                             language={language}
                             setLanguage={setLanguage}
                         />
+
+                        <button
+                            type="button"
+                            className={cn(
+                                'md:hidden rounded-lg border border-black/10 p-2 hover:bg-slate-50',
+                                config?.mobileMenuButtonClassName,
+                            )}
+                            onClick={() => setMenuOpen((value) => !value)}
+                        >
+                            <Menu className="size-5" />
+                        </button>
                     </div>
 
                     {menuOpen && (
@@ -196,14 +188,14 @@ export default function ThemeShell({
                             {heroContent}
                         </section>
                         <section className="relative overflow-hidden">
-                            <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 md:grid-cols-[1.15fr_0.85fr]">
+                            <div className="mx-auto w-full max-w-7xl gap-10 px-3 py-12 sm:px-5 md:grid md:grid-cols-[1.15fr_0.85fr]">
                                 <div>
-                                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                                    <div className="grid gap-4 grid-cols-2 sm:grid-cols-2 lg:grid-cols-4">
                                         {sections.stats.map((item) => (
                                             <Card
                                                 key={item.label}
                                                 className={cn(
-                                                    'rounded-[28px] border-white/70 bg-white/90 px-5 py-5 shadow-sm',
+                                                    'rounded-[28px] border-white/70 bg-white/90 px-4 py-4 sm:px-5 sm:py-5 shadow-sm',
                                                     config?.statCardClassName,
                                                 )}
                                             >
@@ -217,7 +209,7 @@ export default function ThemeShell({
                                                 </div>
                                                 <div
                                                     className={cn(
-                                                        'mt-2 text-3xl font-semibold',
+                                                        'mt-2 text-2xl sm:text-3xl font-semibold',
                                                         config?.statValueClassName,
                                                     )}
                                                 >
@@ -230,13 +222,13 @@ export default function ThemeShell({
 
                                 <Card
                                     className={cn(
-                                        'overflow-hidden rounded-[32px] border-white/70 bg-white/92 p-0 shadow-xl',
+                                        'overflow-hidden rounded-[32px] border-white/70 bg-white/92 p-0 shadow-xl mt-6 md:mt-0',
                                         config?.heroInfoCardClassName,
                                     )}
                                 >
                                     <div
                                         className={cn(
-                                            'px-8 py-7 text-white',
+                                            'px-6 py-6 sm:px-8 sm:py-7 text-white',
                                             config?.heroInfoHeaderClassName,
                                         )}
                                         style={
@@ -255,7 +247,7 @@ export default function ThemeShell({
                                         </div>
                                         <div
                                             className={cn(
-                                                'mt-3 text-2xl font-semibold',
+                                                'mt-3 text-xl sm:text-2xl font-semibold',
                                                 config?.heroInfoTitleClassName,
                                             )}
                                         >
@@ -264,7 +256,7 @@ export default function ThemeShell({
                                     </div>
                                     <div
                                         className={cn(
-                                            'space-y-5 p-8',
+                                            'space-y-5 p-6 sm:p-8',
                                             config?.heroInfoBodyClassName,
                                         )}
                                     >
@@ -303,7 +295,7 @@ export default function ThemeShell({
                                         )}
                                         <div
                                             className={cn(
-                                                'rounded-[28px] border px-5 py-5',
+                                                'rounded-[28px] border px-4 py-4 sm:px-5 sm:py-5',
                                                 config?.announcementCardClassName,
                                             )}
                                             style={{
@@ -332,7 +324,7 @@ export default function ThemeShell({
                                                         >
                                                             <span
                                                                 className={cn(
-                                                                    'mt-1 inline-flex size-6 items-center justify-center rounded-full text-white',
+                                                                    'mt-1 inline-flex size-6 flex-shrink-0 items-center justify-center rounded-full text-white',
                                                                     config?.announcementIconClassName,
                                                                 )}
                                                                 style={
@@ -347,7 +339,7 @@ export default function ThemeShell({
                                                             >
                                                                 <ArrowRight className="size-3.5" />
                                                             </span>
-                                                            <span>{item}</span>
+                                                            <span className="break-words">{item}</span>
                                                         </div>
                                                     ),
                                                 )}
@@ -360,11 +352,11 @@ export default function ThemeShell({
                     </>
                 ) : (
                     <section className="relative overflow-hidden">
-                        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-[1.15fr_0.85fr] md:py-18">
+                        <div className="mx-auto w-full max-w-7xl gap-10 px-3 py-12 sm:px-5 md:grid md:grid-cols-[1.15fr_0.85fr] md:py-18">
                             <div>
                                 <div
                                     className={cn(
-                                        'inline-flex rounded-full border border-white/70 px-4 py-2 text-xs font-semibold tracking-[0.24em] uppercase',
+                                        'inline-flex rounded-full border border-white/70 px-3 py-2 sm:px-4 sm:py-2 text-xs font-semibold tracking-[0.24em] uppercase',
                                         config?.eyebrowClassName,
                                     )}
                                     style={
@@ -378,7 +370,7 @@ export default function ThemeShell({
                                 </div>
                                 <h1
                                     className={cn(
-                                        'mt-6 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl',
+                                        'mt-6 max-w-3xl text-3xl sm:text-4xl font-semibold tracking-tight sm:text-5xl',
                                         config?.titleClassName,
                                     )}
                                 >
@@ -398,7 +390,7 @@ export default function ThemeShell({
                                         asChild
                                         size="lg"
                                         className={cn(
-                                            'border-0 text-white',
+                                            'border-0 text-white text-sm sm:text-base',
                                             config?.primaryButtonClassName,
                                         )}
                                         style={
@@ -424,7 +416,7 @@ export default function ThemeShell({
                                         variant="outline"
                                         size="lg"
                                         className={cn(
-                                            'bg-white/80',
+                                            'bg-white/80 text-sm sm:text-base',
                                             config?.secondaryButtonClassName,
                                         )}
                                     >
@@ -434,12 +426,12 @@ export default function ThemeShell({
                                     </Button>
                                 </div>
 
-                                <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                                <div className="mt-10 grid gap-4 grid-cols-2 sm:grid-cols-2 lg:grid-cols-4">
                                     {sections.stats.map((item) => (
                                         <Card
                                             key={item.label}
                                             className={cn(
-                                                'rounded-[28px] border-white/70 bg-white/90 px-5 py-5 shadow-sm',
+                                                'rounded-[28px] border-white/70 bg-white/90 px-4 py-4 sm:px-5 sm:py-5 shadow-sm',
                                                 config?.statCardClassName,
                                             )}
                                         >
@@ -453,7 +445,7 @@ export default function ThemeShell({
                                             </div>
                                             <div
                                                 className={cn(
-                                                    'mt-2 text-3xl font-semibold',
+                                                    'mt-2 text-2xl sm:text-3xl font-semibold',
                                                     config?.statValueClassName,
                                                 )}
                                             >
@@ -466,13 +458,13 @@ export default function ThemeShell({
 
                             <Card
                                 className={cn(
-                                    'overflow-hidden rounded-[32px] border-white/70 bg-white/92 p-0 shadow-xl',
+                                    'overflow-hidden rounded-[32px] border-white/70 bg-white/92 p-0 shadow-xl mt-6 md:mt-0',
                                     config?.heroInfoCardClassName,
                                 )}
                             >
                                 <div
                                     className={cn(
-                                        'px-8 py-7 text-white',
+                                        'px-6 py-6 sm:px-8 sm:py-7 text-white',
                                         config?.heroInfoHeaderClassName,
                                     )}
                                     style={
@@ -491,7 +483,7 @@ export default function ThemeShell({
                                     </div>
                                     <div
                                         className={cn(
-                                            'mt-3 text-2xl font-semibold',
+                                            'mt-3 text-xl sm:text-2xl font-semibold',
                                             config?.heroInfoTitleClassName,
                                         )}
                                     >
@@ -500,7 +492,7 @@ export default function ThemeShell({
                                 </div>
                                 <div
                                     className={cn(
-                                        'space-y-5 p-8',
+                                        'space-y-5 p-6 sm:p-8',
                                         config?.heroInfoBodyClassName,
                                     )}
                                 >
@@ -539,7 +531,7 @@ export default function ThemeShell({
                                     )}
                                     <div
                                         className={cn(
-                                            'rounded-[28px] border px-5 py-5',
+                                            'rounded-[28px] border px-4 py-4 sm:px-5 sm:py-5',
                                             config?.announcementCardClassName,
                                         )}
                                         style={{
@@ -567,7 +559,7 @@ export default function ThemeShell({
                                                     >
                                                         <span
                                                             className={cn(
-                                                                'mt-1 inline-flex size-6 items-center justify-center rounded-full text-white',
+                                                                'mt-1 inline-flex size-6 flex-shrink-0 items-center justify-center rounded-full text-white',
                                                                 config?.announcementIconClassName,
                                                             )}
                                                             style={
@@ -582,7 +574,7 @@ export default function ThemeShell({
                                                         >
                                                             <ArrowRight className="size-3.5" />
                                                         </span>
-                                                        <span>{item}</span>
+                                                        <span className="break-words">{item}</span>
                                                     </div>
                                                 ),
                                             )}
@@ -596,14 +588,14 @@ export default function ThemeShell({
 
                 <section
                     className={cn(
-                        'mx-auto max-w-7xl px-5 pb-14',
+                        'mx-auto w-full max-w-7xl px-3 pb-12 sm:px-5 sm:pb-14',
                         config?.contentSectionClassName,
                     )}
                 >
                     {children}
                 </section>
 
-                <section className="mx-auto max-w-7xl px-5 pb-16">
+                <section className="mx-auto w-full max-w-7xl px-3 pb-12 sm:px-5 sm:pb-16">
                     <Card
                         className={cn(
                             'overflow-hidden rounded-[34px] border-0 p-0 shadow-xl',
@@ -613,7 +605,7 @@ export default function ThemeShell({
                         <div className="grid md:grid-cols-[1.1fr_0.9fr]">
                             <div
                                 className={cn(
-                                    'bg-white px-8 py-10',
+                                    'bg-white px-5 py-8 sm:px-8 sm:py-10',
                                     config?.ctaLeftClassName,
                                 )}
                             >
@@ -632,7 +624,7 @@ export default function ThemeShell({
                                 </div>
                                 <h2
                                     className={cn(
-                                        'mt-4 text-3xl font-semibold',
+                                        'mt-4 text-2xl sm:text-3xl font-semibold',
                                         config?.ctaTitleClassName,
                                     )}
                                     style={{ color: school.theme.ink }}
@@ -652,7 +644,7 @@ export default function ThemeShell({
                                     <Button
                                         asChild
                                         className={cn(
-                                            'border-0 text-white',
+                                            'border-0 text-white text-sm sm:text-base',
                                             config?.ctaPrimaryButtonClassName,
                                         )}
                                         style={
@@ -669,6 +661,7 @@ export default function ThemeShell({
                                         asChild
                                         variant="outline"
                                         className={cn(
+                                            'text-sm sm:text-base',
                                             config?.ctaSecondaryButtonClassName,
                                         )}
                                     >
@@ -688,7 +681,7 @@ export default function ThemeShell({
                             </div>
                             <div
                                 className={cn(
-                                    'px-8 py-10 text-white',
+                                    'px-5 py-8 sm:px-8 sm:py-10 text-white',
                                     config?.ctaRightClassName,
                                 )}
                                 style={{
@@ -701,7 +694,7 @@ export default function ThemeShell({
                                         config?.contactEyebrowClassName,
                                     )}
                                 >
-                                    <Phone className="size-4" />
+                                    <Phone className="size-4 flex-shrink-0" />
                                     Reach The School
                                 </div>
                                 <div className="mt-6 space-y-4">
@@ -738,11 +731,11 @@ export default function ThemeShell({
 
             <footer
                 className={cn(
-                    'border-t border-black/5 bg-white/85',
+                    'border-t border-black/5 bg-white/85 overflow-x-hidden',
                     config?.footerClassName,
                 )}
             >
-                <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-8 text-sm md:flex-row md:items-center md:justify-between">
+                <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-3 py-6 text-sm sm:px-5 sm:py-8 md:flex-row md:items-center md:justify-between">
                     <div>
                         <div
                             className={cn(
@@ -754,7 +747,7 @@ export default function ThemeShell({
                         </div>
                         <div
                             className={cn(
-                                'text-slate-600',
+                                'text-slate-600 text-xs sm:text-sm',
                                 config?.footerMetaClassName,
                             )}
                         >
@@ -763,7 +756,7 @@ export default function ThemeShell({
                     </div>
                     <div
                         className={cn(
-                            'flex flex-wrap gap-4',
+                            'flex flex-wrap gap-3 sm:gap-4',
                             config?.footerLinksClassName,
                         )}
                     >
@@ -772,7 +765,7 @@ export default function ThemeShell({
                                 key={item.key}
                                 href={item.href}
                                 className={cn(
-                                    'text-slate-600 hover:text-slate-950',
+                                    'text-xs sm:text-sm text-slate-600 hover:text-slate-950 break-words',
                                     config?.footerLinkClassName,
                                 )}
                             >
@@ -824,36 +817,31 @@ function DefaultThemeNavigation({
 }: TenantThemeNavigationProps) {
     if (mobile) {
         return (
-            <div className="mt-4 grid gap-2 rounded-3xl border border-black/5 bg-white p-4 md:hidden">
-                <div className="mb-2 inline-flex rounded-full border border-black/10 bg-slate-50 p-1">
-                    {(['en', 'hi'] as const).map((option) => (
-                        <button
-                            key={option}
-                            type="button"
-                            className={cn(
-                                'rounded-full px-3 py-1 text-xs font-semibold tracking-[0.18em] uppercase transition',
-                                language === option
-                                    ? 'bg-slate-900 text-white'
-                                    : 'text-slate-600',
-                            )}
-                            onClick={() => setLanguage(option)}
-                        >
-                            {option === 'en' ? 'English' : 'हिंदी'}
-                        </button>
-                    ))}
-                </div>
-                {page.nav.map((item) => (
+            <div className="mt-4 grid gap-1 rounded-2xl border border-slate-200 bg-white p-3 overflow-x-hidden">
+                <button
+                    type="button"
+                    className={cn(
+                        'inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-semibold uppercase text-slate-900 transition hover:bg-white hover:text-slate-950 shadow-sm',
+                        language === 'en'
+                            ? 'bg-slate-950 text-white hover:bg-slate-900'
+                            : 'bg-slate-100 text-slate-900',
+                    )}
+                    onClick={() => setLanguage(language === 'en' ? 'hi' : 'en')}
+                >
+                    {language === 'en' ? 'English' : 'हिंदी'}
+                </button>
+                {page.nav.map((item: any) => (
                     <Link
                         key={item.key}
                         href={item.href}
-                        className="rounded-2xl px-3 py-2 text-sm font-medium text-slate-700"
+                        className="rounded-xl px-2.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
                     >
                         {item.label}
                     </Link>
                 ))}
                 <Link
                     href={authenticated ? links.dashboard : links.login}
-                    className="rounded-2xl px-3 py-2 text-sm font-semibold text-slate-950"
+                    className="rounded-xl px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-slate-50"
                 >
                     {authenticated ? 'Dashboard' : 'School Portal'}
                 </Link>
@@ -863,8 +851,8 @@ function DefaultThemeNavigation({
 
     return (
         <>
-            <nav className="hidden items-center gap-5 text-sm font-medium text-slate-600 md:flex">
-                {page.nav.map((item) => {
+            <nav className="hidden items-center gap-0 text-sm font-medium text-slate-600 md:flex md:flex-1 md:flex-wrap md:justify-center">
+                {page.nav.map((item: any) => {
                     const isActive = item.key === page.name;
 
                     return (
@@ -872,10 +860,10 @@ function DefaultThemeNavigation({
                             key={item.key}
                             href={item.href}
                             className={cn(
-                                'transition',
+                                'px-2 py-1.5 rounded-full transition whitespace-nowrap text-xs sm:text-sm',
                                 isActive
-                                    ? 'text-slate-950'
-                                    : 'hover:text-slate-950',
+                                    ? 'bg-slate-100 text-slate-950 font-semibold'
+                                    : 'text-slate-600 hover:text-slate-950 hover:bg-slate-50',
                             )}
                         >
                             {item.label}
@@ -885,38 +873,26 @@ function DefaultThemeNavigation({
             </nav>
 
             <div className="hidden items-center gap-2 md:flex">
-                <div className="inline-flex rounded-full border border-black/10 bg-white p-1">
-                    {(['en', 'hi'] as const).map((option) => (
-                        <button
-                            key={option}
-                            type="button"
-                            className={cn(
-                                'rounded-full px-3 py-1 text-xs font-semibold tracking-[0.18em] uppercase transition',
-                                language === option
-                                    ? 'bg-slate-900 text-white'
-                                    : 'text-slate-600',
-                            )}
-                            onClick={() => setLanguage(option)}
-                        >
-                            {option === 'en' ? 'English' : 'हिंदी'}
-                        </button>
-                    ))}
-                </div>
-                {!authenticated && (
-                    <Button asChild variant="ghost">
-                        <Link href={links.login}>Login</Link>
-                    </Button>
-                )}
+                <button
+                    type="button"
+                    className={cn(
+                        'inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-semibold uppercase text-slate-900 transition hover:bg-white hover:text-slate-950 shadow-sm',
+                        language === 'en' ? 'bg-slate-950 text-white hover:bg-slate-900' : 'bg-slate-100 text-slate-900',
+                    )}
+                    onClick={() => setLanguage(language === 'en' ? 'hi' : 'en')}
+                >
+                    {language === 'en' ? 'English' : 'हिंदी'}
+                </button>
                 <Button
                     asChild
-                    className="border-0 text-white"
+                    className="border-0 text-white text-xs sm:text-sm px-3 sm:px-4 py-1.5 sm:py-2 h-auto"
                     style={{
                         background:
                             'linear-gradient(135deg, #0f766e, #f59e0b)',
                     }}
                 >
                     <Link href={authenticated ? links.dashboard : links.login}>
-                        {authenticated ? 'Dashboard' : 'School Portal'}
+                        {authenticated ? 'Dashboard' : 'Login'}
                     </Link>
                 </Button>
             </div>

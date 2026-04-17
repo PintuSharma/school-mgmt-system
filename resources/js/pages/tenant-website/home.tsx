@@ -45,14 +45,14 @@ export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
             }
         >
             <div className="grid gap-6 md:grid-cols-[0.95fr_1.05fr]">
-                <Card className="rounded-[32px] border-black/5 px-8 py-8 shadow-sm">
+                <Card className="rounded-[32px] border-black/5 px-6 py-6 sm:px-8 sm:py-8 shadow-sm">
                     <div
                         className="text-sm font-semibold tracking-[0.22em] uppercase"
                         style={{ color: school.theme.primary }}
                     >
                         About The School
                     </div>
-                    <h2 className="mt-4 text-3xl font-semibold tracking-tight">
+                    <h2 className="mt-4 text-2xl sm:text-3xl font-semibold tracking-tight">
                         A complete digital front door for {school.short_name}.
                     </h2>
                     <p className="mt-4 text-base leading-7 text-slate-600">
@@ -62,7 +62,7 @@ export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
                         {sections.highlights.map((item) => (
                             <span
                                 key={item}
-                                className="rounded-full px-4 py-2 text-sm font-medium"
+                                className="rounded-full px-3 py-2 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium break-words"
                                 style={{
                                     backgroundColor: school.theme.accent,
                                     color: school.theme.ink,
@@ -74,14 +74,14 @@ export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
                     </div>
                 </Card>
 
-                <div className="grid gap-6 sm:grid-cols-2">
+                <div className="grid gap-6 grid-cols-1 sm:grid-cols-2">
                     {sections.programs.map((program) => (
                         <Card
                             key={program.title}
-                            className="rounded-[28px] px-6 py-6 shadow-sm"
+                            className="rounded-[28px] px-5 py-5 sm:px-6 sm:py-6 shadow-sm"
                         >
                             <h3
-                                className="text-xl font-semibold"
+                                className="text-lg sm:text-xl font-semibold"
                                 style={{ color: school.theme.ink }}
                             >
                                 {program.title}
@@ -103,16 +103,16 @@ export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
                         >
                             Recent Events
                         </div>
-                        <h2 className="mt-3 text-3xl font-semibold tracking-tight">
+                        <h2 className="mt-3 text-2xl sm:text-3xl font-semibold tracking-tight">
                             Fresh moments from campus life.
                         </h2>
                     </div>
-                    <Button asChild variant="ghost">
+                    <Button asChild variant="ghost" className="text-xs sm:text-sm px-3 sm:px-4 w-fit">
                         <Link href={galleryHref}>Open gallery</Link>
                     </Button>
                 </div>
 
-                <div className="grid gap-6 lg:grid-cols-3">
+                <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
                     {sections.recent_gallery_events.map((event) => (
                         <Card
                             key={event.slug}
@@ -136,49 +136,49 @@ export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
                                     </div>
                                 )}
                             </div>
-                            <div className="px-6 py-6">
+                            <div className="px-5 py-5 sm:px-6 sm:py-6">
                                 <div className="flex flex-wrap gap-2 text-xs font-semibold tracking-[0.18em] text-slate-500 uppercase">
-                                    <span className="rounded-full bg-slate-100 px-3 py-1">
+                                    <span className="rounded-full bg-slate-100 px-2 py-1 sm:px-3 sm:py-1">
                                         {event.images_count} images
                                     </span>
-                                    <span className="rounded-full bg-slate-100 px-3 py-1">
+                                    <span className="rounded-full bg-slate-100 px-2 py-1 sm:px-3 sm:py-1">
                                         {event.videos_count} videos
                                     </span>
                                 </div>
-                                <h3 className="mt-4 text-xl font-semibold text-slate-950">
+                                <h3 className="mt-4 text-lg sm:text-xl font-semibold text-slate-950">
                                     {event.title}
                                 </h3>
                                 <p className="mt-3 text-sm leading-6 text-slate-600">
                                     {event.excerpt}
                                 </p>
                                 <div className="mt-4 grid gap-2 text-sm text-slate-500">
-                                    <div className="flex items-center gap-2">
-                                        <CalendarDays className="size-4" />
+                                    <div className="flex items-center gap-2 break-words">
+                                        <CalendarDays className="size-4 flex-shrink-0" />
                                         <span>
                                             {event.event_date ?? 'Recent event'}
                                         </span>
                                     </div>
                                     {event.location && (
-                                        <div className="flex items-center gap-2">
-                                            <MapPin className="size-4" />
+                                        <div className="flex items-center gap-2 break-words">
+                                            <MapPin className="size-4 flex-shrink-0" />
                                             <span>{event.location}</span>
                                         </div>
                                     )}
                                 </div>
                                 <div className="mt-5 flex flex-wrap gap-3 text-sm text-slate-500">
-                                    <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1">
-                                        <Heart className="size-4" />
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-1 sm:px-3 sm:py-1 whitespace-nowrap">
+                                        <Heart className="size-4 flex-shrink-0" />
                                         {event.likes_count}
                                     </span>
-                                    <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1">
-                                        <MessageCircle className="size-4" />
+                                    <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-1 sm:px-3 sm:py-1 whitespace-nowrap">
+                                        <MessageCircle className="size-4 flex-shrink-0" />
                                         {event.comments_count}
                                     </span>
                                 </div>
                                 <div className="mt-6">
                                     <Link
                                         href={event.show_url}
-                                        className="inline-flex items-center rounded-full px-5 py-3 text-sm font-semibold text-white no-underline shadow-lg"
+                                        className="inline-flex items-center rounded-full px-4 py-2 sm:px-5 sm:py-3 text-sm font-semibold text-white no-underline shadow-lg"
                                         style={{
                                             background: `linear-gradient(135deg, ${school.theme.primary}, ${school.theme.secondary})`,
                                         }}
