@@ -402,23 +402,7 @@ export default function DashboardShell({
                         </button>
                     </div>
 
-                    {!collapsed && (
-                        <div className="relative px-5 py-5">
-                            <div className="overflow-hidden rounded-[24px] border border-[var(--dashboard-line)] bg-[linear-gradient(135deg,rgba(255,255,255,0.88),rgba(244,238,255,0.92))] p-4 shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(135deg,rgba(23,37,61,0.96),rgba(19,31,51,0.92))]">
-                                <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.24em] text-[var(--dashboard-muted)] uppercase">
-                                    <Sparkles className="size-3.5" />
-                                    Premium Workspace
-                                </div>
-                                <div className="mt-3 text-lg font-semibold text-[var(--dashboard-heading)]">
-                                    Clear metrics, faster decisions.
-                                </div>
-                                <p className="mt-2 text-sm leading-6 text-[var(--dashboard-muted)]">
-                                    Everything important is surfaced in a
-                                    calmer, mobile-friendly control room.
-                                </p>
-                            </div>
-                        </div>
-                    )}
+                  
 
                     <nav className="relative min-h-0 flex-1 space-y-2 overflow-y-auto px-4 py-2">
                         {visibleNavLinks.map((link) => renderNavItem(link))}
