@@ -15,6 +15,7 @@ import {
     MessageSquare,
     MonitorPlay,
     NotebookPen,
+    Palette,
     Presentation,
     Settings2,
     Trophy,
@@ -34,6 +35,12 @@ const navLinks = [
         href: '/website-settings',
         label: 'Website Settings',
         icon: Settings2,
+        permissions: ['tenant.website-settings.manage'],
+    },
+    {
+        href: '/website-theme',
+        label: 'Website Theme',
+        icon: Palette,
         permissions: ['tenant.website-settings.manage'],
     },
     {

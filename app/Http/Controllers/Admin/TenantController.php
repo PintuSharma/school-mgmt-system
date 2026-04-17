@@ -29,13 +29,13 @@ class TenantController extends Controller
         return Inertia::render('Admin/Tenants/Index', [
             'tenants' => $tenants->map(fn (Tenant $tenant) => [
                 'id' => $tenant->id,
-                'name' => $tenant->data['name'] ?? $tenant->id,
+                'name' => $tenant->name ?? $tenant->id,
                 'created_at' => $tenant->created_at?->toDateTimeString(),
                 'domains' => $tenant->domains->pluck('domain'),
                 'database_name' => $tenant->getInternal('db_name'),
-                'plan' => ($plansBySlug[$tenant->data['plan'] ?? ''] ?? null)
-                    ?? ($tenant->data['plan'] ?? null),
-                'theme' => $themeLabels[$tenant->data['theme_key'] ?? ''] ?? 'Default',
+                'plan' => ($plansBySlug[$tenant->plan ?? ''] ?? null)
+                    ?? ($tenant->plan ?? null),
+                'theme' => $themeLabels[$tenant->theme_key ?? ''] ?? 'Default',
             ]),
         ]);
     }
@@ -74,22 +74,22 @@ class TenantController extends Controller
         return Inertia::render('Admin/Tenants/Edit', [
             'tenant' => [
                 'id' => $tenant->id,
-                'name' => $tenant->data['name'] ?? $tenant->id,
+                'name' => $tenant->name ?? $tenant->id,
                 'domain' => $tenant->domains->first()?->domain,
                 'database_name' => $tenant->getInternal('db_name'),
                 'plan_id' => $subscription?->plan_id,
-                'board' => $tenant->data['board'] ?? '',
-                'location' => $tenant->data['location'] ?? '',
-                'principal' => $tenant->data['principal'] ?? '',
-                'phone' => $tenant->data['phone'] ?? '',
-                'email' => $tenant->data['email'] ?? '',
-                'slogan' => $tenant->data['slogan'] ?? '',
-                'established' => $tenant->data['established'] ?? '',
-                'overview' => $tenant->data['overview'] ?? '',
-                'hero_title' => $tenant->data['hero_title'] ?? '',
-                'hero_description' => $tenant->data['hero_description'] ?? '',
-                'admission_note' => $tenant->data['admission_note'] ?? '',
-                'theme_key' => $tenant->data['theme_key'] ?? 'ocean',
+                'board' => $tenant->board ?? '',
+                'location' => $tenant->location ?? '',
+                'principal' => $tenant->principal ?? '',
+                'phone' => $tenant->phone ?? '',
+                'email' => $tenant->email ?? '',
+                'slogan' => $tenant->slogan ?? '',
+                'established' => $tenant->established ?? '',
+                'overview' => $tenant->overview ?? '',
+                'hero_title' => $tenant->hero_title ?? '',
+                'hero_description' => $tenant->hero_description ?? '',
+                'admission_note' => $tenant->admission_note ?? '',
+                'theme_key' => $tenant->theme_key ?? 'ocean',
             ],
             'plans' => Plan::pluck('name', 'id'),
             'themes' => SchoolThemeCatalog::labels(),
@@ -155,25 +155,21 @@ class TenantController extends Controller
         validator(['domain' => $domainInput], [
             'domain' => ['required', 'string', 'max:255', $domainRule],
         ])->validate();
-        $tenantData = $tenant->data ?? [];
-        $tenantData['name'] = $data['name'];
-        $tenantData['plan'] = $plan->slug;
-        $tenantData['theme_key'] = $data['theme_key'];
-        $tenantData['board'] = $data['board'] ?? null;
-        $tenantData['location'] = $data['location'] ?? null;
-        $tenantData['principal'] = $data['principal'] ?? null;
-        $tenantData['phone'] = $data['phone'] ?? null;
-        $tenantData['email'] = $data['email'] ?? null;
-        $tenantData['slogan'] = $data['slogan'] ?? null;
-        $tenantData['established'] = $data['established'] ?? null;
-        $tenantData['overview'] = $data['overview'] ?? null;
-        $tenantData['hero_title'] = $data['hero_title'] ?? null;
-        $tenantData['hero_description'] = $data['hero_description'] ?? null;
-        $tenantData['admission_note'] = $data['admission_note'] ?? null;
-
-        $tenant->update([
-            'data' => $tenantData,
-        ]);
+        $tenant->name = $data['name'];
+        $tenant->plan = $plan->slug;
+        $tenant->theme_key = $data['theme_key'];
+        $tenant->board = $data['board'] ?? null;
+        $tenant->location = $data['location'] ?? null;
+        $tenant->principal = $data['principal'] ?? null;
+        $tenant->phone = $data['phone'] ?? null;
+        $tenant->email = $data['email'] ?? null;
+        $tenant->slogan = $data['slogan'] ?? null;
+        $tenant->established = $data['established'] ?? null;
+        $tenant->overview = $data['overview'] ?? null;
+        $tenant->hero_title = $data['hero_title'] ?? null;
+        $tenant->hero_description = $data['hero_description'] ?? null;
+        $tenant->admission_note = $data['admission_note'] ?? null;
+        $tenant->save();
 
         $domain = $primaryDomain;
 

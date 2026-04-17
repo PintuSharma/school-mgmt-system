@@ -18,27 +18,37 @@ class WebsiteSettingsController extends Controller
         $tenant = tenant();
         abort_unless($tenant !== null, 404);
 
-        $tenantData = $tenant->data ?? [];
-
         return Inertia::render('Tenant/WebsiteSettings/Edit', [
             'settings' => [
-                'name' => $tenantData['name'] ?? $tenant->id,
-                'slogan' => $tenantData['slogan'] ?? '',
-                'board' => $tenantData['board'] ?? '',
-                'location' => $tenantData['location'] ?? '',
-                'principal' => $tenantData['principal'] ?? '',
-                'phone' => $tenantData['phone'] ?? '',
-                'email' => $tenantData['email'] ?? '',
-                'established' => $tenantData['established'] ?? '',
-                'overview' => $tenantData['overview'] ?? '',
-                'hero_title' => $tenantData['hero_title'] ?? '',
-                'hero_description' => $tenantData['hero_description'] ?? '',
-                'admission_note' => $tenantData['admission_note'] ?? '',
-                'theme_key' => $tenantData['theme_key'] ?? 'ocean',
+                'name' => $tenant->name ?? $tenant->id,
+                'slogan' => $tenant->slogan ?? '',
+                'board' => $tenant->board ?? '',
+                'location' => $tenant->location ?? '',
+                'principal' => $tenant->principal ?? '',
+                'phone' => $tenant->phone ?? '',
+                'email' => $tenant->email ?? '',
+                'established' => $tenant->established ?? '',
+                'overview' => $tenant->overview ?? '',
+                'hero_title' => $tenant->hero_title ?? '',
+                'hero_description' => $tenant->hero_description ?? '',
+                'admission_note' => $tenant->admission_note ?? '',
                 'communication' => SchoolCommunicationSettings::forTenant($tenant),
+            ],
+        ]);
+    }
+
+    public function editTheme(): Response
+    {
+        $tenant = tenant();
+        abort_unless($tenant !== null, 404);
+
+        return Inertia::render('Tenant/WebsiteTheme/Edit', [
+            'settings' => [
+                'theme_key' => $tenant->theme_key ?? 'ocean',
             ],
             'themes' => SchoolThemeCatalog::labels(),
             'themePalettes' => SchoolThemeCatalog::all(),
+            'previewUrl' => route('tenant.website.home'),
         ]);
     }
 
@@ -60,7 +70,6 @@ class WebsiteSettingsController extends Controller
             'hero_title' => 'nullable|string|max:255',
             'hero_description' => 'nullable|string|max:1000',
             'admission_note' => 'nullable|string|max:1000',
-            'theme_key' => 'required|string|in:'.implode(',', array_keys(SchoolThemeCatalog::labels())),
             'communication' => 'nullable|array',
             'communication.sender_name' => 'nullable|string|max:255',
             'communication.allow_single' => 'nullable|boolean',
@@ -117,10 +126,37 @@ class WebsiteSettingsController extends Controller
             ]
         );
 
-        $tenantData = array_merge($tenant->data ?? [], $data);
-        $tenant->update(['data' => $tenantData]);
+        $tenant->name = $data['name'];
+        $tenant->slogan = $data['slogan'] ?? null;
+        $tenant->board = $data['board'] ?? null;
+        $tenant->location = $data['location'] ?? null;
+        $tenant->principal = $data['principal'] ?? null;
+        $tenant->phone = $data['phone'] ?? null;
+        $tenant->email = $data['email'] ?? null;
+        $tenant->established = $data['established'] ?? null;
+        $tenant->overview = $data['overview'] ?? null;
+        $tenant->hero_title = $data['hero_title'] ?? null;
+        $tenant->hero_description = $data['hero_description'] ?? null;
+        $tenant->admission_note = $data['admission_note'] ?? null;
+        $tenant->save();
 
         return Redirect::route('tenant.website-settings.edit')
             ->with('success', 'School website settings updated.');
+    }
+
+    public function updateTheme(Request $request)
+    {
+        $tenant = tenant();
+        abort_unless($tenant !== null, 404);
+
+        $data = $request->validate([
+            'theme_key' => 'required|string|in:'.implode(',', array_keys(SchoolThemeCatalog::labels())),
+        ]);
+
+        $tenant->theme_key = $data['theme_key'];
+        $tenant->save();
+
+        return Redirect::route('tenant.website-theme.edit')
+            ->with('success', 'School website theme updated.');
     }
 }

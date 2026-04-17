@@ -22,7 +22,8 @@ class SchoolWebsiteData
     {
         $key = $this->normalizeHostKey($host);
         $tenantData = $tenant->data ?? [];
-        $tenantName = $tenantData['name'] ?? $this->humanizeSchoolKey($key);
+        $tenantThemeKey = $tenant->theme_key ?? ($tenantData['theme_key'] ?? null);
+        $tenantName = $tenant->name ?? ($tenantData['name'] ?? $this->humanizeSchoolKey($key));
         $profiles = $this->domainProfiles();
 
         $profile = $profiles[$key] ?? [
@@ -36,34 +37,34 @@ class SchoolWebsiteData
             'phone' => '+91 98765 43210',
             'email' => 'office@'.$host,
             'overview' => $tenantName.' is a modern campus website built on a multi-domain school management platform. Families can explore academics, admissions, campus life, and connect with the school office from one place.',
-            'theme' => SchoolThemeCatalog::resolve($tenantData['theme_key'] ?? null),
+            'theme' => SchoolThemeCatalog::resolve($tenantThemeKey),
             'hero_title' => $tenantName,
             'hero_description' => 'A complete school website for academics, campus life, admissions, and parent communication.',
             'admission_note' => 'Admissions are open for Nursery to Class XII. Visit the school office with previous records and identity documents.',
         ];
 
         $overrides = array_filter([
-            'name' => $tenantData['name'] ?? null,
-            'slogan' => $tenantData['slogan'] ?? null,
-            'board' => $tenantData['board'] ?? null,
-            'location' => $tenantData['location'] ?? null,
-            'established' => $tenantData['established'] ?? null,
-            'principal' => $tenantData['principal'] ?? null,
-            'phone' => $tenantData['phone'] ?? null,
-            'email' => $tenantData['email'] ?? null,
-            'overview' => $tenantData['overview'] ?? null,
-            'hero_title' => $tenantData['hero_title'] ?? null,
-            'hero_description' => $tenantData['hero_description'] ?? null,
-            'admission_note' => $tenantData['admission_note'] ?? null,
+            'name' => $tenant->name ?? ($tenantData['name'] ?? null),
+            'slogan' => $tenant->slogan ?? ($tenantData['slogan'] ?? null),
+            'board' => $tenant->board ?? ($tenantData['board'] ?? null),
+            'location' => $tenant->location ?? ($tenantData['location'] ?? null),
+            'established' => $tenant->established ?? ($tenantData['established'] ?? null),
+            'principal' => $tenant->principal ?? ($tenantData['principal'] ?? null),
+            'phone' => $tenant->phone ?? ($tenantData['phone'] ?? null),
+            'email' => $tenant->email ?? ($tenantData['email'] ?? null),
+            'overview' => $tenant->overview ?? ($tenantData['overview'] ?? null),
+            'hero_title' => $tenant->hero_title ?? ($tenantData['hero_title'] ?? null),
+            'hero_description' => $tenant->hero_description ?? ($tenantData['hero_description'] ?? null),
+            'admission_note' => $tenant->admission_note ?? ($tenantData['admission_note'] ?? null),
         ], fn ($value) => filled($value));
 
         $profile = array_replace_recursive($profile, $overrides);
-        $profile['theme'] = SchoolThemeCatalog::resolve($tenantData['theme_key'] ?? $profiles[$key]['theme_key'] ?? null);
+        $profile['theme'] = SchoolThemeCatalog::resolve($tenantThemeKey ?? $profiles[$key]['theme_key'] ?? null);
         $profile['name'] = $profile['name'] ?? $tenantName;
         $profile['short_name'] = $profile['short_name'] ?? Str::upper($this->normalizeSchoolShortName($profile['name']));
         $profile['email'] = $profile['email'] ?? 'office@'.$host;
         $profile['domain'] = $host;
-        $plan = $tenantData['plan'] ?? null;
+        $plan = $tenant->plan ?? ($tenantData['plan'] ?? null);
         $profile['plan'] = $plan;
         $profile['plan_label'] = $plan ? Str::of($plan)->replace('-', ' ')->title()->value() : null;
 

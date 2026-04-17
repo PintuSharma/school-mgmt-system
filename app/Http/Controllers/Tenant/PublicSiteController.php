@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Tenant\GalleryEvent;
 use App\Models\Tenant\GalleryEventComment;
 use App\Models\Tenant\GalleryEventLike;
+use App\Support\SchoolThemeCatalog;
 use App\Support\SchoolWebsiteData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -185,6 +186,12 @@ class PublicSiteController extends Controller
 
         $host = $request->getHost();
         $website = $this->schoolWebsiteData->buildWebsite($host, $tenant);
+        $previewThemeKey = $this->resolvePreviewThemeKey($request);
+
+        if ($previewThemeKey !== null) {
+            $website['school']['theme'] = SchoolThemeCatalog::resolve($previewThemeKey);
+        }
+
         $authenticated = Auth::guard('tenant')->check();
         $links = [
             'login' => route('tenant.login'),
@@ -244,5 +251,24 @@ class PublicSiteController extends Controller
             ])->values()->all(),
             'show_url' => route('tenant.website.gallery.show', $event),
         ];
+    }
+
+    protected function resolvePreviewThemeKey(Request $request): ?string
+    {
+        $themeKey = trim((string) $request->query('preview_theme', ''));
+
+        if ($themeKey === '') {
+            return null;
+        }
+
+        $user = Auth::guard('tenant')->user();
+
+        if ($user === null || ! $user->can('tenant.website-settings.manage')) {
+            return null;
+        }
+
+        return array_key_exists($themeKey, SchoolThemeCatalog::labels())
+            ? $themeKey
+            : null;
     }
 }

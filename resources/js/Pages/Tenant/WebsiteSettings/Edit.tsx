@@ -1,10 +1,6 @@
-import { useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import TenantLayout from '@/Layouts/TenantLayout';
-import { resolveTenantTheme } from '@/themes/tenant/registry';
-import type { SchoolTheme } from '@/types/school';
 import React from 'react';
-
-type ThemePalette = SchoolTheme;
 
 type CommunicationSettings = {
     sender_name: string;
@@ -63,24 +59,15 @@ type WebsiteSettingsForm = {
     hero_title: string;
     hero_description: string;
     admission_note: string;
-    theme_key: string;
     communication: CommunicationSettings;
 };
 
 type Props = {
     settings: WebsiteSettingsForm;
-    themes: Record<string, string>;
-    themePalettes: Record<string, ThemePalette>;
 };
 
-export default function WebsiteSettingsEdit({
-    settings,
-    themes,
-    themePalettes,
-}: Props) {
+export default function WebsiteSettingsEdit({ settings }: Props) {
     const form = useForm<WebsiteSettingsForm>(settings);
-    const selectedTheme =
-        themePalettes[form.data.theme_key] ?? Object.values(themePalettes)[0];
 
     const updateCommunication = (
         updater: (current: CommunicationSettings) => CommunicationSettings,
@@ -171,34 +158,6 @@ export default function WebsiteSettingsEdit({
                                         }
                                         required
                                     />
-                                </div>
-                                <div className="col-md-6">
-                                    <label className="form-label">Theme</label>
-                                    <select
-                                        className="form-select"
-                                        value={form.data.theme_key}
-                                        onChange={(event) =>
-                                            form.setData(
-                                                'theme_key',
-                                                event.target.value,
-                                            )
-                                        }
-                                    >
-                                        {Object.entries(themes).map(
-                                            ([value, label]) => (
-                                                <option
-                                                    key={value}
-                                                    value={value}
-                                                >
-                                                    {label}
-                                                </option>
-                                            ),
-                                        )}
-                                    </select>
-                                    <div className="form-text">
-                                        Choose the full tenant website theme
-                                        schools will see on the public site.
-                                    </div>
                                 </div>
                                 <div className="col-12">
                                     <label className="form-label">Slogan</label>
@@ -1203,78 +1162,20 @@ export default function WebsiteSettingsEdit({
             <div className="col-lg-4">
                 <div className="card shadow-sm">
                     <div className="card-body">
-                        <h2 className="h5 mb-1">Theme library</h2>
-                        <p className="text-muted small mb-3">
-                            Five tenant-only themes are installed right now.
-                            Click any card to switch the school website.
+                        <h2 className="h5 mb-1">Website theme</h2>
+                        <p className="small mb-3 text-muted">
+                            Theme selection now lives in its own menu so you can
+                            preview designs in a new window before making them
+                            live.
                         </p>
-                        <div className="d-grid gap-3">
-                            {Object.entries(themes).map(([value, label]) => {
-                                const palette = themePalettes[value];
-                                const active = form.data.theme_key === value;
-                                const themeModule = resolveTenantTheme(value);
-                                const PreviewCard = themeModule.PreviewCard;
-
-                                return (
-                                    <div
-                                        key={value}
-                                    >
-                                        <PreviewCard
-                                            manifest={{
-                                                key: value,
-                                                name: label,
-                                                description:
-                                                    palette.description,
-                                                palette: {
-                                                    primary: palette.primary,
-                                                    secondary:
-                                                        palette.secondary,
-                                                    accent: palette.accent,
-                                                    surface: palette.surface,
-                                                    ink: palette.ink,
-                                                },
-                                            }}
-                                            active={active}
-                                            onSelect={() =>
-                                                form.setData('theme_key', value)
-                                            }
-                                        />
-                                    </div>
-                                );
-                            })}
-                        </div>
+                        <Link
+                            href="/website-theme"
+                            className="btn btn-outline-primary"
+                        >
+                            Open theme settings
+                        </Link>
                     </div>
                 </div>
-
-                {selectedTheme && (
-                    <div className="card mt-4 shadow-sm">
-                        <div className="card-body">
-                            <h2 className="h5 mb-1">{selectedTheme.name}</h2>
-                            <p className="text-muted small mb-3">
-                                {selectedTheme.description}
-                            </p>
-                            <div className="d-flex gap-2 flex-wrap">
-                                {[
-                                    selectedTheme.primary,
-                                    selectedTheme.secondary,
-                                    selectedTheme.accent,
-                                    selectedTheme.surface,
-                                ].map((color) => (
-                                    <span
-                                        key={color}
-                                        className="rounded-circle border"
-                                        style={{
-                                            width: 20,
-                                            height: 20,
-                                            backgroundColor: color,
-                                            display: 'inline-block',
-                                        }}
-                                    />
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-                )}
 
                 <div className="card mt-4 shadow-sm">
                     <div className="card-body">
