@@ -70,6 +70,9 @@ export type SchoolGalleryEvent = {
 };
 
 export type SchoolTheme = {
+    key: string;
+    name: string;
+    description: string;
     primary: string;
     secondary: string;
     accent: string;

@@ -1,0 +1,12 @@
+{
+    "key": "rose",
+    "name": "Rose Spotlight",
+    "description": "A community-first theme with soft highlights, spotlight sections, and approachable marketing surfaces.",
+    "palette": {
+        "primary": "#be185d",
+        "secondary": "#fb7185",
+        "accent": "#fce7f3",
+        "surface": "#fff1f2",
+        "ink": "#500724"
+    }
+}

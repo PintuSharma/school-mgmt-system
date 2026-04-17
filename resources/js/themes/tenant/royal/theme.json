@@ -1,0 +1,12 @@
+{
+    "key": "royal",
+    "name": "Royal Glass",
+    "description": "A premium glassmorphism theme with elevated navigation, polished highlights, and crisp contrast.",
+    "palette": {
+        "primary": "#1d4ed8",
+        "secondary": "#7c3aed",
+        "accent": "#dbeafe",
+        "surface": "#eff6ff",
+        "ink": "#172554"
+    }
+}

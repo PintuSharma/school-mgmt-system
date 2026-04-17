@@ -1,14 +1,10 @@
 import { useForm } from '@inertiajs/react';
 import TenantLayout from '@/Layouts/TenantLayout';
+import { resolveTenantTheme } from '@/themes/tenant/registry';
+import type { SchoolTheme } from '@/types/school';
 import React from 'react';
 
-type ThemePalette = {
-    primary: string;
-    secondary: string;
-    accent: string;
-    surface: string;
-    ink: string;
-};
+type ThemePalette = SchoolTheme;
 
 type CommunicationSettings = {
     sender_name: string;
@@ -83,6 +79,8 @@ export default function WebsiteSettingsEdit({
     themePalettes,
 }: Props) {
     const form = useForm<WebsiteSettingsForm>(settings);
+    const selectedTheme =
+        themePalettes[form.data.theme_key] ?? Object.values(themePalettes)[0];
 
     const updateCommunication = (
         updater: (current: CommunicationSettings) => CommunicationSettings,
@@ -197,6 +195,10 @@ export default function WebsiteSettingsEdit({
                                             ),
                                         )}
                                     </select>
+                                    <div className="form-text">
+                                        Choose the full tenant website theme
+                                        schools will see on the public site.
+                                    </div>
                                 </div>
                                 <div className="col-12">
                                     <label className="form-label">Slogan</label>
@@ -1201,53 +1203,78 @@ export default function WebsiteSettingsEdit({
             <div className="col-lg-4">
                 <div className="card shadow-sm">
                     <div className="card-body">
-                        <h2 className="h5 mb-3">Theme preview</h2>
+                        <h2 className="h5 mb-1">Theme library</h2>
+                        <p className="text-muted small mb-3">
+                            Five tenant-only themes are installed right now.
+                            Click any card to switch the school website.
+                        </p>
                         <div className="d-grid gap-3">
                             {Object.entries(themes).map(([value, label]) => {
                                 const palette = themePalettes[value];
                                 const active = form.data.theme_key === value;
+                                const themeModule = resolveTenantTheme(value);
+                                const PreviewCard = themeModule.PreviewCard;
 
                                 return (
-                                    <button
+                                    <div
                                         key={value}
-                                        type="button"
-                                        className={`btn border text-start ${active ? 'border-2 border-primary' : ''}`}
-                                        onClick={() =>
-                                            form.setData('theme_key', value)
-                                        }
-                                        style={{
-                                            backgroundColor: palette.surface,
-                                            color: palette.ink,
-                                        }}
                                     >
-                                        <div className="fw-semibold mb-2">
-                                            {label}
-                                        </div>
-                                        <div className="d-flex gap-2">
-                                            {[
-                                                palette.primary,
-                                                palette.secondary,
-                                                palette.accent,
-                                                palette.surface,
-                                            ].map((color) => (
-                                                <span
-                                                    key={color}
-                                                    className="rounded-circle border"
-                                                    style={{
-                                                        width: 22,
-                                                        height: 22,
-                                                        backgroundColor: color,
-                                                        display: 'inline-block',
-                                                    }}
-                                                />
-                                            ))}
-                                        </div>
-                                    </button>
+                                        <PreviewCard
+                                            manifest={{
+                                                key: value,
+                                                name: label,
+                                                description:
+                                                    palette.description,
+                                                palette: {
+                                                    primary: palette.primary,
+                                                    secondary:
+                                                        palette.secondary,
+                                                    accent: palette.accent,
+                                                    surface: palette.surface,
+                                                    ink: palette.ink,
+                                                },
+                                            }}
+                                            active={active}
+                                            onSelect={() =>
+                                                form.setData('theme_key', value)
+                                            }
+                                        />
+                                    </div>
                                 );
                             })}
                         </div>
                     </div>
                 </div>
+
+                {selectedTheme && (
+                    <div className="card mt-4 shadow-sm">
+                        <div className="card-body">
+                            <h2 className="h5 mb-1">{selectedTheme.name}</h2>
+                            <p className="text-muted small mb-3">
+                                {selectedTheme.description}
+                            </p>
+                            <div className="d-flex gap-2 flex-wrap">
+                                {[
+                                    selectedTheme.primary,
+                                    selectedTheme.secondary,
+                                    selectedTheme.accent,
+                                    selectedTheme.surface,
+                                ].map((color) => (
+                                    <span
+                                        key={color}
+                                        className="rounded-circle border"
+                                        style={{
+                                            width: 20,
+                                            height: 20,
+                                            backgroundColor: color,
+                                            display: 'inline-block',
+                                        }}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                )}
 
                 <div className="card mt-4 shadow-sm">
                     <div className="card-body">

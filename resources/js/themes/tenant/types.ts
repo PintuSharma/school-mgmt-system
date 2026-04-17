@@ -1,0 +1,60 @@
+import type React from 'react';
+import type {
+    SchoolHeroSlide,
+    SchoolTheme,
+    SchoolWebsiteProps,
+} from '@/types/school';
+
+export type TenantThemeManifest = {
+    key: string;
+    name: string;
+    description: string;
+    palette: {
+        primary: string;
+        secondary: string;
+        accent: string;
+        surface: string;
+        ink: string;
+    };
+};
+
+export type TenantThemeLayoutProps = SchoolWebsiteProps & {
+    children: React.ReactNode;
+    eyebrow?: string;
+    title: string;
+    intro: string;
+    heroContent?: React.ReactNode;
+};
+
+export type TenantThemeNavigationProps = {
+    page: SchoolWebsiteProps['page'];
+    authenticated: boolean;
+    links: SchoolWebsiteProps['links'];
+    school: SchoolWebsiteProps['school'];
+    language: 'en' | 'hi';
+    setLanguage: (language: 'en' | 'hi') => void;
+    mobile?: boolean;
+};
+
+export type TenantThemeHomeHeroProps = {
+    slides: SchoolHeroSlide[];
+    primaryFallbackHref: string;
+    secondaryFallbackHref: string;
+    schoolName: string;
+    theme: SchoolTheme;
+    authenticated: boolean;
+};
+
+export type TenantThemePreviewProps = {
+    manifest: TenantThemeManifest;
+    active: boolean;
+    onSelect: () => void;
+};
+
+export type TenantThemeModule = {
+    manifest: TenantThemeManifest;
+    Shell: React.ComponentType<TenantThemeLayoutProps>;
+    Navigation: React.ComponentType<TenantThemeNavigationProps>;
+    HomeHero: React.ComponentType<TenantThemeHomeHeroProps>;
+    PreviewCard: React.ComponentType<TenantThemePreviewProps>;
+};

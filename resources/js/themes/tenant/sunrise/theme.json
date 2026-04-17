@@ -1,0 +1,12 @@
+{
+    "key": "sunrise",
+    "name": "Sunrise Editorial",
+    "description": "A warm magazine-inspired tenant theme with layered cards and bold callouts.",
+    "palette": {
+        "primary": "#9a3412",
+        "secondary": "#f59e0b",
+        "accent": "#ffedd5",
+        "surface": "#fff7ed",
+        "ink": "#431407"
+    }
+}

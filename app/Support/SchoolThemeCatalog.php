@@ -4,48 +4,43 @@ namespace App\Support;
 
 class SchoolThemeCatalog
 {
+    protected const DEFAULT_THEME = 'ocean';
+
     /**
      * @return array<string, array<string, string>>
      */
     public static function all(): array
     {
-        return [
-            'ocean' => [
-                'primary' => '#0f766e',
-                'secondary' => '#f59e0b',
-                'accent' => '#fef3c7',
-                'surface' => '#ecfeff',
-                'ink' => '#102a43',
-            ],
-            'sunrise' => [
-                'primary' => '#9a3412',
-                'secondary' => '#f59e0b',
-                'accent' => '#ffedd5',
-                'surface' => '#fff7ed',
-                'ink' => '#431407',
-            ],
-            'forest' => [
-                'primary' => '#166534',
-                'secondary' => '#0ea5e9',
-                'accent' => '#dcfce7',
-                'surface' => '#f0fdf4',
-                'ink' => '#052e16',
-            ],
-            'royal' => [
-                'primary' => '#1d4ed8',
-                'secondary' => '#7c3aed',
-                'accent' => '#dbeafe',
-                'surface' => '#eff6ff',
-                'ink' => '#172554',
-            ],
-            'rose' => [
-                'primary' => '#be185d',
-                'secondary' => '#fb7185',
-                'accent' => '#fce7f3',
-                'surface' => '#fff1f2',
-                'ink' => '#500724',
-            ],
-        ];
+        $themes = [];
+
+        foreach (glob(dirname(__DIR__, 2).'/resources/js/themes/tenant/*/theme.json') ?: [] as $manifestPath) {
+            $theme = static::themeFromManifest($manifestPath);
+
+            if ($theme === null) {
+                continue;
+            }
+
+            $themes[$theme['key']] = $theme;
+        }
+
+        if ($themes === []) {
+            $fallback = static::fallbackTheme();
+
+            return [$fallback['key'] => $fallback];
+        }
+
+        $orderedThemes = [];
+
+        foreach (static::preferredOrder() as $themeKey) {
+            if (! isset($themes[$themeKey])) {
+                continue;
+            }
+
+            $orderedThemes[$themeKey] = $themes[$themeKey];
+            unset($themes[$themeKey]);
+        }
+
+        return $orderedThemes + $themes;
     }
 
     /**
@@ -53,13 +48,13 @@ class SchoolThemeCatalog
      */
     public static function labels(): array
     {
-        return [
-            'ocean' => 'Ocean Teal',
-            'sunrise' => 'Sunrise Amber',
-            'forest' => 'Forest Green',
-            'royal' => 'Royal Blue',
-            'rose' => 'Rose Bloom',
-        ];
+        $labels = [];
+
+        foreach (static::all() as $key => $theme) {
+            $labels[$key] = $theme['name'];
+        }
+
+        return $labels;
     }
 
     /**
@@ -69,6 +64,87 @@ class SchoolThemeCatalog
     {
         $themes = static::all();
 
-        return $themes[$key ?? ''] ?? $themes['ocean'];
+        return $themes[$key ?? '']
+            ?? $themes[static::DEFAULT_THEME]
+            ?? reset($themes)
+            ?: static::fallbackTheme();
+    }
+
+    /**
+     * @return array<string, string>|null
+     */
+    protected static function themeFromManifest(string $manifestPath): ?array
+    {
+        $decoded = json_decode((string) file_get_contents($manifestPath), true);
+
+        if (! is_array($decoded)) {
+            return null;
+        }
+
+        $palette = $decoded['palette'] ?? null;
+
+        if (! is_array($palette)) {
+            return null;
+        }
+
+        $requiredPaletteKeys = ['primary', 'secondary', 'accent', 'surface', 'ink'];
+
+        foreach ($requiredPaletteKeys as $paletteKey) {
+            if (! is_string($palette[$paletteKey] ?? null) || $palette[$paletteKey] === '') {
+                return null;
+            }
+        }
+
+        $key = is_string($decoded['key'] ?? null) && $decoded['key'] !== ''
+            ? $decoded['key']
+            : basename(dirname($manifestPath));
+        $name = is_string($decoded['name'] ?? null) && $decoded['name'] !== ''
+            ? $decoded['name']
+            : ucfirst($key);
+        $description = is_string($decoded['description'] ?? null)
+            ? $decoded['description']
+            : '';
+
+        return [
+            'key' => $key,
+            'name' => $name,
+            'description' => $description,
+            'primary' => $palette['primary'],
+            'secondary' => $palette['secondary'],
+            'accent' => $palette['accent'],
+            'surface' => $palette['surface'],
+            'ink' => $palette['ink'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected static function fallbackTheme(): array
+    {
+        return [
+            'key' => static::DEFAULT_THEME,
+            'name' => 'Campus Classic',
+            'description' => 'Fallback tenant website theme.',
+            'primary' => '#0f766e',
+            'secondary' => '#f59e0b',
+            'accent' => '#fef3c7',
+            'surface' => '#ecfeff',
+            'ink' => '#102a43',
+        ];
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    protected static function preferredOrder(): array
+    {
+        return [
+            'ocean',
+            'sunrise',
+            'forest',
+            'royal',
+            'rose',
+        ];
     }
 }

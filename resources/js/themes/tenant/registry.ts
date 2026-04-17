@@ -1,0 +1,24 @@
+import forest from './forest';
+import ocean from './ocean';
+import rose from './rose';
+import royal from './royal';
+import sunrise from './sunrise';
+import type { TenantThemeManifest, TenantThemeModule } from './types';
+
+export const tenantThemes: TenantThemeModule[] = [
+    ocean,
+    sunrise,
+    forest,
+    royal,
+    rose,
+];
+
+export function resolveTenantTheme(key?: string): TenantThemeModule {
+    return (
+        tenantThemes.find((theme) => theme.manifest.key === key) ?? tenantThemes[0]
+    );
+}
+
+export function tenantThemeManifests(): TenantThemeManifest[] {
+    return tenantThemes.map((theme) => theme.manifest);
+}
