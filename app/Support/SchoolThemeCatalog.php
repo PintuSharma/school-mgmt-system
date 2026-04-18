@@ -144,6 +144,7 @@ class SchoolThemeCatalog
             'sunrise',
             'forest',
             'royal',
+            'lavender',
             'rose',
         ];
     }

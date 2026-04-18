@@ -1,4 +1,5 @@
 import forest from './forest';
+import lavender from './lavender';
 import ocean from './ocean';
 import rose from './rose';
 import royal from './royal';
@@ -10,12 +11,14 @@ export const tenantThemes: TenantThemeModule[] = [
     sunrise,
     forest,
     royal,
+    lavender,
     rose,
 ];
 
 export function resolveTenantTheme(key?: string): TenantThemeModule {
     return (
-        tenantThemes.find((theme) => theme.manifest.key === key) ?? tenantThemes[0]
+        tenantThemes.find((theme) => theme.manifest.key === key) ??
+        tenantThemes[0]
     );
 }
 

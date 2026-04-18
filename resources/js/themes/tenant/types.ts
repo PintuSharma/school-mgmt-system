@@ -41,6 +41,9 @@ export type TenantThemeHomeHeroProps = {
     primaryFallbackHref: string;
     secondaryFallbackHref: string;
     schoolName: string;
+    schoolPhone?: string;
+    schoolEmail?: string;
+    schoolLocation?: string;
     theme: SchoolTheme;
     authenticated: boolean;
 };

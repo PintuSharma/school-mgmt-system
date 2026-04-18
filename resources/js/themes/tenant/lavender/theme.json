@@ -1,0 +1,12 @@
+{
+    "key": "lavender",
+    "name": "Lavender Learn",
+    "description": "A soft e-learning landing page with a framed white stage, pill navigation, and playful editorial hero shapes.",
+    "palette": {
+        "primary": "#6f67f6",
+        "secondary": "#9a96ff",
+        "accent": "#e7fff4",
+        "surface": "#f7f7ff",
+        "ink": "#2c2945"
+    }
+}
