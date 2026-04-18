@@ -42,7 +42,25 @@ const iconMap = {
 };
 
 export default function TenantWebsiteFacilities(props: SchoolWebsiteProps) {
-    const { school, sections } = props;
+    return (
+        <TenantWebsiteLayout
+            {...props}
+            eyebrow="Facilities"
+            title="Campus Facilities"
+            intro="Walk through the spaces that define the school experience, from bright learning commons to high-energy labs and carefully designed student support zones."
+        >
+            <TenantWebsiteFacilitiesContent
+                school={props.school}
+                sections={props.sections}
+            />
+        </TenantWebsiteLayout>
+    );
+}
+
+function TenantWebsiteFacilitiesContent({
+    school,
+    sections,
+}: Pick<SchoolWebsiteProps, 'school' | 'sections'>) {
     const { language } = useWebsiteLanguage();
     const featuredFacilities = sections.facilities.filter(
         (facility) => facility.is_featured,
@@ -58,12 +76,7 @@ export default function TenantWebsiteFacilities(props: SchoolWebsiteProps) {
         React.useState<SchoolFacility | null>(null);
 
     return (
-        <TenantWebsiteLayout
-            {...props}
-            eyebrow="Facilities"
-            title="Campus Facilities"
-            intro="Walk through the spaces that define the school experience, from bright learning commons to high-energy labs and carefully designed student support zones."
-        >
+        <>
             <div className="space-y-10">
                 <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
                     <Card className="overflow-hidden rounded-[34px] border-black/5 p-0 shadow-xl">
@@ -541,7 +554,7 @@ export default function TenantWebsiteFacilities(props: SchoolWebsiteProps) {
                     }
                 }}
             />
-        </TenantWebsiteLayout>
+        </>
     );
 }
 
