@@ -110,7 +110,7 @@ class SchoolWebsiteRequestController extends Controller
             'slug' => 'required|string|max:255|alpha_dash|unique:tenants,id',
             'domain' => 'required|string|max:255|unique:domains,domain',
             'plan_id' => 'required|exists:plans,id',
-            'theme_key' => 'required|string|in:'.implode(',', array_keys(SchoolThemeCatalog::labels())),
+            'theme_key' => 'required|string|in:'.implode(',', SchoolThemeCatalog::keys()),
             'board' => 'nullable|string|max:255',
             'location' => 'nullable|string|max:255',
             'principal' => 'nullable|string|max:255',
@@ -126,6 +126,9 @@ class SchoolWebsiteRequestController extends Controller
             'tenant_admin_email' => 'nullable|email|max:255',
             'tenant_admin_password' => 'nullable|string|max:255',
         ]);
+
+        $plan = Plan::query()->findOrFail($data['plan_id']);
+        SchoolThemeCatalog::ensureThemeAccessibleForPlan($data['theme_key'], $plan);
 
         $domainStatus = $this->goDaddyDomainService->inspect($data['domain']);
         $schoolWebsiteRequest->update(

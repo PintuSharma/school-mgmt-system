@@ -2,6 +2,7 @@
     "key": "lavender",
     "name": "Lavender Learn",
     "description": "A soft e-learning landing page with a framed white stage, pill navigation, and playful editorial hero shapes.",
+    "access": "paid",
     "palette": {
         "primary": "#6f67f6",
         "secondary": "#9a96ff",

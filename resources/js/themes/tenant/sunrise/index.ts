@@ -3,10 +3,12 @@ import Shell from './shell';
 import Navigation from './navigation';
 import HomeHero from './home-hero';
 import PreviewCard from './preview';
-import type { TenantThemeModule } from '../types';
+import type { TenantThemeManifest, TenantThemeModule } from '../types';
+
+const themeManifest = manifest as TenantThemeManifest;
 
 const theme: TenantThemeModule = {
-    manifest,
+    manifest: themeManifest,
     Shell,
     Navigation,
     HomeHero,

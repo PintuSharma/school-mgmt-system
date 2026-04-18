@@ -7,6 +7,7 @@ use App\Models\Central\SchoolWebsiteRequest;
 use App\Models\Central\Subscription;
 use App\Models\Central\Tenant;
 use App\Models\Tenant\User as TenantUser;
+use App\Support\SchoolThemeCatalog;
 use Database\Seeders\TenantClassSeeder;
 use Database\Seeders\TenantRoleAndPermissionSeeder;
 use Illuminate\Support\Facades\Artisan;
@@ -33,6 +34,8 @@ class TenantProvisioner
         }
 
         $plan = Plan::findOrFail($data['plan_id']);
+        $themeKey = $data['theme_key'] ?? 'ocean';
+        SchoolThemeCatalog::ensureThemeAccessibleForPlan($themeKey, $plan);
         $databaseName = $this->buildTenantDatabaseName((string) $data['slug']);
         $tenant = null;
 
@@ -42,7 +45,7 @@ class TenantProvisioner
                 'tenancy_db_name' => $databaseName,
                 'name' => $data['name'],
                 'plan' => $plan->slug,
-                'theme_key' => $data['theme_key'] ?? 'ocean',
+                'theme_key' => $themeKey,
                 'board' => $data['board'] ?? null,
                 'location' => $data['location'] ?? null,
                 'principal' => $data['principal'] ?? null,
@@ -101,7 +104,7 @@ class TenantProvisioner
                     'approval_payload' => [
                         'slug' => $tenant->id,
                         'domain' => $domain,
-                        'theme_key' => $data['theme_key'] ?? 'ocean',
+                        'theme_key' => $themeKey,
                         'plan_id' => $plan->id,
                     ],
                 ]);

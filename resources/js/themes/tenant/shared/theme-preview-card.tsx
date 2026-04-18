@@ -71,18 +71,29 @@ export default function ThemePreviewCard({
                                 Tenant Website Theme
                             </div>
                         </div>
-                        <span
-                            className={cn(
-                                'rounded-pill px-3 py-1 small fw-semibold',
-                                config?.navPillClassName,
-                            )}
-                            style={{
-                                backgroundColor: palette.accent,
-                                color: palette.ink,
-                            }}
-                        >
-                            {active ? 'Selected' : 'Preview'}
-                        </span>
+                        <div className="d-flex flex-column align-items-end gap-2">
+                            <span
+                                className={cn(
+                                    'rounded-pill px-3 py-1 small fw-semibold',
+                                    config?.navPillClassName,
+                                )}
+                                style={{
+                                    backgroundColor: palette.accent,
+                                    color: palette.ink,
+                                }}
+                            >
+                                {manifest.access === 'paid' ? 'Paid' : 'Free'}
+                            </span>
+                            <span
+                                className="rounded-pill px-3 py-1 small fw-semibold"
+                                style={{
+                                    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+                                    color: '#ffffff',
+                                }}
+                            >
+                                {active ? 'Selected' : 'Preview'}
+                            </span>
+                        </div>
                     </div>
                 </div>
             </div>

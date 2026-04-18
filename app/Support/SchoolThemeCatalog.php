@@ -2,6 +2,11 @@
 
 namespace App\Support;
 
+use App\Models\Central\Plan;
+use App\Models\Central\Subscription;
+use App\Models\Central\Tenant;
+use Illuminate\Validation\ValidationException;
+
 class SchoolThemeCatalog
 {
     protected const DEFAULT_THEME = 'ocean';
@@ -51,10 +56,22 @@ class SchoolThemeCatalog
         $labels = [];
 
         foreach (static::all() as $key => $theme) {
-            $labels[$key] = $theme['name'];
+            $labels[$key] = sprintf(
+                '%s (%s)',
+                $theme['name'],
+                ucfirst($theme['access'] ?? 'free'),
+            );
         }
 
         return $labels;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public static function keys(): array
+    {
+        return array_keys(static::all());
     }
 
     /**
@@ -68,6 +85,83 @@ class SchoolThemeCatalog
             ?? $themes[static::DEFAULT_THEME]
             ?? reset($themes)
             ?: static::fallbackTheme();
+    }
+
+    public static function requiresPaidPlan(?string $key): bool
+    {
+        return (static::resolve($key)['access'] ?? 'free') === 'paid';
+    }
+
+    public static function themeAccessibleForPlan(?string $key, ?Plan $plan): bool
+    {
+        if (! static::requiresPaidPlan($key)) {
+            return true;
+        }
+
+        return static::planHasPaidThemeAccess($plan);
+    }
+
+    public static function tenantHasPaidPlan(Tenant $tenant): bool
+    {
+        $subscription = Subscription::query()
+            ->with('plan')
+            ->where('tenant_id', $tenant->id)
+            ->where(function ($query) {
+                $query->where('status', 'active')
+                    ->orWhere('is_active', true);
+            })
+            ->latest('starts_at')
+            ->first();
+
+        if ($subscription?->plan instanceof Plan) {
+            return static::planHasPaidThemeAccess($subscription->plan);
+        }
+
+        $planSlug = is_string($tenant->plan ?? null) ? $tenant->plan : null;
+
+        if (! $planSlug) {
+            return false;
+        }
+
+        $plan = Plan::query()->where('slug', $planSlug)->first();
+
+        return static::planHasPaidThemeAccess($plan);
+    }
+
+    public static function themeAccessibleForTenant(?string $key, Tenant $tenant): bool
+    {
+        if (! static::requiresPaidPlan($key)) {
+            return true;
+        }
+
+        return static::tenantHasPaidPlan($tenant);
+    }
+
+    public static function ensureThemeAccessibleForPlan(?string $key, ?Plan $plan, string $field = 'theme_key'): void
+    {
+        if (static::themeAccessibleForPlan($key, $plan)) {
+            return;
+        }
+
+        throw ValidationException::withMessages([
+            $field => 'This theme requires a paid plan.',
+        ]);
+    }
+
+    public static function ensureThemeAccessibleForTenant(?string $key, Tenant $tenant, string $field = 'theme_key'): void
+    {
+        if (static::themeAccessibleForTenant($key, $tenant)) {
+            return;
+        }
+
+        throw ValidationException::withMessages([
+            $field => 'This theme requires an active paid plan.',
+        ]);
+    }
+
+    public static function planHasPaidThemeAccess(?Plan $plan): bool
+    {
+        return $plan !== null && (float) $plan->price > 0;
     }
 
     /**
@@ -104,11 +198,15 @@ class SchoolThemeCatalog
         $description = is_string($decoded['description'] ?? null)
             ? $decoded['description']
             : '';
+        $access = in_array($decoded['access'] ?? 'free', ['free', 'paid'], true)
+            ? $decoded['access']
+            : 'free';
 
         return [
             'key' => $key,
             'name' => $name,
             'description' => $description,
+            'access' => $access,
             'primary' => $palette['primary'],
             'secondary' => $palette['secondary'],
             'accent' => $palette['accent'],
@@ -126,6 +224,7 @@ class SchoolThemeCatalog
             'key' => static::DEFAULT_THEME,
             'name' => 'Campus Classic',
             'description' => 'Fallback tenant website theme.',
+            'access' => 'free',
             'primary' => '#0f766e',
             'secondary' => '#f59e0b',
             'accent' => '#fef3c7',

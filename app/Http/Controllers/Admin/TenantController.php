@@ -114,8 +114,11 @@ class TenantController extends Controller
             'hero_title' => 'nullable|string|max:255',
             'hero_description' => 'nullable|string|max:1000',
             'admission_note' => 'nullable|string|max:1000',
-            'theme_key' => 'required|string|in:'.implode(',', array_keys(SchoolThemeCatalog::labels())),
+            'theme_key' => 'required|string|in:'.implode(',', SchoolThemeCatalog::keys()),
         ]);
+
+        $plan = Plan::query()->findOrFail($data['plan_id']);
+        SchoolThemeCatalog::ensureThemeAccessibleForPlan($data['theme_key'], $plan);
 
         $this->tenantProvisioner->provision($data);
 
@@ -140,10 +143,11 @@ class TenantController extends Controller
             'hero_title' => 'nullable|string|max:255',
             'hero_description' => 'nullable|string|max:1000',
             'admission_note' => 'nullable|string|max:1000',
-            'theme_key' => 'required|string|in:'.implode(',', array_keys(SchoolThemeCatalog::labels())),
+            'theme_key' => 'required|string|in:'.implode(',', SchoolThemeCatalog::keys()),
         ]);
 
         $plan = Plan::findOrFail($data['plan_id']);
+        SchoolThemeCatalog::ensureThemeAccessibleForPlan($data['theme_key'], $plan);
         $domainInput = $this->tenantProvisioner->normalizeDomainInput($data['domain']);
         $domainRule = Rule::unique('domains', 'domain');
         $primaryDomain = $tenant->domains()->where('is_primary', true)->first() ?? $tenant->domains()->first();

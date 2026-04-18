@@ -48,6 +48,7 @@ class WebsiteSettingsController extends Controller
             ],
             'themes' => SchoolThemeCatalog::labels(),
             'themePalettes' => SchoolThemeCatalog::all(),
+            'hasPaidThemeAccess' => SchoolThemeCatalog::tenantHasPaidPlan($tenant),
             'previewUrl' => route('tenant.website.home'),
         ]);
     }
@@ -150,8 +151,10 @@ class WebsiteSettingsController extends Controller
         abort_unless($tenant !== null, 404);
 
         $data = $request->validate([
-            'theme_key' => 'required|string|in:'.implode(',', array_keys(SchoolThemeCatalog::labels())),
+            'theme_key' => 'required|string|in:'.implode(',', SchoolThemeCatalog::keys()),
         ]);
+
+        SchoolThemeCatalog::ensureThemeAccessibleForTenant($data['theme_key'], $tenant);
 
         $tenant->theme_key = $data['theme_key'];
         $tenant->save();

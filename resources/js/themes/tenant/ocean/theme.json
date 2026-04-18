@@ -2,6 +2,7 @@
     "key": "ocean",
     "name": "Campus Classic",
     "description": "The existing tenant website layout with balanced gradients and a clean academic presentation.",
+    "access": "free",
     "palette": {
         "primary": "#0f766e",
         "secondary": "#f59e0b",

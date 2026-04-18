@@ -73,6 +73,7 @@ export type SchoolTheme = {
     key: string;
     name: string;
     description: string;
+    access: 'free' | 'paid';
     primary: string;
     secondary: string;
     accent: string;

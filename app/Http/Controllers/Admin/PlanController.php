@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Central\Feature;
 use App\Models\Central\Plan;
 use App\Models\Central\Subscription;
+use App\Support\SchoolThemeCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class PlanController extends Controller
@@ -53,10 +55,17 @@ class PlanController extends Controller
             'features' => 'array',
             'features.*' => 'string|max:255',
             'auto_provision_on_payment' => 'nullable|boolean',
-            'default_theme_key' => 'nullable|string|max:255',
+            'default_theme_key' => 'nullable|string|in:'.implode(',', SchoolThemeCatalog::keys()),
         ]);
 
         $features = collect($data['features'] ?? [])->filter()->values()->all();
+        $defaultThemeKey = $data['default_theme_key'] ?? 'ocean';
+
+        if (SchoolThemeCatalog::requiresPaidPlan($defaultThemeKey) && (float) $data['price'] <= 0) {
+            throw ValidationException::withMessages([
+                'default_theme_key' => 'Free plans cannot use a paid default theme.',
+            ]);
+        }
 
         Plan::create([
             'name' => $data['name'],
@@ -67,7 +76,7 @@ class PlanController extends Controller
             'end_date' => $data['end_date'] ?? null,
             'features' => $features,
             'auto_provision_on_payment' => (bool) ($data['auto_provision_on_payment'] ?? false),
-            'default_theme_key' => $data['default_theme_key'] ?? 'ocean',
+            'default_theme_key' => $defaultThemeKey,
         ]);
 
         return Redirect::route('admin.plans.index')->with('success', 'Plan saved.');
@@ -85,10 +94,17 @@ class PlanController extends Controller
             'features' => 'array',
             'features.*' => 'string|max:255',
             'auto_provision_on_payment' => 'nullable|boolean',
-            'default_theme_key' => 'nullable|string|max:255',
+            'default_theme_key' => 'nullable|string|in:'.implode(',', SchoolThemeCatalog::keys()),
         ]);
 
         $features = collect($data['features'] ?? [])->filter()->values()->all();
+        $defaultThemeKey = $data['default_theme_key'] ?? 'ocean';
+
+        if (SchoolThemeCatalog::requiresPaidPlan($defaultThemeKey) && (float) $data['price'] <= 0) {
+            throw ValidationException::withMessages([
+                'default_theme_key' => 'Free plans cannot use a paid default theme.',
+            ]);
+        }
 
         $plan->update([
             'name' => $data['name'],
@@ -99,7 +115,7 @@ class PlanController extends Controller
             'end_date' => $data['end_date'] ?? null,
             'features' => $features,
             'auto_provision_on_payment' => (bool) ($data['auto_provision_on_payment'] ?? false),
-            'default_theme_key' => $data['default_theme_key'] ?? 'ocean',
+            'default_theme_key' => $defaultThemeKey,
         ]);
 
         return Redirect::route('admin.plans.index')->with('success', 'Plan updated.');

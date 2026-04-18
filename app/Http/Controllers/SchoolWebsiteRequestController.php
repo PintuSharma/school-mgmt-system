@@ -7,6 +7,7 @@ use App\Models\Central\Plan;
 use App\Models\Central\SchoolWebsiteRequest;
 use App\Services\Domains\GoDaddyDomainService;
 use App\Services\Payments\PaymentService;
+use App\Support\SchoolThemeCatalog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -60,11 +61,13 @@ class SchoolWebsiteRequestController extends Controller
             'location' => 'nullable|string|max:255',
             'desired_domain' => 'required|string|max:255',
             'plan_id' => 'required|exists:plans,id',
-            'theme_key' => 'nullable|string|max:255',
+            'theme_key' => 'nullable|string|in:'.implode(',', SchoolThemeCatalog::keys()),
             'message' => 'nullable|string|max:2000',
         ]);
 
         $plan = Plan::query()->findOrFail($data['plan_id']);
+        $themeKey = $data['theme_key'] ?? $plan->default_theme_key ?? 'ocean';
+        SchoolThemeCatalog::ensureThemeAccessibleForPlan($themeKey, $plan);
         $domainStatus = $this->goDaddyDomainService->inspect($data['desired_domain']);
 
         $websiteRequest = SchoolWebsiteRequest::create([
@@ -72,7 +75,7 @@ class SchoolWebsiteRequestController extends Controller
             ...$this->goDaddyDomainService->toPersistenceAttributes($domainStatus),
             'status' => 'pending-payment',
             'payment_status' => 'pending',
-            'theme_key' => $data['theme_key'] ?? $plan->default_theme_key ?? 'ocean',
+            'theme_key' => $themeKey,
         ]);
 
         $transaction = $this->paymentService->createSchoolPlanTransaction(

@@ -2,6 +2,7 @@
     "key": "forest",
     "name": "Forest Horizon",
     "description": "A nature-led school theme with soft organic surfaces, grounded navigation, and rich campus storytelling.",
+    "access": "free",
     "palette": {
         "primary": "#166534",
         "secondary": "#0ea5e9",

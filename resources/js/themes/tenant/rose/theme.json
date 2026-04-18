@@ -2,6 +2,7 @@
     "key": "rose",
     "name": "Rose Spotlight",
     "description": "A community-first theme with soft highlights, spotlight sections, and approachable marketing surfaces.",
+    "access": "free",
     "palette": {
         "primary": "#be185d",
         "secondary": "#fb7185",

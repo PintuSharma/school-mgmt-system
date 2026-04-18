@@ -14,6 +14,7 @@ type Props = {
     settings: ThemeSettingsForm;
     themes: Record<string, string>;
     themePalettes: Record<string, ThemePalette>;
+    hasPaidThemeAccess: boolean;
     previewUrl: string;
 };
 
@@ -21,18 +22,34 @@ export default function WebsiteThemeEdit({
     settings,
     themes,
     themePalettes,
+    hasPaidThemeAccess,
     previewUrl,
 }: Props) {
     const form = useForm<ThemeSettingsForm>(settings);
+    const fallbackTheme = Object.values(themePalettes)[0];
+
+    if (!fallbackTheme) {
+        return null;
+    }
+
     const selectedTheme =
-        themePalettes[form.data.theme_key] ?? Object.values(themePalettes)[0];
+        themePalettes[form.data.theme_key] ?? fallbackTheme;
     const hasUnsavedChanges = form.data.theme_key !== settings.theme_key;
+    const selectedThemeRequiresPaidPlan = selectedTheme?.access === 'paid';
+    const selectedThemeLocked =
+        selectedThemeRequiresPaidPlan && !hasPaidThemeAccess;
 
     const selectTheme = (themeKey: string) => {
         form.setData('theme_key', themeKey);
     };
 
     const applyTheme = (themeKey: string) => {
+        const theme = themePalettes[themeKey];
+
+        if (theme?.access === 'paid' && !hasPaidThemeAccess) {
+            return;
+        }
+
         selectTheme(themeKey);
         form.clearErrors('theme_key');
         form.transform(() => ({
@@ -93,6 +110,13 @@ export default function WebsiteThemeEdit({
                                 </div>
                             )}
 
+                            {!hasPaidThemeAccess && (
+                                <div className="alert alert-info mb-4">
+                                    Free plans can preview paid themes, but
+                                    applying them requires an active paid plan.
+                                </div>
+                            )}
+
                             <div className="row g-3">
                                 {Object.entries(themes).map(
                                     ([value, label]) => {
@@ -103,6 +127,11 @@ export default function WebsiteThemeEdit({
                                             form.data.theme_key === value;
                                         const isLiveTheme =
                                             settings.theme_key === value;
+                                        const isPaidTheme =
+                                            palette.access === 'paid';
+                                        const locked =
+                                            isPaidTheme &&
+                                            !hasPaidThemeAccess;
                                         const themeModule =
                                             resolveTenantTheme(value);
                                         const PreviewCard =
@@ -118,9 +147,11 @@ export default function WebsiteThemeEdit({
                                                         <PreviewCard
                                                             manifest={{
                                                                 key: value,
-                                                                name: label,
+                                                                name: palette.name,
                                                                 description:
                                                                     palette.description,
+                                                                access:
+                                                                    palette.access,
                                                                 palette: {
                                                                     primary:
                                                                         palette.primary,
@@ -141,6 +172,18 @@ export default function WebsiteThemeEdit({
                                                         />
                                                     </div>
                                                     <div className="card-footer border-0 bg-white pt-0">
+                                                        <div className="mb-2 d-flex align-items-center justify-content-between gap-2">
+                                                            <span
+                                                                className={`badge ${isPaidTheme ? 'text-bg-dark' : 'text-bg-light border'}`}
+                                                            >
+                                                                {isPaidTheme
+                                                                    ? 'Paid theme'
+                                                                    : 'Free theme'}
+                                                            </span>
+                                                            <span className="small text-muted">
+                                                                {label}
+                                                            </span>
+                                                        </div>
                                                         <div className="d-flex gap-2">
                                                             <button
                                                                 type="button"
@@ -151,15 +194,18 @@ export default function WebsiteThemeEdit({
                                                                     )
                                                                 }
                                                                 disabled={
-                                                                    form.processing
+                                                                    form.processing ||
+                                                                    locked
                                                                 }
                                                             >
-                                                                {form.processing &&
-                                                                active
-                                                                    ? 'Applying...'
-                                                                    : isLiveTheme
-                                                                      ? 'Live theme'
-                                                                      : 'Apply theme'}
+                                                                {locked
+                                                                    ? 'Paid only'
+                                                                    : form.processing &&
+                                                                        active
+                                                                      ? 'Applying...'
+                                                                      : isLiveTheme
+                                                                        ? 'Live theme'
+                                                                        : 'Apply theme'}
                                                             </button>
                                                             <a
                                                                 href={previewHrefFor(
@@ -196,13 +242,22 @@ export default function WebsiteThemeEdit({
                                             {selectedTheme.description}
                                         </p>
                                     </div>
-                                    <span
-                                        className={`badge ${hasUnsavedChanges ? 'text-bg-warning' : 'text-bg-success'}`}
-                                    >
-                                        {hasUnsavedChanges
-                                            ? 'Unsaved selection'
-                                            : 'Live theme'}
-                                    </span>
+                                    <div className="d-flex flex-column align-items-end gap-2">
+                                        <span
+                                            className={`badge ${selectedThemeRequiresPaidPlan ? 'text-bg-dark' : 'text-bg-light border'}`}
+                                        >
+                                            {selectedThemeRequiresPaidPlan
+                                                ? 'Paid theme'
+                                                : 'Free theme'}
+                                        </span>
+                                        <span
+                                            className={`badge ${hasUnsavedChanges ? 'text-bg-warning' : 'text-bg-success'}`}
+                                        >
+                                            {hasUnsavedChanges
+                                                ? 'Unsaved selection'
+                                                : 'Live theme'}
+                                        </span>
+                                    </div>
                                 </div>
 
                                 <div className="d-flex mt-3 flex-wrap gap-2">
@@ -237,6 +292,12 @@ export default function WebsiteThemeEdit({
                                 make it live for visitors.
                             </p>
 
+                            {selectedThemeLocked && (
+                                <div className="alert alert-warning py-2">
+                                    Upgrade to a paid plan to apply this theme.
+                                </div>
+                            )}
+
                             <div className="d-grid gap-2">
                                 <a
                                     href={previewHrefFor(form.data.theme_key)}
@@ -257,13 +318,19 @@ export default function WebsiteThemeEdit({
                                 <button
                                     type="button"
                                     className="btn btn-primary"
-                                    disabled={form.processing}
+                                    disabled={
+                                        form.processing || selectedThemeLocked
+                                    }
                                     onClick={(event) => {
                                         event.preventDefault();
                                         applyTheme(form.data.theme_key);
                                     }}
                                 >
-                                    Apply selected theme
+                                    {selectedThemeLocked
+                                        ? 'Paid plan required'
+                                        : form.processing
+                                          ? 'Applying selected theme...'
+                                          : 'Apply selected theme'}
                                 </button>
                             </div>
                         </div>

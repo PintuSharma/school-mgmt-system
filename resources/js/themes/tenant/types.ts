@@ -9,6 +9,7 @@ export type TenantThemeManifest = {
     key: string;
     name: string;
     description: string;
+    access: 'free' | 'paid';
     palette: {
         primary: string;
         secondary: string;
