@@ -74,6 +74,8 @@ export type SchoolTheme = {
     name: string;
     description: string;
     access: 'free' | 'paid';
+    unlock_mode?: 'free' | 'plan' | 'product';
+    payment_product_code?: string | null;
     primary: string;
     secondary: string;
     accent: string;

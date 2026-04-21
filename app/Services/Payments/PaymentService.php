@@ -50,19 +50,26 @@ class PaymentService
         PaymentProduct $product,
         string $subjectName,
         ?string $redirectUrl = null,
+        array $meta = [],
     ): PaymentTransaction {
+        $tenantData = $tenant->data ?? [];
+
         return PaymentTransaction::create([
             'tenant_id' => $tenant->id,
             'payment_product_id' => $product->id,
             'purpose_type' => PaymentTransaction::PURPOSE_TENANT_PRODUCT,
             'purpose_reference' => $product->code,
             'subject_name' => $subjectName,
+            'purchaser_name' => $tenantData['name'] ?? $tenant->id,
+            'purchaser_email' => $tenantData['email'] ?? null,
+            'purchaser_phone' => $tenantData['phone'] ?? null,
             'amount' => $product->price,
             'currency' => $product->currency,
             'gateway' => 'razorpay',
             'redirect_url' => $redirectUrl,
             'meta' => [
                 'product_name' => $product->name,
+                ...$meta,
             ],
         ]);
     }
@@ -233,13 +240,15 @@ class PaymentService
         }
 
         try {
-            if (in_array($transaction->purpose_type, [
-                PaymentTransaction::PURPOSE_TENANT_PRODUCT,
-                PaymentTransaction::PURPOSE_STUDENT_FEE,
-            ], true)) {
+            if ($transaction->purpose_type === PaymentTransaction::PURPOSE_TENANT_PRODUCT) {
+                return $this->fulfillTenantProduct($transaction);
+            }
+
+            if ($transaction->purpose_type === PaymentTransaction::PURPOSE_STUDENT_FEE) {
                 $transaction->update([
                     'fulfillment_status' => 'succeeded',
                     'fulfilled_at' => now(),
+                    'fulfillment_error' => null,
                 ]);
 
                 return $transaction->fresh();
@@ -258,6 +267,30 @@ class PaymentService
         }
 
         return $transaction;
+    }
+
+    protected function fulfillTenantProduct(PaymentTransaction $transaction): PaymentTransaction
+    {
+        $themeKey = Arr::get($transaction->meta, 'theme_key');
+
+        if (is_string($themeKey) && $themeKey !== '') {
+            $tenant = $transaction->tenant;
+
+            if (! $tenant) {
+                throw new RuntimeException('Linked tenant is missing for theme purchase fulfillment.');
+            }
+
+            $tenant->theme_key = $themeKey;
+            $tenant->save();
+        }
+
+        $transaction->update([
+            'fulfillment_status' => 'succeeded',
+            'fulfilled_at' => now(),
+            'fulfillment_error' => null,
+        ]);
+
+        return $transaction->fresh();
     }
 
     protected function fulfillSchoolPlanPurchase(PaymentTransaction $transaction): PaymentTransaction

@@ -10,6 +10,7 @@ test('school theme catalog loads tenant themes from theme folders', function () 
         'sunrise',
         'forest',
         'royal',
+        'lavender',
         'rose',
     ]);
 
@@ -18,13 +19,26 @@ test('school theme catalog loads tenant themes from theme folders', function () 
         'name' => 'Campus Classic',
     ]);
 
+    expect($themes['lavender'])->toMatchArray([
+        'key' => 'lavender',
+        'access' => 'paid',
+        'unlock_mode' => 'product',
+        'payment_product_code' => 'website-theme-lavender',
+    ]);
+
+    expect(SchoolThemeCatalog::requiresPaidPlan('lavender'))->toBeFalse();
+    expect(SchoolThemeCatalog::requiresSeparatePurchase('lavender'))->toBeTrue();
+    expect(SchoolThemeCatalog::paymentProductCode('lavender'))
+        ->toBe('website-theme-lavender');
+
     expect($themes['royal']['description'])->not->toBe('');
 
     expect(SchoolThemeCatalog::labels())->toMatchArray([
-        'ocean' => 'Campus Classic',
-        'sunrise' => 'Sunrise Editorial',
-        'forest' => 'Forest Horizon',
-        'royal' => 'Royal Glass',
-        'rose' => 'Rose Spotlight',
+        'ocean' => 'Campus Classic (Free)',
+        'sunrise' => 'Sunrise Editorial (Free)',
+        'forest' => 'Forest Horizon (Free)',
+        'royal' => 'Royal Glass (Free)',
+        'lavender' => 'Lavender Learn (Paid)',
+        'rose' => 'Rose Spotlight (Free)',
     ]);
 });

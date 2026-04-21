@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Central\Plan;
+use App\Models\Central\PaymentTransaction;
 use App\Models\Central\Subscription;
 use App\Models\Central\Tenant;
 use Illuminate\Validation\ValidationException;
@@ -10,6 +11,9 @@ use Illuminate\Validation\ValidationException;
 class SchoolThemeCatalog
 {
     protected const DEFAULT_THEME = 'ocean';
+    protected const UNLOCK_MODE_FREE = 'free';
+    protected const UNLOCK_MODE_PLAN = 'plan';
+    protected const UNLOCK_MODE_PRODUCT = 'product';
 
     /**
      * @return array<string, array<string, string>>
@@ -89,16 +93,31 @@ class SchoolThemeCatalog
 
     public static function requiresPaidPlan(?string $key): bool
     {
-        return (static::resolve($key)['access'] ?? 'free') === 'paid';
+        return static::unlockMode($key) === static::UNLOCK_MODE_PLAN;
+    }
+
+    public static function requiresSeparatePurchase(?string $key): bool
+    {
+        return static::unlockMode($key) === static::UNLOCK_MODE_PRODUCT;
+    }
+
+    public static function paymentProductCode(?string $key): ?string
+    {
+        $productCode = static::resolve($key)['payment_product_code'] ?? null;
+
+        return is_string($productCode) && $productCode !== ''
+            ? $productCode
+            : null;
     }
 
     public static function themeAccessibleForPlan(?string $key, ?Plan $plan): bool
     {
-        if (! static::requiresPaidPlan($key)) {
-            return true;
-        }
-
-        return static::planHasPaidThemeAccess($plan);
+        return match (static::unlockMode($key)) {
+            static::UNLOCK_MODE_FREE => true,
+            static::UNLOCK_MODE_PLAN => static::planHasPaidThemeAccess($plan),
+            static::UNLOCK_MODE_PRODUCT => false,
+            default => true,
+        };
     }
 
     public static function tenantHasPaidPlan(Tenant $tenant): bool
@@ -130,11 +149,18 @@ class SchoolThemeCatalog
 
     public static function themeAccessibleForTenant(?string $key, Tenant $tenant): bool
     {
-        if (! static::requiresPaidPlan($key)) {
-            return true;
-        }
+        return match (static::unlockMode($key)) {
+            static::UNLOCK_MODE_FREE => true,
+            static::UNLOCK_MODE_PLAN => static::tenantHasPaidPlan($tenant),
+            static::UNLOCK_MODE_PRODUCT => static::tenantHasPurchasedTheme($tenant, $key),
+            default => true,
+        };
+    }
 
-        return static::tenantHasPaidPlan($tenant);
+    public static function themeAssignableToTenant(?string $key, Tenant $tenant, ?Plan $plan): bool
+    {
+        return static::themeAccessibleForTenant($key, $tenant)
+            || static::themeAccessibleForPlan($key, $plan);
     }
 
     public static function ensureThemeAccessibleForPlan(?string $key, ?Plan $plan, string $field = 'theme_key'): void
@@ -144,7 +170,7 @@ class SchoolThemeCatalog
         }
 
         throw ValidationException::withMessages([
-            $field => 'This theme requires a paid plan.',
+            $field => static::planAccessErrorMessage($key),
         ]);
     }
 
@@ -155,7 +181,18 @@ class SchoolThemeCatalog
         }
 
         throw ValidationException::withMessages([
-            $field => 'This theme requires an active paid plan.',
+            $field => static::tenantAccessErrorMessage($key),
+        ]);
+    }
+
+    public static function ensureThemeAssignableToTenant(?string $key, Tenant $tenant, ?Plan $plan, string $field = 'theme_key'): void
+    {
+        if (static::themeAssignableToTenant($key, $tenant, $plan)) {
+            return;
+        }
+
+        throw ValidationException::withMessages([
+            $field => static::tenantAccessErrorMessage($key),
         ]);
     }
 
@@ -165,7 +202,7 @@ class SchoolThemeCatalog
     }
 
     /**
-     * @return array<string, string>|null
+     * @return array<string, mixed>|null
      */
     protected static function themeFromManifest(string $manifestPath): ?array
     {
@@ -201,12 +238,23 @@ class SchoolThemeCatalog
         $access = in_array($decoded['access'] ?? 'free', ['free', 'paid'], true)
             ? $decoded['access']
             : 'free';
+        $unlockMode = static::normalizeUnlockMode(
+            $decoded['unlock_mode'] ?? null,
+            $access,
+        );
+        $paymentProductCode = is_string($decoded['payment_product_code'] ?? null)
+            ? trim((string) $decoded['payment_product_code'])
+            : '';
 
         return [
             'key' => $key,
             'name' => $name,
             'description' => $description,
             'access' => $access,
+            'unlock_mode' => $unlockMode,
+            'payment_product_code' => $unlockMode === static::UNLOCK_MODE_PRODUCT && $paymentProductCode !== ''
+                ? $paymentProductCode
+                : null,
             'primary' => $palette['primary'],
             'secondary' => $palette['secondary'],
             'accent' => $palette['accent'],
@@ -225,6 +273,8 @@ class SchoolThemeCatalog
             'name' => 'Campus Classic',
             'description' => 'Fallback tenant website theme.',
             'access' => 'free',
+            'unlock_mode' => static::UNLOCK_MODE_FREE,
+            'payment_product_code' => null,
             'primary' => '#0f766e',
             'secondary' => '#f59e0b',
             'accent' => '#fef3c7',
@@ -246,5 +296,58 @@ class SchoolThemeCatalog
             'lavender',
             'rose',
         ];
+    }
+
+    protected static function unlockMode(?string $key): string
+    {
+        return static::normalizeUnlockMode(
+            static::resolve($key)['unlock_mode'] ?? null,
+            static::resolve($key)['access'] ?? 'free',
+        );
+    }
+
+    protected static function normalizeUnlockMode(mixed $unlockMode, string $access): string
+    {
+        if (in_array($unlockMode, [
+            static::UNLOCK_MODE_FREE,
+            static::UNLOCK_MODE_PLAN,
+            static::UNLOCK_MODE_PRODUCT,
+        ], true)) {
+            return $unlockMode;
+        }
+
+        return $access === 'paid'
+            ? static::UNLOCK_MODE_PLAN
+            : static::UNLOCK_MODE_FREE;
+    }
+
+    protected static function tenantHasPurchasedTheme(Tenant $tenant, ?string $key): bool
+    {
+        $productCode = static::paymentProductCode($key);
+
+        if ($productCode === null) {
+            return false;
+        }
+
+        return PaymentTransaction::query()
+            ->where('tenant_id', $tenant->id)
+            ->where('purpose_type', PaymentTransaction::PURPOSE_TENANT_PRODUCT)
+            ->where('purpose_reference', $productCode)
+            ->where('status', 'paid')
+            ->exists();
+    }
+
+    protected static function planAccessErrorMessage(?string $key): string
+    {
+        return static::requiresSeparatePurchase($key)
+            ? 'This theme requires separate payment and cannot be assigned through a plan.'
+            : 'This theme requires a paid plan.';
+    }
+
+    protected static function tenantAccessErrorMessage(?string $key): string
+    {
+        return static::requiresSeparatePurchase($key)
+            ? 'This theme requires a separate one-time payment before it can be applied.'
+            : 'This theme requires an active paid plan.';
     }
 }

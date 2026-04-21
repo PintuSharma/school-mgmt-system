@@ -61,6 +61,12 @@ class PlanController extends Controller
         $features = collect($data['features'] ?? [])->filter()->values()->all();
         $defaultThemeKey = $data['default_theme_key'] ?? 'ocean';
 
+        if (SchoolThemeCatalog::requiresSeparatePurchase($defaultThemeKey)) {
+            throw ValidationException::withMessages([
+                'default_theme_key' => 'Separately paid themes cannot be bundled as a plan default.',
+            ]);
+        }
+
         if (SchoolThemeCatalog::requiresPaidPlan($defaultThemeKey) && (float) $data['price'] <= 0) {
             throw ValidationException::withMessages([
                 'default_theme_key' => 'Free plans cannot use a paid default theme.',
@@ -99,6 +105,12 @@ class PlanController extends Controller
 
         $features = collect($data['features'] ?? [])->filter()->values()->all();
         $defaultThemeKey = $data['default_theme_key'] ?? 'ocean';
+
+        if (SchoolThemeCatalog::requiresSeparatePurchase($defaultThemeKey)) {
+            throw ValidationException::withMessages([
+                'default_theme_key' => 'Separately paid themes cannot be bundled as a plan default.',
+            ]);
+        }
 
         if (SchoolThemeCatalog::requiresPaidPlan($defaultThemeKey) && (float) $data['price'] <= 0) {
             throw ValidationException::withMessages([

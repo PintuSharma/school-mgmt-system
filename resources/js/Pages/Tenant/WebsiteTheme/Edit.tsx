@@ -10,11 +10,22 @@ type ThemeSettingsForm = {
     theme_key: string;
 };
 
+type ThemeAccessState = {
+    is_unlocked: boolean;
+    requires_paid_plan: boolean;
+    requires_separate_payment: boolean;
+    checkout_url: string | null;
+    is_checkout_available: boolean;
+    payment_product_name: string | null;
+    payment_product_price: string | null;
+    payment_product_currency: string | null;
+};
+
 type Props = {
     settings: ThemeSettingsForm;
     themes: Record<string, string>;
     themePalettes: Record<string, ThemePalette>;
-    hasPaidThemeAccess: boolean;
+    themeAccess: Record<string, ThemeAccessState>;
     previewUrl: string;
 };
 
@@ -22,7 +33,7 @@ export default function WebsiteThemeEdit({
     settings,
     themes,
     themePalettes,
-    hasPaidThemeAccess,
+    themeAccess,
     previewUrl,
 }: Props) {
     const form = useForm<ThemeSettingsForm>(settings);
@@ -35,18 +46,51 @@ export default function WebsiteThemeEdit({
     const selectedTheme =
         themePalettes[form.data.theme_key] ?? fallbackTheme;
     const hasUnsavedChanges = form.data.theme_key !== settings.theme_key;
-    const selectedThemeRequiresPaidPlan = selectedTheme?.access === 'paid';
+    const themeStateFor = (themeKey: string): ThemeAccessState => {
+        const access = themeAccess[themeKey];
+
+        return {
+            is_unlocked: access?.is_unlocked ?? true,
+            requires_paid_plan: access?.requires_paid_plan ?? false,
+            requires_separate_payment:
+                access?.requires_separate_payment ?? false,
+            checkout_url: access?.checkout_url ?? null,
+            is_checkout_available: access?.is_checkout_available ?? false,
+            payment_product_name: access?.payment_product_name ?? null,
+            payment_product_price: access?.payment_product_price ?? null,
+            payment_product_currency:
+                access?.payment_product_currency ?? null,
+        };
+    };
+    const selectedThemeAccess = themeStateFor(form.data.theme_key);
+    const selectedThemeRequiresPaidPlan =
+        selectedThemeAccess.requires_paid_plan;
+    const selectedThemeRequiresSeparatePayment =
+        selectedThemeAccess.requires_separate_payment;
     const selectedThemeLocked =
-        selectedThemeRequiresPaidPlan && !hasPaidThemeAccess;
+        !selectedThemeAccess.is_unlocked &&
+        (selectedThemeRequiresPaidPlan ||
+            selectedThemeRequiresSeparatePayment);
+    const hasSeparatelyPaidThemes = Object.values(themeAccess).some(
+        (access) => access.requires_separate_payment,
+    );
 
     const selectTheme = (themeKey: string) => {
         form.setData('theme_key', themeKey);
     };
 
     const applyTheme = (themeKey: string) => {
-        const theme = themePalettes[themeKey];
+        const access = themeStateFor(themeKey);
 
-        if (theme?.access === 'paid' && !hasPaidThemeAccess) {
+        if (access.requires_separate_payment && !access.is_unlocked) {
+            if (access.checkout_url && typeof window !== 'undefined') {
+                window.location.assign(access.checkout_url);
+            }
+
+            return;
+        }
+
+        if (access.requires_paid_plan && !access.is_unlocked) {
             return;
         }
 
@@ -74,6 +118,46 @@ export default function WebsiteThemeEdit({
         url.searchParams.set('preview_theme', themeKey);
 
         return url.toString();
+    };
+
+    const buttonLabelFor = (
+        themeKey: string,
+        isLiveTheme: boolean,
+        active: boolean,
+    ) => {
+        const access = themeStateFor(themeKey);
+
+        if (access.requires_separate_payment && !access.is_unlocked) {
+            return access.is_checkout_available ? 'Buy theme' : 'Unavailable';
+        }
+
+        if (access.requires_paid_plan && !access.is_unlocked) {
+            return 'Paid plan required';
+        }
+
+        if (form.processing && active) {
+            return 'Applying...';
+        }
+
+        return isLiveTheme ? 'Live theme' : 'Apply theme';
+    };
+
+    const buttonDisabledFor = (themeKey: string) => {
+        const access = themeStateFor(themeKey);
+
+        if (form.processing) {
+            return true;
+        }
+
+        if (access.requires_separate_payment && !access.is_unlocked) {
+            return !access.is_checkout_available;
+        }
+
+        if (access.requires_paid_plan && !access.is_unlocked) {
+            return true;
+        }
+
+        return false;
     };
 
     return (
@@ -110,10 +194,13 @@ export default function WebsiteThemeEdit({
                                 </div>
                             )}
 
-                            {!hasPaidThemeAccess && (
+                            {hasSeparatelyPaidThemes && (
                                 <div className="alert alert-info mb-4">
-                                    Free plans can preview paid themes, but
-                                    applying them requires an active paid plan.
+                                    You can preview every theme first. Separately
+                                    paid themes open their own one-time payment
+                                    page when you try to apply them, and that
+                                    purchase stays separate from your school
+                                    plan.
                                 </div>
                             )}
 
@@ -127,11 +214,8 @@ export default function WebsiteThemeEdit({
                                             form.data.theme_key === value;
                                         const isLiveTheme =
                                             settings.theme_key === value;
-                                        const isPaidTheme =
-                                            palette.access === 'paid';
-                                        const locked =
-                                            isPaidTheme &&
-                                            !hasPaidThemeAccess;
+                                        const access = themeStateFor(value);
+                                        const isPaidTheme = palette.access === 'paid';
                                         const themeModule =
                                             resolveTenantTheme(value);
                                         const PreviewCard =
@@ -193,19 +277,15 @@ export default function WebsiteThemeEdit({
                                                                         value,
                                                                     )
                                                                 }
-                                                                disabled={
-                                                                    form.processing ||
-                                                                    locked
-                                                                }
+                                                                disabled={buttonDisabledFor(
+                                                                    value,
+                                                                )}
                                                             >
-                                                                {locked
-                                                                    ? 'Paid only'
-                                                                    : form.processing &&
-                                                                        active
-                                                                      ? 'Applying...'
-                                                                      : isLiveTheme
-                                                                        ? 'Live theme'
-                                                                        : 'Apply theme'}
+                                                                {buttonLabelFor(
+                                                                    value,
+                                                                    isLiveTheme,
+                                                                    active,
+                                                                )}
                                                             </button>
                                                             <a
                                                                 href={previewHrefFor(
@@ -218,6 +298,20 @@ export default function WebsiteThemeEdit({
                                                                 Preview
                                                             </a>
                                                         </div>
+                                                        {access.requires_separate_payment &&
+                                                        !access.is_unlocked &&
+                                                        access.payment_product_price &&
+                                                        access.payment_product_currency ? (
+                                                            <div className="mt-2 small text-muted">
+                                                                One-time unlock:{' '}
+                                                                {
+                                                                    access.payment_product_currency
+                                                                }{' '}
+                                                                {
+                                                                    access.payment_product_price
+                                                                }
+                                                            </div>
+                                                        ) : null}
                                                     </div>
                                                 </div>
                                             </div>
@@ -244,9 +338,9 @@ export default function WebsiteThemeEdit({
                                     </div>
                                     <div className="d-flex flex-column align-items-end gap-2">
                                         <span
-                                            className={`badge ${selectedThemeRequiresPaidPlan ? 'text-bg-dark' : 'text-bg-light border'}`}
+                                            className={`badge ${selectedTheme.access === 'paid' ? 'text-bg-dark' : 'text-bg-light border'}`}
                                         >
-                                            {selectedThemeRequiresPaidPlan
+                                            {selectedTheme.access === 'paid'
                                                 ? 'Paid theme'
                                                 : 'Free theme'}
                                         </span>
@@ -294,9 +388,25 @@ export default function WebsiteThemeEdit({
 
                             {selectedThemeLocked && (
                                 <div className="alert alert-warning py-2">
-                                    Upgrade to a paid plan to apply this theme.
+                                    {selectedThemeRequiresSeparatePayment
+                                        ? 'This theme is sold separately. Preview it anytime, then use the payment page to unlock and apply it for this school.'
+                                        : 'Upgrade to a paid plan to apply this theme.'}
                                 </div>
                             )}
+
+                            {selectedThemeRequiresSeparatePayment &&
+                            selectedThemeAccess.payment_product_price &&
+                            selectedThemeAccess.payment_product_currency ? (
+                                <div className="alert alert-light border py-2">
+                                    One-time unlock:{' '}
+                                    {
+                                        selectedThemeAccess.payment_product_currency
+                                    }{' '}
+                                    {selectedThemeAccess.payment_product_price}.
+                                    This purchase is separate from your school
+                                    plan.
+                                </div>
+                            ) : null}
 
                             <div className="d-grid gap-2">
                                 <a
@@ -319,14 +429,19 @@ export default function WebsiteThemeEdit({
                                     type="button"
                                     className="btn btn-primary"
                                     disabled={
-                                        form.processing || selectedThemeLocked
+                                        buttonDisabledFor(
+                                            form.data.theme_key,
+                                        )
                                     }
                                     onClick={(event) => {
                                         event.preventDefault();
                                         applyTheme(form.data.theme_key);
                                     }}
                                 >
-                                    {selectedThemeLocked
+                                    {selectedThemeRequiresSeparatePayment &&
+                                    !selectedThemeAccess.is_unlocked
+                                        ? 'Buy and apply theme'
+                                        : selectedThemeLocked
                                         ? 'Paid plan required'
                                         : form.processing
                                           ? 'Applying selected theme...'

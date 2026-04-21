@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Tenant;
 
 use App\Http\Controllers\Controller;
+use App\Models\Central\PaymentProduct;
 use App\Models\Tenant\CommunicationSetting;
 use App\Support\SchoolCommunicationSettings;
 use App\Support\SchoolThemeCatalog;
@@ -42,13 +43,38 @@ class WebsiteSettingsController extends Controller
         $tenant = tenant();
         abort_unless($tenant !== null, 404);
 
+        $themeAccess = collect(SchoolThemeCatalog::all())
+            ->mapWithKeys(function (array $theme) use ($tenant): array {
+                $themeKey = $theme['key'];
+                $productCode = SchoolThemeCatalog::paymentProductCode($themeKey);
+                $product = $productCode
+                    ? PaymentProduct::query()->where('code', $productCode)->first()
+                    : null;
+                $checkoutAvailable = SchoolThemeCatalog::requiresSeparatePurchase($themeKey)
+                    && $product?->is_active;
+
+                return [$themeKey => [
+                    'is_unlocked' => SchoolThemeCatalog::themeAccessibleForTenant($themeKey, $tenant),
+                    'requires_paid_plan' => SchoolThemeCatalog::requiresPaidPlan($themeKey),
+                    'requires_separate_payment' => SchoolThemeCatalog::requiresSeparatePurchase($themeKey),
+                    'checkout_url' => $checkoutAvailable
+                        ? route('tenant.payments.themes.show', ['themeKey' => $themeKey])
+                        : null,
+                    'is_checkout_available' => (bool) $checkoutAvailable,
+                    'payment_product_name' => $product?->name,
+                    'payment_product_price' => $product?->price,
+                    'payment_product_currency' => $product?->currency,
+                ]];
+            })
+            ->all();
+
         return Inertia::render('Tenant/WebsiteTheme/Edit', [
             'settings' => [
                 'theme_key' => $tenant->theme_key ?? 'ocean',
             ],
             'themes' => SchoolThemeCatalog::labels(),
             'themePalettes' => SchoolThemeCatalog::all(),
-            'hasPaidThemeAccess' => SchoolThemeCatalog::tenantHasPaidPlan($tenant),
+            'themeAccess' => $themeAccess,
             'previewUrl' => route('tenant.website.home'),
         ]);
     }

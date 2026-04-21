@@ -11,6 +11,7 @@ class PaymentProduct extends Model
     use HasFactory;
 
     public const STUDENT_ID_CARD_DOWNLOAD = 'student-id-card-download';
+    public const WEBSITE_THEME_LAVENDER = 'website-theme-lavender';
 
     protected $connection = 'central';
 

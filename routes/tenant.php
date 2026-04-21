@@ -98,6 +98,9 @@ Route::middleware([
         Route::get('payments/student-id-cards', [FeaturePaymentController::class, 'showStudentIdCheckout'])->middleware('permission:tenant.students.view,tenant')->name('tenant.payments.student-id-cards.show');
         Route::post('payments/student-id-cards/order', [FeaturePaymentController::class, 'createStudentIdOrder'])->middleware('permission:tenant.students.view,tenant')->name('tenant.payments.student-id-cards.order');
         Route::post('payments/student-id-cards/verify', [FeaturePaymentController::class, 'verifyStudentIdOrder'])->middleware('permission:tenant.students.view,tenant')->name('tenant.payments.student-id-cards.verify');
+        Route::get('payments/themes/{themeKey}', [FeaturePaymentController::class, 'showThemeCheckout'])->middleware('permission:tenant.website-settings.manage,tenant')->name('tenant.payments.themes.show');
+        Route::post('payments/themes/{themeKey}/order', [FeaturePaymentController::class, 'createThemeOrder'])->middleware('permission:tenant.website-settings.manage,tenant')->name('tenant.payments.themes.order');
+        Route::post('payments/themes/{themeKey}/verify', [FeaturePaymentController::class, 'verifyThemeOrder'])->middleware('permission:tenant.website-settings.manage,tenant')->name('tenant.payments.themes.verify');
         Route::get('staff', [StaffController::class, 'index'])->middleware('permission:tenant.staff.view,tenant')->name('tenant.staff.index');
         Route::get('staff/create', [StaffController::class, 'create'])->middleware('permission:tenant.staff.manage,tenant')->name('tenant.staff.create');
         Route::post('staff', [StaffController::class, 'store'])->middleware('permission:tenant.staff.manage,tenant')->name('tenant.staff.store');

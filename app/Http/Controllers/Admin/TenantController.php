@@ -147,7 +147,7 @@ class TenantController extends Controller
         ]);
 
         $plan = Plan::findOrFail($data['plan_id']);
-        SchoolThemeCatalog::ensureThemeAccessibleForPlan($data['theme_key'], $plan);
+        SchoolThemeCatalog::ensureThemeAssignableToTenant($data['theme_key'], $tenant, $plan);
         $domainInput = $this->tenantProvisioner->normalizeDomainInput($data['domain']);
         $domainRule = Rule::unique('domains', 'domain');
         $primaryDomain = $tenant->domains()->where('is_primary', true)->first() ?? $tenant->domains()->first();

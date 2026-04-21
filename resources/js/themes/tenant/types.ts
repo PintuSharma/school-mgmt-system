@@ -10,6 +10,8 @@ export type TenantThemeManifest = {
     name: string;
     description: string;
     access: 'free' | 'paid';
+    unlock_mode?: 'free' | 'plan' | 'product';
+    payment_product_code?: string | null;
     palette: {
         primary: string;
         secondary: string;
