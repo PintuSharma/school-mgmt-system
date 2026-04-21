@@ -22,6 +22,47 @@ export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
         '/gallery';
     const theme = resolveTenantTheme(school.theme.key);
     const HomeHero = theme.HomeHero;
+    const HomeSections = theme.HomeSections;
+
+    if (HomeSections) {
+        return (
+            <TenantWebsiteLayout
+                {...props}
+                eyebrow="School Website"
+                title={school.hero_title}
+                intro={school.hero_description}
+                heroContent={
+                    <HomeHero
+                        slides={school.hero_slides}
+                        primaryFallbackHref={
+                            props.authenticated
+                                ? props.links.dashboard
+                                : props.links.login
+                        }
+                        secondaryFallbackHref={contactHref}
+                        schoolName={school.short_name}
+                        schoolPhone={school.phone}
+                        schoolEmail={school.email}
+                        schoolLocation={school.location}
+                        schoolBoard={school.board}
+                        schoolHeroTitle={school.hero_title}
+                        schoolHeroDescription={school.hero_description}
+                        theme={school.theme}
+                        stats={sections.stats}
+                        authenticated={props.authenticated}
+                    />
+                }
+            >
+                <HomeSections
+                    school={school}
+                    sections={sections}
+                    page={props.page}
+                    links={props.links}
+                    authenticated={props.authenticated}
+                />
+            </TenantWebsiteLayout>
+        );
+    }
 
     return (
         <TenantWebsiteLayout
@@ -42,7 +83,11 @@ export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
                     schoolPhone={school.phone}
                     schoolEmail={school.email}
                     schoolLocation={school.location}
+                    schoolBoard={school.board}
+                    schoolHeroTitle={school.hero_title}
+                    schoolHeroDescription={school.hero_description}
                     theme={school.theme}
+                    stats={sections.stats}
                     authenticated={props.authenticated}
                 />
             }

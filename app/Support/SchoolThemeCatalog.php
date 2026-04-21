@@ -294,6 +294,7 @@ class SchoolThemeCatalog
             'forest',
             'royal',
             'lavender',
+            'edura',
             'rose',
         ];
     }

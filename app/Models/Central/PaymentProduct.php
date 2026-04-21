@@ -12,6 +12,7 @@ class PaymentProduct extends Model
 
     public const STUDENT_ID_CARD_DOWNLOAD = 'student-id-card-download';
     public const WEBSITE_THEME_LAVENDER = 'website-theme-lavender';
+    public const WEBSITE_THEME_EDURA = 'website-theme-edura';
 
     protected $connection = 'central';
 

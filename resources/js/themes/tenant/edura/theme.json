@@ -1,0 +1,15 @@
+{
+    "key": "edura",
+    "name": "Edura Academy",
+    "description": "A blue-white learning theme with a utility bar, search-first navigation, halo hero artwork, and course-style homepage sections.",
+    "access": "paid",
+    "unlock_mode": "product",
+    "payment_product_code": "website-theme-edura",
+    "palette": {
+        "primary": "#165dff",
+        "secondary": "#0e8cff",
+        "accent": "#eaf4ff",
+        "surface": "#f7fbff",
+        "ink": "#10213a"
+    }
+}

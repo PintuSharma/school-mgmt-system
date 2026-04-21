@@ -1,0 +1,154 @@
+import { cn } from '@/lib/utils';
+import { Link } from '@inertiajs/react';
+import {
+    ChevronDown,
+    LogIn,
+    Search,
+    Sparkles,
+} from 'lucide-react';
+import type { TenantThemeNavigationProps } from '../types';
+import manifest from './theme.json';
+
+const palette = manifest.palette;
+
+export default function EduraThemeNavigation({
+    page,
+    authenticated,
+    links,
+    language,
+    setLanguage,
+    mobile = false,
+}: TenantThemeNavigationProps) {
+    const portalHref = authenticated ? links.dashboard : links.login;
+
+    if (mobile) {
+        return (
+            <div className="mt-4 grid gap-3 rounded-[1.8rem] border border-[#d6e7ff] bg-white p-4 shadow-[0_24px_48px_-34px_rgba(13,63,145,0.35)] md:hidden">
+                <div className="flex items-center gap-3 rounded-full border border-[#dce9ff] bg-[#f7fbff] px-4 py-3 text-sm text-[#7a8ba7]">
+                    <span className="flex-1">Search school pages</span>
+                    <Search className="size-4 text-[#165dff]" />
+                </div>
+
+                <div className="inline-flex w-fit overflow-hidden rounded-full border border-[#dce9ff] bg-[#f4f9ff] p-1">
+                    {(['en', 'hi'] as const).map((option) => (
+                        <button
+                            key={option}
+                            type="button"
+                            className={cn(
+                                'rounded-full px-3 py-1 text-[11px] font-semibold tracking-[0.18em] uppercase transition',
+                                language === option
+                                    ? 'bg-[#165dff] text-white'
+                                    : 'text-[#56708e]',
+                            )}
+                            onClick={() => setLanguage(option)}
+                        >
+                            {option === 'en' ? 'Eng' : 'हिंदी'}
+                        </button>
+                    ))}
+                </div>
+
+                {page.nav.map((item, index) => (
+                    <Link
+                        key={item.key}
+                        href={item.href}
+                        className={cn(
+                            'flex items-center justify-between rounded-[1.25rem] px-4 py-3 text-sm font-medium transition',
+                            item.key === page.name
+                                ? 'bg-[#165dff] text-white'
+                                : 'bg-[#f7fbff] text-[#28405d] hover:bg-[#eef5ff]',
+                        )}
+                    >
+                        <span>{item.label}</span>
+                        {index < 4 && <ChevronDown className="size-4 opacity-70" />}
+                    </Link>
+                ))}
+
+                {!authenticated && (
+                    <Link
+                        href={links.login}
+                        className="inline-flex items-center justify-center gap-2 rounded-[1.25rem] border border-[#dce9ff] bg-white px-4 py-3 text-sm font-semibold text-[#1c3658]"
+                    >
+                        <LogIn className="size-4" />
+                        Login / Register
+                    </Link>
+                )}
+
+                <Link
+                    href={portalHref}
+                    className="inline-flex items-center justify-center gap-2 rounded-[1.25rem] px-4 py-3 text-sm font-semibold text-white shadow-[0_22px_40px_-26px_rgba(22,93,255,0.72)]"
+                    style={{
+                        background: `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
+                    }}
+                >
+                    <Sparkles className="size-4" />
+                    {authenticated ? 'Open Dashboard' : 'Contact us'}
+                </Link>
+            </div>
+        );
+    }
+
+    return (
+        <div className="hidden min-w-0 flex-1 items-center justify-end gap-4 lg:flex">
+            <nav className="flex min-w-0 flex-wrap items-center gap-1 xl:gap-2">
+                {page.nav.map((item, index) => (
+                    <Link
+                        key={item.key}
+                        href={item.href}
+                        className={cn(
+                            'inline-flex items-center gap-1 rounded-full px-3 py-2 text-sm font-medium transition xl:px-4',
+                            item.key === page.name
+                                ? 'bg-[#eef5ff] text-[#165dff]'
+                                : 'text-[#304560] hover:bg-[#f5f9ff] hover:text-[#10213a]',
+                        )}
+                    >
+                        <span>{item.label}</span>
+                        {index < 4 && <ChevronDown className="size-3.5 opacity-60" />}
+                    </Link>
+                ))}
+            </nav>
+
+            <div className="hidden min-w-[210px] items-center gap-3 rounded-full border border-[#dce9ff] bg-[#f8fbff] px-4 py-2.5 text-sm text-[#7a8ba7] xl:flex">
+                <span className="flex-1">Search for course...</span>
+                <Search className="size-4 text-[#165dff]" />
+            </div>
+
+            <div className="inline-flex overflow-hidden rounded-full border border-[#dce9ff] bg-[#f4f9ff] p-1">
+                {(['en', 'hi'] as const).map((option) => (
+                    <button
+                        key={option}
+                        type="button"
+                        className={cn(
+                            'rounded-full px-3 py-1 text-[11px] font-semibold tracking-[0.18em] uppercase transition',
+                            language === option
+                                ? 'bg-[#165dff] text-white'
+                                : 'text-[#56708e]',
+                        )}
+                        onClick={() => setLanguage(option)}
+                    >
+                        {option === 'en' ? 'Eng' : 'हिंदी'}
+                    </button>
+                ))}
+            </div>
+
+            {!authenticated && (
+                <Link
+                    href={links.login}
+                    className="text-sm font-semibold text-[#28405d] transition hover:text-[#165dff]"
+                >
+                    Login / Register
+                </Link>
+            )}
+
+            <Link
+                href={portalHref}
+                className="inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white shadow-[0_22px_40px_-26px_rgba(22,93,255,0.72)]"
+                style={{
+                    background: `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
+                }}
+            >
+                <Sparkles className="size-4" />
+                {authenticated ? 'Dashboard' : 'Contact Us'}
+            </Link>
+        </div>
+    );
+}

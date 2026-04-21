@@ -11,6 +11,7 @@ test('school theme catalog loads tenant themes from theme folders', function () 
         'forest',
         'royal',
         'lavender',
+        'edura',
         'rose',
     ]);
 
@@ -31,6 +32,18 @@ test('school theme catalog loads tenant themes from theme folders', function () 
     expect(SchoolThemeCatalog::paymentProductCode('lavender'))
         ->toBe('website-theme-lavender');
 
+    expect($themes['edura'])->toMatchArray([
+        'key' => 'edura',
+        'access' => 'paid',
+        'unlock_mode' => 'product',
+        'payment_product_code' => 'website-theme-edura',
+    ]);
+
+    expect(SchoolThemeCatalog::requiresPaidPlan('edura'))->toBeFalse();
+    expect(SchoolThemeCatalog::requiresSeparatePurchase('edura'))->toBeTrue();
+    expect(SchoolThemeCatalog::paymentProductCode('edura'))
+        ->toBe('website-theme-edura');
+
     expect($themes['royal']['description'])->not->toBe('');
 
     expect(SchoolThemeCatalog::labels())->toMatchArray([
@@ -39,6 +52,7 @@ test('school theme catalog loads tenant themes from theme folders', function () 
         'forest' => 'Forest Horizon (Free)',
         'royal' => 'Royal Glass (Free)',
         'lavender' => 'Lavender Learn (Paid)',
+        'edura' => 'Edura Academy (Paid)',
         'rose' => 'Rose Spotlight (Free)',
     ]);
 });

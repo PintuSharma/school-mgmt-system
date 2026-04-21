@@ -47,7 +47,11 @@ export type TenantThemeHomeHeroProps = {
     schoolPhone?: string;
     schoolEmail?: string;
     schoolLocation?: string;
+    schoolBoard?: string;
+    schoolHeroTitle?: string;
+    schoolHeroDescription?: string;
     theme: SchoolTheme;
+    stats?: SchoolWebsiteProps['sections']['stats'];
     authenticated: boolean;
 };
 
@@ -57,10 +61,19 @@ export type TenantThemePreviewProps = {
     onSelect: () => void;
 };
 
+export type TenantThemeHomeSectionsProps = {
+    school: SchoolWebsiteProps['school'];
+    sections: SchoolWebsiteProps['sections'];
+    page: SchoolWebsiteProps['page'];
+    links: SchoolWebsiteProps['links'];
+    authenticated: boolean;
+};
+
 export type TenantThemeModule = {
     manifest: TenantThemeManifest;
     Shell: React.ComponentType<TenantThemeLayoutProps>;
     Navigation: React.ComponentType<TenantThemeNavigationProps>;
     HomeHero: React.ComponentType<TenantThemeHomeHeroProps>;
     PreviewCard: React.ComponentType<TenantThemePreviewProps>;
+    HomeSections?: React.ComponentType<TenantThemeHomeSectionsProps>;
 };
