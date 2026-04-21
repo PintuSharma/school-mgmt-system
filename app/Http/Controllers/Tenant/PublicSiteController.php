@@ -47,6 +47,7 @@ class PublicSiteController extends Controller
     public function gallery(Request $request): Response
     {
         $page = $this->basePageProps($request, 'Gallery', 'School photos, videos, celebrations, and recent campus events.');
+        $previewThemeKey = $this->resolvePreviewThemeKey($request);
 
         return Inertia::render('tenant-website/gallery', array_merge($page, [
             'gallery' => [
@@ -62,7 +63,7 @@ class PublicSiteController extends Controller
                     ->orderBy('sort_order')
                     ->orderByDesc('id')
                     ->get()
-                    ->map(fn (GalleryEvent $event): array => $this->galleryEventCardPayload($event))
+                    ->map(fn (GalleryEvent $event): array => $this->galleryEventCardPayload($event, $previewThemeKey))
                     ->all(),
             ],
         ]));
@@ -88,10 +89,11 @@ class PublicSiteController extends Controller
         ]);
 
         $page = $this->basePageProps($request, 'Gallery', 'School photos, videos, celebrations, and recent campus events.');
+        $previewThemeKey = $this->resolvePreviewThemeKey($request);
 
         return Inertia::render('tenant-website/gallery-show', array_merge($page, [
             'gallery_event' => [
-                ...$this->galleryEventCardPayload($galleryEvent),
+                ...$this->galleryEventCardPayload($galleryEvent, $previewThemeKey),
                 'description' => $galleryEvent->description,
                 'media' => $galleryEvent->media->map(fn ($media): array => [
                     'id' => $media->id,
@@ -105,9 +107,9 @@ class PublicSiteController extends Controller
                     'created_at' => $comment->created_at?->format('d M Y h:i A'),
                 ])->values()->all(),
                 'interaction_urls' => [
-                    'like' => route('tenant.website.gallery.like', $galleryEvent),
-                    'comment' => route('tenant.website.gallery.comments.store', $galleryEvent),
-                    'share' => route('tenant.website.gallery.share', $galleryEvent),
+                    'like' => $this->previewAwareUrl(route('tenant.website.gallery.like', $galleryEvent), $previewThemeKey),
+                    'comment' => $this->previewAwareUrl(route('tenant.website.gallery.comments.store', $galleryEvent), $previewThemeKey),
+                    'share' => $this->previewAwareUrl(route('tenant.website.gallery.share', $galleryEvent), $previewThemeKey),
                 ],
             ],
         ]));
@@ -190,6 +192,18 @@ class PublicSiteController extends Controller
 
         if ($previewThemeKey !== null) {
             $website['school']['theme'] = SchoolThemeCatalog::resolve($previewThemeKey);
+            $website['sections']['recent_gallery_events'] = collect($website['sections']['recent_gallery_events'] ?? [])
+                ->map(function (array $event) use ($previewThemeKey): array {
+                    if (! isset($event['show_url'])) {
+                        return $event;
+                    }
+
+                    $event['show_url'] = $this->previewAwareUrl((string) $event['show_url'], $previewThemeKey);
+
+                    return $event;
+                })
+                ->values()
+                ->all();
         }
 
         $authenticated = Auth::guard('tenant')->check();
@@ -207,17 +221,7 @@ class PublicSiteController extends Controller
             'page' => [
                 'name' => $pageName,
                 'description' => $description,
-                'nav' => [
-                    ['label' => 'Home', 'href' => route('tenant.website.home'), 'key' => 'Home'],
-                    ['label' => 'About Us', 'href' => route('tenant.website.about'), 'key' => 'About Us'],
-                    ['label' => 'Academics', 'href' => route('tenant.website.academics'), 'key' => 'Academics'],
-                    ['label' => 'Admissions', 'href' => route('tenant.website.admissions'), 'key' => 'Admissions'],
-                    ['label' => 'Facilities', 'href' => route('tenant.website.facilities'), 'key' => 'Facilities'],
-                    ['label' => 'Gallery', 'href' => route('tenant.website.gallery'), 'key' => 'Gallery'],
-                    ['label' => 'Board Results', 'href' => route('tenant.website.board-results'), 'key' => 'Board Results'],
-                    ['label' => 'Blogs', 'href' => route('tenant.website.blogs'), 'key' => 'Blogs'],
-                    ['label' => 'Contact', 'href' => route('tenant.website.contact'), 'key' => 'Contact'],
-                ],
+                'nav' => $this->websiteNav($previewThemeKey),
             ],
         ];
     }
@@ -225,7 +229,7 @@ class PublicSiteController extends Controller
     /**
      * @return array<string, mixed>
      */
-    protected function galleryEventCardPayload(GalleryEvent $event): array
+    protected function galleryEventCardPayload(GalleryEvent $event, ?string $previewThemeKey = null): array
     {
         $event->loadMissing('media');
 
@@ -249,7 +253,25 @@ class PublicSiteController extends Controller
                 'media_type' => $media->media_type,
                 'file_url' => $media->file_url,
             ])->values()->all(),
-            'show_url' => route('tenant.website.gallery.show', $event),
+            'show_url' => $this->previewAwareUrl(route('tenant.website.gallery.show', $event), $previewThemeKey),
+        ];
+    }
+
+    /**
+     * @return array<int, array<string, string>>
+     */
+    protected function websiteNav(?string $previewThemeKey = null): array
+    {
+        return [
+            ['label' => 'Home', 'href' => $this->previewAwareUrl(route('tenant.website.home'), $previewThemeKey), 'key' => 'Home'],
+            ['label' => 'About Us', 'href' => $this->previewAwareUrl(route('tenant.website.about'), $previewThemeKey), 'key' => 'About Us'],
+            ['label' => 'Academics', 'href' => $this->previewAwareUrl(route('tenant.website.academics'), $previewThemeKey), 'key' => 'Academics'],
+            ['label' => 'Admissions', 'href' => $this->previewAwareUrl(route('tenant.website.admissions'), $previewThemeKey), 'key' => 'Admissions'],
+            ['label' => 'Facilities', 'href' => $this->previewAwareUrl(route('tenant.website.facilities'), $previewThemeKey), 'key' => 'Facilities'],
+            ['label' => 'Gallery', 'href' => $this->previewAwareUrl(route('tenant.website.gallery'), $previewThemeKey), 'key' => 'Gallery'],
+            ['label' => 'Board Results', 'href' => $this->previewAwareUrl(route('tenant.website.board-results'), $previewThemeKey), 'key' => 'Board Results'],
+            ['label' => 'Blogs', 'href' => $this->previewAwareUrl(route('tenant.website.blogs'), $previewThemeKey), 'key' => 'Blogs'],
+            ['label' => 'Contact', 'href' => $this->previewAwareUrl(route('tenant.website.contact'), $previewThemeKey), 'key' => 'Contact'],
         ];
     }
 
@@ -270,5 +292,16 @@ class PublicSiteController extends Controller
         return array_key_exists($themeKey, SchoolThemeCatalog::labels())
             ? $themeKey
             : null;
+    }
+
+    protected function previewAwareUrl(string $url, ?string $previewThemeKey): string
+    {
+        if ($previewThemeKey === null) {
+            return $url;
+        }
+
+        $separator = str_contains($url, '?') ? '&' : '?';
+
+        return $url.$separator.'preview_theme='.urlencode($previewThemeKey);
     }
 }

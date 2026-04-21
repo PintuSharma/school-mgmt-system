@@ -8,6 +8,7 @@ use App\Models\Tenant\BoardResult;
 use App\Support\BoardResultSpreadsheetImporter;
 use App\Support\MpdfHtmlWriter;
 use App\Support\RbseLiveResultService;
+use App\Support\SchoolThemeCatalog;
 use App\Support\SchoolWebsiteData;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -315,6 +316,12 @@ class BoardResultController extends Controller
 
         $host = $request->getHost();
         $website = $this->schoolWebsiteData->buildWebsite($host, $tenant);
+        $previewThemeKey = $this->resolvePreviewThemeKey($request);
+
+        if ($previewThemeKey !== null) {
+            $website['school']['theme'] = SchoolThemeCatalog::resolve($previewThemeKey);
+        }
+
         $form = [
             'board' => trim((string) $request->query('board', '')),
             'year' => trim((string) $request->query('year', '')),
@@ -385,7 +392,7 @@ class BoardResultController extends Controller
             'page' => [
                 'name' => 'Board Results',
                 'description' => 'Search school-wise board result records by board, year, class, and roll number.',
-                'nav' => $this->websiteNav(),
+                'nav' => $this->websiteNav($previewThemeKey),
             ],
             'form' => $form,
             'options' => $this->lookupOptions(),
@@ -1365,17 +1372,17 @@ class BoardResultController extends Controller
         }
     }
 
-    protected function websiteNav(): array
+    protected function websiteNav(?string $previewThemeKey = null): array
     {
         return [
-            ['label' => 'Home', 'href' => route('tenant.website.home'), 'key' => 'Home'],
-            ['label' => 'About Us', 'href' => route('tenant.website.about'), 'key' => 'About Us'],
-            ['label' => 'Academics', 'href' => route('tenant.website.academics'), 'key' => 'Academics'],
-            ['label' => 'Admissions', 'href' => route('tenant.website.admissions'), 'key' => 'Admissions'],
-            ['label' => 'Facilities', 'href' => route('tenant.website.facilities'), 'key' => 'Facilities'],
-            ['label' => 'Board Results', 'href' => route('tenant.website.board-results'), 'key' => 'Board Results'],
-            ['label' => 'Blogs', 'href' => route('tenant.website.blogs'), 'key' => 'Blogs'],
-            ['label' => 'Contact', 'href' => route('tenant.website.contact'), 'key' => 'Contact'],
+            ['label' => 'Home', 'href' => $this->previewAwareUrl(route('tenant.website.home'), $previewThemeKey), 'key' => 'Home'],
+            ['label' => 'About Us', 'href' => $this->previewAwareUrl(route('tenant.website.about'), $previewThemeKey), 'key' => 'About Us'],
+            ['label' => 'Academics', 'href' => $this->previewAwareUrl(route('tenant.website.academics'), $previewThemeKey), 'key' => 'Academics'],
+            ['label' => 'Admissions', 'href' => $this->previewAwareUrl(route('tenant.website.admissions'), $previewThemeKey), 'key' => 'Admissions'],
+            ['label' => 'Facilities', 'href' => $this->previewAwareUrl(route('tenant.website.facilities'), $previewThemeKey), 'key' => 'Facilities'],
+            ['label' => 'Board Results', 'href' => $this->previewAwareUrl(route('tenant.website.board-results'), $previewThemeKey), 'key' => 'Board Results'],
+            ['label' => 'Blogs', 'href' => $this->previewAwareUrl(route('tenant.website.blogs'), $previewThemeKey), 'key' => 'Blogs'],
+            ['label' => 'Contact', 'href' => $this->previewAwareUrl(route('tenant.website.contact'), $previewThemeKey), 'key' => 'Contact'],
         ];
     }
 
@@ -1483,5 +1490,35 @@ class BoardResultController extends Controller
         }
 
         return $user->hasRole('admin') || $user->can('tenant.board-results.manage');
+    }
+
+    protected function resolvePreviewThemeKey(Request $request): ?string
+    {
+        $themeKey = trim((string) $request->query('preview_theme', ''));
+
+        if ($themeKey === '') {
+            return null;
+        }
+
+        $user = $request->user('tenant');
+
+        if ($user === null || ! $user->can('tenant.website-settings.manage')) {
+            return null;
+        }
+
+        return array_key_exists($themeKey, SchoolThemeCatalog::labels())
+            ? $themeKey
+            : null;
+    }
+
+    protected function previewAwareUrl(string $url, ?string $previewThemeKey): string
+    {
+        if ($previewThemeKey === null) {
+            return $url;
+        }
+
+        $separator = str_contains($url, '?') ? '&' : '?';
+
+        return $url.$separator.'preview_theme='.urlencode($previewThemeKey);
     }
 }
