@@ -19,7 +19,41 @@ class Tenant extends BaseTenant implements TenantWithDatabase
 
     protected $casts = [
         'data' => 'array',
+        'latitude' => 'float',
+        'longitude' => 'float',
     ];
+
+    public static function getCustomColumns(): array
+    {
+        return [
+            'id',
+            'tenancy_db_name',
+            'name',
+            'plan',
+            'theme_key',
+            'address',
+            'board',
+            'latitude',
+            'longitude',
+            'principal',
+            'phone',
+            'email',
+            'slogan',
+            'established',
+            'overview',
+            'hero_title',
+            'hero_description',
+            'admission_note',
+            'logo_url',
+            'created_at',
+            'updated_at',
+        ];
+    }
+
+    public function displayName(): string
+    {
+        return (string) ($this->name ?? data_get($this->data, 'name') ?? $this->id);
+    }
 
     public function subscriptions(): HasMany
     {

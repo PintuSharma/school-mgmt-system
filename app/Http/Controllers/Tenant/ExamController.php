@@ -122,7 +122,7 @@ class ExamController extends Controller
         return Inertia::render('Tenant/Exams/Index', [
             'exams' => $exams,
             'date_sheet' => [
-                'school_name' => (string) (tenant()?->data['name'] ?? config('app.name')),
+                'school_name' => (string) (tenant()?->displayName() ?? config('app.name')),
                 'title_en' => 'Half-Yearly Examination Datesheet',
                 'title_hi' => 'अर्द्धवार्षिक परीक्षा समय सारणी',
                 'note_en' => 'Note: Classes 6, 7, 8 First Shift (10:30 AM to 01:00 PM), Classes 9, 11 First Shift (09:30 AM to 12:45 PM), Classes 10, 12 Second Shift (01:15 PM to 04:30 PM).',
@@ -322,7 +322,7 @@ class ExamController extends Controller
     protected function blankSeatingForm(): array
     {
         return [
-            'school_name' => (string) (tenant()?->data['name'] ?? config('app.name')),
+            'school_name' => (string) (tenant()?->displayName() ?? config('app.name')),
             'exam_name' => 'Final Exam',
             'skipped_roll_numbers' => '',
             'rooms' => [

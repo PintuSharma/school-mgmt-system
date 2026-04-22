@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\HandlesStoredImages;
 use App\Http\Controllers\Controller;
 use App\Models\Central\Plan;
+use App\Models\Central\SchoolWebsiteRequest;
 use App\Models\Central\Subscription;
 use App\Models\Central\Tenant;
 use App\Services\TenantProvisioner;
@@ -16,6 +18,8 @@ use Inertia\Inertia;
 
 class TenantController extends Controller
 {
+    use HandlesStoredImages;
+
     public function __construct(
         protected TenantProvisioner $tenantProvisioner,
     ) {}
@@ -23,6 +27,12 @@ class TenantController extends Controller
     public function index()
     {
         $tenants = Tenant::with('domains')->orderBy('created_at', 'desc')->get();
+        $websiteRequests = SchoolWebsiteRequest::query()
+            ->with('plan')
+            ->whereNull('approved_tenant_id')
+            ->latest()
+            ->limit(8)
+            ->get();
         $plansBySlug = Plan::pluck('name', 'slug');
         $themeLabels = SchoolThemeCatalog::labels();
 
@@ -30,12 +40,24 @@ class TenantController extends Controller
             'tenants' => $tenants->map(fn (Tenant $tenant) => [
                 'id' => $tenant->id,
                 'name' => $tenant->name ?? $tenant->id,
+                'logo_url' => $tenant->logo_url,
                 'created_at' => $tenant->created_at?->toDateTimeString(),
                 'domains' => $tenant->domains->pluck('domain'),
                 'database_name' => $tenant->getInternal('db_name'),
                 'plan' => ($plansBySlug[$tenant->plan ?? ''] ?? null)
                     ?? ($tenant->plan ?? null),
                 'theme' => $themeLabels[$tenant->theme_key ?? ''] ?? 'Default',
+            ]),
+            'websiteRequests' => $websiteRequests->map(fn (SchoolWebsiteRequest $websiteRequest) => [
+                'id' => $websiteRequest->id,
+                'school_name' => $websiteRequest->school_name,
+                'logo_url' => $websiteRequest->logo_url,
+                'requester_name' => $websiteRequest->requester_name,
+                'desired_domain' => $websiteRequest->desired_domain,
+                'plan_name' => $websiteRequest->plan?->name,
+                'status' => $websiteRequest->status,
+                'payment_status' => $websiteRequest->payment_status,
+                'created_at' => $websiteRequest->created_at?->toDateTimeString(),
             ]),
         ]);
     }
@@ -75,11 +97,14 @@ class TenantController extends Controller
             'tenant' => [
                 'id' => $tenant->id,
                 'name' => $tenant->name ?? $tenant->id,
+                'logo_url' => $tenant->logo_url,
                 'domain' => $tenant->domains->first()?->domain,
                 'database_name' => $tenant->getInternal('db_name'),
                 'plan_id' => $subscription?->plan_id,
                 'board' => $tenant->board ?? '',
-                'location' => $tenant->location ?? '',
+                'address' => $tenant->address ?? $tenant->location ?? '',
+                'latitude' => filled($tenant->latitude) ? (string) $tenant->latitude : '',
+                'longitude' => filled($tenant->longitude) ? (string) $tenant->longitude : '',
                 'principal' => $tenant->principal ?? '',
                 'phone' => $tenant->phone ?? '',
                 'email' => $tenant->email ?? '',
@@ -104,7 +129,9 @@ class TenantController extends Controller
             'domain' => 'required|string|max:255|unique:domains,domain',
             'plan_id' => 'required|exists:plans,id',
             'board' => 'nullable|string|max:255',
-            'location' => 'nullable|string|max:255',
+            'address' => 'nullable|string|max:1000',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
             'principal' => 'nullable|string|max:255',
             'phone' => 'nullable|string|max:255',
             'email' => 'nullable|email|max:255',
@@ -114,11 +141,20 @@ class TenantController extends Controller
             'hero_title' => 'nullable|string|max:255',
             'hero_description' => 'nullable|string|max:1000',
             'admission_note' => 'nullable|string|max:1000',
+            'logo' => 'nullable|file|image|mimes:jpg,jpeg,png,webp|max:5120',
             'theme_key' => 'required|string|in:'.implode(',', SchoolThemeCatalog::keys()),
         ]);
 
+        $uploadedLogo = $data['logo'] ?? null;
+        unset($data['logo']);
+
         $plan = Plan::query()->findOrFail($data['plan_id']);
         SchoolThemeCatalog::ensureThemeAccessibleForPlan($data['theme_key'], $plan);
+        $data['logo_url'] = $this->replaceStoredImage(
+            $uploadedLogo,
+            null,
+            'tenant-assets/'.trim((string) $data['slug'], '/').'/logos'
+        );
 
         $this->tenantProvisioner->provision($data);
 
@@ -133,7 +169,9 @@ class TenantController extends Controller
             'domain' => 'required|string|max:255',
             'plan_id' => 'required|exists:plans,id',
             'board' => 'nullable|string|max:255',
-            'location' => 'nullable|string|max:255',
+            'address' => 'nullable|string|max:1000',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
             'principal' => 'nullable|string|max:255',
             'phone' => 'nullable|string|max:255',
             'email' => 'nullable|email|max:255',
@@ -143,8 +181,12 @@ class TenantController extends Controller
             'hero_title' => 'nullable|string|max:255',
             'hero_description' => 'nullable|string|max:1000',
             'admission_note' => 'nullable|string|max:1000',
+            'logo' => 'nullable|file|image|mimes:jpg,jpeg,png,webp|max:5120',
             'theme_key' => 'required|string|in:'.implode(',', SchoolThemeCatalog::keys()),
         ]);
+
+        $uploadedLogo = $data['logo'] ?? null;
+        unset($data['logo']);
 
         $plan = Plan::findOrFail($data['plan_id']);
         SchoolThemeCatalog::ensureThemeAssignableToTenant($data['theme_key'], $tenant, $plan);
@@ -163,7 +205,10 @@ class TenantController extends Controller
         $tenant->plan = $plan->slug;
         $tenant->theme_key = $data['theme_key'];
         $tenant->board = $data['board'] ?? null;
-        $tenant->location = $data['location'] ?? null;
+        $tenant->address = $data['address'] ?? null;
+        $tenant->location = null;
+        $tenant->latitude = $this->normalizeCoordinate($data['latitude'] ?? null);
+        $tenant->longitude = $this->normalizeCoordinate($data['longitude'] ?? null);
         $tenant->principal = $data['principal'] ?? null;
         $tenant->phone = $data['phone'] ?? null;
         $tenant->email = $data['email'] ?? null;
@@ -173,6 +218,11 @@ class TenantController extends Controller
         $tenant->hero_title = $data['hero_title'] ?? null;
         $tenant->hero_description = $data['hero_description'] ?? null;
         $tenant->admission_note = $data['admission_note'] ?? null;
+        $tenant->logo_url = $this->replaceStoredImage(
+            $uploadedLogo,
+            $tenant->logo_url,
+            'tenant-assets/'.$tenant->id.'/logos'
+        );
         $tenant->save();
 
         $domain = $primaryDomain;
@@ -215,5 +265,14 @@ class TenantController extends Controller
     public function login(Request $request, Tenant $tenant)
     {
         return Redirect::away(TenantSuperAdminAccess::loginUrl($tenant, $request));
+    }
+
+    protected function normalizeCoordinate(mixed $value): ?float
+    {
+        if (! filled($value) || ! is_numeric($value)) {
+            return null;
+        }
+
+        return (float) $value;
     }
 }

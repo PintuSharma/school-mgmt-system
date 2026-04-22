@@ -424,8 +424,8 @@ class PosterController extends Controller
                 'template' => PosterTemplateCatalog::find($validated['template_key']),
             ],
             'meta' => [
-                'school_name' => tenant()?->data['name'] ?? tenant()?->id ?? config('app.name'),
-                'school_slogan' => tenant()?->data['slogan'] ?? null,
+                'school_name' => tenant()?->displayName() ?? config('app.name'),
+                'school_slogan' => tenant()?->slogan,
             ],
             'created_by' => $poster->exists ? $poster->created_by : $request->user('tenant')?->id,
             'updated_by' => $request->user('tenant')?->id,

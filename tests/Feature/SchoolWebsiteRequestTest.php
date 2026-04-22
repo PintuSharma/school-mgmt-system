@@ -6,7 +6,9 @@ use App\Models\Central\Tenant;
 use App\Models\User;
 use App\Services\TenantProvisioner;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 
 uses(RefreshDatabase::class);
@@ -14,6 +16,50 @@ uses(RefreshDatabase::class);
 beforeEach(function () {
     config()->set('services.godaddy.key', 'test-key');
     config()->set('services.godaddy.secret', 'test-secret');
+});
+
+test('school website request page shows created tenants for the map', function () {
+    Plan::create([
+        'name' => 'Launch',
+        'slug' => 'launch',
+        'price' => 49,
+        'description' => 'Starter plan',
+        'features' => ['Website', 'Portal'],
+        'is_active' => true,
+    ]);
+
+    DB::table('tenants')->insert([
+        'id' => 'sunrise-public-school',
+        'tenancy_db_name' => 'school_sunrise-public-school',
+        'data' => json_encode([
+            'name' => 'Sunrise Public School',
+            'address' => 'C-Scheme, Jaipur, Rajasthan',
+            'latitude' => 26.9124,
+            'longitude' => 75.7873,
+        ], JSON_THROW_ON_ERROR),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    $tenant = Tenant::query()->findOrFail('sunrise-public-school');
+
+    $tenant->domains()->create([
+        'domain' => 'sunrise.test',
+        'is_primary' => true,
+    ]);
+
+    $this->get(route('school-website-request.create'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('SchoolWebsiteRequests/Create')
+            ->has('tenants', 1)
+            ->where('tenants.0.name', 'Sunrise Public School')
+            ->where('tenants.0.domain', 'sunrise.test')
+            ->where('tenants.0.location', 'C-Scheme, Jaipur, Rajasthan')
+            ->where('tenants.0.lat', 26.9124)
+            ->where('tenants.0.lng', 75.7873)
+            ->where('tenants.0.website_url', 'http://sunrise.test'),
+        );
 });
 
 test('a visitor can submit a school website request with godaddy domain metadata', function () {
@@ -117,7 +163,7 @@ test('an admin can approve a school website request through the provisioner', fu
     $tenant = Tenant::createQuietly([
         'id' => 'green-valley-school',
         'tenancy_db_name' => 'school_green-valley-school',
-        'data' => ['name' => 'Green Valley School'],
+        'name' => 'Green Valley School',
     ]);
 
     $provisioner = Mockery::mock(TenantProvisioner::class);
@@ -126,6 +172,9 @@ test('an admin can approve a school website request through the provisioner', fu
         ->withArgs(function (array $payload, SchoolWebsiteRequest $requestModel, int $approvedBy) use ($websiteRequest, $user, $plan) {
             return $payload['slug'] === 'green-valley-school'
                 && (int) $payload['plan_id'] === $plan->id
+                && $payload['address'] === 'Near Fateh Sagar, Udaipur, Rajasthan'
+                && (string) $payload['latitude'] === '24.5854'
+                && (string) $payload['longitude'] === '73.7125'
                 && ($payload['domain_status_payload']['status'] ?? null) === 'available'
                 && $requestModel->is($websiteRequest)
                 && $approvedBy === $user->id;
@@ -150,7 +199,9 @@ test('an admin can approve a school website request through the provisioner', fu
         'plan_id' => $plan->id,
         'theme_key' => 'ocean',
         'board' => 'State Board',
-        'location' => 'Udaipur',
+        'address' => 'Near Fateh Sagar, Udaipur, Rajasthan',
+        'latitude' => '24.5854',
+        'longitude' => '73.7125',
         'principal' => 'Mrs. Patel',
         'phone' => '7777777777',
         'email' => 'office@greenvalley.edu',

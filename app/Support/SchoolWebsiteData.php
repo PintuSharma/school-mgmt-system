@@ -11,9 +11,7 @@ use Illuminate\Support\Str;
 
 class SchoolWebsiteData
 {
-    public function __construct(protected HomeSliderRepository $homeSliderRepository)
-    {
-    }
+    public function __construct(protected HomeSliderRepository $homeSliderRepository) {}
 
     /**
      * @return array<string, mixed>
@@ -41,13 +39,17 @@ class SchoolWebsiteData
             'hero_title' => $tenantName,
             'hero_description' => 'A complete school website for academics, campus life, admissions, and parent communication.',
             'admission_note' => 'Admissions are open for Nursery to Class XII. Visit the school office with previous records and identity documents.',
+            'logo_url' => null,
         ];
 
         $overrides = array_filter([
             'name' => $tenant->name ?? ($tenantData['name'] ?? null),
             'slogan' => $tenant->slogan ?? ($tenantData['slogan'] ?? null),
             'board' => $tenant->board ?? ($tenantData['board'] ?? null),
-            'location' => $tenant->location ?? ($tenantData['location'] ?? null),
+            'location' => $tenant->address
+                ?? ($tenantData['address'] ?? null)
+                ?? $tenant->location
+                ?? ($tenantData['location'] ?? null),
             'established' => $tenant->established ?? ($tenantData['established'] ?? null),
             'principal' => $tenant->principal ?? ($tenantData['principal'] ?? null),
             'phone' => $tenant->phone ?? ($tenantData['phone'] ?? null),
@@ -56,6 +58,7 @@ class SchoolWebsiteData
             'hero_title' => $tenant->hero_title ?? ($tenantData['hero_title'] ?? null),
             'hero_description' => $tenant->hero_description ?? ($tenantData['hero_description'] ?? null),
             'admission_note' => $tenant->admission_note ?? ($tenantData['admission_note'] ?? null),
+            'logo_url' => $tenant->logo_url ?? ($tenantData['logo_url'] ?? null),
         ], fn ($value) => filled($value));
 
         $profile = array_replace_recursive($profile, $overrides);
@@ -141,8 +144,8 @@ class SchoolWebsiteData
     }
 
     /**
-     * @param array<string, mixed> $profile
-     * @param array<string, mixed> $tenantData
+     * @param  array<string, mixed>  $profile
+     * @param  array<string, mixed>  $tenantData
      * @return array<int, array<string, string>>
      */
     protected function resolveStats(array $profile, array $tenantData): array
@@ -156,8 +159,8 @@ class SchoolWebsiteData
     }
 
     /**
-     * @param array<string, mixed> $profile
-     * @param array<string, mixed> $tenantData
+     * @param  array<string, mixed>  $profile
+     * @param  array<string, mixed>  $tenantData
      * @return array<int, string>
      */
     protected function resolveHighlights(array $profile, array $tenantData): array
@@ -170,8 +173,8 @@ class SchoolWebsiteData
     }
 
     /**
-     * @param array<string, mixed> $profile
-     * @param array<string, mixed> $tenantData
+     * @param  array<string, mixed>  $profile
+     * @param  array<string, mixed>  $tenantData
      * @return array<int, array<string, string>>
      */
     protected function resolvePrograms(array $profile, array $tenantData): array
@@ -184,8 +187,8 @@ class SchoolWebsiteData
     }
 
     /**
-     * @param array<string, mixed> $profile
-     * @param array<string, mixed> $tenantData
+     * @param  array<string, mixed>  $profile
+     * @param  array<string, mixed>  $tenantData
      * @return array<int, array<string, mixed>>
      */
     protected function resolveFacilities(array $profile, array $tenantData): array
@@ -262,7 +265,6 @@ class SchoolWebsiteData
     }
 
     /**
-     * @param mixed $highlights
      * @return array<int, string>
      */
     protected function normalizeFacilityHighlights(mixed $highlights): array
@@ -275,7 +277,6 @@ class SchoolWebsiteData
     }
 
     /**
-     * @param mixed $images
      * @return array<int, array<string, string>>
      */
     protected function normalizeFacilityImages(mixed $images): array
@@ -307,8 +308,8 @@ class SchoolWebsiteData
     }
 
     /**
-     * @param array<string, mixed> $profile
-     * @param array<string, mixed> $tenantData
+     * @param  array<string, mixed>  $profile
+     * @param  array<string, mixed>  $tenantData
      * @return array<int, string>
      */
     protected function resolveAnnouncements(array $profile, array $tenantData): array
@@ -321,8 +322,8 @@ class SchoolWebsiteData
     }
 
     /**
-     * @param array<string, mixed> $profile
-     * @param array<string, mixed> $tenantData
+     * @param  array<string, mixed>  $profile
+     * @param  array<string, mixed>  $tenantData
      * @return array<int, array<string, mixed>>
      */
     protected function resolveHeroSlides(array $profile, array $tenantData): array
@@ -349,7 +350,7 @@ class SchoolWebsiteData
     }
 
     /**
-     * @param array<string, mixed> $profile
+     * @param  array<string, mixed>  $profile
      * @return array<int, array<string, string>>
      */
     protected function resolveAdmissionSteps(array $profile): array
@@ -438,7 +439,7 @@ class SchoolWebsiteData
     }
 
     /**
-     * @param array<string, mixed> $profile
+     * @param  array<string, mixed>  $profile
      * @return array<int, string>
      */
     protected function resolveDocumentsRequired(array $profile): array
@@ -452,7 +453,7 @@ class SchoolWebsiteData
     }
 
     /**
-     * @param array<string, mixed> $profile
+     * @param  array<string, mixed>  $profile
      * @return array<int, array<string, string>>
      */
     protected function resolveBlogPosts(array $profile): array

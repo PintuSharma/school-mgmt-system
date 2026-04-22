@@ -45,8 +45,11 @@ export default function TenantCreate({
         slug: '',
         domain: '',
         plan_id: '',
+        logo: null as File | null,
         board: '',
-        location: '',
+        address: '',
+        latitude: '',
+        longitude: '',
         principal: '',
         phone: '',
         email: '',
@@ -71,8 +74,11 @@ export default function TenantCreate({
     const adminEmail = normalizedDomain
         ? `admin@${normalizedDomain}`
         : 'admin@school-domain';
-    const { loading: domainCheckLoading, result: domainCheckResult, refetch: refetchDomainCheck } =
-        useDomainCheck(form.data.domain);
+    const {
+        loading: domainCheckLoading,
+        result: domainCheckResult,
+        refetch: refetchDomainCheck,
+    } = useDomainCheck(form.data.domain);
     const domainCheckMatchesInput =
         domainCheckResult?.normalized_domain === normalizedDomain;
     const domainCanBeUsedForTenant =
@@ -80,10 +86,11 @@ export default function TenantCreate({
     const schoolStepComplete = Boolean(
         form.data.name && form.data.slug && form.data.plan_id,
     );
-    const domainStepComplete = Boolean(form.data.domain.trim())
-        && !domainCheckLoading
-        && domainCheckMatchesInput
-        && domainCanBeUsedForTenant;
+    const domainStepComplete =
+        Boolean(form.data.domain.trim()) &&
+        !domainCheckLoading &&
+        domainCheckMatchesInput &&
+        domainCanBeUsedForTenant;
     const readyToSubmit =
         schoolStepComplete && domainStepComplete && currentStep === 4;
     const firstError = getFirstError(form.errors);
@@ -124,7 +131,9 @@ export default function TenantCreate({
             return;
         }
 
-        form.post(admin.tenants.store().url);
+        form.post(admin.tenants.store().url, {
+            forceFormData: true,
+        });
     };
 
     return (
@@ -349,7 +358,8 @@ export default function TenantCreate({
                                 domainCheckMatchesInput &&
                                 domainCheckResult?.assigned_to_tenant ? (
                                     <div className="alert alert-danger mt-3 mb-0">
-                                        This domain is already assigned to another tenant in this system.
+                                        This domain is already assigned to
+                                        another tenant in this system.
                                     </div>
                                 ) : null}
                                 {form.data.domain.trim() &&
@@ -358,16 +368,21 @@ export default function TenantCreate({
                                 !domainCheckResult?.assigned_to_tenant &&
                                 !domainCanBeUsedForTenant ? (
                                     <div className="alert alert-warning mt-3 mb-0">
-                                        GoDaddy could not confirm this domain yet. Please use a valid domain or recheck before continuing.
+                                        GoDaddy could not confirm this domain
+                                        yet. Please use a valid domain or
+                                        recheck before continuing.
                                     </div>
                                 ) : null}
                                 {form.data.domain.trim() &&
                                 domainCheckMatchesInput &&
                                 !domainCheckLoading &&
-                                domainCheckResult?.status === 'not_configured' &&
+                                domainCheckResult?.status ===
+                                    'not_configured' &&
                                 !domainCheckResult?.assigned_to_tenant ? (
                                     <div className="alert alert-info mt-3 mb-0">
-                                        GoDaddy lookup is not configured, but you can still continue as long as this domain is not already used in this app.
+                                        GoDaddy lookup is not configured, but
+                                        you can still continue as long as this
+                                        domain is not already used in this app.
                                     </div>
                                 ) : null}
                             </div>
@@ -429,18 +444,83 @@ export default function TenantCreate({
                                 </div>
                                 <div className="mb-3">
                                     <label className="form-label">
-                                        Location
+                                        School address
                                     </label>
                                     <input
                                         className="form-control"
-                                        value={form.data.location}
+                                        value={form.data.address}
                                         onChange={(event) =>
                                             form.setData(
-                                                'location',
+                                                'address',
                                                 event.target.value,
                                             )
                                         }
+                                        placeholder="Near Main Bus Stand, Mandar, Sirohi, Rajasthan"
                                     />
+                                </div>
+                                <div className="row g-3">
+                                    <div className="col-md-6">
+                                        <label className="form-label">
+                                            Latitude
+                                        </label>
+                                        <input
+                                            className="form-control"
+                                            type="number"
+                                            step="any"
+                                            value={form.data.latitude}
+                                            onChange={(event) =>
+                                                form.setData(
+                                                    'latitude',
+                                                    event.target.value,
+                                                )
+                                            }
+                                            placeholder="26.9124"
+                                        />
+                                    </div>
+                                    <div className="col-md-6">
+                                        <label className="form-label">
+                                            Longitude
+                                        </label>
+                                        <input
+                                            className="form-control"
+                                            type="number"
+                                            step="any"
+                                            value={form.data.longitude}
+                                            onChange={(event) =>
+                                                form.setData(
+                                                    'longitude',
+                                                    event.target.value,
+                                                )
+                                            }
+                                            placeholder="75.7873"
+                                        />
+                                    </div>
+                                </div>
+                                <div className="form-text mb-3">
+                                    Optional map coordinates for the public
+                                    school network map and quick website launch
+                                    links.
+                                </div>
+                                <div className="mb-3">
+                                    <label className="form-label">
+                                        School logo
+                                    </label>
+                                    <input
+                                        className="form-control"
+                                        type="file"
+                                        accept="image/png,image/jpeg,image/jpg,image/webp"
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'logo',
+                                                event.target.files?.[0] ?? null,
+                                            )
+                                        }
+                                    />
+                                    <div className="form-text">
+                                        {form.data.logo
+                                            ? `Selected: ${form.data.logo.name}`
+                                            : 'Optional logo for the public school header and branding.'}
+                                    </div>
                                 </div>
                                 <div className="mb-3">
                                     <label className="form-label">
@@ -618,9 +698,20 @@ export default function TenantCreate({
                                         {selectedPlan?.name ?? 'Not selected'}
                                     </div>
                                     <div className="mt-1">
+                                        <strong>Address:</strong>{' '}
+                                        {form.data.address || 'Not set'}
+                                    </div>
+                                    <div className="mt-1">
                                         <strong>Theme:</strong>{' '}
                                         {themes[form.data.theme_key] ??
                                             'Not selected'}
+                                    </div>
+                                    <div className="mt-1">
+                                        <strong>Coordinates:</strong>{' '}
+                                        {form.data.latitude &&
+                                        form.data.longitude
+                                            ? `${form.data.latitude}, ${form.data.longitude}`
+                                            : 'Not set'}
                                     </div>
                                 </div>
                             </div>
@@ -641,8 +732,9 @@ export default function TenantCreate({
                                     className="btn btn-primary flex-fill"
                                     onClick={goNext}
                                     disabled={
-                                        form.processing
-                                        || (currentStep === 2 && !domainStepComplete)
+                                        form.processing ||
+                                        (currentStep === 2 &&
+                                            !domainStepComplete)
                                     }
                                 >
                                     Next step

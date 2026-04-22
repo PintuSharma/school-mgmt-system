@@ -75,7 +75,7 @@ class HandleInertiaRequests extends Middleware
 
         return [
             'id' => $tenant->id,
-            'name' => $tenant->data['name'] ?? $tenant->id,
+            'name' => $tenant->displayName(),
             'features' => TenantFeatureAccess::featuresForTenant($tenant),
         ];
     }

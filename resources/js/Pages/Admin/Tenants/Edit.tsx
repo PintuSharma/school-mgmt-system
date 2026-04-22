@@ -10,11 +10,14 @@ type Props = {
     tenant: {
         id: string;
         name: string;
+        logo_url: string | null;
         domain: string | null;
         database_name: string | null;
         plan_id: number | null;
         board: string;
-        location: string;
+        address: string;
+        latitude: string;
+        longitude: string;
         principal: string;
         phone: string;
         email: string;
@@ -33,10 +36,13 @@ type Props = {
 export default function TenantEdit({ tenant, plans, themes }: Props) {
     const form = useForm({
         name: tenant.name,
+        logo: null as File | null,
         domain: tenant.domain ?? '',
         plan_id: tenant.plan_id ? String(tenant.plan_id) : '',
         board: tenant.board ?? '',
-        location: tenant.location ?? '',
+        address: tenant.address ?? '',
+        latitude: tenant.latitude ?? '',
+        longitude: tenant.longitude ?? '',
         principal: tenant.principal ?? '',
         phone: tenant.phone ?? '',
         email: tenant.email ?? '',
@@ -48,8 +54,11 @@ export default function TenantEdit({ tenant, plans, themes }: Props) {
         admission_note: tenant.admission_note ?? '',
         theme_key: tenant.theme_key ?? 'ocean',
     });
-    const { loading: domainCheckLoading, result: domainCheckResult, refetch: refetchDomainCheck } =
-        useDomainCheck(form.data.domain);
+    const {
+        loading: domainCheckLoading,
+        result: domainCheckResult,
+        refetch: refetchDomainCheck,
+    } = useDomainCheck(form.data.domain);
 
     return (
         <div className="row">
@@ -71,6 +80,9 @@ export default function TenantEdit({ tenant, plans, themes }: Props) {
                             event.preventDefault();
                             form.patch(
                                 admin.tenants.update({ tenant: tenant.id }).url,
+                                {
+                                    forceFormData: true,
+                                },
                             );
                         }}
                     >
@@ -116,6 +128,32 @@ export default function TenantEdit({ tenant, plans, themes }: Props) {
                             />
                         </div>
                         <div className="mb-3">
+                            <label className="form-label">School logo</label>
+                            <input
+                                className="form-control"
+                                type="file"
+                                accept="image/png,image/jpeg,image/jpg,image/webp"
+                                onChange={(event) =>
+                                    form.setData(
+                                        'logo',
+                                        event.target.files?.[0] ?? null,
+                                    )
+                                }
+                            />
+                            <div className="form-text">
+                                {form.data.logo
+                                    ? `Selected: ${form.data.logo.name}`
+                                    : 'Upload a new logo to refresh the public school branding.'}
+                            </div>
+                            {tenant.logo_url ? (
+                                <img
+                                    src={tenant.logo_url}
+                                    alt={tenant.name}
+                                    className="mt-3 h-16 rounded border bg-white object-contain p-2"
+                                />
+                            ) : null}
+                        </div>
+                        <div className="mb-3">
                             <label className="form-label">Plan</label>
                             <select
                                 className="form-select"
@@ -144,14 +182,57 @@ export default function TenantEdit({ tenant, plans, themes }: Props) {
                             />
                         </div>
                         <div className="mb-3">
-                            <label className="form-label">Location</label>
+                            <label className="form-label">School address</label>
                             <input
                                 className="form-control"
-                                value={form.data.location}
+                                value={form.data.address}
                                 onChange={(event) =>
-                                    form.setData('location', event.target.value)
+                                    form.setData('address', event.target.value)
                                 }
+                                placeholder="Near Main Bus Stand, Mandar, Sirohi, Rajasthan"
                             />
+                        </div>
+                        <div className="row g-3">
+                            <div className="col-md-6">
+                                <div className="mb-3">
+                                    <label className="form-label">
+                                        Latitude
+                                    </label>
+                                    <input
+                                        className="form-control"
+                                        type="number"
+                                        step="any"
+                                        value={form.data.latitude}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'latitude',
+                                                event.target.value,
+                                            )
+                                        }
+                                        placeholder="26.9124"
+                                    />
+                                </div>
+                            </div>
+                            <div className="col-md-6">
+                                <div className="mb-3">
+                                    <label className="form-label">
+                                        Longitude
+                                    </label>
+                                    <input
+                                        className="form-control"
+                                        type="number"
+                                        step="any"
+                                        value={form.data.longitude}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'longitude',
+                                                event.target.value,
+                                            )
+                                        }
+                                        placeholder="75.7873"
+                                    />
+                                </div>
+                            </div>
                         </div>
                         <div className="mb-3">
                             <label className="form-label">Principal</label>

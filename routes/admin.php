@@ -39,9 +39,9 @@ Route::middleware(['web', 'central.domain', 'auth'])
             abort(403);
         })->name('dashboard');
         Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
-        Route::get('school-website-requests', [SchoolWebsiteRequestController::class, 'index'])->middleware('permission:admin.school-website-requests.manage')->name('school-website-requests.index');
-        Route::get('school-website-requests/{schoolWebsiteRequest}/edit', [SchoolWebsiteRequestController::class, 'edit'])->middleware('permission:admin.school-website-requests.manage')->name('school-website-requests.edit');
-        Route::post('school-website-requests/{schoolWebsiteRequest}/approve', [SchoolWebsiteRequestController::class, 'approve'])->middleware('permission:admin.school-website-requests.manage')->name('school-website-requests.approve');
+        Route::get('school-website-requests', [SchoolWebsiteRequestController::class, 'index'])->middleware('role_or_permission:super-admin|admin.school-website-requests.manage')->name('school-website-requests.index');
+        Route::get('school-website-requests/{schoolWebsiteRequest}/edit', [SchoolWebsiteRequestController::class, 'edit'])->middleware('role_or_permission:super-admin|admin.school-website-requests.manage')->name('school-website-requests.edit');
+        Route::post('school-website-requests/{schoolWebsiteRequest}/approve', [SchoolWebsiteRequestController::class, 'approve'])->middleware('role_or_permission:super-admin|admin.school-website-requests.manage')->name('school-website-requests.approve');
         Route::get('announcements', [AnnouncementController::class, 'index'])->middleware('permission:admin.announcements.manage')->name('announcements.index');
         Route::post('announcements', [AnnouncementController::class, 'store'])->middleware('permission:admin.announcements.manage')->name('announcements.store');
         Route::get('e-content', [EContentController::class, 'index'])->middleware('permission:admin.e-content.manage')->name('e-content.index');

@@ -603,7 +603,7 @@ class FeeController extends Controller
         $tenant = tenant();
 
         return [
-            'school_name' => $tenant?->data['name'] ?? config('app.name'),
+            'school_name' => $tenant?->displayName() ?? config('app.name'),
             'receipt_number' => $fee->receipt_number ?: 'PENDING',
             'student_name' => trim(($fee->student?->first_name ?? '').' '.($fee->student?->last_name ?? '')),
             'admission_number' => $fee->student?->admission_number,

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\HandlesStoredImages;
 use App\Http\Controllers\Controller;
 use App\Models\Central\Plan;
 use App\Models\Central\SchoolWebsiteRequest;
@@ -16,6 +17,8 @@ use Inertia\Response;
 
 class SchoolWebsiteRequestController extends Controller
 {
+    use HandlesStoredImages;
+
     public function __construct(
         protected TenantProvisioner $tenantProvisioner,
         protected GoDaddyDomainService $goDaddyDomainService,
@@ -35,6 +38,7 @@ class SchoolWebsiteRequestController extends Controller
                 'requester_name' => $websiteRequest->requester_name,
                 'requester_email' => $websiteRequest->requester_email,
                 'school_name' => $websiteRequest->school_name,
+                'logo_url' => $websiteRequest->logo_url,
                 'location' => $websiteRequest->location,
                 'desired_domain' => $websiteRequest->desired_domain,
                 'plan_name' => $websiteRequest->plan?->name,
@@ -65,6 +69,7 @@ class SchoolWebsiteRequestController extends Controller
                 'school_phone' => $schoolWebsiteRequest->school_phone,
                 'board' => $schoolWebsiteRequest->board,
                 'location' => $schoolWebsiteRequest->location,
+                'logo_url' => $schoolWebsiteRequest->logo_url,
                 'desired_domain' => $schoolWebsiteRequest->desired_domain,
                 'plan_id' => $schoolWebsiteRequest->plan_id,
                 'theme_key' => $schoolWebsiteRequest->theme_key,
@@ -78,7 +83,9 @@ class SchoolWebsiteRequestController extends Controller
                 'plan_id' => $schoolWebsiteRequest->plan_id,
                 'theme_key' => $schoolWebsiteRequest->theme_key ?: 'ocean',
                 'board' => $schoolWebsiteRequest->board,
-                'location' => $schoolWebsiteRequest->location,
+                'address' => $schoolWebsiteRequest->location,
+                'latitude' => '',
+                'longitude' => '',
                 'phone' => $schoolWebsiteRequest->school_phone,
                 'email' => $schoolWebsiteRequest->school_email ?: $schoolWebsiteRequest->requester_email,
                 'tenant_admin_email' => $schoolWebsiteRequest->school_email ?: $schoolWebsiteRequest->requester_email,
@@ -112,7 +119,9 @@ class SchoolWebsiteRequestController extends Controller
             'plan_id' => 'required|exists:plans,id',
             'theme_key' => 'required|string|in:'.implode(',', SchoolThemeCatalog::keys()),
             'board' => 'nullable|string|max:255',
-            'location' => 'nullable|string|max:255',
+            'address' => 'nullable|string|max:1000',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
             'principal' => 'nullable|string|max:255',
             'phone' => 'nullable|string|max:255',
             'email' => 'nullable|email|max:255',
@@ -122,19 +131,36 @@ class SchoolWebsiteRequestController extends Controller
             'hero_title' => 'nullable|string|max:255',
             'hero_description' => 'nullable|string|max:1000',
             'admission_note' => 'nullable|string|max:1000',
+            'logo' => 'nullable|file|image|mimes:jpg,jpeg,png,webp|max:5120',
             'tenant_admin_name' => 'nullable|string|max:255',
             'tenant_admin_email' => 'nullable|email|max:255',
             'tenant_admin_password' => 'nullable|string|max:255',
         ]);
 
+        $uploadedLogo = $data['logo'] ?? null;
+        unset($data['logo']);
+
         $plan = Plan::query()->findOrFail($data['plan_id']);
         SchoolThemeCatalog::ensureThemeAccessibleForPlan($data['theme_key'], $plan);
 
+        $requestLogoUrl = $this->replaceStoredImage(
+            $uploadedLogo,
+            $schoolWebsiteRequest->logo_url,
+            'school-website-requests/logos'
+        );
+
         $domainStatus = $this->goDaddyDomainService->inspect($data['domain']);
         $schoolWebsiteRequest->update(
-            $this->goDaddyDomainService->toPersistenceAttributes($domainStatus)
+            [
+                ...$this->goDaddyDomainService->toPersistenceAttributes($domainStatus),
+                'logo_url' => $requestLogoUrl,
+            ]
         );
         $data['domain_status_payload'] = $domainStatus;
+        $data['logo_url'] = $this->copyStoredImage(
+            $requestLogoUrl,
+            'tenant-assets/'.trim((string) $data['slug'], '/').'/logos'
+        );
 
         $tenant = $this->tenantProvisioner->provision($data, $schoolWebsiteRequest, $request->user()?->id);
 

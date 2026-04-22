@@ -113,6 +113,7 @@ export type SchoolProfile = {
     name: string;
     short_name: string;
     slogan: string;
+    logo_url: string | null;
     board: string;
     location: string;
     established: string;

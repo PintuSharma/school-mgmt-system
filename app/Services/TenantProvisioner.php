@@ -46,8 +46,10 @@ class TenantProvisioner
                 'name' => $data['name'],
                 'plan' => $plan->slug,
                 'theme_key' => $themeKey,
+                'address' => $data['address'] ?? $data['location'] ?? null,
                 'board' => $data['board'] ?? null,
-                'location' => $data['location'] ?? null,
+                'latitude' => $this->normalizeCoordinate($data['latitude'] ?? null),
+                'longitude' => $this->normalizeCoordinate($data['longitude'] ?? null),
                 'principal' => $data['principal'] ?? null,
                 'phone' => $data['phone'] ?? null,
                 'email' => $data['email'] ?? null,
@@ -57,6 +59,7 @@ class TenantProvisioner
                 'hero_title' => $data['hero_title'] ?? null,
                 'hero_description' => $data['hero_description'] ?? null,
                 'admission_note' => $data['admission_note'] ?? null,
+                'logo_url' => $data['logo_url'] ?? null,
             ]);
 
             $tenant->domains()->create([
@@ -136,6 +139,15 @@ class TenantProvisioner
         return config('tenancy.database.prefix', 'school_')
             .$slug
             .config('tenancy.database.suffix', '');
+    }
+
+    protected function normalizeCoordinate(mixed $value): ?float
+    {
+        if (! filled($value) || ! is_numeric($value)) {
+            return null;
+        }
+
+        return (float) $value;
     }
 
     protected function cleanupFailedProvisioning(?Tenant $tenant): void

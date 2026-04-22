@@ -53,7 +53,7 @@ class SchoolChatController extends Controller
 
             return [
                 'tenant_id' => $tenant->id,
-                'tenant_name' => $tenant->data['name'] ?? $tenant->id,
+                'tenant_name' => $tenant->displayName(),
                 'tenant_domain' => $tenant->domains->first()?->domain,
                 'last_message' => $lastMessage?->body,
                 'last_message_at' => $lastMessage?->created_at?->toDateTimeString(),
@@ -64,7 +64,7 @@ class SchoolChatController extends Controller
         return Inertia::render('Admin/Chat/Index', [
             'selectedTenant' => $selectedTenant ? [
                 'id' => $selectedTenant->id,
-                'name' => $selectedTenant->data['name'] ?? $selectedTenant->id,
+                'name' => $selectedTenant->displayName(),
                 'domain' => $selectedTenant->domains->first()?->domain,
             ] : null,
             'conversations' => $conversationSummaries,

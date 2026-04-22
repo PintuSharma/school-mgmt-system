@@ -28,6 +28,7 @@ type Props = {
         school_phone: string | null;
         board: string | null;
         location: string | null;
+        logo_url: string | null;
         desired_domain: string | null;
         plan_id: number | null;
         theme_key: string | null;
@@ -41,7 +42,9 @@ type Props = {
         plan_id: number | null;
         theme_key: string;
         board: string | null;
-        location: string | null;
+        address: string | null;
+        latitude: string;
+        longitude: string;
         phone: string | null;
         email: string | null;
         tenant_admin_email: string;
@@ -79,7 +82,9 @@ export default function SchoolWebsiteRequestEdit({
               : '',
         theme_key: defaults.theme_key || Object.keys(themes)[0] || 'ocean',
         board: defaults.board ?? '',
-        location: defaults.location ?? '',
+        address: defaults.address ?? '',
+        latitude: defaults.latitude ?? '',
+        longitude: defaults.longitude ?? '',
         principal: '',
         phone: defaults.phone ?? '',
         email: defaults.email ?? '',
@@ -89,6 +94,7 @@ export default function SchoolWebsiteRequestEdit({
         hero_title: defaults.hero_title ?? '',
         hero_description: defaults.hero_description ?? '',
         admission_note: '',
+        logo: null as File | null,
         tenant_admin_name: defaults.tenant_admin_name ?? '',
         tenant_admin_email: defaults.tenant_admin_email ?? '',
         tenant_admin_password: 'password',
@@ -101,8 +107,11 @@ export default function SchoolWebsiteRequestEdit({
         form.data.slug,
         databaseTemplate.suffix,
     );
-    const { loading: domainCheckLoading, result: domainCheckResult, refetch: refetchDomainCheck } =
-        useDomainCheck(form.data.domain);
+    const {
+        loading: domainCheckLoading,
+        result: domainCheckResult,
+        refetch: refetchDomainCheck,
+    } = useDomainCheck(form.data.domain);
 
     return (
         <div className="row g-4">
@@ -159,7 +168,7 @@ export default function SchoolWebsiteRequestEdit({
                             {request.desired_domain ?? 'Not provided'}
                         </div>
                         <div className="mb-2 text-sm text-[var(--dashboard-heading)]">
-                            <strong>Location:</strong>{' '}
+                            <strong>School address:</strong>{' '}
                             {request.location ?? 'Not provided'}
                         </div>
                         <div className="mb-2 text-sm text-[var(--dashboard-heading)]">
@@ -174,6 +183,19 @@ export default function SchoolWebsiteRequestEdit({
                                 <div className="text-sm text-[var(--dashboard-heading)]">
                                     {request.message}
                                 </div>
+                            </div>
+                        )}
+
+                        {request.logo_url && (
+                            <div className="mt-3 rounded-[20px] border border-[var(--dashboard-line)] bg-white/70 p-3">
+                                <div className="mb-2 text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
+                                    Submitted logo
+                                </div>
+                                <img
+                                    src={request.logo_url}
+                                    alt={request.school_name}
+                                    className="h-16 rounded-[16px] border border-[var(--dashboard-line)] bg-white object-contain p-2"
+                                />
                             </div>
                         )}
 
@@ -197,6 +219,9 @@ export default function SchoolWebsiteRequestEdit({
                             event.preventDefault();
                             form.post(
                                 `/admin/school-website-requests/${request.id}/approve`,
+                                {
+                                    forceFormData: true,
+                                },
                             );
                         }}
                     >
@@ -318,17 +343,75 @@ export default function SchoolWebsiteRequestEdit({
                             </div>
                             <div className="col-md-6">
                                 <label className={labelClassName}>
-                                    Location
+                                    School address
                                 </label>
                                 <input
                                     className={inputClassName}
-                                    value={form.data.location}
+                                    value={form.data.address}
                                     onChange={(event) =>
                                         form.setData(
-                                            'location',
+                                            'address',
                                             event.target.value,
                                         )
                                     }
+                                    placeholder="Near Main Bus Stand, Mandar, Sirohi, Rajasthan"
+                                />
+                            </div>
+                            <div className="col-md-6">
+                                <label className={labelClassName}>
+                                    School logo
+                                </label>
+                                <input
+                                    className={inputClassName}
+                                    type="file"
+                                    accept="image/png,image/jpeg,image/jpg,image/webp"
+                                    onChange={(event) =>
+                                        form.setData(
+                                            'logo',
+                                            event.target.files?.[0] ?? null,
+                                        )
+                                    }
+                                />
+                                <div className="mt-2 text-xs text-[var(--dashboard-muted)]">
+                                    {form.data.logo
+                                        ? `Selected: ${form.data.logo.name}`
+                                        : 'Upload a new logo now or keep the submitted one.'}
+                                </div>
+                            </div>
+                            <div className="col-md-6">
+                                <label className={labelClassName}>
+                                    Latitude
+                                </label>
+                                <input
+                                    className={inputClassName}
+                                    type="number"
+                                    step="any"
+                                    value={form.data.latitude}
+                                    onChange={(event) =>
+                                        form.setData(
+                                            'latitude',
+                                            event.target.value,
+                                        )
+                                    }
+                                    placeholder="26.9124"
+                                />
+                            </div>
+                            <div className="col-md-6">
+                                <label className={labelClassName}>
+                                    Longitude
+                                </label>
+                                <input
+                                    className={inputClassName}
+                                    type="number"
+                                    step="any"
+                                    value={form.data.longitude}
+                                    onChange={(event) =>
+                                        form.setData(
+                                            'longitude',
+                                            event.target.value,
+                                        )
+                                    }
+                                    placeholder="75.7873"
                                 />
                             </div>
                             <div className="col-md-6">

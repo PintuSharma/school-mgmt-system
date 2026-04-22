@@ -10,6 +10,7 @@ type WebsiteRequest = {
     requester_name: string;
     requester_email: string;
     school_name: string;
+    logo_url: string | null;
     location: string | null;
     desired_domain: string | null;
     plan_name: string | null;
@@ -43,7 +44,24 @@ export default function SchoolWebsiteRequestIndex({ requests }: Props) {
 
                         <DataTable
                             columns={[
-                                { label: 'School', key: 'school_name' },
+                                {
+                                    label: 'School',
+                                    key: 'school_name',
+                                    render: (request: WebsiteRequest) => (
+                                        <div className="flex items-center gap-3">
+                                            {request.logo_url ? (
+                                                <img
+                                                    src={request.logo_url}
+                                                    alt={request.school_name}
+                                                    className="size-10 rounded-xl border border-[var(--dashboard-line)] bg-white object-contain p-1"
+                                                />
+                                            ) : null}
+                                            <div className="font-medium text-[var(--dashboard-heading)]">
+                                                {request.school_name}
+                                            </div>
+                                        </div>
+                                    ),
+                                },
                                 {
                                     label: 'Requester',
                                     key: 'requester_name',
@@ -69,10 +87,12 @@ export default function SchoolWebsiteRequestIndex({ requests }: Props) {
                                     render: (request: WebsiteRequest) => (
                                         <div>
                                             <div className="font-medium text-[var(--dashboard-heading)]">
-                                                {request.plan_name || 'Not selected'}
+                                                {request.plan_name ||
+                                                    'Not selected'}
                                             </div>
                                             <div className="text-xs text-[var(--dashboard-muted)]">
-                                                Payment: {request.payment_status}
+                                                Payment:{' '}
+                                                {request.payment_status}
                                             </div>
                                         </div>
                                     ),

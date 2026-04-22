@@ -37,8 +37,9 @@ export default function EduraThemeShell({
     const admissionsHref =
         page.nav.find((item) => item.key === 'Admissions')?.href ?? links.login;
     const officeHours =
-        Object.entries(sections.contact_hours).find(([, value]) => value)?.[1] ??
-        'Mon - Sat 8:00 - 15:00';
+        Object.entries(sections.contact_hours).find(
+            ([, value]) => value,
+        )?.[1] ?? 'Mon - Sat 8:00 - 15:00';
     const footerStory = resolveFooterStory(
         school.admission_note,
         school.overview,
@@ -101,15 +102,17 @@ export default function EduraThemeShell({
                         <div className="inline-flex items-center gap-2 text-white/78">
                             <span>Follow Us:</span>
                             <span className="inline-flex gap-1">
-                                {[Facebook, Instagram, Twitter].map((Icon, index) => (
-                                    <Link
-                                        key={index}
-                                        href={contactHref}
-                                        className="inline-flex size-5 items-center justify-center rounded-full bg-white/10 text-white/86 transition hover:bg-white/18"
-                                    >
-                                        <Icon className="size-3" />
-                                    </Link>
-                                ))}
+                                {[Facebook, Instagram, Twitter].map(
+                                    (Icon, index) => (
+                                        <Link
+                                            key={index}
+                                            href={contactHref}
+                                            className="inline-flex size-5 items-center justify-center rounded-full bg-white/10 text-white/86 transition hover:bg-white/18"
+                                        >
+                                            <Icon className="size-3" />
+                                        </Link>
+                                    ),
+                                )}
                             </span>
                         </div>
                         <Link
@@ -135,8 +138,16 @@ export default function EduraThemeShell({
                                     background: `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
                                 }}
                             >
-                                <span className="inline-flex size-9 items-center justify-center rounded-full bg-white/18">
-                                    <GraduationCap className="size-5" />
+                                <span className="inline-flex size-9 items-center justify-center overflow-hidden rounded-full bg-white/18">
+                                    {school.logo_url ? (
+                                        <img
+                                            src={school.logo_url}
+                                            alt={school.short_name}
+                                            className="h-full w-full bg-white object-contain p-1"
+                                        />
+                                    ) : (
+                                        <GraduationCap className="size-5" />
+                                    )}
                                 </span>
                                 <div className="min-w-0">
                                     <div className="truncate text-xl font-black tracking-[-0.03em] uppercase">
@@ -237,7 +248,10 @@ export default function EduraThemeShell({
                                         School Snapshot
                                     </div>
                                     <div className="mt-4 space-y-4">
-                                        <InfoRow label="Board" value={school.board} />
+                                        <InfoRow
+                                            label="Board"
+                                            value={school.board}
+                                        />
                                         <InfoRow
                                             label="Location"
                                             value={school.location}
@@ -246,7 +260,10 @@ export default function EduraThemeShell({
                                             label="Established"
                                             value={school.established}
                                         />
-                                        <InfoRow label="Principal" value={school.principal} />
+                                        <InfoRow
+                                            label="Principal"
+                                            value={school.principal}
+                                        />
                                     </div>
                                 </div>
                             </div>
@@ -319,7 +336,9 @@ export default function EduraThemeShell({
                                     variant="outline"
                                     className="h-12 rounded-xl border-white/22 bg-white/10 px-6 text-sm font-semibold text-white hover:bg-white/18"
                                 >
-                                    <Link href={contactHref}>Contact school</Link>
+                                    <Link href={contactHref}>
+                                        Contact school
+                                    </Link>
                                 </Button>
                             </div>
                         </div>

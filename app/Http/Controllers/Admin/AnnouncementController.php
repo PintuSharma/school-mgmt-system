@@ -50,7 +50,7 @@ class AnnouncementController extends Controller
             ],
             'schools' => $tenants->map(fn (Tenant $tenant): array => [
                 'id' => $tenant->id,
-                'name' => $tenant->data['name'] ?? $tenant->id,
+                'name' => $tenant->displayName(),
                 'domain' => $tenant->domains->pluck('domain')->first(),
                 'email' => $this->schoolEmail($tenant),
                 'phone' => $this->schoolPhone($tenant),
@@ -146,7 +146,7 @@ class AnnouncementController extends Controller
             'recipient_key' => 'school-'.$tenant->id,
             'recipient_type' => 'school',
             'recipient_id' => $tenant->id,
-            'name' => $tenant->data['name'] ?? $tenant->id,
+            'name' => $tenant->displayName(),
             'email' => $this->schoolEmail($tenant),
             'phone' => $this->schoolPhone($tenant),
             'whatsapp_phone' => $this->schoolWhatsappPhone($tenant),
@@ -155,19 +155,17 @@ class AnnouncementController extends Controller
 
     protected function schoolEmail(Tenant $tenant): ?string
     {
-        return $tenant->data['email']
-            ?? null;
+        return filled($tenant->email) ? (string) $tenant->email : null;
     }
 
     protected function schoolPhone(Tenant $tenant): ?string
     {
-        return $tenant->data['phone'] ?? null;
+        return filled($tenant->phone) ? (string) $tenant->phone : null;
     }
 
     protected function schoolWhatsappPhone(Tenant $tenant): ?string
     {
-        return $tenant->data['phone']
-            ?? null;
+        return $this->schoolPhone($tenant);
     }
 
     /**

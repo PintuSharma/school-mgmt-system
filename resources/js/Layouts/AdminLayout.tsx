@@ -28,6 +28,7 @@ const navLinks = [
         href: '/admin/school-website-requests',
         label: 'Website Requests',
         icon: Globe2,
+        roles: ['super-admin'],
         permissions: ['admin.school-website-requests.manage'],
     },
     {

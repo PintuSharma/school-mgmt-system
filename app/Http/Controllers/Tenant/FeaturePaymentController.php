@@ -37,9 +37,9 @@ class FeaturePaymentController extends Controller
                 'settings' => $product->settings ?? [],
             ],
             'tenant' => [
-                'name' => $tenant->data['name'] ?? $tenant->id,
-                'email' => $tenant->data['email'] ?? null,
-                'phone' => $tenant->data['phone'] ?? null,
+                'name' => $tenant->displayName(),
+                'email' => $tenant->email,
+                'phone' => $tenant->phone,
             ],
             'is_unlocked' => $isUnlocked,
             'gateway' => [
@@ -77,9 +77,9 @@ class FeaturePaymentController extends Controller
                 'settings' => $product->settings ?? [],
             ],
             'tenant' => [
-                'name' => $tenant->data['name'] ?? $tenant->id,
-                'email' => $tenant->data['email'] ?? null,
-                'phone' => $tenant->data['phone'] ?? null,
+                'name' => $tenant->displayName(),
+                'email' => $tenant->email,
+                'phone' => $tenant->phone,
             ],
             'is_unlocked' => SchoolThemeCatalog::themeAccessibleForTenant($themeKey, $tenant),
             'gateway' => [

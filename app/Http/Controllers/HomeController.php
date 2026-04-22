@@ -44,8 +44,8 @@ class HomeController
             'context' => $isTenant ? 'tenant' : 'central',
             'school' => $isTenant ? [
                 'id' => $tenant->id,
-                'name' => $tenant->data['name'] ?? $tenant->id,
-                'plan' => $tenant->data['plan'] ?? null,
+                'name' => $tenant->displayName(),
+                'plan' => $tenant->plan ?? null,
                 'domain' => $host,
                 'profile' => $this->schoolWebsiteData->buildProfile($host, $tenant),
             ] : null,

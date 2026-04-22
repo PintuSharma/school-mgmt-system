@@ -68,10 +68,10 @@ class ReportController extends Controller
             ->get()
             ->map(fn (Tenant $tenant) => [
                 'id' => $tenant->id,
-                'name' => $tenant->data['name'] ?? $tenant->id,
+                'name' => $tenant->displayName(),
                 'domain' => $tenant->domains->first()?->domain,
                 'created_at' => $tenant->created_at?->toDateString(),
-                'plan' => $tenant->data['plan'] ?? null,
+                'plan' => $tenant->plan ?? null,
             ]);
 
         return Inertia::render('Admin/Reports/Index', [
@@ -183,7 +183,7 @@ class ReportController extends Controller
 
     protected function schoolName(PaymentTransaction $transaction): string
     {
-        return $transaction->tenant?->data['name']
+        return $transaction->tenant?->displayName()
             ?? $transaction->schoolWebsiteRequest?->school_name
             ?? $transaction->purchaser_name
             ?? 'Unknown school';

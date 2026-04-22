@@ -100,7 +100,10 @@ export default function ThemeShell({
 
     return (
         <div
-            className={cn('min-h-screen overflow-x-hidden text-slate-900', config?.pageClassName)}
+            className={cn(
+                'min-h-screen overflow-x-hidden text-slate-900',
+                config?.pageClassName,
+            )}
             style={
                 config?.pageStyle ?? {
                     backgroundImage: `radial-gradient(circle at top left, ${school.theme.accent}, transparent 22%), linear-gradient(180deg, #ffffff 0%, ${school.theme.surface} 58%, #ffffff 100%)`,
@@ -111,7 +114,7 @@ export default function ThemeShell({
 
             <header
                 className={cn(
-                    'sticky top-0 z-40 border-b border-black/5 bg-white/85 backdrop-blur overflow-x-hidden',
+                    'sticky top-0 z-40 overflow-x-hidden border-b border-black/5 bg-white/85 backdrop-blur',
                     config?.headerClassName,
                 )}
             >
@@ -119,11 +122,11 @@ export default function ThemeShell({
                     <div className="flex items-center justify-between gap-4 sm:gap-6">
                         <Link
                             href={page.nav[0]?.href ?? '/'}
-                            className="flex flex-shrink-0 items-center gap-2 sm:gap-2.5 min-w-0"
+                            className="flex min-w-0 flex-shrink-0 items-center gap-2 sm:gap-2.5"
                         >
                             <span
                                 className={cn(
-                                    'inline-flex size-9 sm:size-10 flex-shrink-0 items-center justify-center rounded-xl text-white shadow-lg',
+                                    'inline-flex size-9 flex-shrink-0 items-center justify-center overflow-hidden rounded-xl text-white shadow-lg sm:size-10',
                                     config?.brandMarkClassName,
                                 )}
                                 style={
@@ -132,9 +135,17 @@ export default function ThemeShell({
                                     }
                                 }
                             >
-                                <GraduationCap className="size-4 sm:size-5" />
+                                {school.logo_url ? (
+                                    <img
+                                        src={school.logo_url}
+                                        alt={school.short_name}
+                                        className="h-full w-full bg-white object-contain p-1.5"
+                                    />
+                                ) : (
+                                    <GraduationCap className="size-4 sm:size-5" />
+                                )}
                             </span>
-                            <div className="min-w-0 flex-shrink-0 hidden sm:block">
+                            <div className="hidden min-w-0 flex-shrink-0 sm:block">
                                 <div
                                     className={cn(
                                         'truncate text-xs font-bold tracking-wider text-slate-700 uppercase',
@@ -158,7 +169,7 @@ export default function ThemeShell({
                         <button
                             type="button"
                             className={cn(
-                                'md:hidden rounded-lg border border-black/10 p-2 hover:bg-slate-50',
+                                'rounded-lg border border-black/10 p-2 hover:bg-slate-50 md:hidden',
                                 config?.mobileMenuButtonClassName,
                             )}
                             onClick={() => setMenuOpen((value) => !value)}
@@ -190,12 +201,12 @@ export default function ThemeShell({
                         <section className="relative overflow-hidden">
                             <div className="mx-auto w-full max-w-7xl gap-10 px-3 py-12 sm:px-5 md:grid md:grid-cols-[1.15fr_0.85fr]">
                                 <div>
-                                    <div className="grid gap-4 grid-cols-2 sm:grid-cols-2 lg:grid-cols-4">
+                                    <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                                         {sections.stats.map((item) => (
                                             <Card
                                                 key={item.label}
                                                 className={cn(
-                                                    'rounded-[28px] border-white/70 bg-white/90 px-4 py-4 sm:px-5 sm:py-5 shadow-sm',
+                                                    'rounded-[28px] border-white/70 bg-white/90 px-4 py-4 shadow-sm sm:px-5 sm:py-5',
                                                     config?.statCardClassName,
                                                 )}
                                             >
@@ -209,7 +220,7 @@ export default function ThemeShell({
                                                 </div>
                                                 <div
                                                     className={cn(
-                                                        'mt-2 text-2xl sm:text-3xl font-semibold',
+                                                        'mt-2 text-2xl font-semibold sm:text-3xl',
                                                         config?.statValueClassName,
                                                     )}
                                                 >
@@ -222,13 +233,13 @@ export default function ThemeShell({
 
                                 <Card
                                     className={cn(
-                                        'overflow-hidden rounded-[32px] border-white/70 bg-white/92 p-0 shadow-xl mt-6 md:mt-0',
+                                        'mt-6 overflow-hidden rounded-[32px] border-white/70 bg-white/92 p-0 shadow-xl md:mt-0',
                                         config?.heroInfoCardClassName,
                                     )}
                                 >
                                     <div
                                         className={cn(
-                                            'px-6 py-6 sm:px-8 sm:py-7 text-white',
+                                            'px-6 py-6 text-white sm:px-8 sm:py-7',
                                             config?.heroInfoHeaderClassName,
                                         )}
                                         style={
@@ -247,7 +258,7 @@ export default function ThemeShell({
                                         </div>
                                         <div
                                             className={cn(
-                                                'mt-3 text-xl sm:text-2xl font-semibold',
+                                                'mt-3 text-xl font-semibold sm:text-2xl',
                                                 config?.heroInfoTitleClassName,
                                             )}
                                         >
@@ -308,7 +319,9 @@ export default function ThemeShell({
                                                     'text-sm font-semibold',
                                                     config?.announcementTitleClassName,
                                                 )}
-                                                style={{ color: school.theme.ink }}
+                                                style={{
+                                                    color: school.theme.ink,
+                                                }}
                                             >
                                                 Latest Announcements
                                             </div>
@@ -328,8 +341,7 @@ export default function ThemeShell({
                                                                     config?.announcementIconClassName,
                                                                 )}
                                                                 style={
-                                                                    config?.announcementIconStyle ??
-                                                                    {
+                                                                    config?.announcementIconStyle ?? {
                                                                         backgroundColor:
                                                                             school
                                                                                 .theme
@@ -339,7 +351,9 @@ export default function ThemeShell({
                                                             >
                                                                 <ArrowRight className="size-3.5" />
                                                             </span>
-                                                            <span className="break-words">{item}</span>
+                                                            <span className="break-words">
+                                                                {item}
+                                                            </span>
                                                         </div>
                                                     ),
                                                 )}
@@ -356,7 +370,7 @@ export default function ThemeShell({
                             <div>
                                 <div
                                     className={cn(
-                                        'inline-flex rounded-full border border-white/70 px-3 py-2 sm:px-4 sm:py-2 text-xs font-semibold tracking-[0.24em] uppercase',
+                                        'inline-flex rounded-full border border-white/70 px-3 py-2 text-xs font-semibold tracking-[0.24em] uppercase sm:px-4 sm:py-2',
                                         config?.eyebrowClassName,
                                     )}
                                     style={
@@ -370,7 +384,7 @@ export default function ThemeShell({
                                 </div>
                                 <h1
                                     className={cn(
-                                        'mt-6 max-w-3xl text-3xl sm:text-4xl font-semibold tracking-tight sm:text-5xl',
+                                        'mt-6 max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl sm:text-5xl',
                                         config?.titleClassName,
                                     )}
                                 >
@@ -390,7 +404,7 @@ export default function ThemeShell({
                                         asChild
                                         size="lg"
                                         className={cn(
-                                            'border-0 text-white text-sm sm:text-base',
+                                            'border-0 text-sm text-white sm:text-base',
                                             config?.primaryButtonClassName,
                                         )}
                                         style={
@@ -426,12 +440,12 @@ export default function ThemeShell({
                                     </Button>
                                 </div>
 
-                                <div className="mt-10 grid gap-4 grid-cols-2 sm:grid-cols-2 lg:grid-cols-4">
+                                <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                                     {sections.stats.map((item) => (
                                         <Card
                                             key={item.label}
                                             className={cn(
-                                                'rounded-[28px] border-white/70 bg-white/90 px-4 py-4 sm:px-5 sm:py-5 shadow-sm',
+                                                'rounded-[28px] border-white/70 bg-white/90 px-4 py-4 shadow-sm sm:px-5 sm:py-5',
                                                 config?.statCardClassName,
                                             )}
                                         >
@@ -445,7 +459,7 @@ export default function ThemeShell({
                                             </div>
                                             <div
                                                 className={cn(
-                                                    'mt-2 text-2xl sm:text-3xl font-semibold',
+                                                    'mt-2 text-2xl font-semibold sm:text-3xl',
                                                     config?.statValueClassName,
                                                 )}
                                             >
@@ -458,13 +472,13 @@ export default function ThemeShell({
 
                             <Card
                                 className={cn(
-                                    'overflow-hidden rounded-[32px] border-white/70 bg-white/92 p-0 shadow-xl mt-6 md:mt-0',
+                                    'mt-6 overflow-hidden rounded-[32px] border-white/70 bg-white/92 p-0 shadow-xl md:mt-0',
                                     config?.heroInfoCardClassName,
                                 )}
                             >
                                 <div
                                     className={cn(
-                                        'px-6 py-6 sm:px-8 sm:py-7 text-white',
+                                        'px-6 py-6 text-white sm:px-8 sm:py-7',
                                         config?.heroInfoHeaderClassName,
                                     )}
                                     style={
@@ -483,7 +497,7 @@ export default function ThemeShell({
                                     </div>
                                     <div
                                         className={cn(
-                                            'mt-3 text-xl sm:text-2xl font-semibold',
+                                            'mt-3 text-xl font-semibold sm:text-2xl',
                                             config?.heroInfoTitleClassName,
                                         )}
                                     >
@@ -535,7 +549,8 @@ export default function ThemeShell({
                                             config?.announcementCardClassName,
                                         )}
                                         style={{
-                                            backgroundColor: school.theme.surface,
+                                            backgroundColor:
+                                                school.theme.surface,
                                         }}
                                     >
                                         <div
@@ -563,8 +578,7 @@ export default function ThemeShell({
                                                                 config?.announcementIconClassName,
                                                             )}
                                                             style={
-                                                                config?.announcementIconStyle ??
-                                                                {
+                                                                config?.announcementIconStyle ?? {
                                                                     backgroundColor:
                                                                         school
                                                                             .theme
@@ -574,7 +588,9 @@ export default function ThemeShell({
                                                         >
                                                             <ArrowRight className="size-3.5" />
                                                         </span>
-                                                        <span className="break-words">{item}</span>
+                                                        <span className="break-words">
+                                                            {item}
+                                                        </span>
                                                     </div>
                                                 ),
                                             )}
@@ -624,7 +640,7 @@ export default function ThemeShell({
                                 </div>
                                 <h2
                                     className={cn(
-                                        'mt-4 text-2xl sm:text-3xl font-semibold',
+                                        'mt-4 text-2xl font-semibold sm:text-3xl',
                                         config?.ctaTitleClassName,
                                     )}
                                     style={{ color: school.theme.ink }}
@@ -644,7 +660,7 @@ export default function ThemeShell({
                                     <Button
                                         asChild
                                         className={cn(
-                                            'border-0 text-white text-sm sm:text-base',
+                                            'border-0 text-sm text-white sm:text-base',
                                             config?.ctaPrimaryButtonClassName,
                                         )}
                                         style={
@@ -681,7 +697,7 @@ export default function ThemeShell({
                             </div>
                             <div
                                 className={cn(
-                                    'px-5 py-8 sm:px-8 sm:py-10 text-white',
+                                    'px-5 py-8 text-white sm:px-8 sm:py-10',
                                     config?.ctaRightClassName,
                                 )}
                                 style={{
@@ -699,17 +715,23 @@ export default function ThemeShell({
                                 </div>
                                 <div className="mt-6 space-y-4">
                                     <InfoRow
-                                        inverted={config?.contactInfoInverted ?? true}
+                                        inverted={
+                                            config?.contactInfoInverted ?? true
+                                        }
                                         label="Phone"
                                         value={school.phone}
                                     />
                                     <InfoRow
-                                        inverted={config?.contactInfoInverted ?? true}
+                                        inverted={
+                                            config?.contactInfoInverted ?? true
+                                        }
                                         label="Email"
                                         value={school.email}
                                     />
                                     <InfoRow
-                                        inverted={config?.contactInfoInverted ?? true}
+                                        inverted={
+                                            config?.contactInfoInverted ?? true
+                                        }
                                         label="Office Hours"
                                         value={
                                             sections.contact_hours[
@@ -718,7 +740,9 @@ export default function ThemeShell({
                                         }
                                     />
                                     <InfoRow
-                                        inverted={config?.contactInfoInverted ?? true}
+                                        inverted={
+                                            config?.contactInfoInverted ?? true
+                                        }
                                         label="Location"
                                         value={school.location}
                                     />
@@ -731,7 +755,7 @@ export default function ThemeShell({
 
             <footer
                 className={cn(
-                    'border-t border-black/5 bg-white/85 overflow-x-hidden',
+                    'overflow-x-hidden border-t border-black/5 bg-white/85',
                     config?.footerClassName,
                 )}
             >
@@ -747,7 +771,7 @@ export default function ThemeShell({
                         </div>
                         <div
                             className={cn(
-                                'text-slate-600 text-xs sm:text-sm',
+                                'text-xs text-slate-600 sm:text-sm',
                                 config?.footerMetaClassName,
                             )}
                         >
@@ -765,7 +789,7 @@ export default function ThemeShell({
                                 key={item.key}
                                 href={item.href}
                                 className={cn(
-                                    'text-xs sm:text-sm text-slate-600 hover:text-slate-950 break-words',
+                                    'text-xs break-words text-slate-600 hover:text-slate-950 sm:text-sm',
                                     config?.footerLinkClassName,
                                 )}
                             >
@@ -817,11 +841,11 @@ function DefaultThemeNavigation({
 }: TenantThemeNavigationProps) {
     if (mobile) {
         return (
-            <div className="mt-4 grid gap-1 rounded-2xl border border-slate-200 bg-white p-3 overflow-x-hidden">
+            <div className="mt-4 grid gap-1 overflow-x-hidden rounded-2xl border border-slate-200 bg-white p-3">
                 <button
                     type="button"
                     className={cn(
-                        'inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-semibold uppercase text-slate-900 transition hover:bg-white hover:text-slate-950 shadow-sm',
+                        'inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-900 uppercase shadow-sm transition hover:bg-white hover:text-slate-950',
                         language === 'en'
                             ? 'bg-slate-950 text-white hover:bg-slate-900'
                             : 'bg-slate-100 text-slate-900',
@@ -860,10 +884,10 @@ function DefaultThemeNavigation({
                             key={item.key}
                             href={item.href}
                             className={cn(
-                                'px-2 py-1.5 rounded-full transition whitespace-nowrap text-xs sm:text-sm',
+                                'rounded-full px-2 py-1.5 text-xs whitespace-nowrap transition sm:text-sm',
                                 isActive
-                                    ? 'bg-slate-100 text-slate-950 font-semibold'
-                                    : 'text-slate-600 hover:text-slate-950 hover:bg-slate-50',
+                                    ? 'bg-slate-100 font-semibold text-slate-950'
+                                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950',
                             )}
                         >
                             {item.label}
@@ -876,8 +900,10 @@ function DefaultThemeNavigation({
                 <button
                     type="button"
                     className={cn(
-                        'inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-semibold uppercase text-slate-900 transition hover:bg-white hover:text-slate-950 shadow-sm',
-                        language === 'en' ? 'bg-slate-950 text-white hover:bg-slate-900' : 'bg-slate-100 text-slate-900',
+                        'inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-900 uppercase shadow-sm transition hover:bg-white hover:text-slate-950',
+                        language === 'en'
+                            ? 'bg-slate-950 text-white hover:bg-slate-900'
+                            : 'bg-slate-100 text-slate-900',
                     )}
                     onClick={() => setLanguage(language === 'en' ? 'hi' : 'en')}
                 >
@@ -885,10 +911,9 @@ function DefaultThemeNavigation({
                 </button>
                 <Button
                     asChild
-                    className="border-0 text-white text-xs sm:text-sm px-3 sm:px-4 py-1.5 sm:py-2 h-auto"
+                    className="h-auto border-0 px-3 py-1.5 text-xs text-white sm:px-4 sm:py-2 sm:text-sm"
                     style={{
-                        background:
-                            'linear-gradient(135deg, #0f766e, #f59e0b)',
+                        background: 'linear-gradient(135deg, #0f766e, #f59e0b)',
                     }}
                 >
                     <Link href={authenticated ? links.dashboard : links.login}>

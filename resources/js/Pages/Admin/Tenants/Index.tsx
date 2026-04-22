@@ -7,6 +7,7 @@ import React from 'react';
 type Tenant = {
     id: string;
     name: string;
+    logo_url: string | null;
     created_at: string;
     domains: string[];
     plan: string | null;
@@ -14,19 +15,41 @@ type Tenant = {
     database_name: string | null;
 };
 
+type WebsiteRequest = {
+    id: number;
+    school_name: string;
+    logo_url: string | null;
+    requester_name: string;
+    desired_domain: string | null;
+    plan_name: string | null;
+    status: string;
+    payment_status: string;
+    created_at: string | null;
+};
+
 type IndexProps = {
     tenants: Tenant[];
+    websiteRequests: WebsiteRequest[];
     auth: {
         user?: {
+            roles?: string[];
             permissions?: string[];
         };
     };
 };
 
-export default function TenantIndex({ tenants, auth }: IndexProps) {
+export default function TenantIndex({
+    tenants,
+    websiteRequests,
+    auth,
+}: IndexProps) {
     const permissions = auth.user?.permissions ?? [];
+    const roles = auth.user?.roles ?? [];
     const canManageTenants = permissions.includes('admin.tenants.manage');
     const canLoginToSchools = permissions.includes('admin.tenants.login');
+    const canManageWebsiteRequests =
+        permissions.includes('admin.school-website-requests.manage') ||
+        roles.includes('super-admin');
 
     return (
         <div className="row g-4">
@@ -58,9 +81,138 @@ export default function TenantIndex({ tenants, auth }: IndexProps) {
                             ) : null}
                         </div>
 
+                        {canManageWebsiteRequests &&
+                        websiteRequests.length > 0 ? (
+                            <div className="mb-5 rounded-[24px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/55 p-4 sm:p-5">
+                                <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+                                    <div>
+                                        <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
+                                            Incoming requests
+                                        </div>
+                                        <div className="mt-2 text-lg font-semibold text-[var(--dashboard-heading)]">
+                                            Website requests waiting before
+                                            tenant provisioning
+                                        </div>
+                                    </div>
+                                    <Link
+                                        href="/admin/school-website-requests"
+                                        className="inline-flex rounded-[14px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-2 text-sm font-semibold text-[var(--dashboard-heading)] no-underline"
+                                    >
+                                        Open request queue
+                                    </Link>
+                                </div>
+
+                                <DataTable
+                                    columns={[
+                                        {
+                                            label: 'School',
+                                            key: 'school_name',
+                                            render: (
+                                                request: WebsiteRequest,
+                                            ) => (
+                                                <div className="flex items-center gap-3">
+                                                    {request.logo_url ? (
+                                                        <img
+                                                            src={
+                                                                request.logo_url
+                                                            }
+                                                            alt={
+                                                                request.school_name
+                                                            }
+                                                            className="size-10 rounded-xl border border-[var(--dashboard-line)] bg-white object-contain p-1"
+                                                        />
+                                                    ) : null}
+                                                    <div>
+                                                        <div className="font-medium text-[var(--dashboard-heading)]">
+                                                            {
+                                                                request.school_name
+                                                            }
+                                                        </div>
+                                                        <div className="text-xs text-[var(--dashboard-muted)]">
+                                                            {
+                                                                request.requester_name
+                                                            }
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ),
+                                        },
+                                        {
+                                            label: 'Domain',
+                                            key: 'desired_domain',
+                                            render: (request: WebsiteRequest) =>
+                                                request.desired_domain ??
+                                                'Not provided',
+                                        },
+                                        {
+                                            label: 'Plan / payment',
+                                            key: 'plan_name',
+                                            render: (
+                                                request: WebsiteRequest,
+                                            ) => (
+                                                <div>
+                                                    <div className="font-medium text-[var(--dashboard-heading)]">
+                                                        {request.plan_name ??
+                                                            'Not selected'}
+                                                    </div>
+                                                    <div className="text-xs text-[var(--dashboard-muted)]">
+                                                        Payment:{' '}
+                                                        {request.payment_status}
+                                                    </div>
+                                                </div>
+                                            ),
+                                        },
+                                        {
+                                            label: 'Status',
+                                            key: 'status',
+                                            render: (
+                                                request: WebsiteRequest,
+                                            ) => (
+                                                <span className="inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700 capitalize dark:bg-amber-500/15 dark:text-amber-200">
+                                                    {request.status}
+                                                </span>
+                                            ),
+                                        },
+                                        {
+                                            label: 'Actions',
+                                            key: 'actions',
+                                            render: (
+                                                request: WebsiteRequest,
+                                            ) => (
+                                                <Link
+                                                    href={`/admin/school-website-requests/${request.id}/edit`}
+                                                    className="inline-flex rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
+                                                >
+                                                    Review request
+                                                </Link>
+                                            ),
+                                        },
+                                    ]}
+                                    rows={websiteRequests}
+                                />
+                            </div>
+                        ) : null}
+
                         <DataTable
                             columns={[
-                                { label: 'School', key: 'name' },
+                                {
+                                    label: 'School',
+                                    key: 'name',
+                                    render: (tenant: Tenant) => (
+                                        <div className="flex items-center gap-3">
+                                            {tenant.logo_url ? (
+                                                <img
+                                                    src={tenant.logo_url}
+                                                    alt={tenant.name}
+                                                    className="size-10 rounded-xl border border-[var(--dashboard-line)] bg-white object-contain p-1"
+                                                />
+                                            ) : null}
+                                            <div className="font-medium text-[var(--dashboard-heading)]">
+                                                {tenant.name}
+                                            </div>
+                                        </div>
+                                    ),
+                                },
                                 {
                                     label: 'Domain',
                                     key: 'domains',

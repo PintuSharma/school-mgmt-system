@@ -30,7 +30,7 @@ class SchoolChatController extends Controller
         return Inertia::render('Tenant/Chat/Index', [
             'tenantChat' => [
                 'tenant_id' => $tenant->id,
-                'tenant_name' => $tenant->data['name'] ?? $tenant->id,
+                'tenant_name' => $tenant->displayName(),
             ],
             'messages' => $chat->messages()
                 ->latest('created_at')

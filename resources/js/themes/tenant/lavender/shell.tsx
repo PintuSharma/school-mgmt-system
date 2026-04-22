@@ -82,12 +82,20 @@ export default function LavenderThemeShell({
                                 <div className="flex flex-col items-start">
                                     <div className="flex items-center gap-3">
                                         <span
-                                            className="inline-flex size-14 flex-shrink-0 items-center justify-center rounded-[1.15rem] text-white shadow-[0_22px_44px_-24px_rgba(73,63,174,0.74)]"
+                                            className="inline-flex size-14 flex-shrink-0 items-center justify-center overflow-hidden rounded-[1.15rem] text-white shadow-[0_22px_44px_-24px_rgba(73,63,174,0.74)]"
                                             style={{
                                                 background: `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
                                             }}
                                         >
-                                            <BookOpen className="size-6" />
+                                            {school.logo_url ? (
+                                                <img
+                                                    src={school.logo_url}
+                                                    alt={school.short_name}
+                                                    className="h-full w-full bg-white object-contain p-2"
+                                                />
+                                            ) : (
+                                                <BookOpen className="size-6" />
+                                            )}
                                         </span>
                                         <div className="min-w-0 pt-0.5 leading-none">
                                             <div className="truncate text-xl font-black tracking-[-0.03em] text-[#6c64ef] uppercase sm:text-2xl">

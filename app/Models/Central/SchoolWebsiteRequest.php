@@ -23,6 +23,7 @@ class SchoolWebsiteRequest extends Model
         'school_phone',
         'board',
         'location',
+        'logo_url',
         'desired_domain',
         'domain_lookup_domain',
         'domain_status',

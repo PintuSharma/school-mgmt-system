@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Tenant;
 
+use App\Http\Controllers\Concerns\HandlesStoredImages;
 use App\Http\Controllers\Controller;
 use App\Models\Central\PaymentProduct;
 use App\Models\Tenant\CommunicationSetting;
@@ -14,6 +15,8 @@ use Inertia\Response;
 
 class WebsiteSettingsController extends Controller
 {
+    use HandlesStoredImages;
+
     public function edit(): Response
     {
         $tenant = tenant();
@@ -23,8 +26,11 @@ class WebsiteSettingsController extends Controller
             'settings' => [
                 'name' => $tenant->name ?? $tenant->id,
                 'slogan' => $tenant->slogan ?? '',
+                'logo_url' => $tenant->logo_url,
                 'board' => $tenant->board ?? '',
-                'location' => $tenant->location ?? '',
+                'address' => $tenant->address ?? $tenant->location ?? '',
+                'latitude' => filled($tenant->latitude) ? (string) $tenant->latitude : '',
+                'longitude' => filled($tenant->longitude) ? (string) $tenant->longitude : '',
                 'principal' => $tenant->principal ?? '',
                 'phone' => $tenant->phone ?? '',
                 'email' => $tenant->email ?? '',
@@ -87,8 +93,11 @@ class WebsiteSettingsController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'slogan' => 'nullable|string|max:255',
+            'logo' => 'nullable|file|image|mimes:jpg,jpeg,png,webp|max:5120',
             'board' => 'nullable|string|max:255',
-            'location' => 'nullable|string|max:255',
+            'address' => 'nullable|string|max:1000',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
             'principal' => 'nullable|string|max:255',
             'phone' => 'nullable|string|max:255',
             'email' => 'nullable|email|max:255',
@@ -137,6 +146,9 @@ class WebsiteSettingsController extends Controller
             'communication.social_media_ads.google_ads_conversion_id' => 'nullable|string|max:255',
         ]);
 
+        $uploadedLogo = $data['logo'] ?? null;
+        unset($data['logo']);
+
         $data['communication'] = SchoolCommunicationSettings::normalize($data['communication'] ?? []);
 
         CommunicationSetting::query()->updateOrCreate(
@@ -155,8 +167,16 @@ class WebsiteSettingsController extends Controller
 
         $tenant->name = $data['name'];
         $tenant->slogan = $data['slogan'] ?? null;
+        $tenant->logo_url = $this->replaceStoredImage(
+            $uploadedLogo,
+            $tenant->logo_url,
+            'tenant-assets/'.$tenant->id.'/logos'
+        );
         $tenant->board = $data['board'] ?? null;
-        $tenant->location = $data['location'] ?? null;
+        $tenant->address = $data['address'] ?? null;
+        $tenant->location = null;
+        $tenant->latitude = $this->normalizeCoordinate($data['latitude'] ?? null);
+        $tenant->longitude = $this->normalizeCoordinate($data['longitude'] ?? null);
         $tenant->principal = $data['principal'] ?? null;
         $tenant->phone = $data['phone'] ?? null;
         $tenant->email = $data['email'] ?? null;
@@ -187,5 +207,14 @@ class WebsiteSettingsController extends Controller
 
         return Redirect::route('tenant.website-theme.edit')
             ->with('success', 'School website theme updated.');
+    }
+
+    protected function normalizeCoordinate(mixed $value): ?float
+    {
+        if (! filled($value) || ! is_numeric($value)) {
+            return null;
+        }
+
+        return (float) $value;
     }
 }

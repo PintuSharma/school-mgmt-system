@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\HandlesStoredImages;
 use App\Models\Central\PaymentTransaction;
 use App\Models\Central\Plan;
 use App\Models\Central\SchoolWebsiteRequest;
+use App\Models\Central\Tenant;
 use App\Services\Domains\GoDaddyDomainService;
 use App\Services\Payments\PaymentService;
 use App\Support\SchoolThemeCatalog;
@@ -18,6 +20,8 @@ use Throwable;
 
 class SchoolWebsiteRequestController extends Controller
 {
+    use HandlesStoredImages;
+
     public function __construct(
         protected PaymentService $paymentService,
         protected GoDaddyDomainService $goDaddyDomainService,
@@ -29,6 +33,10 @@ class SchoolWebsiteRequestController extends Controller
             ->where('is_active', true)
             ->orderBy('price')
             ->get(['id', 'name', 'slug', 'price', 'description', 'features', 'auto_provision_on_payment', 'default_theme_key']);
+        $tenants = Tenant::query()
+            ->with('domains')
+            ->orderByDesc('created_at')
+            ->get();
 
         return Inertia::render('SchoolWebsiteRequests/Create', [
             'plans' => $plans->map(fn (Plan $plan) => [
@@ -45,6 +53,19 @@ class SchoolWebsiteRequestController extends Controller
                 'configured' => $this->paymentService->gatewayConfigured(),
                 'supported_methods' => ['Debit cards', 'Credit cards', 'UPI', 'Net banking', 'UPI apps', 'QR'],
             ],
+            'tenants' => $tenants->map(fn (Tenant $tenant) => [
+                'id' => $tenant->id,
+                'name' => $tenant->name ?? data_get($tenant->data, 'name') ?? $tenant->id,
+                'domain' => $tenant->domains->first()?->domain,
+                'location' => $tenant->address
+                    ?? data_get($tenant->data, 'address')
+                    ?? $tenant->location
+                    ?? data_get($tenant->data, 'location'),
+                'lat' => $this->tenantCoordinate($tenant->latitude ?? data_get($tenant->data, 'latitude')),
+                'lng' => $this->tenantCoordinate($tenant->longitude ?? data_get($tenant->data, 'longitude')),
+                'website_url' => $this->tenantWebsiteUrl($tenant->domains->first()?->domain),
+                'created_at' => $tenant->created_at?->toDateString(),
+            ])->values(),
         ]);
     }
 
@@ -59,11 +80,15 @@ class SchoolWebsiteRequestController extends Controller
             'school_phone' => 'nullable|string|max:255',
             'board' => 'nullable|string|max:255',
             'location' => 'nullable|string|max:255',
+            'logo' => 'nullable|file|image|mimes:jpg,jpeg,png,webp|max:5120',
             'desired_domain' => 'required|string|max:255',
             'plan_id' => 'required|exists:plans,id',
             'theme_key' => 'nullable|string|in:'.implode(',', SchoolThemeCatalog::keys()),
             'message' => 'nullable|string|max:2000',
         ]);
+
+        $uploadedLogo = $data['logo'] ?? null;
+        unset($data['logo']);
 
         $plan = Plan::query()->findOrFail($data['plan_id']);
         $themeKey = $data['theme_key'] ?? $plan->default_theme_key ?? 'ocean';
@@ -76,6 +101,11 @@ class SchoolWebsiteRequestController extends Controller
             'status' => 'pending-payment',
             'payment_status' => 'pending',
             'theme_key' => $themeKey,
+            'logo_url' => $this->replaceStoredImage(
+                $uploadedLogo,
+                null,
+                'school-website-requests/logos'
+            ),
         ]);
 
         $transaction = $this->paymentService->createSchoolPlanTransaction(
@@ -170,7 +200,7 @@ class SchoolWebsiteRequestController extends Controller
 
         $requestRecord = $transaction->schoolWebsiteRequest?->fresh();
         $tenantDomain = $requestRecord?->tenant?->domains()?->first()?->domain;
-        $tenantUrl = $tenantDomain ? 'http://'.$tenantDomain : null;
+        $tenantUrl = $this->tenantWebsiteUrl($tenantDomain);
 
         return response()->json([
             'status' => $transaction->fulfillment_status,
@@ -180,5 +210,25 @@ class SchoolWebsiteRequestController extends Controller
                 ? 'Payment received. Your school website request is now in the superadmin approval queue.'
                 : 'Payment received successfully.',
         ]);
+    }
+
+    protected function tenantCoordinate(mixed $value): ?float
+    {
+        return is_numeric($value) ? (float) $value : null;
+    }
+
+    protected function tenantWebsiteUrl(?string $domain): ?string
+    {
+        if (! filled($domain)) {
+            return null;
+        }
+
+        $scheme = app()->environment(['local', 'testing'])
+            || str_ends_with($domain, '.test')
+            || str_ends_with($domain, '.local')
+            ? 'http'
+            : 'https';
+
+        return $scheme.'://'.$domain;
     }
 }

@@ -45,7 +45,7 @@ class PaymentController extends Controller
                 'amount' => $transaction->amount,
                 'currency' => $transaction->currency,
                 'gateway' => $transaction->gateway,
-                'tenant_name' => $transaction->tenant?->data['name'] ?? $transaction->tenant_id,
+                'tenant_name' => $transaction->tenant?->displayName() ?? $transaction->tenant_id,
                 'tenant_domain' => $transaction->tenant?->domains->first()?->domain,
                 'school_name' => $transaction->schoolWebsiteRequest?->school_name,
                 'plan_name' => $transaction->plan?->name,

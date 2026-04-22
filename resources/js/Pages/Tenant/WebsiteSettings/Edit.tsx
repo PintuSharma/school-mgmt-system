@@ -49,8 +49,12 @@ type CommunicationSettings = {
 type WebsiteSettingsForm = {
     name: string;
     slogan: string;
+    logo_url: string | null;
+    logo: File | null;
     board: string;
-    location: string;
+    address: string;
+    latitude: string;
+    longitude: string;
     principal: string;
     phone: string;
     email: string;
@@ -63,11 +67,14 @@ type WebsiteSettingsForm = {
 };
 
 type Props = {
-    settings: WebsiteSettingsForm;
+    settings: Omit<WebsiteSettingsForm, 'logo'>;
 };
 
 export default function WebsiteSettingsEdit({ settings }: Props) {
-    const form = useForm<WebsiteSettingsForm>(settings);
+    const form = useForm<WebsiteSettingsForm>({
+        ...settings,
+        logo: null,
+    });
 
     const updateCommunication = (
         updater: (current: CommunicationSettings) => CommunicationSettings,
@@ -139,7 +146,9 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
                         <form
                             onSubmit={(event) => {
                                 event.preventDefault();
-                                form.patch('/website-settings');
+                                form.patch('/website-settings', {
+                                    forceFormData: true,
+                                });
                             }}
                         >
                             <div className="row g-3">
@@ -158,6 +167,34 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
                                         }
                                         required
                                     />
+                                </div>
+                                <div className="col-md-6">
+                                    <label className="form-label">
+                                        School logo
+                                    </label>
+                                    <input
+                                        className="form-control"
+                                        type="file"
+                                        accept="image/png,image/jpeg,image/jpg,image/webp"
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'logo',
+                                                event.target.files?.[0] ?? null,
+                                            )
+                                        }
+                                    />
+                                    <div className="form-text">
+                                        {form.data.logo
+                                            ? `Selected: ${form.data.logo.name}`
+                                            : 'Shown on the public school website header.'}
+                                    </div>
+                                    {settings.logo_url ? (
+                                        <img
+                                            src={settings.logo_url}
+                                            alt={settings.name}
+                                            className="mt-3 h-16 rounded border bg-white object-contain p-2"
+                                        />
+                                    ) : null}
                                 </div>
                                 <div className="col-12">
                                     <label className="form-label">Slogan</label>
@@ -187,17 +224,54 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
                                 </div>
                                 <div className="col-md-6">
                                     <label className="form-label">
-                                        Location
+                                        School address
                                     </label>
                                     <input
                                         className="form-control"
-                                        value={form.data.location}
+                                        value={form.data.address}
                                         onChange={(event) =>
                                             form.setData(
-                                                'location',
+                                                'address',
                                                 event.target.value,
                                             )
                                         }
+                                        placeholder="Near Main Bus Stand, Mandar, Sirohi, Rajasthan"
+                                    />
+                                </div>
+                                <div className="col-md-6">
+                                    <label className="form-label">
+                                        Latitude
+                                    </label>
+                                    <input
+                                        className="form-control"
+                                        type="number"
+                                        step="any"
+                                        value={form.data.latitude}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'latitude',
+                                                event.target.value,
+                                            )
+                                        }
+                                        placeholder="24.8836"
+                                    />
+                                </div>
+                                <div className="col-md-6">
+                                    <label className="form-label">
+                                        Longitude
+                                    </label>
+                                    <input
+                                        className="form-control"
+                                        type="number"
+                                        step="any"
+                                        value={form.data.longitude}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'longitude',
+                                                event.target.value,
+                                            )
+                                        }
+                                        placeholder="72.8574"
                                     />
                                 </div>
                                 <div className="col-md-6">
