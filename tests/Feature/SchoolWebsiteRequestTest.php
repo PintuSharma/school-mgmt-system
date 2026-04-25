@@ -2,6 +2,7 @@
 
 use App\Models\Central\Plan;
 use App\Models\Central\SchoolWebsiteRequest;
+use App\Models\Central\Subscription;
 use App\Models\Central\Tenant;
 use App\Models\User;
 use App\Services\TenantProvisioner;
@@ -18,8 +19,8 @@ beforeEach(function () {
     config()->set('services.godaddy.secret', 'test-secret');
 });
 
-test('school website request page shows created tenants for the map', function () {
-    Plan::create([
+test('school website request page shows active schools for the map', function () {
+    $plan = Plan::create([
         'name' => 'Launch',
         'slug' => 'launch',
         'price' => 49,
@@ -48,17 +49,25 @@ test('school website request page shows created tenants for the map', function (
         'is_primary' => true,
     ]);
 
+    Subscription::create([
+        'tenant_id' => $tenant->id,
+        'plan_id' => $plan->id,
+        'status' => 'active',
+        'starts_at' => now(),
+        'is_active' => true,
+    ]);
+
     $this->get(route('school-website-request.create'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('SchoolWebsiteRequests/Create')
-            ->has('tenants', 1)
-            ->where('tenants.0.name', 'Sunrise Public School')
-            ->where('tenants.0.domain', 'sunrise.test')
-            ->where('tenants.0.location', 'C-Scheme, Jaipur, Rajasthan')
-            ->where('tenants.0.lat', 26.9124)
-            ->where('tenants.0.lng', 75.7873)
-            ->where('tenants.0.website_url', 'http://sunrise.test'),
+            ->has('activeSchools', 1)
+            ->where('activeSchools.0.name', 'Sunrise Public School')
+            ->where('activeSchools.0.domain', 'sunrise.test')
+            ->where('activeSchools.0.location', 'C-Scheme, Jaipur, Rajasthan')
+            ->where('activeSchools.0.lat', 26.9124)
+            ->where('activeSchools.0.lng', 75.7873)
+            ->where('activeSchools.0.website_url', 'http://sunrise.test'),
         );
 });
 

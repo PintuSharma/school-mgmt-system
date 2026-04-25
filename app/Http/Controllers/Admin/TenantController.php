@@ -9,6 +9,7 @@ use App\Models\Central\SchoolWebsiteRequest;
 use App\Models\Central\Subscription;
 use App\Models\Central\Tenant;
 use App\Services\TenantProvisioner;
+use App\Services\TenantVirtualHostManager;
 use App\Support\SchoolThemeCatalog;
 use App\Support\TenantSuperAdminAccess;
 use Illuminate\Http\Request;
@@ -22,6 +23,7 @@ class TenantController extends Controller
 
     public function __construct(
         protected TenantProvisioner $tenantProvisioner,
+        protected TenantVirtualHostManager $tenantVirtualHostManager,
     ) {}
 
     public function index()
@@ -193,6 +195,7 @@ class TenantController extends Controller
         $domainInput = $this->tenantProvisioner->normalizeDomainInput($data['domain']);
         $domainRule = Rule::unique('domains', 'domain');
         $primaryDomain = $tenant->domains()->where('is_primary', true)->first() ?? $tenant->domains()->first();
+        $previousDomain = $primaryDomain?->domain;
 
         if ($primaryDomain) {
             $domainRule->ignore($primaryDomain->id);
@@ -201,42 +204,54 @@ class TenantController extends Controller
         validator(['domain' => $domainInput], [
             'domain' => ['required', 'string', 'max:255', $domainRule],
         ])->validate();
-        $tenant->name = $data['name'];
-        $tenant->plan = $plan->slug;
-        $tenant->theme_key = $data['theme_key'];
-        $tenant->board = $data['board'] ?? null;
-        $tenant->address = $data['address'] ?? null;
-        $tenant->location = null;
-        $tenant->latitude = $this->normalizeCoordinate($data['latitude'] ?? null);
-        $tenant->longitude = $this->normalizeCoordinate($data['longitude'] ?? null);
-        $tenant->principal = $data['principal'] ?? null;
-        $tenant->phone = $data['phone'] ?? null;
-        $tenant->email = $data['email'] ?? null;
-        $tenant->slogan = $data['slogan'] ?? null;
-        $tenant->established = $data['established'] ?? null;
-        $tenant->overview = $data['overview'] ?? null;
-        $tenant->hero_title = $data['hero_title'] ?? null;
-        $tenant->hero_description = $data['hero_description'] ?? null;
-        $tenant->admission_note = $data['admission_note'] ?? null;
-        $tenant->logo_url = $this->replaceStoredImage(
-            $uploadedLogo,
-            $tenant->logo_url,
-            'tenant-assets/'.$tenant->id.'/logos'
-        );
-        $tenant->save();
+        $this->tenantVirtualHostManager->syncForTenant($tenant, $domainInput);
 
-        $domain = $primaryDomain;
+        try {
+            $tenant->name = $data['name'];
+            $tenant->plan = $plan->slug;
+            $tenant->theme_key = $data['theme_key'];
+            $tenant->board = $data['board'] ?? null;
+            $tenant->address = $data['address'] ?? null;
+            $tenant->location = null;
+            $tenant->latitude = $this->normalizeCoordinate($data['latitude'] ?? null);
+            $tenant->longitude = $this->normalizeCoordinate($data['longitude'] ?? null);
+            $tenant->principal = $data['principal'] ?? null;
+            $tenant->phone = $data['phone'] ?? null;
+            $tenant->email = $data['email'] ?? null;
+            $tenant->slogan = $data['slogan'] ?? null;
+            $tenant->established = $data['established'] ?? null;
+            $tenant->overview = $data['overview'] ?? null;
+            $tenant->hero_title = $data['hero_title'] ?? null;
+            $tenant->hero_description = $data['hero_description'] ?? null;
+            $tenant->admission_note = $data['admission_note'] ?? null;
+            $tenant->logo_url = $this->replaceStoredImage(
+                $uploadedLogo,
+                $tenant->logo_url,
+                'tenant-assets/'.$tenant->id.'/logos'
+            );
+            $tenant->save();
 
-        if ($domain) {
-            $domain->update([
-                'domain' => $domainInput,
-                'is_primary' => true,
-            ]);
-        } else {
-            $tenant->domains()->create([
-                'domain' => $domainInput,
-                'is_primary' => true,
-            ]);
+            $domain = $primaryDomain;
+
+            if ($domain) {
+                $domain->update([
+                    'domain' => $domainInput,
+                    'is_primary' => true,
+                ]);
+            } else {
+                $tenant->domains()->create([
+                    'domain' => $domainInput,
+                    'is_primary' => true,
+                ]);
+            }
+        } catch (\Throwable $exception) {
+            $this->tenantVirtualHostManager->forgetForTenant($tenant, $domainInput);
+
+            throw $exception;
+        }
+
+        if ($previousDomain && $previousDomain !== $domainInput) {
+            $this->tenantVirtualHostManager->forgetForTenant($tenant, $previousDomain);
         }
 
         $subscription = Subscription::where('tenant_id', $tenant->id)
@@ -255,6 +270,8 @@ class TenantController extends Controller
 
     public function destroy(Tenant $tenant)
     {
+        $this->tenantVirtualHostManager->forgetForTenant($tenant);
+
         Subscription::where('tenant_id', $tenant->id)->delete();
         $tenant->domains()->delete();
         $tenant->delete();

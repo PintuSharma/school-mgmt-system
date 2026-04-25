@@ -33,9 +33,13 @@ class SchoolWebsiteRequestController extends Controller
             ->where('is_active', true)
             ->orderBy('price')
             ->get(['id', 'name', 'slug', 'price', 'description', 'features', 'auto_provision_on_payment', 'default_theme_key']);
-        $tenants = Tenant::query()
+        $activeSchools = Tenant::query()
+            ->whereHas('subscriptions', function ($query) {
+                $query->where('status', 'active')
+                    ->where('is_active', true);
+            })
             ->with('domains')
-            ->orderByDesc('created_at')
+            ->orderBy('name')
             ->get();
 
         return Inertia::render('SchoolWebsiteRequests/Create', [
@@ -53,19 +57,39 @@ class SchoolWebsiteRequestController extends Controller
                 'configured' => $this->paymentService->gatewayConfigured(),
                 'supported_methods' => ['Debit cards', 'Credit cards', 'UPI', 'Net banking', 'UPI apps', 'QR'],
             ],
-            'tenants' => $tenants->map(fn (Tenant $tenant) => [
-                'id' => $tenant->id,
-                'name' => $tenant->name ?? data_get($tenant->data, 'name') ?? $tenant->id,
-                'domain' => $tenant->domains->first()?->domain,
-                'location' => $tenant->address
-                    ?? data_get($tenant->data, 'address')
-                    ?? $tenant->location
-                    ?? data_get($tenant->data, 'location'),
-                'lat' => $this->tenantCoordinate($tenant->latitude ?? data_get($tenant->data, 'latitude')),
-                'lng' => $this->tenantCoordinate($tenant->longitude ?? data_get($tenant->data, 'longitude')),
-                'website_url' => $this->tenantWebsiteUrl($tenant->domains->first()?->domain),
-                'created_at' => $tenant->created_at?->toDateString(),
-            ])->values(),
+            'themes' => collect(SchoolThemeCatalog::all())
+                ->map(fn (array $theme) => [
+                    'key' => $theme['key'],
+                    'name' => $theme['name'],
+                    'description' => $theme['description'],
+                    'access' => $theme['access'],
+                    'unlock_mode' => $theme['unlock_mode'],
+                    'primary' => $theme['primary'],
+                    'secondary' => $theme['secondary'],
+                    'accent' => $theme['accent'],
+                ])
+                ->values(),
+            'activeSchools' => $activeSchools
+                ->map(function (Tenant $tenant): array {
+                    $primaryDomain = $tenant->domains->firstWhere('is_primary', true)?->domain
+                        ?? $tenant->domains->first()?->domain;
+
+                    return [
+                        'id' => $tenant->id,
+                        'name' => $tenant->name ?? data_get($tenant->data, 'name') ?? $tenant->id,
+                        'domain' => $primaryDomain,
+                        'location' => $tenant->address
+                            ?? data_get($tenant->data, 'address')
+                            ?? $tenant->location
+                            ?? data_get($tenant->data, 'location'),
+                        'lat' => $this->tenantCoordinate($tenant->latitude ?? data_get($tenant->data, 'latitude')),
+                        'lng' => $this->tenantCoordinate($tenant->longitude ?? data_get($tenant->data, 'longitude')),
+                        'logo_url' => $tenant->logo_url,
+                        'website_url' => $this->tenantWebsiteUrl($primaryDomain),
+                        'created_at' => $tenant->created_at?->toDateString(),
+                    ];
+                })
+                ->values(),
         ]);
     }
 

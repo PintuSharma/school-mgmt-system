@@ -20,6 +20,10 @@ use Throwable;
 
 class TenantProvisioner
 {
+    public function __construct(
+        protected TenantVirtualHostManager $tenantVirtualHostManager,
+    ) {}
+
     /**
      * @param  array<string, mixed>  $data
      */
@@ -66,6 +70,8 @@ class TenantProvisioner
                 'domain' => $domain,
                 'is_primary' => true,
             ]);
+
+            $this->tenantVirtualHostManager->syncForTenant($tenant, $domain);
 
             $this->ensureTenantDatabaseIsReady($tenant);
 
@@ -155,6 +161,8 @@ class TenantProvisioner
         if (! $tenant) {
             return;
         }
+
+        $this->tenantVirtualHostManager->forgetForTenant($tenant);
 
         try {
             DB::connection(config('tenancy.database.central_connection', config('database.default')))

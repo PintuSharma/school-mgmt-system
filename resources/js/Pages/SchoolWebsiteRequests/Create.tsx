@@ -1,6 +1,7 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
-import { Building2, CheckCircle2, QrCode, Sparkles } from 'lucide-react';
+import { CheckCircle2, Palette, QrCode } from 'lucide-react';
 import React from 'react';
+import { ActiveSchoolsMap } from '@/components/school/active-schools-map';
 import { DomainStatusCard } from '@/components/domain/domain-status-card';
 import { useDomainCheck } from '@/hooks/use-domain-check';
 
@@ -22,29 +23,33 @@ type Plan = {
     default_theme_key: string | null;
 };
 
-type TenantMapSchool = {
+type ThemeOption = {
+    key: string;
+    name: string;
+    description: string;
+    access: 'free' | 'paid';
+    unlock_mode: 'free' | 'plan' | 'product';
+    primary: string;
+    secondary: string;
+    accent: string;
+};
+
+type ActiveSchool = {
     id: string;
     name: string;
     domain: string | null;
     location: string | null;
     lat: number | null;
     lng: number | null;
+    logo_url: string | null;
     website_url: string | null;
     created_at: string | null;
 };
 
-type TenantWithCoordinates = TenantMapSchool & {
+type MappableActiveSchool = ActiveSchool & {
     lat: number;
     lng: number;
-};
-
-type TenantMapMarker = TenantWithCoordinates & {
     website_url: string;
-};
-
-type TenantMarker = TenantMapMarker & {
-    x: number;
-    y: number;
 };
 
 type Props = {
@@ -53,16 +58,19 @@ type Props = {
         configured: boolean;
         supported_methods: string[];
     };
-    tenants: TenantMapSchool[];
+    themes: ThemeOption[];
+    activeSchools: ActiveSchool[];
 };
 
 export default function SchoolWebsiteRequestCreate({
     plans,
     gateway,
-    tenants,
+    themes,
+    activeSchools,
 }: Props) {
     const { flash } = usePage<FlashProps>().props;
-    const initialPlanId = plans[0] ? String(plans[0].id) : '';
+    const initialPlan = plans[0] ?? null;
+    const initialPlanId = initialPlan ? String(initialPlan.id) : '';
     const form = useForm({
         requester_name: '',
         requester_email: '',
@@ -75,14 +83,18 @@ export default function SchoolWebsiteRequestCreate({
         logo: null as File | null,
         desired_domain: '',
         plan_id: initialPlanId,
-        theme_key: plans[0]?.default_theme_key ?? 'ocean',
+        theme_key: resolveThemeKeyForPlan(initialPlan, themes),
         message: '',
     });
 
     const selectedPlan =
         plans.find((plan) => String(plan.id) === form.data.plan_id) ?? null;
-    const mappedTenants = tenants.filter(hasMapMarker);
-    const markers = projectTenantMarkers(mappedTenants);
+    const selectedTheme =
+        themes.find((theme) => theme.key === form.data.theme_key) ?? null;
+    const mappableActiveSchools = React.useMemo(
+        () => activeSchools.filter(hasActiveSchoolMapEntry),
+        [activeSchools],
+    );
     const {
         loading: domainCheckLoading,
         result: domainCheckResult,
@@ -113,61 +125,7 @@ export default function SchoolWebsiteRequestCreate({
                     </div>
                 </div>
 
-                <section className="overflow-hidden rounded-[34px] border border-slate-200/80 bg-[linear-gradient(135deg,#082f49_0%,#0f766e_48%,#f59e0b_135%)] px-6 py-8 text-white shadow-[0_30px_80px_rgba(8,47,73,0.25)]">
-                    <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-[11px] font-bold tracking-[0.22em] uppercase">
-                        <Sparkles className="size-4" />
-                        School map
-                    </div>
-                    <h1 className="mt-4 text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">
-                        Click any school on the map to open its website
-                    </h1>
-                    <p className="mt-4 max-w-3xl text-sm leading-7 text-white/82">
-                        Only tenants with saved latitude, longitude, and website
-                        domain appear here.
-                    </p>
-
-                    <div className="relative mt-6 overflow-hidden rounded-[30px] border border-white/12 bg-white/10 p-4 backdrop-blur">
-                        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(125,211,252,0.22),transparent_28%),radial-gradient(circle_at_bottom_right,rgba(245,158,11,0.2),transparent_30%)]" />
-                        <div className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgba(255,255,255,0.14)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.14)_1px,transparent_1px)] [background-size:72px_72px] opacity-25" />
-
-                        {markers.length > 0 ? (
-                            <div className="relative h-[430px] overflow-hidden rounded-[24px] border border-white/10 bg-[radial-gradient(circle_at_top,#0f766e_0%,rgba(8,47,73,0.84)_58%,rgba(8,47,73,0.98)_100%)]">
-                                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_22%_24%,rgba(255,255,255,0.14),transparent_16%),radial-gradient(circle_at_68%_38%,rgba(255,255,255,0.12),transparent_14%),radial-gradient(circle_at_55%_72%,rgba(245,158,11,0.14),transparent_18%)]" />
-                                <div className="pointer-events-none absolute inset-0 [background-image:linear-gradient(rgba(255,255,255,0.12)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.12)_1px,transparent_1px)] [background-size:84px_84px] opacity-35" />
-
-                                {markers.map((tenant) => (
-                                    <a
-                                        key={tenant.id}
-                                        href={tenant.website_url}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="group absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center no-underline"
-                                        style={{
-                                            left: `${tenant.x}%`,
-                                            top: `${tenant.y}%`,
-                                        }}
-                                        title={`Open ${tenant.name} website`}
-                                    >
-                                        <span className="inline-flex size-11 items-center justify-center rounded-full border border-white/25 bg-white text-slate-950 shadow-[0_16px_36px_rgba(15,23,42,0.28)] transition group-hover:scale-105">
-                                            <Building2 className="size-5" />
-                                        </span>
-                                        <span className="mt-2 inline-flex max-w-[190px] items-center rounded-full border border-white/15 bg-slate-950/60 px-3 py-1.5 text-xs font-semibold text-white shadow-lg backdrop-blur">
-                                            <span className="truncate">
-                                                {tenant.name}
-                                            </span>
-                                        </span>
-                                    </a>
-                                ))}
-                            </div>
-                        ) : (
-                            <div className="rounded-[24px] border border-dashed border-white/20 px-6 py-12 text-center text-sm text-white/78">
-                                Save school address, latitude, and longitude in
-                                tenant settings, then attach a domain to show
-                                schools on this map.
-                            </div>
-                        )}
-                    </div>
-                </section>
+                <ActiveSchoolsMap schools={mappableActiveSchools} />
 
                 <div className="grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_360px]">
                     <div className="rounded-[32px] border border-slate-200/80 bg-white/88 p-6 shadow-[0_25px_60px_rgba(15,23,42,0.08)] backdrop-blur">
@@ -183,7 +141,7 @@ export default function SchoolWebsiteRequestCreate({
                         ) : null}
 
                         <form
-                            className="space-y-6"
+                            className="space-y-8"
                             onSubmit={(event) => {
                                 event.preventDefault();
                                 form.post('/school-website-request', {
@@ -217,8 +175,10 @@ export default function SchoolWebsiteRequestCreate({
                                                     );
                                                     form.setData(
                                                         'theme_key',
-                                                        plan.default_theme_key ??
-                                                            'ocean',
+                                                        resolveThemeKeyForPlan(
+                                                            plan,
+                                                            themes,
+                                                        ),
                                                     );
                                                 }}
                                             >
@@ -259,15 +219,127 @@ export default function SchoolWebsiteRequestCreate({
                                         );
                                     })}
                                 </div>
+                                <FieldError message={form.errors.plan_id} />
+                            </div>
+
+                            <div>
+                                <div className="flex items-center gap-3">
+                                    <div className="text-[11px] font-bold tracking-[0.22em] text-slate-500 uppercase">
+                                        2. Choose a theme
+                                    </div>
+                                    <div className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold text-slate-600">
+                                        Saved with your request
+                                    </div>
+                                </div>
+                                <div className="mt-4 grid gap-4 xl:grid-cols-2">
+                                    {themes.map((theme) => {
+                                        const selected =
+                                            theme.key === form.data.theme_key;
+                                        const accessible =
+                                            themeAccessibleForPlan(
+                                                theme,
+                                                selectedPlan,
+                                            );
+
+                                        return (
+                                            <button
+                                                key={theme.key}
+                                                type="button"
+                                                disabled={!accessible}
+                                                className={`rounded-[26px] border p-5 text-left transition ${
+                                                    selected
+                                                        ? 'border-slate-950 bg-slate-950 text-white shadow-[0_24px_50px_rgba(15,23,42,0.16)]'
+                                                        : accessible
+                                                          ? 'border-slate-200 bg-slate-50 hover:border-slate-300'
+                                                          : 'cursor-not-allowed border-slate-200 bg-slate-100/80 text-slate-400 opacity-70'
+                                                }`}
+                                                onClick={() =>
+                                                    form.setData(
+                                                        'theme_key',
+                                                        theme.key,
+                                                    )
+                                                }
+                                            >
+                                                <div className="flex items-start justify-between gap-3">
+                                                    <div>
+                                                        <div className="flex items-center gap-2">
+                                                            <span
+                                                                className="inline-flex size-2.5 rounded-full"
+                                                                style={{
+                                                                    backgroundColor:
+                                                                        theme.primary,
+                                                                }}
+                                                            />
+                                                            <div className="text-lg font-semibold">
+                                                                {theme.name}
+                                                            </div>
+                                                        </div>
+                                                        <div
+                                                            className={`mt-2 text-sm leading-6 ${
+                                                                selected
+                                                                    ? 'text-white/76'
+                                                                    : 'text-slate-600'
+                                                            }`}
+                                                        >
+                                                            {theme.description ||
+                                                                'A polished school website theme.'}
+                                                        </div>
+                                                    </div>
+                                                    {selected ? (
+                                                        <CheckCircle2 className="size-5 shrink-0" />
+                                                    ) : null}
+                                                </div>
+
+                                                <div className="mt-4 flex items-center gap-2">
+                                                    {[
+                                                        theme.primary,
+                                                        theme.secondary,
+                                                        theme.accent,
+                                                    ].map((color) => (
+                                                        <span
+                                                            key={`${theme.key}-${color}`}
+                                                            className="inline-flex size-8 rounded-full border border-white/70 shadow-sm"
+                                                            style={{
+                                                                backgroundColor:
+                                                                    color,
+                                                            }}
+                                                        />
+                                                    ))}
+                                                </div>
+
+                                                <div
+                                                    className={`mt-4 inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+                                                        selected
+                                                            ? 'bg-white/10 text-white'
+                                                            : accessible
+                                                              ? 'bg-white text-slate-700 shadow-sm'
+                                                              : 'bg-slate-200 text-slate-500'
+                                                    }`}
+                                                >
+                                                    {accessible
+                                                        ? theme.access ===
+                                                          'paid'
+                                                            ? 'Unlocked by this plan'
+                                                            : 'Included with every plan'
+                                                        : theme.unlock_mode ===
+                                                            'product'
+                                                          ? 'Available through separate purchase'
+                                                          : 'Choose a paid plan to unlock'}
+                                                </div>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                                <FieldError message={form.errors.theme_key} />
                             </div>
 
                             <div>
                                 <div className="text-[11px] font-bold tracking-[0.22em] text-slate-500 uppercase">
-                                    2. Contact and school details
+                                    3. Contact and school details
                                 </div>
                                 <div className="mt-4 grid gap-4 md:grid-cols-2">
                                     <Field
-                                        label="Your name"
+                                        label="Requester name"
                                         value={form.data.requester_name}
                                         onChange={(value) =>
                                             form.setData(
@@ -275,9 +347,11 @@ export default function SchoolWebsiteRequestCreate({
                                                 value,
                                             )
                                         }
+                                        error={form.errors.requester_name}
+                                        required
                                     />
                                     <Field
-                                        label="Your email"
+                                        label="Requester email"
                                         type="email"
                                         value={form.data.requester_email}
                                         onChange={(value) =>
@@ -286,9 +360,11 @@ export default function SchoolWebsiteRequestCreate({
                                                 value,
                                             )
                                         }
+                                        error={form.errors.requester_email}
+                                        required
                                     />
                                     <Field
-                                        label="Your phone"
+                                        label="Requester phone"
                                         value={form.data.requester_phone}
                                         onChange={(value) =>
                                             form.setData(
@@ -296,6 +372,7 @@ export default function SchoolWebsiteRequestCreate({
                                                 value,
                                             )
                                         }
+                                        error={form.errors.requester_phone}
                                     />
                                     <Field
                                         label="School name"
@@ -303,6 +380,8 @@ export default function SchoolWebsiteRequestCreate({
                                         onChange={(value) =>
                                             form.setData('school_name', value)
                                         }
+                                        error={form.errors.school_name}
+                                        required
                                     />
                                     <Field
                                         label="School email"
@@ -311,6 +390,7 @@ export default function SchoolWebsiteRequestCreate({
                                         onChange={(value) =>
                                             form.setData('school_email', value)
                                         }
+                                        error={form.errors.school_email}
                                     />
                                     <Field
                                         label="School phone"
@@ -318,6 +398,7 @@ export default function SchoolWebsiteRequestCreate({
                                         onChange={(value) =>
                                             form.setData('school_phone', value)
                                         }
+                                        error={form.errors.school_phone}
                                     />
                                     <Field
                                         label="Board"
@@ -326,23 +407,30 @@ export default function SchoolWebsiteRequestCreate({
                                             form.setData('board', value)
                                         }
                                         placeholder="CBSE / RBSE / ICSE"
+                                        error={form.errors.board}
                                     />
                                     <Field
-                                        label="School address"
+                                        label="Location"
                                         value={form.data.location}
                                         onChange={(value) =>
                                             form.setData('location', value)
                                         }
                                         placeholder="Near Main Bus Stand, Mandar, Sirohi, Rajasthan"
+                                        error={form.errors.location}
                                     />
                                 </div>
+
                                 <div className="mt-4">
                                     <label className="block">
                                         <span className="mb-2 block text-sm font-semibold text-slate-800">
                                             School logo
                                         </span>
                                         <input
-                                            className="block w-full rounded-[18px] border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 transition outline-none file:mr-4 file:rounded-full file:border-0 file:bg-slate-900 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white focus:border-teal-500"
+                                            className={`block w-full rounded-[18px] border bg-slate-50 px-4 py-3 text-sm text-slate-900 transition outline-none file:mr-4 file:rounded-full file:border-0 file:bg-slate-900 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white ${
+                                                form.errors.logo
+                                                    ? 'border-rose-300 focus:border-rose-400'
+                                                    : 'border-slate-200 focus:border-teal-500'
+                                            }`}
                                             type="file"
                                             accept="image/png,image/jpeg,image/jpg,image/webp"
                                             onChange={(event) =>
@@ -359,10 +447,12 @@ export default function SchoolWebsiteRequestCreate({
                                             ? `Selected: ${form.data.logo.name}`
                                             : 'Optional, but it helps super admin verify the school branding quickly.'}
                                     </div>
+                                    <FieldError message={form.errors.logo} />
                                 </div>
+
                                 <div className="mt-4">
                                     <Field
-                                        label="Preferred domain"
+                                        label="Desired domain"
                                         value={form.data.desired_domain}
                                         onChange={(value) =>
                                             form.setData(
@@ -371,8 +461,11 @@ export default function SchoolWebsiteRequestCreate({
                                             )
                                         }
                                         placeholder="myschool.test or school.example.com"
+                                        error={form.errors.desired_domain}
+                                        required
                                     />
                                 </div>
+
                                 <div className="mt-4">
                                     <DomainStatusCard
                                         domain={form.data.desired_domain}
@@ -381,6 +474,7 @@ export default function SchoolWebsiteRequestCreate({
                                         onRefresh={refetchDomainCheck}
                                     />
                                 </div>
+
                                 <div className="mt-4">
                                     <TextAreaField
                                         label="Message"
@@ -389,6 +483,7 @@ export default function SchoolWebsiteRequestCreate({
                                             form.setData('message', value)
                                         }
                                         placeholder="Tell us about branding, launch urgency, theme preference, or any special pages."
+                                        error={form.errors.message}
                                     />
                                 </div>
                             </div>
@@ -397,7 +492,10 @@ export default function SchoolWebsiteRequestCreate({
                                 type="submit"
                                 className="inline-flex items-center justify-center rounded-[18px] bg-slate-950 px-6 py-4 text-sm font-semibold text-white shadow-lg transition hover:opacity-95 disabled:opacity-60"
                                 disabled={
-                                    form.processing || !gateway.configured
+                                    form.processing ||
+                                    !gateway.configured ||
+                                    !selectedPlan ||
+                                    !selectedTheme
                                 }
                             >
                                 Continue to payment
@@ -449,13 +547,50 @@ export default function SchoolWebsiteRequestCreate({
                         </div>
 
                         <div className="rounded-[30px] border border-slate-200/80 bg-white/90 p-6 shadow-sm">
+                            <div className="flex items-center gap-3 text-slate-900">
+                                <Palette className="size-5 text-teal-600" />
+                                <span className="font-semibold">
+                                    Selected theme
+                                </span>
+                            </div>
+                            <div className="mt-4 rounded-[22px] border border-slate-200 bg-slate-50 p-4">
+                                <div className="flex items-center gap-2">
+                                    {selectedTheme ? (
+                                        <>
+                                            {[
+                                                selectedTheme.primary,
+                                                selectedTheme.secondary,
+                                                selectedTheme.accent,
+                                            ].map((color) => (
+                                                <span
+                                                    key={color}
+                                                    className="inline-flex size-7 rounded-full border border-white shadow-sm"
+                                                    style={{
+                                                        backgroundColor: color,
+                                                    }}
+                                                />
+                                            ))}
+                                        </>
+                                    ) : null}
+                                </div>
+                                <div className="mt-4 text-lg font-semibold text-slate-900">
+                                    {selectedTheme?.name || 'No theme selected'}
+                                </div>
+                                <div className="mt-2 text-sm leading-6 text-slate-600">
+                                    {selectedTheme?.description ||
+                                        'Choose a plan and theme combination that matches the school brand.'}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="rounded-[30px] border border-slate-200/80 bg-white/90 p-6 shadow-sm">
                             <div className="text-[11px] font-bold tracking-[0.22em] text-slate-500 uppercase">
                                 What happens next
                             </div>
                             <ol className="mt-4 space-y-3 text-sm leading-6 text-slate-700">
                                 <li>
-                                    1. Your plan request is saved with school
-                                    details.
+                                    1. Your request is saved with the selected
+                                    plan, theme, and school details.
                                 </li>
                                 <li>
                                     2. Checkout opens with cards, UPI, net
@@ -467,10 +602,6 @@ export default function SchoolWebsiteRequestCreate({
                                     superadmin approval.
                                 </li>
                             </ol>
-                            <div className="mt-5 rounded-[18px] border border-teal-200 bg-teal-50 px-4 py-4 text-sm text-teal-800">
-                                Theme default:{' '}
-                                {selectedPlan?.default_theme_key || 'ocean'}
-                            </div>
                         </div>
 
                         <div className="rounded-[30px] border border-slate-200/80 bg-white/90 p-6 shadow-sm">
@@ -498,50 +629,53 @@ export default function SchoolWebsiteRequestCreate({
     );
 }
 
-function hasCoordinates(
-    tenant: TenantMapSchool,
-): tenant is TenantWithCoordinates {
-    return tenant.lat !== null && tenant.lng !== null;
+function hasActiveSchoolMapEntry(
+    school: ActiveSchool,
+): school is MappableActiveSchool {
+    return (
+        school.lat !== null &&
+        school.lng !== null &&
+        typeof school.website_url === 'string' &&
+        school.website_url.trim() !== ''
+    );
 }
 
-function hasMapMarker(tenant: TenantMapSchool): tenant is TenantMapMarker {
-    return hasCoordinates(tenant) && Boolean(tenant.website_url);
-}
-
-function projectTenantMarkers(tenants: TenantMapMarker[]): TenantMarker[] {
-    if (tenants.length === 0) {
-        return [];
+function themeAccessibleForPlan(
+    theme: ThemeOption,
+    plan: Plan | null,
+): boolean {
+    if (theme.unlock_mode === 'product') {
+        return false;
     }
 
-    const latitudes = tenants.map((tenant) => tenant.lat);
-    const longitudes = tenants.map((tenant) => tenant.lng);
-    const minLat = Math.min(...latitudes);
-    const maxLat = Math.max(...latitudes);
-    const minLng = Math.min(...longitudes);
-    const maxLng = Math.max(...longitudes);
-    const latRange = maxLat - minLat;
-    const lngRange = maxLng - minLng;
+    if (theme.unlock_mode === 'plan') {
+        return planSupportsPaidThemes(plan);
+    }
 
-    return tenants.map((tenant, index) => {
-        const baseX =
-            lngRange === 0 ? 50 : 12 + ((tenant.lng - minLng) / lngRange) * 76;
-        const baseY =
-            latRange === 0
-                ? 50
-                : 14 + (1 - (tenant.lat - minLat) / latRange) * 70;
-        const offsetX = ((index % 4) - 1.5) * 2.4;
-        const offsetY = (Math.floor(index / 4) % 2 === 0 ? -1 : 1) * 2.2;
-
-        return {
-            ...tenant,
-            x: clamp(baseX + offsetX, 8, 92),
-            y: clamp(baseY + offsetY, 10, 88),
-        };
-    });
+    return true;
 }
 
-function clamp(value: number, min: number, max: number) {
-    return Math.min(Math.max(value, min), max);
+function planSupportsPaidThemes(plan: Plan | null): boolean {
+    return Number.parseFloat(String(plan?.price ?? 0)) > 0;
+}
+
+function resolveThemeKeyForPlan(
+    plan: Plan | null,
+    themes: ThemeOption[],
+): string {
+    const requestedTheme = themes.find(
+        (theme) => theme.key === plan?.default_theme_key,
+    );
+
+    if (requestedTheme && themeAccessibleForPlan(requestedTheme, plan)) {
+        return requestedTheme.key;
+    }
+
+    return (
+        themes.find((theme) => themeAccessibleForPlan(theme, plan))?.key ??
+        themes[0]?.key ??
+        'ocean'
+    );
 }
 
 function Field({
@@ -550,12 +684,16 @@ function Field({
     onChange,
     type = 'text',
     placeholder,
+    error,
+    required = false,
 }: {
     label: string;
     value: string;
     onChange: (value: string) => void;
     type?: string;
     placeholder?: string;
+    error?: string;
+    required?: boolean;
 }) {
     return (
         <label className="block">
@@ -563,21 +701,18 @@ function Field({
                 {label}
             </span>
             <input
-                className="block w-full rounded-[18px] border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 transition outline-none focus:border-teal-500"
+                className={`block w-full rounded-[18px] border bg-slate-50 px-4 py-3 text-sm text-slate-900 transition outline-none ${
+                    error
+                        ? 'border-rose-300 focus:border-rose-400'
+                        : 'border-slate-200 focus:border-teal-500'
+                }`}
                 type={type}
                 value={value}
                 placeholder={placeholder}
                 onChange={(event) => onChange(event.target.value)}
-                required={
-                    ![
-                        'Your phone',
-                        'School email',
-                        'School phone',
-                        'Board',
-                        'School address',
-                    ].includes(label)
-                }
+                required={required}
             />
+            <FieldError message={error} />
         </label>
     );
 }
@@ -587,11 +722,13 @@ function TextAreaField({
     value,
     onChange,
     placeholder,
+    error,
 }: {
     label: string;
     value: string;
     onChange: (value: string) => void;
     placeholder?: string;
+    error?: string;
 }) {
     return (
         <label className="block">
@@ -599,12 +736,27 @@ function TextAreaField({
                 {label}
             </span>
             <textarea
-                className="block w-full rounded-[18px] border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 transition outline-none focus:border-teal-500"
+                className={`block w-full rounded-[18px] border bg-slate-50 px-4 py-3 text-sm text-slate-900 transition outline-none ${
+                    error
+                        ? 'border-rose-300 focus:border-rose-400'
+                        : 'border-slate-200 focus:border-teal-500'
+                }`}
                 rows={5}
                 value={value}
                 placeholder={placeholder}
                 onChange={(event) => onChange(event.target.value)}
             />
+            <FieldError message={error} />
         </label>
+    );
+}
+
+function FieldError({ message }: { message?: string }) {
+    if (!message) {
+        return null;
+    }
+
+    return (
+        <div className="mt-2 text-xs font-medium text-rose-600">{message}</div>
     );
 }

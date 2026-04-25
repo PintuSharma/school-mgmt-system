@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Console\Commands\SyncTenantVirtualHosts;
 use App\Models\Central\Tenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
@@ -30,6 +31,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if ($this->app->runningInConsole()) {
+            $this->commands([
+                SyncTenantVirtualHosts::class,
+            ]);
+        }
+
         $this->configureDefaults();
         $this->configureLocalTenantDomainFallback();
     }
