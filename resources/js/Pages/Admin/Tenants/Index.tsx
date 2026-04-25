@@ -13,6 +13,7 @@ type Tenant = {
     plan: string | null;
     theme: string;
     database_name: string | null;
+    has_approved_request: boolean;
 };
 
 type WebsiteRequest = {
@@ -269,6 +270,30 @@ export default function TenantIndex({
                                                     className="inline-flex rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
                                                 >
                                                     Slider
+                                                </Link>
+                                            ) : null}
+                                            {canManageTenants &&
+                                            tenant.has_approved_request ? (
+                                                <Link
+                                                    href={`/admin/tenants/${tenant.id}/create-virtual-host`}
+                                                    method="post"
+                                                    as="button"
+                                                    type="button"
+                                                    className="inline-flex rounded-[12px] border border-sky-300/70 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700 no-underline dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-200"
+                                                >
+                                                    Create virtual host
+                                                </Link>
+                                            ) : null}
+                                            {canManageTenants &&
+                                            tenant.has_approved_request ? (
+                                                <Link
+                                                    href={`/admin/tenants/${tenant.id}/domain-pointing`}
+                                                    method="post"
+                                                    as="button"
+                                                    type="button"
+                                                    className="inline-flex rounded-[12px] border border-amber-300/70 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700 no-underline dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+                                                >
+                                                    Domain pointing
                                                 </Link>
                                             ) : null}
                                             {canManageTenants ? (

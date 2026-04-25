@@ -152,6 +152,17 @@ class GoDaddyDomainService
         return is_string($host) ? trim(Str::lower($host)) : trim(Str::lower((string) $domain));
     }
 
+    public function resolveLookupDomain(?string $domain): ?string
+    {
+        $normalizedDomain = $this->normalizeDomain($domain);
+
+        if ($normalizedDomain === '') {
+            return null;
+        }
+
+        return $this->lookupDomain($normalizedDomain);
+    }
+
     protected function client(): PendingRequest
     {
         $request = Http::baseUrl((string) config('services.godaddy.base_url', 'https://api.godaddy.com'))

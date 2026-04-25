@@ -59,6 +59,8 @@ Route::middleware(['web', 'central.domain', 'auth'])
         Route::post('tenants', [TenantController::class, 'store'])->middleware('permission:admin.tenants.manage')->name('tenants.store');
         Route::get('tenants/{tenant}/edit', [TenantController::class, 'edit'])->middleware('permission:admin.tenants.manage')->name('tenants.edit');
         Route::patch('tenants/{tenant}', [TenantController::class, 'update'])->middleware('permission:admin.tenants.manage')->name('tenants.update');
+        Route::post('tenants/{tenant}/create-virtual-host', [TenantController::class, 'createVirtualHost'])->middleware('permission:admin.tenants.manage')->name('tenants.virtual-host.store');
+        Route::post('tenants/{tenant}/domain-pointing', [TenantController::class, 'pointDomain'])->middleware('permission:admin.tenants.manage')->name('tenants.domain-pointing.store');
         Route::get('tenants/{tenant}/login', [TenantController::class, 'login'])->middleware('permission:admin.tenants.login')->name('tenants.login');
         Route::get('tenants/{tenant}/home-slider', [TenantHomeSliderController::class, 'edit'])->middleware('permission:admin.tenants.manage')->name('tenants.home-sliders.edit');
         Route::patch('tenants/{tenant}/home-slider', [TenantHomeSliderController::class, 'update'])->middleware('permission:admin.tenants.manage')->name('tenants.home-sliders.update');

@@ -10,12 +10,15 @@ use App\Models\Central\Subscription;
 use App\Models\Central\Tenant;
 use App\Services\TenantProvisioner;
 use App\Services\TenantVirtualHostManager;
+use App\Services\TenantWebsiteSetupManager;
 use App\Support\SchoolThemeCatalog;
 use App\Support\TenantSuperAdminAccess;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
+use Throwable;
 
 class TenantController extends Controller
 {
@@ -24,11 +27,14 @@ class TenantController extends Controller
     public function __construct(
         protected TenantProvisioner $tenantProvisioner,
         protected TenantVirtualHostManager $tenantVirtualHostManager,
+        protected TenantWebsiteSetupManager $tenantWebsiteSetupManager,
     ) {}
 
     public function index()
     {
-        $tenants = Tenant::with('domains')->orderBy('created_at', 'desc')->get();
+        $tenants = Tenant::with(['domains', 'approvedWebsiteRequest:id,approved_tenant_id,status'])
+            ->orderBy('created_at', 'desc')
+            ->get();
         $websiteRequests = SchoolWebsiteRequest::query()
             ->with('plan')
             ->whereNull('approved_tenant_id')
@@ -49,6 +55,7 @@ class TenantController extends Controller
                 'plan' => ($plansBySlug[$tenant->plan ?? ''] ?? null)
                     ?? ($tenant->plan ?? null),
                 'theme' => $themeLabels[$tenant->theme_key ?? ''] ?? 'Default',
+                'has_approved_request' => $tenant->approvedWebsiteRequest?->status === 'approved',
             ]),
             'websiteRequests' => $websiteRequests->map(fn (SchoolWebsiteRequest $websiteRequest) => [
                 'id' => $websiteRequest->id,
@@ -268,6 +275,30 @@ class TenantController extends Controller
         return Redirect::route('admin.tenants.index')->with('success', 'Tenant updated.');
     }
 
+    public function createVirtualHost(Tenant $tenant): RedirectResponse
+    {
+        return $this->performManualWebsiteSetup(
+            $tenant,
+            function () use ($tenant): string {
+                $this->tenantWebsiteSetupManager->createVirtualHostOrFail($tenant);
+
+                return "Virtual host created successfully for {$tenant->displayName()}.";
+            },
+        );
+    }
+
+    public function pointDomain(Tenant $tenant): RedirectResponse
+    {
+        return $this->performManualWebsiteSetup(
+            $tenant,
+            function () use ($tenant): string {
+                $result = $this->tenantWebsiteSetupManager->pointDomainOrFail($tenant);
+
+                return "Domain pointing completed successfully for {$result['domain']}.";
+            },
+        );
+    }
+
     public function destroy(Tenant $tenant)
     {
         $this->tenantVirtualHostManager->forgetForTenant($tenant);
@@ -291,5 +322,28 @@ class TenantController extends Controller
         }
 
         return (float) $value;
+    }
+
+    protected function performManualWebsiteSetup(Tenant $tenant, callable $action): RedirectResponse
+    {
+        if (! $this->supportsManualWebsiteSetup($tenant)) {
+            return Redirect::route('admin.tenants.index')
+                ->with('error', 'These actions are available only for approved website requests.');
+        }
+
+        try {
+            return Redirect::route('admin.tenants.index')
+                ->with('success', $action());
+        } catch (Throwable $exception) {
+            return Redirect::route('admin.tenants.index')
+                ->with('error', $exception->getMessage());
+        }
+    }
+
+    protected function supportsManualWebsiteSetup(Tenant $tenant): bool
+    {
+        $tenant->loadMissing('approvedWebsiteRequest');
+
+        return $tenant->approvedWebsiteRequest?->status === 'approved';
     }
 }

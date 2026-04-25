@@ -162,7 +162,13 @@ class SchoolWebsiteRequestController extends Controller
             'tenant-assets/'.trim((string) $data['slug'], '/').'/logos'
         );
 
-        $tenant = $this->tenantProvisioner->provision($data, $schoolWebsiteRequest, $request->user()?->id);
+        // Virtual host creation is triggered manually from the admin tenants page for now.
+        $tenant = $this->tenantProvisioner->provision(
+            $data,
+            $schoolWebsiteRequest,
+            $request->user()?->id,
+            createVirtualHost: false,
+        );
 
         $schoolWebsiteRequest->paymentTransactions()
             ->latest()
@@ -175,6 +181,6 @@ class SchoolWebsiteRequestController extends Controller
             ]);
 
         return Redirect::route('admin.school-website-requests.index')
-            ->with('success', 'School request approved and tenant website provisioned.');
+            ->with('success', 'School request approved and tenant created successfully. Complete virtual host and domain pointing from the tenants page.');
     }
 }

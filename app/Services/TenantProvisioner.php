@@ -21,14 +21,19 @@ use Throwable;
 class TenantProvisioner
 {
     public function __construct(
+        protected TenantWebsiteSetupManager $tenantWebsiteSetupManager,
         protected TenantVirtualHostManager $tenantVirtualHostManager,
     ) {}
 
     /**
      * @param  array<string, mixed>  $data
      */
-    public function provision(array $data, ?SchoolWebsiteRequest $websiteRequest = null, ?int $approvedBy = null): Tenant
-    {
+    public function provision(
+        array $data,
+        ?SchoolWebsiteRequest $websiteRequest = null,
+        ?int $approvedBy = null,
+        bool $createVirtualHost = true,
+    ): Tenant {
         $domain = $this->normalizeDomainInput((string) $data['domain']);
 
         if (DB::table('domains')->where('domain', $domain)->exists()) {
@@ -71,7 +76,9 @@ class TenantProvisioner
                 'is_primary' => true,
             ]);
 
-            $this->tenantVirtualHostManager->syncForTenant($tenant, $domain);
+            if ($createVirtualHost) {
+                $this->tenantWebsiteSetupManager->createVirtualHostOrFail($tenant);
+            }
 
             $this->ensureTenantDatabaseIsReady($tenant);
 
