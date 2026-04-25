@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Central\BlogPost;
 use App\Models\Central\Domain;
 use App\Models\Central\Plan;
+use App\Models\Central\SchoolTestimonial;
 use App\Models\Central\Tenant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -15,7 +16,10 @@ class CentralSiteController extends Controller
 {
     public function home(Request $request): Response
     {
-        return Inertia::render('central-site/home', $this->sharedProps($request));
+        return Inertia::render('central-site/home', array_merge(
+            $this->sharedProps($request),
+            $this->testimonialPayload()
+        ));
     }
 
     public function about(Request $request): Response
@@ -192,6 +196,51 @@ class CentralSiteController extends Controller
                 'date' => '03 Apr 2026',
                 'author' => 'Engineering Desk',
                 'image' => null,
+            ],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function testimonialPayload(): array
+    {
+        $approvedTestimonials = SchoolTestimonial::query()->approved();
+
+        return [
+            'testimonials' => SchoolTestimonial::query()
+                ->approved()
+                ->with(['tenant.domains'])
+                ->orderByDesc('approved_at')
+                ->orderByDesc('rating')
+                ->limit(8)
+                ->get()
+                ->map(function (SchoolTestimonial $testimonial): array {
+                    $tenant = $testimonial->tenant;
+                    $primaryDomain = $tenant?->domains->firstWhere('is_primary', true)?->domain
+                        ?? $tenant?->domains->first()?->domain;
+
+                    return [
+                        'id' => $testimonial->id,
+                        'schoolName' => $tenant?->displayName() ?? $testimonial->tenant_id,
+                        'schoolLogoUrl' => $tenant?->logo_url,
+                        'schoolDomain' => $primaryDomain,
+                        'board' => $tenant?->board,
+                        'reviewerName' => $testimonial->reviewer_name,
+                        'reviewerRole' => $testimonial->reviewer_role,
+                        'title' => $testimonial->title,
+                        'review' => $testimonial->review,
+                        'rating' => $testimonial->rating,
+                    ];
+                })
+                ->values()
+                ->all(),
+            'testimonialSummary' => [
+                'totalApproved' => (clone $approvedTestimonials)->count(),
+                'averageRating' => number_format(
+                    (float) ((clone $approvedTestimonials)->avg('rating') ?? 0),
+                    1
+                ),
             ],
         ];
     }

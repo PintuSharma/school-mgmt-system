@@ -9,6 +9,7 @@ import {
     MessageSquare,
     Megaphone,
     Settings2,
+    Star,
     Tags,
     Users,
 } from 'lucide-react';
@@ -60,6 +61,12 @@ const navLinks = [
         label: 'Blogs',
         icon: BookText,
         permissions: ['admin.blogs.manage'],
+    },
+    {
+        href: '/admin/testimonials',
+        label: 'Testimonials',
+        icon: Star,
+        permissions: ['admin.testimonials.manage'],
     },
     {
         href: admin.features.index(),

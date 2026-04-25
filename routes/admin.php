@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\PlanController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\SchoolChatController;
+use App\Http\Controllers\Admin\SchoolTestimonialController;
 use App\Http\Controllers\Admin\SchoolWebsiteRequestController;
 use App\Http\Controllers\Admin\TenantController;
 use App\Http\Controllers\Admin\TenantHomeSliderController;
@@ -82,6 +83,9 @@ Route::middleware(['web', 'central.domain', 'auth'])
         Route::get('features/{feature}/edit', [FeatureController::class, 'edit'])->middleware('permission:admin.features.manage')->name('features.edit');
         Route::patch('features/{feature}', [FeatureController::class, 'update'])->middleware('permission:admin.features.manage')->name('features.update');
         Route::delete('features/{feature}', [FeatureController::class, 'destroy'])->middleware('permission:admin.features.manage')->name('features.destroy');
+        Route::get('testimonials', [SchoolTestimonialController::class, 'index'])->middleware('permission:admin.testimonials.manage')->name('testimonials.index');
+        Route::post('testimonials/{testimonial}/approve', [SchoolTestimonialController::class, 'approve'])->middleware('permission:admin.testimonials.manage')->name('testimonials.approve');
+        Route::post('testimonials/{testimonial}/reject', [SchoolTestimonialController::class, 'reject'])->middleware('permission:admin.testimonials.manage')->name('testimonials.reject');
         Route::get('blogs', [BlogController::class, 'index'])->middleware('permission:admin.blogs.manage')->name('blogs.index');
         Route::get('blogs/create', [BlogController::class, 'create'])->middleware('permission:admin.blogs.manage')->name('blogs.create');
         Route::post('blogs', [BlogController::class, 'store'])->middleware('permission:admin.blogs.manage')->name('blogs.store');

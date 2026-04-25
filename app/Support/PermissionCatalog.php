@@ -25,6 +25,7 @@ class PermissionCatalog
             'admin.announcements.manage',
             'admin.communication-settings.manage',
             'admin.features.manage',
+            'admin.testimonials.manage',
             'admin.payments.view',
             'admin.reports.view',
             'admin.chat.view',

@@ -28,3 +28,26 @@ export type SharedCentralPageProps = {
     plans: PlanPreview[];
     recentBlogs: BlogPreview[];
 };
+
+export type TestimonialPreview = {
+    id: number;
+    schoolName: string;
+    schoolLogoUrl: string | null;
+    schoolDomain: string | null;
+    board: string | null;
+    reviewerName: string;
+    reviewerRole: string | null;
+    title: string | null;
+    review: string;
+    rating: number;
+};
+
+export type TestimonialSummary = {
+    totalApproved: number;
+    averageRating: string;
+};
+
+export type CentralHomePageProps = SharedCentralPageProps & {
+    testimonials: TestimonialPreview[];
+    testimonialSummary: TestimonialSummary;
+};

@@ -5,9 +5,10 @@ import {
     storyCards,
 } from '@/components/central-site/site-content';
 import type {
+    CentralHomePageProps,
     BlogPreview,
-    SharedCentralPageProps,
 } from '@/components/central-site/site-types';
+import TestimonialCarousel from '@/components/central-site/testimonial-carousel';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Link } from '@inertiajs/react';
@@ -20,7 +21,7 @@ import {
     Star,
 } from 'lucide-react';
 
-export default function CentralHomePage(props: SharedCentralPageProps) {
+export default function CentralHomePage(props: CentralHomePageProps) {
     return (
         <SiteLayout
             currentPath={props.currentPath}
@@ -157,6 +158,15 @@ export default function CentralHomePage(props: SharedCentralPageProps) {
                     ))}
                 </div>
             </section>
+
+            {props.testimonials.length > 0 ? (
+                <section className="mx-auto max-w-7xl px-5 py-6 md:px-6 md:py-10">
+                    <TestimonialCarousel
+                        testimonials={props.testimonials}
+                        summary={props.testimonialSummary}
+                    />
+                </section>
+            ) : null}
 
             <section className="mx-auto max-w-7xl px-5 py-6 md:px-6 md:py-10">
                 <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">

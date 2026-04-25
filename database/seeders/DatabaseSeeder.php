@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             BlogSeeder::class,
             AdminDemoEContentSeeder::class,
             DemoTenantSeeder::class,
+            SchoolTestimonialSeeder::class,
             TenantIdCardBrandingSeeder::class,
         ]);
     }

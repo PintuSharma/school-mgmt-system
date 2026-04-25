@@ -21,6 +21,7 @@ use App\Http\Controllers\Tenant\PosterController;
 use App\Http\Controllers\Tenant\PublicSiteController;
 use App\Http\Controllers\Tenant\QuestionPaperController;
 use App\Http\Controllers\Tenant\SchoolChatController;
+use App\Http\Controllers\Tenant\SchoolTestimonialController;
 use App\Http\Controllers\Tenant\StaffController;
 use App\Http\Controllers\Tenant\StudentController;
 use App\Http\Controllers\Tenant\StudentIdCardController;
@@ -69,6 +70,8 @@ Route::middleware([
         Route::get('dashboard', DashboardController::class)->middleware('permission:tenant.dashboard.view,tenant')->name('tenant.dashboard');
         Route::get('website-settings', [WebsiteSettingsController::class, 'edit'])->middleware('permission:tenant.website-settings.manage,tenant')->name('tenant.website-settings.edit');
         Route::patch('website-settings', [WebsiteSettingsController::class, 'update'])->middleware('permission:tenant.website-settings.manage,tenant')->name('tenant.website-settings.update');
+        Route::get('schoolms-review', [SchoolTestimonialController::class, 'edit'])->middleware('permission:tenant.website-settings.manage,tenant')->name('tenant.school-testimonial.edit');
+        Route::patch('schoolms-review', [SchoolTestimonialController::class, 'update'])->middleware('permission:tenant.website-settings.manage,tenant')->name('tenant.school-testimonial.update');
         Route::get('website-theme', [WebsiteSettingsController::class, 'editTheme'])->middleware('permission:tenant.website-settings.manage,tenant')->name('tenant.website-theme.edit');
         Route::patch('website-theme', [WebsiteSettingsController::class, 'updateTheme'])->middleware('permission:tenant.website-settings.manage,tenant')->name('tenant.website-theme.update');
         Route::get('home-slider', [HomeSliderController::class, 'edit'])->middleware('permission:tenant.home-slider.manage,tenant')->name('tenant.home-sliders.edit');

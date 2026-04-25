@@ -66,6 +66,11 @@ class Tenant extends BaseTenant implements TenantWithDatabase
         return $this->hasOne(SchoolWebsiteRequest::class, 'approved_tenant_id');
     }
 
+    public function testimonial(): HasOne
+    {
+        return $this->hasOne(SchoolTestimonial::class);
+    }
+
     public function paymentTransactions(): HasMany
     {
         return $this->hasMany(PaymentTransaction::class);

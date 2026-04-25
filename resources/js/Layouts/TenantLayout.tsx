@@ -18,6 +18,7 @@ import {
     Palette,
     Presentation,
     Settings2,
+    Star,
     Trophy,
 } from 'lucide-react';
 import React from 'react';
@@ -35,6 +36,12 @@ const navLinks = [
         href: '/website-settings',
         label: 'Website Settings',
         icon: Settings2,
+        permissions: ['tenant.website-settings.manage'],
+    },
+    {
+        href: '/schoolms-review',
+        label: 'Share Review',
+        icon: Star,
         permissions: ['tenant.website-settings.manage'],
     },
     {
