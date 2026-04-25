@@ -1,7 +1,7 @@
-import { router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { cn } from '@/lib/utils';
-import { CheckCircle2, Star, XCircle } from 'lucide-react';
+import { CheckCircle2, PlusCircle, Star, XCircle } from 'lucide-react';
 import React from 'react';
 
 type Testimonial = {
@@ -27,6 +27,7 @@ type Testimonial = {
 };
 
 type Props = {
+    create_url: string;
     summary: {
         total: number;
         pending: number;
@@ -44,6 +45,7 @@ const statusStyles: Record<Testimonial['status'], string> = {
 };
 
 export default function AdminSchoolTestimonialsIndex({
+    create_url,
     summary,
     testimonials,
 }: Props) {
@@ -112,18 +114,28 @@ export default function AdminSchoolTestimonialsIndex({
             </section>
 
             <section className="rounded-[30px] border border-[var(--dashboard-line)] bg-[var(--dashboard-surface)] p-5 shadow-[0_24px_60px_rgba(15,23,42,0.08)] sm:p-6">
-                <div className="mb-5">
-                    <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
-                        Homepage moderation
+                <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                        <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
+                            Homepage moderation
+                        </div>
+                        <h1 className="mt-2 text-2xl font-semibold text-[var(--dashboard-heading)]">
+                            School testimonials
+                        </h1>
+                        <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--dashboard-muted)]">
+                            Approve the reviews you want to feature on the
+                            central site homepage. Rejected reviews stay hidden
+                            until the school updates and resubmits them.
+                        </p>
                     </div>
-                    <h1 className="mt-2 text-2xl font-semibold text-[var(--dashboard-heading)]">
-                        School testimonials
-                    </h1>
-                    <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--dashboard-muted)]">
-                        Approve the reviews you want to feature on the central
-                        site homepage. Rejected reviews stay hidden until the
-                        school updates and resubmits them.
-                    </p>
+
+                    <Link
+                        href={create_url}
+                        className="inline-flex items-center gap-2 rounded-[18px] bg-[var(--dashboard-button)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95"
+                    >
+                        <PlusCircle className="size-4" />
+                        Create testimonial
+                    </Link>
                 </div>
 
                 {testimonials.length === 0 ? (

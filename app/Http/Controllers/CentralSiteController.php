@@ -206,41 +206,181 @@ class CentralSiteController extends Controller
     protected function testimonialPayload(): array
     {
         $approvedTestimonials = SchoolTestimonial::query()->approved();
+        $testimonials = SchoolTestimonial::query()
+            ->approved()
+            ->with(['tenant.domains'])
+            ->orderByDesc('approved_at')
+            ->orderByDesc('rating')
+            ->limit(10)
+            ->get()
+            ->map(function (SchoolTestimonial $testimonial): array {
+                $tenant = $testimonial->tenant;
+                $primaryDomain = $tenant?->domains->firstWhere('is_primary', true)?->domain
+                    ?? $tenant?->domains->first()?->domain;
+
+                return [
+                    'id' => $testimonial->id,
+                    'schoolName' => $tenant?->displayName() ?? $testimonial->tenant_id,
+                    'schoolLogoUrl' => $tenant?->logo_url,
+                    'schoolDomain' => $primaryDomain,
+                    'board' => $tenant?->board,
+                    'reviewerName' => $testimonial->reviewer_name,
+                    'reviewerRole' => $testimonial->reviewer_role,
+                    'title' => $testimonial->title,
+                    'review' => $testimonial->review,
+                    'rating' => $testimonial->rating,
+                ];
+            })
+            ->values()
+            ->all();
+
+        $usingFallback = false;
+
+        if ($testimonials === []) {
+            $testimonials = $this->fallbackTestimonials();
+            $usingFallback = true;
+        }
 
         return [
-            'testimonials' => SchoolTestimonial::query()
-                ->approved()
-                ->with(['tenant.domains'])
-                ->orderByDesc('approved_at')
-                ->orderByDesc('rating')
-                ->limit(8)
-                ->get()
-                ->map(function (SchoolTestimonial $testimonial): array {
-                    $tenant = $testimonial->tenant;
-                    $primaryDomain = $tenant?->domains->firstWhere('is_primary', true)?->domain
-                        ?? $tenant?->domains->first()?->domain;
-
-                    return [
-                        'id' => $testimonial->id,
-                        'schoolName' => $tenant?->displayName() ?? $testimonial->tenant_id,
-                        'schoolLogoUrl' => $tenant?->logo_url,
-                        'schoolDomain' => $primaryDomain,
-                        'board' => $tenant?->board,
-                        'reviewerName' => $testimonial->reviewer_name,
-                        'reviewerRole' => $testimonial->reviewer_role,
-                        'title' => $testimonial->title,
-                        'review' => $testimonial->review,
-                        'rating' => $testimonial->rating,
-                    ];
-                })
-                ->values()
-                ->all(),
+            'testimonials' => $testimonials,
             'testimonialSummary' => [
-                'totalApproved' => (clone $approvedTestimonials)->count(),
-                'averageRating' => number_format(
-                    (float) ((clone $approvedTestimonials)->avg('rating') ?? 0),
-                    1
-                ),
+                'totalApproved' => $usingFallback
+                    ? count($testimonials)
+                    : (clone $approvedTestimonials)->count(),
+                'averageRating' => $usingFallback
+                    ? number_format(collect($testimonials)->avg('rating') ?? 0, 1)
+                    : number_format((float) ((clone $approvedTestimonials)->avg('rating') ?? 0), 1),
+            ],
+        ];
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    protected function fallbackTestimonials(): array
+    {
+        $demoImage = '/demo/testimonials/schoolms-review-demo.svg';
+
+        return [
+            [
+                'id' => 1001,
+                'schoolName' => 'Government Girls Senior Secondary School, Mandar',
+                'schoolLogoUrl' => $demoImage,
+                'schoolDomain' => 'ggsssmandar.test',
+                'board' => 'Rajasthan State Board',
+                'reviewerName' => 'Mrs. Kavita Sharma',
+                'reviewerRole' => 'Principal',
+                'title' => 'One place for our website, updates, and school operations',
+                'review' => 'School MS helped our team manage the school website, announcements, admissions messaging, and daily admin work from one clear system.',
+                'rating' => 5,
+            ],
+            [
+                'id' => 1002,
+                'schoolName' => 'Sunrise Public School',
+                'schoolLogoUrl' => $demoImage,
+                'schoolDomain' => 'sunrisepublic.test',
+                'board' => 'CBSE',
+                'reviewerName' => 'Mr. Ravi Saini',
+                'reviewerRole' => 'Director',
+                'title' => 'Our admissions communication became much clearer',
+                'review' => 'The public homepage and inquiry flow now feel more polished, and families understand our school faster.',
+                'rating' => 5,
+            ],
+            [
+                'id' => 1003,
+                'schoolName' => 'Riverdale Academy',
+                'schoolLogoUrl' => $demoImage,
+                'schoolDomain' => 'riverdaleacademy.test',
+                'board' => 'ICSE',
+                'reviewerName' => 'Ms. Meera Joseph',
+                'reviewerRole' => 'Principal',
+                'title' => 'A better first impression for parents',
+                'review' => 'Our school profile, facilities, and contact flow now look intentional and much more trustworthy during admissions season.',
+                'rating' => 5,
+            ],
+            [
+                'id' => 1004,
+                'schoolName' => 'Lotus International School',
+                'schoolLogoUrl' => $demoImage,
+                'schoolDomain' => 'lotusinternational.test',
+                'board' => 'CBSE',
+                'reviewerName' => 'Mrs. Nidhi Jain',
+                'reviewerRole' => 'School Admin',
+                'title' => 'The platform feels premium without becoming hard to use',
+                'review' => 'Our staff adapted quickly because the dashboards are simple, but the public site still looks premium.',
+                'rating' => 4,
+            ],
+            [
+                'id' => 1005,
+                'schoolName' => 'Green Valley Senior Secondary School',
+                'schoolLogoUrl' => $demoImage,
+                'schoolDomain' => 'greenvalleyschool.test',
+                'board' => 'RBSE',
+                'reviewerName' => 'Mr. Mahesh Patel',
+                'reviewerRole' => 'Principal',
+                'title' => 'Website updates no longer depend on outside help',
+                'review' => 'Now our team updates important notices, admissions details, and school highlights from one place on its own.',
+                'rating' => 5,
+            ],
+            [
+                'id' => 1006,
+                'schoolName' => 'Bright Future Academy',
+                'schoolLogoUrl' => $demoImage,
+                'schoolDomain' => 'brightfutureacademy.test',
+                'board' => 'CBSE',
+                'reviewerName' => 'Ms. Shreya Mathur',
+                'reviewerRole' => 'Vice Principal',
+                'title' => 'Parents get answers faster from the website itself',
+                'review' => 'The school pages now answer common parent questions before they even call the office.',
+                'rating' => 4,
+            ],
+            [
+                'id' => 1007,
+                'schoolName' => 'Shantiniketan Public School',
+                'schoolLogoUrl' => $demoImage,
+                'schoolDomain' => 'shantiniketanps.test',
+                'board' => 'CBSE',
+                'reviewerName' => 'Dr. Pooja Verma',
+                'reviewerRole' => 'Principal',
+                'title' => 'The school brand looks more confident online',
+                'review' => 'School MS gave us a cleaner and more modern online presence without a complicated setup.',
+                'rating' => 5,
+            ],
+            [
+                'id' => 1008,
+                'schoolName' => 'Royal Heritage School',
+                'schoolLogoUrl' => $demoImage,
+                'schoolDomain' => 'royalheritageschool.test',
+                'board' => 'RBSE',
+                'reviewerName' => 'Mr. Deepak Chauhan',
+                'reviewerRole' => 'Administrator',
+                'title' => 'Central review and approval keeps the homepage trustworthy',
+                'review' => 'We like that testimonials can be reviewed before they appear publicly, which keeps the central site professional.',
+                'rating' => 5,
+            ],
+            [
+                'id' => 1009,
+                'schoolName' => 'Mount Horizon Academy',
+                'schoolLogoUrl' => $demoImage,
+                'schoolDomain' => 'mounthorizonacademy.test',
+                'board' => 'CBSE',
+                'reviewerName' => 'Mrs. Asha Kulkarni',
+                'reviewerRole' => 'Principal',
+                'title' => 'We finally have one consistent school system',
+                'review' => 'The website, dashboard, and communication workflow now feel like one connected platform instead of separate tools.',
+                'rating' => 4,
+            ],
+            [
+                'id' => 1010,
+                'schoolName' => 'Crestview Girls School',
+                'schoolLogoUrl' => $demoImage,
+                'schoolDomain' => 'crestviewgirls.test',
+                'board' => 'ICSE',
+                'reviewerName' => 'Ms. Neha Desai',
+                'reviewerRole' => 'Principal',
+                'title' => 'A clean admin flow for a busy school office',
+                'review' => 'This setup keeps the website presentation polished while the day-to-day admin flow remains fast and easy to manage.',
+                'rating' => 5,
             ],
         ];
     }

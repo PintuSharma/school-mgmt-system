@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Central\SchoolTestimonial;
+use App\Models\Central\Tenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -22,6 +24,7 @@ class SchoolTestimonialController extends Controller
             ->get();
 
         return Inertia::render('Admin/SchoolTestimonials/Index', [
+            'create_url' => route('admin.testimonials.create'),
             'summary' => [
                 'total' => $testimonials->count(),
                 'pending' => $testimonials->where('status', SchoolTestimonial::STATUS_PENDING)->count(),
@@ -59,6 +62,115 @@ class SchoolTestimonialController extends Controller
                 ];
             })->values()->all(),
         ]);
+    }
+
+    public function create(): Response
+    {
+        $schools = Tenant::query()
+            ->with(['domains', 'testimonial'])
+            ->get()
+            ->sortBy(function (Tenant $tenant): string {
+                return sprintf(
+                    '%d-%s',
+                    $tenant->testimonial ? 1 : 0,
+                    strtolower($tenant->displayName())
+                );
+            })
+            ->values();
+
+        return Inertia::render('Admin/SchoolTestimonials/Create', [
+            'index_url' => route('admin.testimonials.index'),
+            'store_url' => route('admin.testimonials.store'),
+            'schools' => $schools->map(function (Tenant $tenant): array {
+                $primaryDomain = $tenant->domains->firstWhere('is_primary', true)?->domain
+                    ?? $tenant->domains->first()?->domain;
+
+                return [
+                    'id' => $tenant->id,
+                    'name' => $tenant->displayName(),
+                    'domain' => $primaryDomain,
+                    'board' => $tenant->board,
+                    'logo_url' => $tenant->logo_url,
+                    'existing_testimonial' => $tenant->testimonial ? [
+                        'status' => $tenant->testimonial->status,
+                        'reviewer_name' => $tenant->testimonial->reviewer_name,
+                        'rating' => $tenant->testimonial->rating,
+                        'updated_at' => $tenant->testimonial->updated_at?->format('d M Y h:i A'),
+                    ] : null,
+                ];
+            })->all(),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $tenantModel = new Tenant();
+
+        $data = $request->validate([
+            'tenant_id' => [
+                'required',
+                'string',
+                Rule::exists(
+                    $tenantModel->getConnectionName().'.'.$tenantModel->getTable(),
+                    'id'
+                ),
+            ],
+            'reviewer_name' => ['required', 'string', 'max:255'],
+            'reviewer_role' => ['nullable', 'string', 'max:255'],
+            'title' => ['nullable', 'string', 'max:255'],
+            'review' => ['required', 'string', 'max:2000'],
+            'rating' => ['required', 'integer', 'between:1,5'],
+            'status' => [
+                'required',
+                'string',
+                Rule::in([
+                    SchoolTestimonial::STATUS_PENDING,
+                    SchoolTestimonial::STATUS_APPROVED,
+                    SchoolTestimonial::STATUS_REJECTED,
+                ]),
+            ],
+            'approval_notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $testimonial = SchoolTestimonial::query()->firstOrNew([
+            'tenant_id' => $data['tenant_id'],
+        ]);
+
+        $user = $request->user();
+
+        $payload = [
+            'reviewer_name' => $data['reviewer_name'],
+            'reviewer_role' => $data['reviewer_role'] ?? null,
+            'title' => $data['title'] ?? null,
+            'review' => $data['review'],
+            'rating' => $data['rating'],
+            'status' => $data['status'],
+            'approval_notes' => $data['approval_notes'] ?? null,
+            'submitted_by_name' => $user?->name,
+            'submitted_by_email' => $user?->email,
+        ];
+
+        if ($data['status'] === SchoolTestimonial::STATUS_APPROVED) {
+            $payload['approved_at'] = now();
+            $payload['approved_by'] = $user?->id;
+        } elseif ($data['status'] === SchoolTestimonial::STATUS_REJECTED) {
+            $payload['approved_at'] = null;
+            $payload['approved_by'] = $user?->id;
+        } else {
+            $payload['approved_at'] = null;
+            $payload['approved_by'] = null;
+        }
+
+        $testimonial->fill($payload);
+        $testimonial->save();
+
+        return Redirect::route('admin.testimonials.index')
+            ->with(
+                'success',
+                $testimonial->wasRecentlyCreated
+                    ? 'School testimonial created.'
+                    : 'School testimonial updated.'
+            );
     }
 
     public function approve(Request $request, SchoolTestimonial $testimonial): RedirectResponse

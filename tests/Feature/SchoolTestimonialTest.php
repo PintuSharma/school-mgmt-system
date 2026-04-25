@@ -150,6 +150,84 @@ test('a superadmin can approve a school testimonial', function () {
         ->and($testimonial->approved_at)->not->toBeNull();
 });
 
+test('a superadmin can create an approved school testimonial', function () {
+    $user = User::factory()->create([
+        'email_verified_at' => now(),
+    ]);
+    $user->assignRole('super-admin');
+
+    $tenant = Tenant::createQuietly([
+        'id' => 'horizon-school',
+        'tenancy_db_name' => 'school_horizon-school',
+        'name' => 'Horizon School',
+    ]);
+
+    $this->actingAs($user)->post(route('admin.testimonials.store'), [
+        'tenant_id' => $tenant->id,
+        'reviewer_name' => 'Ritu Kapoor',
+        'reviewer_role' => 'Principal',
+        'title' => 'A stronger public presence for our school',
+        'review' => 'The platform gave our team a cleaner website workflow and more confidence while managing daily updates.',
+        'rating' => 5,
+        'status' => SchoolTestimonial::STATUS_APPROVED,
+        'approval_notes' => 'Created directly by superadmin.',
+    ])->assertRedirect(route('admin.testimonials.index'));
+
+    $testimonial = SchoolTestimonial::query()->where('tenant_id', $tenant->id)->first();
+
+    expect($testimonial)->not->toBeNull()
+        ->and($testimonial?->reviewer_name)->toBe('Ritu Kapoor')
+        ->and($testimonial?->status)->toBe(SchoolTestimonial::STATUS_APPROVED)
+        ->and($testimonial?->rating)->toBe(5)
+        ->and($testimonial?->approved_by)->toBe($user->id)
+        ->and($testimonial?->approved_at)->not->toBeNull();
+});
+
+test('creating a testimonial for the same school updates the existing record', function () {
+    $user = User::factory()->create([
+        'email_verified_at' => now(),
+    ]);
+    $user->assignRole('super-admin');
+
+    $tenant = Tenant::createQuietly([
+        'id' => 'oakridge-school',
+        'tenancy_db_name' => 'school_oakridge-school',
+        'name' => 'Oakridge School',
+    ]);
+
+    SchoolTestimonial::create([
+        'tenant_id' => $tenant->id,
+        'reviewer_name' => 'Old Reviewer',
+        'reviewer_role' => 'Coordinator',
+        'title' => 'Old title',
+        'review' => 'Old review copy.',
+        'rating' => 3,
+        'status' => SchoolTestimonial::STATUS_PENDING,
+    ]);
+
+    $this->actingAs($user)->post(route('admin.testimonials.store'), [
+        'tenant_id' => $tenant->id,
+        'reviewer_name' => 'Neha Saini',
+        'reviewer_role' => 'Director',
+        'title' => 'Updated testimonial',
+        'review' => 'This updated testimonial should replace the existing one for the same school.',
+        'rating' => 4,
+        'status' => SchoolTestimonial::STATUS_REJECTED,
+        'approval_notes' => 'Needs a more specific success example.',
+    ])->assertRedirect(route('admin.testimonials.index'));
+
+    expect(SchoolTestimonial::query()->where('tenant_id', $tenant->id)->count())->toBe(1);
+
+    $testimonial = SchoolTestimonial::query()->where('tenant_id', $tenant->id)->firstOrFail();
+
+    expect($testimonial->reviewer_name)->toBe('Neha Saini')
+        ->and($testimonial->title)->toBe('Updated testimonial')
+        ->and($testimonial->status)->toBe(SchoolTestimonial::STATUS_REJECTED)
+        ->and($testimonial->approval_notes)->toBe('Needs a more specific success example.')
+        ->and($testimonial->approved_by)->toBe($user->id)
+        ->and($testimonial->approved_at)->toBeNull();
+});
+
 test('a superadmin can disapprove a school testimonial', function () {
     $user = User::factory()->create([
         'email_verified_at' => now(),

@@ -84,6 +84,8 @@ Route::middleware(['web', 'central.domain', 'auth'])
         Route::patch('features/{feature}', [FeatureController::class, 'update'])->middleware('permission:admin.features.manage')->name('features.update');
         Route::delete('features/{feature}', [FeatureController::class, 'destroy'])->middleware('permission:admin.features.manage')->name('features.destroy');
         Route::get('testimonials', [SchoolTestimonialController::class, 'index'])->middleware('permission:admin.testimonials.manage')->name('testimonials.index');
+        Route::get('testimonials/create', [SchoolTestimonialController::class, 'create'])->middleware('permission:admin.testimonials.manage')->name('testimonials.create');
+        Route::post('testimonials', [SchoolTestimonialController::class, 'store'])->middleware('permission:admin.testimonials.manage')->name('testimonials.store');
         Route::post('testimonials/{testimonial}/approve', [SchoolTestimonialController::class, 'approve'])->middleware('permission:admin.testimonials.manage')->name('testimonials.approve');
         Route::post('testimonials/{testimonial}/reject', [SchoolTestimonialController::class, 'reject'])->middleware('permission:admin.testimonials.manage')->name('testimonials.reject');
         Route::get('blogs', [BlogController::class, 'index'])->middleware('permission:admin.blogs.manage')->name('blogs.index');
