@@ -96,11 +96,7 @@ class TenantVirtualHostManager
         $this->ensureDirectoryExists($this->accessLogDirectory());
         $this->ensureDirectoryExists($this->errorLogDirectory());
 
-        $written = $this->files->put($availablePath, $this->renderConfig($domain));
-
-        if ($written === false) {
-            throw new RuntimeException("Unable to write nginx site config [{$availablePath}].");
-        }
+        $this->writeFile($availablePath, $this->renderConfig($domain));
 
         $this->ensureEnabledSiteSymlink($availablePath, $enabledPath);
 
@@ -117,7 +113,7 @@ class TenantVirtualHostManager
         $enabledPath = $this->enabledSitePath($domain);
 
         if (is_link($enabledPath)) {
-            $this->files->delete($enabledPath);
+            $this->deletePath($enabledPath);
         } elseif ($this->files->exists($enabledPath)) {
             throw new RuntimeException("Enabled site path [{$enabledPath}] already exists and is not a symlink.");
         }
@@ -127,7 +123,7 @@ class TenantVirtualHostManager
                 throw new RuntimeException("Refusing to delete unmanaged nginx site config [{$availablePath}].");
             }
 
-            $this->files->delete($availablePath);
+            $this->deletePath($availablePath);
         }
 
         if ($this->shouldReloadAfterWrite()) {
@@ -183,9 +179,19 @@ NGINX;
                 return;
             }
 
-            $this->files->delete($target);
+            $this->deletePath($target);
         } elseif ($this->files->exists($target)) {
             throw new RuntimeException("Enabled site path [{$target}] already exists and is not a symlink.");
+        }
+
+        if ($this->usesPrivilegedCommands()) {
+            $this->runArgumentCommand(
+                ['ln', '-sfn', $source, $target],
+                'Unable to create nginx site symlink',
+                true,
+            );
+
+            return;
         }
 
         if (! symlink($source, $target)) {
@@ -195,23 +201,38 @@ NGINX;
 
     protected function reloadNginx(): void
     {
+        $testCommand = trim((string) config('tenant_vhost.reload_test_command', ''));
+        $applyCommand = trim((string) config('tenant_vhost.reload_apply_command', ''));
         $command = trim((string) config('tenant_vhost.reload_command', ''));
+        $timeout = (float) config('tenant_vhost.reload_timeout', 60);
+
+        if ($testCommand !== '' && $applyCommand !== '') {
+            $this->runConfiguredCommand(
+                $testCommand,
+                'Nginx config test failed',
+                $this->usesPrivilegedCommands(),
+                $timeout,
+            );
+            $this->runConfiguredCommand(
+                $applyCommand,
+                'Nginx reload failed',
+                $this->usesPrivilegedCommands(),
+                $timeout,
+            );
+
+            return;
+        }
 
         if ($command === '') {
             return;
         }
 
-        $process = Process::fromShellCommandline($command);
-        $process->setTimeout((float) config('tenant_vhost.reload_timeout', 60));
-        $process->run();
-
-        if (! $process->isSuccessful()) {
-            $output = trim($process->getErrorOutput()."\n".$process->getOutput());
-
-            throw new RuntimeException($output !== ''
-                ? "Nginx reload failed: {$output}"
-                : 'Nginx reload failed.');
-        }
+        $this->runShellCommand(
+            $command,
+            'Nginx reload failed',
+            $this->usesPrivilegedCommands(),
+            $timeout,
+        );
     }
 
     protected function resolveDomain(Tenant $tenant, ?string $domain = null): string
@@ -276,9 +297,189 @@ NGINX;
             throw new RuntimeException("Required directory path [{$path}] exists and is not a directory.");
         }
 
+        if ($this->usesPrivilegedCommands()) {
+            $this->runArgumentCommand(
+                ['mkdir', '-p', $path],
+                'Unable to create required directory',
+                true,
+            );
+
+            return;
+        }
+
         if (! $this->files->makeDirectory($path, 0755, true)) {
             throw new RuntimeException("Unable to create required directory [{$path}].");
         }
+    }
+
+    protected function writeFile(string $path, string $contents): void
+    {
+        if (! $this->usesPrivilegedCommands()) {
+            $written = $this->files->put($path, $contents);
+
+            if ($written === false) {
+                throw new RuntimeException("Unable to write nginx site config [{$path}].");
+            }
+
+            return;
+        }
+
+        $temporaryPath = tempnam(sys_get_temp_dir(), 'tenant-vhost-');
+
+        if ($temporaryPath === false) {
+            throw new RuntimeException("Unable to stage nginx site config [{$path}] in a temporary file.");
+        }
+
+        try {
+            if (file_put_contents($temporaryPath, $contents) === false) {
+                throw new RuntimeException("Unable to stage nginx site config [{$path}] in a temporary file.");
+            }
+
+            $this->runArgumentCommand(
+                ['install', '-D', '-m', '0644', $temporaryPath, $path],
+                'Unable to write nginx site config',
+                true,
+            );
+        } finally {
+            @unlink($temporaryPath);
+        }
+    }
+
+    protected function deletePath(string $path): void
+    {
+        if ($this->usesPrivilegedCommands()) {
+            $this->runArgumentCommand(
+                ['rm', '-f', $path],
+                'Unable to delete nginx path',
+                true,
+            );
+
+            return;
+        }
+
+        $this->files->delete($path);
+    }
+
+    protected function runArgumentCommand(array $arguments, string $failureMessage, bool $privileged = false): void
+    {
+        $process = new Process($this->buildCommandParts($arguments, $privileged));
+
+        $this->runProcess($process, $failureMessage, $privileged);
+    }
+
+    protected function runConfiguredCommand(
+        string $command,
+        string $failureMessage,
+        bool $privileged = false,
+        float $timeout = 60,
+    ): void {
+        $arguments = $this->parseSimpleCommand($command);
+
+        if ($arguments !== null) {
+            $process = new Process($this->buildCommandParts($arguments, $privileged));
+            $this->runProcess($process, $failureMessage, $privileged, $timeout);
+
+            return;
+        }
+
+        if ($privileged) {
+            throw new RuntimeException("{$failureMessage}: privileged shell commands are not supported for [{$command}].");
+        }
+
+        $this->runShellCommand($command, $failureMessage, false, $timeout);
+    }
+
+    protected function runShellCommand(
+        string $command,
+        string $failureMessage,
+        bool $privileged = false,
+        float $timeout = 60,
+    ): void {
+        $commandLine = $this->buildShellCommandLine($command, $privileged);
+        $process = Process::fromShellCommandline($commandLine);
+        $this->runProcess($process, $failureMessage, $privileged, $timeout);
+    }
+
+    protected function runProcess(
+        Process $process,
+        string $failureMessage,
+        bool $privileged = false,
+        float $timeout = 60,
+    ): void {
+        $process->setTimeout($timeout);
+        $process->run();
+
+        if ($process->isSuccessful()) {
+            return;
+        }
+
+        $output = trim($process->getErrorOutput()."\n".$process->getOutput());
+
+        if ($privileged && $this->usesPrivilegedCommands() && str_contains(strtolower($output), 'password')) {
+            $output .= ' Configure passwordless sudo for the web server user or adjust TENANT_VHOST_PRIVILEGED_COMMAND_PREFIX.';
+        }
+
+        throw new RuntimeException($output !== ''
+            ? "{$failureMessage}: {$output}"
+            : $failureMessage.'.');
+    }
+
+    protected function buildCommandParts(array $arguments, bool $privileged = false): array
+    {
+        return [
+            ...$this->commandPrefixParts($privileged),
+            ...array_map(
+                static fn (mixed $argument): string => (string) $argument,
+                $arguments,
+            ),
+        ];
+    }
+
+    protected function buildShellCommandLine(string $command, bool $privileged = false): string
+    {
+        $prefix = $privileged && $this->usesPrivilegedCommands()
+            ? $this->privilegedCommandPrefix()
+            : '';
+
+        if ($prefix === '') {
+            return $command;
+        }
+
+        return "{$prefix} /bin/sh -lc ".escapeshellarg($command);
+    }
+
+    protected function commandPrefixParts(bool $privileged = false): array
+    {
+        if (! $privileged || ! $this->usesPrivilegedCommands()) {
+            return [];
+        }
+
+        $prefix = $this->privilegedCommandPrefix();
+
+        if ($prefix === '') {
+            return [];
+        }
+
+        return array_values(array_filter(
+            str_getcsv($prefix, ' ', '"', '\\'),
+            static fn (?string $part): bool => $part !== null && $part !== '',
+        ));
+    }
+
+    protected function parseSimpleCommand(string $command): ?array
+    {
+        $trimmed = trim($command);
+
+        if ($trimmed === '' || preg_match('/[|&;<>()$`]/', $trimmed)) {
+            return null;
+        }
+
+        $parts = array_values(array_filter(
+            str_getcsv($trimmed, ' ', '"', '\\'),
+            static fn (?string $part): bool => $part !== null && $part !== '',
+        ));
+
+        return $parts !== [] ? $parts : null;
     }
 
     protected function sitesAvailablePath(): string
@@ -304,6 +505,16 @@ NGINX;
     protected function shouldReloadAfterWrite(): bool
     {
         return (bool) config('tenant_vhost.reload_after_write', false);
+    }
+
+    protected function usesPrivilegedCommands(): bool
+    {
+        return (bool) config('tenant_vhost.use_privileged_commands', false);
+    }
+
+    protected function privilegedCommandPrefix(): string
+    {
+        return trim((string) config('tenant_vhost.privileged_command_prefix', 'sudo -n'));
     }
 
     protected function isStrict(): bool
