@@ -15,6 +15,7 @@ export default function TestimonialCarousel({
     summary,
 }: TestimonialCarouselProps) {
     const [activeIndex, setActiveIndex] = React.useState(0);
+    const averageRating = Number.parseFloat(summary.averageRating) || 0;
 
     React.useEffect(() => {
         if (testimonials.length <= 1) {
@@ -56,7 +57,7 @@ export default function TestimonialCarousel({
 
     return (
         <div className="grid gap-6 lg:grid-cols-[0.82fr_1.18fr]">
-            <Card className="central-panel overflow-hidden bg-[linear-gradient(165deg,rgba(15,23,42,0.98)_0%,rgba(30,41,59,0.98)_52%,rgba(29,78,216,0.94)_100%)] text-white shadow-[0_32px_70px_rgba(15,23,42,0.22)]">
+            <Card className="central-panel overflow-hidden !border-white/12 !bg-[linear-gradient(165deg,rgba(15,23,42,0.98)_0%,rgba(30,41,59,0.98)_52%,rgba(29,78,216,0.94)_100%)] text-white shadow-[0_32px_70px_rgba(15,23,42,0.22)]">
                 <div className="central-section-kicker text-orange-300">
                     Trusted by schools
                 </div>
@@ -77,9 +78,22 @@ export default function TestimonialCarousel({
                             <span className="font-[Sora] text-4xl font-semibold">
                                 {summary.averageRating}
                             </span>
-                            <span className="pb-1 text-sm text-white/68">
-                                out of 5
+                            <span className="pb-1 text-sm font-medium text-white/68">
+                                / 5.0
                             </span>
+                        </div>
+                        <div className="mt-3 flex items-center gap-1 text-amber-300">
+                            {Array.from({ length: 5 }).map((_, index) => (
+                                <Star
+                                    key={index}
+                                    className={cn(
+                                        'size-4',
+                                        index < Math.round(averageRating)
+                                            ? 'fill-current'
+                                            : 'text-white/22',
+                                    )}
+                                />
+                            ))}
                         </div>
                     </div>
                     <div className="rounded-[24px] border border-white/12 bg-white/10 px-5 py-5 backdrop-blur">
@@ -192,21 +206,20 @@ export default function TestimonialCarousel({
                 </div>
 
                 {testimonials.length > 1 ? (
-                    <div className="mt-8 flex flex-wrap gap-2">
+                    <div className="mt-8 flex items-center gap-2">
                         {testimonials.map((testimonial, index) => (
                             <button
                                 key={testimonial.id}
                                 type="button"
+                                aria-label={`Show testimonial from ${testimonial.schoolName}`}
                                 className={cn(
-                                    'rounded-full border px-4 py-2 text-sm font-medium transition',
+                                    'size-3 rounded-full transition',
                                     index === activeIndex
-                                        ? 'border-slate-950 bg-slate-950 text-white shadow-lg'
-                                        : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-white hover:text-slate-950',
+                                        ? 'bg-slate-950 shadow-sm'
+                                        : 'bg-slate-300 hover:bg-slate-400',
                                 )}
                                 onClick={() => setActiveIndex(index)}
-                            >
-                                {testimonial.schoolName}
-                            </button>
+                            />
                         ))}
                     </div>
                 ) : null}

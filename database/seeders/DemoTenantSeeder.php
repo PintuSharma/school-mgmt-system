@@ -143,5 +143,9 @@ class DemoTenantSeeder extends Seeder
             'starts_at' => now(),
             'is_active' => true,
         ]);
+
+        $this->call([
+            SchoolTestimonialSeeder::class,
+        ]);
     }
 }

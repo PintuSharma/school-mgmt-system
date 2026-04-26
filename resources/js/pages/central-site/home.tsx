@@ -11,6 +11,7 @@ import type {
 import TestimonialCarousel from '@/components/central-site/testimonial-carousel';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
 import {
     ArrowRight,
@@ -183,11 +184,20 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                             new pricing page explains rollout fit, plan
                             highlights, and next steps in a cleaner way.
                         </p>
-                        <div className="mt-8 grid gap-4 md:grid-cols-3">
+                        <div
+                            className={cn(
+                                'mt-8 grid gap-4',
+                                props.plans.length === 1
+                                    ? 'md:max-w-sm md:grid-cols-1'
+                                    : props.plans.length === 2
+                                      ? 'md:grid-cols-2'
+                                      : 'md:grid-cols-2 xl:grid-cols-3',
+                            )}
+                        >
                             {props.plans.map((plan, index) => (
                                 <div
                                     key={plan.slug}
-                                    className="rounded-[28px] border border-white/70 bg-white/85 px-5 py-5 shadow-[0_16px_40px_rgba(15,23,42,0.08)]"
+                                    className="flex min-h-[22rem] flex-col rounded-[28px] border border-white/70 bg-white/85 px-5 py-5 shadow-[0_16px_40px_rgba(15,23,42,0.08)]"
                                 >
                                     <div className="flex items-center justify-between gap-3">
                                         <div className="font-[Sora] text-xl font-semibold text-slate-950">
@@ -205,7 +215,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                                     <div className="mt-3 text-sm leading-7 text-slate-600">
                                         {plan.description}
                                     </div>
-                                    <div className="mt-4 flex items-center gap-2 text-sm text-slate-500">
+                                    <div className="mt-auto pt-4 flex items-center gap-2 text-sm text-slate-500">
                                         <span className="inline-flex rounded-full bg-slate-100 p-2 text-slate-700">
                                             <Rocket className="size-4" />
                                         </span>
@@ -231,7 +241,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                         </div>
                     </Card>
 
-                    <Card className="central-panel bg-[linear-gradient(180deg,rgba(15,23,42,0.96)_0%,rgba(30,41,59,0.96)_100%)] text-white">
+                    <Card className="central-panel !border-white/10 !bg-[linear-gradient(180deg,rgba(15,23,42,0.96)_0%,rgba(30,41,59,0.96)_100%)] text-white">
                         <div className="central-section-kicker text-orange-300">
                             Pricing notes
                         </div>
