@@ -69,6 +69,10 @@ export default function SchoolWebsiteRequestCreate({
     activeSchools,
 }: Props) {
     const { flash } = usePage<FlashProps>().props;
+    const visibleThemes = React.useMemo(
+        () => themes.filter((theme) => theme.access === 'free'),
+        [themes],
+    );
     const initialPlan = plans[0] ?? null;
     const initialPlanId = initialPlan ? String(initialPlan.id) : '';
     const form = useForm({
@@ -83,14 +87,15 @@ export default function SchoolWebsiteRequestCreate({
         logo: null as File | null,
         desired_domain: '',
         plan_id: initialPlanId,
-        theme_key: resolveThemeKeyForPlan(initialPlan, themes),
+        theme_key: resolveThemeKeyForPlan(initialPlan, visibleThemes),
         message: '',
     });
 
     const selectedPlan =
         plans.find((plan) => String(plan.id) === form.data.plan_id) ?? null;
     const selectedTheme =
-        themes.find((theme) => theme.key === form.data.theme_key) ?? null;
+        visibleThemes.find((theme) => theme.key === form.data.theme_key) ??
+        null;
     const mappableActiveSchools = React.useMemo(
         () => activeSchools.filter(hasActiveSchoolMapEntry),
         [activeSchools],
@@ -177,7 +182,7 @@ export default function SchoolWebsiteRequestCreate({
                                                         'theme_key',
                                                         resolveThemeKeyForPlan(
                                                             plan,
-                                                            themes,
+                                                            visibleThemes,
                                                         ),
                                                     );
                                                 }}
@@ -231,8 +236,8 @@ export default function SchoolWebsiteRequestCreate({
                                         Saved with your request
                                     </div>
                                 </div>
-                                <div className="mt-4 grid gap-4 xl:grid-cols-2">
-                                    {themes.map((theme) => {
+                                <div className="mt-4 -mx-1 flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-2">
+                                    {visibleThemes.map((theme) => {
                                         const selected =
                                             theme.key === form.data.theme_key;
                                         const accessible =
@@ -246,7 +251,7 @@ export default function SchoolWebsiteRequestCreate({
                                                 key={theme.key}
                                                 type="button"
                                                 disabled={!accessible}
-                                                className={`rounded-[26px] border p-5 text-left transition ${
+                                                className={`w-[280px] shrink-0 snap-start rounded-[26px] border p-5 text-left transition sm:w-[320px] ${
                                                     selected
                                                         ? 'border-slate-950 bg-slate-950 text-white shadow-[0_24px_50px_rgba(15,23,42,0.16)]'
                                                         : accessible
