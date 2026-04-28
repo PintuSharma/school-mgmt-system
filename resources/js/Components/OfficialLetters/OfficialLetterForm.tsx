@@ -48,10 +48,7 @@ const placeholderTokens = [
     { label: 'Recipient Name', value: '{{recipient_name}}' },
 ];
 
-type SectionKey = 'header' | 'content' | 'footer';
-
 function previewSectionHtml({
-    section,
     languageMode,
     englishValue,
     hindiValue,
@@ -59,7 +56,6 @@ function previewSectionHtml({
     previewMode,
     context,
 }: {
-    section: SectionKey;
     languageMode: string;
     englishValue?: string;
     hindiValue?: string;
@@ -88,6 +84,7 @@ export default function OfficialLetterForm({
     supportsKrutiFont = false,
 }: Props) {
     const form = useForm<any>(letter);
+    const hasLoadedDraftRef = React.useRef(false);
     const [previewMode, setPreviewMode] = React.useState<'unicode' | 'kruti'>(
         'unicode',
     );
@@ -108,11 +105,16 @@ export default function OfficialLetterForm({
     );
 
     React.useEffect(() => {
-        if (typeof window === 'undefined' || method !== 'post') {
+        if (
+            typeof window === 'undefined' ||
+            method !== 'post' ||
+            hasLoadedDraftRef.current
+        ) {
             return;
         }
 
         const savedDraft = window.localStorage.getItem(draftStorageKey);
+        hasLoadedDraftRef.current = true;
 
         if (!savedDraft) {
             return;
@@ -149,44 +151,21 @@ export default function OfficialLetterForm({
             templates.find((template) => template.id === Number(templateId)) ??
             null;
 
-        form.setData({
-            ...form.data,
-            template_id: nextTemplate?.id ?? null,
-            language_mode:
-                nextTemplate?.language_mode === 'bilingual'
-                    ? form.data.language_mode
-                    : (nextTemplate?.language_mode ?? form.data.language_mode),
-            header_en: nextTemplate?.header_en ?? form.data.header_en,
-            header_hi: nextTemplate?.header_hi ?? form.data.header_hi,
-            header_hi_kruti:
-                nextTemplate?.header_hi_kruti ?? form.data.header_hi_kruti,
-            content_en: nextTemplate?.content_en ?? form.data.content_en,
-            content_hi: nextTemplate?.content_hi ?? form.data.content_hi,
-            content_hi_kruti:
-                nextTemplate?.content_hi_kruti ?? form.data.content_hi_kruti,
-            footer_en: nextTemplate?.footer_en ?? form.data.footer_en,
-            footer_hi: nextTemplate?.footer_hi ?? form.data.footer_hi,
-            footer_hi_kruti:
-                nextTemplate?.footer_hi_kruti ?? form.data.footer_hi_kruti,
-        });
-    };
+        form.setData('template_id', nextTemplate?.id ?? null);
 
-    const applyTemplateSection = (section: SectionKey, templateId: string) => {
-        const template = templates.find(
-            (item) => item.id === Number(templateId),
-        );
-
-        if (!template) {
-            return;
+        if (nextTemplate?.language_mode && nextTemplate.language_mode !== 'bilingual') {
+            form.setData('language_mode', nextTemplate.language_mode);
         }
 
-        form.setData({
-            ...form.data,
-            [`${section}_en`]: template[`${section}_en` as keyof Template],
-            [`${section}_hi`]: template[`${section}_hi` as keyof Template],
-            [`${section}_hi_kruti`]:
-                template[`${section}_hi_kruti` as keyof Template],
-        });
+        form.setData('header_en', nextTemplate?.header_en ?? '');
+        form.setData('header_hi', nextTemplate?.header_hi ?? '');
+        form.setData('header_hi_kruti', nextTemplate?.header_hi_kruti ?? '');
+        form.setData('content_en', nextTemplate?.content_en ?? '');
+        form.setData('content_hi', nextTemplate?.content_hi ?? '');
+        form.setData('content_hi_kruti', nextTemplate?.content_hi_kruti ?? '');
+        form.setData('footer_en', nextTemplate?.footer_en ?? '');
+        form.setData('footer_hi', nextTemplate?.footer_hi ?? '');
+        form.setData('footer_hi_kruti', nextTemplate?.footer_hi_kruti ?? '');
     };
 
     const clearSavedDraft = () => {
@@ -450,11 +429,6 @@ export default function OfficialLetterForm({
                             title="Header Section"
                             description="Set the office heading or fixed opening block that should appear above the letter body."
                         >
-                            <SectionTemplatePicker
-                                templates={templates}
-                                section="header"
-                                onApply={applyTemplateSection}
-                            />
                             <SectionLanguageFields
                                 label="Header"
                                 englishValue={form.data.header_en}
@@ -483,11 +457,6 @@ export default function OfficialLetterForm({
                             title="Content Section"
                             description="Write the main order, notice, appointment, or circular content here."
                         >
-                            <SectionTemplatePicker
-                                templates={templates}
-                                section="content"
-                                onApply={applyTemplateSection}
-                            />
                             <SectionLanguageFields
                                 label="Content"
                                 englishValue={form.data.content_en}
@@ -516,11 +485,6 @@ export default function OfficialLetterForm({
                             title="Footer Section"
                             description="Use this for signatory details, endorsement, copy-to, and closing blocks."
                         >
-                            <SectionTemplatePicker
-                                templates={templates}
-                                section="footer"
-                                onApply={applyTemplateSection}
-                            />
                             <SectionLanguageFields
                                 label="Footer"
                                 englishValue={form.data.footer_en}
@@ -589,10 +553,9 @@ export default function OfficialLetterForm({
                                         }`}
                                         dangerouslySetInnerHTML={{
                                             __html:
-                                                previewSectionHtml({
-                                                    section: 'header',
-                                                    languageMode:
-                                                        form.data.language_mode,
+                                            previewSectionHtml({
+                                                languageMode:
+                                                    form.data.language_mode,
                                                     englishValue: form.data.header_en,
                                                     hindiValue: form.data.header_hi,
                                                     hindiKrutiValue:
@@ -671,7 +634,6 @@ export default function OfficialLetterForm({
                                     dangerouslySetInnerHTML={{
                                         __html:
                                             previewSectionHtml({
-                                                section: 'content',
                                                 languageMode:
                                                     form.data.language_mode,
                                                 englishValue: form.data.content_en,
@@ -693,10 +655,9 @@ export default function OfficialLetterForm({
                                         }`}
                                         dangerouslySetInnerHTML={{
                                             __html:
-                                                previewSectionHtml({
-                                                    section: 'footer',
-                                                    languageMode:
-                                                        form.data.language_mode,
+                                            previewSectionHtml({
+                                                languageMode:
+                                                    form.data.language_mode,
                                                     englishValue: form.data.footer_en,
                                                     hindiValue: form.data.footer_hi,
                                                     hindiKrutiValue:
@@ -753,41 +714,6 @@ function LanguageChoiceCard({
                 {body}
             </p>
         </button>
-    );
-}
-
-function SectionTemplatePicker({
-    templates,
-    section,
-    onApply,
-}: {
-    templates: Template[];
-    section: SectionKey;
-    onApply: (section: SectionKey, templateId: string) => void;
-}) {
-    return (
-        <div className="mb-5">
-            <label className="mb-2 block text-xs font-bold tracking-[0.18em] text-[var(--dashboard-muted)] uppercase">
-                Apply {section} from saved template
-            </label>
-            <select
-                className={`${inputClassName} max-w-md`}
-                defaultValue=""
-                onChange={(event) => {
-                    if (event.target.value) {
-                        onApply(section, event.target.value);
-                        event.target.value = '';
-                    }
-                }}
-            >
-                <option value="">Select template</option>
-                {templates.map((template) => (
-                    <option key={`${section}-${template.id}`} value={template.id}>
-                        {template.name}
-                    </option>
-                ))}
-            </select>
-        </div>
     );
 }
 

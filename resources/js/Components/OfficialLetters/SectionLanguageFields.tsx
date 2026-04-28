@@ -52,7 +52,7 @@ export default function SectionLanguageFields({
     }, [hindiValue, krutiValue, onKrutiChange]);
 
     return (
-        <div className="grid gap-4 xl:grid-cols-2">
+        <div className="space-y-4">
             {showEnglish ? (
                 <div className="space-y-2">
                     <RichTextEditor
