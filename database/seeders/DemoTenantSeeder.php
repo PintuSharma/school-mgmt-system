@@ -132,6 +132,7 @@ class DemoTenantSeeder extends Seeder
                 TenantDemoStudentAccountSeeder::class,
                 TenantDemoQuestionPaperSeeder::class,
                 TenantDemoTimetableSeeder::class,
+                TenantDemoOfficialLetterSeeder::class,
             ]);
         });
 

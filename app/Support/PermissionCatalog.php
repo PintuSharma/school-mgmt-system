@@ -91,6 +91,8 @@ class PermissionCatalog
             'tenant.timetables.manage',
             'tenant.posters.view',
             'tenant.posters.manage',
+            'tenant.official-letters.view',
+            'tenant.official-letters.manage',
         ];
     }
 
@@ -123,6 +125,8 @@ class PermissionCatalog
                 'tenant.timetables.manage',
                 'tenant.posters.view',
                 'tenant.posters.manage',
+                'tenant.official-letters.view',
+                'tenant.official-letters.manage',
             ],
             'student' => [
                 'tenant.dashboard.view',

@@ -1,0 +1,455 @@
+<?php
+
+namespace App\Http\Controllers\Tenant;
+
+use App\Http\Controllers\Controller;
+use App\Models\Central\Tenant as CentralTenant;
+use App\Models\Tenant\OfficialLetter;
+use App\Models\Tenant\OfficialLetterTemplate;
+use App\Support\MpdfHtmlWriter;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
+use Illuminate\Support\Facades\Redirect;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+use Mpdf\Config\ConfigVariables;
+use Mpdf\Config\FontVariables;
+use Mpdf\Mpdf;
+
+class OfficialLetterController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $canManage = $this->canManage($request);
+
+        $letters = OfficialLetter::query()
+            ->with('template:id,name')
+            ->latest('issued_on')
+            ->latest('created_at')
+            ->paginate(10)
+            ->through(fn (OfficialLetter $letter) => [
+                'id' => $letter->id,
+                'title' => $letter->title,
+                'language_mode' => $letter->language_mode,
+                'status' => $letter->status,
+                'reference_no' => $letter->reference_no,
+                'issued_on' => $letter->issued_on?->format('d M Y'),
+                'subject' => $letter->subject,
+                'template_name' => $letter->template?->name,
+                'show_url' => route('tenant.official-letters.show', $letter),
+                'edit_url' => $canManage ? route('tenant.official-letters.edit', $letter) : null,
+                'delete_url' => $canManage ? route('tenant.official-letters.destroy', $letter) : null,
+                'pdf_url' => route('tenant.official-letters.pdf', $letter),
+            ]);
+
+        $templates = OfficialLetterTemplate::query()
+            ->latest('updated_at')
+            ->get()
+            ->map(fn (OfficialLetterTemplate $template) => $this->templatePayload($template))
+            ->values();
+
+        return Inertia::render('Tenant/OfficialLetters/Index', [
+            'letters' => $letters,
+            'templates' => $templates,
+            'can_manage' => $canManage,
+            'routes' => [
+                'create' => $canManage ? route('tenant.official-letters.create') : null,
+                'templates_store' => $canManage ? route('tenant.official-letters.templates.store') : null,
+            ],
+        ]);
+    }
+
+    public function create(): Response
+    {
+        return Inertia::render('Tenant/OfficialLetters/Create', [
+            'letter' => $this->blankLetter(),
+            'templates' => OfficialLetterTemplate::query()
+                ->latest('updated_at')
+                ->get()
+                ->map(fn (OfficialLetterTemplate $template) => $this->templatePayload($template))
+                ->values(),
+            'submit_url' => route('tenant.official-letters.store'),
+            'index_url' => route('tenant.official-letters.index'),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate($this->letterRules());
+
+        $letter = OfficialLetter::create($this->letterAttributes($validated, $request));
+
+        return Redirect::route('tenant.official-letters.show', $letter)
+            ->with('success', 'Official letter created successfully.');
+    }
+
+    public function edit(OfficialLetter $officialLetter): Response
+    {
+        return Inertia::render('Tenant/OfficialLetters/Edit', [
+            'letter' => $this->letterFormPayload($officialLetter),
+            'templates' => OfficialLetterTemplate::query()
+                ->latest('updated_at')
+                ->get()
+                ->map(fn (OfficialLetterTemplate $template) => $this->templatePayload($template))
+                ->values(),
+            'submit_url' => route('tenant.official-letters.update', $officialLetter),
+            'index_url' => route('tenant.official-letters.index'),
+        ]);
+    }
+
+    public function update(Request $request, OfficialLetter $officialLetter): RedirectResponse
+    {
+        $validated = $request->validate($this->letterRules());
+
+        $officialLetter->update($this->letterAttributes($validated, $request, $officialLetter));
+
+        return Redirect::route('tenant.official-letters.show', $officialLetter)
+            ->with('success', 'Official letter updated successfully.');
+    }
+
+    public function show(OfficialLetter $officialLetter): Response
+    {
+        $canManage = request()->user('tenant')?->hasPermissionTo('tenant.official-letters.manage', 'tenant') ?? false;
+
+        return Inertia::render('Tenant/OfficialLetters/Show', [
+            'letter' => $this->letterPayload($officialLetter),
+            'index_url' => route('tenant.official-letters.index'),
+            'pdf_url' => route('tenant.official-letters.pdf', $officialLetter),
+            'edit_url' => $canManage ? route('tenant.official-letters.edit', $officialLetter) : null,
+        ]);
+    }
+
+    public function destroy(OfficialLetter $officialLetter): RedirectResponse
+    {
+        $officialLetter->delete();
+
+        return Redirect::route('tenant.official-letters.index')
+            ->with('success', 'Official letter deleted successfully.');
+    }
+
+    public function pdf(OfficialLetter $officialLetter): HttpResponse
+    {
+        $payload = $this->letterPayload($officialLetter);
+        $fileName = str($officialLetter->title)->slug('-')->append('.pdf')->toString();
+        $html = view('tenant.official-letters.pdf', [
+            'letter' => $payload,
+        ])->render();
+
+        $defaultConfig = (new ConfigVariables())->getDefaults();
+        $fontDirs = $defaultConfig['fontDir'];
+        $customFontDirs = array_values(array_filter([
+            realpath(storage_path('fonts')),
+            realpath(resource_path('fonts')),
+            '/usr/share/fonts/truetype/lohit-devanagari',
+            '/usr/share/fonts/truetype/samyak',
+        ]));
+
+        $defaultFontConfig = (new FontVariables())->getDefaults();
+        $fontData = $defaultFontConfig['fontdata'];
+
+        $mpdf = new Mpdf([
+            'mode' => 'utf-8',
+            'format' => 'A4',
+            'margin_left' => 14,
+            'margin_right' => 14,
+            'margin_top' => 16,
+            'margin_bottom' => 16,
+            'tempDir' => storage_path('app/mpdf'),
+            'fontDir' => array_merge($fontDirs, $customFontDirs),
+            'fontdata' => $fontData + [
+                'lohitdevanagari' => [
+                    'R' => 'Lohit-Devanagari.ttf',
+                    'useOTL' => 0xFF,
+                    'useKashida' => 75,
+                ],
+            ],
+            'default_font' => 'lohitdevanagari',
+            'autoScriptToLang' => true,
+            'autoLangToFont' => true,
+        ]);
+
+        MpdfHtmlWriter::writeInChunks($mpdf, $html);
+
+        return response($mpdf->Output($fileName, 'S'), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="'.$fileName.'"',
+        ]);
+    }
+
+    public function storeTemplate(Request $request): RedirectResponse
+    {
+        $validated = $request->validate($this->templateRules());
+
+        OfficialLetterTemplate::create($this->templateAttributes($validated, $request));
+
+        return Redirect::route('tenant.official-letters.index')
+            ->with('success', 'Reusable letter section template saved successfully.');
+    }
+
+    public function updateTemplate(Request $request, OfficialLetterTemplate $officialLetterTemplate): RedirectResponse
+    {
+        $validated = $request->validate($this->templateRules());
+
+        $officialLetterTemplate->update($this->templateAttributes($validated, $request, $officialLetterTemplate));
+
+        return Redirect::route('tenant.official-letters.index')
+            ->with('success', 'Reusable letter section template updated successfully.');
+    }
+
+    public function destroyTemplate(OfficialLetterTemplate $officialLetterTemplate): RedirectResponse
+    {
+        $officialLetterTemplate->delete();
+
+        return Redirect::route('tenant.official-letters.index')
+            ->with('success', 'Reusable letter section template deleted successfully.');
+    }
+
+    protected function letterRules(): array
+    {
+        return [
+            'template_id' => ['nullable', 'integer', 'exists:tenant.official_letter_templates,id'],
+            'title' => ['required', 'string', 'max:255'],
+            'language_mode' => ['required', Rule::in(['english', 'hindi', 'bilingual'])],
+            'status' => ['required', Rule::in(['draft', 'published'])],
+            'reference_no' => ['nullable', 'string', 'max:120'],
+            'issued_on' => ['nullable', 'date'],
+            'subject_en' => ['nullable', 'string', 'max:255'],
+            'subject_hi' => ['nullable', 'string', 'max:255'],
+            'recipient_en' => ['nullable', 'string'],
+            'recipient_hi' => ['nullable', 'string'],
+            'header_en' => ['nullable', 'string'],
+            'header_hi' => ['nullable', 'string'],
+            'header_hi_kruti' => ['nullable', 'string'],
+            'content_en' => ['nullable', 'string'],
+            'content_hi' => ['nullable', 'string'],
+            'content_hi_kruti' => ['nullable', 'string'],
+            'footer_en' => ['nullable', 'string'],
+            'footer_hi' => ['nullable', 'string'],
+            'footer_hi_kruti' => ['nullable', 'string'],
+        ];
+    }
+
+    protected function templateRules(): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:255'],
+            'language_mode' => ['required', Rule::in(['english', 'hindi', 'bilingual'])],
+            'header_en' => ['nullable', 'string'],
+            'header_hi' => ['nullable', 'string'],
+            'header_hi_kruti' => ['nullable', 'string'],
+            'content_en' => ['nullable', 'string'],
+            'content_hi' => ['nullable', 'string'],
+            'content_hi_kruti' => ['nullable', 'string'],
+            'footer_en' => ['nullable', 'string'],
+            'footer_hi' => ['nullable', 'string'],
+            'footer_hi_kruti' => ['nullable', 'string'],
+        ];
+    }
+
+    protected function letterAttributes(array $validated, Request $request, ?OfficialLetter $letter = null): array
+    {
+        $languageMode = $validated['language_mode'];
+        $now = now();
+
+        return [
+            'template_id' => $validated['template_id'] ?? null,
+            'title' => trim((string) $validated['title']),
+            'language_mode' => $languageMode,
+            'status' => $validated['status'],
+            'reference_no' => $this->nullableTrim($validated['reference_no'] ?? null),
+            'issued_on' => $validated['issued_on'] ?? null,
+            'subject' => $this->primaryCopy($validated['subject_en'] ?? null, $validated['subject_hi'] ?? null, $languageMode),
+            'subject_en' => $this->nullableTrim($validated['subject_en'] ?? null),
+            'subject_hi' => $this->nullableTrim($validated['subject_hi'] ?? null),
+            'recipient' => $this->primaryCopy($validated['recipient_en'] ?? null, $validated['recipient_hi'] ?? null, $languageMode),
+            'recipient_en' => $this->nullableTrim($validated['recipient_en'] ?? null),
+            'recipient_hi' => $this->nullableTrim($validated['recipient_hi'] ?? null),
+            'header_en' => $this->normalizeBlock($validated['header_en'] ?? null),
+            'header_hi' => $this->normalizeBlock($validated['header_hi'] ?? null),
+            'header_hi_kruti' => $this->normalizeBlock($validated['header_hi_kruti'] ?? null),
+            'content_en' => $this->normalizeBlock($validated['content_en'] ?? null),
+            'content_hi' => $this->normalizeBlock($validated['content_hi'] ?? null),
+            'content_hi_kruti' => $this->normalizeBlock($validated['content_hi_kruti'] ?? null),
+            'footer_en' => $this->normalizeBlock($validated['footer_en'] ?? null),
+            'footer_hi' => $this->normalizeBlock($validated['footer_hi'] ?? null),
+            'footer_hi_kruti' => $this->normalizeBlock($validated['footer_hi_kruti'] ?? null),
+            'meta' => [
+                'school_name' => $this->tenantName(),
+                'school_logo_url' => $this->tenantLogoUrl(),
+            ],
+            'created_by' => $letter?->created_by ?? $request->user('tenant')?->id,
+            'updated_by' => $request->user('tenant')?->id,
+            'published_at' => $validated['status'] === 'published' ? ($letter?->published_at ?? $now) : null,
+        ];
+    }
+
+    protected function templateAttributes(array $validated, Request $request, ?OfficialLetterTemplate $template = null): array
+    {
+        return [
+            'name' => trim((string) $validated['name']),
+            'language_mode' => $validated['language_mode'],
+            'header_en' => $this->normalizeBlock($validated['header_en'] ?? null),
+            'header_hi' => $this->normalizeBlock($validated['header_hi'] ?? null),
+            'header_hi_kruti' => $this->normalizeBlock($validated['header_hi_kruti'] ?? null),
+            'content_en' => $this->normalizeBlock($validated['content_en'] ?? null),
+            'content_hi' => $this->normalizeBlock($validated['content_hi'] ?? null),
+            'content_hi_kruti' => $this->normalizeBlock($validated['content_hi_kruti'] ?? null),
+            'footer_en' => $this->normalizeBlock($validated['footer_en'] ?? null),
+            'footer_hi' => $this->normalizeBlock($validated['footer_hi'] ?? null),
+            'footer_hi_kruti' => $this->normalizeBlock($validated['footer_hi_kruti'] ?? null),
+            'created_by' => $template?->created_by ?? $request->user('tenant')?->id,
+            'updated_by' => $request->user('tenant')?->id,
+        ];
+    }
+
+    protected function blankLetter(): array
+    {
+        return [
+            'id' => null,
+            'template_id' => null,
+            'title' => '',
+            'language_mode' => 'bilingual',
+            'status' => 'draft',
+            'reference_no' => '',
+            'issued_on' => now()->toDateString(),
+            'subject_en' => '',
+            'subject_hi' => '',
+            'recipient_en' => '',
+            'recipient_hi' => '',
+            'header_en' => '',
+            'header_hi' => '',
+            'header_hi_kruti' => '',
+            'content_en' => '',
+            'content_hi' => '',
+            'content_hi_kruti' => '',
+            'footer_en' => '',
+            'footer_hi' => '',
+            'footer_hi_kruti' => '',
+        ];
+    }
+
+    protected function letterFormPayload(OfficialLetter $letter): array
+    {
+        return [
+            'id' => $letter->id,
+            'template_id' => $letter->template_id,
+            'title' => $letter->title,
+            'language_mode' => $letter->language_mode,
+            'status' => $letter->status,
+            'reference_no' => $letter->reference_no ?? '',
+            'issued_on' => $letter->issued_on?->toDateString() ?? '',
+            'subject_en' => $letter->subject_en ?? '',
+            'subject_hi' => $letter->subject_hi ?? '',
+            'recipient_en' => $letter->recipient_en ?? '',
+            'recipient_hi' => $letter->recipient_hi ?? '',
+            'header_en' => $letter->header_en ?? '',
+            'header_hi' => $letter->header_hi ?? '',
+            'header_hi_kruti' => $letter->header_hi_kruti ?? '',
+            'content_en' => $letter->content_en ?? '',
+            'content_hi' => $letter->content_hi ?? '',
+            'content_hi_kruti' => $letter->content_hi_kruti ?? '',
+            'footer_en' => $letter->footer_en ?? '',
+            'footer_hi' => $letter->footer_hi ?? '',
+            'footer_hi_kruti' => $letter->footer_hi_kruti ?? '',
+        ];
+    }
+
+    protected function letterPayload(OfficialLetter $letter): array
+    {
+        $letter->loadMissing('template:id,name');
+
+        return [
+            'id' => $letter->id,
+            'title' => $letter->title,
+            'language_mode' => $letter->language_mode,
+            'status' => $letter->status,
+            'reference_no' => $letter->reference_no,
+            'issued_on' => $letter->issued_on?->format('d.m.Y'),
+            'subject_en' => $letter->subject_en,
+            'subject_hi' => $letter->subject_hi,
+            'recipient_en' => $letter->recipient_en,
+            'recipient_hi' => $letter->recipient_hi,
+            'header_en' => $letter->header_en,
+            'header_hi' => $letter->header_hi,
+            'header_hi_kruti' => $letter->header_hi_kruti,
+            'content_en' => $letter->content_en,
+            'content_hi' => $letter->content_hi,
+            'content_hi_kruti' => $letter->content_hi_kruti,
+            'footer_en' => $letter->footer_en,
+            'footer_hi' => $letter->footer_hi,
+            'footer_hi_kruti' => $letter->footer_hi_kruti,
+            'template_name' => $letter->template?->name,
+            'school_name' => data_get($letter->meta, 'school_name', $this->tenantName()),
+            'school_logo_url' => data_get($letter->meta, 'school_logo_url', $this->tenantLogoUrl()),
+        ];
+    }
+
+    protected function templatePayload(OfficialLetterTemplate $template): array
+    {
+        return [
+            'id' => $template->id,
+            'name' => $template->name,
+            'language_mode' => $template->language_mode,
+            'header_en' => $template->header_en ?? '',
+            'header_hi' => $template->header_hi ?? '',
+            'header_hi_kruti' => $template->header_hi_kruti ?? '',
+            'content_en' => $template->content_en ?? '',
+            'content_hi' => $template->content_hi ?? '',
+            'content_hi_kruti' => $template->content_hi_kruti ?? '',
+            'footer_en' => $template->footer_en ?? '',
+            'footer_hi' => $template->footer_hi ?? '',
+            'footer_hi_kruti' => $template->footer_hi_kruti ?? '',
+            'edit_url' => route('tenant.official-letters.templates.update', $template),
+            'delete_url' => route('tenant.official-letters.templates.destroy', $template),
+        ];
+    }
+
+    protected function primaryCopy(?string $englishValue, ?string $hindiValue, string $languageMode): ?string
+    {
+        $english = $this->nullableTrim($englishValue);
+        $hindi = $this->nullableTrim($hindiValue);
+
+        if ($languageMode === 'hindi') {
+            return $hindi ?: $english;
+        }
+
+        return $english ?: $hindi;
+    }
+
+    protected function nullableTrim(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $trimmed = trim(str_replace("\r\n", "\n", $value));
+
+        return $trimmed === '' ? null : $trimmed;
+    }
+
+    protected function normalizeBlock(?string $value): ?string
+    {
+        return $this->nullableTrim($value);
+    }
+
+    protected function canManage(Request $request): bool
+    {
+        return $request->user('tenant')?->hasPermissionTo('tenant.official-letters.manage', 'tenant') ?? false;
+    }
+
+    protected function tenantName(): string
+    {
+        $tenant = tenant();
+
+        return $tenant instanceof CentralTenant ? $tenant->displayName() : config('app.name');
+    }
+
+    protected function tenantLogoUrl(): ?string
+    {
+        $tenant = tenant();
+
+        return $tenant instanceof CentralTenant ? ($tenant->logo_url ?: null) : null;
+    }
+}

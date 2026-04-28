@@ -8,6 +8,7 @@ import {
     CalendarRange,
     CreditCard,
     FileText,
+    FilePenLine,
     ImagePlay,
     GraduationCap,
     LayoutDashboard,
@@ -164,6 +165,12 @@ const navLinks = [
         icon: Presentation,
         permissions: ['tenant.posters.view'],
         feature: 'poster-studio',
+    },
+    {
+        href: '/official-letters',
+        label: 'Official Letters',
+        icon: FilePenLine,
+        permissions: ['tenant.official-letters.view'],
     },
     {
         href: '/chat',
