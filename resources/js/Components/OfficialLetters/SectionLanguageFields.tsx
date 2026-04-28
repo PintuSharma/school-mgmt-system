@@ -1,9 +1,7 @@
-import InputError from '@/components/input-error';
-import { toKrutiDevCompatibility, transliterateHindiPhonetic } from '@/lib/hindi-input';
+import RichTextEditor from '@/Components/OfficialLetters/RichTextEditor';
+import { toKrutiDevCompatibility } from '@/lib/hindi-input';
+import { previewHtml, resolveOfficialLetterPlaceholders } from '@/lib/official-letter';
 import React from 'react';
-
-const inputClassName =
-    'block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-violet-400 dark:bg-white/5';
 
 type Props = {
     label: string;
@@ -17,6 +15,16 @@ type Props = {
     onHindiChange: (value: string) => void;
     onKrutiChange: (value: string) => void;
     rows?: number;
+    showEnglish?: boolean;
+    showHindi?: boolean;
+    placeholders?: Array<{ label: string; value: string }>;
+    placeholderContext?: {
+        issued_on?: string | null;
+        subject_en?: string | null;
+        subject_hi?: string | null;
+        recipient_en?: string | null;
+        recipient_hi?: string | null;
+    };
 };
 
 export default function SectionLanguageFields({
@@ -26,14 +34,15 @@ export default function SectionLanguageFields({
     krutiValue,
     englishError,
     hindiError,
-    krutiError,
     onEnglishChange,
     onHindiChange,
     onKrutiChange,
     rows = 6,
+    showEnglish = true,
+    showHindi = true,
+    placeholders = [],
+    placeholderContext,
 }: Props) {
-    const [phoneticValue, setPhoneticValue] = React.useState('');
-
     React.useEffect(() => {
         const nextValue = toKrutiDevCompatibility(hindiValue);
 
@@ -44,69 +53,58 @@ export default function SectionLanguageFields({
 
     return (
         <div className="grid gap-4 xl:grid-cols-2">
-            <div className="space-y-2">
-                <label className="block text-sm font-semibold text-[var(--dashboard-heading)]">
-                    {label} (English)
-                </label>
-                <textarea
-                    className={inputClassName}
-                    rows={rows}
-                    value={englishValue}
-                    onChange={(event) => onEnglishChange(event.target.value)}
-                />
-                <InputError className="mt-2" message={englishError} />
-            </div>
-
-            <div className="space-y-4">
-                <div className="space-y-2 rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 p-4">
-                    <label className="block text-sm font-semibold text-[var(--dashboard-heading)]">
-                        {label} Hindi phonetic helper
-                    </label>
-                    <textarea
-                        className={inputClassName}
-                        rows={3}
-                        placeholder="Type like: rajasthan sarkar, pradhanacharya, jila shiksha adhikari"
-                        value={phoneticValue}
-                        onChange={(event) => {
-                            const nextValue = event.target.value;
-                            setPhoneticValue(nextValue);
-                            onHindiChange(transliterateHindiPhonetic(nextValue));
-                        }}
-                    />
-                    <p className="text-xs leading-5 text-[var(--dashboard-muted)]">
-                        This helps users type Hindi with English letters. You can still edit the final Hindi text below.
-                    </p>
-                </div>
-
+            {showEnglish ? (
                 <div className="space-y-2">
-                    <label className="block text-sm font-semibold text-[var(--dashboard-heading)]">
-                        {label} (Hindi)
-                    </label>
-                    <textarea
-                        className={inputClassName}
-                        rows={rows}
-                        value={hindiValue}
-                        onChange={(event) => onHindiChange(event.target.value)}
+                    <RichTextEditor
+                        label={`${label} (English)`}
+                        value={englishValue}
+                        onChange={onEnglishChange}
+                        error={englishError}
+                        minHeightClassName={
+                            rows >= 8 ? 'min-h-[240px]' : 'min-h-[180px]'
+                        }
+                        language="english"
+                        placeholders={placeholders}
                     />
-                    <InputError className="mt-2" message={hindiError} />
                 </div>
+            ) : null}
 
-                <div className="space-y-2">
-                    <label className="block text-sm font-semibold text-[var(--dashboard-heading)]">
-                        {label} (Kruti Dev legacy field)
-                    </label>
-                    <textarea
-                        className={inputClassName}
-                        rows={3}
-                        value={krutiValue}
-                        onChange={(event) => onKrutiChange(event.target.value)}
-                    />
-                    <p className="text-xs leading-5 text-[var(--dashboard-muted)]">
-                        PDF preview uses Unicode Hindi. This legacy field stays editable for offices that still copy content into a Kruti Dev environment.
-                    </p>
-                    <InputError className="mt-2" message={krutiError} />
+            {showHindi ? (
+                <div className="space-y-4">
+                    <div className="rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 p-4">
+                        <RichTextEditor
+                            label={`${label} (Hindi)`}
+                            value={hindiValue}
+                            onChange={onHindiChange}
+                            error={hindiError}
+                            minHeightClassName={
+                                rows >= 8 ? 'min-h-[240px]' : 'min-h-[180px]'
+                            }
+                            language="hindi"
+                            placeholder="Type in Hindi or Hinglish here. Suggestions and voice typing work in the same editor."
+                            placeholders={placeholders}
+                        />
+                    </div>
+                    <div className="rounded-[20px] border border-amber-200 bg-amber-50/70 p-4">
+                        <div className="text-xs font-bold tracking-[0.18em] text-amber-700 uppercase">
+                            Kruti Dev Preview
+                        </div>
+                        <div
+                            className="official-letter-kruti letter-rich mt-3 min-h-20 rounded-[14px] border border-amber-100 bg-white px-4 py-3 text-sm leading-7 text-slate-900"
+                            dangerouslySetInnerHTML={{
+                                __html:
+                                    previewHtml(
+                                        resolveOfficialLetterPlaceholders(
+                                            krutiValue,
+                                            placeholderContext ?? {},
+                                        ),
+                                    ) || '&nbsp;',
+                            }}
+                        />
+                    </div>
+
                 </div>
-            </div>
+            ) : null}
         </div>
     );
 }

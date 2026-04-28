@@ -70,6 +70,7 @@ class OfficialLetterController extends Controller
                 ->get()
                 ->map(fn (OfficialLetterTemplate $template) => $this->templatePayload($template))
                 ->values(),
+            'supports_kruti_font' => $this->hasKrutiFontSupport(),
             'submit_url' => route('tenant.official-letters.store'),
             'index_url' => route('tenant.official-letters.index'),
         ]);
@@ -94,6 +95,7 @@ class OfficialLetterController extends Controller
                 ->get()
                 ->map(fn (OfficialLetterTemplate $template) => $this->templatePayload($template))
                 ->values(),
+            'supports_kruti_font' => $this->hasKrutiFontSupport(),
             'submit_url' => route('tenant.official-letters.update', $officialLetter),
             'index_url' => route('tenant.official-letters.index'),
         ]);
@@ -118,6 +120,7 @@ class OfficialLetterController extends Controller
             'index_url' => route('tenant.official-letters.index'),
             'pdf_url' => route('tenant.official-letters.pdf', $officialLetter),
             'edit_url' => $canManage ? route('tenant.official-letters.edit', $officialLetter) : null,
+            'supports_kruti_font' => $this->hasKrutiFontSupport(),
         ]);
     }
 
@@ -132,22 +135,42 @@ class OfficialLetterController extends Controller
     public function pdf(OfficialLetter $officialLetter): HttpResponse
     {
         $payload = $this->letterPayload($officialLetter);
+        $useKrutiFont = $this->hasKrutiFontSupport();
         $fileName = str($officialLetter->title)->slug('-')->append('.pdf')->toString();
         $html = view('tenant.official-letters.pdf', [
             'letter' => $payload,
+            'useKrutiFont' => $useKrutiFont,
         ])->render();
 
         $defaultConfig = (new ConfigVariables())->getDefaults();
         $fontDirs = $defaultConfig['fontDir'];
+        $krutiFontPath = $this->krutiFontPath();
         $customFontDirs = array_values(array_filter([
             realpath(storage_path('fonts')),
             realpath(resource_path('fonts')),
+            $krutiFontPath ? dirname($krutiFontPath) : null,
             '/usr/share/fonts/truetype/lohit-devanagari',
             '/usr/share/fonts/truetype/samyak',
         ]));
 
         $defaultFontConfig = (new FontVariables())->getDefaults();
         $fontData = $defaultFontConfig['fontdata'];
+
+        $fontDataConfig = [
+            'lohitdevanagari' => [
+                'R' => 'Lohit-Devanagari.ttf',
+                'useOTL' => 0xFF,
+                'useKashida' => 75,
+            ],
+        ];
+
+        if ($useKrutiFont && $this->krutiFontFileName() !== null) {
+            $fontDataConfig['krutidev010'] = [
+                'R' => $this->krutiFontFileName(),
+                'useOTL' => 0xFF,
+                'useKashida' => 75,
+            ];
+        }
 
         $mpdf = new Mpdf([
             'mode' => 'utf-8',
@@ -158,14 +181,8 @@ class OfficialLetterController extends Controller
             'margin_bottom' => 16,
             'tempDir' => storage_path('app/mpdf'),
             'fontDir' => array_merge($fontDirs, $customFontDirs),
-            'fontdata' => $fontData + [
-                'lohitdevanagari' => [
-                    'R' => 'Lohit-Devanagari.ttf',
-                    'useOTL' => 0xFF,
-                    'useKashida' => 75,
-                ],
-            ],
-            'default_font' => 'lohitdevanagari',
+            'fontdata' => $fontData + $fontDataConfig,
+            'default_font' => $useKrutiFont ? 'krutidev010' : 'lohitdevanagari',
             'autoScriptToLang' => true,
             'autoLangToFont' => true,
         ]);
@@ -310,7 +327,7 @@ class OfficialLetterController extends Controller
             'id' => null,
             'template_id' => null,
             'title' => '',
-            'language_mode' => 'bilingual',
+            'language_mode' => '',
             'status' => 'draft',
             'reference_no' => '',
             'issued_on' => now()->toDateString(),
@@ -451,5 +468,37 @@ class OfficialLetterController extends Controller
         $tenant = tenant();
 
         return $tenant instanceof CentralTenant ? ($tenant->logo_url ?: null) : null;
+    }
+
+    protected function hasKrutiFontSupport(): bool
+    {
+        return $this->krutiFontPath() !== null;
+    }
+
+    protected function krutiFontPath(): ?string
+    {
+        $candidates = [
+            public_path('fonts/KrutiDev010.ttf'),
+            public_path('fonts/Kruti Dev 010.ttf'),
+            resource_path('fonts/KrutiDev010.ttf'),
+            resource_path('fonts/Kruti Dev 010.ttf'),
+            storage_path('fonts/KrutiDev010.ttf'),
+            storage_path('fonts/Kruti Dev 010.ttf'),
+        ];
+
+        foreach ($candidates as $path) {
+            if (is_file($path)) {
+                return $path;
+            }
+        }
+
+        return null;
+    }
+
+    protected function krutiFontFileName(): ?string
+    {
+        $path = $this->krutiFontPath();
+
+        return $path ? basename($path) : null;
     }
 }

@@ -8,6 +8,7 @@ export default function OfficialLettersEdit(props: any) {
             description="Refine the current letter, switch reusable templates, and keep the official structure aligned with school office work."
             letter={props.letter}
             templates={props.templates}
+            supportsKrutiFont={props.supports_kruti_font}
             submitUrl={props.submit_url}
             indexUrl={props.index_url}
             method="patch"

@@ -5,9 +5,10 @@ export default function OfficialLettersCreate(props: any) {
     return (
         <OfficialLetterForm
             title="Create official letter"
-            description="Draft school notices, office orders, and appointment letters with reusable header/content/footer sections."
+            description="Choose Hindi or English first, then draft school notices, office orders, and appointment letters with reusable sections."
             letter={props.letter}
             templates={props.templates}
+            supportsKrutiFont={props.supports_kruti_font}
             submitUrl={props.submit_url}
             indexUrl={props.index_url}
         />

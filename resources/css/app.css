@@ -254,6 +254,49 @@
     }
 }
 
+@layer components {
+    .letter-rich table {
+        border-collapse: collapse;
+        margin: 1rem 0;
+        width: 100%;
+    }
+
+    .letter-rich th,
+    .letter-rich td {
+        border: 1px solid color-mix(in srgb, var(--dashboard-heading) 35%, white);
+        padding: 0.55rem 0.65rem;
+        vertical-align: top;
+    }
+
+    .letter-rich p {
+        margin-bottom: 0.75rem;
+    }
+
+    .official-letter-kruti {
+        font-family:
+            'Kruti Dev 010', 'Kruti Dev 010 Regular', 'Lohit Devanagari',
+            serif;
+    }
+
+    .official-letter-editor [contenteditable='true']:empty::before {
+        color: color-mix(in srgb, var(--dashboard-muted) 88%, white);
+        content: attr(data-placeholder);
+        pointer-events: none;
+    }
+}
+
+@media print {
+    .official-letter-print-hidden {
+        display: none !important;
+    }
+
+    .official-letter-print-shell {
+        border: 0 !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+    }
+}
+
 @keyframes central-orb-float {
     0%,
     100% {

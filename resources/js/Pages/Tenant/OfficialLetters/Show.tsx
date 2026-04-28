@@ -1,5 +1,11 @@
 import { Link } from '@inertiajs/react';
-import { ArrowLeft, Download, Pencil } from 'lucide-react';
+import { toKrutiDevCompatibility } from '@/lib/hindi-input';
+import {
+    localizedBlock,
+    previewHtml,
+    resolveOfficialLetterPlaceholders,
+} from '@/lib/official-letter';
+import { ArrowLeft, Download, Pencil, Printer } from 'lucide-react';
 import React from 'react';
 import TenantLayout from '@/Layouts/TenantLayout';
 
@@ -8,6 +14,7 @@ type Props = {
     index_url: string;
     pdf_url: string;
     edit_url: string | null;
+    supports_kruti_font?: boolean;
 };
 
 function LanguageBlock({
@@ -15,35 +22,82 @@ function LanguageBlock({
     englishValue,
     hindiValue,
     className = '',
+    useKruti = false,
+    context,
 }: {
     mode: string;
     englishValue?: string | null;
     hindiValue?: string | null;
     className?: string;
+    useKruti?: boolean;
+    context: any;
 }) {
+    const translatedHindi = useKruti
+        ? toKrutiDevCompatibility(hindiValue || '')
+        : hindiValue;
+
     if (mode === 'english') {
         return (
-            <div className={`whitespace-pre-line ${className}`}>
-                {englishValue || hindiValue || ''}
-            </div>
+            <div
+                className={className}
+                dangerouslySetInnerHTML={{
+                    __html:
+                        previewHtml(
+                            resolveOfficialLetterPlaceholders(
+                                englishValue || translatedHindi || '',
+                                context,
+                            ),
+                        ) || '',
+                }}
+            />
         );
     }
 
     if (mode === 'hindi') {
         return (
-            <div className={`whitespace-pre-line ${className}`}>
-                {hindiValue || englishValue || ''}
-            </div>
+            <div
+                className={className}
+                dangerouslySetInnerHTML={{
+                    __html:
+                        previewHtml(
+                            resolveOfficialLetterPlaceholders(
+                                translatedHindi || englishValue || '',
+                                context,
+                            ),
+                        ) || '',
+                }}
+            />
         );
     }
 
     return (
         <div className={`space-y-3 ${className}`}>
-            {hindiValue ? <div className="whitespace-pre-line">{hindiValue}</div> : null}
+            {hindiValue ? (
+                <div
+                    dangerouslySetInnerHTML={{
+                        __html:
+                            previewHtml(
+                                resolveOfficialLetterPlaceholders(
+                                    translatedHindi,
+                                    context,
+                                ),
+                            ) || '',
+                    }}
+                />
+            ) : null}
             {englishValue ? (
-                <div className="whitespace-pre-line text-[var(--dashboard-muted)]">
-                    {englishValue}
-                </div>
+                <div
+                    className="text-[var(--dashboard-muted)]"
+                    dangerouslySetInnerHTML={{
+                        __html:
+                            previewHtml(
+                                resolveOfficialLetterPlaceholders(
+                                    englishValue,
+                                    context,
+                                ),
+                            ) || '',
+                    }}
+                />
             ) : null}
         </div>
     );
@@ -54,7 +108,13 @@ export default function OfficialLettersShow({
     index_url,
     pdf_url,
     edit_url,
+    supports_kruti_font = false,
 }: Props) {
+    const [previewMode, setPreviewMode] = React.useState<'unicode' | 'kruti'>(
+        'unicode',
+    );
+    const useKruti = previewMode === 'kruti';
+
     return (
         <div className="space-y-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -97,10 +157,50 @@ export default function OfficialLettersShow({
                         <Download className="mr-2 size-4" />
                         Download PDF
                     </a>
+                    <button
+                        type="button"
+                        onClick={() => window.print()}
+                        className="official-letter-print-hidden inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)]"
+                    >
+                        <Printer className="mr-2 size-4" />
+                        Print
+                    </button>
                 </div>
             </div>
 
-            <div className="rounded-[32px] border border-[var(--dashboard-line)] bg-white p-6 shadow-[var(--dashboard-shadow)] sm:p-10">
+            <div className="official-letter-print-hidden flex flex-wrap items-center justify-between gap-3 rounded-[24px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3">
+                <div className="flex gap-2">
+                    <button
+                        type="button"
+                        className={`rounded-[14px] px-4 py-2 text-sm font-semibold ${
+                            !useKruti
+                                ? 'bg-[var(--dashboard-button)] text-[var(--dashboard-button-foreground)]'
+                                : 'border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)]'
+                        }`}
+                        onClick={() => setPreviewMode('unicode')}
+                    >
+                        Unicode Preview
+                    </button>
+                    <button
+                        type="button"
+                        className={`rounded-[14px] px-4 py-2 text-sm font-semibold ${
+                            useKruti
+                                ? 'bg-[var(--dashboard-button)] text-[var(--dashboard-button-foreground)]'
+                                : 'border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)]'
+                        }`}
+                        onClick={() => setPreviewMode('kruti')}
+                    >
+                        Kruti Preview
+                    </button>
+                </div>
+                <div className="text-xs text-[var(--dashboard-muted)]">
+                    {supports_kruti_font
+                        ? 'Kruti font asset detected for export.'
+                        : 'Kruti-encoded preview is available. Add a Kruti Dev font file for exact glyph rendering in browser/PDF.'}
+                </div>
+            </div>
+
+            <div className="official-letter-print-shell letter-rich rounded-[32px] border border-[var(--dashboard-line)] bg-white p-6 shadow-[var(--dashboard-shadow)] sm:p-10">
                 <div className="text-center">
                     {letter.school_logo_url ? (
                         <img
@@ -109,11 +209,17 @@ export default function OfficialLettersShow({
                             className="mx-auto mb-4 h-20 w-20 object-contain"
                         />
                     ) : null}
-                    <div className="text-2xl font-bold leading-tight text-[var(--dashboard-heading)]">
+                    <div
+                        className={`text-2xl font-bold leading-tight text-[var(--dashboard-heading)] ${
+                            useKruti ? 'official-letter-kruti' : ''
+                        }`}
+                    >
                         <LanguageBlock
                             mode={letter.language_mode}
                             englishValue={letter.header_en || letter.school_name}
-                            hindiValue={letter.header_hi}
+                            hindiValue={letter.header_hi_kruti || letter.header_hi}
+                            useKruti={useKruti}
+                            context={letter}
                         />
                     </div>
                 </div>
@@ -134,7 +240,11 @@ export default function OfficialLettersShow({
                         mode={letter.language_mode}
                         englishValue={letter.recipient_en}
                         hindiValue={letter.recipient_hi}
-                        className="text-sm leading-7 text-[var(--dashboard-heading)]"
+                        className={`text-sm leading-7 text-[var(--dashboard-heading)] ${
+                            useKruti ? 'official-letter-kruti' : ''
+                        }`}
+                        useKruti={useKruti}
+                        context={letter}
                     />
                 </div>
 
@@ -145,24 +255,38 @@ export default function OfficialLettersShow({
                             mode={letter.language_mode}
                             englishValue={letter.subject_en}
                             hindiValue={letter.subject_hi}
+                            useKruti={useKruti}
+                            context={letter}
                         />
                     </div>
                 </div>
 
-                <div className="mt-8 text-sm leading-8 text-[var(--dashboard-heading)]">
+                <div
+                    className={`mt-8 text-sm leading-8 text-[var(--dashboard-heading)] ${
+                        useKruti ? 'official-letter-kruti' : ''
+                    }`}
+                >
                     <LanguageBlock
                         mode={letter.language_mode}
                         englishValue={letter.content_en}
-                        hindiValue={letter.content_hi}
+                        hindiValue={letter.content_hi_kruti || letter.content_hi}
+                        useKruti={useKruti}
+                        context={letter}
                     />
                 </div>
 
                 <div className="mt-10 flex justify-end">
-                    <div className="max-w-md text-right text-sm leading-8 text-[var(--dashboard-heading)]">
+                    <div
+                        className={`max-w-md text-right text-sm leading-8 text-[var(--dashboard-heading)] ${
+                            useKruti ? 'official-letter-kruti' : ''
+                        }`}
+                    >
                         <LanguageBlock
                             mode={letter.language_mode}
                             englishValue={letter.footer_en}
-                            hindiValue={letter.footer_hi}
+                            hindiValue={letter.footer_hi_kruti || letter.footer_hi}
+                            useKruti={useKruti}
+                            context={letter}
                         />
                     </div>
                 </div>

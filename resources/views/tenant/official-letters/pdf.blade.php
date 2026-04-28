@@ -18,10 +18,14 @@
 
         body {
             color: #111827;
-            font-family: 'Lohit Devanagari', DejaVu Sans, sans-serif;
+            font-family: {{ $useKrutiFont ? "'krutidev010', 'Lohit Devanagari', serif" : "'Lohit Devanagari', DejaVu Sans, sans-serif" }};
             font-size: 12px;
             line-height: 1.7;
             margin: 0;
+        }
+
+        .kruti {
+            font-family: 'krutidev010', 'Lohit Devanagari', serif;
         }
 
         .header {
@@ -42,7 +46,6 @@
             font-size: 19px;
             font-weight: 700;
             line-height: 1.4;
-            white-space: pre-line;
         }
 
         .meta {
@@ -57,13 +60,6 @@
             vertical-align: top;
         }
 
-        .recipient,
-        .subject,
-        .content,
-        .footer {
-            white-space: pre-line;
-        }
-
         .recipient {
             margin-top: 18px;
         }
@@ -76,6 +72,39 @@
         .content {
             margin-top: 22px;
             min-height: 260px;
+        }
+
+        .content table,
+        .recipient table,
+        .subject table,
+        .heading table,
+        .footer table {
+            border-collapse: collapse;
+            margin: 14px 0;
+            width: 100%;
+        }
+
+        .content td,
+        .content th,
+        .recipient td,
+        .recipient th,
+        .subject td,
+        .subject th,
+        .heading td,
+        .heading th,
+        .footer td,
+        .footer th {
+            border: 1px solid #111827;
+            padding: 6px 8px;
+            vertical-align: top;
+        }
+
+        .content p,
+        .recipient p,
+        .subject p,
+        .heading p,
+        .footer p {
+            margin: 0 0 10px;
         }
 
         .footer-wrap {
@@ -95,7 +124,23 @@
     </style>
 </head>
 <body>
-    <div class="header">
+    @php
+        $decoded = static fn (?string $value): string => html_entity_decode($value ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $resolve = static function (?string $value) use ($letter): string {
+            $subject = trim(strip_tags(html_entity_decode($letter['subject_hi'] ?? $letter['subject_en'] ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+            $recipient = trim(strip_tags(html_entity_decode($letter['recipient_hi'] ?? $letter['recipient_en'] ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+
+            return str_replace(
+                ['{{date}}', '{{subject}}', '{{recipient_name}}'],
+                [$letter['issued_on'] ?? '', $subject, $recipient],
+                html_entity_decode($value ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+            );
+        };
+        $headerHindi = $useKrutiFont ? ($letter['header_hi_kruti'] ?? $letter['header_hi']) : $letter['header_hi'];
+        $contentHindi = $useKrutiFont ? ($letter['content_hi_kruti'] ?? $letter['content_hi']) : $letter['content_hi'];
+        $footerHindi = $useKrutiFont ? ($letter['footer_hi_kruti'] ?? $letter['footer_hi']) : $letter['footer_hi'];
+    @endphp
+    <div class="header {{ $useKrutiFont ? 'kruti' : '' }}">
         @if(! empty($letter['school_logo_url']))
             <div class="logo">
                 <img src="{{ $letter['school_logo_url'] }}" alt="{{ $letter['school_name'] }}">
@@ -103,11 +148,11 @@
         @endif
         <div class="heading">
             @if($letter['language_mode'] === 'english')
-                {{ $letter['header_en'] ?: $letter['school_name'] }}
+                {!! $resolve($letter['header_en']) ?: e($letter['school_name']) !!}
             @elseif($letter['language_mode'] === 'hindi')
-                {{ $letter['header_hi'] ?: ($letter['header_en'] ?: $letter['school_name']) }}
+                {!! $resolve($headerHindi) ?: ($resolve($letter['header_en']) ?: e($letter['school_name'])) !!}
             @else
-                {{ trim(implode("\n\n", array_filter([$letter['header_hi'], $letter['header_en'] ?: $letter['school_name']]))) }}
+                {!! trim(implode('<br><br>', array_filter([$resolve($headerHindi), $resolve($letter['header_en']) ?: e($letter['school_name'])]))) !!}
             @endif
         </div>
     </div>
@@ -119,45 +164,45 @@
         </tr>
     </table>
 
-    <div class="recipient">
+    <div class="recipient {{ $useKrutiFont ? 'kruti' : '' }}">
         @if($letter['language_mode'] === 'english')
-            {{ $letter['recipient_en'] }}
+            {!! $resolve($letter['recipient_en']) !!}
         @elseif($letter['language_mode'] === 'hindi')
-            {{ $letter['recipient_hi'] ?: $letter['recipient_en'] }}
+            {!! $resolve($letter['recipient_hi']) ?: $resolve($letter['recipient_en']) !!}
         @else
-            {{ trim(implode("\n\n", array_filter([$letter['recipient_hi'], $letter['recipient_en']]))) }}
+            {!! trim(implode('<br><br>', array_filter([$resolve($letter['recipient_hi']), $resolve($letter['recipient_en'])]))) !!}
         @endif
     </div>
 
-    <div class="subject">
+    <div class="subject {{ $useKrutiFont ? 'kruti' : '' }}">
         Subject:
         @if($letter['language_mode'] === 'english')
-            {{ $letter['subject_en'] }}
+            {!! $resolve($letter['subject_en']) !!}
         @elseif($letter['language_mode'] === 'hindi')
-            {{ $letter['subject_hi'] ?: $letter['subject_en'] }}
+            {!! $resolve($letter['subject_hi']) ?: $resolve($letter['subject_en']) !!}
         @else
-            {{ trim(implode("\n", array_filter([$letter['subject_hi'], $letter['subject_en']]))) }}
+            {!! trim(implode('<br>', array_filter([$resolve($letter['subject_hi']), $resolve($letter['subject_en'])]))) !!}
         @endif
     </div>
 
-    <div class="content">
+    <div class="content {{ $useKrutiFont ? 'kruti' : '' }}">
         @if($letter['language_mode'] === 'english')
-            {{ $letter['content_en'] }}
+            {!! $resolve($letter['content_en']) !!}
         @elseif($letter['language_mode'] === 'hindi')
-            {{ $letter['content_hi'] ?: $letter['content_en'] }}
+            {!! $resolve($contentHindi) ?: $resolve($letter['content_en']) !!}
         @else
-            {{ trim(implode("\n\n", array_filter([$letter['content_hi'], $letter['content_en']]))) }}
+            {!! trim(implode('<br><br>', array_filter([$resolve($contentHindi), $resolve($letter['content_en'])]))) !!}
         @endif
     </div>
 
     <div class="footer-wrap">
-        <div class="footer">
+        <div class="footer {{ $useKrutiFont ? 'kruti' : '' }}">
             @if($letter['language_mode'] === 'english')
-                {{ $letter['footer_en'] }}
+                {!! $resolve($letter['footer_en']) !!}
             @elseif($letter['language_mode'] === 'hindi')
-                {{ $letter['footer_hi'] ?: $letter['footer_en'] }}
+                {!! $resolve($footerHindi) ?: $resolve($letter['footer_en']) !!}
             @else
-                {{ trim(implode("\n\n", array_filter([$letter['footer_hi'], $letter['footer_en']]))) }}
+                {!! trim(implode('<br><br>', array_filter([$resolve($footerHindi), $resolve($letter['footer_en'])]))) !!}
             @endif
         </div>
     </div>

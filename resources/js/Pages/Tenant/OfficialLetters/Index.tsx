@@ -247,7 +247,7 @@ export default function OfficialLettersIndex({
                     title="Reusable Sections"
                     subtitle="Save common official letter header/content/footer blocks so the school office can reuse them across future letters."
                 >
-                    <div className="grid gap-6 xl:grid-cols-[1.3fr_0.9fr]">
+                    <div className="space-y-6">
                         <FormCard
                             title={
                                 templateForm.data.id
@@ -451,7 +451,7 @@ export default function OfficialLettersIndex({
                             </form>
                         </FormCard>
 
-                        <div className="space-y-4">
+                        <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
                             {templates.map((template) => (
                                 <div
                                     key={template.id}
