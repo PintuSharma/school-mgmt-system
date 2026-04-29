@@ -13,6 +13,7 @@ export default function LavenderThemeNavigation({
     language,
     setLanguage,
     mobile = false,
+    mode = 'full',
 }: TenantThemeNavigationProps) {
     if (mobile) {
         return (
@@ -69,21 +70,25 @@ export default function LavenderThemeNavigation({
         );
     }
 
+    const showNav = mode !== 'actions-only';
+    const showActions = mode !== 'nav-only';
+
     return (
-        <div className="hidden min-w-0 flex-1 items-center justify-end md:flex">
-            <div
-                className="flex min-w-0 flex-1 items-center gap-4 rounded-full px-5 py-3 text-white shadow-[0_26px_60px_-40px_rgba(55,47,160,0.72)]"
-                style={{
-                    background: `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
-                }}
-            >
-                <nav className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="hidden items-center gap-2 md:flex">
+            {showNav && (
+                <div
+                    className="flex min-w-0 items-center gap-2.5 rounded-full px-3 py-2 text-white shadow-[0_26px_60px_-40px_rgba(55,47,160,0.72)]"
+                    style={{
+                        background: `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
+                    }}
+                >
+                    <nav className="flex min-w-0 items-center gap-1 overflow-x-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     {page.nav.map((item) => (
                         <Link
                             key={item.key}
                             href={item.href}
                             className={cn(
-                                'relative rounded-full px-3 py-2 text-xs font-medium tracking-[0.08em] whitespace-nowrap transition lg:px-5 lg:text-sm',
+                                'relative rounded-full px-2.5 py-1.5 text-[12px] font-semibold tracking-[0.12em] whitespace-nowrap uppercase transition lg:px-3',
                                 item.key === page.name
                                     ? 'bg-white/10 text-white'
                                     : 'text-white/92 hover:bg-white/10 hover:text-white',
@@ -95,15 +100,19 @@ export default function LavenderThemeNavigation({
                             {item.label}
                         </Link>
                     ))}
-                </nav>
+                    </nav>
+                </div>
+            )}
 
-                <div className="hidden overflow-hidden rounded-full border border-white/16 bg-white/10 p-1 lg:inline-flex">
+            {showActions && (
+                <>
+                <div className="inline-flex overflow-hidden rounded-full border border-white/16 bg-white/10 p-0.5">
                     {(['en', 'hi'] as const).map((option) => (
                         <button
                             key={option}
                             type="button"
                             className={cn(
-                                'rounded-full px-3 py-1 text-[11px] font-semibold tracking-[0.18em] uppercase transition',
+                                'rounded-full px-3 py-1.5 text-[11px] font-semibold tracking-[0.16em] uppercase transition',
                                 language === option
                                     ? 'bg-white text-[#5f58e6]'
                                     : 'text-white/80 hover:text-white',
@@ -115,11 +124,12 @@ export default function LavenderThemeNavigation({
                     ))}
                 </div>
 
-                <div className="hidden min-w-[240px] items-center gap-3 rounded-full bg-white px-5 py-2.5 text-sm text-[#9a95b6] shadow-inner xl:flex">
+                <div className="hidden min-w-[220px] items-center gap-3 rounded-full bg-white px-4 py-2 text-sm text-[#9a95b6] shadow-inner xl:flex">
                     <span className="flex-1">Search</span>
                     <Search className="size-4 text-[#726cf3]" />
                 </div>
-            </div>
+                </>
+            )}
         </div>
     );
 }

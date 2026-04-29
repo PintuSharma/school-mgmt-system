@@ -67,14 +67,14 @@ export default function LavenderThemeShell({
                 <div className="absolute bottom-[-7rem] left-1/3 h-80 w-80 rounded-full bg-[#ffcfe1]/14 blur-3xl" />
             </div>
 
-            <div className="relative mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-7 lg:px-8">
+            <div className="relative mx-auto w-full max-w-7xl px-3 pt-5 sm:px-5 sm:pt-7">
                 <div className="relative overflow-hidden rounded-[2.7rem] border border-white/45 bg-[linear-gradient(135deg,rgba(255,255,255,0.94),rgba(246,248,255,0.9))] shadow-[0_38px_110px_-56px_rgba(19,15,72,0.72)] backdrop-blur-2xl motion-safe:animate-in motion-safe:duration-700 motion-safe:fade-in">
                     <div className="absolute top-[-1rem] left-[18%] h-24 w-24 rounded-[40%_60%_62%_38%/46%_34%_66%_54%] bg-[#dbe1ff]/56" />
                     <div className="absolute top-[17%] right-[14%] h-40 w-40 rounded-full bg-[#e5fff2]/40 blur-2xl" />
                     <div className="absolute right-[-1rem] bottom-[-2rem] h-40 w-40 rounded-[46%_54%_58%_42%/40%_42%_58%_60%] bg-[#dce3ff]/54 blur-xl" />
 
-                    <header className="relative z-20 px-5 pt-5 sm:px-8 sm:pt-8 lg:px-10">
-                        <div className="flex items-start justify-between gap-5">
+                    <header className="relative z-20 px-3 pt-5 sm:px-5 sm:pt-7">
+                        <div className="flex items-start gap-4">
                             <Link
                                 href={page.nav[0]?.href ?? '/'}
                                 className="flex min-w-0 flex-shrink-0 items-start gap-3 pt-1"
@@ -115,14 +115,31 @@ export default function LavenderThemeShell({
                                 </div>
                             </Link>
 
-                            <Navigation
-                                page={page}
-                                authenticated={authenticated}
-                                links={links}
-                                school={school}
-                                language={language}
-                                setLanguage={setLanguage}
-                            />
+                            <div className="hidden min-w-0 flex-1 md:flex md:justify-center">
+                                <div className="w-full max-w-7xl min-w-0">
+                                    <Navigation
+                                        page={page}
+                                        authenticated={authenticated}
+                                        links={links}
+                                        school={school}
+                                        language={language}
+                                        setLanguage={setLanguage}
+                                        mode="nav-only"
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="hidden flex-shrink-0 items-center md:flex">
+                                <Navigation
+                                    page={page}
+                                    authenticated={authenticated}
+                                    links={links}
+                                    school={school}
+                                    language={language}
+                                    setLanguage={setLanguage}
+                                    mode="actions-only"
+                                />
+                            </div>
 
                             <button
                                 type="button"

@@ -37,6 +37,7 @@ export type TenantThemeNavigationProps = {
     language: 'en' | 'hi';
     setLanguage: (language: 'en' | 'hi') => void;
     mobile?: boolean;
+    mode?: 'full' | 'nav-only' | 'actions-only';
 };
 
 export type TenantThemeHomeHeroProps = {

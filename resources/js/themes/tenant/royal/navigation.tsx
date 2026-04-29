@@ -12,6 +12,7 @@ export default function RoyalThemeNavigation({
     language,
     setLanguage,
     mobile = false,
+    mode = 'full',
 }: TenantThemeNavigationProps) {
     if (mobile) {
         return (
@@ -60,15 +61,19 @@ export default function RoyalThemeNavigation({
         );
     }
 
+    const showNav = mode !== 'actions-only';
+    const showActions = mode !== 'nav-only';
+
     return (
         <>
-            <nav className="hidden items-center gap-3 rounded-full border border-white/55 bg-white/52 px-3 py-2 shadow-lg shadow-blue-900/8 backdrop-blur-2xl md:flex">
+            {showNav && (
+                <nav className="hidden min-w-0 items-center justify-center gap-1.5 rounded-full border border-white/55 bg-white/52 px-2 py-1.5 shadow-lg shadow-blue-900/8 backdrop-blur-2xl md:flex lg:gap-2">
                 {page.nav.map((item) => (
                     <Link
                         key={item.key}
                         href={item.href}
                         className={cn(
-                            'rounded-full px-4 py-2 text-sm font-medium transition',
+                            'rounded-full px-2.5 py-1.5 text-[12px] font-semibold tracking-[0.12em] whitespace-nowrap uppercase transition lg:px-3',
                             item.key === page.name
                                 ? 'bg-white text-slate-950 shadow-sm shadow-blue-900/10'
                                 : 'text-slate-700 hover:bg-white/80 hover:text-slate-950',
@@ -77,16 +82,18 @@ export default function RoyalThemeNavigation({
                         {item.label}
                     </Link>
                 ))}
-            </nav>
+                </nav>
+            )}
 
-            <div className="hidden items-center gap-3 md:flex">
-                    <div className="inline-flex overflow-hidden rounded-full border border-white/70 bg-white/60 backdrop-blur">
+            {showActions && (
+                <div className="hidden items-center gap-2 md:flex">
+                <div className="inline-flex overflow-hidden rounded-full border border-white/70 bg-white/60 p-0.5 backdrop-blur">
                     {(['en', 'hi'] as const).map((option) => (
                         <button
                             key={option}
                             type="button"
                             className={cn(
-                                'rounded-full px-3 py-1 text-xs font-semibold tracking-[0.18em] uppercase transition',
+                                'rounded-full px-3 py-1.5 text-[11px] font-semibold tracking-[0.16em] uppercase transition',
                                 language === option
                                     ? 'bg-slate-950 text-white'
                                     : 'text-slate-600',
@@ -100,21 +107,22 @@ export default function RoyalThemeNavigation({
                 {!authenticated && (
                     <Link
                         href={links.login}
-                        className="text-sm font-semibold text-slate-700 transition hover:text-slate-950"
+                        className="rounded-full px-2.5 py-1.5 text-[12px] font-semibold tracking-[0.12em] uppercase text-slate-700 transition hover:text-slate-950"
                     >
                         Login
                     </Link>
                 )}
                 <Link
                     href={authenticated ? links.dashboard : links.login}
-                    className="rounded-full px-5 py-3 text-sm font-semibold text-white shadow-xl shadow-blue-900/20"
+                    className="rounded-full px-4 py-2.5 text-[12px] font-semibold tracking-[0.12em] uppercase text-white shadow-xl shadow-blue-900/20"
                     style={{
                         background: `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
                     }}
                 >
                     {authenticated ? 'Dashboard' : 'School Portal'}
                 </Link>
-            </div>
+                </div>
+            )}
         </>
     );
 }

@@ -18,6 +18,7 @@ export default function EduraThemeNavigation({
     language,
     setLanguage,
     mobile = false,
+    mode = 'full',
 }: TenantThemeNavigationProps) {
     const portalHref = authenticated ? links.dashboard : links.login;
 
@@ -87,15 +88,19 @@ export default function EduraThemeNavigation({
         );
     }
 
+    const showNav = mode !== 'actions-only';
+    const showActions = mode !== 'nav-only';
+
     return (
-        <div className="hidden min-w-0 flex-1 items-center justify-end gap-4 lg:flex">
-            <nav className="flex min-w-0 flex-wrap items-center gap-1 xl:gap-2">
+        <div className="hidden items-center gap-2.5 lg:flex">
+            {showNav && (
+                <nav className="flex min-w-0 flex-wrap items-center justify-center gap-1 lg:gap-1.5">
                 {page.nav.map((item, index) => (
                     <Link
                         key={item.key}
                         href={item.href}
                         className={cn(
-                            'inline-flex items-center gap-1 rounded-full px-3 py-2 text-sm font-medium transition xl:px-4',
+                            'inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[12px] font-semibold tracking-[0.12em] uppercase transition xl:px-3',
                             item.key === page.name
                                 ? 'bg-[#eef5ff] text-[#165dff]'
                                 : 'text-[#304560] hover:bg-[#f5f9ff] hover:text-[#10213a]',
@@ -105,20 +110,23 @@ export default function EduraThemeNavigation({
                         {index < 4 && <ChevronDown className="size-3.5 opacity-60" />}
                     </Link>
                 ))}
-            </nav>
+                </nav>
+            )}
 
-            <div className="hidden min-w-[210px] items-center gap-3 rounded-full border border-[#dce9ff] bg-[#f8fbff] px-4 py-2.5 text-sm text-[#7a8ba7] xl:flex">
+            {showActions && (
+                <>
+            <div className="hidden min-w-[190px] items-center gap-3 rounded-full border border-[#dce9ff] bg-[#f8fbff] px-4 py-2 text-sm text-[#7a8ba7] xl:flex">
                 <span className="flex-1">Search for course...</span>
                 <Search className="size-4 text-[#165dff]" />
             </div>
 
-            <div className="inline-flex overflow-hidden rounded-full border border-[#dce9ff] bg-[#f4f9ff] p-1">
+            <div className="inline-flex overflow-hidden rounded-full border border-[#dce9ff] bg-[#f4f9ff] p-0.5">
                 {(['en', 'hi'] as const).map((option) => (
                     <button
                         key={option}
                         type="button"
                         className={cn(
-                            'rounded-full px-3 py-1 text-[11px] font-semibold tracking-[0.18em] uppercase transition',
+                            'rounded-full px-3 py-1.5 text-[11px] font-semibold tracking-[0.16em] uppercase transition',
                             language === option
                                 ? 'bg-[#165dff] text-white'
                                 : 'text-[#56708e]',
@@ -133,7 +141,7 @@ export default function EduraThemeNavigation({
             {!authenticated && (
                 <Link
                     href={links.login}
-                    className="text-sm font-semibold text-[#28405d] transition hover:text-[#165dff]"
+                    className="rounded-full px-2.5 py-1.5 text-[12px] font-semibold tracking-[0.12em] uppercase text-[#28405d] transition hover:bg-[#f5f9ff] hover:text-[#165dff]"
                 >
                     Login / Register
                 </Link>
@@ -141,14 +149,16 @@ export default function EduraThemeNavigation({
 
             <Link
                 href={portalHref}
-                className="inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold text-white shadow-[0_22px_40px_-26px_rgba(22,93,255,0.72)]"
+                className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[12px] font-semibold tracking-[0.12em] uppercase text-white shadow-[0_22px_40px_-26px_rgba(22,93,255,0.72)]"
                 style={{
                     background: `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
                 }}
-            >
-                <Sparkles className="size-4" />
-                {authenticated ? 'Dashboard' : 'Contact Us'}
-            </Link>
+                >
+                    <Sparkles className="size-4" />
+                    {authenticated ? 'Dashboard' : 'Contact Us'}
+                </Link>
+                </>
+            )}
         </div>
     );
 }

@@ -12,6 +12,7 @@ export default function RoseThemeNavigation({
     language,
     setLanguage,
     mobile = false,
+    mode = 'full',
 }: TenantThemeNavigationProps) {
     if (mobile) {
         return (
@@ -60,15 +61,19 @@ export default function RoseThemeNavigation({
         );
     }
 
+    const showNav = mode !== 'actions-only';
+    const showActions = mode !== 'nav-only';
+
     return (
         <>
-            <nav className="hidden items-center gap-3 md:flex">
+            {showNav && (
+                <nav className="hidden min-w-0 items-center justify-center gap-1.5 md:flex lg:gap-2">
                 {page.nav.map((item) => (
                     <Link
                         key={item.key}
                         href={item.href}
                         className={cn(
-                            'rounded-full px-4 py-2 text-sm font-medium transition',
+                            'rounded-full px-2.5 py-1.5 text-[12px] font-semibold tracking-[0.12em] whitespace-nowrap uppercase transition lg:px-3',
                             item.key === page.name
                                 ? 'bg-rose-100 text-rose-950'
                                 : 'text-rose-800/70 hover:bg-rose-50 hover:text-rose-950',
@@ -77,16 +82,18 @@ export default function RoseThemeNavigation({
                         {item.label}
                     </Link>
                 ))}
-            </nav>
+                </nav>
+            )}
 
-            <div className="hidden items-center gap-2 md:flex">
-                <div className="inline-flex overflow-hidden rounded-full border border-rose-100 bg-white/72 p-1 backdrop-blur">
+            {showActions && (
+                <div className="hidden items-center gap-2 md:flex">
+                <div className="inline-flex overflow-hidden rounded-full border border-rose-200 bg-white/84 p-0.5 backdrop-blur">
                     {(['en', 'hi'] as const).map((option) => (
                         <button
                             key={option}
                             type="button"
                             className={cn(
-                                'rounded-full px-3 py-1 text-xs font-semibold tracking-[0.18em] uppercase transition',
+                                'rounded-full px-3 py-1.5 text-[11px] font-semibold tracking-[0.16em] uppercase transition',
                                 language === option
                                     ? 'bg-rose-900 text-white'
                                     : 'text-rose-700',
@@ -100,21 +107,22 @@ export default function RoseThemeNavigation({
                 {!authenticated && (
                     <Link
                         href={links.login}
-                        className="rounded-full px-4 py-2 text-sm font-semibold text-rose-900 transition hover:bg-rose-50"
+                        className="rounded-full px-3 py-1.5 text-[12px] font-semibold tracking-[0.12em] uppercase text-rose-900 transition hover:bg-rose-50"
                     >
                         Login
                     </Link>
                 )}
                 <Link
                     href={authenticated ? links.dashboard : links.login}
-                    className="rounded-full px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-rose-900/12"
+                    className="rounded-full px-4 py-2.5 text-[12px] font-semibold tracking-[0.12em] uppercase text-white shadow-lg shadow-rose-900/12"
                     style={{
                         background: `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
                     }}
                 >
                     {authenticated ? 'Dashboard' : 'School Portal'}
                 </Link>
-            </div>
+                </div>
+            )}
         </>
     );
 }

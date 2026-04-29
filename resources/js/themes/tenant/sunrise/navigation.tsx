@@ -12,6 +12,7 @@ export default function SunriseThemeNavigation({
     language,
     setLanguage,
     mobile = false,
+    mode = 'full',
 }: TenantThemeNavigationProps) {
     if (mobile) {
         return (
@@ -58,15 +59,19 @@ export default function SunriseThemeNavigation({
         );
     }
 
+    const showNav = mode !== 'actions-only';
+    const showActions = mode !== 'nav-only';
+
     return (
         <>
-            <nav className="hidden items-center gap-5 md:flex">
+            {showNav && (
+                <nav className="hidden min-w-0 items-center justify-center gap-3 md:flex lg:gap-4">
                 {page.nav.map((item) => (
                     <Link
                         key={item.key}
                         href={item.href}
                         className={cn(
-                            'border-b-2 pb-1 text-sm font-semibold uppercase tracking-[0.14em] transition',
+                            'border-b-2 px-1 pb-1 text-[12px] font-semibold uppercase tracking-[0.11em] whitespace-nowrap transition',
                             item.key === page.name
                                 ? 'border-[#d97706] text-[#431407]'
                                 : 'border-transparent text-[#7c2d12] hover:border-[#d97706] hover:text-[#431407]',
@@ -75,16 +80,18 @@ export default function SunriseThemeNavigation({
                         {item.label}
                     </Link>
                 ))}
-            </nav>
+                </nav>
+            )}
 
-            <div className="hidden items-center gap-3 md:flex">
-                <div className="inline-flex border border-[#f1d5bd] bg-[#fff7ed]">
+            {showActions && (
+                <div className="hidden items-center gap-2 md:flex">
+                <div className="inline-flex overflow-hidden rounded-full border border-[#f1d5bd] bg-[#fff7ed] p-0.5">
                     {(['en', 'hi'] as const).map((option) => (
                         <button
                             key={option}
                             type="button"
                             className={cn(
-                                'px-3 py-1 text-xs font-semibold tracking-[0.18em] uppercase transition',
+                                'rounded-full px-3 py-1.5 text-[11px] font-semibold tracking-[0.16em] uppercase transition',
                                 language === option
                                     ? 'bg-[#431407] text-white'
                                     : 'text-[#7c2d12]',
@@ -98,19 +105,20 @@ export default function SunriseThemeNavigation({
                 {!authenticated && (
                     <Link
                         href={links.login}
-                        className="text-sm font-semibold uppercase tracking-[0.14em] text-[#7c2d12]"
+                        className="rounded-full px-2.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.11em] text-[#7c2d12]"
                     >
                         Login
                     </Link>
                 )}
                 <Link
                     href={authenticated ? links.dashboard : links.login}
-                    className="px-5 py-3 text-sm font-semibold uppercase tracking-[0.14em] text-white"
+                    className="rounded-full px-4 py-2.5 text-[12px] font-semibold uppercase tracking-[0.11em] text-white"
                     style={{ backgroundColor: palette.primary }}
                 >
                     {authenticated ? 'Dashboard' : 'School Portal'}
                 </Link>
-            </div>
+                </div>
+            )}
         </>
     );
 }

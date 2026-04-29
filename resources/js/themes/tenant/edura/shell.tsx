@@ -78,7 +78,7 @@ export default function EduraThemeShell({
             <Head title={`${page.name} | ${school.short_name}`} />
 
             <div className="bg-[#0f2747] text-white">
-                <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-2 text-[11px] font-medium sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+                <div className="mx-auto flex max-w-7xl flex-col gap-3 px-3 py-2 text-[11px] font-medium sm:px-5 lg:flex-row lg:items-center lg:justify-between">
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-white/84">
                         {school.phone && (
                             <span className="inline-flex items-center gap-1.5">
@@ -126,8 +126,8 @@ export default function EduraThemeShell({
             </div>
 
             <header className="sticky top-0 z-40 border-b border-[#dce9ff] bg-white/95 backdrop-blur">
-                <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
-                    <div className="flex items-center justify-between gap-4">
+                <div className="w-full px-3 py-3 sm:px-5">
+                    <div className="flex items-center gap-3">
                         <Link
                             href={page.nav[0]?.href ?? '/'}
                             className="flex min-w-0 items-center"
@@ -160,14 +160,31 @@ export default function EduraThemeShell({
                             </div>
                         </Link>
 
-                        <Navigation
-                            page={page}
-                            authenticated={authenticated}
-                            links={links}
-                            school={school}
-                            language={language}
-                            setLanguage={setLanguage}
-                        />
+                        <div className="hidden min-w-0 flex-1 lg:flex lg:justify-center">
+                            <div className="w-full max-w-7xl min-w-0">
+                                <Navigation
+                                    page={page}
+                                    authenticated={authenticated}
+                                    links={links}
+                                    school={school}
+                                    language={language}
+                                    setLanguage={setLanguage}
+                                    mode="nav-only"
+                                />
+                            </div>
+                        </div>
+
+                        <div className="hidden flex-shrink-0 items-center lg:flex">
+                            <Navigation
+                                page={page}
+                                authenticated={authenticated}
+                                links={links}
+                                school={school}
+                                language={language}
+                                setLanguage={setLanguage}
+                                mode="actions-only"
+                            />
+                        </div>
 
                         <button
                             type="button"
