@@ -20,6 +20,8 @@ type StudentRow = {
     section: string | null;
     class_roll_no: string | null;
     father_name: string | null;
+    mother_name: string | null;
+    date_of_birth: string | null;
     udise_progression_status: number | null;
     udise_marks_percentage: number | null;
     udise_days_attended: number | null;
@@ -75,8 +77,12 @@ export default function UdiseIndexPage({
     const [section, setSection] = React.useState(filters.section);
     const [rows, setRows] = React.useState<StudentRow[]>(students);
     const [saveStates, setSaveStates] = React.useState<Record<number, SaveState>>({});
+    const [generatedCode, setGeneratedCode] = React.useState('');
+    const [copyState, setCopyState] = React.useState<'idle' | 'copied' | 'error'>('idle');
     const rowTimers = React.useRef<Record<number, number>>({});
     const rowSaveClearTimers = React.useRef<Record<number, number>>({});
+    const copyStateTimer = React.useRef<number | null>(null);
+    const generatedCodeRef = React.useRef<HTMLTextAreaElement | null>(null);
     const rowsRef = React.useRef<StudentRow[]>(students);
 
     React.useEffect(() => {
@@ -84,6 +90,8 @@ export default function UdiseIndexPage({
         setClassName(filters.class_name);
         setSection(filters.section);
         setRows(students);
+        setGeneratedCode('');
+        setCopyState('idle');
     }, [filters.class_name, filters.school_id, filters.section, students]);
 
     React.useEffect(() => {
@@ -94,6 +102,9 @@ export default function UdiseIndexPage({
         return () => {
             Object.values(rowTimers.current).forEach((timer) => window.clearTimeout(timer));
             Object.values(rowSaveClearTimers.current).forEach((timer) => window.clearTimeout(timer));
+            if (copyStateTimer.current) {
+                window.clearTimeout(copyStateTimer.current);
+            }
         };
     }, []);
 
@@ -277,6 +288,218 @@ export default function UdiseIndexPage({
         }
 
         return 'text-rose-600';
+    };
+
+    const escapeJsString = (value: string | null) =>
+        JSON.stringify(value ?? '').slice(1, -1);
+
+    const buildGeneratedCode = () => {
+        const studentData = rows.map((student) => `    {
+        student_name: "${escapeJsString(student.name)}",
+        father_name: "${escapeJsString(student.father_name)}",
+        mother_name: "${escapeJsString(student.mother_name)}",
+        dob: "${escapeJsString(student.date_of_birth)}",
+        marks: "${student.udise_marks_percentage ?? ''}",
+        attendance: "${student.udise_days_attended ?? ''}",
+        progression_status: "${student.udise_progression_status ?? ''}",
+        schooling_status: "${student.udise_schooling_status ?? ''}"
+    }`);
+
+        const code = `// =======================
+// FULL STUDENT DATA
+// =======================
+const studentData = [
+${studentData.join(',\n')}
+];
+
+
+// =======================
+// HELPERS
+// =======================
+function getFirst3(str) {
+    return (str || "").toUpperCase().trim().slice(0, 3);
+}
+
+function isValidRecord(r) {
+    return (
+        r &&
+        ["1", "3", "4"].includes(r.progression_status) &&
+        ["1", "2"].includes(r.schooling_status) &&
+        r.marks !== "" &&
+        r.attendance !== "" &&
+        !isNaN(r.marks) &&
+        !isNaN(r.attendance)
+    );
+}
+
+
+// =======================
+// MAIN FUNCTION
+// =======================
+function updateStudents() {
+
+    let updated = 0;
+    let skipped = 0;
+    let notFound = 0;
+
+    const rows = document.querySelectorAll("table tbody tr");
+
+    rows.forEach(row => {
+
+        const text = row.innerText.toUpperCase();
+
+        const studentName = text.match(/STUDENT NAME:\\s*(.*)/)?.[1]?.split("\\n")[0] || "";
+        const fatherName = text.match(/FATHER'S NAME:\\s*(.*)/)?.[1]?.split("\\n")[0] || "";
+        const motherName = text.match(/MOTHER'S NAME:\\s*(.*)/)?.[1]?.split("\\n")[0] || "";
+        const dob = text.match(/DOB:\\s*(.*)/)?.[1]?.split("\\n")[0] || "";
+
+        const match = studentData.find(r =>
+            getFirst3(r.student_name) === getFirst3(studentName) &&
+            getFirst3(r.father_name) === getFirst3(fatherName) &&
+            getFirst3(r.mother_name) === getFirst3(motherName) &&
+            r.dob === dob
+        );
+
+        if (!match) {
+            console.warn("❌ No match:", studentName);
+            notFound++;
+            return;
+        }
+
+        if (!isValidRecord(match)) {
+            console.warn("⚠️ Invalid:", match.student_name);
+            skipped++;
+            return;
+        }
+
+        console.log("✅ Updating:", match.student_name);
+
+        const selects = row.querySelectorAll("select");
+        const inputs = row.querySelectorAll("input");
+
+        // =======================
+        // BASIC FIELDS
+        // =======================
+
+        // Progression Status
+        if (selects[0]) {
+            selects[0].value = match.progression_status;
+            selects[0].dispatchEvent(new Event("change", { bubbles: true }));
+        }
+
+        // Schooling Status
+        if (selects[1]) {
+            selects[1].value = match.schooling_status;
+            selects[1].dispatchEvent(new Event("change", { bubbles: true }));
+        }
+
+        // Marks
+        if (inputs[0]) {
+            inputs[0].value = match.marks;
+            inputs[0].dispatchEvent(new Event("input", { bubbles: true }));
+        }
+
+        // Attendance
+        if (inputs[1]) {
+            inputs[1].value = match.attendance;
+            inputs[1].dispatchEvent(new Event("input", { bubbles: true }));
+        }
+
+        // =======================
+        // SECTION (DYNAMIC)
+        // =======================
+        setTimeout(() => {
+
+            const updatedSelects = row.querySelectorAll("select");
+            const sectionSelect = updatedSelects[2];
+
+            if (match.schooling_status === "1" && sectionSelect) {
+
+                if (sectionSelect.options.length > 1) {
+                    sectionSelect.selectedIndex = 1; // first valid option
+                    sectionSelect.dispatchEvent(new Event("change", { bubbles: true }));
+                    console.log("📌 Section selected");
+                } else {
+                    console.warn("⚠️ Section not loaded yet");
+                }
+            }
+
+            // =======================
+            // CLICK UPDATE
+            // =======================
+            setTimeout(() => {
+                const btn = row.querySelector("button.btn-primary");
+                if (btn) {
+                    btn.click();
+                    updated++;
+                    console.log("🚀 Updated:", match.student_name);
+                }
+            }, 300);
+
+        }, 500);
+
+    });
+
+    // =======================
+    // SUMMARY
+    // =======================
+    setTimeout(() => {
+        console.log("🎯 DONE");
+        console.log("Updated:", updated);
+        console.log("Skipped:", skipped);
+        console.log("Not Found:", notFound);
+    }, 4000);
+}
+
+
+// =======================
+// RUN
+// =======================
+setTimeout(updateStudents, 3000);
+`;
+
+        setGeneratedCode(code);
+        setCopyState('idle');
+    };
+
+    const copyGeneratedCode = async () => {
+        if (!generatedCode) {
+            return;
+        }
+
+        if (copyStateTimer.current) {
+            window.clearTimeout(copyStateTimer.current);
+        }
+
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(generatedCode);
+            } else {
+                const textarea = generatedCodeRef.current;
+
+                if (!textarea) {
+                    throw new Error('Textarea not available');
+                }
+
+                textarea.focus();
+                textarea.select();
+                textarea.setSelectionRange(0, textarea.value.length);
+
+                const copied = document.execCommand('copy');
+
+                if (!copied) {
+                    throw new Error('Copy command failed');
+                }
+            }
+
+            setCopyState('copied');
+        } catch {
+            setCopyState('error');
+        }
+
+        copyStateTimer.current = window.setTimeout(() => {
+            setCopyState('idle');
+        }, 1800);
     };
 
     return (
@@ -528,6 +751,52 @@ export default function UdiseIndexPage({
                         </table>
                     </div>
                 )}
+            </DashboardSection>
+
+            <DashboardSection
+                title="Generated JS Code"
+                subtitle="Build browser script from the currently loaded student records and their latest UDISE values."
+            >
+                <div className="space-y-4">
+                    <div className="flex flex-wrap gap-3">
+                        <button
+                            type="button"
+                            className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-6 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:opacity-50"
+                            onClick={buildGeneratedCode}
+                            disabled={rows.length === 0}
+                        >
+                            Generate JS Code
+                        </button>
+
+                        <button
+                            type="button"
+                            className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-6 py-3 text-sm font-semibold text-[var(--dashboard-heading)] transition hover:bg-[var(--dashboard-chip)]/90 disabled:opacity-50"
+                            onClick={() => {
+                                void copyGeneratedCode();
+                            }}
+                            disabled={!generatedCode}
+                        >
+                            {copyState === 'copied'
+                                ? 'Copied'
+                                : copyState === 'error'
+                                  ? 'Copy failed'
+                                  : 'Copy JS Code'}
+                        </button>
+                    </div>
+
+                    {generatedCode ? (
+                        <textarea
+                            ref={generatedCodeRef}
+                            className="min-h-[28rem] w-full rounded-[18px] border border-[var(--dashboard-line)] bg-white/90 px-4 py-4 font-mono text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
+                            value={generatedCode}
+                            readOnly
+                        />
+                    ) : (
+                        <div className="rounded-[18px] border border-dashed border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/40 px-4 py-8 text-sm text-[var(--dashboard-muted)]">
+                            Click the button to generate updated student JS for the current filtered list.
+                        </div>
+                    )}
+                </div>
             </DashboardSection>
         </div>
     );
