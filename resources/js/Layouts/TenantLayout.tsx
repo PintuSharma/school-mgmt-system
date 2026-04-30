@@ -1,5 +1,6 @@
 import {
     Armchair,
+    ClipboardList,
     BookOpenCheck,
     BookText,
     BriefcaseBusiness,
@@ -79,6 +80,12 @@ const navLinks = [
         href: '/students',
         label: 'Students',
         icon: GraduationCap,
+        permissions: ['tenant.students.view'],
+    },
+    {
+        href: '/udise',
+        label: 'UDISE',
+        icon: ClipboardList,
         permissions: ['tenant.students.view'],
     },
     {

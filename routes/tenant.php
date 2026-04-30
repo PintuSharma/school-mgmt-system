@@ -30,6 +30,7 @@ use App\Http\Controllers\Tenant\StudentIdCardController;
 use App\Http\Controllers\Tenant\SubjectController;
 use App\Http\Controllers\Tenant\SuperAdminAccessController;
 use App\Http\Controllers\Tenant\TimetableController;
+use App\Http\Controllers\Tenant\UdiseController;
 use App\Http\Controllers\Tenant\WebsiteSettingsController;
 use Illuminate\Support\Facades\Route;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
@@ -93,6 +94,8 @@ Route::middleware([
         Route::patch('gallery/manage/{galleryEvent}', [GalleryController::class, 'update'])->middleware('permission:tenant.gallery.manage,tenant')->name('tenant.gallery.update');
         Route::delete('gallery/manage/{galleryEvent}', [GalleryController::class, 'destroy'])->middleware('permission:tenant.gallery.manage,tenant')->name('tenant.gallery.destroy');
         Route::get('students', [StudentController::class, 'index'])->middleware('permission:tenant.students.view,tenant')->name('tenant.students.index');
+        Route::get('udise', [UdiseController::class, 'index'])->middleware('permission:tenant.students.view,tenant')->name('tenant.udise.index');
+        Route::patch('udise/students/{student}', [UdiseController::class, 'update'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.udise.students.update');
         Route::get('students/create', [StudentController::class, 'create'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.students.create');
         Route::post('students', [StudentController::class, 'store'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.students.store');
         Route::get('students/{student}/edit', [StudentController::class, 'edit'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.students.edit');

@@ -15,9 +15,18 @@ use App\Http\Controllers\Admin\SchoolTestimonialController;
 use App\Http\Controllers\Admin\SchoolWebsiteRequestController;
 use App\Http\Controllers\Admin\TenantController;
 use App\Http\Controllers\Admin\TenantHomeSliderController;
+use App\Http\Controllers\Admin\UdiseController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
+
+Route::middleware(['web', 'central.domain'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('udise', [UdiseController::class, 'index'])->name('udise.index');
+        Route::patch('udise/{tenant}/students/{student}', [UdiseController::class, 'update'])->name('udise.students.update');
+    });
 
 Route::middleware(['web', 'central.domain', 'auth'])
     ->prefix('admin')
