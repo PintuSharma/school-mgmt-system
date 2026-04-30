@@ -1380,7 +1380,9 @@ class BoardResultController extends Controller
             ['label' => 'Academics', 'href' => $this->previewAwareUrl(route('tenant.website.academics'), $previewThemeKey), 'key' => 'Academics'],
             ['label' => 'Admissions', 'href' => $this->previewAwareUrl(route('tenant.website.admissions'), $previewThemeKey), 'key' => 'Admissions'],
             ['label' => 'Facilities', 'href' => $this->previewAwareUrl(route('tenant.website.facilities'), $previewThemeKey), 'key' => 'Facilities'],
+            ['label' => 'Gallery', 'href' => $this->previewAwareUrl(route('tenant.website.gallery'), $previewThemeKey), 'key' => 'Gallery'],
             ['label' => 'Board Results', 'href' => $this->previewAwareUrl(route('tenant.website.board-results'), $previewThemeKey), 'key' => 'Board Results'],
+            ['label' => 'Previous Papers', 'href' => $this->previewAwareUrl(route('tenant.website.previous-year-papers.index'), $previewThemeKey), 'key' => 'Previous Papers'],
             ['label' => 'Blogs', 'href' => $this->previewAwareUrl(route('tenant.website.blogs'), $previewThemeKey), 'key' => 'Blogs'],
             ['label' => 'Contact', 'href' => $this->previewAwareUrl(route('tenant.website.contact'), $previewThemeKey), 'key' => 'Contact'],
         ];
