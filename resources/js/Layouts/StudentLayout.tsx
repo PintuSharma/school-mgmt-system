@@ -2,6 +2,7 @@ import {
     BookOpen,
     CreditCard,
     LayoutDashboard,
+    ScrollText,
 } from 'lucide-react';
 import React from 'react';
 import DashboardShell from '@/Components/DashboardShell';
@@ -25,6 +26,12 @@ const navLinks = [
         label: 'Fees',
         icon: CreditCard,
         permissions: ['tenant.fees.pay'],
+    },
+    {
+        href: '/previous-year-papers',
+        label: 'Previous Papers',
+        icon: ScrollText,
+        permissions: ['tenant.previous-year-papers.view'],
     },
 ];
 

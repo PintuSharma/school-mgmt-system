@@ -19,6 +19,7 @@ use App\Http\Controllers\Tenant\HomeSliderController;
 use App\Http\Controllers\Tenant\MarkEntryController;
 use App\Http\Controllers\Tenant\OfficialLetterController;
 use App\Http\Controllers\Tenant\PosterController;
+use App\Http\Controllers\Tenant\PreviousYearPaperController;
 use App\Http\Controllers\Tenant\PublicSiteController;
 use App\Http\Controllers\Tenant\QuestionPaperController;
 use App\Http\Controllers\Tenant\SchoolChatController;
@@ -61,6 +62,8 @@ Route::middleware([
     Route::get('contact', [PublicSiteController::class, 'contact'])->name('tenant.website.contact');
     Route::get('board-results', [BoardResultController::class, 'publicIndex'])->name('tenant.website.board-results');
     Route::get('board-results/export/{format}', [BoardResultController::class, 'export'])->name('tenant.website.board-results.export');
+    Route::get('previous-year-papers', [PreviousYearPaperController::class, 'index'])->name('tenant.website.previous-year-papers.index');
+    Route::get('previous-year-papers/{previousYearPaper:slug}', [PreviousYearPaperController::class, 'show'])->name('tenant.website.previous-year-papers.show');
     Route::get('students/id-card/{uuid}', [StudentIdCardController::class, 'publicShow'])->name('tenant.students.id-cards.public');
     Route::get('login', [AuthenticatedSessionController::class, 'create'])->name('tenant.login');
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
@@ -102,6 +105,9 @@ Route::middleware([
         Route::get('payments/student-id-cards', [FeaturePaymentController::class, 'showStudentIdCheckout'])->middleware('permission:tenant.students.view,tenant')->name('tenant.payments.student-id-cards.show');
         Route::post('payments/student-id-cards/order', [FeaturePaymentController::class, 'createStudentIdOrder'])->middleware('permission:tenant.students.view,tenant')->name('tenant.payments.student-id-cards.order');
         Route::post('payments/student-id-cards/verify', [FeaturePaymentController::class, 'verifyStudentIdOrder'])->middleware('permission:tenant.students.view,tenant')->name('tenant.payments.student-id-cards.verify');
+        Route::get('payments/previous-year-paper-ai', [FeaturePaymentController::class, 'showPreviousYearPaperAiCheckout'])->middleware('permission:tenant.previous-year-papers.view,tenant')->name('tenant.payments.previous-year-paper-ai.show');
+        Route::post('payments/previous-year-paper-ai/order', [FeaturePaymentController::class, 'createPreviousYearPaperAiOrder'])->middleware('permission:tenant.previous-year-papers.view,tenant')->name('tenant.payments.previous-year-paper-ai.order');
+        Route::post('payments/previous-year-paper-ai/verify', [FeaturePaymentController::class, 'verifyPreviousYearPaperAiOrder'])->middleware('permission:tenant.previous-year-papers.view,tenant')->name('tenant.payments.previous-year-paper-ai.verify');
         Route::get('payments/themes/{themeKey}', [FeaturePaymentController::class, 'showThemeCheckout'])->middleware('permission:tenant.website-settings.manage,tenant')->name('tenant.payments.themes.show');
         Route::post('payments/themes/{themeKey}/order', [FeaturePaymentController::class, 'createThemeOrder'])->middleware('permission:tenant.website-settings.manage,tenant')->name('tenant.payments.themes.order');
         Route::post('payments/themes/{themeKey}/verify', [FeaturePaymentController::class, 'verifyThemeOrder'])->middleware('permission:tenant.website-settings.manage,tenant')->name('tenant.payments.themes.verify');
@@ -164,6 +170,7 @@ Route::middleware([
             Route::get('question-papers/{questionPaper}/pdf', [QuestionPaperController::class, 'pdf'])->middleware('permission:tenant.question-papers.view,tenant')->name('tenant.question-papers.pdf');
             Route::get('question-papers/{questionPaper}', [QuestionPaperController::class, 'show'])->middleware('permission:tenant.question-papers.view,tenant')->name('tenant.question-papers.show');
         });
+        Route::post('previous-year-papers/{previousYearPaper:slug}/answer', [PreviousYearPaperController::class, 'generateAnswer'])->middleware('permission:tenant.previous-year-papers.view,tenant')->name('tenant.previous-year-papers.answer');
         Route::middleware(['tenant.feature:timetable-generator'])->group(function () {
             Route::get('timetables', [TimetableController::class, 'index'])->middleware('permission:tenant.timetables.view,tenant')->name('tenant.timetables.index');
             Route::get('timetables/create', [TimetableController::class, 'create'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.timetables.create');

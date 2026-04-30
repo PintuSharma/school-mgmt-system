@@ -30,6 +30,7 @@ class PermissionCatalog
             'admin.reports.view',
             'admin.chat.view',
             'admin.chat.send',
+            'admin.previous-year-papers.manage',
         ];
     }
 
@@ -87,6 +88,7 @@ class PermissionCatalog
             'tenant.final-exam-seating.view',
             'tenant.question-papers.view',
             'tenant.question-papers.manage',
+            'tenant.previous-year-papers.view',
             'tenant.timetables.view',
             'tenant.timetables.manage',
             'tenant.posters.view',
@@ -121,6 +123,7 @@ class PermissionCatalog
                 'tenant.final-exam-seating.view',
                 'tenant.question-papers.view',
                 'tenant.question-papers.manage',
+                'tenant.previous-year-papers.view',
                 'tenant.timetables.view',
                 'tenant.timetables.manage',
                 'tenant.posters.view',
@@ -131,6 +134,7 @@ class PermissionCatalog
             'student' => [
                 'tenant.dashboard.view',
                 'tenant.e-content.view',
+                'tenant.previous-year-papers.view',
                 'tenant.fees.pay',
             ],
         ];

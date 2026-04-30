@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Tenant;
 
 use App\Http\Controllers\Controller;
+use App\Models\Central\PreviousYearPaper;
 use App\Models\Tenant\GalleryEvent;
 use App\Models\Tenant\GalleryEventComment;
 use App\Models\Tenant\GalleryEventLike;
@@ -21,7 +22,38 @@ class PublicSiteController extends Controller
 
     public function home(Request $request): Response
     {
-        return $this->renderPage($request, 'tenant-website/home', 'Home', 'A complete public website for the active school domain.');
+        $page = $this->basePageProps($request, 'Home', 'A complete public website for the active school domain.');
+        $previewThemeKey = $this->resolvePreviewThemeKey($request);
+        $tenant = tenant();
+
+        $papers = PreviousYearPaper::query()
+            ->where('is_published', true)
+            ->when(filled($tenant?->board), fn ($query) => $query->where('board', (string) $tenant?->board))
+            ->orderByDesc('exam_year')
+            ->orderBy('sort_order')
+            ->orderByDesc('id')
+            ->limit(6)
+            ->get()
+            ->map(fn (PreviousYearPaper $paper): array => [
+                'id' => $paper->id,
+                'title' => $paper->title,
+                'board' => $paper->board,
+                'exam_year' => $paper->exam_year,
+                'exam_session' => $paper->exam_session,
+                'language' => $paper->language,
+                'class_name' => $paper->class_name,
+                'subject_name' => $paper->subject_name,
+                'show_url' => $this->previewAwareUrl(route('tenant.website.previous-year-papers.show', $paper), $previewThemeKey),
+            ])
+            ->values()
+            ->all();
+
+        return Inertia::render('tenant-website/home', array_merge($page, [
+            'previous_year_papers' => [
+                'items' => $papers,
+                'index_url' => $this->previewAwareUrl(route('tenant.website.previous-year-papers.index'), $previewThemeKey),
+            ],
+        ]));
     }
 
     public function about(Request $request): Response
@@ -270,6 +302,7 @@ class PublicSiteController extends Controller
             ['label' => 'Facilities', 'href' => $this->previewAwareUrl(route('tenant.website.facilities'), $previewThemeKey), 'key' => 'Facilities'],
             ['label' => 'Gallery', 'href' => $this->previewAwareUrl(route('tenant.website.gallery'), $previewThemeKey), 'key' => 'Gallery'],
             ['label' => 'Board Results', 'href' => $this->previewAwareUrl(route('tenant.website.board-results'), $previewThemeKey), 'key' => 'Board Results'],
+            ['label' => 'Previous Papers', 'href' => $this->previewAwareUrl(route('tenant.website.previous-year-papers.index'), $previewThemeKey), 'key' => 'Previous Papers'],
             ['label' => 'Blogs', 'href' => $this->previewAwareUrl(route('tenant.website.blogs'), $previewThemeKey), 'key' => 'Blogs'],
             ['label' => 'Contact', 'href' => $this->previewAwareUrl(route('tenant.website.contact'), $previewThemeKey), 'key' => 'Contact'],
         ];

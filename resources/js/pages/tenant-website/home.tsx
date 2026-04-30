@@ -6,6 +6,7 @@ import type { SchoolWebsiteProps } from '@/types/school';
 import { Link } from '@inertiajs/react';
 import {
     CalendarDays,
+    FileQuestion,
     Heart,
     ImageIcon,
     MapPin,
@@ -243,6 +244,84 @@ export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
                     ))}
                 </div>
             </section>
+
+            {props.previous_year_papers &&
+            props.previous_year_papers.items.length > 0 ? (
+                <section className="mt-8">
+                    <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                        <div>
+                            <div
+                                className="text-sm font-semibold tracking-[0.22em] uppercase"
+                                style={{ color: school.theme.primary }}
+                            >
+                                Previous Year Papers
+                            </div>
+                            <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
+                                Board-wise papers ready for practice.
+                            </h2>
+                        </div>
+                        <Button
+                            asChild
+                            variant="ghost"
+                            className="w-fit px-3 text-xs sm:px-4 sm:text-sm"
+                        >
+                            <Link href={props.previous_year_papers.index_url}>
+                                Open paper library
+                            </Link>
+                        </Button>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                        {props.previous_year_papers.items.map((paper) => (
+                            <Card
+                                key={paper.id}
+                                className="rounded-[28px] border-black/5 px-5 py-5 shadow-sm sm:px-6 sm:py-6"
+                            >
+                                <div
+                                    className="inline-flex rounded-full px-3 py-1 text-xs font-semibold uppercase"
+                                    style={{
+                                        backgroundColor: school.theme.accent,
+                                        color: school.theme.ink,
+                                    }}
+                                >
+                                    {paper.exam_session.replaceAll('_', ' ')}
+                                </div>
+                                <h3 className="mt-4 text-lg font-semibold text-slate-950 sm:text-xl">
+                                    {paper.title}
+                                </h3>
+                                <p className="mt-3 text-sm leading-6 text-slate-600">
+                                    {paper.board} • {paper.exam_year}
+                                    {paper.subject_name
+                                        ? ` • ${paper.subject_name}`
+                                        : ''}
+                                </p>
+                                <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold tracking-[0.18em] text-slate-500 uppercase">
+                                    {paper.class_name ? (
+                                        <span className="rounded-full bg-slate-100 px-3 py-1">
+                                            {paper.class_name}
+                                        </span>
+                                    ) : null}
+                                    <span className="rounded-full bg-slate-100 px-3 py-1">
+                                        {paper.language}
+                                    </span>
+                                </div>
+                                <div className="mt-6">
+                                    <Link
+                                        href={paper.show_url}
+                                        className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-white no-underline shadow-lg sm:px-5 sm:py-3"
+                                        style={{
+                                            background: `linear-gradient(135deg, ${school.theme.primary}, ${school.theme.secondary})`,
+                                        }}
+                                    >
+                                        <FileQuestion className="size-4" />
+                                        View paper
+                                    </Link>
+                                </div>
+                            </Card>
+                        ))}
+                    </div>
+                </section>
+            ) : null}
         </TenantWebsiteLayout>
     );
 }

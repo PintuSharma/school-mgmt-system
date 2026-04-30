@@ -156,6 +156,19 @@ export type SchoolPageMeta = {
     nav: SchoolPageNavItem[];
 };
 
+export type PreviousYearPaperCard = {
+    id: number;
+    title: string;
+    slug: string;
+    board: string;
+    exam_year: number;
+    exam_session: string;
+    language: string;
+    class_name: string | null;
+    subject_name: string | null;
+    show_url: string;
+};
+
 export type SchoolWebsiteProps = {
     host: string;
     authenticated: boolean;
@@ -166,4 +179,8 @@ export type SchoolWebsiteProps = {
     school: SchoolProfile;
     sections: SchoolSections;
     page: SchoolPageMeta;
+    previous_year_papers?: {
+        items: PreviousYearPaperCard[];
+        index_url: string;
+    };
 };

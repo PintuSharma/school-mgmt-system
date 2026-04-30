@@ -12,6 +12,7 @@ import {
     Star,
     Tags,
     Users,
+    ScrollText,
 } from 'lucide-react';
 import React from 'react';
 import DashboardShell from '@/Components/DashboardShell';
@@ -85,6 +86,12 @@ const navLinks = [
         label: 'Payments',
         icon: CreditCard,
         permissions: ['admin.payments.view'],
+    },
+    {
+        href: '/admin/previous-year-papers',
+        label: 'Previous Papers',
+        icon: ScrollText,
+        permissions: ['admin.previous-year-papers.manage'],
     },
     {
         href: '/admin/reports',

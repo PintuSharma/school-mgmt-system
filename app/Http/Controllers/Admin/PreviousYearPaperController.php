@@ -1,0 +1,236 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Central\PreviousYearPaper;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class PreviousYearPaperController extends Controller
+{
+    public function index(): Response
+    {
+        $papers = PreviousYearPaper::query()
+            ->with('uploader:id,name')
+            ->latest('exam_year')
+            ->latest('id')
+            ->get()
+            ->map(fn (PreviousYearPaper $paper) => [
+                'id' => $paper->id,
+                'title' => $paper->title,
+                'slug' => $paper->slug,
+                'board' => $paper->board,
+                'exam_year' => $paper->exam_year,
+                'exam_session' => $paper->exam_session,
+                'language' => $paper->language,
+                'class_name' => $paper->class_name,
+                'subject_name' => $paper->subject_name,
+                'description' => $paper->description,
+                'paper_text' => $paper->paper_text,
+                'pdf_url' => $paper->pdf_file_path ? asset('storage/'.ltrim($paper->pdf_file_path, '/')) : null,
+                'is_published' => $paper->is_published,
+                'sort_order' => $paper->sort_order,
+                'uploaded_by' => $paper->uploader?->name,
+                'edit_url' => route('admin.previous-year-papers.edit', $paper),
+            ])
+            ->values()
+            ->all();
+
+        return Inertia::render('Admin/PreviousYearPapers/Index', [
+            'papers' => $papers,
+            'routes' => [
+                'create' => route('admin.previous-year-papers.create'),
+            ],
+        ]);
+    }
+
+    public function create(): Response
+    {
+        return Inertia::render('Admin/PreviousYearPapers/Form', [
+            'paper' => $this->blankPaper(),
+            'routes' => [
+                'index' => route('admin.previous-year-papers.index'),
+                'submit' => route('admin.previous-year-papers.store'),
+            ],
+            'mode' => 'create',
+        ]);
+    }
+
+    public function edit(PreviousYearPaper $previousYearPaper): Response
+    {
+        return Inertia::render('Admin/PreviousYearPapers/Form', [
+            'paper' => [
+                ...$this->paperPayload($previousYearPaper),
+                'existing_pdf_url' => $previousYearPaper->pdf_file_path ? asset('storage/'.ltrim($previousYearPaper->pdf_file_path, '/')) : null,
+            ],
+            'routes' => [
+                'index' => route('admin.previous-year-papers.index'),
+                'submit' => route('admin.previous-year-papers.update', $previousYearPaper),
+                'delete' => route('admin.previous-year-papers.destroy', $previousYearPaper),
+            ],
+            'mode' => 'edit',
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $this->validatePaper($request);
+        $pdfPath = $this->storePdf($validated['paper_pdf'] ?? null);
+
+        PreviousYearPaper::query()->create([
+            ...$this->paperAttributes($validated),
+            'pdf_file_path' => $pdfPath,
+            'uploaded_by' => $request->user()?->id,
+        ]);
+
+        return Redirect::route('admin.previous-year-papers.index')
+            ->with('success', 'Previous year paper uploaded successfully.');
+    }
+
+    public function update(Request $request, PreviousYearPaper $previousYearPaper): RedirectResponse
+    {
+        $validated = $this->validatePaper($request, false);
+        $pdfPath = $previousYearPaper->pdf_file_path;
+
+        if (($validated['paper_pdf'] ?? null) instanceof UploadedFile) {
+            $pdfPath = $this->storePdf($validated['paper_pdf']);
+
+            if ($previousYearPaper->pdf_file_path && $previousYearPaper->pdf_file_path !== $pdfPath) {
+                Storage::disk('public')->delete($previousYearPaper->pdf_file_path);
+            }
+        }
+
+        $previousYearPaper->update([
+            ...$this->paperAttributes($validated),
+            'pdf_file_path' => $pdfPath,
+        ]);
+
+        return Redirect::route('admin.previous-year-papers.index')
+            ->with('success', 'Previous year paper updated successfully.');
+    }
+
+    public function destroy(PreviousYearPaper $previousYearPaper): RedirectResponse
+    {
+        if ($previousYearPaper->pdf_file_path) {
+            Storage::disk('public')->delete($previousYearPaper->pdf_file_path);
+        }
+
+        $previousYearPaper->delete();
+
+        return Redirect::route('admin.previous-year-papers.index')
+            ->with('success', 'Previous year paper deleted successfully.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function validatePaper(Request $request, bool $requirePdf = false): array
+    {
+        return $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'board' => ['required', 'string', 'max:255'],
+            'exam_year' => ['required', 'integer', 'min:2000', 'max:2100'],
+            'exam_session' => ['required', 'in:first_term,second_term,half_yearly,yearly'],
+            'language' => ['required', 'in:english,hindi,bilingual'],
+            'class_name' => ['nullable', 'string', 'max:120'],
+            'subject_name' => ['nullable', 'string', 'max:120'],
+            'description' => ['nullable', 'string'],
+            'paper_text' => ['required', 'string', 'min:20'],
+            'paper_pdf' => [$requirePdf ? 'nullable' : 'nullable', 'file', 'mimes:pdf', 'max:15360'],
+            'is_published' => ['nullable', 'boolean'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
+        ]);
+    }
+
+    protected function storePdf(?UploadedFile $file): ?string
+    {
+        if (! $file instanceof UploadedFile) {
+            return null;
+        }
+
+        $filename = Str::uuid()->toString().'.'.$file->getClientOriginalExtension();
+
+        return $file->storeAs('previous-year-papers', $filename, 'public');
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    protected function paperAttributes(array $validated): array
+    {
+        return [
+            'title' => trim((string) $validated['title']),
+            'board' => trim((string) $validated['board']),
+            'exam_year' => (int) $validated['exam_year'],
+            'exam_session' => $validated['exam_session'],
+            'language' => $validated['language'],
+            'class_name' => $this->nullableTrim($validated['class_name'] ?? null),
+            'subject_name' => $this->nullableTrim($validated['subject_name'] ?? null),
+            'description' => $this->nullableTrim($validated['description'] ?? null),
+            'paper_text' => trim((string) $validated['paper_text']),
+            'is_published' => (bool) ($validated['is_published'] ?? false),
+            'sort_order' => $validated['sort_order'] ?? null,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function blankPaper(): array
+    {
+        return [
+            'title' => '',
+            'board' => '',
+            'exam_year' => (int) now()->year,
+            'exam_session' => 'yearly',
+            'language' => 'english',
+            'class_name' => '',
+            'subject_name' => '',
+            'description' => '',
+            'paper_text' => '',
+            'is_published' => true,
+            'sort_order' => 0,
+            'existing_pdf_url' => null,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function paperPayload(PreviousYearPaper $paper): array
+    {
+        return [
+            'id' => $paper->id,
+            'title' => $paper->title,
+            'board' => $paper->board,
+            'exam_year' => $paper->exam_year,
+            'exam_session' => $paper->exam_session,
+            'language' => $paper->language,
+            'class_name' => $paper->class_name,
+            'subject_name' => $paper->subject_name,
+            'description' => $paper->description,
+            'paper_text' => $paper->paper_text,
+            'is_published' => $paper->is_published,
+            'sort_order' => $paper->sort_order ?? 0,
+        ];
+    }
+
+    protected function nullableTrim(mixed $value): ?string
+    {
+        if (! is_string($value)) {
+            return null;
+        }
+
+        $trimmed = trim($value);
+
+        return $trimmed === '' ? null : $trimmed;
+    }
+}

@@ -40,6 +40,11 @@ return [
         'key_secret' => env('RAZORPAY_KEY_SECRET'),
     ],
 
+    'openai' => [
+        'api_key' => env('OPENAI_API_KEY'),
+        'model' => env('OPENAI_MODEL', 'gpt-4.1-mini'),
+    ],
+
     'godaddy' => [
         'base_url' => env('GODADDY_BASE_URL', 'https://api.godaddy.com'),
         'key' => env('GODADDY_API_KEY'),

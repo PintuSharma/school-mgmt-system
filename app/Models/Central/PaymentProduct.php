@@ -11,6 +11,7 @@ class PaymentProduct extends Model
     use HasFactory;
 
     public const STUDENT_ID_CARD_DOWNLOAD = 'student-id-card-download';
+    public const PREVIOUS_YEAR_PAPER_AI = 'previous-year-paper-ai';
     public const WEBSITE_THEME_LAVENDER = 'website-theme-lavender';
     public const WEBSITE_THEME_EDURA = 'website-theme-edura';
 
