@@ -177,23 +177,51 @@ export default function UdiseIndexPage({
         }));
 
         try {
+            const csrf =
+                document
+                    .querySelector('meta[name="csrf-token"]')
+                    ?.getAttribute('content') ?? '';
+
+            const formData = new FormData();
+            formData.append('_token', csrf);
+            formData.append('_method', 'PATCH');
+
+            if (row.udise_progression_status !== null) {
+                formData.append(
+                    'udise_progression_status',
+                    String(row.udise_progression_status),
+                );
+            }
+
+            if (row.udise_marks_percentage !== null) {
+                formData.append(
+                    'udise_marks_percentage',
+                    String(row.udise_marks_percentage),
+                );
+            }
+
+            if (row.udise_days_attended !== null) {
+                formData.append(
+                    'udise_days_attended',
+                    String(row.udise_days_attended),
+                );
+            }
+
+            if (row.udise_schooling_status !== null) {
+                formData.append(
+                    'udise_schooling_status',
+                    String(row.udise_schooling_status),
+                );
+            }
+
             const response = await fetch(row.update_url, {
-                method: 'PATCH',
+                method: 'POST',
                 headers: {
                     Accept: 'application/json',
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN':
-                        document
-                            .querySelector('meta[name="csrf-token"]')
-                            ?.getAttribute('content') ?? '',
+                    'X-CSRF-TOKEN': csrf,
                     'X-Requested-With': 'XMLHttpRequest',
                 },
-                body: JSON.stringify({
-                    udise_progression_status: row.udise_progression_status,
-                    udise_marks_percentage: row.udise_marks_percentage,
-                    udise_days_attended: row.udise_days_attended,
-                    udise_schooling_status: row.udise_schooling_status,
-                }),
+                body: formData,
             });
 
             if (!response.ok) {
