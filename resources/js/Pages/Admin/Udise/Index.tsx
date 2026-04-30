@@ -7,5 +7,7 @@ export default function AdminUdiseIndex(props: React.ComponentProps<typeof Udise
 }
 
 AdminUdiseIndex.layout = (page: React.ReactNode) => (
-    <AdminLayout title="UDISE">{page}</AdminLayout>
+    <AdminLayout title="UDISE" showHeaderBanner={false}>
+        {page}
+    </AdminLayout>
 );

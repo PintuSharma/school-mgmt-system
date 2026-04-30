@@ -110,11 +110,13 @@ const navLinks = [
 type AdminLayoutProps = {
     children: React.ReactNode;
     title?: string;
+    showHeaderBanner?: boolean;
 };
 
 export default function AdminLayout({
     children,
     title = 'Super Admin Dashboard',
+    showHeaderBanner = true,
 }: AdminLayoutProps) {
     return (
         <DashboardShell
@@ -125,6 +127,7 @@ export default function AdminLayout({
             accentClassName="bg-gradient-to-br from-violet-600 via-indigo-600 to-fuchsia-500"
             activeItemClassName="bg-[linear-gradient(135deg,rgba(109,40,217,0.18),rgba(79,70,229,0.24))]"
             activeItemIconClassName="bg-gradient-to-br from-violet-600 via-indigo-600 to-fuchsia-500"
+            showHeaderBanner={showHeaderBanner}
         >
             {children}
         </DashboardShell>

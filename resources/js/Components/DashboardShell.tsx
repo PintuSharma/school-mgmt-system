@@ -81,6 +81,7 @@ type DashboardShellProps = {
     activeItemClassName?: string;
     activeItemIconClassName?: string;
     activeItemTextClassName?: string;
+    showHeaderBanner?: boolean;
 };
 
 function isPathActive(
@@ -179,6 +180,7 @@ export default function DashboardShell({
     activeItemClassName = 'bg-[linear-gradient(135deg,rgba(109,40,217,0.12),rgba(79,70,229,0.18))]',
     activeItemIconClassName = accentClassName,
     activeItemTextClassName = 'text-[var(--dashboard-heading)]',
+    showHeaderBanner = true,
 }: DashboardShellProps) {
     const [collapsed, setCollapsed] = React.useState(false);
     const [mobileNavOpen, setMobileNavOpen] = React.useState(false);
@@ -637,41 +639,43 @@ export default function DashboardShell({
                     </div>
 
                     <div className="overflow-x-hidden px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
-                        <div className="relative mb-6 overflow-hidden rounded-[30px] border border-[var(--dashboard-line)] bg-[linear-gradient(135deg,rgba(255,255,255,0.92),rgba(246,240,255,0.9))] px-5 py-5 shadow-[var(--dashboard-shadow)] sm:px-6 sm:py-6 dark:bg-[linear-gradient(135deg,rgba(17,26,44,0.98),rgba(22,34,56,0.94))]">
-                            <div className="pointer-events-none absolute top-0 right-0 h-40 w-40 rounded-full bg-white/35 blur-3xl dark:bg-sky-400/10" />
-                            <div className="relative grid gap-5 xl:grid-cols-[minmax(0,1fr)_280px] xl:items-center">
-                                <div>
-                                    <div className="inline-flex items-center gap-2 rounded-full bg-[var(--dashboard-chip)]/70 px-3 py-1.5 text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase ring-1 ring-[var(--dashboard-line)]">
-                                        <Sparkles className="size-3.5" />
-                                        {panelLabel}
+                        {showHeaderBanner && (
+                            <div className="relative mb-6 overflow-hidden rounded-[30px] border border-[var(--dashboard-line)] bg-[linear-gradient(135deg,rgba(255,255,255,0.92),rgba(246,240,255,0.9))] px-5 py-5 shadow-[var(--dashboard-shadow)] sm:px-6 sm:py-6 dark:bg-[linear-gradient(135deg,rgba(17,26,44,0.98),rgba(22,34,56,0.94))]">
+                                <div className="pointer-events-none absolute top-0 right-0 h-40 w-40 rounded-full bg-white/35 blur-3xl dark:bg-sky-400/10" />
+                                <div className="relative grid gap-5 xl:grid-cols-[minmax(0,1fr)_280px] xl:items-center">
+                                    <div>
+                                        <div className="inline-flex items-center gap-2 rounded-full bg-[var(--dashboard-chip)]/70 px-3 py-1.5 text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase ring-1 ring-[var(--dashboard-line)]">
+                                            <Sparkles className="size-3.5" />
+                                            {panelLabel}
+                                        </div>
+                                        <h1 className="mt-4 text-2xl font-semibold tracking-[-0.04em] text-[var(--dashboard-heading)] sm:text-3xl">
+                                            {title}
+                                        </h1>
+                                        <p className="mt-3 max-w-3xl text-sm leading-7 text-[var(--dashboard-muted)] sm:text-[15px]">
+                                            {subtitle}
+                                        </p>
                                     </div>
-                                    <h1 className="mt-4 text-2xl font-semibold tracking-[-0.04em] text-[var(--dashboard-heading)] sm:text-3xl">
-                                        {title}
-                                    </h1>
-                                    <p className="mt-3 max-w-3xl text-sm leading-7 text-[var(--dashboard-muted)] sm:text-[15px]">
-                                        {subtitle}
-                                    </p>
-                                </div>
-                                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
-                                    <div className="rounded-[22px] bg-[var(--dashboard-chip)]/65 px-4 py-4 ring-1 ring-[var(--dashboard-line)]">
-                                        <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
-                                            Active section
+                                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+                                        <div className="rounded-[22px] bg-[var(--dashboard-chip)]/65 px-4 py-4 ring-1 ring-[var(--dashboard-line)]">
+                                            <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
+                                                Active section
+                                            </div>
+                                            <div className="mt-2 text-lg font-semibold text-[var(--dashboard-heading)]">
+                                                {currentSection}
+                                            </div>
                                         </div>
-                                        <div className="mt-2 text-lg font-semibold text-[var(--dashboard-heading)]">
-                                            {currentSection}
-                                        </div>
-                                    </div>
-                                    <div className="rounded-[22px] bg-[var(--dashboard-chip)]/65 px-4 py-4 ring-1 ring-[var(--dashboard-line)]">
-                                        <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
-                                            Welcome back
-                                        </div>
-                                        <div className="mt-2 truncate text-lg font-semibold text-[var(--dashboard-heading)]">
-                                            {user?.name ?? 'Admin'}
+                                        <div className="rounded-[22px] bg-[var(--dashboard-chip)]/65 px-4 py-4 ring-1 ring-[var(--dashboard-line)]">
+                                            <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
+                                                Welcome back
+                                            </div>
+                                            <div className="mt-2 truncate text-lg font-semibold text-[var(--dashboard-heading)]">
+                                                {user?.name ?? 'Admin'}
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        )}
 
                         {(flash?.success || flash?.error) && (
                             <div className="mb-6 space-y-3">
