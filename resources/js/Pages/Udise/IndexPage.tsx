@@ -121,6 +121,7 @@ export default function UdiseIndexPage({
 
     const availableSectionOptions = className ? (section_map[className] ?? []) : section_options;
     const schoolSelected = mode === 'tenant' || schoolId !== '';
+    const hideMobileFilterCard = schoolId.trim() !== '' || className.trim() !== '';
 
     const applyFilters = () => {
         const query: Record<string, string> = {};
@@ -529,7 +530,11 @@ setTimeout(updateStudents, 3000);
 
     return (
         <div className="space-y-6">
-            <DashboardSection title={title} subtitle={subtitle} className="!p-2 sm:!p-5 xl:!p-6">
+            <DashboardSection
+                title={title}
+                subtitle={subtitle}
+                className={`${hideMobileFilterCard ? 'hidden md:block' : 'block'} !p-2 sm:!p-5 xl:!p-6`}
+            >
                 <div className="space-y-4">
                     <form
                         className="flex flex-wrap items-end gap-2 sm:gap-3"
