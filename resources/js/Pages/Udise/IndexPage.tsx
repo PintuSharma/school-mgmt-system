@@ -1,7 +1,8 @@
-import { DashboardSection } from '@/Components/DashboardPrimitives';
 import { router } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import React from 'react';
+
+import { DashboardSection } from '@/Components/DashboardPrimitives';
 
 type FilterOption = {
     value: string;
@@ -59,6 +60,8 @@ type Props = {
 
 const inputClassName =
     'block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-violet-400 dark:bg-white/5';
+const mobileInputClassName =
+    'block w-full rounded-[14px] border border-[var(--dashboard-line)] bg-white/92 px-3.5 py-2.5 text-sm text-[var(--dashboard-heading)] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] outline-none transition focus:border-violet-400 focus:bg-white dark:bg-white/8';
 
 export default function UdiseIndexPage({
     mode,
@@ -86,7 +89,6 @@ export default function UdiseIndexPage({
     const copyStateTimer = React.useRef<number | null>(null);
     const generatedCodeRef = React.useRef<HTMLTextAreaElement | null>(null);
     const rowsRef = React.useRef<StudentRow[]>(students);
-    const touchStartXRef = React.useRef<number | null>(null);
 
     React.useEffect(() => {
         setSchoolId(filters.school_id ?? '');
@@ -103,11 +105,16 @@ export default function UdiseIndexPage({
     }, [rows]);
 
     React.useEffect(() => {
+        const currentRowTimers = rowTimers.current;
+        const currentRowSaveClearTimers = rowSaveClearTimers.current;
+        const currentCopyStateTimer = copyStateTimer.current;
+
         return () => {
-            Object.values(rowTimers.current).forEach((timer) => window.clearTimeout(timer));
-            Object.values(rowSaveClearTimers.current).forEach((timer) => window.clearTimeout(timer));
-            if (copyStateTimer.current) {
-                window.clearTimeout(copyStateTimer.current);
+            Object.values(currentRowTimers).forEach((timer) => window.clearTimeout(timer));
+            Object.values(currentRowSaveClearTimers).forEach((timer) => window.clearTimeout(timer));
+
+            if (currentCopyStateTimer) {
+                window.clearTimeout(currentCopyStateTimer);
             }
         };
     }, []);
@@ -304,34 +311,6 @@ export default function UdiseIndexPage({
         setMobileIndex((current) =>
             rows.length === 0 ? 0 : (current + 1) % rows.length,
         );
-    };
-
-    const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
-        touchStartXRef.current = event.changedTouches[0]?.clientX ?? null;
-    };
-
-    const handleTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
-        const startX = touchStartXRef.current;
-        const endX = event.changedTouches[0]?.clientX ?? null;
-
-        touchStartXRef.current = null;
-
-        if (startX === null || endX === null) {
-            return;
-        }
-
-        const deltaX = endX - startX;
-
-        if (Math.abs(deltaX) < 48) {
-            return;
-        }
-
-        if (deltaX > 0) {
-            goToPreviousStudent();
-            return;
-        }
-
-        goToNextStudent();
     };
 
     const escapeJsString = (value: string | null) =>
@@ -550,7 +529,7 @@ setTimeout(updateStudents, 3000);
 
     return (
         <div className="space-y-6">
-            <DashboardSection title={title} subtitle={subtitle}>
+            <DashboardSection title={title} subtitle={subtitle} className="!p-0 sm:!p-5 xl:!p-6">
                 <div className="space-y-4">
                     <form
                         className="flex flex-wrap items-end gap-3"
@@ -593,7 +572,7 @@ setTimeout(updateStudents, 3000);
                             </div>
                         ) : null}
 
-                        <div className="w-52">
+                        <div className="w-full sm:w-52">
                             <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
                                 Class
                             </label>
@@ -615,7 +594,7 @@ setTimeout(updateStudents, 3000);
                             </select>
                         </div>
 
-                        <div className="w-52">
+                        <div className="w-full sm:w-52">
                             <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
                                 Section
                             </label>
@@ -636,14 +615,14 @@ setTimeout(updateStudents, 3000);
 
                         <button
                             type="submit"
-                            className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-6 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95"
+                            className="inline-flex w-full items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-6 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 sm:w-auto"
                         >
                             Filter
                         </button>
 
                         <button
                             type="button"
-                            className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-heading)] transition hover:bg-[var(--dashboard-chip)]/90"
+                            className="inline-flex w-full items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-heading)] transition hover:bg-[var(--dashboard-chip)]/90 sm:w-auto"
                             onClick={resetFilters}
                             disabled={!filters.has_active_filters && (mode === 'tenant' || !filters.school_id)}
                         >
@@ -658,6 +637,7 @@ setTimeout(updateStudents, 3000);
             </DashboardSection>
 
             <DashboardSection
+                className="!p-2 sm:!p-5 xl:!p-6"
                 title="Student UDISE Entries"
                 subtitle={`${rows.length} student record${rows.length === 1 ? '' : 's'} in the current list.`}
             >
@@ -673,91 +653,95 @@ setTimeout(updateStudents, 3000);
                     <div className="space-y-4">
                         {mobileStudent ? (
                             <div className="md:hidden">
-                                <div className="mb-3 flex items-center justify-between gap-3">
-                                    <button
-                                        type="button"
-                                        className="inline-flex items-center gap-2 rounded-[14px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-sm font-semibold text-[var(--dashboard-heading)]"
-                                        onClick={goToPreviousStudent}
-                                    >
-                                        <ChevronLeft className="size-4" />
-                                        Prev
-                                    </button>
-                                    <div className="text-center text-sm font-semibold text-[var(--dashboard-muted)]">
-                                        {mobileIndex + 1} / {rows.length}
-                                    </div>
-                                    <button
-                                        type="button"
-                                        className="inline-flex items-center gap-2 rounded-[14px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-sm font-semibold text-[var(--dashboard-heading)]"
-                                        onClick={goToNextStudent}
-                                    >
-                                        Next
-                                        <ChevronRight className="size-4" />
-                                    </button>
-                                </div>
-
                                 <div
-                                    className="relative overflow-hidden rounded-[24px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.94),rgba(255,255,255,0.88))] p-5 shadow-[var(--dashboard-shadow)] backdrop-blur dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.94),rgba(19,31,51,0.92))]"
-                                    onTouchStart={handleTouchStart}
-                                    onTouchEnd={handleTouchEnd}
+                                    className="relative overflow-hidden rounded-[20px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.99),rgba(247,244,255,0.94))] shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.96),rgba(19,31,51,0.94))]"
                                 >
-                                    <button
-                                        type="button"
-                                        aria-label="Previous student"
-                                        className="absolute top-1/2 left-2 z-10 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--dashboard-line)] bg-white/90 text-[var(--dashboard-heading)] shadow-sm dark:bg-slate-900/90"
-                                        onClick={goToPreviousStudent}
-                                    >
-                                        <ChevronLeft className="size-5" />
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        aria-label="Next student"
-                                        className="absolute top-1/2 right-2 z-10 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--dashboard-line)] bg-white/90 text-[var(--dashboard-heading)] shadow-sm dark:bg-slate-900/90"
-                                        onClick={goToNextStudent}
-                                    >
-                                        <ChevronRight className="size-5" />
-                                    </button>
-
-                                    <div className="space-y-5 px-2">
-                                        <div className="pr-10 pl-10 text-center">
-                                            <div className="text-lg font-semibold text-[var(--dashboard-heading)]">
-                                                {mobileStudent.name}
-                                            </div>
-                                            <div className="mt-2 text-xs leading-6 text-[var(--dashboard-muted)]">
-                                                Adm No: {mobileStudent.admission_number || 'NA'}
-                                            </div>
-                                            <div className="text-xs leading-6 text-[var(--dashboard-muted)]">
-                                                Class: {[mobileStudent.class_name, mobileStudent.section].filter(Boolean).join(' - ') || 'Unassigned'}
-                                            </div>
-                                            <div className="text-xs leading-6 text-[var(--dashboard-muted)]">
-                                                Roll No: {mobileStudent.class_roll_no || 'NA'}
-                                            </div>
-                                            <div className="text-xs leading-6 text-[var(--dashboard-muted)]">
-                                                Father: {mobileStudent.father_name || 'NA'}
-                                            </div>
-                                        </div>
-
-                                        <div
-                                            className={`rounded-[16px] border px-4 py-3 text-center text-sm font-semibold ${
-                                                saveStates[mobileStudent.id]?.tone === 'error'
-                                                    ? 'border-rose-200 bg-rose-50/90 dark:border-rose-500/30 dark:bg-rose-500/10'
-                                                    : saveStates[mobileStudent.id]?.tone === 'saved'
-                                                      ? 'border-emerald-200 bg-emerald-50/90 dark:border-emerald-500/30 dark:bg-emerald-500/10'
-                                                      : saveStates[mobileStudent.id]?.tone === 'saving'
-                                                        ? 'border-amber-200 bg-amber-50/90 dark:border-amber-500/30 dark:bg-amber-500/10'
-                                                        : 'border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/55'
-                                            } ${statusClassName(saveStates[mobileStudent.id])}`}
+                                    <div className="space-y-4 p-3">
+                                        <button
+                                            type="button"
+                                            aria-label="Previous student"
+                                            className="absolute top-[6.5rem] left-2 z-10 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--dashboard-line)] bg-white/95 text-[var(--dashboard-heading)] shadow-sm backdrop-blur dark:bg-slate-900/95"
+                                            onClick={goToPreviousStudent}
                                         >
-                                            {saveStates[mobileStudent.id]?.message || 'Idle'}
+                                            <ChevronLeft className="size-[18px]" />
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            aria-label="Next student"
+                                            className="absolute top-[6.5rem] right-2 z-10 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--dashboard-line)] bg-white/95 text-[var(--dashboard-heading)] shadow-sm backdrop-blur dark:bg-slate-900/95"
+                                            onClick={goToNextStudent}
+                                        >
+                                            <ChevronRight className="size-[18px]" />
+                                        </button>
+
+                                        <div className="rounded-[18px] border border-[var(--dashboard-line)] bg-white/70 px-4 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:bg-white/5">
+                                            <div className="flex items-start justify-between gap-3 pr-8">
+                                                <div className="min-w-0 flex-1">
+                                                    <div className="truncate text-lg font-semibold tracking-[-0.02em] text-[var(--dashboard-heading)]">
+                                                        {mobileStudent.name}
+                                                    </div>
+                                                    <div className="mt-1 text-[11px] font-semibold tracking-[0.18em] text-[var(--dashboard-muted)] uppercase">
+                                                        {mobileIndex + 1} / {rows.length}
+                                                    </div>
+                                                </div>
+                                                <div
+                                                    className={`shrink-0 rounded-full border px-3 py-1.5 text-center text-[10px] font-semibold tracking-[0.14em] uppercase ${
+                                                        saveStates[mobileStudent.id]?.tone === 'error'
+                                                            ? 'border-rose-200 bg-rose-50/90 dark:border-rose-500/30 dark:bg-rose-500/10'
+                                                            : saveStates[mobileStudent.id]?.tone === 'saved'
+                                                              ? 'border-emerald-200 bg-emerald-50/90 dark:border-emerald-500/30 dark:bg-emerald-500/10'
+                                                              : saveStates[mobileStudent.id]?.tone === 'saving'
+                                                                ? 'border-amber-200 bg-amber-50/90 dark:border-amber-500/30 dark:bg-amber-500/10'
+                                                                : 'border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]'
+                                                    } ${statusClassName(saveStates[mobileStudent.id])}`}
+                                                >
+                                                    {saveStates[mobileStudent.id]?.message || 'Idle'}
+                                                </div>
+                                            </div>
+                                            <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs text-[var(--dashboard-muted)]">
+                                                <div className="min-h-[2.75rem] rounded-[14px] bg-[var(--dashboard-chip)]/50 px-3 py-2">
+                                                    <div className="text-[10px] font-semibold tracking-[0.12em] uppercase">
+                                                        Adm No
+                                                    </div>
+                                                    <div className="mt-1 truncate text-[13px] font-medium text-[var(--dashboard-heading)]">
+                                                        {mobileStudent.admission_number || 'NA'}
+                                                    </div>
+                                                </div>
+                                                <div className="min-h-[2.75rem] rounded-[14px] bg-[var(--dashboard-chip)]/50 px-3 py-2">
+                                                    <div className="text-[10px] font-semibold tracking-[0.12em] uppercase">
+                                                        Roll No
+                                                    </div>
+                                                    <div className="mt-1 truncate text-[13px] font-medium text-[var(--dashboard-heading)]">
+                                                        {mobileStudent.class_roll_no || 'NA'}
+                                                    </div>
+                                                </div>
+                                                <div className="min-h-[2.75rem] rounded-[14px] bg-[var(--dashboard-chip)]/50 px-3 py-2">
+                                                    <div className="text-[10px] font-semibold tracking-[0.12em] uppercase">
+                                                        Class
+                                                    </div>
+                                                    <div className="mt-1 truncate text-[13px] font-medium text-[var(--dashboard-heading)]">
+                                                        {[mobileStudent.class_name, mobileStudent.section].filter(Boolean).join(' - ') || 'Unassigned'}
+                                                    </div>
+                                                </div>
+                                                <div className="min-h-[2.75rem] rounded-[14px] bg-[var(--dashboard-chip)]/50 px-3 py-2">
+                                                    <div className="text-[10px] font-semibold tracking-[0.12em] uppercase">
+                                                        Father
+                                                    </div>
+                                                    <div className="mt-1 truncate text-[13px] font-medium text-[var(--dashboard-heading)]">
+                                                        {mobileStudent.father_name || 'NA'}
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
 
-                                        <div className="space-y-4">
-                                            <div>
-                                                <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                                        <div className="space-y-3">
+                                            <div className="w-full">
+                                                <label className="mb-1.5 block text-sm font-semibold text-[var(--dashboard-heading)]">
                                                     Progression Status
                                                 </label>
                                                 <select
-                                                    className={`${inputClassName} appearance-none`}
+                                                    className={`${mobileInputClassName} w-full appearance-none`}
                                                     value={mobileStudent.udise_progression_status ?? ''}
                                                     onChange={(event) => {
                                                         const value = event.target.value === '' ? null : Number(event.target.value);
@@ -774,12 +758,12 @@ setTimeout(updateStudents, 3000);
                                                 </select>
                                             </div>
 
-                                            <div>
-                                                <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                                            <div className="w-full">
+                                                <label className="mb-1.5 block text-sm font-semibold text-[var(--dashboard-heading)]">
                                                     Marks in Percentage (%)
                                                 </label>
                                                 <input
-                                                    className={inputClassName}
+                                                    className={`${mobileInputClassName} w-full`}
                                                     type="text"
                                                     inputMode="numeric"
                                                     maxLength={3}
@@ -796,12 +780,12 @@ setTimeout(updateStudents, 3000);
                                                 />
                                             </div>
 
-                                            <div>
-                                                <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                                            <div className="w-full">
+                                                <label className="mb-1.5 block text-sm font-semibold text-[var(--dashboard-heading)]">
                                                     No. of Days School attended
                                                 </label>
                                                 <input
-                                                    className={inputClassName}
+                                                    className={`${mobileInputClassName} w-full`}
                                                     type="text"
                                                     inputMode="numeric"
                                                     maxLength={3}
@@ -818,12 +802,12 @@ setTimeout(updateStudents, 3000);
                                                 />
                                             </div>
 
-                                            <div>
-                                                <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                                            <div className="w-full">
+                                                <label className="mb-1.5 block text-sm font-semibold text-[var(--dashboard-heading)]">
                                                     Schooling Status (2026-27)
                                                 </label>
                                                 <select
-                                                    className={`${inputClassName} appearance-none`}
+                                                    className={`${mobileInputClassName} w-full appearance-none`}
                                                     value={mobileStudent.udise_schooling_status ?? ''}
                                                     onChange={(event) => {
                                                         const value = event.target.value === '' ? null : Number(event.target.value);
@@ -839,10 +823,6 @@ setTimeout(updateStudents, 3000);
                                                     ))}
                                                 </select>
                                             </div>
-                                        </div>
-
-                                        <div className="text-center text-xs text-[var(--dashboard-muted)]">
-                                            Swipe left or right to move between students.
                                         </div>
                                     </div>
                                 </div>
