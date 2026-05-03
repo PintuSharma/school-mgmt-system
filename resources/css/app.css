@@ -3,6 +3,7 @@
 @import 'tw-animate-css';
 
 @import 'select2/dist/css/select2.min.css';
+@import './vendor/leaflet.css';
 
 @font-face {
     font-family: 'Lohit Devanagari';
