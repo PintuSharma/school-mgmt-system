@@ -24,4 +24,64 @@ export default defineConfig({
     esbuild: {
         jsx: 'automatic',
     },
+    build: {
+        rollupOptions: {
+            output: {
+                manualChunks(id) {
+                    if (!id.includes('node_modules')) {
+                        return undefined;
+                    }
+
+                    if (
+                        id.includes('/laravel-echo/') ||
+                        id.includes('/pusher-js/')
+                    ) {
+                        return 'realtime-vendor';
+                    }
+
+                    if (
+                        id.includes('/jquery/') ||
+                        id.includes('/select2/')
+                    ) {
+                        return 'select2-vendor';
+                    }
+
+                    if (id.includes('/leaflet/')) {
+                        return 'maps-vendor';
+                    }
+
+                    if (
+                        id.includes('/react/') ||
+                        id.includes('/react-dom/') ||
+                        id.includes('/scheduler/') ||
+                        id.includes('/@inertiajs/') ||
+                        id.includes('/axios/') ||
+                        id.includes('/lodash-es/') ||
+                        id.includes('/qs/') ||
+                        id.includes('/laravel-precognition/')
+                    ) {
+                        return 'framework-vendor';
+                    }
+
+                    if (
+                        id.includes('/@radix-ui/') ||
+                        id.includes('/@headlessui/') ||
+                        id.includes('/input-otp/')
+                    ) {
+                        return 'ui-vendor';
+                    }
+
+                    if (id.includes('/lucide-react/')) {
+                        return 'icons-vendor';
+                    }
+
+                    if (id.includes('/bootstrap/')) {
+                        return 'bootstrap-vendor';
+                    }
+
+                    return 'framework-vendor';
+                },
+            },
+        },
+    },
 });
