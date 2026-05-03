@@ -6,6 +6,7 @@ use App\Models\Central\Subscription;
 use App\Models\Central\Tenant;
 use App\Models\User;
 use App\Services\TenantProvisioner;
+use App\Support\DomainRequestType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -61,6 +62,11 @@ test('school website request page shows active schools for the map', function ()
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('SchoolWebsiteRequests/Create')
+            ->has('domainRequestTypes', 2)
+            ->where('domainRequestTypes.0.value', DomainRequestType::OWNED_DOMAIN)
+            ->where('domainRequestTypes.0.label', 'Already purchased domain')
+            ->where('domainRequestTypes.1.value', DomainRequestType::NEW_DOMAIN)
+            ->where('domainRequestTypes.1.label', 'Find new domain')
             ->has('activeSchools', 1)
             ->where('activeSchools.0.name', 'Sunrise Public School')
             ->where('activeSchools.0.domain', 'sunrise.test')
@@ -101,6 +107,7 @@ test('a visitor can submit a school website request with godaddy domain metadata
         'board' => 'CBSE',
         'location' => 'Jaipur',
         'desired_domain' => 'portal.sunrise.edu',
+        'domain_request_type' => DomainRequestType::OWNED_DOMAIN,
         'plan_id' => $plan->id,
         'message' => 'Need a branded school website with admission and contact pages.',
     ]);
@@ -116,6 +123,8 @@ test('a visitor can submit a school website request with godaddy domain metadata
         'school_name' => 'Sunrise Public School',
         'status' => 'pending-payment',
         'payment_status' => 'pending',
+        'desired_domain' => 'portal.sunrise.edu',
+        'domain_request_type' => DomainRequestType::OWNED_DOMAIN,
         'domain_lookup_domain' => 'sunrise.edu',
         'domain_status' => 'registered',
     ]);
@@ -139,7 +148,144 @@ test('domain check endpoint returns godaddy availability details', function () {
         ->assertJsonPath('result.normalized_domain', 'greenvalleyschool.com')
         ->assertJsonPath('result.lookup_domain', 'greenvalleyschool.com')
         ->assertJsonPath('result.status', 'available')
-        ->assertJsonPath('result.available', true);
+        ->assertJsonPath('result.available', true)
+        ->assertJsonPath('result.domain_request_type', DomainRequestType::OWNED_DOMAIN)
+        ->assertJsonPath('result.can_use_for_owned_domain', true)
+        ->assertJsonPath('result.can_use_for_new_domain', true)
+        ->assertJsonPath('result.can_submit_request', true);
+});
+
+test('a visitor can submit a new domain request only when the domain is available', function () {
+    Http::fake([
+        'https://api.godaddy.com/v1/domains/available*' => Http::response([
+            'available' => true,
+        ]),
+    ]);
+
+    $plan = Plan::create([
+        'name' => 'Launch',
+        'slug' => 'launch',
+        'price' => 49,
+        'description' => 'Starter plan',
+        'features' => ['Website', 'Portal'],
+        'is_active' => true,
+    ]);
+
+    $response = $this->post(route('school-website-request.store'), [
+        'requester_name' => 'Kiran',
+        'requester_email' => 'kiran@example.com',
+        'school_name' => 'Green Valley School',
+        'desired_domain' => 'greenvalleyschool.com',
+        'domain_request_type' => DomainRequestType::NEW_DOMAIN,
+        'plan_id' => $plan->id,
+    ]);
+
+    $websiteRequest = SchoolWebsiteRequest::query()->firstOrFail();
+
+    $response->assertRedirect(route('school-website-request.checkout', [
+        'paymentTransaction' => $websiteRequest->paymentTransactions()->firstOrFail()->uuid,
+    ]));
+
+    $this->assertDatabaseHas('school_website_requests', [
+        'id' => $websiteRequest->id,
+        'desired_domain' => 'greenvalleyschool.com',
+        'domain_request_type' => DomainRequestType::NEW_DOMAIN,
+        'domain_status' => 'available',
+    ]);
+});
+
+test('a visitor cannot submit a new domain request when the domain is already registered', function () {
+    Http::fake([
+        'https://api.godaddy.com/v1/domains/available*' => Http::response([
+            'available' => false,
+        ]),
+        'https://api.godaddy.com/v1/domains/greenvalleyschool.com' => Http::response([
+            'domain' => 'greenvalleyschool.com',
+            'expires' => '2027-05-01T00:00:00Z',
+        ]),
+    ]);
+
+    $plan = Plan::create([
+        'name' => 'Launch',
+        'slug' => 'launch',
+        'price' => 49,
+        'description' => 'Starter plan',
+        'features' => ['Website', 'Portal'],
+        'is_active' => true,
+    ]);
+
+    $response = $this->from(route('school-website-request.create'))->post(route('school-website-request.store'), [
+        'requester_name' => 'Kiran',
+        'requester_email' => 'kiran@example.com',
+        'school_name' => 'Green Valley School',
+        'desired_domain' => 'greenvalleyschool.com',
+        'domain_request_type' => DomainRequestType::NEW_DOMAIN,
+        'plan_id' => $plan->id,
+    ]);
+
+    $response
+        ->assertRedirect(route('school-website-request.create'))
+        ->assertSessionHasErrors([
+            'desired_domain' => 'This new domain is not available yet. Search for a domain that GoDaddy marks as available.',
+        ]);
+
+    expect(SchoolWebsiteRequest::query()->count())->toBe(0);
+});
+
+test('a visitor cannot submit an owned domain request when the domain is already assigned in the app', function () {
+    Http::fake([
+        'https://api.godaddy.com/v1/domains/available*' => Http::response([
+            'available' => false,
+        ]),
+        'https://api.godaddy.com/v1/domains/portal.sunrise.edu' => Http::response([
+            'domain' => 'portal.sunrise.edu',
+            'expires' => '2027-05-01T00:00:00Z',
+        ]),
+        'https://api.godaddy.com/v1/domains/sunrise.edu' => Http::response([
+            'domain' => 'sunrise.edu',
+            'expires' => '2027-05-01T00:00:00Z',
+        ]),
+    ]);
+
+    $plan = Plan::create([
+        'name' => 'Launch',
+        'slug' => 'launch',
+        'price' => 49,
+        'description' => 'Starter plan',
+        'features' => ['Website', 'Portal'],
+        'is_active' => true,
+    ]);
+
+    DB::table('tenants')->insert([
+        'id' => 'sunrise-public-school',
+        'tenancy_db_name' => 'school_sunrise-public-school',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    $tenant = Tenant::query()->findOrFail('sunrise-public-school');
+
+    $tenant->domains()->create([
+        'domain' => 'portal.sunrise.edu',
+        'is_primary' => true,
+    ]);
+
+    $response = $this->from(route('school-website-request.create'))->post(route('school-website-request.store'), [
+        'requester_name' => 'Ravi Sharma',
+        'requester_email' => 'ravi@example.com',
+        'school_name' => 'Sunrise Public School',
+        'desired_domain' => 'portal.sunrise.edu',
+        'domain_request_type' => DomainRequestType::OWNED_DOMAIN,
+        'plan_id' => $plan->id,
+    ]);
+
+    $response
+        ->assertRedirect(route('school-website-request.create'))
+        ->assertSessionHasErrors([
+            'desired_domain' => 'This domain is already assigned to another tenant in this app.',
+        ]);
+
+    expect(SchoolWebsiteRequest::query()->count())->toBe(0);
 });
 
 test('an admin can approve a school website request through the provisioner', function () {
@@ -166,6 +312,7 @@ test('an admin can approve a school website request through the provisioner', fu
         'requester_name' => 'Anita',
         'requester_email' => 'anita@example.com',
         'school_name' => 'Green Valley School',
+        'domain_request_type' => DomainRequestType::OWNED_DOMAIN,
         'status' => 'pending',
     ]);
 

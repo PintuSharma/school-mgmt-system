@@ -25,6 +25,7 @@ class SchoolWebsiteRequest extends Model
         'location',
         'logo_url',
         'desired_domain',
+        'domain_request_type',
         'domain_lookup_domain',
         'domain_status',
         'domain_checked_at',

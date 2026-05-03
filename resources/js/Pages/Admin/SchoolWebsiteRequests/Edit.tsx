@@ -30,6 +30,8 @@ type Props = {
         location: string | null;
         logo_url: string | null;
         desired_domain: string | null;
+        domain_request_type: string;
+        domain_request_type_label: string;
         plan_id: number | null;
         theme_key: string | null;
         message: string | null;
@@ -111,7 +113,7 @@ export default function SchoolWebsiteRequestEdit({
         loading: domainCheckLoading,
         result: domainCheckResult,
         refetch: refetchDomainCheck,
-    } = useDomainCheck(form.data.domain);
+    } = useDomainCheck(form.data.domain, request.domain_request_type);
 
     return (
         <div className="row g-4">
@@ -166,6 +168,10 @@ export default function SchoolWebsiteRequestEdit({
                         <div className="mb-2 text-sm text-[var(--dashboard-heading)]">
                             <strong>Preferred domain:</strong>{' '}
                             {request.desired_domain ?? 'Not provided'}
+                        </div>
+                        <div className="mb-2 text-sm text-[var(--dashboard-heading)]">
+                            <strong>Domain option:</strong>{' '}
+                            {request.domain_request_type_label}
                         </div>
                         <div className="mb-2 text-sm text-[var(--dashboard-heading)]">
                             <strong>School address:</strong>{' '}
@@ -270,6 +276,9 @@ export default function SchoolWebsiteRequestEdit({
                             <div className="col-12">
                                 <DomainStatusCard
                                     domain={form.data.domain}
+                                    domainRequestType={
+                                        request.domain_request_type
+                                    }
                                     loading={domainCheckLoading}
                                     result={domainCheckResult}
                                     onRefresh={refetchDomainCheck}

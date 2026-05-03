@@ -15,31 +15,38 @@ export type DomainCheckResult = {
     can_renew: boolean;
     purchase_url: string | null;
     error: string | null;
+    domain_request_type: string;
+    domain_request_type_label: string;
+    valid_domain: boolean;
     assigned_to_tenant: boolean;
-    godaddy_allows_tenant_use: boolean;
-    can_use_for_tenant: boolean;
+    can_use_for_owned_domain: boolean;
+    can_use_for_new_domain: boolean;
+    can_submit_request: boolean;
 };
 
 type DomainCheckState = {
     loading: boolean;
     result: DomainCheckResult | null;
+    checkedDomain: string;
 };
 
-export function useDomainCheck(domain: string) {
+export function useDomainCheck(domain: string, domainRequestType = 'owned_domain') {
     const [state, setState] = React.useState<DomainCheckState>({
         loading: false,
         result: null,
+        checkedDomain: '',
     });
     const [refreshKey, setRefreshKey] = React.useState(0);
     const abortControllerRef = React.useRef<AbortController | null>(null);
 
     React.useEffect(() => {
-        const candidate = domain.trim();
+        const candidate = domain.trim().toLowerCase();
 
         if (!candidate) {
             setState({
                 loading: false,
                 result: null,
+                checkedDomain: '',
             });
 
             return;
@@ -55,7 +62,12 @@ export function useDomainCheck(domain: string) {
                 loading: true,
             }));
 
-            void fetch(`/domain-check?domain=${encodeURIComponent(candidate)}`, {
+            const params = new URLSearchParams({
+                domain: candidate,
+                domain_request_type: domainRequestType,
+            });
+
+            void fetch(`/domain-check?${params.toString()}`, {
                 headers: {
                     Accept: 'application/json',
                 },
@@ -72,6 +84,7 @@ export function useDomainCheck(domain: string) {
                     setState({
                         loading: false,
                         result: payload.result,
+                        checkedDomain: candidate,
                     });
                 })
                 .catch((error: unknown) => {
@@ -96,10 +109,18 @@ export function useDomainCheck(domain: string) {
                             can_renew: false,
                             purchase_url: null,
                             error: error instanceof Error ? error.message : null,
+                            domain_request_type: domainRequestType,
+                            domain_request_type_label:
+                                domainRequestType === 'new_domain'
+                                    ? 'Find new domain'
+                                    : 'Already purchased domain',
+                            valid_domain: false,
                             assigned_to_tenant: false,
-                            godaddy_allows_tenant_use: false,
-                            can_use_for_tenant: false,
+                            can_use_for_owned_domain: false,
+                            can_use_for_new_domain: false,
+                            can_submit_request: false,
                         },
+                        checkedDomain: candidate,
                     });
                 });
         }, 450);
@@ -108,11 +129,12 @@ export function useDomainCheck(domain: string) {
             window.clearTimeout(timeoutId);
             abortControllerRef.current?.abort();
         };
-    }, [domain, refreshKey]);
+    }, [domain, domainRequestType, refreshKey]);
 
     return {
         loading: state.loading,
         result: state.result,
+        checkedDomain: state.checkedDomain,
         refetch: () => setRefreshKey((value) => value + 1),
     };
 }

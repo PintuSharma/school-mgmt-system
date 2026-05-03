@@ -13,6 +13,8 @@ type WebsiteRequest = {
     logo_url: string | null;
     location: string | null;
     desired_domain: string | null;
+    domain_request_type: string;
+    domain_request_type_label: string;
     plan_name: string | null;
     tenant_id: string | null;
     tenant_domain: string | null;
@@ -80,6 +82,17 @@ export default function SchoolWebsiteRequestIndex({ requests }: Props) {
                                 {
                                     label: 'Preferred domain',
                                     key: 'desired_domain',
+                                    render: (request: WebsiteRequest) => (
+                                        <div>
+                                            <div className="font-medium text-[var(--dashboard-heading)]">
+                                                {request.desired_domain ??
+                                                    'Not provided'}
+                                            </div>
+                                            <div className="text-xs text-[var(--dashboard-muted)]">
+                                                {request.domain_request_type_label}
+                                            </div>
+                                        </div>
+                                    ),
                                 },
                                 {
                                     label: 'Plan / payment',

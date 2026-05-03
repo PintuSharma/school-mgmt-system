@@ -58,6 +58,10 @@ type Props = {
         configured: boolean;
         supported_methods: string[];
     };
+    domainRequestTypes: Array<{
+        value: string;
+        label: string;
+    }>;
     themes: ThemeOption[];
     activeSchools: ActiveSchool[];
 };
@@ -65,6 +69,7 @@ type Props = {
 export default function SchoolWebsiteRequestCreate({
     plans,
     gateway,
+    domainRequestTypes,
     themes,
     activeSchools,
 }: Props) {
@@ -86,6 +91,7 @@ export default function SchoolWebsiteRequestCreate({
         location: '',
         logo: null as File | null,
         desired_domain: '',
+        domain_request_type: 'owned_domain',
         plan_id: initialPlanId,
         theme_key: resolveThemeKeyForPlan(initialPlan, visibleThemes),
         message: '',
@@ -103,8 +109,20 @@ export default function SchoolWebsiteRequestCreate({
     const {
         loading: domainCheckLoading,
         result: domainCheckResult,
+        checkedDomain: checkedDomainForStatus,
         refetch: refetchDomainCheck,
-    } = useDomainCheck(form.data.desired_domain);
+    } = useDomainCheck(form.data.desired_domain, form.data.domain_request_type);
+    const domainCheckIsCurrent =
+        checkedDomainForStatus === form.data.desired_domain.trim().toLowerCase();
+    const selectedDomainRequestType =
+        domainRequestTypes.find(
+            (option) => option.value === form.data.domain_request_type,
+        ) ?? domainRequestTypes[0];
+    const domainReadyForSubmit =
+        form.data.desired_domain.trim() !== '' &&
+        domainCheckIsCurrent &&
+        !domainCheckLoading &&
+        Boolean(domainCheckResult?.can_submit_request);
 
     return (
         <div className="min-h-screen bg-[radial-gradient(circle_at_top,#dbeafe_0%,transparent_32%),linear-gradient(180deg,#f8fafc_0%,#ecfeff_44%,#f8fafc_100%)] px-4 py-8 sm:px-6 lg:px-8">
@@ -456,8 +474,59 @@ export default function SchoolWebsiteRequestCreate({
                                 </div>
 
                                 <div className="mt-4">
+                                    <div className="mb-2 block text-sm font-semibold text-slate-800">
+                                        Domain option
+                                    </div>
+                                    <div className="grid gap-3 md:grid-cols-2">
+                                        {domainRequestTypes.map((option) => {
+                                            const selected =
+                                                option.value ===
+                                                form.data.domain_request_type;
+
+                                            return (
+                                                <button
+                                                    key={option.value}
+                                                    type="button"
+                                                    className={`rounded-[20px] border px-4 py-4 text-left transition ${
+                                                        selected
+                                                            ? 'border-teal-500 bg-teal-50 shadow-[0_18px_40px_rgba(13,148,136,0.12)]'
+                                                            : 'border-slate-200 bg-slate-50 hover:border-teal-300'
+                                                    }`}
+                                                    onClick={() =>
+                                                        form.setData(
+                                                            'domain_request_type',
+                                                            option.value,
+                                                        )
+                                                    }
+                                                >
+                                                    <div className="text-sm font-semibold text-slate-900">
+                                                        {option.label}
+                                                    </div>
+                                                    <div className="mt-1 text-xs leading-5 text-slate-600">
+                                                        {option.value ===
+                                                        'new_domain'
+                                                            ? 'Search for a domain and continue only when it is available.'
+                                                            : 'Use a domain you already purchased from any registrar.'}
+                                                    </div>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                    <FieldError
+                                        message={
+                                            form.errors.domain_request_type
+                                        }
+                                    />
+                                </div>
+
+                                <div className="mt-4">
                                     <Field
-                                        label="Desired domain"
+                                        label={
+                                            form.data.domain_request_type ===
+                                            'new_domain'
+                                                ? 'Search domain'
+                                                : 'Owned domain'
+                                        }
                                         value={form.data.desired_domain}
                                         onChange={(value) =>
                                             form.setData(
@@ -465,15 +534,29 @@ export default function SchoolWebsiteRequestCreate({
                                                 value,
                                             )
                                         }
-                                        placeholder="myschool.test or school.example.com"
+                                        placeholder={
+                                            form.data.domain_request_type ===
+                                            'new_domain'
+                                                ? 'greenvalleyschool.com'
+                                                : 'portal.greenvalleyschool.com'
+                                        }
                                         error={form.errors.desired_domain}
                                         required
                                     />
+                                    <div className="mt-2 text-xs text-slate-500">
+                                        {form.data.domain_request_type ===
+                                        'new_domain'
+                                            ? 'We will continue only when this domain is available and not already assigned in this app.'
+                                            : 'We will continue when this domain is valid and not already assigned in this app.'}
+                                    </div>
                                 </div>
 
                                 <div className="mt-4">
                                     <DomainStatusCard
                                         domain={form.data.desired_domain}
+                                        domainRequestType={
+                                            form.data.domain_request_type
+                                        }
                                         loading={domainCheckLoading}
                                         result={domainCheckResult}
                                         onRefresh={refetchDomainCheck}
@@ -500,11 +583,21 @@ export default function SchoolWebsiteRequestCreate({
                                     form.processing ||
                                     !gateway.configured ||
                                     !selectedPlan ||
-                                    !selectedTheme
+                                    !selectedTheme ||
+                                    !domainReadyForSubmit
                                 }
                             >
                                 Continue to payment
                             </button>
+                            {!domainReadyForSubmit &&
+                            form.data.desired_domain.trim() ? (
+                                <div className="text-sm text-slate-500">
+                                    {selectedDomainRequestType?.value ===
+                                    'new_domain'
+                                        ? 'Pick a domain that is currently available before continuing to payment.'
+                                        : 'Use a valid domain that is not already assigned in this app before continuing to payment.'}
+                                </div>
+                            ) : null}
                         </form>
                     </div>
 
@@ -519,6 +612,11 @@ export default function SchoolWebsiteRequestCreate({
                             <div className="mt-2 text-sm leading-6 text-slate-600">
                                 {selectedPlan?.description ||
                                     'Pick a plan to continue into checkout.'}
+                            </div>
+                            <div className="mt-4 rounded-[20px] border border-slate-200 bg-slate-50 px-4 py-4 text-sm leading-6 text-slate-700">
+                                <strong>Domain option:</strong>{' '}
+                                {selectedDomainRequestType?.label ??
+                                    'Already purchased domain'}
                             </div>
                             <div className="mt-5 rounded-[22px] bg-slate-950 px-5 py-5 text-white">
                                 <div className="text-sm text-white/70">

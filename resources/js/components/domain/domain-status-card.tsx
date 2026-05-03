@@ -3,6 +3,7 @@ import type { DomainCheckResult } from '@/hooks/use-domain-check';
 
 type Props = {
     domain: string;
+    domainRequestType?: string;
     loading: boolean;
     result: DomainCheckResult | null;
     onRefresh?: () => void;
@@ -11,6 +12,7 @@ type Props = {
 
 export function DomainStatusCard({
     domain,
+    domainRequestType = 'owned_domain',
     loading,
     result,
     onRefresh,
@@ -71,13 +73,32 @@ export function DomainStatusCard({
                         value={result.expires_at ? formatDateTime(result.expires_at) : 'Not available'}
                     />
                     <MetaItem
-                        label="Tenant use"
+                        label="Request mode"
+                        value={
+                            result.domain_request_type_label ||
+                            (domainRequestType === 'new_domain'
+                                ? 'Find new domain'
+                                : 'Already purchased domain')
+                        }
+                    />
+                    <MetaItem
+                        label="App availability"
                         value={
                             result.assigned_to_tenant
                                 ? 'Already used in this app'
-                                : result.godaddy_allows_tenant_use
+                                : result.valid_domain
                                   ? 'Available in this app'
-                                  : 'Waiting for valid GoDaddy check'
+                                  : 'Enter a valid public domain'
+                        }
+                    />
+                    <MetaItem
+                        label="Submission"
+                        value={
+                            result.can_submit_request
+                                ? 'Ready to continue'
+                                : domainRequestType === 'new_domain'
+                                  ? 'Needs an available domain'
+                                  : 'Fix domain before continuing'
                         }
                     />
                 </div>

@@ -3,17 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\HandlesStoredImages;
+use App\Models\Central\Domain;
 use App\Models\Central\PaymentTransaction;
 use App\Models\Central\Plan;
 use App\Models\Central\SchoolWebsiteRequest;
 use App\Models\Central\Tenant;
 use App\Services\Domains\GoDaddyDomainService;
 use App\Services\Payments\PaymentService;
+use App\Support\DomainRequestType;
 use App\Support\SchoolThemeCatalog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Throwable;
@@ -57,6 +60,12 @@ class SchoolWebsiteRequestController extends Controller
                 'configured' => $this->paymentService->gatewayConfigured(),
                 'supported_methods' => ['Debit cards', 'Credit cards', 'UPI', 'Net banking', 'UPI apps', 'QR'],
             ],
+            'domainRequestTypes' => collect(DomainRequestType::labels())
+                ->map(fn (string $label, string $value) => [
+                    'value' => $value,
+                    'label' => $label,
+                ])
+                ->values(),
             'themes' => collect(SchoolThemeCatalog::all())
                 ->map(fn (array $theme) => [
                     'key' => $theme['key'],
@@ -106,6 +115,7 @@ class SchoolWebsiteRequestController extends Controller
             'location' => 'nullable|string|max:255',
             'logo' => 'nullable|file|image|mimes:jpg,jpeg,png,webp|max:5120',
             'desired_domain' => 'required|string|max:255',
+            'domain_request_type' => 'required|string|in:'.implode(',', DomainRequestType::values()),
             'plan_id' => 'required|exists:plans,id',
             'theme_key' => 'nullable|string|in:'.implode(',', SchoolThemeCatalog::keys()),
             'message' => 'nullable|string|max:2000',
@@ -118,6 +128,22 @@ class SchoolWebsiteRequestController extends Controller
         $themeKey = $data['theme_key'] ?? $plan->default_theme_key ?? 'ocean';
         SchoolThemeCatalog::ensureThemeAccessibleForPlan($themeKey, $plan);
         $domainStatus = $this->goDaddyDomainService->inspect($data['desired_domain']);
+        $normalizedDomain = (string) ($domainStatus['normalized_domain'] ?? '');
+        $assignedToTenant = $normalizedDomain !== ''
+            && Domain::query()->where('domain', $normalizedDomain)->exists();
+        $validationMessage = DomainRequestType::validationMessage(
+            $data['domain_request_type'],
+            $domainStatus,
+            $assignedToTenant,
+        );
+
+        if ($validationMessage !== null) {
+            throw ValidationException::withMessages([
+                'desired_domain' => $validationMessage,
+            ]);
+        }
+
+        $data['desired_domain'] = $normalizedDomain;
 
         $websiteRequest = SchoolWebsiteRequest::create([
             ...$data,

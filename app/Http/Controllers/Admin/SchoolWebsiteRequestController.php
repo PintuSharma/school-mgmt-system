@@ -8,6 +8,7 @@ use App\Models\Central\Plan;
 use App\Models\Central\SchoolWebsiteRequest;
 use App\Services\Domains\GoDaddyDomainService;
 use App\Services\TenantProvisioner;
+use App\Support\DomainRequestType;
 use App\Support\SchoolThemeCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
@@ -41,6 +42,8 @@ class SchoolWebsiteRequestController extends Controller
                 'logo_url' => $websiteRequest->logo_url,
                 'location' => $websiteRequest->location,
                 'desired_domain' => $websiteRequest->desired_domain,
+                'domain_request_type' => $websiteRequest->domain_request_type ?? DomainRequestType::OWNED_DOMAIN,
+                'domain_request_type_label' => DomainRequestType::label($websiteRequest->domain_request_type),
                 'plan_name' => $websiteRequest->plan?->name,
                 'payment_status' => $websiteRequest->payment_status,
                 'created_at' => $websiteRequest->created_at?->toDateTimeString(),
@@ -71,6 +74,8 @@ class SchoolWebsiteRequestController extends Controller
                 'location' => $schoolWebsiteRequest->location,
                 'logo_url' => $schoolWebsiteRequest->logo_url,
                 'desired_domain' => $schoolWebsiteRequest->desired_domain,
+                'domain_request_type' => $schoolWebsiteRequest->domain_request_type ?? DomainRequestType::OWNED_DOMAIN,
+                'domain_request_type_label' => DomainRequestType::label($schoolWebsiteRequest->domain_request_type),
                 'plan_id' => $schoolWebsiteRequest->plan_id,
                 'theme_key' => $schoolWebsiteRequest->theme_key,
                 'message' => $schoolWebsiteRequest->message,
