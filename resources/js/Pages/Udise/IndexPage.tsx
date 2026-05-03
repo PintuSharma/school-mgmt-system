@@ -529,17 +529,17 @@ setTimeout(updateStudents, 3000);
 
     return (
         <div className="space-y-6">
-            <DashboardSection title={title} subtitle={subtitle} className="!p-0 sm:!p-5 xl:!p-6">
+            <DashboardSection title={title} subtitle={subtitle} className="!p-2 sm:!p-5 xl:!p-6">
                 <div className="space-y-4">
                     <form
-                        className="flex flex-wrap items-end gap-3"
+                        className="flex flex-wrap items-end gap-2 sm:gap-3"
                         onSubmit={(event) => {
                             event.preventDefault();
                             applyFilters();
                         }}
                     >
                         {mode === 'admin' ? (
-                            <div className="min-w-[16rem] flex-1">
+                            <div className="w-full min-w-0 sm:min-w-[16rem] sm:flex-1">
                                 <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
                                     School
                                 </label>
@@ -613,24 +613,26 @@ setTimeout(updateStudents, 3000);
                             </select>
                         </div>
 
-                        <button
-                            type="submit"
-                            className="inline-flex w-full items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-6 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 sm:w-auto"
-                        >
-                            Filter
-                        </button>
+                        <div className="flex w-full gap-2 sm:w-auto">
+                            <button
+                                type="submit"
+                                className="inline-flex flex-1 items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 sm:flex-none sm:px-6"
+                            >
+                                Filter
+                            </button>
 
-                        <button
-                            type="button"
-                            className="inline-flex w-full items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-heading)] transition hover:bg-[var(--dashboard-chip)]/90 sm:w-auto"
-                            onClick={resetFilters}
-                            disabled={!filters.has_active_filters && (mode === 'tenant' || !filters.school_id)}
-                        >
-                            Reset
-                        </button>
+                            <button
+                                type="button"
+                                className="inline-flex flex-1 items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-heading)] transition hover:bg-[var(--dashboard-chip)]/90 sm:flex-none"
+                                onClick={resetFilters}
+                                disabled={!filters.has_active_filters && (mode === 'tenant' || !filters.school_id)}
+                            >
+                                Reset
+                            </button>
+                        </div>
                     </form>
 
-                    <div className="rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-4 py-4 text-sm text-[var(--dashboard-muted)]">
+                    <div className="rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-3 py-3 text-sm text-[var(--dashboard-muted)] sm:px-4 sm:py-4">
                         Every change saves automatically. Keep the selected filters in the URL so refreshing the page shows the same student list again.
                     </div>
                 </div>
@@ -638,7 +640,7 @@ setTimeout(updateStudents, 3000);
 
             <DashboardSection
                 className="!p-2 sm:!p-5 xl:!p-6"
-                title="Student UDISE Entries"
+                title="Students"
                 subtitle={`${rows.length} student record${rows.length === 1 ? '' : 's'} in the current list.`}
             >
                 {!schoolSelected && mode === 'admin' ? (
