@@ -11,7 +11,7 @@ Each school is created as a tenant:
 
 Examples already present in this repo:
 
-- `ggsssmandar.test`
+- `ggsssmandar.online`
 - `ggsskoliwas.test`
 
 ## What Happens When You Create a School
@@ -130,7 +130,7 @@ If your PHP-FPM version differs, update the socket path.
 
 Reference examples:
 
-- [deploy/nginx/ggsssmandar.test.conf](/var/www/html/school-mgmt-system/deploy/nginx/ggsssmandar.test.conf)
+- [deploy/nginx/ggsssmandar.online.conf](/var/www/html/school-mgmt-system/deploy/nginx/ggsssmandar.online.conf)
 - [deploy/nginx/ggsskoliwas.test.conf](/var/www/html/school-mgmt-system/deploy/nginx/ggsskoliwas.test.conf)
 
 ## Step 3: Add the Domain to Hosts

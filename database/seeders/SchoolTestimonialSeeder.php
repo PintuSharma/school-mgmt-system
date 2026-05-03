@@ -28,7 +28,7 @@ class SchoolTestimonialSeeder extends Seeder
                     'logo_url' => $demoLogoUrl,
                     'theme_key' => 'sunrise',
                 ],
-                'domain' => 'ggsssmandar.test',
+                'domain' => 'ggsssmandar.online',
                 'testimonial' => [
                     'reviewer_name' => 'Mrs. Kavita Sharma',
                     'reviewer_role' => 'Principal',

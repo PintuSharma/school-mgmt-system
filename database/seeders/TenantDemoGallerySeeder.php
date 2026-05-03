@@ -100,12 +100,12 @@ class TenantDemoGallerySeeder extends Seeder
                 'comments' => [
                     [
                         'author_name' => 'Parent Committee',
-                        'author_email' => 'parents@ggsssmandar.test',
+                        'author_email' => 'parents@ggsssmandar.online',
                         'body' => 'Beautiful programme and very well managed by the school team.',
                     ],
                     [
                         'author_name' => 'Alumni Desk',
-                        'author_email' => 'alumni@ggsssmandar.test',
+                        'author_email' => 'alumni@ggsssmandar.online',
                         'body' => 'Wonderful to see students performing with such confidence.',
                     ],
                 ],
@@ -138,7 +138,7 @@ class TenantDemoGallerySeeder extends Seeder
                 'comments' => [
                     [
                         'author_name' => 'School Staff',
-                        'author_email' => 'staff@ggsssmandar.test',
+                        'author_email' => 'staff@ggsssmandar.online',
                         'body' => 'Students showed excellent sportsmanship throughout the event.',
                     ],
                 ],
@@ -171,7 +171,7 @@ class TenantDemoGallerySeeder extends Seeder
                 'comments' => [
                     [
                         'author_name' => 'Science Club',
-                        'author_email' => 'scienceclub@ggsssmandar.test',
+                        'author_email' => 'scienceclub@ggsssmandar.online',
                         'body' => 'The working models and student explanations received great feedback from visitors.',
                     ],
                 ],

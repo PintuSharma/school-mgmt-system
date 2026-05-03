@@ -266,7 +266,7 @@ class CentralSiteController extends Controller
                 'id' => 1001,
                 'schoolName' => 'Government Girls Senior Secondary School, Mandar',
                 'schoolLogoUrl' => $demoImage,
-                'schoolDomain' => 'ggsssmandar.test',
+                'schoolDomain' => 'ggsssmandar.online',
                 'board' => 'Rajasthan State Board',
                 'reviewerName' => 'Mrs. Kavita Sharma',
                 'reviewerRole' => 'Principal',

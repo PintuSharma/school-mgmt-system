@@ -31,7 +31,7 @@ test('tenant virtual host manager writes nginx config and enabled symlink', func
 
     $tenant->setRelation('domains', collect([
         new Domain([
-            'domain' => 'ggsssmandar.test',
+            'domain' => 'ggsssmandar.online',
             'is_primary' => true,
         ]),
     ]));
@@ -43,7 +43,7 @@ test('tenant virtual host manager writes nginx config and enabled symlink', func
     expect(is_file($configPath))->toBeTrue();
     expect(file_get_contents($configPath))
         ->toContain('# Managed by SchooLms tenant vhost manager')
-        ->toContain('server_name ggsssmandar.test;')
+        ->toContain('server_name ggsssmandar.online;')
         ->toContain('root /var/www/html/school-mgmt-system/public;')
         ->toContain('fastcgi_pass unix:/run/php/php8.4-fpm.sock;')
         ->toContain('access_log '.$logs.'/ggsssmandar_test_access.log;')
@@ -80,7 +80,7 @@ test('tenant virtual host manager forgets generated nginx files', function () {
 
     $tenant->setRelation('domains', collect([
         new Domain([
-            'domain' => 'ggsssmandar.test',
+            'domain' => 'ggsssmandar.online',
             'is_primary' => true,
         ]),
     ]));

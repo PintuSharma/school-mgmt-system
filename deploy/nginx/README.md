@@ -2,7 +2,7 @@
 
 This folder contains Nginx server blocks for running this Laravel app locally on:
 
-- `ggsssmandar.test`
+- `ggsssmandar.online`
 - `ggsskoliwas.test`
 
 For the full end-to-end school provisioning flow, including admin-side tenant creation and school login details, see:
@@ -14,21 +14,21 @@ For the full end-to-end school provisioning flow, including admin-side tenant cr
 1) Copy configs:
 
 ```bash
-sudo cp deploy/nginx/ggsssmandar.test.conf /etc/nginx/sites-available/ggsssmandar.test
+sudo cp deploy/nginx/ggsssmandar.online.conf /etc/nginx/sites-available/ggsssmandar.online
 sudo cp deploy/nginx/ggsskoliwas.test.conf /etc/nginx/sites-available/ggsskoliwas.test
 ```
 
 2) Enable sites:
 
 ```bash
-sudo ln -sf /etc/nginx/sites-available/ggsssmandar.test /etc/nginx/sites-enabled/ggsssmandar.test
+sudo ln -sf /etc/nginx/sites-available/ggsssmandar.online /etc/nginx/sites-enabled/ggsssmandar.online
 sudo ln -sf /etc/nginx/sites-available/ggsskoliwas.test /etc/nginx/sites-enabled/ggsskoliwas.test
 ```
 
 3) Add hosts entries:
 
 ```bash
-echo "127.0.0.1 ggsssmandar.test ggsskoliwas.test" | sudo tee -a /etc/hosts
+echo "127.0.0.1 ggsssmandar.online ggsskoliwas.test" | sudo tee -a /etc/hosts
 ```
 
 4) Test + reload Nginx:

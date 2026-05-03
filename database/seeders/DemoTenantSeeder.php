@@ -15,9 +15,9 @@ class DemoTenantSeeder extends Seeder
 {
     public function run(): void
     {
-        $domain = 'ggsssmandar.test';
+        $domain = 'ggsssmandar.online';
         $tenantId = 'ggsssmandar';
-        $adminEmail = 'admin@ggsssmandar.test';
+        $adminEmail = 'admin@ggsssmandar.online';
         $adminPassword = '12345678';
         $plan = Plan::firstWhere('slug', 'growth');
 
@@ -83,11 +83,11 @@ class DemoTenantSeeder extends Seeder
                         'enabled' => true,
                         'provider' => 'Google Workspace',
                         'from_name' => 'GGSSS Mandar',
-                        'from_address' => 'notices@ggsssmandar.test',
-                        'reply_to' => 'office@ggsssmandar.test',
+                        'from_address' => 'notices@ggsssmandar.online',
+                        'reply_to' => 'office@ggsssmandar.online',
                         'smtp_host' => 'smtp.gmail.com',
                         'smtp_port' => '587',
-                        'smtp_username' => 'notices@ggsssmandar.test',
+                        'smtp_username' => 'notices@ggsssmandar.online',
                         'smtp_password' => 'demo-email-password',
                         'smtp_encryption' => 'tls',
                     ],
@@ -104,7 +104,7 @@ class DemoTenantSeeder extends Seeder
                         'facebook_page_url' => 'https://facebook.com/ggsssmandar',
                         'instagram_handle' => '@ggsssmandar',
                         'youtube_channel_url' => 'https://youtube.com/@ggsssmandar',
-                        'campaign_landing_url' => 'https://ggsssmandar.test/admissions',
+                        'campaign_landing_url' => 'https://ggsssmandar.online/admissions',
                         'meta_pixel_id' => 'META-PIXEL-DEMO',
                         'google_ads_conversion_id' => 'AW-DEMO-123456',
                     ],
