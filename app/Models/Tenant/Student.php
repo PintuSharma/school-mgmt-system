@@ -7,12 +7,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 use App\Models\Tenant\SchoolClass;
 
 class Student extends BaseModel
 {
     use HasFactory;
+    use SoftDeletes;
 
     protected $fillable = [
         'uuid',
@@ -58,6 +60,7 @@ class Student extends BaseModel
     protected $casts = [
         'date_of_admission' => 'date',
         'date_of_birth' => 'date',
+        'deleted_at' => 'datetime',
         'total_working_days' => 'integer',
         'total_attendance' => 'integer',
         'udise_progression_status' => 'integer',

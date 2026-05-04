@@ -4,7 +4,7 @@ import TenantLayout from '@/Layouts/TenantLayout';
 import InputError from '@/components/input-error';
 import { Spinner as CircleLoader } from '@/components/ui/spinner';
 import { Link, router, useForm } from '@inertiajs/react';
-import { FileSpreadsheet, IdCard, Pencil, Plus, Search, X } from 'lucide-react';
+import { FileSpreadsheet, IdCard, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import React from 'react';
 
 type Student = {
@@ -18,6 +18,7 @@ type Student = {
     class_name: string | null;
     section: string | null;
     edit_url: string;
+    delete_url: string;
 };
 
 type FilterOption = {
@@ -114,6 +115,15 @@ export default function StudentIndex({
             return a.name.localeCompare(b.name);
         });
     }, [students.data]);
+
+    const tableRows = React.useMemo(() => {
+        const startNumber = students.from ?? 1;
+
+        return sortedStudents.map((student, index) => ({
+            ...student,
+            serial_number: startNumber + index,
+        }));
+    }, [sortedStudents, students.from]);
 
     const applyFilters = () => {
         const payload: Record<string, string> = {};
@@ -347,6 +357,12 @@ export default function StudentIndex({
 
                     <DataTable
                         columns={[
+                            {
+                                label: 'S.No.',
+                                key: 'serial_number',
+                                render: (student: Student & { serial_number: number }) =>
+                                    student.serial_number,
+                            },
                             { label: 'Student', key: 'name' },
                             { label: 'Email', key: 'email' },
                             {
@@ -380,17 +396,37 @@ export default function StudentIndex({
                                 label: 'Action',
                                 key: 'edit_url',
                                 render: (student: Student) => (
-                                    <Link
-                                        href={student.edit_url}
-                                        className="inline-flex items-center gap-2 rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
-                                    >
-                                        <Pencil className="size-3.5" />
-                                        Edit
-                                    </Link>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <Link
+                                            href={student.edit_url}
+                                            className="inline-flex items-center gap-2 rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
+                                        >
+                                            <Pencil className="size-3.5" />
+                                            Edit
+                                        </Link>
+                                        <button
+                                            type="button"
+                                            className="inline-flex items-center gap-2 rounded-[12px] border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
+                                            onClick={() => {
+                                                if (
+                                                    window.confirm(
+                                                        `Delete ${student.name}? This will soft delete the student and disable their portal login.`,
+                                                    )
+                                                ) {
+                                                    router.delete(student.delete_url, {
+                                                        preserveScroll: true,
+                                                    });
+                                                }
+                                            }}
+                                        >
+                                            <Trash2 className="size-3.5" />
+                                            Delete
+                                        </button>
+                                    </div>
                                 ),
                             },
                         ]}
-                        rows={sortedStudents}
+                        rows={tableRows}
                     />
 
                     {students.last_page > 1 ? (

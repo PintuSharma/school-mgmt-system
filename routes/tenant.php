@@ -100,6 +100,7 @@ Route::middleware([
         Route::post('students', [StudentController::class, 'store'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.students.store');
         Route::get('students/{student}/edit', [StudentController::class, 'edit'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.students.edit');
         Route::patch('students/{student}', [StudentController::class, 'update'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.students.update');
+        Route::delete('students/{student}', [StudentController::class, 'destroy'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.students.destroy');
         Route::post('students/import', [StudentController::class, 'import'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.students.import');
         Route::get('students/id-cards', [StudentIdCardController::class, 'index'])->middleware('permission:tenant.students.view,tenant')->name('tenant.students.id-cards.index');
         Route::post('students/id-cards/settings', [StudentIdCardController::class, 'updateSettings'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.students.id-cards.settings');

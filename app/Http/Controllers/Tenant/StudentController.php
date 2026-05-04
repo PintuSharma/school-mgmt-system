@@ -162,6 +162,35 @@ class StudentController extends Controller
         return Redirect::route('tenant.students.index')->with('success', 'Student updated successfully.');
     }
 
+    public function destroy(Student $student): RedirectResponse
+    {
+        DB::transaction(function () use ($student): void {
+            $student->loadMissing('portalUser');
+
+            if ($student->photo_url) {
+                $this->deleteStoredImage($student->photo_url);
+            }
+
+            if ($student->portalUser && $student->portalUser->hasRole('student')) {
+                $student->portalUser->delete();
+            }
+
+            $archiveTag = 'deleted-'.$student->id.'-'.now()->timestamp;
+
+            $student->forceFill([
+                'email' => $archiveTag.'-'.$student->email,
+                'admission_number' => $student->admission_number ? $archiveTag.'-'.$student->admission_number : null,
+                'student_nic_code' => $student->student_nic_code ? $archiveTag.'-'.$student->student_nic_code : null,
+                'is_active' => false,
+                'photo_url' => null,
+            ])->save();
+
+            $student->delete();
+        });
+
+        return Redirect::route('tenant.students.index')->with('success', 'Student deleted successfully.');
+    }
+
     public function import(Request $request): RedirectResponse
     {
         $request->validate([
@@ -255,6 +284,7 @@ class StudentController extends Controller
             'section' => $student->schoolClass?->section,
             'photo_url' => $this->browserImageUrl($student->photo_url),
             'edit_url' => route('tenant.students.edit', $student),
+            'delete_url' => route('tenant.students.destroy', $student),
         ];
     }
 
