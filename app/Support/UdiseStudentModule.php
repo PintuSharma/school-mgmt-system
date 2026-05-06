@@ -155,7 +155,7 @@ class UdiseStudentModule
         return [
             'udise_progression_status' => ['nullable', 'integer', Rule::in([1, 3, 4])],
             'udise_marks_percentage' => ['nullable', 'integer', 'min:0', 'max:100'],
-            'udise_days_attended' => ['nullable', 'integer', 'min:0', 'max:999'],
+            'udise_days_attended' => ['nullable', 'integer', 'min:1', 'max:250'],
             'udise_schooling_status' => ['nullable', 'integer', Rule::in([1, 2])],
         ];
     }

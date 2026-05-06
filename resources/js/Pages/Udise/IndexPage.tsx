@@ -31,6 +31,12 @@ type StudentRow = {
     update_url: string;
 };
 
+type UdiseField =
+    | 'udise_progression_status'
+    | 'udise_marks_percentage'
+    | 'udise_days_attended'
+    | 'udise_schooling_status';
+
 type SaveState = {
     tone: 'idle' | 'saving' | 'saved' | 'error';
     message: string;
@@ -62,6 +68,372 @@ const inputClassName =
     'block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-violet-400 dark:bg-white/5';
 const mobileInputClassName =
     'block w-full rounded-[14px] border border-[var(--dashboard-line)] bg-white/92 px-3.5 py-2.5 text-sm text-[var(--dashboard-heading)] shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] outline-none transition focus:border-violet-400 focus:bg-white dark:bg-white/8';
+const emptyValidationErrors: Partial<Record<UdiseField, string>> = {};
+
+type StudentFieldChange = (
+    studentId: number,
+    field: UdiseField,
+    value: number | null,
+    delay: number,
+) => void;
+
+type DesktopStudentRowProps = {
+    student: StudentRow;
+    saveState?: SaveState;
+    options: Props['options'];
+    onFieldChange: StudentFieldChange;
+    statusClassName: (state?: SaveState) => string;
+};
+
+const DesktopStudentRow = React.memo(function DesktopStudentRow({
+    student,
+    saveState,
+    options,
+    onFieldChange,
+    statusClassName,
+}: DesktopStudentRowProps) {
+    return (
+        <tr>
+            <td className="px-4 py-4 align-top">
+                <div className="font-semibold text-[var(--dashboard-heading)]">
+                    {student.name}
+                </div>
+                <div className="mt-1 text-xs text-[var(--dashboard-muted)]">
+                    Adm No: {student.admission_number || 'NA'}
+                </div>
+                <div className="mt-1 text-xs text-[var(--dashboard-muted)]">
+                    Class: {[student.class_name, student.section].filter(Boolean).join(' - ') || 'Unassigned'}
+                </div>
+                <div className="mt-1 text-xs text-[var(--dashboard-muted)]">
+                    Roll No: {student.class_roll_no || 'NA'}
+                </div>
+                <div className="mt-1 text-xs text-[var(--dashboard-muted)]">
+                    Father: {student.father_name || 'NA'}
+                </div>
+            </td>
+            <td className="px-4 py-4 align-top">
+                <select
+                    className={`${inputClassName} min-w-[16rem]`}
+                    value={student.udise_progression_status ?? ''}
+                    onChange={(event) => {
+                        const value = event.target.value === '' ? null : Number(event.target.value);
+                        onFieldChange(student.id, 'udise_progression_status', value, 150);
+                    }}
+                >
+                    <option value="">Select</option>
+                    {options.progression_statuses.map((option) => (
+                        <option key={option.value} value={option.value}>
+                            {option.label}
+                        </option>
+                    ))}
+                </select>
+            </td>
+            <td className="px-4 py-4 align-top">
+                <input
+                    className={`${inputClassName} w-28`}
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={3}
+                    value={student.udise_marks_percentage ?? ''}
+                    onChange={(event) => {
+                        const sanitized = event.target.value.replace(/\D/g, '').slice(0, 3);
+                        onFieldChange(
+                            student.id,
+                            'udise_marks_percentage',
+                            sanitized === '' ? null : Number(sanitized),
+                            650,
+                        );
+                    }}
+                />
+            </td>
+            <td className="px-4 py-4 align-top">
+                <input
+                    className={`${inputClassName} w-28`}
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={3}
+                    value={student.udise_days_attended ?? ''}
+                    onChange={(event) => {
+                        const sanitized = event.target.value.replace(/\D/g, '').slice(0, 3);
+                        onFieldChange(
+                            student.id,
+                            'udise_days_attended',
+                            sanitized === '' ? null : Number(sanitized),
+                            650,
+                        );
+                    }}
+                />
+            </td>
+            <td className="px-4 py-4 align-top">
+                <select
+                    className={`${inputClassName} min-w-[16rem]`}
+                    value={student.udise_schooling_status ?? ''}
+                    onChange={(event) => {
+                        const value = event.target.value === '' ? null : Number(event.target.value);
+                        onFieldChange(student.id, 'udise_schooling_status', value, 150);
+                    }}
+                >
+                    <option value="">Select</option>
+                    {options.schooling_statuses.map((option) => (
+                        <option key={option.value} value={option.value}>
+                            {option.label}
+                        </option>
+                    ))}
+                </select>
+            </td>
+            <td className="px-4 py-4 align-top">
+                <div className={`text-sm font-medium ${statusClassName(saveState)}`}>
+                    {saveState?.message || 'Idle'}
+                </div>
+            </td>
+        </tr>
+    );
+}, (previousProps, nextProps) =>
+    previousProps.student === nextProps.student &&
+    previousProps.saveState === nextProps.saveState &&
+    previousProps.options === nextProps.options &&
+    previousProps.onFieldChange === nextProps.onFieldChange &&
+    previousProps.statusClassName === nextProps.statusClassName,
+);
+
+type MobileStudentCardProps = {
+    student: StudentRow;
+    studentIndex: number;
+    totalStudents: number;
+    saveState?: SaveState;
+    errors: Partial<Record<UdiseField, string>>;
+    options: Props['options'];
+    onPrevious: () => void;
+    onNext: () => void;
+    onFieldChange: StudentFieldChange;
+    statusClassName: (state?: SaveState) => string;
+};
+
+const MobileStudentCard = React.memo(function MobileStudentCard({
+    student,
+    studentIndex,
+    totalStudents,
+    saveState,
+    errors,
+    options,
+    onPrevious,
+    onNext,
+    onFieldChange,
+    statusClassName,
+}: MobileStudentCardProps) {
+    return (
+        <div className="md:hidden">
+            <div className="relative overflow-hidden rounded-[20px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.99),rgba(247,244,255,0.94))] shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.96),rgba(19,31,51,0.94))]">
+                <div className="space-y-4 p-3">
+                    <button
+                        type="button"
+                        aria-label="Previous student"
+                        className="absolute top-[6.5rem] left-2 z-10 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--dashboard-line)] bg-white/95 text-[var(--dashboard-heading)] shadow-sm backdrop-blur dark:bg-slate-900/95"
+                        onClick={onPrevious}
+                    >
+                        <ChevronLeft className="size-[18px]" />
+                    </button>
+
+                    <button
+                        type="button"
+                        aria-label="Next student"
+                        className="absolute top-[6.5rem] right-2 z-10 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--dashboard-line)] bg-white/95 text-[var(--dashboard-heading)] shadow-sm backdrop-blur dark:bg-slate-900/95"
+                        onClick={onNext}
+                    >
+                        <ChevronRight className="size-[18px]" />
+                    </button>
+
+                    <div className="rounded-[18px] border border-[var(--dashboard-line)] bg-white/70 px-4 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:bg-white/5">
+                        <div className="flex items-start justify-between gap-3 pr-8">
+                            <div className="min-w-0 flex-1">
+                                <div className="truncate text-lg font-semibold tracking-[-0.02em] text-[var(--dashboard-heading)]">
+                                    {student.name}
+                                </div>
+                                <div className="mt-1 text-[11px] font-semibold tracking-[0.18em] text-[var(--dashboard-muted)] uppercase">
+                                    {studentIndex} / {totalStudents}
+                                </div>
+                            </div>
+                            <div
+                                className={`shrink-0 rounded-full border px-3 py-1.5 text-center text-[10px] font-semibold tracking-[0.14em] uppercase ${
+                                    saveState?.tone === 'error'
+                                        ? 'border-rose-200 bg-rose-50/90 dark:border-rose-500/30 dark:bg-rose-500/10'
+                                        : saveState?.tone === 'saved'
+                                          ? 'border-emerald-200 bg-emerald-50/90 dark:border-emerald-500/30 dark:bg-emerald-500/10'
+                                          : saveState?.tone === 'saving'
+                                            ? 'border-amber-200 bg-amber-50/90 dark:border-amber-500/30 dark:bg-amber-500/10'
+                                            : 'border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]'
+                                } ${statusClassName(saveState)}`}
+                            >
+                                {saveState?.message || 'Idle'}
+                            </div>
+                        </div>
+                        <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs text-[var(--dashboard-muted)]">
+                            <div className="min-h-[2.75rem] rounded-[14px] bg-[var(--dashboard-chip)]/50 px-3 py-2">
+                                <div className="text-[10px] font-semibold tracking-[0.12em] uppercase">
+                                    Adm No
+                                </div>
+                                <div className="mt-1 truncate text-[13px] font-medium text-[var(--dashboard-heading)]">
+                                    {student.admission_number || 'NA'}
+                                </div>
+                            </div>
+                            <div className="min-h-[2.75rem] rounded-[14px] bg-[var(--dashboard-chip)]/50 px-3 py-2">
+                                <div className="text-[10px] font-semibold tracking-[0.12em] uppercase">
+                                    Roll No
+                                </div>
+                                <div className="mt-1 truncate text-[13px] font-medium text-[var(--dashboard-heading)]">
+                                    {student.class_roll_no || 'NA'}
+                                </div>
+                            </div>
+                            <div className="min-h-[2.75rem] rounded-[14px] bg-[var(--dashboard-chip)]/50 px-3 py-2">
+                                <div className="text-[10px] font-semibold tracking-[0.12em] uppercase">
+                                    Class
+                                </div>
+                                <div className="mt-1 truncate text-[13px] font-medium text-[var(--dashboard-heading)]">
+                                    {[student.class_name, student.section].filter(Boolean).join(' - ') || 'Unassigned'}
+                                </div>
+                            </div>
+                            <div className="min-h-[2.75rem] rounded-[14px] bg-[var(--dashboard-chip)]/50 px-3 py-2">
+                                <div className="text-[10px] font-semibold tracking-[0.12em] uppercase">
+                                    Father
+                                </div>
+                                <div className="mt-1 truncate text-[13px] font-medium text-[var(--dashboard-heading)]">
+                                    {student.father_name || 'NA'}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="space-y-3">
+                        <div className="w-full">
+                            <label className="mb-1.5 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                                Progression Status
+                            </label>
+                            <select
+                                className={`${mobileInputClassName} w-full appearance-none ${
+                                    errors.udise_progression_status ? '!border-rose-400 focus:!border-rose-500' : ''
+                                }`}
+                                value={student.udise_progression_status ?? ''}
+                                onChange={(event) => {
+                                    const value = event.target.value === '' ? null : Number(event.target.value);
+                                    onFieldChange(student.id, 'udise_progression_status', value, 150);
+                                }}
+                            >
+                                <option value="">Select</option>
+                                {options.progression_statuses.map((option) => (
+                                    <option key={option.value} value={option.value}>
+                                        {option.label}
+                                    </option>
+                                ))}
+                            </select>
+                            {errors.udise_progression_status ? (
+                                <p className="mt-1 text-xs font-medium text-rose-600">
+                                    {errors.udise_progression_status}
+                                </p>
+                            ) : null}
+                        </div>
+
+                        <div className="w-full">
+                            <label className="mb-1.5 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                                Marks in Percentage (%)
+                            </label>
+                            <input
+                                className={`${mobileInputClassName} w-full ${
+                                    errors.udise_marks_percentage ? '!border-rose-400 focus:!border-rose-500' : ''
+                                }`}
+                                type="text"
+                                inputMode="numeric"
+                                maxLength={3}
+                                value={student.udise_marks_percentage ?? ''}
+                                onChange={(event) => {
+                                    const sanitized = event.target.value.replace(/\D/g, '').slice(0, 3);
+                                    onFieldChange(
+                                        student.id,
+                                        'udise_marks_percentage',
+                                        sanitized === '' ? null : Number(sanitized),
+                                        650,
+                                    );
+                                }}
+                            />
+                            {errors.udise_marks_percentage ? (
+                                <p className="mt-1 text-xs font-medium text-rose-600">
+                                    {errors.udise_marks_percentage}
+                                </p>
+                            ) : null}
+                        </div>
+
+                        <div className="w-full">
+                            <label className="mb-1.5 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                                No. of Days School attended
+                            </label>
+                            <input
+                                className={`${mobileInputClassName} w-full ${
+                                    errors.udise_days_attended ? '!border-rose-400 focus:!border-rose-500' : ''
+                                }`}
+                                type="text"
+                                inputMode="numeric"
+                                maxLength={3}
+                                value={student.udise_days_attended ?? ''}
+                                onChange={(event) => {
+                                    const sanitized = event.target.value.replace(/\D/g, '').slice(0, 3);
+                                    onFieldChange(
+                                        student.id,
+                                        'udise_days_attended',
+                                        sanitized === '' ? null : Number(sanitized),
+                                        650,
+                                    );
+                                }}
+                            />
+                            {errors.udise_days_attended ? (
+                                <p className="mt-1 text-xs font-medium text-rose-600">
+                                    {errors.udise_days_attended}
+                                </p>
+                            ) : null}
+                        </div>
+
+                        <div className="w-full">
+                            <label className="mb-1.5 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                                Schooling Status (2026-27)
+                            </label>
+                            <select
+                                className={`${mobileInputClassName} w-full appearance-none ${
+                                    errors.udise_schooling_status ? '!border-rose-400 focus:!border-rose-500' : ''
+                                }`}
+                                value={student.udise_schooling_status ?? ''}
+                                onChange={(event) => {
+                                    const value = event.target.value === '' ? null : Number(event.target.value);
+                                    onFieldChange(student.id, 'udise_schooling_status', value, 150);
+                                }}
+                            >
+                                <option value="">Select</option>
+                                {options.schooling_statuses.map((option) => (
+                                    <option key={option.value} value={option.value}>
+                                        {option.label}
+                                    </option>
+                                ))}
+                            </select>
+                            {errors.udise_schooling_status ? (
+                                <p className="mt-1 text-xs font-medium text-rose-600">
+                                    {errors.udise_schooling_status}
+                                </p>
+                            ) : null}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}, (previousProps, nextProps) =>
+    previousProps.student === nextProps.student &&
+    previousProps.studentIndex === nextProps.studentIndex &&
+    previousProps.totalStudents === nextProps.totalStudents &&
+    previousProps.saveState === nextProps.saveState &&
+    previousProps.errors === nextProps.errors &&
+    previousProps.options === nextProps.options &&
+    previousProps.onPrevious === nextProps.onPrevious &&
+    previousProps.onNext === nextProps.onNext &&
+    previousProps.onFieldChange === nextProps.onFieldChange &&
+    previousProps.statusClassName === nextProps.statusClassName,
+);
 
 export default function UdiseIndexPage({
     mode,
@@ -81,6 +453,9 @@ export default function UdiseIndexPage({
     const [section, setSection] = React.useState(filters.section);
     const [rows, setRows] = React.useState<StudentRow[]>(students);
     const [saveStates, setSaveStates] = React.useState<Record<number, SaveState>>({});
+    const [validationErrors, setValidationErrors] = React.useState<
+        Record<number, Partial<Record<UdiseField, string>>>
+    >({});
     const [generatedCode, setGeneratedCode] = React.useState('');
     const [copyState, setCopyState] = React.useState<'idle' | 'copied' | 'error'>('idle');
     const [mobileIndex, setMobileIndex] = React.useState(0);
@@ -95,6 +470,7 @@ export default function UdiseIndexPage({
         setClassName(filters.class_name);
         setSection(filters.section);
         setRows(students);
+        setValidationErrors({});
         setMobileIndex(0);
         setGeneratedCode('');
         setCopyState('idle');
@@ -157,7 +533,7 @@ export default function UdiseIndexPage({
         });
     };
 
-    const updateRow = (studentId: number, field: keyof StudentRow, value: number | null) => {
+    const updateRow = React.useCallback((studentId: number, field: keyof StudentRow, value: number | null) => {
         setRows((currentRows) =>
             currentRows.map((row) =>
                 row.id === studentId
@@ -168,19 +544,102 @@ export default function UdiseIndexPage({
                     : row,
             ),
         );
-    };
+    }, []);
 
-    const queueSave = (studentId: number, delay: number) => {
-        if (rowTimers.current[studentId]) {
-            window.clearTimeout(rowTimers.current[studentId]);
+    const getFieldError = (field: UdiseField, value: number | null) => {
+        if (value === null) {
+            if (field === 'udise_progression_status') {
+                return 'Please select progression status.';
+            }
+
+            if (field === 'udise_marks_percentage') {
+                return 'Please enter marks percentage.';
+            }
+
+            if (field === 'udise_days_attended') {
+                return 'Please enter days attended.';
+            }
+
+            return 'Please select schooling status.';
         }
 
-        rowTimers.current[studentId] = window.setTimeout(() => {
-            void saveStudent(studentId);
-        }, delay);
+        if (field === 'udise_marks_percentage' && (value < 0 || value > 100)) {
+            return 'Marks percentage must be between 0 and 100.';
+        }
+
+        if (field === 'udise_days_attended' && (value < 1 || value > 250)) {
+            return 'Days attended must be between 1 and 250.';
+        }
+
+        return null;
     };
 
-    const saveStudent = async (studentId: number) => {
+    const updateFieldValidation = React.useCallback((
+        studentId: number,
+        field: UdiseField,
+        value: number | null,
+    ) => {
+        const nextError = getFieldError(field, value);
+
+        setValidationErrors((current) => {
+            const nextStudentErrors = { ...(current[studentId] ?? {}) };
+
+            if (nextError) {
+                nextStudentErrors[field] = nextError;
+            } else {
+                delete nextStudentErrors[field];
+            }
+
+            if (Object.keys(nextStudentErrors).length === 0) {
+                const nextValidationErrors = { ...current };
+
+                delete nextValidationErrors[studentId];
+
+                return nextValidationErrors;
+            }
+
+            return {
+                ...current,
+                [studentId]: nextStudentErrors,
+            };
+        });
+    }, []);
+
+    const validateStudentRow = React.useCallback((row: StudentRow) => {
+        const nextErrors: Partial<Record<UdiseField, string>> = {};
+
+        ([
+            'udise_progression_status',
+            'udise_marks_percentage',
+            'udise_days_attended',
+            'udise_schooling_status',
+        ] as UdiseField[]).forEach((field) => {
+            const error = getFieldError(field, row[field]);
+
+            if (error) {
+                nextErrors[field] = error;
+            }
+        });
+
+        setValidationErrors((current) => {
+            if (Object.keys(nextErrors).length === 0) {
+                const nextValidationErrors = { ...current };
+
+                delete nextValidationErrors[row.id];
+
+                return nextValidationErrors;
+            }
+
+            return {
+                ...current,
+                [row.id]: nextErrors,
+            };
+        });
+
+        return Object.keys(nextErrors).length === 0;
+    }, []);
+
+    const saveStudent = React.useCallback(async (studentId: number) => {
         const row = rowsRef.current.find((candidate) => candidate.id === studentId);
 
         if (!row) {
@@ -284,9 +743,25 @@ export default function UdiseIndexPage({
                 },
             }));
         }
-    };
+    }, []);
 
-    const statusClassName = (state?: SaveState) => {
+    const queueSave = React.useCallback((studentId: number, delay: number) => {
+        if (rowTimers.current[studentId]) {
+            window.clearTimeout(rowTimers.current[studentId]);
+        }
+
+        rowTimers.current[studentId] = window.setTimeout(() => {
+            void saveStudent(studentId);
+        }, delay);
+    }, [saveStudent]);
+
+    const handleFieldChange = React.useCallback<StudentFieldChange>((studentId, field, value, delay) => {
+        updateRow(studentId, field, value);
+        updateFieldValidation(studentId, field, value);
+        queueSave(studentId, delay);
+    }, [queueSave, updateFieldValidation, updateRow]);
+
+    const statusClassName = React.useCallback((state?: SaveState) => {
         if (!state || state.tone === 'idle') {
             return 'text-[var(--dashboard-muted)]';
         }
@@ -300,19 +775,31 @@ export default function UdiseIndexPage({
         }
 
         return 'text-rose-600';
-    };
+    }, []);
 
-    const goToPreviousStudent = () => {
+    const goToPreviousStudent = React.useCallback(() => {
         setMobileIndex((current) =>
             rows.length === 0 ? 0 : (current - 1 + rows.length) % rows.length,
         );
-    };
+    }, [rows.length]);
 
-    const goToNextStudent = () => {
+    const goToNextStudent = React.useCallback(() => {
+        const currentStudent = rows[mobileIndex];
+
+        if (!currentStudent) {
+            return;
+        }
+
+        if (!validateStudentRow(currentStudent)) {
+            return;
+        }
+
+        void saveStudent(currentStudent.id);
+
         setMobileIndex((current) =>
             rows.length === 0 ? 0 : (current + 1) % rows.length,
         );
-    };
+    }, [mobileIndex, rows, saveStudent, validateStudentRow]);
 
     const escapeJsString = (value: string | null) =>
         JSON.stringify(value ?? '').slice(1, -1);
@@ -527,6 +1014,9 @@ setTimeout(updateStudents, 3000);
     };
 
     const mobileStudent = rows[mobileIndex];
+    const mobileStudentErrors = mobileStudent
+        ? (validationErrors[mobileStudent.id] ?? emptyValidationErrors)
+        : emptyValidationErrors;
 
     return (
         <div className="space-y-6">
@@ -659,181 +1149,18 @@ setTimeout(updateStudents, 3000);
                 ) : (
                     <div className="space-y-4">
                         {mobileStudent ? (
-                            <div className="md:hidden">
-                                <div
-                                    className="relative overflow-hidden rounded-[20px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.99),rgba(247,244,255,0.94))] shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.96),rgba(19,31,51,0.94))]"
-                                >
-                                    <div className="space-y-4 p-3">
-                                        <button
-                                            type="button"
-                                            aria-label="Previous student"
-                                            className="absolute top-[6.5rem] left-2 z-10 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--dashboard-line)] bg-white/95 text-[var(--dashboard-heading)] shadow-sm backdrop-blur dark:bg-slate-900/95"
-                                            onClick={goToPreviousStudent}
-                                        >
-                                            <ChevronLeft className="size-[18px]" />
-                                        </button>
-
-                                        <button
-                                            type="button"
-                                            aria-label="Next student"
-                                            className="absolute top-[6.5rem] right-2 z-10 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--dashboard-line)] bg-white/95 text-[var(--dashboard-heading)] shadow-sm backdrop-blur dark:bg-slate-900/95"
-                                            onClick={goToNextStudent}
-                                        >
-                                            <ChevronRight className="size-[18px]" />
-                                        </button>
-
-                                        <div className="rounded-[18px] border border-[var(--dashboard-line)] bg-white/70 px-4 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] dark:bg-white/5">
-                                            <div className="flex items-start justify-between gap-3 pr-8">
-                                                <div className="min-w-0 flex-1">
-                                                    <div className="truncate text-lg font-semibold tracking-[-0.02em] text-[var(--dashboard-heading)]">
-                                                        {mobileStudent.name}
-                                                    </div>
-                                                    <div className="mt-1 text-[11px] font-semibold tracking-[0.18em] text-[var(--dashboard-muted)] uppercase">
-                                                        {mobileIndex + 1} / {rows.length}
-                                                    </div>
-                                                </div>
-                                                <div
-                                                    className={`shrink-0 rounded-full border px-3 py-1.5 text-center text-[10px] font-semibold tracking-[0.14em] uppercase ${
-                                                        saveStates[mobileStudent.id]?.tone === 'error'
-                                                            ? 'border-rose-200 bg-rose-50/90 dark:border-rose-500/30 dark:bg-rose-500/10'
-                                                            : saveStates[mobileStudent.id]?.tone === 'saved'
-                                                              ? 'border-emerald-200 bg-emerald-50/90 dark:border-emerald-500/30 dark:bg-emerald-500/10'
-                                                              : saveStates[mobileStudent.id]?.tone === 'saving'
-                                                                ? 'border-amber-200 bg-amber-50/90 dark:border-amber-500/30 dark:bg-amber-500/10'
-                                                                : 'border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]'
-                                                    } ${statusClassName(saveStates[mobileStudent.id])}`}
-                                                >
-                                                    {saveStates[mobileStudent.id]?.message || 'Idle'}
-                                                </div>
-                                            </div>
-                                            <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs text-[var(--dashboard-muted)]">
-                                                <div className="min-h-[2.75rem] rounded-[14px] bg-[var(--dashboard-chip)]/50 px-3 py-2">
-                                                    <div className="text-[10px] font-semibold tracking-[0.12em] uppercase">
-                                                        Adm No
-                                                    </div>
-                                                    <div className="mt-1 truncate text-[13px] font-medium text-[var(--dashboard-heading)]">
-                                                        {mobileStudent.admission_number || 'NA'}
-                                                    </div>
-                                                </div>
-                                                <div className="min-h-[2.75rem] rounded-[14px] bg-[var(--dashboard-chip)]/50 px-3 py-2">
-                                                    <div className="text-[10px] font-semibold tracking-[0.12em] uppercase">
-                                                        Roll No
-                                                    </div>
-                                                    <div className="mt-1 truncate text-[13px] font-medium text-[var(--dashboard-heading)]">
-                                                        {mobileStudent.class_roll_no || 'NA'}
-                                                    </div>
-                                                </div>
-                                                <div className="min-h-[2.75rem] rounded-[14px] bg-[var(--dashboard-chip)]/50 px-3 py-2">
-                                                    <div className="text-[10px] font-semibold tracking-[0.12em] uppercase">
-                                                        Class
-                                                    </div>
-                                                    <div className="mt-1 truncate text-[13px] font-medium text-[var(--dashboard-heading)]">
-                                                        {[mobileStudent.class_name, mobileStudent.section].filter(Boolean).join(' - ') || 'Unassigned'}
-                                                    </div>
-                                                </div>
-                                                <div className="min-h-[2.75rem] rounded-[14px] bg-[var(--dashboard-chip)]/50 px-3 py-2">
-                                                    <div className="text-[10px] font-semibold tracking-[0.12em] uppercase">
-                                                        Father
-                                                    </div>
-                                                    <div className="mt-1 truncate text-[13px] font-medium text-[var(--dashboard-heading)]">
-                                                        {mobileStudent.father_name || 'NA'}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div className="space-y-3">
-                                            <div className="w-full">
-                                                <label className="mb-1.5 block text-sm font-semibold text-[var(--dashboard-heading)]">
-                                                    Progression Status
-                                                </label>
-                                                <select
-                                                    className={`${mobileInputClassName} w-full appearance-none`}
-                                                    value={mobileStudent.udise_progression_status ?? ''}
-                                                    onChange={(event) => {
-                                                        const value = event.target.value === '' ? null : Number(event.target.value);
-                                                        updateRow(mobileStudent.id, 'udise_progression_status', value);
-                                                        queueSave(mobileStudent.id, 150);
-                                                    }}
-                                                >
-                                                    <option value="">Select</option>
-                                                    {options.progression_statuses.map((option) => (
-                                                        <option key={option.value} value={option.value}>
-                                                            {option.label}
-                                                        </option>
-                                                    ))}
-                                                </select>
-                                            </div>
-
-                                            <div className="w-full">
-                                                <label className="mb-1.5 block text-sm font-semibold text-[var(--dashboard-heading)]">
-                                                    Marks in Percentage (%)
-                                                </label>
-                                                <input
-                                                    className={`${mobileInputClassName} w-full`}
-                                                    type="text"
-                                                    inputMode="numeric"
-                                                    maxLength={3}
-                                                    value={mobileStudent.udise_marks_percentage ?? ''}
-                                                    onChange={(event) => {
-                                                        const sanitized = event.target.value.replace(/\D/g, '').slice(0, 3);
-                                                        updateRow(
-                                                            mobileStudent.id,
-                                                            'udise_marks_percentage',
-                                                            sanitized === '' ? null : Number(sanitized),
-                                                        );
-                                                        queueSave(mobileStudent.id, 650);
-                                                    }}
-                                                />
-                                            </div>
-
-                                            <div className="w-full">
-                                                <label className="mb-1.5 block text-sm font-semibold text-[var(--dashboard-heading)]">
-                                                    No. of Days School attended
-                                                </label>
-                                                <input
-                                                    className={`${mobileInputClassName} w-full`}
-                                                    type="text"
-                                                    inputMode="numeric"
-                                                    maxLength={3}
-                                                    value={mobileStudent.udise_days_attended ?? ''}
-                                                    onChange={(event) => {
-                                                        const sanitized = event.target.value.replace(/\D/g, '').slice(0, 3);
-                                                        updateRow(
-                                                            mobileStudent.id,
-                                                            'udise_days_attended',
-                                                            sanitized === '' ? null : Number(sanitized),
-                                                        );
-                                                        queueSave(mobileStudent.id, 650);
-                                                    }}
-                                                />
-                                            </div>
-
-                                            <div className="w-full">
-                                                <label className="mb-1.5 block text-sm font-semibold text-[var(--dashboard-heading)]">
-                                                    Schooling Status (2026-27)
-                                                </label>
-                                                <select
-                                                    className={`${mobileInputClassName} w-full appearance-none`}
-                                                    value={mobileStudent.udise_schooling_status ?? ''}
-                                                    onChange={(event) => {
-                                                        const value = event.target.value === '' ? null : Number(event.target.value);
-                                                        updateRow(mobileStudent.id, 'udise_schooling_status', value);
-                                                        queueSave(mobileStudent.id, 150);
-                                                    }}
-                                                >
-                                                    <option value="">Select</option>
-                                                    {options.schooling_statuses.map((option) => (
-                                                        <option key={option.value} value={option.value}>
-                                                            {option.label}
-                                                        </option>
-                                                    ))}
-                                                </select>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                            <MobileStudentCard
+                                student={mobileStudent}
+                                studentIndex={mobileIndex + 1}
+                                totalStudents={rows.length}
+                                saveState={saveStates[mobileStudent.id]}
+                                errors={mobileStudentErrors}
+                                options={options}
+                                onPrevious={goToPreviousStudent}
+                                onNext={goToNextStudent}
+                                onFieldChange={handleFieldChange}
+                                statusClassName={statusClassName}
+                            />
                         ) : null}
 
                         <div className="hidden overflow-x-auto rounded-[20px] border border-[var(--dashboard-line)] md:block">
@@ -862,102 +1189,14 @@ setTimeout(updateStudents, 3000);
                                 </thead>
                                 <tbody className="divide-y divide-[var(--dashboard-line)]">
                                     {rows.map((student) => (
-                                        <tr key={student.id}>
-                                            <td className="px-4 py-4 align-top">
-                                                <div className="font-semibold text-[var(--dashboard-heading)]">
-                                                    {student.name}
-                                                </div>
-                                                <div className="mt-1 text-xs text-[var(--dashboard-muted)]">
-                                                    Adm No: {student.admission_number || 'NA'}
-                                                </div>
-                                                <div className="mt-1 text-xs text-[var(--dashboard-muted)]">
-                                                    Class: {[student.class_name, student.section].filter(Boolean).join(' - ') || 'Unassigned'}
-                                                </div>
-                                                <div className="mt-1 text-xs text-[var(--dashboard-muted)]">
-                                                    Roll No: {student.class_roll_no || 'NA'}
-                                                </div>
-                                                <div className="mt-1 text-xs text-[var(--dashboard-muted)]">
-                                                    Father: {student.father_name || 'NA'}
-                                                </div>
-                                            </td>
-                                            <td className="px-4 py-4 align-top">
-                                                <select
-                                                    className={`${inputClassName} min-w-[16rem]`}
-                                                    value={student.udise_progression_status ?? ''}
-                                                    onChange={(event) => {
-                                                        const value = event.target.value === '' ? null : Number(event.target.value);
-                                                        updateRow(student.id, 'udise_progression_status', value);
-                                                        queueSave(student.id, 150);
-                                                    }}
-                                                >
-                                                    <option value="">Select</option>
-                                                    {options.progression_statuses.map((option) => (
-                                                        <option key={option.value} value={option.value}>
-                                                            {option.label}
-                                                        </option>
-                                                    ))}
-                                                </select>
-                                            </td>
-                                            <td className="px-4 py-4 align-top">
-                                                <input
-                                                    className={`${inputClassName} w-28`}
-                                                    type="text"
-                                                    inputMode="numeric"
-                                                    maxLength={3}
-                                                    value={student.udise_marks_percentage ?? ''}
-                                                    onChange={(event) => {
-                                                        const sanitized = event.target.value.replace(/\D/g, '').slice(0, 3);
-                                                        updateRow(
-                                                            student.id,
-                                                            'udise_marks_percentage',
-                                                            sanitized === '' ? null : Number(sanitized),
-                                                        );
-                                                        queueSave(student.id, 650);
-                                                    }}
-                                                />
-                                            </td>
-                                            <td className="px-4 py-4 align-top">
-                                                <input
-                                                    className={`${inputClassName} w-28`}
-                                                    type="text"
-                                                    inputMode="numeric"
-                                                    maxLength={3}
-                                                    value={student.udise_days_attended ?? ''}
-                                                    onChange={(event) => {
-                                                        const sanitized = event.target.value.replace(/\D/g, '').slice(0, 3);
-                                                        updateRow(
-                                                            student.id,
-                                                            'udise_days_attended',
-                                                            sanitized === '' ? null : Number(sanitized),
-                                                        );
-                                                        queueSave(student.id, 650);
-                                                    }}
-                                                />
-                                            </td>
-                                            <td className="px-4 py-4 align-top">
-                                                <select
-                                                    className={`${inputClassName} min-w-[16rem]`}
-                                                    value={student.udise_schooling_status ?? ''}
-                                                    onChange={(event) => {
-                                                        const value = event.target.value === '' ? null : Number(event.target.value);
-                                                        updateRow(student.id, 'udise_schooling_status', value);
-                                                        queueSave(student.id, 150);
-                                                    }}
-                                                >
-                                                    <option value="">Select</option>
-                                                    {options.schooling_statuses.map((option) => (
-                                                        <option key={option.value} value={option.value}>
-                                                            {option.label}
-                                                        </option>
-                                                    ))}
-                                                </select>
-                                            </td>
-                                            <td className="px-4 py-4 align-top">
-                                                <div className={`text-sm font-medium ${statusClassName(saveStates[student.id])}`}>
-                                                    {saveStates[student.id]?.message || 'Idle'}
-                                                </div>
-                                            </td>
-                                        </tr>
+                                        <DesktopStudentRow
+                                            key={student.id}
+                                            student={student}
+                                            saveState={saveStates[student.id]}
+                                            options={options}
+                                            onFieldChange={handleFieldChange}
+                                            statusClassName={statusClassName}
+                                        />
                                     ))}
                                 </tbody>
                             </table>
