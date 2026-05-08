@@ -95,6 +95,8 @@ Route::middleware([
         Route::delete('gallery/manage/{galleryEvent}', [GalleryController::class, 'destroy'])->middleware('permission:tenant.gallery.manage,tenant')->name('tenant.gallery.destroy');
         Route::get('students', [StudentController::class, 'index'])->middleware('permission:tenant.students.view,tenant')->name('tenant.students.index');
         Route::get('udise', [UdiseController::class, 'index'])->middleware('permission:tenant.students.view,tenant')->name('tenant.udise.index');
+        Route::get('udise/pdf', [UdiseController::class, 'pdf'])->middleware('permission:tenant.students.view,tenant')->name('tenant.udise.pdf');
+        Route::post('udise/import', [UdiseController::class, 'import'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.udise.import');
         Route::patch('udise/students/{student}', [UdiseController::class, 'update'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.udise.students.update');
         Route::get('students/create', [StudentController::class, 'create'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.students.create');
         Route::post('students', [StudentController::class, 'store'])->middleware('role_or_permission:admin|tenant.students.manage,tenant')->name('tenant.students.store');

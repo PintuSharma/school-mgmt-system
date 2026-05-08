@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, FileUp } from 'lucide-react';
 import React from 'react';
 
 import { DashboardSection } from '@/Components/DashboardPrimitives';
@@ -42,6 +42,21 @@ type SaveState = {
     message: string;
 };
 
+type ImportState = {
+    tone: 'idle' | 'uploading' | 'success' | 'error';
+    message: string;
+};
+
+type ImportedMatch = {
+    student_id: number;
+    student_name: string;
+    udise_progression_status: number;
+    udise_marks_percentage: number;
+    udise_days_attended: number;
+    udise_schooling_status: number;
+    match_source: string;
+};
+
 type Props = {
     mode: 'tenant' | 'admin';
     title: string;
@@ -62,6 +77,8 @@ type Props = {
         schooling_statuses: StatusOption[];
     };
     index_url: string;
+    pdf_export_url?: string | null;
+    pdf_import_url?: string | null;
 };
 
 const inputClassName =
@@ -447,6 +464,8 @@ export default function UdiseIndexPage({
     students,
     options,
     index_url,
+    pdf_export_url,
+    pdf_import_url,
 }: Props) {
     const [schoolId, setSchoolId] = React.useState(filters.school_id ?? '');
     const [className, setClassName] = React.useState(filters.class_name);
@@ -458,6 +477,12 @@ export default function UdiseIndexPage({
     >({});
     const [generatedCode, setGeneratedCode] = React.useState('');
     const [copyState, setCopyState] = React.useState<'idle' | 'copied' | 'error'>('idle');
+    const [importFile, setImportFile] = React.useState<File | null>(null);
+    const [importState, setImportState] = React.useState<ImportState>({
+        tone: 'idle',
+        message: '',
+    });
+    const [importWarnings, setImportWarnings] = React.useState<string[]>([]);
     const [mobileIndex, setMobileIndex] = React.useState(0);
     const rowTimers = React.useRef<Record<number, number>>({});
     const rowSaveClearTimers = React.useRef<Record<number, number>>({});
@@ -474,6 +499,12 @@ export default function UdiseIndexPage({
         setMobileIndex(0);
         setGeneratedCode('');
         setCopyState('idle');
+        setImportFile(null);
+        setImportState({
+            tone: 'idle',
+            message: '',
+        });
+        setImportWarnings([]);
     }, [filters.class_name, filters.school_id, filters.section, students]);
 
     React.useEffect(() => {
@@ -1013,6 +1044,118 @@ setTimeout(updateStudents, 3000);
         }, 1800);
     };
 
+    const applyImportedMatches = React.useCallback((matches: ImportedMatch[]) => {
+        if (matches.length === 0) {
+            return;
+        }
+
+        const matchesByStudentId = new Map(matches.map((match) => [match.student_id, match]));
+        const matchedIds = matches.map((match) => match.student_id);
+
+        setRows((currentRows) => {
+            const nextRows = currentRows.map((row) => {
+                const match = matchesByStudentId.get(row.id);
+
+                if (!match) {
+                    return row;
+                }
+
+                return {
+                    ...row,
+                    udise_progression_status: match.udise_progression_status,
+                    udise_marks_percentage: match.udise_marks_percentage,
+                    udise_days_attended: match.udise_days_attended,
+                    udise_schooling_status: match.udise_schooling_status,
+                };
+            });
+
+            rowsRef.current = nextRows;
+
+            return nextRows;
+        });
+
+        setValidationErrors((current) => {
+            const nextValidationErrors = { ...current };
+
+            matchedIds.forEach((studentId) => {
+                delete nextValidationErrors[studentId];
+            });
+
+            return nextValidationErrors;
+        });
+
+        matchedIds.forEach((studentId, index) => {
+            window.setTimeout(() => {
+                void saveStudent(studentId);
+            }, index * 120);
+        });
+    }, [saveStudent]);
+
+    const handleImportPdf = async () => {
+        if (!importFile || !pdf_import_url) {
+            return;
+        }
+
+        setImportState({
+            tone: 'uploading',
+            message: 'Reading PDF and applying student values...',
+        });
+        setImportWarnings([]);
+
+        try {
+            const csrf =
+                document
+                    .querySelector('meta[name="csrf-token"]')
+                    ?.getAttribute('content') ?? '';
+
+            const formData = new FormData();
+            formData.append('_token', csrf);
+            formData.append('pdf', importFile);
+
+            const response = await fetch(pdf_import_url, {
+                method: 'POST',
+                headers: {
+                    Accept: 'application/json',
+                    'X-CSRF-TOKEN': csrf,
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: formData,
+            });
+
+            const payload = (await response.json().catch(() => null)) as
+                | {
+                      message?: string;
+                      matches?: ImportedMatch[];
+                      matched_count?: number;
+                      warnings?: string[];
+                  }
+                | null;
+
+            if (!response.ok) {
+                throw new Error(payload?.message || 'Unable to import this PDF.');
+            }
+
+            const matches = payload?.matches ?? [];
+            applyImportedMatches(matches);
+            setImportWarnings(payload?.warnings ?? []);
+            setImportState({
+                tone: 'success',
+                message:
+                    matches.length > 0
+                        ? `Imported ${payload?.matched_count ?? matches.length} student record(s).`
+                        : 'PDF was read, but no student values were matched.',
+            });
+        } catch (error) {
+            setImportState({
+                tone: 'error',
+                message:
+                    error instanceof Error
+                        ? error.message
+                        : 'Unable to import this PDF.',
+            });
+        }
+    };
+
     const mobileStudent = rows[mobileIndex];
     const mobileStudentErrors = mobileStudent
         ? (validationErrors[mobileStudent.id] ?? emptyValidationErrors)
@@ -1130,6 +1273,88 @@ setTimeout(updateStudents, 3000);
                     <div className="rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-3 py-3 text-sm text-[var(--dashboard-muted)] sm:px-4 sm:py-4">
                         Every change saves automatically. Keep the selected filters in the URL so refreshing the page shows the same student list again.
                     </div>
+                </div>
+            </DashboardSection>
+
+            <DashboardSection
+                title="PDF Import / Export"
+                subtitle="Download the current filtered list as PDF, or upload a text-based PDF to autofill the UDISE fields."
+            >
+                <div className="space-y-4">
+                    <div className="flex flex-wrap gap-3">
+                        <button
+                            type="button"
+                            className="inline-flex items-center justify-center gap-2 rounded-[16px] bg-[var(--dashboard-button)] px-6 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:pointer-events-none disabled:opacity-50"
+                            onClick={() => {
+                                if (pdf_export_url) {
+                                    window.location.assign(pdf_export_url);
+                                }
+                            }}
+                            disabled={!pdf_export_url || rows.length === 0}
+                        >
+                            <Download className="size-4" />
+                            Download PDF
+                        </button>
+
+                        <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)] transition hover:bg-[var(--dashboard-chip)]/90">
+                            <FileUp className="size-4" />
+                            {importFile ? importFile.name : 'Choose PDF'}
+                            <input
+                                type="file"
+                                accept="application/pdf"
+                                className="hidden"
+                                onChange={(event) => {
+                                    setImportFile(event.target.files?.[0] ?? null);
+                                    setImportWarnings([]);
+                                    setImportState({
+                                        tone: 'idle',
+                                        message: '',
+                                    });
+                                }}
+                                disabled={!pdf_import_url || rows.length === 0}
+                            />
+                        </label>
+
+                        <button
+                            type="button"
+                            className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-white/90 px-6 py-3 text-sm font-semibold text-[var(--dashboard-heading)] transition hover:bg-[var(--dashboard-chip)]/70 disabled:opacity-50 dark:bg-white/5"
+                            onClick={() => {
+                                void handleImportPdf();
+                            }}
+                            disabled={!importFile || !pdf_import_url || rows.length === 0 || importState.tone === 'uploading'}
+                        >
+                            {importState.tone === 'uploading' ? 'Importing...' : 'Import PDF'}
+                        </button>
+                    </div>
+
+                    <div className="rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-4 py-4 text-sm">
+                        <p className="text-[var(--dashboard-heading)]">
+                            Best results come from text-based PDFs. PDFs exported from this page are the most reliable to re-import.
+                        </p>
+                        <p className="mt-2 text-[var(--dashboard-muted)]">
+                            Scanned image-only PDFs may not fill data correctly on this server because a full OCR engine is not installed yet.
+                        </p>
+                    </div>
+
+                    {importState.message ? (
+                        <div
+                            className={`rounded-[18px] px-4 py-3 text-sm ${
+                                importState.tone === 'error'
+                                    ? 'border border-rose-200 bg-rose-50 text-rose-700'
+                                    : importState.tone === 'success'
+                                      ? 'border border-emerald-200 bg-emerald-50 text-emerald-700'
+                                      : 'border border-amber-200 bg-amber-50 text-amber-700'
+                            }`}
+                        >
+                            {importState.message}
+                        </div>
+                    ) : null}
+
+                    {importWarnings.length > 0 ? (
+                        <div className="rounded-[18px] border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                            {importWarnings.join(' ')}
+                        </div>
+                    ) : null}
                 </div>
             </DashboardSection>
 

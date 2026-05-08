@@ -25,6 +25,8 @@ Route::middleware(['web', 'central.domain'])
     ->name('admin.')
     ->group(function () {
         Route::get('udise', [UdiseController::class, 'index'])->name('udise.index');
+        Route::get('udise/{tenant}/pdf', [UdiseController::class, 'pdf'])->name('udise.pdf');
+        Route::post('udise/{tenant}/import', [UdiseController::class, 'import'])->name('udise.import');
         Route::patch('udise/{tenant}/students/{student}', [UdiseController::class, 'update'])->name('udise.students.update');
     });
 

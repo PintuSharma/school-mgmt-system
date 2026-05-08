@@ -7,15 +7,20 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Central\Tenant as CentralTenant;
 use App\Models\Tenant\Student;
+use App\Support\UdisePdfService;
 use App\Support\UdiseStudentModule;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class UdiseController extends Controller
 {
-    public function __construct(protected UdiseStudentModule $module)
+    public function __construct(
+        protected UdiseStudentModule $module,
+        protected UdisePdfService $pdfService,
+    )
     {
     }
 
@@ -70,6 +75,22 @@ class UdiseController extends Controller
             'students' => $tenantData['students'],
             'options' => $this->module->options(),
             'index_url' => route('admin.udise.index'),
+            'pdf_export_url' => $selectedTenant
+                ? route('admin.udise.pdf', array_filter([
+                    'tenant' => $selectedTenant->id,
+                    'school_id' => $selectedTenant->id,
+                    'class_name' => $filters['class_name'] ?? null,
+                    'section' => $filters['section'] ?? null,
+                ]))
+                : null,
+            'pdf_import_url' => $selectedTenant
+                ? route('admin.udise.import', array_filter([
+                    'tenant' => $selectedTenant->id,
+                    'school_id' => $selectedTenant->id,
+                    'class_name' => $filters['class_name'] ?? null,
+                    'section' => $filters['section'] ?? null,
+                ]))
+                : null,
         ]);
     }
 
@@ -86,6 +107,60 @@ class UdiseController extends Controller
                 'student_id' => $studentModel->id,
                 'updated_at' => now()->toDateTimeString(),
             ]);
+        });
+    }
+
+    public function pdf(Request $request, CentralTenant $tenant): HttpResponse
+    {
+        return $this->withinTenant($tenant, function () use ($request) {
+            $filters = $this->module->filters($request);
+            $students = $this->module->students(
+                $filters,
+                fn (Student $student): string => route('admin.udise.students.update', [
+                    'tenant' => $request->route('tenant'),
+                    'student' => $student->id,
+                ]),
+            );
+
+            $pdf = $this->pdfService->generatePdf(
+                $students,
+                $filters,
+                'UDISE Student Module',
+                'Filtered student data export for UDISE review and import.',
+            );
+
+            return response($pdf, 200, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'attachment; filename="udise-students.pdf"',
+            ]);
+        });
+    }
+
+    public function import(Request $request, CentralTenant $tenant): JsonResponse
+    {
+        return $this->withinTenant($tenant, function () use ($request) {
+            $validated = $request->validate([
+                'pdf' => ['required', 'file', 'mimes:pdf', 'max:15360'],
+            ]);
+
+            $filters = $this->module->filters($request);
+            $students = $this->module->students(
+                $filters,
+                fn (Student $student): string => route('admin.udise.students.update', [
+                    'tenant' => $request->route('tenant'),
+                    'student' => $student->id,
+                ]),
+            );
+
+            if ($students === []) {
+                return response()->json([
+                    'message' => 'No student records are loaded for the selected filters.',
+                ], 422);
+            }
+
+            return response()->json(
+                $this->pdfService->importFromPdf($validated['pdf'], $students),
+            );
         });
     }
 
