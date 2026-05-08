@@ -1,7 +1,7 @@
+import CentralCard from '@/components/central-site/card';
 import SiteLayout from '@/components/central-site/site-layout';
 import { moduleCards } from '@/components/central-site/site-content';
 import type { SharedCentralPageProps } from '@/components/central-site/site-types';
-import { Card } from '@/components/ui/card';
 
 export default function ModulesPage(props: SharedCentralPageProps) {
     return (
@@ -14,21 +14,24 @@ export default function ModulesPage(props: SharedCentralPageProps) {
             <section className="mx-auto max-w-7xl px-5 py-6 md:px-6 md:py-10">
                 <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                     {moduleCards.map((item) => (
-                        <Card key={item.title} className="central-soft-card">
+                        <CentralCard
+                            key={item.title}
+                            className="central-soft-card"
+                        >
                             <h2 className="font-[Sora] text-xl font-semibold text-slate-950">
                                 {item.title}
                             </h2>
                             <p className="mt-3 text-sm leading-7 text-slate-600">
                                 {item.description}
                             </p>
-                        </Card>
+                        </CentralCard>
                     ))}
                 </div>
             </section>
 
             <section className="mx-auto max-w-7xl px-5 py-8 md:px-6 md:py-12">
                 <div className="grid gap-6 lg:grid-cols-[0.98fr_1.02fr]">
-                    <Card className="central-panel">
+                    <CentralCard className="central-panel">
                         <div className="central-section-kicker">Operational flow</div>
                         <h2 className="mt-4 font-[Sora] text-3xl font-semibold text-slate-950">
                             The public site now explains the product in the order a real buyer thinks about it.
@@ -53,9 +56,9 @@ export default function ModulesPage(props: SharedCentralPageProps) {
                                 </div>
                             ))}
                         </div>
-                    </Card>
+                    </CentralCard>
 
-                    <Card className="central-panel bg-[linear-gradient(135deg,#eff6ff_0%,#fff7ed_55%,#f8fafc_100%)]">
+                    <CentralCard className="central-panel bg-[linear-gradient(135deg,#eff6ff_0%,#fff7ed_55%,#f8fafc_100%)]">
                         <div className="central-section-kicker">Plan preview</div>
                         <h2 className="mt-4 font-[Sora] text-3xl font-semibold text-slate-950">
                             Active plans can now be surfaced inside a stronger presentation layer.
@@ -89,7 +92,7 @@ export default function ModulesPage(props: SharedCentralPageProps) {
                                 </div>
                             ))}
                         </div>
-                    </Card>
+                    </CentralCard>
                 </div>
             </section>
         </SiteLayout>

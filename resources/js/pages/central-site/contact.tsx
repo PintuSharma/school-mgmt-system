@@ -1,8 +1,8 @@
+import CentralCard from '@/components/central-site/card';
 import SiteLayout from '@/components/central-site/site-layout';
 import { contactChannels } from '@/components/central-site/site-content';
 import type { SharedCentralPageProps } from '@/components/central-site/site-types';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Link } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
 
@@ -17,7 +17,10 @@ export default function ContactPage(props: SharedCentralPageProps) {
             <section className="mx-auto max-w-7xl px-5 py-6 md:px-6 md:py-10">
                 <div className="grid gap-5 md:grid-cols-3">
                     {contactChannels.map((channel) => (
-                        <Card key={channel.title} className="central-soft-card">
+                        <CentralCard
+                            key={channel.title}
+                            className="central-soft-card"
+                        >
                             <h2 className="font-[Sora] text-2xl font-semibold text-slate-950">
                                 {channel.title}
                             </h2>
@@ -35,14 +38,14 @@ export default function ContactPage(props: SharedCentralPageProps) {
                                     </Link>
                                 </Button>
                             </div>
-                        </Card>
+                        </CentralCard>
                     ))}
                 </div>
             </section>
 
             <section className="mx-auto max-w-7xl px-5 py-8 md:px-6 md:py-12">
                 <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
-                    <Card className="central-panel">
+                    <CentralCard className="central-panel">
                         <div className="central-section-kicker">Recommended flow</div>
                         <h2 className="mt-4 font-[Sora] text-3xl font-semibold text-slate-950">
                             A simple path from interest to rollout.
@@ -66,9 +69,9 @@ export default function ContactPage(props: SharedCentralPageProps) {
                                 </div>
                             ))}
                         </div>
-                    </Card>
+                    </CentralCard>
 
-                    <Card className="central-panel bg-[linear-gradient(150deg,#0f172a_0%,#1e3a8a_52%,#f97316_140%)] text-white">
+                    <CentralCard className="central-panel bg-[linear-gradient(150deg,#0f172a_0%,#1e3a8a_52%,#f97316_140%)] text-white">
                         <div className="central-section-kicker text-orange-300">
                             Why this page exists
                         </div>
@@ -81,7 +84,7 @@ export default function ContactPage(props: SharedCentralPageProps) {
                         <div className="mt-8 rounded-[28px] bg-white/10 px-6 py-6 text-sm leading-7 text-white/80">
                             The result is a superadmin frontend that feels more complete, more intentional, and easier to trust at first glance.
                         </div>
-                    </Card>
+                    </CentralCard>
                 </div>
             </section>
         </SiteLayout>

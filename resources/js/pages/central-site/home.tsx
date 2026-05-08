@@ -1,3 +1,4 @@
+import CentralCard from '@/components/central-site/card';
 import SiteLayout from '@/components/central-site/site-layout';
 import {
     heroTags,
@@ -10,7 +11,6 @@ import type {
 } from '@/components/central-site/site-types';
 import TestimonialCarousel from '@/components/central-site/testimonial-carousel';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
 import {
@@ -59,7 +59,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
         >
             <section className="mx-auto max-w-7xl px-5 py-6 md:px-6 md:py-10">
                 <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
-                    <Card className="central-panel central-fade-up">
+                    <CentralCard className="central-panel central-fade-up">
                         <div className="central-section-kicker">
                             Why this matters
                         </div>
@@ -92,11 +92,11 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                                 </Link>
                             </Button>
                         </div>
-                    </Card>
+                    </CentralCard>
 
                     <div className="grid gap-4 sm:grid-cols-3">
                         {storyCards.map((item, index) => (
-                            <Card
+                            <CentralCard
                                 key={item.title}
                                 className="central-soft-card central-fade-up"
                                 style={{ animationDelay: `${index * 110}ms` }}
@@ -116,7 +116,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                                 <p className="mt-3 text-sm leading-7 text-slate-600">
                                     {item.description}
                                 </p>
-                            </Card>
+                            </CentralCard>
                         ))}
                     </div>
                 </div>
@@ -144,7 +144,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
 
                 <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                     {moduleCards.slice(0, 6).map((item, index) => (
-                        <Card
+                        <CentralCard
                             key={item.title}
                             className="central-soft-card central-fade-up"
                             style={{ animationDelay: `${index * 90}ms` }}
@@ -155,7 +155,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                             <p className="mt-3 text-sm leading-7 text-slate-600">
                                 {item.description}
                             </p>
-                        </Card>
+                        </CentralCard>
                     ))}
                 </div>
             </section>
@@ -171,7 +171,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
 
             <section className="mx-auto max-w-7xl px-5 py-6 md:px-6 md:py-10">
                 <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
-                    <Card className="central-panel">
+                    <CentralCard className="central-panel">
                         <div className="central-section-kicker">
                             Pricing Preview
                         </div>
@@ -239,9 +239,9 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                                 </Link>
                             </Button>
                         </div>
-                    </Card>
+                    </CentralCard>
 
-                    <Card className="central-panel !border-white/10 !bg-[linear-gradient(180deg,rgba(15,23,42,0.96)_0%,rgba(30,41,59,0.96)_100%)] text-white">
+                    <CentralCard className="central-panel !border-white/10 !bg-[linear-gradient(180deg,rgba(15,23,42,0.96)_0%,rgba(30,41,59,0.96)_100%)] text-white">
                         <div className="central-section-kicker text-orange-300">
                             Pricing notes
                         </div>
@@ -288,7 +288,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                                 </Link>
                             </Button>
                         </div>
-                    </Card>
+                    </CentralCard>
                 </div>
             </section>
 
@@ -323,7 +323,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
 
 function BlogCard({ post }: { post: BlogPreview }) {
     return (
-        <Card className="central-soft-card overflow-hidden p-0">
+        <CentralCard className="central-soft-card overflow-hidden p-0">
             <div
                 className="h-48"
                 style={{
@@ -347,6 +347,6 @@ function BlogCard({ post }: { post: BlogPreview }) {
                     {post.author}
                 </div>
             </div>
-        </Card>
+        </CentralCard>
     );
 }

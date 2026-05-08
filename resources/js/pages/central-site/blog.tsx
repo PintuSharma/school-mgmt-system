@@ -1,9 +1,9 @@
+import CentralCard from '@/components/central-site/card';
 import SiteLayout from '@/components/central-site/site-layout';
 import type {
     BlogPreview,
     SharedCentralPageProps,
 } from '@/components/central-site/site-types';
-import { Card } from '@/components/ui/card';
 
 export default function BlogPage(props: SharedCentralPageProps) {
     const [featured, ...posts] = props.recentBlogs;
@@ -17,7 +17,7 @@ export default function BlogPage(props: SharedCentralPageProps) {
         >
             {featured && (
                 <section className="mx-auto max-w-7xl px-5 py-6 md:px-6 md:py-10">
-                    <Card className="overflow-hidden rounded-[36px] border-white/70 bg-white/85 p-0 shadow-[0_28px_80px_rgba(15,23,42,0.12)] backdrop-blur">
+                    <CentralCard className="overflow-hidden rounded-[36px] border border-white/70 bg-white/85 p-0 shadow-[0_28px_80px_rgba(15,23,42,0.12)] backdrop-blur">
                         <div className="grid gap-0 lg:grid-cols-[1.05fr_0.95fr]">
                             <div
                                 className="min-h-[320px]"
@@ -46,7 +46,7 @@ export default function BlogPage(props: SharedCentralPageProps) {
                                 </div>
                             </div>
                         </div>
-                    </Card>
+                    </CentralCard>
                 </section>
             )}
 
@@ -63,7 +63,7 @@ export default function BlogPage(props: SharedCentralPageProps) {
 
 function BlogCard({ post }: { post: BlogPreview }) {
     return (
-        <Card className="central-soft-card overflow-hidden p-0">
+        <CentralCard className="central-soft-card overflow-hidden p-0">
             <div
                 className="h-52"
                 style={{
@@ -87,6 +87,6 @@ function BlogCard({ post }: { post: BlogPreview }) {
                     {post.author}
                 </div>
             </div>
-        </Card>
+        </CentralCard>
     );
 }

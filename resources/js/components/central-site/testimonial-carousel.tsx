@@ -1,5 +1,5 @@
+import CentralCard from '@/components/central-site/card';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { ArrowLeft, ArrowRight, Sparkles, Star } from 'lucide-react';
 import * as React from 'react';
@@ -57,7 +57,7 @@ export default function TestimonialCarousel({
 
     return (
         <div className="grid gap-6 lg:grid-cols-[0.82fr_1.18fr]">
-            <Card className="central-panel overflow-hidden !border-white/12 !bg-[linear-gradient(165deg,rgba(15,23,42,0.98)_0%,rgba(30,41,59,0.98)_52%,rgba(29,78,216,0.94)_100%)] text-white shadow-[0_32px_70px_rgba(15,23,42,0.22)]">
+            <CentralCard className="central-panel overflow-hidden !border-white/12 !bg-[linear-gradient(165deg,rgba(15,23,42,0.98)_0%,rgba(30,41,59,0.98)_52%,rgba(29,78,216,0.94)_100%)] text-white shadow-[0_32px_70px_rgba(15,23,42,0.22)]">
                 <div className="central-section-kicker text-orange-300">
                     Trusted by schools
                 </div>
@@ -129,9 +129,9 @@ export default function TestimonialCarousel({
                         </Button>
                     </div>
                 ) : null}
-            </Card>
+            </CentralCard>
 
-            <Card className="central-panel overflow-hidden border border-white/70 bg-white/88 shadow-[0_26px_64px_rgba(15,23,42,0.12)]">
+            <CentralCard className="central-panel overflow-hidden border border-white/70 bg-white/88 shadow-[0_26px_64px_rgba(15,23,42,0.12)]">
                 <div className="flex flex-wrap items-start justify-between gap-5">
                     <div className="flex items-center gap-4">
                         {activeTestimonial.schoolLogoUrl ? (
@@ -223,7 +223,7 @@ export default function TestimonialCarousel({
                         ))}
                     </div>
                 ) : null}
-            </Card>
+            </CentralCard>
         </div>
     );
 }

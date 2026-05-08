@@ -1,7 +1,7 @@
+import CentralCard from '@/components/central-site/card';
 import SiteLayout from '@/components/central-site/site-layout';
 import type { SharedCentralPageProps } from '@/components/central-site/site-types';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Link } from '@inertiajs/react';
 import {
     ArrowRight,
@@ -54,7 +54,7 @@ export default function PricingPage(props: SharedCentralPageProps) {
             <section className="mx-auto max-w-7xl px-5 py-6 md:px-6 md:py-10">
                 <div className="grid gap-5 xl:grid-cols-3">
                     {props.plans.map((plan, index) => (
-                        <Card
+                        <CentralCard
                             key={plan.slug}
                             className={`relative overflow-hidden p-0 ${
                                 index === 1
@@ -199,14 +199,14 @@ export default function PricingPage(props: SharedCentralPageProps) {
                                     </Link>
                                 </Button>
                             </div>
-                        </Card>
+                        </CentralCard>
                     ))}
                 </div>
             </section>
 
             <section className="mx-auto max-w-7xl px-5 py-6 md:px-6 md:py-10">
                 <div className="grid gap-6 lg:grid-cols-[0.92fr_1.08fr]">
-                    <Card className="central-panel bg-[linear-gradient(145deg,#fff7ed_0%,#ffffff_45%,#eff6ff_100%)]">
+                    <CentralCard className="central-panel bg-[linear-gradient(145deg,#fff7ed_0%,#ffffff_45%,#eff6ff_100%)]">
                         <div className="central-section-kicker">
                             How to choose
                         </div>
@@ -228,9 +228,9 @@ export default function PricingPage(props: SharedCentralPageProps) {
                                 </div>
                             ))}
                         </div>
-                    </Card>
+                    </CentralCard>
 
-                    <Card className="central-panel bg-[linear-gradient(180deg,rgba(15,23,42,0.96)_0%,rgba(30,41,59,0.96)_100%)] text-white">
+                    <CentralCard className="central-panel bg-[linear-gradient(180deg,rgba(15,23,42,0.96)_0%,rgba(30,41,59,0.96)_100%)] text-white">
                         <div className="central-section-kicker text-orange-300">
                             What’s included
                         </div>
@@ -274,7 +274,7 @@ export default function PricingPage(props: SharedCentralPageProps) {
                                 <Link href="/contact">Talk to the Team</Link>
                             </Button>
                         </div>
-                    </Card>
+                    </CentralCard>
                 </div>
             </section>
         </SiteLayout>

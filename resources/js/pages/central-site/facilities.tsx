@@ -1,7 +1,7 @@
+import CentralCard from '@/components/central-site/card';
 import SiteLayout from '@/components/central-site/site-layout';
 import { facilityCards } from '@/components/central-site/site-content';
 import type { SharedCentralPageProps } from '@/components/central-site/site-types';
-import { Card } from '@/components/ui/card';
 import { MonitorPlay, PanelsTopLeft, ShieldEllipsis } from 'lucide-react';
 
 export default function FacilitiesPage(props: SharedCentralPageProps) {
@@ -15,7 +15,10 @@ export default function FacilitiesPage(props: SharedCentralPageProps) {
             <section className="mx-auto max-w-7xl px-5 py-6 md:px-6 md:py-10">
                 <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
                     {facilityCards.map((item, index) => (
-                        <Card key={item.title} className="central-soft-card">
+                        <CentralCard
+                            key={item.title}
+                            className="central-soft-card"
+                        >
                             <span className="inline-flex rounded-full bg-slate-950 p-3 text-white">
                                 {index === 0 ? (
                                     <MonitorPlay className="size-4" />
@@ -31,14 +34,14 @@ export default function FacilitiesPage(props: SharedCentralPageProps) {
                             <p className="mt-3 text-sm leading-7 text-slate-600">
                                 {item.description}
                             </p>
-                        </Card>
+                        </CentralCard>
                     ))}
                 </div>
             </section>
 
             <section className="mx-auto max-w-7xl px-5 py-8 md:px-6 md:py-12">
                 <div className="grid gap-6 lg:grid-cols-[1.02fr_0.98fr]">
-                    <Card className="central-panel">
+                    <CentralCard className="central-panel">
                         <div className="central-section-kicker">Visual system</div>
                         <h2 className="mt-4 font-[Sora] text-3xl font-semibold text-slate-950">
                             A warmer palette, stronger font pairing, and motion that feels deliberate.
@@ -58,9 +61,9 @@ export default function FacilitiesPage(props: SharedCentralPageProps) {
                                 </div>
                             ))}
                         </div>
-                    </Card>
+                    </CentralCard>
 
-                    <Card className="central-panel bg-[linear-gradient(160deg,#0f172a_0%,#1e3a8a_50%,#0f766e_100%)] text-white">
+                    <CentralCard className="central-panel bg-[linear-gradient(160deg,#0f172a_0%,#1e3a8a_50%,#0f766e_100%)] text-white">
                         <div className="central-section-kicker text-orange-300">
                             Navigation
                         </div>
@@ -82,7 +85,7 @@ export default function FacilitiesPage(props: SharedCentralPageProps) {
                                 ),
                             )}
                         </div>
-                    </Card>
+                    </CentralCard>
                 </div>
             </section>
         </SiteLayout>
