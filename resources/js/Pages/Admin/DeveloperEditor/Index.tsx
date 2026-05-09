@@ -10,6 +10,7 @@ import {
     Folder,
     FolderOpen,
     Palette,
+    LogOut,
     Save,
     Search,
     Upload,
@@ -390,8 +391,16 @@ export default function DeveloperEditorIndex({
 
     return (
         <div className="min-h-screen bg-[#0d1117] text-slate-100">
-            <div className="border-b border-slate-800 bg-[#111827] px-5 py-2 text-xs text-slate-400">
-                File Edit Selection View Go Run Terminal Help
+            <div className="flex items-center justify-between border-b border-slate-800 bg-[#111827] px-5 py-2 text-xs text-slate-400">
+                <div>File Edit Selection View Go Run Terminal Help</div>
+                <button
+                    type="button"
+                    onClick={() => router.post('/admin/logout')}
+                    className="inline-flex items-center gap-2 rounded-[8px] border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800"
+                >
+                    <LogOut className="h-3.5 w-3.5" />
+                    Logout
+                </button>
             </div>
 
             <div className="flex min-h-[calc(100vh-33px)] gap-3 p-3">
