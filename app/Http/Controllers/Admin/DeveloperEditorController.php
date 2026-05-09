@@ -1,0 +1,102 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Support\DeveloperEditor;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+use Throwable;
+
+class DeveloperEditorController extends Controller
+{
+    public function index(Request $request, DeveloperEditor $editor): Response
+    {
+        $files = $editor->listFiles();
+        $requestedPath = trim((string) $request->query('path'));
+        $selectedPath = $requestedPath !== '' ? $requestedPath : ($files[0]['path'] ?? null);
+        $selectedFile = null;
+        $selectionError = null;
+
+        if ($selectedPath !== null) {
+            try {
+                $selectedFile = $editor->readFile($selectedPath);
+            } catch (Throwable $exception) {
+                $selectionError = $exception->getMessage();
+            }
+        }
+
+        return Inertia::render('Admin/DeveloperEditor/Index', [
+            'allowedRoots' => $editor->allowedRoots(),
+            'files' => $files,
+            'selectedFile' => $selectedFile,
+            'git' => $editor->gitSnapshot($selectedFile['path'] ?? null),
+            'selectionError' => $selectionError,
+            'suggestedUploadDirectory' => $selectedFile && str_starts_with($selectedFile['path'], 'public/')
+                ? trim(dirname(str_replace('\\', '/', $selectedFile['path'])), './')
+                : 'public/demo/developer-assets',
+        ]);
+    }
+
+    public function updateFile(Request $request, DeveloperEditor $editor): RedirectResponse
+    {
+        $data = $request->validate([
+            'path' => ['required', 'string'],
+            'content' => ['present', 'string'],
+        ]);
+
+        try {
+            $file = $editor->saveFile($data['path'], $data['content']);
+        } catch (Throwable $exception) {
+            return redirect()
+                ->route('admin.developer-editor.index', ['path' => $data['path']])
+                ->with('error', $exception->getMessage());
+        }
+
+        return redirect()
+            ->route('admin.developer-editor.index', ['path' => $file['path']])
+            ->with('success', 'File saved. If Vite is running, frontend changes should sync automatically.');
+    }
+
+    public function uploadAsset(Request $request, DeveloperEditor $editor): RedirectResponse
+    {
+        $data = $request->validate([
+            'asset' => ['required', 'file', 'max:5120', 'mimes:png,jpg,jpeg,gif,webp,svg,css,js,ico,woff,woff2,ttf,otf'],
+            'directory' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        try {
+            $file = $editor->uploadPublicAsset($data['asset'], $data['directory'] ?? null);
+        } catch (Throwable $exception) {
+            return redirect()
+                ->route('admin.developer-editor.index')
+                ->with('error', $exception->getMessage());
+        }
+
+        return redirect()
+            ->route('admin.developer-editor.index', ['path' => $file['path']])
+            ->with('success', 'Asset uploaded to public and ready to use from the frontend.');
+    }
+
+    public function commitFile(Request $request, DeveloperEditor $editor): RedirectResponse
+    {
+        $data = $request->validate([
+            'path' => ['required', 'string'],
+            'message' => ['required', 'string', 'min:5', 'max:180'],
+        ]);
+
+        try {
+            $editor->commitFile($data['path'], $data['message']);
+        } catch (Throwable $exception) {
+            return redirect()
+                ->route('admin.developer-editor.index', ['path' => $data['path']])
+                ->with('error', $exception->getMessage());
+        }
+
+        return redirect()
+            ->route('admin.developer-editor.index', ['path' => $data['path']])
+            ->with('success', 'Git commit created for the selected file.');
+    }
+}

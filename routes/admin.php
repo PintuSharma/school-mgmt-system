@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\CommunicationSettingController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DeveloperEditorController;
 use App\Http\Controllers\Admin\BlogController;
 use App\Http\Controllers\Admin\EContentController;
 use App\Http\Controllers\Admin\FeatureController;
@@ -101,6 +102,10 @@ Route::middleware(['web', 'central.domain', 'auth'])
         Route::get('features/{feature}/edit', [FeatureController::class, 'edit'])->middleware('permission:admin.features.manage')->name('features.edit');
         Route::patch('features/{feature}', [FeatureController::class, 'update'])->middleware('permission:admin.features.manage')->name('features.update');
         Route::delete('features/{feature}', [FeatureController::class, 'destroy'])->middleware('permission:admin.features.manage')->name('features.destroy');
+        Route::get('developer-editor', [DeveloperEditorController::class, 'index'])->middleware('permission:admin.developer-editor.manage')->name('developer-editor.index');
+        Route::patch('developer-editor/file', [DeveloperEditorController::class, 'updateFile'])->middleware('permission:admin.developer-editor.manage')->name('developer-editor.file.update');
+        Route::post('developer-editor/assets', [DeveloperEditorController::class, 'uploadAsset'])->middleware('permission:admin.developer-editor.manage')->name('developer-editor.assets.store');
+        Route::post('developer-editor/commit', [DeveloperEditorController::class, 'commitFile'])->middleware('permission:admin.developer-editor.manage')->name('developer-editor.commit');
         Route::get('testimonials', [SchoolTestimonialController::class, 'index'])->middleware('permission:admin.testimonials.manage')->name('testimonials.index');
         Route::get('testimonials/create', [SchoolTestimonialController::class, 'create'])->middleware('permission:admin.testimonials.manage')->name('testimonials.create');
         Route::post('testimonials', [SchoolTestimonialController::class, 'store'])->middleware('permission:admin.testimonials.manage')->name('testimonials.store');

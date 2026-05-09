@@ -1,0 +1,365 @@
+<?php
+
+namespace App\Support;
+
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
+use InvalidArgumentException;
+use RuntimeException;
+use Symfony\Component\Process\Process;
+
+class DeveloperEditor
+{
+    /**
+     * @var array<int, string>
+     */
+    protected array $allowedRoots = [
+        'resources/js',
+        'resources/css',
+        'public',
+    ];
+
+    /**
+     * @var array<int, string>
+     */
+    protected array $editableExtensions = [
+        'ts',
+        'tsx',
+        'js',
+        'jsx',
+        'css',
+        'scss',
+        'json',
+        'php',
+        'blade.php',
+        'html',
+        'md',
+        'svg',
+        'txt',
+    ];
+
+    /**
+     * @var array<int, string>
+     */
+    protected array $imageExtensions = [
+        'png',
+        'jpg',
+        'jpeg',
+        'gif',
+        'webp',
+        'ico',
+    ];
+
+    public function allowedRoots(): array
+    {
+        return collect($this->allowedRoots)
+            ->map(fn (string $root): array => [
+                'path' => $root,
+                'label' => str($root)->replace('/', ' / ')->title()->toString(),
+            ])
+            ->values()
+            ->all();
+    }
+
+    public function listFiles(): array
+    {
+        return collect($this->allowedRoots)
+            ->flatMap(function (string $root): array {
+                $absoluteRoot = base_path($root);
+
+                if (! is_dir($absoluteRoot)) {
+                    return [];
+                }
+
+                return collect(File::allFiles($absoluteRoot))
+                    ->map(function (\SplFileInfo $file): ?array {
+                        $relativePath = str_replace('\\', '/', Str::after($file->getPathname(), base_path().DIRECTORY_SEPARATOR));
+
+                        if (! $this->isVisibleFile($relativePath)) {
+                            return null;
+                        }
+
+                        return $this->fileMetadata($relativePath, $file->getSize(), $file->getMTime());
+                    })
+                    ->filter()
+                    ->values()
+                    ->all();
+            })
+            ->sortBy('path')
+            ->values()
+            ->all();
+    }
+
+    public function readFile(string $relativePath): array
+    {
+        $absolutePath = $this->resolveExistingPath($relativePath);
+        $metadata = $this->fileMetadata(
+            $relativePath,
+            File::size($absolutePath),
+            File::lastModified($absolutePath),
+        );
+
+        if ($metadata['type'] === 'text') {
+            $metadata['content'] = File::get($absolutePath);
+        }
+
+        return $metadata;
+    }
+
+    public function saveFile(string $relativePath, string $content): array
+    {
+        $absolutePath = $this->resolveExistingPath($relativePath);
+
+        if (! $this->isEditableTextFile($relativePath)) {
+            throw new InvalidArgumentException('Only text-based frontend files can be edited here.');
+        }
+
+        File::put($absolutePath, $content);
+
+        return $this->readFile($relativePath);
+    }
+
+    public function uploadPublicAsset(UploadedFile $asset, ?string $directory = null): array
+    {
+        $relativeDirectory = $this->normalizePublicDirectory($directory);
+        $absoluteDirectory = base_path($relativeDirectory);
+
+        File::ensureDirectoryExists($absoluteDirectory);
+
+        $originalName = pathinfo($asset->getClientOriginalName(), PATHINFO_FILENAME);
+        $extension = strtolower($asset->getClientOriginalExtension() ?: $asset->extension() ?: 'bin');
+        $fileName = Str::slug($originalName) ?: 'asset';
+        $finalName = $fileName.'-'.now()->format('YmdHis').'.'.$extension;
+
+        $asset->move($absoluteDirectory, $finalName);
+
+        $storedPath = trim($relativeDirectory.'/'.$finalName, '/');
+
+        return $this->readFile($storedPath);
+    }
+
+    public function gitSnapshot(?string $relativePath = null): array
+    {
+        if (! is_dir(base_path('.git'))) {
+            return [
+                'available' => false,
+                'branch' => null,
+                'status' => [],
+            ];
+        }
+
+        $pathArgs = $relativePath ? ['--', $this->normalizeRelativePath($relativePath)] : [];
+        $branch = $this->runGit(['branch', '--show-current']);
+        $status = $this->runGit(['status', '--short', ...$pathArgs]);
+
+        return [
+            'available' => true,
+            'branch' => $branch['successful'] ? trim($branch['output']) : null,
+            'status' => $status['successful']
+                ? collect(preg_split("/\r\n|\n|\r/", trim($status['output'])))
+                    ->filter(fn (?string $line) => filled($line))
+                    ->values()
+                    ->all()
+                : [],
+        ];
+    }
+
+    public function commitFile(string $relativePath, string $message): array
+    {
+        $path = $this->normalizeRelativePath($relativePath);
+        $this->resolveExistingPath($path);
+
+        if (! is_dir(base_path('.git'))) {
+            throw new RuntimeException('Git is not available for this project.');
+        }
+
+        $this->runGitOrFail(['add', '--', $path], 'Unable to stage the selected file.');
+
+        $cachedDiff = $this->runGit(['diff', '--cached', '--name-only', '--', $path]);
+
+        if (! $cachedDiff['successful'] || trim($cachedDiff['output']) === '') {
+            throw new RuntimeException('There are no staged changes for the selected file.');
+        }
+
+        $commit = $this->runGit(['commit', '--only', '-m', $message, '--', $path]);
+
+        if (! $commit['successful']) {
+            $error = trim($commit['error'] ?: $commit['output']);
+
+            throw new RuntimeException($error !== '' ? $error : 'Git commit failed.');
+        }
+
+        return [
+            'path' => $path,
+            'output' => trim($commit['output']),
+        ];
+    }
+
+    protected function fileMetadata(string $relativePath, int $size, int $modifiedAt): array
+    {
+        $type = $this->fileType($relativePath);
+
+        return [
+            'path' => $relativePath,
+            'root' => Str::before($relativePath, '/'),
+            'name' => basename($relativePath),
+            'directory' => Str::beforeLast($relativePath, '/'),
+            'size' => $size,
+            'modified_at' => $modifiedAt,
+            'type' => $type,
+            'editable' => $type === 'text',
+            'language' => $this->languageFor($relativePath),
+            'public_url' => str_starts_with($relativePath, 'public/')
+                ? '/'.Str::after($relativePath, 'public/')
+                : null,
+        ];
+    }
+
+    protected function fileType(string $relativePath): string
+    {
+        if ($this->isEditableTextFile($relativePath)) {
+            return 'text';
+        }
+
+        return in_array($this->extension($relativePath), $this->imageExtensions, true)
+            ? 'image'
+            : 'binary';
+    }
+
+    protected function isVisibleFile(string $relativePath): bool
+    {
+        return $this->isEditableTextFile($relativePath)
+            || in_array($this->extension($relativePath), $this->imageExtensions, true);
+    }
+
+    protected function isEditableTextFile(string $relativePath): bool
+    {
+        $normalizedPath = $this->normalizeRelativePath($relativePath);
+
+        return Str::endsWith($normalizedPath, '.blade.php')
+            || in_array($this->extension($normalizedPath), $this->editableExtensions, true);
+    }
+
+    protected function extension(string $relativePath): string
+    {
+        $normalizedPath = $this->normalizeRelativePath($relativePath);
+
+        return Str::endsWith($normalizedPath, '.blade.php')
+            ? 'blade.php'
+            : strtolower(pathinfo($normalizedPath, PATHINFO_EXTENSION));
+    }
+
+    protected function languageFor(string $relativePath): string
+    {
+        return match ($this->extension($relativePath)) {
+            'ts', 'tsx' => 'typescript',
+            'js', 'jsx' => 'javascript',
+            'css', 'scss' => 'css',
+            'json' => 'json',
+            'php', 'blade.php' => 'php',
+            'html' => 'html',
+            'md' => 'markdown',
+            'svg' => 'xml',
+            default => 'plaintext',
+        };
+    }
+
+    protected function resolveExistingPath(string $relativePath): string
+    {
+        $normalizedPath = $this->normalizeRelativePath($relativePath);
+        $root = $this->matchingRoot($normalizedPath);
+
+        if ($root === null) {
+            throw new InvalidArgumentException('This path is outside the allowed developer editor roots.');
+        }
+
+        $absolutePath = base_path($normalizedPath);
+        $realPath = realpath($absolutePath);
+        $realRoot = realpath(base_path($root));
+
+        if ($realPath === false || $realRoot === false || ! str_starts_with($realPath, $realRoot)) {
+            throw new InvalidArgumentException('The requested file could not be resolved safely.');
+        }
+
+        if (! is_file($realPath)) {
+            throw new InvalidArgumentException('The requested path is not a file.');
+        }
+
+        return $realPath;
+    }
+
+    protected function normalizePublicDirectory(?string $directory): string
+    {
+        $trimmed = trim((string) $directory);
+        $relativePath = 'public';
+
+        if ($trimmed !== '') {
+            $sanitized = trim(str_replace('\\', '/', $trimmed), '/');
+
+            if (str_contains($sanitized, '..')) {
+                throw new InvalidArgumentException('Asset directory traversal is not allowed.');
+            }
+
+            $relativePath .= '/'.$sanitized;
+        }
+
+        if (! str_starts_with($relativePath, 'public')) {
+            throw new InvalidArgumentException('Assets can only be uploaded inside the public directory.');
+        }
+
+        return $relativePath;
+    }
+
+    protected function normalizeRelativePath(string $relativePath): string
+    {
+        $normalizedPath = trim(str_replace('\\', '/', $relativePath));
+        $normalizedPath = ltrim($normalizedPath, '/');
+
+        if ($normalizedPath === '' || str_contains($normalizedPath, '..')) {
+            throw new InvalidArgumentException('Invalid file path.');
+        }
+
+        return $normalizedPath;
+    }
+
+    protected function matchingRoot(string $relativePath): ?string
+    {
+        foreach ($this->allowedRoots as $root) {
+            if ($relativePath === $root || str_starts_with($relativePath, $root.'/')) {
+                return $root;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return array{successful: bool, output: string, error: string, exit_code: int}
+     */
+    protected function runGit(array $arguments): array
+    {
+        $process = new Process(['git', ...$arguments], base_path());
+        $process->run();
+
+        return [
+            'successful' => $process->isSuccessful(),
+            'output' => $process->getOutput(),
+            'error' => $process->getErrorOutput(),
+            'exit_code' => $process->getExitCode() ?? 1,
+        ];
+    }
+
+    protected function runGitOrFail(array $arguments, string $fallbackMessage): void
+    {
+        $result = $this->runGit($arguments);
+
+        if ($result['successful']) {
+            return;
+        }
+
+        $error = trim($result['error'] ?: $result['output']);
+
+        throw new RuntimeException($error !== '' ? $error : $fallbackMessage);
+    }
+}

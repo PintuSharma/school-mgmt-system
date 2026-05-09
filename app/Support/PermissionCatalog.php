@@ -15,6 +15,7 @@ class PermissionCatalog
     {
         return [
             'admin.dashboard.view',
+            'admin.developer-editor.manage',
             'admin.tenants.view',
             'admin.tenants.manage',
             'admin.tenants.login',
@@ -41,6 +42,10 @@ class PermissionCatalog
     {
         return [
             'super-admin' => self::centralPermissions(),
+            'developer-admin' => [
+                'admin.dashboard.view',
+                'admin.developer-editor.manage',
+            ],
             'support-admin' => [
                 'admin.tenants.view',
                 'admin.tenants.login',

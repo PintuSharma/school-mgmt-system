@@ -8,6 +8,7 @@ import {
     LineChart,
     MessageSquare,
     Megaphone,
+    MonitorSmartphone,
     Settings2,
     Star,
     Tags,
@@ -68,6 +69,12 @@ const navLinks = [
         label: 'Testimonials',
         icon: Star,
         permissions: ['admin.testimonials.manage'],
+    },
+    {
+        href: '/admin/developer-editor',
+        label: 'Developer Editor',
+        icon: MonitorSmartphone,
+        permissions: ['admin.developer-editor.manage'],
     },
     {
         href: admin.features.index(),
