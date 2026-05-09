@@ -220,7 +220,13 @@ class DeveloperEditor
         $relativePath = $this->pathFromDirectoryAndName($directory, $name);
         $absolutePath = $this->resolveCreatablePath($relativePath);
 
-        File::makeDirectory($absolutePath, 0755, true);
+        if (! File::makeDirectory($absolutePath, 0755, true)) {
+            throw new RuntimeException("Unable to create folder at {$relativePath}.");
+        }
+
+        if (! is_dir($absolutePath)) {
+            throw new RuntimeException("Folder was not created at {$relativePath}.");
+        }
 
         return ['path' => $relativePath];
     }

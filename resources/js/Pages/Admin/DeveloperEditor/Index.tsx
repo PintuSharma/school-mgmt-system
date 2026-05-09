@@ -220,6 +220,51 @@ function buildFileTree(
     return sortNodes(roots);
 }
 
+function filterFileTree(
+    nodes: FileTreeNode[],
+    term: string,
+): FileTreeNode[] {
+    if (term === '') {
+        return nodes;
+    }
+
+    return nodes.flatMap((node) => {
+        const matchesNode = node.path.toLowerCase().includes(term)
+            || node.name.toLowerCase().includes(term);
+
+        if (node.type === 'file') {
+            return matchesNode ? [node] : [];
+        }
+
+        if (matchesNode) {
+            return [node];
+        }
+
+        const filteredChildren = filterFileTree(node.children, term);
+
+        if (filteredChildren.length === 0) {
+            return [];
+        }
+
+        return [
+            {
+                ...node,
+                children: filteredChildren,
+            },
+        ];
+    });
+}
+
+function countFilesInTree(nodes: FileTreeNode[]): number {
+    return nodes.reduce((count, node) => {
+        if (node.type === 'file') {
+            return count + 1;
+        }
+
+        return count + countFilesInTree(node.children);
+    }, 0);
+}
+
 function collectExpandedPaths(path?: string | null): string[] {
     if (!path) {
         return [];
@@ -393,19 +438,21 @@ export default function DeveloperEditorIndex({
         setSearchMode(search.mode);
     }, [search.mode, search.query]);
 
-    const filteredFiles = React.useMemo(() => {
-        const term = explorerFilter.trim().toLowerCase();
-
-        if (term === '') {
-            return files;
-        }
-
-        return files.filter((file) => file.path.toLowerCase().includes(term));
-    }, [explorerFilter, files]);
+    const normalizedExplorerFilter = explorerFilter.trim().toLowerCase();
 
     const fileTree = React.useMemo(
-        () => buildFileTree(filteredFiles, directories),
-        [directories, filteredFiles],
+        () => buildFileTree(files, directories),
+        [directories, files],
+    );
+
+    const visibleFileTree = React.useMemo(
+        () => filterFileTree(fileTree, normalizedExplorerFilter),
+        [fileTree, normalizedExplorerFilter],
+    );
+
+    const visibleFileCount = React.useMemo(
+        () => countFilesInTree(visibleFileTree),
+        [visibleFileTree],
     );
 
     const canUndo = historyState.index > 0;
@@ -524,17 +571,45 @@ export default function DeveloperEditorIndex({
     }, [searchMode, searchQuery, selectedTargetPath]);
 
     const runCreate = React.useCallback(() => {
-        const createdPath = [createForm.data.directory, createForm.data.name]
+        const trimmedDirectory = createForm.data.directory.trim();
+        const trimmedName = createForm.data.name.trim();
+
+        createForm.clearErrors();
+
+        if (trimmedDirectory === '') {
+            createForm.setError(
+                'directory',
+                'Select a file or folder first so the editor knows where to create it.',
+            );
+
+            return;
+        }
+
+        if (trimmedName === '') {
+            createForm.setError(
+                'name',
+                `Enter a ${createType === 'file' ? 'file' : 'folder'} name before creating it.`,
+            );
+
+            return;
+        }
+
+        const createdPath = [trimmedDirectory, trimmedName]
             .filter(Boolean)
             .join('/');
 
         createForm.transform((data) => ({
             ...data,
+            directory: trimmedDirectory,
+            name: trimmedName,
             type: createType,
-        })).post('/admin/developer-editor/entries', {
+        }));
+
+        createForm.post('/admin/developer-editor/entries', {
             preserveScroll: true,
-            preserveState: false,
+            preserveState: true,
             onSuccess: () => {
+                createForm.clearErrors();
                 createForm.setData((current) => ({
                     ...current,
                     name: '',
@@ -574,7 +649,10 @@ export default function DeveloperEditorIndex({
     ): React.ReactNode {
         return nodes.map((node) => {
             if (node.type === 'directory') {
-                const expanded = expandedFolders.includes(node.path);
+                const expanded =
+                    normalizedExplorerFilter !== ''
+                        ? true
+                        : expandedFolders.includes(node.path);
                 const active = selectedDirectory?.path === node.path;
 
                 return (
@@ -685,7 +763,7 @@ export default function DeveloperEditorIndex({
                                 </div>
                             </div>
                             <div className="text-[11px] text-slate-500">
-                                {filteredFiles.length} files
+                                {visibleFileCount} files
                             </div>
                         </div>
                         <div className="mt-3 flex gap-2">
@@ -787,7 +865,13 @@ export default function DeveloperEditorIndex({
                     </form>
 
                     <div className="max-h-[calc(100vh-220px)] overflow-y-auto px-2 py-2">
-                        <div className="space-y-0.5">{renderTree(fileTree)}</div>
+                        {visibleFileTree.length > 0 ? (
+                            <div className="space-y-0.5">{renderTree(visibleFileTree)}</div>
+                        ) : (
+                            <div className="rounded-[10px] border border-dashed border-slate-700 px-3 py-6 text-center text-xs text-slate-500">
+                                No files or folders match this filter.
+                            </div>
+                        )}
                     </div>
                     </section>
                 </aside>
