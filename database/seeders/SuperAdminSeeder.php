@@ -10,7 +10,7 @@ class SuperAdminSeeder extends Seeder
 {
     public function run(): void
     {
-        User::updateOrCreate([
+        $user = User::updateOrCreate([
             'email' => 'pintusharma029@gmail.com',
         ], [
             'name' => 'Super Admin',
@@ -18,7 +18,6 @@ class SuperAdminSeeder extends Seeder
             'password' => Hash::make('password'),
         ]);
 
-        User::where('email', 'pintusharma029@gmail.com')
-            ->first()?->syncRoles(['super-admin']);
+        $user->syncRoles(['super-admin']);
     }
 }
