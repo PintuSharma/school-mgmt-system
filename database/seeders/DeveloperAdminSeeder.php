@@ -10,15 +10,19 @@ class DeveloperAdminSeeder extends Seeder
 {
     public function run(): void
     {
+        $email = env('DEVELOPER_ADMIN_EMAIL', 'developer@example.com');
+        $name = env('DEVELOPER_ADMIN_NAME', 'Demo Developer');
+        $password = env('DEVELOPER_ADMIN_PASSWORD', 'password');
+
         User::updateOrCreate([
-            'email' => 'developer@example.com',
+            'email' => $email,
         ], [
-            'name' => 'Demo Developer',
+            'name' => $name,
             'email_verified_at' => now(),
-            'password' => Hash::make('password'),
+            'password' => Hash::make($password),
         ]);
 
-        User::where('email', 'developer@example.com')
+        User::where('email', $email)
             ->first()?->syncRoles(['developer-admin']);
     }
 }

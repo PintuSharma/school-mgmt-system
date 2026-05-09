@@ -9,7 +9,17 @@ export default defineConfig({
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
             ssr: 'resources/js/ssr.tsx',
-            refresh: true,
+            refresh: [
+                'app/**/*.php',
+                'bootstrap/**/*.php',
+                'config/**/*.php',
+                'database/migrations/**/*.php',
+                'resources/views/**/*.blade.php',
+                'resources/js/**/*.tsx',
+                'resources/js/**/*.ts',
+                'resources/css/**/*.css',
+                'routes/**/*.php',
+            ],
         }),
         react({
             babel: {
@@ -23,6 +33,16 @@ export default defineConfig({
     ],
     esbuild: {
         jsx: 'automatic',
+    },
+    server: {
+        watch: {
+            ignored: [
+                '**/.git/**',
+                '**/node_modules/**',
+                '**/vendor/**',
+                '**/storage/**',
+            ],
+        },
     },
     build: {
         rollupOptions: {
