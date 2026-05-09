@@ -24,6 +24,7 @@ import {
     Trophy,
 } from 'lucide-react';
 import React from 'react';
+import '../../css/custom/school-backend.css';
 import DashboardShell from '@/Components/DashboardShell';
 
 const navLinks = [

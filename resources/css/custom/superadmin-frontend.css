@@ -1,0 +1,6 @@
+/*
+ * Add custom styles for the public superadmin-facing website here.
+ * This file is loaded only by the superadmin frontend layout.
+ */
+
+ .central-fade-up h1 { color: red; }

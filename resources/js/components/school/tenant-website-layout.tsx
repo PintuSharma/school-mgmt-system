@@ -1,4 +1,5 @@
 import * as React from 'react';
+import '../../../css/custom/school-frontend.css';
 import {
     WebsiteLanguageProvider,
 } from '@/components/school/website-language';

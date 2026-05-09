@@ -16,6 +16,7 @@ import {
     ScrollText,
 } from 'lucide-react';
 import React from 'react';
+import '../../css/custom/superadmin-backend.css';
 import DashboardShell from '@/Components/DashboardShell';
 import admin from '@/routes/admin';
 

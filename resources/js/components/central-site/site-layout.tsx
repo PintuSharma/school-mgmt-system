@@ -17,6 +17,7 @@ import {
     Sparkles,
 } from 'lucide-react';
 import type { PropsWithChildren, ReactNode } from 'react';
+import '../../../css/custom/superadmin-frontend.css';
 import { footerGroups, siteLinks } from './site-content';
 
 type SiteLayoutProps = PropsWithChildren<{
