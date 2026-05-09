@@ -175,6 +175,19 @@ class DeveloperEditor
         return $metadata;
     }
 
+    public function readDirectory(string $relativePath): array
+    {
+        $absolutePath = $this->resolveExistingDirectory($relativePath);
+
+        return [
+            'path' => $relativePath,
+            'root' => Str::before($relativePath, '/'),
+            'name' => basename($relativePath),
+            'directory' => Str::beforeLast($relativePath, '/'),
+            'type' => 'directory',
+        ];
+    }
+
     public function saveFile(string $relativePath, string $content): array
     {
         $absolutePath = $this->resolveExistingPath($relativePath);
@@ -210,6 +223,40 @@ class DeveloperEditor
         File::makeDirectory($absolutePath, 0755, true);
 
         return ['path' => $relativePath];
+    }
+
+    public function renameEntry(string $relativePath, string $name): array
+    {
+        $targetPath = $this->pathFromDirectoryAndName(dirname($relativePath), $name);
+        $absoluteTargetPath = $this->resolveCreatablePath($targetPath);
+
+        if ($this->isDirectoryPath($relativePath)) {
+            $absolutePath = $this->resolveExistingDirectory($relativePath);
+            File::moveDirectory($absolutePath, $absoluteTargetPath);
+
+            return ['path' => $targetPath, 'type' => 'directory'];
+        }
+
+        $absolutePath = $this->resolveExistingPath($relativePath);
+        File::move($absolutePath, $absoluteTargetPath);
+
+        return [
+            'path' => $targetPath,
+            'type' => 'file',
+        ];
+    }
+
+    public function deleteEntry(string $relativePath): void
+    {
+        if ($this->isDirectoryPath($relativePath)) {
+            $absolutePath = $this->resolveExistingDirectory($relativePath);
+            File::deleteDirectory($absolutePath);
+
+            return;
+        }
+
+        $absolutePath = $this->resolveExistingPath($relativePath);
+        File::delete($absolutePath);
     }
 
     public function uploadPublicAsset(UploadedFile $asset, ?string $directory = null): array
@@ -508,6 +555,30 @@ class DeveloperEditor
         return $absolutePath;
     }
 
+    protected function resolveExistingDirectory(string $relativePath): string
+    {
+        $normalizedPath = $this->normalizeRelativePath($relativePath);
+        $root = $this->matchingRoot($normalizedPath);
+
+        if ($root === null) {
+            throw new InvalidArgumentException('This path is outside the allowed developer editor roots.');
+        }
+
+        $absolutePath = base_path($normalizedPath);
+        $realPath = realpath($absolutePath);
+        $realRoot = realpath(base_path($root));
+
+        if ($realPath === false || $realRoot === false || ! str_starts_with($realPath, $realRoot)) {
+            throw new InvalidArgumentException('The requested folder could not be resolved safely.');
+        }
+
+        if (! is_dir($realPath)) {
+            throw new InvalidArgumentException('The requested path is not a folder.');
+        }
+
+        return $realPath;
+    }
+
     protected function pathFromDirectoryAndName(?string $directory, string $name): string
     {
         $trimmedDirectory = trim((string) $directory);
@@ -518,10 +589,20 @@ class DeveloperEditor
         }
 
         return trim(
-            ($trimmedDirectory !== '' ? trim(str_replace('\\', '/', $trimmedDirectory), '/') . '/' : '')
+            ($trimmedDirectory !== '' && $trimmedDirectory !== '.'
+                ? trim(str_replace('\\', '/', $trimmedDirectory), '/') . '/'
+                : '')
             . $trimmedName,
             '/',
         );
+    }
+
+    protected function isDirectoryPath(string $relativePath): bool
+    {
+        $normalizedPath = $this->normalizeRelativePath($relativePath);
+        $absolutePath = base_path($normalizedPath);
+
+        return is_dir($absolutePath);
     }
 
     protected function matchingRoot(string $relativePath): ?string

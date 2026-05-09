@@ -20,13 +20,18 @@ class DeveloperEditorController extends Controller
         $searchMode = trim((string) $request->query('search_mode', 'all'));
         $selectedPath = $requestedPath !== '' ? $requestedPath : ($files[0]['path'] ?? null);
         $selectedFile = null;
+        $selectedDirectory = null;
         $selectionError = null;
 
         if ($selectedPath !== null) {
             try {
                 $selectedFile = $editor->readFile($selectedPath);
             } catch (Throwable $exception) {
-                $selectionError = $exception->getMessage();
+                try {
+                    $selectedDirectory = $editor->readDirectory($selectedPath);
+                } catch (Throwable) {
+                    $selectionError = $exception->getMessage();
+                }
             }
         }
 
@@ -35,6 +40,7 @@ class DeveloperEditorController extends Controller
             'directories' => $editor->listDirectories(),
             'files' => $files,
             'selectedFile' => $selectedFile,
+            'selectedDirectory' => $selectedDirectory,
             'git' => $editor->gitSnapshot($selectedFile['path'] ?? null),
             'selectionError' => $selectionError,
             'search' => [
@@ -44,7 +50,9 @@ class DeveloperEditorController extends Controller
             ],
             'suggestedUploadDirectory' => $selectedFile && str_starts_with($selectedFile['path'], 'public/')
                 ? trim(dirname(str_replace('\\', '/', $selectedFile['path'])), './')
-                : 'public/demo/developer-assets',
+                : ($selectedDirectory && str_starts_with($selectedDirectory['path'], 'public/')
+                    ? $selectedDirectory['path']
+                    : 'public/demo/developer-assets'),
         ]);
     }
 
@@ -82,7 +90,7 @@ class DeveloperEditorController extends Controller
                 $directory = $editor->createDirectory($data['directory'] ?? null, $data['name']);
 
                 return redirect()
-                    ->route('admin.developer-editor.index')
+                    ->route('admin.developer-editor.index', ['path' => $directory['path']])
                     ->with('success', "Folder created at {$directory['path']}.");
             }
 
@@ -102,6 +110,45 @@ class DeveloperEditorController extends Controller
         return redirect()
             ->route('admin.developer-editor.index', ['path' => $file['path']])
             ->with('success', "Created {$file['path']}.");
+    }
+
+    public function renameEntry(Request $request, DeveloperEditor $editor): RedirectResponse
+    {
+        $data = $request->validate([
+            'path' => ['required', 'string'],
+            'name' => ['required', 'string', 'max:255', 'not_regex:/[\/\\\\]/'],
+        ]);
+
+        try {
+            $entry = $editor->renameEntry($data['path'], $data['name']);
+        } catch (Throwable $exception) {
+            return redirect()
+                ->route('admin.developer-editor.index', ['path' => $data['path']])
+                ->with('error', $exception->getMessage());
+        }
+
+        return redirect()
+            ->route('admin.developer-editor.index', ['path' => $entry['path']])
+            ->with('success', ucfirst($entry['type']).' renamed to '.$data['name'].'.');
+    }
+
+    public function destroyEntry(Request $request, DeveloperEditor $editor): RedirectResponse
+    {
+        $data = $request->validate([
+            'path' => ['required', 'string'],
+        ]);
+
+        try {
+            $editor->deleteEntry($data['path']);
+        } catch (Throwable $exception) {
+            return redirect()
+                ->route('admin.developer-editor.index', ['path' => $data['path']])
+                ->with('error', $exception->getMessage());
+        }
+
+        return redirect()
+            ->route('admin.developer-editor.index')
+            ->with('success', 'Entry deleted.');
     }
 
     public function uploadAsset(Request $request, DeveloperEditor $editor): RedirectResponse

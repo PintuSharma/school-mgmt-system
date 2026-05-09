@@ -2,6 +2,7 @@ import { Link, router, useForm, usePage } from '@inertiajs/react';
 import {
     ChevronDown,
     ChevronRight,
+    FilePenLine,
     FilePlus2,
     FileCode2,
     FileImage,
@@ -13,6 +14,7 @@ import {
     FolderOpen,
     LogOut,
     Palette,
+    Trash2,
     Redo2,
     RotateCcw,
     Save,
@@ -85,6 +87,13 @@ type DeveloperEditorPageProps = {
     directories: string[];
     files: EditorFile[];
     selectedFile: EditorFile | null;
+    selectedDirectory: {
+        path: string;
+        root: string;
+        name: string;
+        directory: string;
+        type: 'directory';
+    } | null;
     git: GitState;
     selectionError: string | null;
     suggestedUploadDirectory: string;
@@ -252,6 +261,7 @@ export default function DeveloperEditorIndex({
     directories,
     files,
     selectedFile,
+    selectedDirectory,
     git,
     selectionError,
     suggestedUploadDirectory,
@@ -260,8 +270,16 @@ export default function DeveloperEditorIndex({
     const { flash } = usePage<FlashProps>().props;
     const previousSelectedPathRef = React.useRef<string | null>(null);
     const historyShortcutGuardRef = React.useRef(false);
+    const selectedTargetPath = selectedDirectory?.path ?? selectedFile?.path ?? '';
+    const selectedTargetDirectory =
+        selectedDirectory?.path
+        ?? selectedFile?.directory
+        ?? allowedRoots[0]?.path
+        ?? '';
+    const selectedTargetName = selectedDirectory?.name ?? selectedFile?.name ?? '';
+    const selectedTargetType = selectedDirectory ? 'folder' : selectedFile ? 'file' : null;
     const [expandedFolders, setExpandedFolders] = React.useState<string[]>(() =>
-        collectExpandedPaths(selectedFile?.path),
+        collectExpandedPaths(selectedTargetPath),
     );
     const [explorerFilter, setExplorerFilter] = React.useState('');
     const [searchQuery, setSearchQuery] = React.useState(search.query);
@@ -296,9 +314,18 @@ export default function DeveloperEditorIndex({
 
     const createForm = useForm({
         type: 'file' as 'file' | 'folder',
-        directory: selectedFile?.directory || allowedRoots[0]?.path || '',
+        directory: selectedTargetDirectory,
         name: '',
         content: '',
+    });
+
+    const renameForm = useForm({
+        path: selectedTargetPath,
+        name: selectedTargetName,
+    });
+
+    const deleteForm = useForm({
+        path: selectedTargetPath,
     });
 
     const syncSelectedFileForms = React.useEffectEvent(
@@ -337,21 +364,29 @@ export default function DeveloperEditorIndex({
     }, [selectedFile, suggestedUploadDirectory]);
 
     React.useEffect(() => {
-        if (!selectedFile?.directory && createForm.data.directory !== '') {
-            return;
-        }
-
         createForm.setData(
             'directory',
-            selectedFile?.directory || allowedRoots[0]?.path || '',
+            selectedTargetDirectory,
         );
-    }, [allowedRoots, createForm, createForm.data.directory, selectedFile?.directory]);
+        renameForm.setData({
+            path: selectedTargetPath,
+            name: selectedTargetName,
+        });
+        deleteForm.setData('path', selectedTargetPath);
+    }, [
+        createForm,
+        deleteForm,
+        renameForm,
+        selectedTargetDirectory,
+        selectedTargetName,
+        selectedTargetPath,
+    ]);
 
     React.useEffect(() => {
         setExpandedFolders((current) => [
-            ...new Set([...current, ...collectExpandedPaths(selectedFile?.path)]),
+            ...new Set([...current, ...collectExpandedPaths(selectedTargetPath)]),
         ]);
-    }, [selectedFile?.path]);
+    }, [selectedTargetPath]);
 
     React.useEffect(() => {
         setSearchQuery(search.query);
@@ -477,7 +512,7 @@ export default function DeveloperEditorIndex({
         router.get(
             '/admin/developer-editor',
             {
-                path: selectedFile?.path ?? undefined,
+                path: selectedTargetPath || undefined,
                 q: searchQuery || undefined,
                 search_mode: searchMode,
             },
@@ -486,7 +521,7 @@ export default function DeveloperEditorIndex({
                 preserveScroll: true,
             },
         );
-    }, [searchMode, searchQuery, selectedFile?.path]);
+    }, [searchMode, searchQuery, selectedTargetPath]);
 
     const runCreate = React.useCallback(() => {
         const createdPath = [createForm.data.directory, createForm.data.name]
@@ -515,6 +550,24 @@ export default function DeveloperEditorIndex({
         });
     }, [createForm, createType]);
 
+    const runRename = React.useCallback(() => {
+        renameForm.patch('/admin/developer-editor/entries', {
+            preserveScroll: true,
+            preserveState: false,
+        });
+    }, [renameForm]);
+
+    const runDelete = React.useCallback(() => {
+        if (!deleteForm.data.path) {
+            return;
+        }
+
+        deleteForm.delete('/admin/developer-editor/entries', {
+            preserveScroll: true,
+            preserveState: false,
+        });
+    }, [deleteForm]);
+
     function renderTree(
         nodes: FileTreeNode[],
         depth = 0,
@@ -522,33 +575,51 @@ export default function DeveloperEditorIndex({
         return nodes.map((node) => {
             if (node.type === 'directory') {
                 const expanded = expandedFolders.includes(node.path);
+                const active = selectedDirectory?.path === node.path;
 
                 return (
                     <div key={node.path}>
-                        <button
-                            type="button"
-                            onClick={() => toggleFolder(node.path)}
-                            className="flex w-full items-center gap-1.5 rounded-[8px] px-2 py-1 text-left text-[13px] text-slate-200 transition hover:bg-white/6"
+                        <div
+                            className={`flex items-center rounded-[8px] text-[13px] transition ${
+                                active
+                                    ? 'bg-amber-500/15 ring-1 ring-amber-500/30'
+                                    : 'hover:bg-white/6'
+                            }`}
                             style={{ paddingLeft: `${8 + depth * 14}px` }}
                         >
-                            <span className="flex w-4 justify-center text-slate-500">
+                            <button
+                                type="button"
+                                onClick={() => toggleFolder(node.path)}
+                                className="flex h-8 w-7 items-center justify-center text-slate-500"
+                            >
                                 {expanded ? (
                                     <ChevronDown className="h-3.5 w-3.5" />
                                 ) : (
                                     <ChevronRight className="h-3.5 w-3.5" />
                                 )}
-                            </span>
-                            <span className="flex w-4 justify-center">
-                                {expanded ? (
-                                    <FolderOpen className="h-4 w-4 text-amber-400" />
-                                ) : (
-                                    <Folder className="h-4 w-4 text-amber-500" />
-                                )}
-                            </span>
-                            <span className="truncate font-medium uppercase tracking-[0.04em]">
-                                {node.name}
-                            </span>
-                        </button>
+                            </button>
+                            <Link
+                                href={`/admin/developer-editor?path=${encodeURIComponent(node.path)}${
+                                    search.query
+                                        ? `&q=${encodeURIComponent(search.query)}&search_mode=${search.mode}`
+                                        : ''
+                                }`}
+                                preserveState
+                                preserveScroll
+                                className="flex min-w-0 flex-1 items-center gap-2 px-1 py-1.5 text-slate-200 no-underline"
+                            >
+                                <span className="flex w-4 justify-center">
+                                    {expanded ? (
+                                        <FolderOpen className="h-4 w-4 text-amber-400" />
+                                    ) : (
+                                        <Folder className="h-4 w-4 text-amber-500" />
+                                    )}
+                                </span>
+                                <span className="truncate font-medium uppercase tracking-[0.04em]">
+                                    {node.name}
+                                </span>
+                            </Link>
+                        </div>
 
                         {expanded ? renderTree(node.children, depth + 1) : null}
                     </div>
@@ -565,6 +636,7 @@ export default function DeveloperEditorIndex({
                             ? `&q=${encodeURIComponent(search.query)}&search_mode=${search.mode}`
                             : ''
                     }`}
+                    preserveState
                     preserveScroll
                     className={`flex items-center gap-2 rounded-[8px] px-2 py-1 text-[13px] no-underline transition ${
                         active
@@ -662,14 +734,12 @@ export default function DeveloperEditorIndex({
                             runCreate();
                         }}
                     >
-                        <input
-                            className="block w-full rounded-[8px] border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15"
-                            value={createForm.data.directory}
-                            onChange={(event) =>
-                                createForm.setData('directory', event.target.value)
-                            }
-                            placeholder="Target directory"
-                        />
+                        <div className="rounded-[8px] border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-400">
+                            Create in:
+                            <span className="ml-2 font-mono text-slate-200">
+                                {createForm.data.directory || 'Select a file or folder first'}
+                            </span>
+                        </div>
                         <input
                             className="block w-full rounded-[8px] border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15"
                             value={createForm.data.name}
@@ -705,7 +775,7 @@ export default function DeveloperEditorIndex({
                         <button
                             type="submit"
                             className="inline-flex w-full items-center justify-center gap-2 rounded-[8px] bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-white"
-                            disabled={createForm.processing}
+                            disabled={createForm.processing || !createForm.data.directory}
                         >
                             {createType === 'file' ? (
                                 <FilePlus2 className="h-4 w-4" />
@@ -736,7 +806,7 @@ export default function DeveloperEditorIndex({
                         <div className="flex items-center justify-between gap-3">
                             <div>
                                 <div className="text-sm font-semibold text-slate-100">
-                                    {selectedFile?.path ?? 'Select a file from the explorer'}
+                                    {selectedTargetPath || 'Select a file or folder from the explorer'}
                                 </div>
                                 <div className="mt-1 text-xs text-slate-500">
                                     Allowed roots: {allowedRoots.map((root) => root.path).join(', ')}
@@ -744,7 +814,7 @@ export default function DeveloperEditorIndex({
                             </div>
                             <div className="text-right text-xs text-slate-500">
                                 <div>{git.available ? git.branch ?? 'unknown' : 'no git'}</div>
-                                <div>{selectedFile ? formatBytes(selectedFile.size) : 'ready'}</div>
+                                <div>{selectedFile ? formatBytes(selectedFile.size) : selectedDirectory ? 'folder' : 'ready'}</div>
                             </div>
                         </div>
                     </div>
@@ -801,6 +871,7 @@ export default function DeveloperEditorIndex({
                                         <Link
                                             key={`${result.path}-${result.line ?? 'file'}-${index}`}
                                             href={`/admin/developer-editor?path=${encodeURIComponent(result.path)}&q=${encodeURIComponent(search.query)}&search_mode=${search.mode}`}
+                                            preserveState
                                             preserveScroll
                                             className="block rounded-[10px] border border-slate-800 bg-[#111827] px-3 py-2 no-underline transition hover:border-slate-700 hover:bg-slate-900"
                                         >
@@ -846,9 +917,18 @@ export default function DeveloperEditorIndex({
                             </div>
                         ) : null}
 
-                        {!selectedFile ? (
+                        {!selectedFile && !selectedDirectory ? (
                             <div className="rounded-[14px] border border-dashed border-slate-700 px-5 py-14 text-center text-sm text-slate-500">
                                 Select a file from the explorer.
+                            </div>
+                        ) : selectedDirectory ? (
+                            <div className="space-y-4">
+                                <div className="rounded-[14px] border border-slate-800 bg-slate-950/70 px-4 py-3 text-sm text-slate-300">
+                                    Folder selected: <span className="font-mono text-xs">{selectedDirectory.path}</span>
+                                </div>
+                                <div className="rounded-[14px] border border-dashed border-slate-700 px-5 py-14 text-center text-sm text-slate-500">
+                                    Create new files or folders inside this selected folder from the explorer panel.
+                                </div>
                             </div>
                         ) : selectedFile.type === 'text' ? (
                             <form
@@ -1006,7 +1086,7 @@ export default function DeveloperEditorIndex({
                                 Designer dashboard
                             </div>
                         </div>
-                        <div className="space-y-3 p-4 text-sm text-slate-300">
+                            <div className="space-y-3 p-4 text-sm text-slate-300">
                             <div className="rounded-[12px] border border-slate-800 bg-slate-950/60 px-4 py-3">
                                 <div className="text-xs text-slate-500">Login</div>
                                 <div className="mt-1 font-mono text-xs">
@@ -1017,6 +1097,57 @@ export default function DeveloperEditorIndex({
                                 <div className="text-xs text-slate-500">Password</div>
                                 <div className="mt-1 font-mono text-xs">password</div>
                             </div>
+                        </div>
+                    </section>
+
+                    <section className={panelClassName}>
+                        <div className="border-b border-slate-800 px-4 py-3">
+                            <div className="text-sm font-semibold text-slate-100">
+                                Selected entry
+                            </div>
+                        </div>
+                        <div className="space-y-3 p-4">
+                            <div className="rounded-[12px] border border-slate-800 bg-slate-950/60 px-4 py-3 text-xs text-slate-400">
+                                {selectedTargetPath || 'No file or folder selected.'}
+                            </div>
+                            <form
+                                className="space-y-3"
+                                onSubmit={(event) => {
+                                    event.preventDefault();
+                                    runRename();
+                                }}
+                            >
+                                <input
+                                    className="block w-full rounded-[8px] border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none"
+                                    value={renameForm.data.name}
+                                    onChange={(event) =>
+                                        renameForm.setData('name', event.target.value)
+                                    }
+                                    placeholder="Rename selected entry"
+                                />
+                                {renameForm.errors.name ? (
+                                    <div className="text-xs text-rose-300">
+                                        {renameForm.errors.name}
+                                    </div>
+                                ) : null}
+                                <button
+                                    type="submit"
+                                    className="inline-flex w-full items-center justify-center gap-2 rounded-[8px] bg-amber-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-amber-500"
+                                    disabled={!selectedTargetPath || renameForm.processing}
+                                >
+                                    <FilePenLine className="h-4 w-4" />
+                                    Rename {selectedTargetType ?? 'entry'}
+                                </button>
+                            </form>
+                            <button
+                                type="button"
+                                onClick={runDelete}
+                                className="inline-flex w-full items-center justify-center gap-2 rounded-[8px] bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-500"
+                                disabled={!selectedTargetPath || deleteForm.processing}
+                            >
+                                <Trash2 className="h-4 w-4" />
+                                Delete {selectedTargetType ?? 'entry'}
+                            </button>
                         </div>
                     </section>
 
