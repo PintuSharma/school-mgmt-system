@@ -2,17 +2,22 @@ import { Link, router, useForm, usePage } from '@inertiajs/react';
 import {
     ChevronDown,
     ChevronRight,
+    FilePlus2,
     FileCode2,
     FileImage,
     FileJson2,
     FileSearch,
     FileText,
     Folder,
+    FolderPlus,
     FolderOpen,
-    Palette,
     LogOut,
+    Palette,
+    Redo2,
+    RotateCcw,
     Save,
     Search,
+    Undo2,
     Upload,
 } from 'lucide-react';
 import Prism from 'prismjs';
@@ -77,6 +82,7 @@ type FileTreeNode = {
 
 type DeveloperEditorPageProps = {
     allowedRoots: AllowedRoot[];
+    directories: string[];
     files: EditorFile[];
     selectedFile: EditorFile | null;
     git: GitState;
@@ -132,8 +138,37 @@ function toPrismLanguage(language: string): string {
     }
 }
 
-function buildFileTree(files: EditorFile[]): FileTreeNode[] {
+function buildFileTree(
+    files: EditorFile[],
+    directories: string[],
+): FileTreeNode[] {
     const roots: FileTreeNode[] = [];
+
+    const ensureDirectory = (path: string) => {
+        const segments = path.split('/');
+        let currentLevel = roots;
+
+        segments.forEach((segment, index) => {
+            const partialPath = segments.slice(0, index + 1).join('/');
+            let existing = currentLevel.find((node) => node.path === partialPath);
+
+            if (!existing) {
+                existing = {
+                    name: segment,
+                    path: partialPath,
+                    type: 'directory',
+                    children: [],
+                };
+                currentLevel.push(existing);
+            }
+
+            currentLevel = existing.children;
+        });
+    };
+
+    for (const directory of directories) {
+        ensureDirectory(directory);
+    }
 
     for (const file of files) {
         const segments = file.path.split('/');
@@ -214,6 +249,7 @@ function fileIcon(file?: EditorFile): React.ReactNode {
 
 export default function DeveloperEditorIndex({
     allowedRoots,
+    directories,
     files,
     selectedFile,
     git,
@@ -223,6 +259,7 @@ export default function DeveloperEditorIndex({
 }: DeveloperEditorPageProps) {
     const { flash } = usePage<FlashProps>().props;
     const previousSelectedPathRef = React.useRef<string | null>(null);
+    const historyShortcutGuardRef = React.useRef(false);
     const [expandedFolders, setExpandedFolders] = React.useState<string[]>(() =>
         collectExpandedPaths(selectedFile?.path),
     );
@@ -231,6 +268,14 @@ export default function DeveloperEditorIndex({
     const [searchMode, setSearchMode] = React.useState<SearchState['mode']>(
         search.mode,
     );
+    const [historyState, setHistoryState] = React.useState<{
+        entries: string[];
+        index: number;
+    }>({
+        entries: [selectedFile?.content ?? ''],
+        index: 0,
+    });
+    const [createType, setCreateType] = React.useState<'file' | 'folder'>('file');
 
     const saveForm = useForm({
         path: selectedFile?.path ?? '',
@@ -249,6 +294,13 @@ export default function DeveloperEditorIndex({
             : 'feat: update frontend asset',
     });
 
+    const createForm = useForm({
+        type: 'file' as 'file' | 'folder',
+        directory: selectedFile?.directory || allowedRoots[0]?.path || '',
+        name: '',
+        content: '',
+    });
+
     const syncSelectedFileForms = React.useEffectEvent(
         (file: EditorFile | null) => {
             saveForm.setData({
@@ -260,6 +312,10 @@ export default function DeveloperEditorIndex({
                 message: file
                     ? `feat: update ${file.name}`
                     : 'feat: update frontend asset',
+            });
+            setHistoryState({
+                entries: [file?.content ?? ''],
+                index: 0,
             });
         },
     );
@@ -279,6 +335,17 @@ export default function DeveloperEditorIndex({
 
         syncUploadDirectory(suggestedUploadDirectory);
     }, [selectedFile, suggestedUploadDirectory]);
+
+    React.useEffect(() => {
+        if (!selectedFile?.directory && createForm.data.directory !== '') {
+            return;
+        }
+
+        createForm.setData(
+            'directory',
+            selectedFile?.directory || allowedRoots[0]?.path || '',
+        );
+    }, [allowedRoots, createForm, createForm.data.directory, selectedFile?.directory]);
 
     React.useEffect(() => {
         setExpandedFolders((current) => [
@@ -302,9 +369,88 @@ export default function DeveloperEditorIndex({
     }, [explorerFilter, files]);
 
     const fileTree = React.useMemo(
-        () => buildFileTree(filteredFiles),
-        [filteredFiles],
+        () => buildFileTree(filteredFiles, directories),
+        [directories, filteredFiles],
     );
+
+    const canUndo = historyState.index > 0;
+    const canRedo = historyState.index < historyState.entries.length - 1;
+    const hasUnsavedChanges =
+        (selectedFile?.content ?? '') !== saveForm.data.content;
+
+    const applyHistoryContent = React.useCallback(
+        (content: string) => {
+            historyShortcutGuardRef.current = true;
+            saveForm.setData('content', content);
+            queueMicrotask(() => {
+                historyShortcutGuardRef.current = false;
+            });
+        },
+        [saveForm],
+    );
+
+    const handleCodeChange = React.useCallback(
+        (code: string) => {
+            saveForm.setData('content', code);
+
+            if (historyShortcutGuardRef.current) {
+                return;
+            }
+
+            setHistoryState((current) => {
+                if (current.entries[current.index] === code) {
+                    return current;
+                }
+
+                return {
+                    entries: [...current.entries.slice(0, current.index + 1), code],
+                    index: current.index + 1,
+                };
+            });
+        },
+        [saveForm],
+    );
+
+    const undoChange = React.useCallback(() => {
+        setHistoryState((current) => {
+            if (current.index === 0) {
+                return current;
+            }
+
+            const nextIndex = current.index - 1;
+            applyHistoryContent(current.entries[nextIndex] ?? '');
+
+            return {
+                ...current,
+                index: nextIndex,
+            };
+        });
+    }, [applyHistoryContent]);
+
+    const redoChange = React.useCallback(() => {
+        setHistoryState((current) => {
+            if (current.index >= current.entries.length - 1) {
+                return current;
+            }
+
+            const nextIndex = current.index + 1;
+            applyHistoryContent(current.entries[nextIndex] ?? '');
+
+            return {
+                ...current,
+                index: nextIndex,
+            };
+        });
+    }, [applyHistoryContent]);
+
+    const discardChanges = React.useCallback(() => {
+        const originalContent = selectedFile?.content ?? '';
+        saveForm.setData('content', originalContent);
+        setHistoryState({
+            entries: [originalContent],
+            index: 0,
+        });
+    }, [saveForm, selectedFile?.content]);
 
     const highlightCode = React.useCallback(
         (code: string) => {
@@ -341,6 +487,33 @@ export default function DeveloperEditorIndex({
             },
         );
     }, [searchMode, searchQuery, selectedFile?.path]);
+
+    const runCreate = React.useCallback(() => {
+        const createdPath = [createForm.data.directory, createForm.data.name]
+            .filter(Boolean)
+            .join('/');
+
+        createForm.transform((data) => ({
+            ...data,
+            type: createType,
+        })).post('/admin/developer-editor/entries', {
+            preserveScroll: true,
+            preserveState: false,
+            onSuccess: () => {
+                createForm.setData((current) => ({
+                    ...current,
+                    name: '',
+                    content: '',
+                }));
+                setExpandedFolders((current) => [
+                    ...new Set([
+                        ...current,
+                        ...collectExpandedPaths(createdPath),
+                    ]),
+                ]);
+            },
+        });
+    }, [createForm, createType]);
 
     function renderTree(
         nodes: FileTreeNode[],
@@ -443,6 +616,32 @@ export default function DeveloperEditorIndex({
                                 {filteredFiles.length} files
                             </div>
                         </div>
+                        <div className="mt-3 flex gap-2">
+                            <button
+                                type="button"
+                                onClick={() => setCreateType('file')}
+                                className={`inline-flex items-center gap-2 rounded-[8px] px-3 py-2 text-xs font-semibold transition ${
+                                    createType === 'file'
+                                        ? 'bg-sky-600 text-white'
+                                        : 'border border-slate-700 bg-slate-950 text-slate-300 hover:bg-slate-900'
+                                }`}
+                            >
+                                <FilePlus2 className="h-3.5 w-3.5" />
+                                New file
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setCreateType('folder')}
+                                className={`inline-flex items-center gap-2 rounded-[8px] px-3 py-2 text-xs font-semibold transition ${
+                                    createType === 'folder'
+                                        ? 'bg-amber-600 text-white'
+                                        : 'border border-slate-700 bg-slate-950 text-slate-300 hover:bg-slate-900'
+                                }`}
+                            >
+                                <FolderPlus className="h-3.5 w-3.5" />
+                                New folder
+                            </button>
+                        </div>
                     </div>
 
                     <div className="border-b border-slate-800 px-3 py-3">
@@ -455,6 +654,67 @@ export default function DeveloperEditorIndex({
                             }
                         />
                     </div>
+
+                    <form
+                        className="border-b border-slate-800 px-3 py-3 space-y-2"
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            runCreate();
+                        }}
+                    >
+                        <input
+                            className="block w-full rounded-[8px] border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15"
+                            value={createForm.data.directory}
+                            onChange={(event) =>
+                                createForm.setData('directory', event.target.value)
+                            }
+                            placeholder="Target directory"
+                        />
+                        <input
+                            className="block w-full rounded-[8px] border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15"
+                            value={createForm.data.name}
+                            onChange={(event) =>
+                                createForm.setData('name', event.target.value)
+                            }
+                            placeholder={
+                                createType === 'file'
+                                    ? 'example.tsx'
+                                    : 'new-folder'
+                            }
+                        />
+                        {createType === 'file' ? (
+                            <textarea
+                                className="block min-h-[90px] w-full rounded-[8px] border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15"
+                                value={createForm.data.content}
+                                onChange={(event) =>
+                                    createForm.setData('content', event.target.value)
+                                }
+                                placeholder="Optional starter content"
+                            />
+                        ) : null}
+                        {createForm.errors.directory ? (
+                            <div className="text-xs text-rose-300">
+                                {createForm.errors.directory}
+                            </div>
+                        ) : null}
+                        {createForm.errors.name ? (
+                            <div className="text-xs text-rose-300">
+                                {createForm.errors.name}
+                            </div>
+                        ) : null}
+                        <button
+                            type="submit"
+                            className="inline-flex w-full items-center justify-center gap-2 rounded-[8px] bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-white"
+                            disabled={createForm.processing}
+                        >
+                            {createType === 'file' ? (
+                                <FilePlus2 className="h-4 w-4" />
+                            ) : (
+                                <FolderPlus className="h-4 w-4" />
+                            )}
+                            {createType === 'file' ? 'Create file' : 'Create folder'}
+                        </button>
+                    </form>
 
                     <div className="max-h-[calc(100vh-220px)] overflow-y-auto px-2 py-2">
                         <div className="space-y-0.5">{renderTree(fileTree)}</div>
@@ -626,9 +886,36 @@ export default function DeveloperEditorIndex({
                                     </div>
                                     <div className="flex flex-wrap gap-2">
                                         <button
+                                            type="button"
+                                            onClick={undoChange}
+                                            className={subtleButtonClassName}
+                                            disabled={!canUndo || saveForm.processing}
+                                        >
+                                            <Undo2 className="h-4 w-4" />
+                                            Undo
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={redoChange}
+                                            className={subtleButtonClassName}
+                                            disabled={!canRedo || saveForm.processing}
+                                        >
+                                            <Redo2 className="h-4 w-4" />
+                                            Redo
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={discardChanges}
+                                            className={subtleButtonClassName}
+                                            disabled={!hasUnsavedChanges || saveForm.processing}
+                                        >
+                                            <RotateCcw className="h-4 w-4" />
+                                            Discard
+                                        </button>
+                                        <button
                                             type="submit"
                                             className="inline-flex items-center gap-2 rounded-[8px] bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-500"
-                                            disabled={saveForm.processing}
+                                            disabled={saveForm.processing || !hasUnsavedChanges}
                                         >
                                             <Save className="h-4 w-4" />
                                             Save
@@ -654,9 +941,7 @@ export default function DeveloperEditorIndex({
 
                                     <Editor
                                         value={saveForm.data.content}
-                                        onValueChange={(code) =>
-                                            saveForm.setData('content', code)
-                                        }
+                                        onValueChange={handleCodeChange}
                                         highlight={highlightCode}
                                         padding={20}
                                         textareaId="developer-editor-code"

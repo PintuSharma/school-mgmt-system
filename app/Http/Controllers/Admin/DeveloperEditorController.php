@@ -32,6 +32,7 @@ class DeveloperEditorController extends Controller
 
         return Inertia::render('Admin/DeveloperEditor/Index', [
             'allowedRoots' => $editor->allowedRoots(),
+            'directories' => $editor->listDirectories(),
             'files' => $files,
             'selectedFile' => $selectedFile,
             'git' => $editor->gitSnapshot($selectedFile['path'] ?? null),
@@ -65,6 +66,42 @@ class DeveloperEditorController extends Controller
         return redirect()
             ->route('admin.developer-editor.index', ['path' => $file['path']])
             ->with('success', 'File saved. If Vite is running, frontend changes should sync automatically.');
+    }
+
+    public function storeEntry(Request $request, DeveloperEditor $editor): RedirectResponse
+    {
+        $data = $request->validate([
+            'type' => ['required', 'in:file,folder'],
+            'directory' => ['nullable', 'string'],
+            'name' => ['required', 'string', 'max:255', 'not_regex:/[\/\\\\]/'],
+            'content' => ['nullable', 'string'],
+        ]);
+
+        try {
+            if ($data['type'] === 'folder') {
+                $directory = $editor->createDirectory($data['directory'] ?? null, $data['name']);
+
+                return redirect()
+                    ->route('admin.developer-editor.index')
+                    ->with('success', "Folder created at {$directory['path']}.");
+            }
+
+            $file = $editor->createFile(
+                $data['directory'] ?? null,
+                $data['name'],
+                $data['content'] ?? '',
+            );
+        } catch (Throwable $exception) {
+            return redirect()
+                ->route('admin.developer-editor.index', [
+                    'path' => filled($data['directory'] ?? null) ? trim((string) $data['directory'], '/') : null,
+                ])
+                ->with('error', $exception->getMessage());
+        }
+
+        return redirect()
+            ->route('admin.developer-editor.index', ['path' => $file['path']])
+            ->with('success', "Created {$file['path']}.");
     }
 
     public function uploadAsset(Request $request, DeveloperEditor $editor): RedirectResponse

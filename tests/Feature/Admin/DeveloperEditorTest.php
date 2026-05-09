@@ -50,3 +50,47 @@ test('developer admin can save an allowed text file', function () {
         File::delete($absolutePath);
     }
 });
+
+test('developer admin can create an allowed text file', function () {
+    $user = User::factory()->create();
+    $user->syncRoles(['developer-admin']);
+
+    $relativePath = 'resources/css/developer-editor-created.css';
+    $absolutePath = base_path($relativePath);
+
+    try {
+        $response = $this->actingAs($user)->post('/admin/developer-editor/entries', [
+            'type' => 'file',
+            'directory' => 'resources/css',
+            'name' => 'developer-editor-created.css',
+            'content' => "body {\n    color: #123456;\n}\n",
+        ]);
+
+        $response->assertRedirect('/admin/developer-editor?path='.urlencode($relativePath));
+        expect(File::exists($absolutePath))->toBeTrue();
+        expect(File::get($absolutePath))->toContain('#123456');
+    } finally {
+        File::delete($absolutePath);
+    }
+});
+
+test('developer admin can create a folder', function () {
+    $user = User::factory()->create();
+    $user->syncRoles(['developer-admin']);
+
+    $relativePath = 'resources/css/developer-editor-folder';
+    $absolutePath = base_path($relativePath);
+
+    try {
+        $response = $this->actingAs($user)->post('/admin/developer-editor/entries', [
+            'type' => 'folder',
+            'directory' => 'resources/css',
+            'name' => 'developer-editor-folder',
+        ]);
+
+        $response->assertRedirect('/admin/developer-editor');
+        expect(File::isDirectory($absolutePath))->toBeTrue();
+    } finally {
+        File::deleteDirectory($absolutePath);
+    }
+});

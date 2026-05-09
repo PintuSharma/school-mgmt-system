@@ -6,7 +6,10 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use RuntimeException;
+use SplFileInfo;
 use Symfony\Component\Process\Process;
 
 class DeveloperEditor
@@ -118,6 +121,44 @@ class DeveloperEditor
             ->all();
     }
 
+    public function listDirectories(): array
+    {
+        return collect($this->allowedRoots)
+            ->filter(fn (string $root): bool => is_dir(base_path($root)))
+            ->flatMap(function (string $root): array {
+                $absoluteRoot = base_path($root);
+
+                $directories = [$absoluteRoot];
+                $iterator = new RecursiveIteratorIterator(
+                    new RecursiveDirectoryIterator($absoluteRoot, RecursiveDirectoryIterator::SKIP_DOTS),
+                    RecursiveIteratorIterator::SELF_FIRST,
+                );
+
+                foreach ($iterator as $entry) {
+                    if (! $entry instanceof SplFileInfo || ! $entry->isDir()) {
+                        continue;
+                    }
+
+                    $directories[] = $entry->getPathname();
+                }
+
+                return collect($directories)
+                    ->map(function (string $directory): string {
+                        return str_replace(
+                            '\\',
+                            '/',
+                            Str::after($directory, base_path().DIRECTORY_SEPARATOR),
+                        );
+                    })
+                    ->values()
+                    ->all();
+            })
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
+    }
+
     public function readFile(string $relativePath): array
     {
         $absolutePath = $this->resolveExistingPath($relativePath);
@@ -145,6 +186,30 @@ class DeveloperEditor
         File::put($absolutePath, $content);
 
         return $this->readFile($relativePath);
+    }
+
+    public function createFile(?string $directory, string $name, string $content = ''): array
+    {
+        $relativePath = $this->pathFromDirectoryAndName($directory, $name);
+        $absolutePath = $this->resolveCreatablePath($relativePath);
+
+        if (! $this->isEditableTextFile($relativePath)) {
+            throw new InvalidArgumentException('Only supported text-based project files can be created here.');
+        }
+
+        File::put($absolutePath, $content);
+
+        return $this->readFile($relativePath);
+    }
+
+    public function createDirectory(?string $directory, string $name): array
+    {
+        $relativePath = $this->pathFromDirectoryAndName($directory, $name);
+        $absolutePath = $this->resolveCreatablePath($relativePath);
+
+        File::makeDirectory($absolutePath, 0755, true);
+
+        return ['path' => $relativePath];
     }
 
     public function uploadPublicAsset(UploadedFile $asset, ?string $directory = null): array
@@ -415,6 +480,48 @@ class DeveloperEditor
         }
 
         return $normalizedPath;
+    }
+
+    protected function resolveCreatablePath(string $relativePath): string
+    {
+        $normalizedPath = $this->normalizeRelativePath($relativePath);
+        $root = $this->matchingRoot($normalizedPath);
+
+        if ($root === null) {
+            throw new InvalidArgumentException('This path is outside the allowed developer editor roots.');
+        }
+
+        $absolutePath = base_path($normalizedPath);
+
+        if (file_exists($absolutePath)) {
+            throw new InvalidArgumentException('A file or folder already exists at that path.');
+        }
+
+        $parentPath = dirname($absolutePath);
+        $realParent = realpath($parentPath);
+        $realRoot = realpath(base_path($root));
+
+        if ($realParent === false || $realRoot === false || ! str_starts_with($realParent, $realRoot)) {
+            throw new InvalidArgumentException('The requested path could not be resolved safely.');
+        }
+
+        return $absolutePath;
+    }
+
+    protected function pathFromDirectoryAndName(?string $directory, string $name): string
+    {
+        $trimmedDirectory = trim((string) $directory);
+        $trimmedName = trim($name);
+
+        if ($trimmedName === '') {
+            throw new InvalidArgumentException('A file or folder name is required.');
+        }
+
+        return trim(
+            ($trimmedDirectory !== '' ? trim(str_replace('\\', '/', $trimmedDirectory), '/') . '/' : '')
+            . $trimmedName,
+            '/',
+        );
     }
 
     protected function matchingRoot(string $relativePath): ?string

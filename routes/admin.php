@@ -108,6 +108,7 @@ Route::middleware(['web', 'central.domain', 'auth'])
         Route::delete('features/{feature}', [FeatureController::class, 'destroy'])->middleware('permission:admin.features.manage')->name('features.destroy');
         Route::get('developer-editor', [DeveloperEditorController::class, 'index'])->middleware('permission:admin.developer-editor.manage')->name('developer-editor.index');
         Route::patch('developer-editor/file', [DeveloperEditorController::class, 'updateFile'])->middleware('permission:admin.developer-editor.manage')->name('developer-editor.file.update');
+        Route::post('developer-editor/entries', [DeveloperEditorController::class, 'storeEntry'])->middleware('permission:admin.developer-editor.manage')->name('developer-editor.entries.store');
         Route::post('developer-editor/assets', [DeveloperEditorController::class, 'uploadAsset'])->middleware('permission:admin.developer-editor.manage')->name('developer-editor.assets.store');
         Route::post('developer-editor/commit', [DeveloperEditorController::class, 'commitFile'])->middleware('permission:admin.developer-editor.manage')->name('developer-editor.commit');
         Route::get('testimonials', [SchoolTestimonialController::class, 'index'])->middleware('permission:admin.testimonials.manage')->name('testimonials.index');
