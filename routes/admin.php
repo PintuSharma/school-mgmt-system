@@ -38,6 +38,10 @@ Route::middleware(['web', 'central.domain', 'auth'])
         Route::get('/', function (Request $request) {
             $user = $request->user();
 
+            if ($user?->can('admin.developer-editor.manage')) {
+                return redirect()->route('admin.developer-editor.index');
+            }
+
             if ($user?->can('admin.dashboard.view')) {
                 return app(DashboardController::class)();
             }

@@ -1,8 +1,22 @@
-import { Link, useForm } from '@inertiajs/react';
+import { Link, router, useForm } from '@inertiajs/react';
+import {
+    ChevronDown,
+    ChevronRight,
+    FileCode2,
+    FileImage,
+    FileJson2,
+    FileSearch,
+    FileText,
+    Folder,
+    FolderOpen,
+    Palette,
+    Save,
+    Search,
+    Upload,
+} from 'lucide-react';
 import Prism from 'prismjs';
 import React from 'react';
 import Editor from 'react-simple-code-editor';
-import AdminLayout from '@/Layouts/AdminLayout';
 import 'prismjs/components/prism-css';
 import 'prismjs/components/prism-jsx';
 import 'prismjs/components/prism-json';
@@ -37,6 +51,21 @@ type GitState = {
     status: string[];
 };
 
+type SearchResult = {
+    type: 'file' | 'content';
+    path: string;
+    name: string;
+    language: string;
+    snippet: string;
+    line: number | null;
+};
+
+type SearchState = {
+    query: string;
+    mode: 'all' | 'files' | 'content';
+    results: SearchResult[];
+};
+
 type FileTreeNode = {
     name: string;
     path: string;
@@ -52,13 +81,14 @@ type DeveloperEditorPageProps = {
     git: GitState;
     selectionError: string | null;
     suggestedUploadDirectory: string;
+    search: SearchState;
 };
 
-const buttonClassName =
-    'inline-flex items-center justify-center rounded-[16px] px-4 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60';
+const panelClassName =
+    'overflow-hidden rounded-[18px] border border-slate-800 bg-[#111827] shadow-[0_18px_40px_rgba(15,23,42,0.38)]';
 
-const fieldClassName =
-    'block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5';
+const subtleButtonClassName =
+    'inline-flex items-center gap-2 rounded-[10px] border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800';
 
 function formatBytes(bytes: number): string {
     if (bytes < 1024) {
@@ -150,6 +180,30 @@ function collectExpandedPaths(path?: string | null): string[] {
         .map((_, index) => segments.slice(0, index + 1).join('/'));
 }
 
+function fileIcon(file?: EditorFile): React.ReactNode {
+    if (file?.type === 'image') {
+        return <FileImage className="h-4 w-4 text-sky-400" />;
+    }
+
+    if (file?.language === 'php') {
+        return <FileCode2 className="h-4 w-4 text-indigo-400" />;
+    }
+
+    if (file?.language === 'typescript' || file?.language === 'javascript') {
+        return <FileCode2 className="h-4 w-4 text-blue-400" />;
+    }
+
+    if (file?.language === 'css') {
+        return <Palette className="h-4 w-4 text-emerald-400" />;
+    }
+
+    if (file?.language === 'json') {
+        return <FileJson2 className="h-4 w-4 text-amber-400" />;
+    }
+
+    return <FileText className="h-4 w-4 text-slate-400" />;
+}
+
 export default function DeveloperEditorIndex({
     allowedRoots,
     files,
@@ -157,10 +211,15 @@ export default function DeveloperEditorIndex({
     git,
     selectionError,
     suggestedUploadDirectory,
+    search,
 }: DeveloperEditorPageProps) {
-    const [search, setSearch] = React.useState('');
     const [expandedFolders, setExpandedFolders] = React.useState<string[]>(() =>
         collectExpandedPaths(selectedFile?.path),
+    );
+    const [explorerFilter, setExplorerFilter] = React.useState('');
+    const [searchQuery, setSearchQuery] = React.useState(search.query);
+    const [searchMode, setSearchMode] = React.useState<SearchState['mode']>(
+        search.mode,
     );
 
     const saveForm = useForm({
@@ -206,17 +265,20 @@ export default function DeveloperEditorIndex({
         ]);
     }, [selectedFile?.path]);
 
+    React.useEffect(() => {
+        setSearchQuery(search.query);
+        setSearchMode(search.mode);
+    }, [search.mode, search.query]);
+
     const filteredFiles = React.useMemo(() => {
-        const term = search.trim().toLowerCase();
+        const term = explorerFilter.trim().toLowerCase();
 
         if (term === '') {
             return files;
         }
 
-        return files.filter((file) =>
-            file.path.toLowerCase().includes(term),
-        );
-    }, [files, search]);
+        return files.filter((file) => file.path.toLowerCase().includes(term));
+    }, [explorerFilter, files]);
 
     const fileTree = React.useMemo(
         () => buildFileTree(filteredFiles),
@@ -244,6 +306,21 @@ export default function DeveloperEditorIndex({
         );
     }, []);
 
+    const runSearch = React.useCallback(() => {
+        router.get(
+            '/admin/developer-editor',
+            {
+                path: selectedFile?.path ?? undefined,
+                q: searchQuery || undefined,
+                search_mode: searchMode,
+            },
+            {
+                preserveState: true,
+                preserveScroll: true,
+            },
+        );
+    }, [searchMode, searchQuery, selectedFile?.path]);
+
     function renderTree(
         nodes: FileTreeNode[],
         depth = 0,
@@ -257,14 +334,24 @@ export default function DeveloperEditorIndex({
                         <button
                             type="button"
                             onClick={() => toggleFolder(node.path)}
-                            className="flex w-full items-center gap-2 rounded-[14px] px-3 py-2 text-left text-sm text-[var(--dashboard-heading)] transition hover:bg-[var(--dashboard-chip)]/45"
-                            style={{ paddingLeft: `${12 + depth * 16}px` }}
+                            className="flex w-full items-center gap-1.5 rounded-[8px] px-2 py-1 text-left text-[13px] text-slate-200 transition hover:bg-white/6"
+                            style={{ paddingLeft: `${8 + depth * 14}px` }}
                         >
-                            <span className="w-4 text-xs text-[var(--dashboard-muted)]">
-                                {expanded ? '▾' : '▸'}
+                            <span className="flex w-4 justify-center text-slate-500">
+                                {expanded ? (
+                                    <ChevronDown className="h-3.5 w-3.5" />
+                                ) : (
+                                    <ChevronRight className="h-3.5 w-3.5" />
+                                )}
                             </span>
-                            <span className="text-amber-500">📁</span>
-                            <span className="truncate font-medium">
+                            <span className="flex w-4 justify-center">
+                                {expanded ? (
+                                    <FolderOpen className="h-4 w-4 text-amber-400" />
+                                ) : (
+                                    <Folder className="h-4 w-4 text-amber-500" />
+                                )}
+                            </span>
+                            <span className="truncate font-medium uppercase tracking-[0.04em]">
                                 {node.name}
                             </span>
                         </button>
@@ -275,30 +362,26 @@ export default function DeveloperEditorIndex({
             }
 
             const active = selectedFile?.path === node.path;
-            const icon =
-                node.file?.type === 'image'
-                    ? '🖼️'
-                    : node.file?.language === 'php'
-                      ? '🐘'
-                      : node.file?.language === 'typescript'
-                        ? '🔷'
-                        : node.file?.language === 'css'
-                          ? '🎨'
-                          : '📄';
 
             return (
                 <Link
                     key={node.path}
-                    href={`/admin/developer-editor?path=${encodeURIComponent(node.path)}`}
-                    preserveScroll
-                    className={`flex items-center gap-2 rounded-[14px] px-3 py-2 text-sm no-underline transition ${
-                        active
-                            ? 'bg-[var(--dashboard-button)]/10 text-[var(--dashboard-heading)]'
-                            : 'text-[var(--dashboard-muted)] hover:bg-[var(--dashboard-chip)]/45 hover:text-[var(--dashboard-heading)]'
+                    href={`/admin/developer-editor?path=${encodeURIComponent(node.path)}${
+                        search.query
+                            ? `&q=${encodeURIComponent(search.query)}&search_mode=${search.mode}`
+                            : ''
                     }`}
-                    style={{ paddingLeft: `${32 + depth * 16}px` }}
+                    preserveScroll
+                    className={`flex items-center gap-2 rounded-[8px] px-2 py-1 text-[13px] no-underline transition ${
+                        active
+                            ? 'bg-sky-500/15 text-white ring-1 ring-sky-500/30'
+                            : 'text-slate-300 hover:bg-white/6 hover:text-white'
+                    }`}
+                    style={{ paddingLeft: `${28 + depth * 14}px` }}
                 >
-                    <span>{icon}</span>
+                    <span className="flex w-4 justify-center">
+                        {fileIcon(node.file)}
+                    </span>
                     <span className="truncate">{node.name}</span>
                 </Link>
             );
@@ -306,270 +389,298 @@ export default function DeveloperEditorIndex({
     }
 
     return (
-        <div className="space-y-4">
-            <div className="rounded-[28px] border border-[var(--dashboard-line)] bg-[var(--dashboard-surface)]/90 p-6 shadow-sm">
-                <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-                    <div>
-                        <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
-                            Developer Workspace
-                        </div>
-                        <h1 className="mt-2 text-2xl font-semibold text-[var(--dashboard-heading)]">
-                            Project file editor
-                        </h1>
-                        <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--dashboard-muted)]">
-                            Edit React, CSS, Blade, and public assets directly in this admin panel. When
-                            `npm run dev` is running, Vite should hot-refresh frontend design changes after each save.
-                        </p>
-                    </div>
-                    <div className="rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/55 px-4 py-3 text-sm text-[var(--dashboard-muted)]">
-                        <div>Allowed roots: {allowedRoots.map((root) => root.path).join(', ')}</div>
-                        <div className="mt-1">
-                            Git branch: {git.available ? git.branch ?? 'unknown' : 'not available'}
-                        </div>
-                    </div>
-                </div>
+        <div className="min-h-screen bg-[#0d1117] text-slate-100">
+            <div className="border-b border-slate-800 bg-[#111827] px-5 py-2 text-xs text-slate-400">
+                File Edit Selection View Go Run Terminal Help
             </div>
 
-            <div className="grid gap-4 xl:grid-cols-[320px,minmax(0,1fr),320px]">
-                <section className="rounded-[28px] border border-[var(--dashboard-line)] bg-[var(--dashboard-surface)]/90 p-5 shadow-sm">
-                    <div className="flex items-center justify-between gap-3">
-                        <div>
-                            <h2 className="text-lg font-semibold text-[var(--dashboard-heading)]">Files</h2>
-                            <p className="text-xs text-[var(--dashboard-muted)]">
-                                Frontend source and public assets
-                            </p>
+            <div className="flex min-h-[calc(100vh-33px)] gap-3 p-3">
+                <aside className="sticky top-3 h-[calc(100vh-57px)] w-[320px] shrink-0">
+                    <section className={`${panelClassName} h-full`}>
+                    <div className="border-b border-slate-800 px-4 py-3">
+                        <div className="text-[11px] font-semibold tracking-[0.22em] text-slate-500 uppercase">
+                            Explorer
                         </div>
-                        <div className="text-xs text-[var(--dashboard-muted)]">
-                            {filteredFiles.length} shown
+                        <div className="mt-2 flex items-center justify-between gap-3">
+                            <div>
+                                <div className="text-sm font-semibold text-slate-100">
+                                    SCHOOL-MGMT-SYSTEM
+                                </div>
+                                <div className="text-xs text-slate-500">
+                                    Developer dashboard
+                                </div>
+                            </div>
+                            <div className="text-[11px] text-slate-500">
+                                {filteredFiles.length} files
+                            </div>
                         </div>
                     </div>
 
-                    <input
-                        className={`${fieldClassName} mt-4`}
-                        placeholder="Search by path"
-                        value={search}
-                        onChange={(event) => setSearch(event.target.value)}
-                    />
-
-                    <div className="mt-4 max-h-[70vh] space-y-2 overflow-y-auto pr-1">
-                        <div className="rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/25 py-2">
-                            {renderTree(fileTree)}
-                        </div>
-
-                        {filteredFiles.length === 0 ? (
-                            <div className="rounded-[18px] border border-dashed border-[var(--dashboard-line)] px-4 py-6 text-sm text-[var(--dashboard-muted)]">
-                                No files matched your search.
-                            </div>
-                        ) : null}
-                    </div>
-                </section>
-
-                <section className="rounded-[28px] border border-[var(--dashboard-line)] bg-[var(--dashboard-surface)]/90 p-5 shadow-sm">
-                    <div className="flex items-center justify-between gap-3">
-                        <div>
-                            <h2 className="text-lg font-semibold text-[var(--dashboard-heading)]">Editor</h2>
-                            <p className="text-xs text-[var(--dashboard-muted)]">
-                                Save directly into the repo working tree
-                            </p>
-                        </div>
-                        {selectedFile ? (
-                            <div className="text-right text-xs text-[var(--dashboard-muted)]">
-                                <div>{selectedFile.language}</div>
-                                <div>{formatBytes(selectedFile.size)}</div>
-                            </div>
-                        ) : null}
+                    <div className="border-b border-slate-800 px-3 py-3">
+                        <input
+                            className="block w-full rounded-[8px] border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15"
+                            placeholder="Filter file tree"
+                            value={explorerFilter}
+                            onChange={(event) =>
+                                setExplorerFilter(event.target.value)
+                            }
+                        />
                     </div>
 
-                    {selectionError ? (
-                        <div className="mt-4 rounded-[18px] border border-amber-300/70 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-                            {selectionError}
-                        </div>
-                    ) : null}
+                    <div className="max-h-[calc(100vh-220px)] overflow-y-auto px-2 py-2">
+                        <div className="space-y-0.5">{renderTree(fileTree)}</div>
+                    </div>
+                    </section>
+                </aside>
 
-                    {!selectedFile ? (
-                        <div className="mt-4 rounded-[20px] border border-dashed border-[var(--dashboard-line)] px-5 py-12 text-center text-sm text-[var(--dashboard-muted)]">
-                            Select a file from the left panel to start editing.
+                <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr),320px] gap-3">
+                <section className={panelClassName}>
+                    <div className="border-b border-slate-800 bg-[#181818] px-4 py-0">
+                        <div className="flex items-end gap-1 overflow-x-auto pt-2">
+                            <div className="border-b-2 border-sky-500 bg-[#1f1f1f] px-4 py-2 text-sm text-slate-100">
+                                {selectedFile?.name ?? 'No file selected'}
+                            </div>
                         </div>
-                    ) : selectedFile.type === 'text' ? (
-                        <form
-                            className="mt-4"
-                            onSubmit={(event) => {
-                                event.preventDefault();
-                                saveForm.patch('/admin/developer-editor/file', {
-                                    preserveScroll: true,
-                                });
-                            }}
-                        >
-                            <div className="mb-3 rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/35 px-4 py-3 text-xs text-[var(--dashboard-muted)]">
-                                <div className="font-semibold text-[var(--dashboard-heading)]">
-                                    {selectedFile.path}
+                    </div>
+
+                    <div className="border-b border-slate-800 px-4 py-3">
+                        <div className="flex items-center justify-between gap-3">
+                            <div>
+                                <div className="text-sm font-semibold text-slate-100">
+                                    {selectedFile?.path ?? 'Select a file from the explorer'}
                                 </div>
-                                <div className="mt-1">
-                                    Changes save to the real file. Vite hot reload will only kick in if your dev server is running.
+                                <div className="mt-1 text-xs text-slate-500">
+                                    Allowed roots: {allowedRoots.map((root) => root.path).join(', ')}
                                 </div>
                             </div>
+                            <div className="text-right text-xs text-slate-500">
+                                <div>{git.available ? git.branch ?? 'unknown' : 'no git'}</div>
+                                <div>{selectedFile ? formatBytes(selectedFile.size) : 'ready'}</div>
+                            </div>
+                        </div>
+                    </div>
 
-                            <div className="overflow-hidden rounded-[22px] border border-[var(--dashboard-line)] bg-[#101827] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
-                                <div className="flex items-center justify-between border-b border-slate-800 bg-[linear-gradient(180deg,#172033,#101827)] px-4 py-3">
-                                    <div className="text-xs font-semibold tracking-[0.18em] text-slate-300 uppercase">
-                                        Syntax editor
-                                    </div>
-                                    <div className="text-xs text-slate-400">
-                                        {selectedFile.language}
-                                    </div>
-                                </div>
-
-                                <Editor
-                                    value={saveForm.data.content}
-                                    onValueChange={(code) =>
-                                        saveForm.setData('content', code)
+                    <div className="border-b border-slate-800 px-4 py-3">
+                        <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr),140px,120px]">
+                            <div className="relative">
+                                <Search className="pointer-events-none absolute top-3 left-3 h-4 w-4 text-slate-500" />
+                                <input
+                                    className="block w-full rounded-[8px] border border-slate-700 bg-slate-950 pr-3 pl-10 py-2 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15"
+                                    placeholder="Search file name, code, class, function"
+                                    value={searchQuery}
+                                    onChange={(event) =>
+                                        setSearchQuery(event.target.value)
                                     }
-                                    highlight={highlightCode}
-                                    padding={20}
-                                    textareaId="developer-editor-code"
-                                    textareaClassName="focus:outline-none"
-                                    preClassName="!m-0"
-                                    className="min-h-[62vh] font-mono text-[13px] leading-6 text-slate-100"
-                                    style={{
-                                        fontFamily:
-                                            'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace',
-                                        background: '#101827',
-                                        color: '#e5eefc',
-                                        whiteSpace: 'pre-wrap',
-                                        overflowWrap: 'break-word',
+                                    onKeyDown={(event) => {
+                                        if (event.key === 'Enter') {
+                                            event.preventDefault();
+                                            runSearch();
+                                        }
                                     }}
                                 />
                             </div>
-
-                            <style>{`
-                                #developer-editor-code,
-                                #developer-editor-code + pre {
-                                    min-height: 62vh;
-                                    white-space: pre-wrap !important;
-                                    word-break: break-word;
+                            <select
+                                className="rounded-[8px] border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-sky-500"
+                                value={searchMode}
+                                onChange={(event) =>
+                                    setSearchMode(
+                                        event.target.value as SearchState['mode'],
+                                    )
                                 }
+                            >
+                                <option value="all">All</option>
+                                <option value="files">File names</option>
+                                <option value="content">Code content</option>
+                            </select>
+                            <button
+                                type="button"
+                                onClick={runSearch}
+                                className="inline-flex items-center justify-center gap-2 rounded-[8px] bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-500"
+                            >
+                                <FileSearch className="h-4 w-4" />
+                                Search
+                            </button>
+                        </div>
 
-                                .token.comment,
-                                .token.prolog,
-                                .token.doctype,
-                                .token.cdata {
-                                    color: #7f8ea3;
-                                }
-
-                                .token.punctuation {
-                                    color: #9fb3c8;
-                                }
-
-                                .token.property,
-                                .token.tag,
-                                .token.constant,
-                                .token.symbol,
-                                .token.deleted {
-                                    color: #f472b6;
-                                }
-
-                                .token.boolean,
-                                .token.number {
-                                    color: #f59e0b;
-                                }
-
-                                .token.selector,
-                                .token.attr-name,
-                                .token.string,
-                                .token.char,
-                                .token.builtin,
-                                .token.inserted {
-                                    color: #7dd3fc;
-                                }
-
-                                .token.operator,
-                                .token.entity,
-                                .token.url,
-                                .language-css .token.string,
-                                .style .token.string {
-                                    color: #c4b5fd;
-                                }
-
-                                .token.atrule,
-                                .token.attr-value,
-                                .token.keyword {
-                                    color: #60a5fa;
-                                }
-
-                                .token.function,
-                                .token.class-name {
-                                    color: #facc15;
-                                }
-
-                                .token.regex,
-                                .token.important,
-                                .token.variable {
-                                    color: #fb7185;
-                                }
-                            `}</style>
-
-                            <div className="mt-4 flex flex-wrap gap-3">
-                                <button
-                                    type="submit"
-                                    className={`${buttonClassName} bg-[var(--dashboard-button)] text-[var(--dashboard-button-foreground)] shadow-lg`}
-                                    disabled={saveForm.processing}
-                                >
-                                    Save file
-                                </button>
-                                {selectedFile.public_url ? (
-                                    <a
-                                        href={selectedFile.public_url}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className={`${buttonClassName} border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/35 text-[var(--dashboard-heading)] no-underline`}
-                                    >
-                                        Open asset URL
-                                    </a>
-                                ) : null}
+                        {search.query ? (
+                            <div className="mt-3 max-h-44 space-y-2 overflow-y-auto rounded-[12px] border border-slate-800 bg-slate-950/60 p-3">
+                                <div className="text-[11px] font-semibold tracking-[0.18em] text-slate-500 uppercase">
+                                    Search results
+                                </div>
+                                {search.results.length > 0 ? (
+                                    search.results.map((result, index) => (
+                                        <Link
+                                            key={`${result.path}-${result.line ?? 'file'}-${index}`}
+                                            href={`/admin/developer-editor?path=${encodeURIComponent(result.path)}&q=${encodeURIComponent(search.query)}&search_mode=${search.mode}`}
+                                            preserveScroll
+                                            className="block rounded-[10px] border border-slate-800 bg-[#111827] px-3 py-2 no-underline transition hover:border-slate-700 hover:bg-slate-900"
+                                        >
+                                            <div className="flex items-center justify-between gap-3">
+                                                <div className="truncate text-sm font-medium text-slate-100">
+                                                    {result.path}
+                                                </div>
+                                                <div className="text-[11px] uppercase tracking-[0.12em] text-slate-500">
+                                                    {result.type}
+                                                    {result.line ? ` : ${result.line}` : ''}
+                                                </div>
+                                            </div>
+                                            <div className="mt-1 truncate text-xs text-slate-400">
+                                                {result.snippet || result.name}
+                                            </div>
+                                        </Link>
+                                    ))
+                                ) : (
+                                    <div className="text-sm text-slate-500">
+                                        No matches found.
+                                    </div>
+                                )}
                             </div>
-                        </form>
-                    ) : (
-                        <div className="mt-4 space-y-4">
-                            <div className="rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/35 px-4 py-3 text-sm text-[var(--dashboard-muted)]">
-                                This file is preview-only here. Use the asset uploader on the right to add more files into
-                                `public/`, or open a text-based source file to edit code.
-                            </div>
+                        ) : null}
+                    </div>
 
-                            {selectedFile.public_url ? (
-                                <div className="overflow-hidden rounded-[24px] border border-[var(--dashboard-line)] bg-white">
-                                    <img
-                                        src={selectedFile.public_url}
-                                        alt={selectedFile.name}
-                                        className="max-h-[62vh] w-full object-contain"
+                    <div className="p-4">
+                        {selectionError ? (
+                            <div className="mb-4 rounded-[12px] border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+                                {selectionError}
+                            </div>
+                        ) : null}
+
+                        {!selectedFile ? (
+                            <div className="rounded-[14px] border border-dashed border-slate-700 px-5 py-14 text-center text-sm text-slate-500">
+                                Select a file from the explorer.
+                            </div>
+                        ) : selectedFile.type === 'text' ? (
+                            <form
+                                onSubmit={(event) => {
+                                    event.preventDefault();
+                                    saveForm.patch('/admin/developer-editor/file', {
+                                        preserveScroll: true,
+                                    });
+                                }}
+                            >
+                                <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+                                    <div className="text-xs text-slate-500">
+                                        {selectedFile.path}
+                                    </div>
+                                    <div className="flex flex-wrap gap-2">
+                                        <button
+                                            type="submit"
+                                            className="inline-flex items-center gap-2 rounded-[8px] bg-sky-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-500"
+                                            disabled={saveForm.processing}
+                                        >
+                                            <Save className="h-4 w-4" />
+                                            Save
+                                        </button>
+                                        {selectedFile.public_url ? (
+                                            <a
+                                                href={selectedFile.public_url}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className={subtleButtonClassName}
+                                            >
+                                                Open URL
+                                            </a>
+                                        ) : null}
+                                    </div>
+                                </div>
+
+                                <div className="overflow-hidden rounded-[14px] border border-slate-800 bg-[#0f172a]">
+                                    <div className="flex items-center justify-between border-b border-slate-800 bg-[#111827] px-4 py-3 text-xs text-slate-500">
+                                        <span>Syntax editor</span>
+                                        <span>{selectedFile.language}</span>
+                                    </div>
+
+                                    <Editor
+                                        value={saveForm.data.content}
+                                        onValueChange={(code) =>
+                                            saveForm.setData('content', code)
+                                        }
+                                        highlight={highlightCode}
+                                        padding={20}
+                                        textareaId="developer-editor-code"
+                                        textareaClassName="focus:outline-none"
+                                        preClassName="!m-0"
+                                        className="min-h-[62vh] font-mono text-[13px] leading-6 text-slate-100"
+                                        style={{
+                                            fontFamily:
+                                                'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace',
+                                            background: '#0f172a',
+                                            color: '#e5eefc',
+                                            whiteSpace: 'pre-wrap',
+                                            overflowWrap: 'break-word',
+                                        }}
                                     />
                                 </div>
-                            ) : null}
-                        </div>
-                    )}
+
+                                <style>{`
+                                    #developer-editor-code,
+                                    #developer-editor-code + pre {
+                                        min-height: 62vh;
+                                        white-space: pre-wrap !important;
+                                        word-break: break-word;
+                                    }
+                                    .token.comment,.token.prolog,.token.doctype,.token.cdata { color: #7f8ea3; }
+                                    .token.punctuation { color: #9fb3c8; }
+                                    .token.property,.token.tag,.token.constant,.token.symbol,.token.deleted { color: #f472b6; }
+                                    .token.boolean,.token.number { color: #f59e0b; }
+                                    .token.selector,.token.attr-name,.token.string,.token.char,.token.builtin,.token.inserted { color: #7dd3fc; }
+                                    .token.operator,.token.entity,.token.url,.language-css .token.string,.style .token.string { color: #c4b5fd; }
+                                    .token.atrule,.token.attr-value,.token.keyword { color: #60a5fa; }
+                                    .token.function,.token.class-name { color: #facc15; }
+                                    .token.regex,.token.important,.token.variable { color: #fb7185; }
+                                `}</style>
+                            </form>
+                        ) : (
+                            <div className="space-y-4">
+                                <div className="rounded-[14px] border border-slate-800 bg-slate-950/70 px-4 py-3 text-sm text-slate-400">
+                                    This file is preview-only here.
+                                </div>
+                                {selectedFile.public_url ? (
+                                    <div className="overflow-hidden rounded-[14px] border border-slate-800 bg-white">
+                                        <img
+                                            src={selectedFile.public_url}
+                                            alt={selectedFile.name}
+                                            className="max-h-[62vh] w-full object-contain"
+                                        />
+                                    </div>
+                                ) : null}
+                            </div>
+                        )}
+                    </div>
                 </section>
 
-                <aside className="space-y-4">
-                    <section className="rounded-[28px] border border-[var(--dashboard-line)] bg-[var(--dashboard-surface)]/90 p-5 shadow-sm">
-                        <h2 className="text-lg font-semibold text-[var(--dashboard-heading)]">Developer account</h2>
-                        <p className="mt-1 text-xs leading-5 text-[var(--dashboard-muted)]">
-                            Seed with `php artisan db:seed --class=Database\\Seeders\\DeveloperAdminSeeder`. Defaults can be overridden with
-                            `DEVELOPER_ADMIN_NAME`, `DEVELOPER_ADMIN_EMAIL`, and `DEVELOPER_ADMIN_PASSWORD`.
-                        </p>
-
-                        <div className="mt-4 rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/35 px-4 py-3 font-mono text-xs text-[var(--dashboard-heading)]">
-                            <div>Email: developer@example.com</div>
-                            <div className="mt-1">Password: password</div>
+                <aside className="space-y-3">
+                    <section className={panelClassName}>
+                        <div className="border-b border-slate-800 px-4 py-3">
+                            <div className="text-[11px] font-semibold tracking-[0.22em] text-slate-500 uppercase">
+                                Developer
+                            </div>
+                            <div className="mt-2 text-sm font-semibold text-slate-100">
+                                Designer dashboard
+                            </div>
+                        </div>
+                        <div className="space-y-3 p-4 text-sm text-slate-300">
+                            <div className="rounded-[12px] border border-slate-800 bg-slate-950/60 px-4 py-3">
+                                <div className="text-xs text-slate-500">Login</div>
+                                <div className="mt-1 font-mono text-xs">
+                                    developer@example.com
+                                </div>
+                            </div>
+                            <div className="rounded-[12px] border border-slate-800 bg-slate-950/60 px-4 py-3">
+                                <div className="text-xs text-slate-500">Password</div>
+                                <div className="mt-1 font-mono text-xs">password</div>
+                            </div>
                         </div>
                     </section>
 
-                    <section className="rounded-[28px] border border-[var(--dashboard-line)] bg-[var(--dashboard-surface)]/90 p-5 shadow-sm">
-                        <h2 className="text-lg font-semibold text-[var(--dashboard-heading)]">Public uploads</h2>
-                        <p className="mt-1 text-xs leading-5 text-[var(--dashboard-muted)]">
-                            Add images, fonts, scripts, or stylesheets into `public/` and use them immediately from React or Blade.
-                        </p>
-
+                    <section className={panelClassName}>
+                        <div className="border-b border-slate-800 px-4 py-3">
+                            <div className="text-sm font-semibold text-slate-100">
+                                Upload assets
+                            </div>
+                        </div>
                         <form
-                            className="mt-4 space-y-3"
+                            className="space-y-3 p-4"
                             onSubmit={(event) => {
                                 event.preventDefault();
                                 uploadForm.post('/admin/developer-editor/assets', {
@@ -578,7 +689,7 @@ export default function DeveloperEditorIndex({
                             }}
                         >
                             <input
-                                className={fieldClassName}
+                                className="block w-full rounded-[8px] border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none"
                                 value={uploadForm.data.directory}
                                 onChange={(event) =>
                                     uploadForm.setData('directory', event.target.value)
@@ -587,7 +698,7 @@ export default function DeveloperEditorIndex({
                             />
                             <input
                                 type="file"
-                                className={fieldClassName}
+                                className="block w-full rounded-[8px] border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none"
                                 onChange={(event) =>
                                     uploadForm.setData(
                                         'asset',
@@ -597,22 +708,23 @@ export default function DeveloperEditorIndex({
                             />
                             <button
                                 type="submit"
-                                className={`${buttonClassName} w-full bg-[var(--dashboard-button)] text-[var(--dashboard-button-foreground)] shadow-lg`}
+                                className="inline-flex w-full items-center justify-center gap-2 rounded-[8px] bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500"
                                 disabled={uploadForm.processing}
                             >
-                                Upload asset
+                                <Upload className="h-4 w-4" />
+                                Upload
                             </button>
                         </form>
                     </section>
 
-                    <section className="rounded-[28px] border border-[var(--dashboard-line)] bg-[var(--dashboard-surface)]/90 p-5 shadow-sm">
-                        <h2 className="text-lg font-semibold text-[var(--dashboard-heading)]">Git commit</h2>
-                        <p className="mt-1 text-xs leading-5 text-[var(--dashboard-muted)]">
-                            Commit the currently selected file after saving. This keeps the scope tight instead of sweeping in unrelated changes.
-                        </p>
-
+                    <section className={panelClassName}>
+                        <div className="border-b border-slate-800 px-4 py-3">
+                            <div className="text-sm font-semibold text-slate-100">
+                                Git
+                            </div>
+                        </div>
                         <form
-                            className="mt-4 space-y-3"
+                            className="space-y-3 p-4"
                             onSubmit={(event) => {
                                 event.preventDefault();
                                 commitForm.post('/admin/developer-editor/commit', {
@@ -621,12 +733,12 @@ export default function DeveloperEditorIndex({
                             }}
                         >
                             <input
-                                className={fieldClassName}
+                                className="block w-full rounded-[8px] border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none"
                                 value={commitForm.data.path}
                                 readOnly
                             />
                             <textarea
-                                className={`${fieldClassName} min-h-[110px]`}
+                                className="block min-h-[100px] w-full rounded-[8px] border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none"
                                 value={commitForm.data.message}
                                 onChange={(event) =>
                                     commitForm.setData('message', event.target.value)
@@ -634,38 +746,36 @@ export default function DeveloperEditorIndex({
                             />
                             <button
                                 type="submit"
-                                className={`${buttonClassName} w-full border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/45 text-[var(--dashboard-heading)]`}
+                                className="inline-flex w-full items-center justify-center gap-2 rounded-[8px] bg-violet-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-violet-500"
                                 disabled={commitForm.processing || !commitForm.data.path}
                             >
-                                Commit selected file
+                                Commit file
                             </button>
+                            <div className="rounded-[12px] border border-slate-800 bg-slate-950/60 px-4 py-3">
+                                <div className="text-xs font-semibold tracking-[0.16em] text-slate-500 uppercase">
+                                    Status
+                                </div>
+                                <div className="mt-2 space-y-1 font-mono text-xs text-slate-300">
+                                    {git.status.length > 0 ? (
+                                        git.status.map((line) => (
+                                            <div key={line}>{line}</div>
+                                        ))
+                                    ) : (
+                                        <div className="text-slate-500">
+                                            {git.available
+                                                ? 'No pending changes for the selected file.'
+                                                : 'Git metadata unavailable.'}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
                         </form>
-
-                        <div className="mt-4 rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/35 px-4 py-3">
-                            <div className="text-xs font-semibold tracking-[0.18em] text-[var(--dashboard-muted)] uppercase">
-                                Current git status
-                            </div>
-                            <div className="mt-3 space-y-2 font-mono text-xs text-[var(--dashboard-heading)]">
-                                {git.status.length > 0 ? (
-                                    git.status.map((line) => (
-                                        <div key={line}>{line}</div>
-                                    ))
-                                ) : (
-                                    <div className="text-[var(--dashboard-muted)]">
-                                        {git.available
-                                            ? 'No pending changes for the selected file.'
-                                            : 'Git metadata is not available in this environment.'}
-                                    </div>
-                                )}
-                            </div>
-                        </div>
                     </section>
                 </aside>
+                </div>
             </div>
         </div>
     );
 }
 
-DeveloperEditorIndex.layout = (page: React.ReactNode) => (
-    <AdminLayout>{page}</AdminLayout>
-);
+DeveloperEditorIndex.layout = (page: React.ReactNode) => page;

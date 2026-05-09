@@ -15,9 +15,28 @@ class DeveloperEditor
      * @var array<int, string>
      */
     protected array $allowedRoots = [
+        'app',
+        'bootstrap',
+        'config',
+        'database',
+        'deploy',
         'resources/js',
         'resources/css',
+        'resources/views',
+        'routes',
+        'tests',
         'public',
+        'artisan',
+        'composer.json',
+        'package.json',
+        'package-lock.json',
+        'tsconfig.json',
+        'vite.config.ts',
+        'eslint.config.js',
+        'phpunit.xml',
+        'pint.json',
+        '.env.example',
+        '.gitignore',
     ];
 
     /**
@@ -68,6 +87,14 @@ class DeveloperEditor
             ->flatMap(function (string $root): array {
                 $absoluteRoot = base_path($root);
 
+                if (is_file($absoluteRoot)) {
+                    $relativePath = str_replace('\\', '/', Str::after($absoluteRoot, base_path().DIRECTORY_SEPARATOR));
+
+                    return $this->isVisibleFile($relativePath)
+                        ? [$this->fileMetadata($relativePath, File::size($absoluteRoot), File::lastModified($absoluteRoot))]
+                        : [];
+                }
+
                 if (! is_dir($absoluteRoot)) {
                     return [];
                 }
@@ -112,7 +139,7 @@ class DeveloperEditor
         $absolutePath = $this->resolveExistingPath($relativePath);
 
         if (! $this->isEditableTextFile($relativePath)) {
-            throw new InvalidArgumentException('Only text-based frontend files can be edited here.');
+            throw new InvalidArgumentException('Only supported text-based project files can be edited here.');
         }
 
         File::put($absolutePath, $content);
@@ -163,6 +190,73 @@ class DeveloperEditor
                     ->all()
                 : [],
         ];
+    }
+
+    public function search(string $query, string $mode = 'all', int $limit = 80): array
+    {
+        $term = trim($query);
+
+        if ($term === '') {
+            return [];
+        }
+
+        $normalizedMode = in_array($mode, ['all', 'files', 'content'], true)
+            ? $mode
+            : 'all';
+
+        $results = [];
+
+        foreach ($this->listFiles() as $file) {
+            $pathMatch = str_contains(Str::lower($file['path']), Str::lower($term));
+            $nameMatch = str_contains(Str::lower($file['name']), Str::lower($term));
+
+            if (($normalizedMode === 'all' || $normalizedMode === 'files') && ($pathMatch || $nameMatch)) {
+                $results[] = [
+                    'type' => 'file',
+                    'path' => $file['path'],
+                    'name' => $file['name'],
+                    'language' => $file['language'],
+                    'snippet' => $file['path'],
+                    'line' => null,
+                ];
+            }
+
+            if (
+                count($results) >= $limit
+                || ! $file['editable']
+                || ! in_array($normalizedMode, ['all', 'content'], true)
+            ) {
+                if (count($results) >= $limit) {
+                    break;
+                }
+
+                continue;
+            }
+
+            $absolutePath = $this->resolveExistingPath($file['path']);
+            $lines = preg_split("/\r\n|\n|\r/", File::get($absolutePath)) ?: [];
+
+            foreach ($lines as $index => $lineContent) {
+                if (! str_contains(Str::lower($lineContent), Str::lower($term))) {
+                    continue;
+                }
+
+                $results[] = [
+                    'type' => 'content',
+                    'path' => $file['path'],
+                    'name' => $file['name'],
+                    'language' => $file['language'],
+                    'snippet' => trim($lineContent),
+                    'line' => $index + 1,
+                ];
+
+                if (count($results) >= $limit) {
+                    break 2;
+                }
+            }
+        }
+
+        return $results;
     }
 
     public function commitFile(string $relativePath, string $message): array

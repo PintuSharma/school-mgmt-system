@@ -16,6 +16,8 @@ class DeveloperEditorController extends Controller
     {
         $files = $editor->listFiles();
         $requestedPath = trim((string) $request->query('path'));
+        $searchQuery = trim((string) $request->query('q'));
+        $searchMode = trim((string) $request->query('search_mode', 'all'));
         $selectedPath = $requestedPath !== '' ? $requestedPath : ($files[0]['path'] ?? null);
         $selectedFile = null;
         $selectionError = null;
@@ -34,6 +36,11 @@ class DeveloperEditorController extends Controller
             'selectedFile' => $selectedFile,
             'git' => $editor->gitSnapshot($selectedFile['path'] ?? null),
             'selectionError' => $selectionError,
+            'search' => [
+                'query' => $searchQuery,
+                'mode' => $searchMode !== '' ? $searchMode : 'all',
+                'results' => $searchQuery !== '' ? $editor->search($searchQuery, $searchMode) : [],
+            ],
             'suggestedUploadDirectory' => $selectedFile && str_starts_with($selectedFile['path'], 'public/')
                 ? trim(dirname(str_replace('\\', '/', $selectedFile['path'])), './')
                 : 'public/demo/developer-assets',
