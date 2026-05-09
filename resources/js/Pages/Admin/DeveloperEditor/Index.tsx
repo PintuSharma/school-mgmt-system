@@ -1,4 +1,4 @@
-import { Link, router, useForm } from '@inertiajs/react';
+import { Link, router, useForm, usePage } from '@inertiajs/react';
 import {
     ChevronDown,
     ChevronRight,
@@ -83,6 +83,13 @@ type DeveloperEditorPageProps = {
     selectionError: string | null;
     suggestedUploadDirectory: string;
     search: SearchState;
+};
+
+type FlashProps = {
+    flash?: {
+        success?: string;
+        error?: string;
+    };
 };
 
 const panelClassName =
@@ -214,6 +221,7 @@ export default function DeveloperEditorIndex({
     suggestedUploadDirectory,
     search,
 }: DeveloperEditorPageProps) {
+    const { flash } = usePage<FlashProps>().props;
     const previousSelectedPathRef = React.useRef<string | null>(null);
     const [expandedFolders, setExpandedFolders] = React.useState<string[]>(() =>
         collectExpandedPaths(selectedFile?.path),
@@ -560,6 +568,18 @@ export default function DeveloperEditorIndex({
                     </div>
 
                     <div className="p-4">
+                        {flash?.success ? (
+                            <div className="mb-4 rounded-[12px] border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+                                {flash.success}
+                            </div>
+                        ) : null}
+
+                        {flash?.error ? (
+                            <div className="mb-4 rounded-[12px] border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+                                {flash.error}
+                            </div>
+                        ) : null}
+
                         {selectionError ? (
                             <div className="mb-4 rounded-[12px] border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
                                 {selectionError}
@@ -575,13 +595,34 @@ export default function DeveloperEditorIndex({
                                 onSubmit={(event) => {
                                     event.preventDefault();
                                     saveForm.patch('/admin/developer-editor/file', {
+                                        preserveState: false,
                                         preserveScroll: true,
                                     });
                                 }}
                             >
                                 <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                                    <div className="text-xs text-slate-500">
-                                        {selectedFile.path}
+                                    <div className="space-y-1 text-xs text-slate-500">
+                                        <div>{selectedFile.path}</div>
+                                        {saveForm.errors.path ? (
+                                            <div className="text-rose-300">
+                                                {saveForm.errors.path}
+                                            </div>
+                                        ) : null}
+                                        {saveForm.errors.content ? (
+                                            <div className="text-rose-300">
+                                                {saveForm.errors.content}
+                                            </div>
+                                        ) : null}
+                                        {saveForm.processing ? (
+                                            <div className="text-sky-300">
+                                                Saving...
+                                            </div>
+                                        ) : null}
+                                        {saveForm.recentlySuccessful ? (
+                                            <div className="text-emerald-300">
+                                                Saved successfully.
+                                            </div>
+                                        ) : null}
                                     </div>
                                     <div className="flex flex-wrap gap-2">
                                         <button
