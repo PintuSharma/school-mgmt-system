@@ -214,6 +214,7 @@ export default function DeveloperEditorIndex({
     suggestedUploadDirectory,
     search,
 }: DeveloperEditorPageProps) {
+    const previousSelectedPathRef = React.useRef<string | null>(null);
     const [expandedFolders, setExpandedFolders] = React.useState<string[]>(() =>
         collectExpandedPaths(selectedFile?.path),
     );
@@ -240,25 +241,36 @@ export default function DeveloperEditorIndex({
             : 'feat: update frontend asset',
     });
 
+    const syncSelectedFileForms = React.useEffectEvent(
+        (file: EditorFile | null) => {
+            saveForm.setData({
+                path: file?.path ?? '',
+                content: file?.content ?? '',
+            });
+            commitForm.setData({
+                path: file?.path ?? '',
+                message: file
+                    ? `feat: update ${file.name}`
+                    : 'feat: update frontend asset',
+            });
+        },
+    );
+
+    const syncUploadDirectory = React.useEffectEvent((directory: string) => {
+        uploadForm.setData('directory', directory);
+    });
+
     React.useEffect(() => {
-        saveForm.setData({
-            path: selectedFile?.path ?? '',
-            content: selectedFile?.content ?? '',
-        });
-        commitForm.setData({
-            path: selectedFile?.path ?? '',
-            message: selectedFile
-                ? `feat: update ${selectedFile.name}`
-                : 'feat: update frontend asset',
-        });
-        uploadForm.setData('directory', suggestedUploadDirectory);
-    }, [
-        commitForm,
-        saveForm,
-        selectedFile,
-        suggestedUploadDirectory,
-        uploadForm,
-    ]);
+        const nextPath = selectedFile?.path ?? null;
+        const selectedFileChanged = previousSelectedPathRef.current !== nextPath;
+
+        if (selectedFileChanged) {
+            syncSelectedFileForms(selectedFile);
+            previousSelectedPathRef.current = nextPath;
+        }
+
+        syncUploadDirectory(suggestedUploadDirectory);
+    }, [selectedFile, suggestedUploadDirectory]);
 
     React.useEffect(() => {
         setExpandedFolders((current) => [
