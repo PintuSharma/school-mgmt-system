@@ -61,3 +61,31 @@ TEXT;
         'match_source' => 'heuristic',
     ]);
 });
+
+test('udise pdf service allows partial OCR matches when requested', function () {
+    $service = new UdisePdfService();
+    $students = [
+        [
+            'id' => 12,
+            'name' => 'Pooja Kumari',
+            'admission_number' => '2459',
+            'father_name' => 'Deepak Kumar',
+            'mother_name' => 'Savita Devi',
+            'date_of_birth' => '29/12/2017',
+        ],
+    ];
+
+    $text = <<<'TEXT'
+2459 Pooja Kumari Deepak Kumar Savita Devi 29/12/2017 90 49
+TEXT;
+
+    $result = $service->parseExtractedText($text, $students, true);
+
+    expect($result['matched_count'])->toBe(1);
+    expect($result['matches'][0])->toMatchArray([
+        'student_id' => 12,
+        'udise_marks_percentage' => 90,
+        'udise_days_attended' => 49,
+        'match_source' => 'heuristic',
+    ]);
+});

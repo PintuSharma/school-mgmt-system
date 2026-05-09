@@ -74,7 +74,7 @@ class UdisePdfService
             ];
         }
 
-        $parsedFromOcr = $this->parseExtractedText($ocrText, $students);
+        $parsedFromOcr = $this->parseExtractedText($ocrText, $students, true);
 
         return [
             ...$parsedFromOcr,
@@ -90,10 +90,10 @@ class UdisePdfService
      * @param  array<int, array<string, mixed>>  $students
      * @return array<string, mixed>
      */
-    public function parseExtractedText(string $text, array $students): array
+    public function parseExtractedText(string $text, array $students, bool $allowPartial = false): array
     {
-        $structuredMatches = $this->parseStructuredRows($text, $students);
-        $heuristicMatches = $this->parseHeuristicRows($text, $students, array_keys($structuredMatches));
+        $structuredMatches = $this->parseStructuredRows($text, $students, $allowPartial);
+        $heuristicMatches = $this->parseHeuristicRows($text, $students, array_keys($structuredMatches), $allowPartial);
         $matches = collect($structuredMatches + $heuristicMatches)
             ->sortKeys()
             ->values()
@@ -344,7 +344,7 @@ HTML;
                 '/usr/bin/pdftoppm',
                 '-png',
                 '-r',
-                '200',
+                '300',
                 $path,
                 $imagePrefix,
             ]);
@@ -360,25 +360,32 @@ HTML;
             $pageImages = glob($imagePrefix.'-*.png') ?: [];
             sort($pageImages);
 
-            $ocrText = collect($pageImages)->map(function (string $imagePath): string {
-                $ocrProcess = new Process([
-                    '/usr/bin/tesseract',
-                    $imagePath,
-                    'stdout',
-                    '-l',
-                    'eng',
-                    '--psm',
-                    '6',
-                ]);
-                $ocrProcess->setTimeout(120);
-                $ocrProcess->run();
+            $ocrSegments = [];
 
-                if (! $ocrProcess->isSuccessful()) {
-                    return '';
+            foreach ($pageImages as $imagePath) {
+                $ocrSegments[] = $this->runTesseract($imagePath, 6);
+
+                $tableCropPath = $this->cropImageByRatio($imagePath, $tempDir, 'table', 0.08, 0.27, 0.90, 0.66);
+
+                if ($tableCropPath !== null) {
+                    $ocrSegments[] = $this->runTesseract($tableCropPath, 6, [
+                        'preserve_interword_spaces' => '1',
+                    ]);
                 }
 
-                return trim($ocrProcess->getOutput());
-            })->filter()->implode("\n");
+                $machineBlockPath = $this->cropImageByRatio($imagePath, $tempDir, 'machine', 0.08, 0.72, 0.90, 0.93);
+
+                if ($machineBlockPath !== null) {
+                    $ocrSegments[] = $this->runTesseract($machineBlockPath, 6, [
+                        'preserve_interword_spaces' => '1',
+                    ]);
+                }
+            }
+
+            $ocrText = collect($ocrSegments)
+                ->map(fn (string $segment): string => trim($segment))
+                ->filter()
+                ->implode("\n");
 
             return trim($ocrText);
         } finally {
@@ -390,7 +397,7 @@ HTML;
      * @param  array<int, array<string, mixed>>  $students
      * @return array<int, array<string, int|string>>
      */
-    protected function parseStructuredRows(string $text, array $students): array
+    protected function parseStructuredRows(string $text, array $students, bool $allowPartial = false): array
     {
         $studentsById = collect($students)->keyBy(fn (array $student): int => (int) $student['id']);
         $matches = [];
@@ -420,7 +427,7 @@ HTML;
                 'udise_days_attended' => $parts[9] ?? null,
                 'udise_schooling_status' => $parts[10] ?? null,
                 'match_source' => 'structured',
-            ]);
+            ], $allowPartial);
 
             if ($payload !== null) {
                 $matches[$studentId] = $payload;
@@ -435,9 +442,9 @@ HTML;
      * @param  array<int, int>  $skipStudentIds
      * @return array<int, array<string, int|string>>
      */
-    protected function parseHeuristicRows(string $text, array $students, array $skipStudentIds = []): array
+    protected function parseHeuristicRows(string $text, array $students, array $skipStudentIds = [], bool $allowPartial = false): array
     {
-        $lines = preg_split('/\R+/', $text) ?: [];
+        $lines = preg_split('/\R+/', $this->stripMachineReadableBlock($text)) ?: [];
         $normalizedLines = array_map(fn (string $line): string => $this->normalizeText($line), $lines);
         $matches = [];
 
@@ -466,7 +473,7 @@ HTML;
                 'student_name' => (string) ($student['name'] ?? ''),
                 ...$matchedValues,
                 'match_source' => 'heuristic',
-            ]);
+            ], $allowPartial);
 
             if ($payload !== null) {
                 $matches[$studentId] = $payload;
@@ -524,6 +531,16 @@ HTML;
         $attendance = $this->extractFirstMatch('/(?:ATTENDANCE|DAYS(?: SCHOOL)? ATTENDED)\D*([0-9]{1,3})/', $compactWindow);
         $schooling = $this->extractFirstMatch('/SCHOOLING(?: STATUS)?\D*([12])/', $compactWindow);
 
+        if ($marks === null || $attendance === null) {
+            [$fallbackMarks, $fallbackAttendance] = $this->extractNumericPairFromWindow($compactWindow);
+
+            $marks ??= $fallbackMarks;
+            $attendance ??= $fallbackAttendance;
+        }
+
+        $progression ??= $this->inferProgressionStatusFromText($compactWindow);
+        $schooling ??= $this->inferSchoolingStatusFromText($compactWindow);
+
         if ($progression === null && $marks === null && $attendance === null && $schooling === null) {
             return null;
         }
@@ -549,26 +566,23 @@ HTML;
      * @param  array<string, mixed>  $payload
      * @return array<string, int|string>|null
      */
-    protected function normalizeMatchedValues(array $payload): ?array
+    protected function normalizeMatchedValues(array $payload, bool $allowPartial = false): ?array
     {
         $progression = $this->nullableInt($payload['udise_progression_status'] ?? null);
         $marks = $this->nullableInt($payload['udise_marks_percentage'] ?? null);
         $attendance = $this->nullableInt($payload['udise_days_attended'] ?? null);
         $schooling = $this->nullableInt($payload['udise_schooling_status'] ?? null);
 
-        if (! in_array($progression, [1, 3, 4], true)) {
-            return null;
-        }
+        $progression = in_array($progression, [1, 3, 4], true) ? $progression : null;
+        $marks = $marks !== null && $marks >= 0 && $marks <= 100 ? $marks : null;
+        $attendance = $attendance !== null && $attendance >= 1 && $attendance <= 250 ? $attendance : null;
+        $schooling = in_array($schooling, [1, 2], true) ? $schooling : null;
 
-        if ($marks === null || $marks < 0 || $marks > 100) {
-            return null;
-        }
-
-        if ($attendance === null || $attendance < 1 || $attendance > 250) {
-            return null;
-        }
-
-        if (! in_array($schooling, [1, 2], true)) {
+        if (! $allowPartial) {
+            if ($progression === null || $marks === null || $attendance === null || $schooling === null) {
+                return null;
+            }
+        } elseif ($progression === null && $marks === null && $attendance === null && $schooling === null) {
             return null;
         }
 
@@ -598,6 +612,203 @@ HTML;
         $value = preg_replace('/[^A-Z0-9]+/', ' ', $value) ?? $value;
 
         return trim(preg_replace('/\s+/', ' ', $value) ?? $value);
+    }
+
+    protected function stripMachineReadableBlock(string $text): string
+    {
+        $parts = preg_split('/MACHINE-READABLE IMPORT BLOCK/i', $text, 2);
+
+        return $parts[0] ?? $text;
+    }
+
+    /**
+     * @return array{0: int|null, 1: int|null}
+     */
+    protected function extractNumericPairFromWindow(string $window): array
+    {
+        $segments = preg_split('/\d{2}\/\d{2}\/\d{4}/', $window);
+        $tail = trim((string) end($segments));
+
+        if ($tail === '') {
+            return [null, null];
+        }
+
+        $tokens = preg_split('/\s+/', strtoupper($tail)) ?: [];
+        $numbers = [];
+
+        foreach ($tokens as $token) {
+            $candidate = $this->normalizeDigitLikeToken($token);
+
+            if ($candidate === null) {
+                continue;
+            }
+
+            $value = (int) $candidate;
+
+            if ($value >= 0 && $value <= 250) {
+                $numbers[] = $value;
+            }
+        }
+
+        if ($numbers === []) {
+            return [null, null];
+        }
+
+        $marks = null;
+        $attendance = null;
+
+        foreach ($numbers as $value) {
+            if ($marks === null && $value <= 100) {
+                $marks = $value;
+                continue;
+            }
+
+            if ($attendance === null) {
+                $attendance = $value;
+                break;
+            }
+        }
+
+        return [$marks, $attendance];
+    }
+
+    protected function normalizeDigitLikeToken(string $token): ?string
+    {
+        $token = trim($token);
+
+        if ($token === '') {
+            return null;
+        }
+
+        $candidate = strtr($token, [
+            'O' => '0',
+            'Q' => '0',
+            'D' => '0',
+            'I' => '1',
+            'L' => '1',
+            '|' => '1',
+            'Z' => '2',
+            'S' => '5',
+            '$' => '5',
+            'B' => '8',
+            'G' => '6',
+            'Y' => '9',
+        ]);
+        $candidate = preg_replace('/[^0-9]/', '', $candidate) ?? '';
+
+        if ($candidate === '' || strlen($candidate) > 3) {
+            return null;
+        }
+
+        return $candidate;
+    }
+
+    protected function inferProgressionStatusFromText(string $window): ?int
+    {
+        $text = strtoupper($window);
+
+        if (str_contains($text, 'WITHOUT EXAM')) {
+            return 4;
+        }
+
+        if (str_contains($text, 'REPEATER') || str_contains($text, 'NOT PROMOTED')) {
+            return 3;
+        }
+
+        if (str_contains($text, 'EXAMINATION')) {
+            return 1;
+        }
+
+        return null;
+    }
+
+    protected function inferSchoolingStatusFromText(string $window): ?int
+    {
+        $text = strtoupper($window);
+
+        if (str_contains($text, 'LEFT SCHOOL') || str_contains($text, 'WITHOUT TC') || str_contains($text, 'WITH TC')) {
+            return 2;
+        }
+
+        if (str_contains($text, 'STUDYING IN SAME SCHOOL')) {
+            return 1;
+        }
+
+        return null;
+    }
+
+    /**
+     * Crop an OCR-friendly image area using relative page coordinates.
+     */
+    protected function cropImageByRatio(
+        string $sourcePath,
+        string $tempDir,
+        string $label,
+        float $leftRatio,
+        float $topRatio,
+        float $rightRatio,
+        float $bottomRatio,
+    ): ?string {
+        $image = @imagecreatefrompng($sourcePath);
+
+        if ($image === false) {
+            return null;
+        }
+
+        try {
+            $width = imagesx($image);
+            $height = imagesy($image);
+
+            $crop = imagecrop($image, [
+                'x' => max(0, (int) floor($width * $leftRatio)),
+                'y' => max(0, (int) floor($height * $topRatio)),
+                'width' => max(1, (int) floor($width * ($rightRatio - $leftRatio))),
+                'height' => max(1, (int) floor($height * ($bottomRatio - $topRatio))),
+            ]);
+
+            if ($crop === false) {
+                return null;
+            }
+
+            $targetPath = $tempDir.'/'.$label.'-'.basename($sourcePath);
+            imagepng($crop, $targetPath);
+            imagedestroy($crop);
+
+            return $targetPath;
+        } finally {
+            imagedestroy($image);
+        }
+    }
+
+    /**
+     * @param  array<string, string>  $config
+     */
+    protected function runTesseract(string $imagePath, int $pageSegMode = 6, array $config = []): string
+    {
+        $command = [
+            '/usr/bin/tesseract',
+            $imagePath,
+            'stdout',
+            '-l',
+            'eng',
+            '--psm',
+            (string) $pageSegMode,
+        ];
+
+        foreach ($config as $key => $value) {
+            $command[] = '-c';
+            $command[] = $key.'='.$value;
+        }
+
+        $process = new Process($command);
+        $process->setTimeout(120);
+        $process->run();
+
+        if (! $process->isSuccessful()) {
+            return '';
+        }
+
+        return trim($process->getOutput());
     }
 
     protected function deleteDirectory(string $path): void

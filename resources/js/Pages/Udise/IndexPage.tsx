@@ -50,11 +50,19 @@ type ImportState = {
 type ImportedMatch = {
     student_id: number;
     student_name: string;
-    udise_progression_status: number;
-    udise_marks_percentage: number;
-    udise_days_attended: number;
-    udise_schooling_status: number;
+    udise_progression_status: number | null;
+    udise_marks_percentage: number | null;
+    udise_days_attended: number | null;
+    udise_schooling_status: number | null;
     match_source: string;
+};
+
+type ImportResponse = {
+    message?: string;
+    matches?: ImportedMatch[];
+    matched_count?: number;
+    warnings?: string[];
+    ocr_used?: boolean;
 };
 
 type Props = {
@@ -483,6 +491,7 @@ export default function UdiseIndexPage({
         message: '',
     });
     const [importWarnings, setImportWarnings] = React.useState<string[]>([]);
+    const [ocrReviewStudentIds, setOcrReviewStudentIds] = React.useState<number[]>([]);
     const [mobileIndex, setMobileIndex] = React.useState(0);
     const rowTimers = React.useRef<Record<number, number>>({});
     const rowSaveClearTimers = React.useRef<Record<number, number>>({});
@@ -505,6 +514,7 @@ export default function UdiseIndexPage({
             message: '',
         });
         setImportWarnings([]);
+        setOcrReviewStudentIds([]);
     }, [filters.class_name, filters.school_id, filters.section, students]);
 
     React.useEffect(() => {
@@ -1044,8 +1054,10 @@ setTimeout(updateStudents, 3000);
         }, 1800);
     };
 
-    const applyImportedMatches = React.useCallback((matches: ImportedMatch[]) => {
+    const applyImportedMatches = React.useCallback((matches: ImportedMatch[], autoSave = true) => {
         if (matches.length === 0) {
+            setOcrReviewStudentIds([]);
+
             return;
         }
 
@@ -1062,10 +1074,10 @@ setTimeout(updateStudents, 3000);
 
                 return {
                     ...row,
-                    udise_progression_status: match.udise_progression_status,
-                    udise_marks_percentage: match.udise_marks_percentage,
-                    udise_days_attended: match.udise_days_attended,
-                    udise_schooling_status: match.udise_schooling_status,
+                    udise_progression_status: match.udise_progression_status ?? row.udise_progression_status,
+                    udise_marks_percentage: match.udise_marks_percentage ?? row.udise_marks_percentage,
+                    udise_days_attended: match.udise_days_attended ?? row.udise_days_attended,
+                    udise_schooling_status: match.udise_schooling_status ?? row.udise_schooling_status,
                 };
             });
 
@@ -1084,12 +1096,35 @@ setTimeout(updateStudents, 3000);
             return nextValidationErrors;
         });
 
-        matchedIds.forEach((studentId, index) => {
+        if (autoSave) {
+            setOcrReviewStudentIds([]);
+            matchedIds.forEach((studentId, index) => {
+                window.setTimeout(() => {
+                    void saveStudent(studentId);
+                }, index * 120);
+            });
+        } else {
+            setOcrReviewStudentIds(matchedIds);
+        }
+    }, [saveStudent]);
+
+    const saveOcrImportedValues = React.useCallback(() => {
+        if (ocrReviewStudentIds.length === 0) {
+            return;
+        }
+
+        ocrReviewStudentIds.forEach((studentId, index) => {
             window.setTimeout(() => {
                 void saveStudent(studentId);
             }, index * 120);
         });
-    }, [saveStudent]);
+
+        setImportState({
+            tone: 'success',
+            message: `Saved ${ocrReviewStudentIds.length} OCR-reviewed student record(s).`,
+        });
+        setOcrReviewStudentIds([]);
+    }, [ocrReviewStudentIds, saveStudent]);
 
     const handleImportPdf = async () => {
         if (!importFile || !pdf_import_url) {
@@ -1122,27 +1157,23 @@ setTimeout(updateStudents, 3000);
                 body: formData,
             });
 
-            const payload = (await response.json().catch(() => null)) as
-                | {
-                      message?: string;
-                      matches?: ImportedMatch[];
-                      matched_count?: number;
-                      warnings?: string[];
-                  }
-                | null;
+            const payload = (await response.json().catch(() => null)) as ImportResponse | null;
 
             if (!response.ok) {
                 throw new Error(payload?.message || 'Unable to import this PDF.');
             }
 
             const matches = payload?.matches ?? [];
-            applyImportedMatches(matches);
+            const usedOcr = payload?.ocr_used ?? false;
+            applyImportedMatches(matches, !usedOcr);
             setImportWarnings(payload?.warnings ?? []);
             setImportState({
                 tone: 'success',
                 message:
                     matches.length > 0
-                        ? `Imported ${payload?.matched_count ?? matches.length} student record(s).`
+                        ? usedOcr
+                            ? `OCR filled ${payload?.matched_count ?? matches.length} student record(s). Please review before manual save changes.`
+                            : `Imported ${payload?.matched_count ?? matches.length} student record(s).`
                         : 'PDF was read, but no student values were matched.',
             });
         } catch (error) {
@@ -1310,6 +1341,7 @@ setTimeout(updateStudents, 3000);
                                         tone: 'idle',
                                         message: '',
                                     });
+                                    setOcrReviewStudentIds([]);
                                 }}
                                 disabled={!pdf_import_url || rows.length === 0}
                             />
@@ -1325,6 +1357,16 @@ setTimeout(updateStudents, 3000);
                         >
                             {importState.tone === 'uploading' ? 'Importing...' : 'Import PDF'}
                         </button>
+
+                        {ocrReviewStudentIds.length > 0 ? (
+                            <button
+                                type="button"
+                                className="inline-flex items-center justify-center rounded-[16px] border border-emerald-300 bg-emerald-50 px-6 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100"
+                                onClick={saveOcrImportedValues}
+                            >
+                                Save OCR Values
+                            </button>
+                        ) : null}
                     </div>
 
                     <div className="rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-4 py-4 text-sm">
