@@ -1077,28 +1077,7 @@ export default function DeveloperEditorIndex({
                 </section>
 
                 <aside className="space-y-3">
-                    <section className={panelClassName}>
-                        <div className="border-b border-slate-800 px-4 py-3">
-                            <div className="text-[11px] font-semibold tracking-[0.22em] text-slate-500 uppercase">
-                                Developer
-                            </div>
-                            <div className="mt-2 text-sm font-semibold text-slate-100">
-                                Designer dashboard
-                            </div>
-                        </div>
-                            <div className="space-y-3 p-4 text-sm text-slate-300">
-                            <div className="rounded-[12px] border border-slate-800 bg-slate-950/60 px-4 py-3">
-                                <div className="text-xs text-slate-500">Login</div>
-                                <div className="mt-1 font-mono text-xs">
-                                    developer@example.com
-                                </div>
-                            </div>
-                            <div className="rounded-[12px] border border-slate-800 bg-slate-950/60 px-4 py-3">
-                                <div className="text-xs text-slate-500">Password</div>
-                                <div className="mt-1 font-mono text-xs">password</div>
-                            </div>
-                        </div>
-                    </section>
+                    
 
                     <section className={panelClassName}>
                         <div className="border-b border-slate-800 px-4 py-3">
