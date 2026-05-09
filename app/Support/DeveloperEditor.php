@@ -513,10 +513,12 @@ class DeveloperEditor
                 throw new InvalidArgumentException('Asset directory traversal is not allowed.');
             }
 
-            $relativePath .= '/'.$sanitized;
+            $relativePath = $sanitized === 'public' || str_starts_with($sanitized, 'public/')
+                ? $sanitized
+                : 'public/'.$sanitized;
         }
 
-        if (! str_starts_with($relativePath, 'public')) {
+        if ($relativePath !== 'public' && ! str_starts_with($relativePath, 'public/')) {
             throw new InvalidArgumentException('Assets can only be uploaded inside the public directory.');
         }
 
