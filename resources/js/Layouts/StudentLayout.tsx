@@ -2,6 +2,8 @@ import {
     BookOpen,
     CreditCard,
     LayoutDashboard,
+    NotebookPen,
+    Presentation,
     ScrollText,
 } from 'lucide-react';
 import React from 'react';
@@ -32,6 +34,18 @@ const navLinks = [
         label: 'Previous Papers',
         icon: ScrollText,
         permissions: ['tenant.previous-year-papers.view'],
+    },
+    {
+        href: '/exams',
+        label: 'Exams',
+        icon: Presentation,
+        permissions: ['tenant.exams.view'],
+    },
+    {
+        href: '/marks',
+        label: 'Marks',
+        icon: NotebookPen,
+        permissions: ['tenant.marks.view'],
     },
 ];
 

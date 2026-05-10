@@ -7,9 +7,11 @@ import {
     FileQuestion,
     Languages,
     Printer,
+    Search,
     Share2,
     Sparkles,
     StickyNote,
+    Target,
 } from 'lucide-react';
 import React from 'react';
 import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
@@ -53,6 +55,8 @@ export default function PreviousYearPaperShow(props: Props) {
     const [completedQuestionIds, setCompletedQuestionIds] = React.useState<
         string[]
     >([]);
+    const [questionSearch, setQuestionSearch] = React.useState('');
+    const [showOnlyPending, setShowOnlyPending] = React.useState(false);
     const [copiedText, copyToClipboard] = useClipboard();
 
     const paperInsights = React.useMemo(
@@ -115,6 +119,25 @@ export default function PreviousYearPaperShow(props: Props) {
                   (completedCount / paperInsights.questions.length) * 100,
               )
             : 0;
+    const pendingQuestions = paperInsights.questions.filter(
+        (question) => !completedQuestionIds.includes(question.id),
+    );
+    const visibleQuestions = paperInsights.questions.filter((question) => {
+        const matchesSearch =
+            questionSearch.trim() === '' ||
+            `${question.number} ${question.section ?? ''} ${question.text}`
+                .toLowerCase()
+                .includes(questionSearch.trim().toLowerCase());
+
+        const matchesPending =
+            !showOnlyPending || !completedQuestionIds.includes(question.id);
+
+        return matchesSearch && matchesPending;
+    });
+    const practicePlan = React.useMemo(
+        () => buildPracticePlan(paperInsights.questions, completedQuestionIds),
+        [completedQuestionIds, paperInsights.questions],
+    );
 
     const toggleQuestionComplete = (questionId: string) => {
         setCompletedQuestionIds((current) =>
@@ -341,7 +364,50 @@ export default function PreviousYearPaperShow(props: Props) {
                                     {paperInsights.readTimeLabel} reading load
                                 </span>
                                 <span>{props.paper.language} paper</span>
+                                <span>{pendingQuestions.length} pending</span>
                             </div>
+                        </section>
+
+                        <section className="rounded-[30px] border border-[#decdb7] bg-white/95 p-6 shadow-[0_20px_60px_rgba(122,77,27,0.14)]">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.2em] text-[#7a4d1b] uppercase">
+                                        <Target className="size-4" />
+                                        Practice Plan
+                                    </div>
+                                    <h3 className="mt-2 text-2xl font-semibold text-[#132a5a]">
+                                        Know what to finish next
+                                    </h3>
+                                </div>
+                                <div className="rounded-full bg-[#f8efe2] px-4 py-2 text-sm font-semibold text-[#7a4d1b]">
+                                    {practicePlan.nextStep}
+                                </div>
+                            </div>
+
+                            <div className="mt-5 grid gap-4 md:grid-cols-3">
+                                {practicePlan.cards.map((card) => (
+                                    <div
+                                        key={card.title}
+                                        className="rounded-[22px] border border-[#eadbc8] bg-[#fffaf3] px-4 py-4"
+                                    >
+                                        <div className="text-[11px] font-bold tracking-[0.16em] text-slate-500 uppercase">
+                                            {card.title}
+                                        </div>
+                                        <div className="mt-2 text-2xl font-semibold text-[#132a5a]">
+                                            {card.value}
+                                        </div>
+                                        <p className="mt-2 text-sm leading-6 text-slate-600">
+                                            {card.detail}
+                                        </p>
+                                    </div>
+                                ))}
+                            </div>
+
+                            {practicePlan.revisionTip ? (
+                                <div className="mt-4 rounded-[22px] bg-[#f9f1e4] px-4 py-4 text-sm leading-7 text-slate-700">
+                                    {practicePlan.revisionTip}
+                                </div>
+                            ) : null}
                         </section>
 
                         <section className="rounded-[30px] border border-[#decdb7] bg-white/95 p-6 shadow-[0_20px_60px_rgba(122,77,27,0.14)]">
@@ -355,71 +421,112 @@ export default function PreviousYearPaperShow(props: Props) {
                                     </h3>
                                 </div>
                                 <div className="rounded-full bg-[#f8efe2] px-4 py-2 text-sm font-semibold text-[#7a4d1b]">
-                                    {paperInsights.sectionCount} sections
+                                    {visibleQuestions.length}/{paperInsights.questions.length} visible
                                 </div>
                             </div>
 
                             {paperInsights.questions.length > 0 ? (
-                                <div className="mt-5 grid gap-4">
-                                    {paperInsights.questions.map((question) => {
-                                        const isDone =
-                                            completedQuestionIds.includes(
-                                                question.id,
-                                            );
+                                <div className="mt-5 space-y-4">
+                                    <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_220px]">
+                                        <label className="flex items-center gap-3 rounded-[16px] border border-[#e5d7c7] bg-[#fffaf3] px-4 py-3">
+                                            <Search className="size-4 text-slate-500" />
+                                            <input
+                                                value={questionSearch}
+                                                onChange={(event) =>
+                                                    setQuestionSearch(
+                                                        event.target.value,
+                                                    )
+                                                }
+                                                placeholder="Search by question text or number"
+                                                className="w-full bg-transparent text-sm text-slate-700 outline-none"
+                                            />
+                                        </label>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setShowOnlyPending(
+                                                    (current) => !current,
+                                                )
+                                            }
+                                            className={`rounded-[16px] px-4 py-3 text-sm font-semibold transition ${
+                                                showOnlyPending
+                                                    ? 'bg-[#c20f12] text-white'
+                                                    : 'border border-[#d7c3ac] bg-white text-[#132a5a]'
+                                            }`}
+                                        >
+                                            {showOnlyPending
+                                                ? 'Showing pending only'
+                                                : 'Show pending only'}
+                                        </button>
+                                    </div>
 
-                                        return (
-                                            <div
-                                                key={question.id}
-                                                className={`rounded-[24px] border p-4 transition ${
-                                                    isDone
-                                                        ? 'border-[#bfe3c5] bg-[#f1faf2]'
-                                                        : 'border-[#eadbc8] bg-[#fffaf3]'
-                                                }`}
-                                            >
-                                                <div className="flex flex-wrap items-start justify-between gap-3">
-                                                    <div className="max-w-3xl">
-                                                        <div className="flex flex-wrap gap-2 text-[11px] font-bold tracking-[0.16em] text-slate-500 uppercase">
-                                                            {question.section ? (
-                                                                <span className="rounded-full bg-white px-3 py-1">
-                                                                    {
-                                                                        question.section
-                                                                    }
-                                                                </span>
-                                                            ) : null}
-                                                            <span className="rounded-full bg-white px-3 py-1">
-                                                                Question{' '}
-                                                                {
-                                                                    question.number
-                                                                }
-                                                            </span>
-                                                        </div>
-                                                        <p className="mt-3 text-sm leading-7 text-slate-700">
-                                                            {question.text}
-                                                        </p>
-                                                    </div>
+                                    <div className="grid gap-4">
+                                        {visibleQuestions.length > 0 ? (
+                                            visibleQuestions.map((question) => {
+                                                const isDone =
+                                                    completedQuestionIds.includes(
+                                                        question.id,
+                                                    );
 
-                                                    <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                            toggleQuestionComplete(
-                                                                question.id,
-                                                            )
-                                                        }
-                                                        className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
+                                                return (
+                                                    <div
+                                                        key={question.id}
+                                                        className={`rounded-[24px] border p-4 transition ${
                                                             isDone
-                                                                ? 'bg-[#2f8f46] text-white'
-                                                                : 'border border-[#d7c3ac] bg-white text-[#132a5a] hover:border-[#c20f12] hover:text-[#c20f12]'
+                                                                ? 'border-[#bfe3c5] bg-[#f1faf2]'
+                                                                : 'border-[#eadbc8] bg-[#fffaf3]'
                                                         }`}
                                                     >
-                                                        <CheckCircle2 className="size-4" />
-                                                        {isDone
-                                                            ? 'Practiced'
-                                                            : 'Mark done'}
-                                                    </button>
-                                                </div>
+                                                        <div className="flex flex-wrap items-start justify-between gap-3">
+                                                            <div className="max-w-3xl">
+                                                                <div className="flex flex-wrap gap-2 text-[11px] font-bold tracking-[0.16em] text-slate-500 uppercase">
+                                                                    {question.section ? (
+                                                                        <span className="rounded-full bg-white px-3 py-1">
+                                                                            {
+                                                                                question.section
+                                                                            }
+                                                                        </span>
+                                                                    ) : null}
+                                                                    <span className="rounded-full bg-white px-3 py-1">
+                                                                        Question{' '}
+                                                                        {
+                                                                            question.number
+                                                                        }
+                                                                    </span>
+                                                                </div>
+                                                                <p className="mt-3 text-sm leading-7 text-slate-700">
+                                                                    {question.text}
+                                                                </p>
+                                                            </div>
+
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    toggleQuestionComplete(
+                                                                        question.id,
+                                                                    )
+                                                                }
+                                                                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
+                                                                    isDone
+                                                                        ? 'bg-[#2f8f46] text-white'
+                                                                        : 'border border-[#d7c3ac] bg-white text-[#132a5a] hover:border-[#c20f12] hover:text-[#c20f12]'
+                                                                }`}
+                                                            >
+                                                                <CheckCircle2 className="size-4" />
+                                                                {isDone
+                                                                    ? 'Practiced'
+                                                                    : 'Mark done'}
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })
+                                        ) : (
+                                            <div className="rounded-[22px] bg-[#fff8ef] px-4 py-4 text-sm leading-7 text-slate-600">
+                                                No questions matched the current search or pending filter. Clear the filter to see the full extracted list again.
                                             </div>
-                                        );
-                                    })}
+                                        )}
+                                    </div>
                                 </div>
                             ) : (
                                 <div className="mt-5 rounded-[24px] bg-[#fff8ef] p-5 text-sm leading-7 text-slate-600">
@@ -665,6 +772,52 @@ function derivePaperInsights(paperText: string) {
 
 function formatSession(value: string) {
     return value.replaceAll('_', ' ');
+}
+
+function buildPracticePlan(
+    questions: ParsedQuestion[],
+    completedQuestionIds: string[],
+) {
+    const pendingCount = questions.filter(
+        (question) => !completedQuestionIds.includes(question.id),
+    ).length;
+    const completedCount = completedQuestionIds.length;
+    const sectionNames = Array.from(
+        new Set(
+            questions
+                .map((question) => question.section)
+                .filter((value): value is string => Boolean(value)),
+        ),
+    );
+    const nextPendingQuestion = questions.find(
+        (question) => !completedQuestionIds.includes(question.id),
+    );
+
+    return {
+        nextStep: nextPendingQuestion
+            ? `Next: Q${nextPendingQuestion.number}`
+            : 'Paper completed',
+        revisionTip: nextPendingQuestion
+            ? `Continue with Question ${nextPendingQuestion.number}${nextPendingQuestion.section ? ` from ${nextPendingQuestion.section}` : ''}. Finish pending questions before generating the full AI answer sheet for best practice.`
+            : 'You have marked every extracted question as practiced. Re-read your weak answers and compare them with AI output for final revision.',
+        cards: [
+            {
+                title: 'Pending',
+                value: String(pendingCount),
+                detail: 'Questions still left for self-practice.',
+            },
+            {
+                title: 'Completed',
+                value: String(completedCount),
+                detail: 'Questions already marked as practiced.',
+            },
+            {
+                title: 'Sections',
+                value: String(sectionNames.length || 1),
+                detail: 'Distinct paper sections detected from the text.',
+            },
+        ],
+    };
 }
 
 function MetaBox({ label, value }: { label: string; value: string }) {

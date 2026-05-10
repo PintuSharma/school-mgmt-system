@@ -11,6 +11,7 @@ use App\Models\Tenant\SchoolClass;
 use App\Models\Tenant\Staff;
 use App\Models\Tenant\Student;
 use App\Models\Tenant\User;
+use App\Models\Central\PreviousYearPaper;
 use Inertia\Response;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
@@ -151,6 +152,88 @@ class DashboardController extends Controller
             ->where('status', 'pending')
             ->count();
 
+        $matchingClassNames = array_values(array_filter([
+            trim((string) ($student->schoolClass?->name_en ?: '')),
+            trim((string) ($student->schoolClass?->name ?: '')),
+        ]));
+
+        $recommendedPaper = PreviousYearPaper::query()
+            ->where('is_published', true)
+            ->when(
+                count($matchingClassNames) > 0,
+                fn ($query) => $query->whereIn('class_name', $matchingClassNames),
+            )
+            ->orderByDesc('exam_year')
+            ->orderBy('sort_order')
+            ->orderByDesc('id')
+            ->first();
+
+        $subjectBuckets = collect($classContent)
+            ->groupBy(fn (array $content) => $content['subject_name_en'] ?: $content['subject_name_hi'] ?: 'General')
+            ->map(fn ($items, $subject) => [
+                'subject' => (string) $subject,
+                'total' => $items->count(),
+                'videos' => $items->where('content_type', 'video')->count(),
+            ])
+            ->sortByDesc('total')
+            ->take(4)
+            ->values()
+            ->all();
+
+        $studyGoals = [
+            [
+                'id' => 'attendance',
+                'title' => 'Stay regular in class',
+                'description' => 'Strong attendance keeps notes, tests, and classroom practice in sync.',
+                'progress' => min(100, (int) round($attendanceRate)),
+                'target' => 90,
+                'current_label' => $attendanceRate.'% attendance',
+                'target_label' => 'Goal 90%',
+            ],
+            [
+                'id' => 'library',
+                'title' => 'Use class learning resources',
+                'description' => 'Open lessons, notes, and videos from your class library every week.',
+                'progress' => min(100, $availableContentCount > 0 ? (int) round(min($availableContentCount, 12) / 12 * 100) : 0),
+                'target' => 12,
+                'current_label' => $availableContentCount.' items available',
+                'target_label' => 'Target 12+ items',
+            ],
+            [
+                'id' => 'fees',
+                'title' => 'Keep school dues clear',
+                'description' => 'Clear fee reminders early so portal access and school processes stay smooth.',
+                'progress' => $pendingFeeCount === 0 ? 100 : max(0, 100 - ($pendingFeeCount * 20)),
+                'target' => 0,
+                'current_label' => $pendingFeeCount.' pending fees',
+                'target_label' => 'Goal 0 pending',
+            ],
+        ];
+
+        $attentionItems = array_values(array_filter([
+            $attendanceRate < 75
+                ? [
+                    'title' => 'Attendance needs attention',
+                    'detail' => 'Your attendance is below 75%. Try not to miss revision-heavy classes.',
+                    'tone' => 'warning',
+                ]
+                : null,
+            $pendingFeeCount > 0
+                ? [
+                    'title' => 'Pending fees recorded',
+                    'detail' => 'You have '.$pendingFeeCount.' pending fee entr'.($pendingFeeCount === 1 ? 'y' : 'ies').'.',
+                    'tone' => 'alert',
+                ]
+                : null,
+            $availableContentCount === 0
+                ? [
+                    'title' => 'No class e-content yet',
+                    'detail' => 'Ask your school to upload videos or notes for this class.',
+                    'tone' => 'muted',
+                ]
+                : null,
+        ]));
+
         return Inertia::render('Tenant/StudentDashboard', [
             'student' => [
                 'name' => trim($student->first_name.' '.$student->last_name),
@@ -173,9 +256,27 @@ class DashboardController extends Controller
                 'available_content' => $availableContentCount,
                 'session_name' => $currentSession->name,
             ],
+            'study_support' => [
+                'goals' => $studyGoals,
+                'attention_items' => $attentionItems,
+                'subject_buckets' => $subjectBuckets,
+                'recommended_paper' => $recommendedPaper
+                    ? [
+                        'title' => $recommendedPaper->title,
+                        'board' => $recommendedPaper->board,
+                        'exam_year' => $recommendedPaper->exam_year,
+                        'exam_session' => $recommendedPaper->exam_session,
+                        'subject_name' => $recommendedPaper->subject_name,
+                        'show_url' => route('tenant.website.previous-year-papers.show', $recommendedPaper),
+                    ]
+                    : null,
+            ],
             'routes' => [
                 'e_content' => route('tenant.e-content.index'),
                 'fees' => route('tenant.fees.index'),
+                'previous_papers' => route('tenant.website.previous-year-papers.index'),
+                'exams' => $user->can('tenant.exams.view') ? route('tenant.exams.index') : null,
+                'marks' => $user->can('tenant.marks.view') ? route('tenant.marks.index') : null,
             ],
         ]);
     }
