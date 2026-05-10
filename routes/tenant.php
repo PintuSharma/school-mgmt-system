@@ -27,6 +27,7 @@ use App\Http\Controllers\Tenant\SchoolTestimonialController;
 use App\Http\Controllers\Tenant\StaffController;
 use App\Http\Controllers\Tenant\StudentController;
 use App\Http\Controllers\Tenant\StudentIdCardController;
+use App\Http\Controllers\Tenant\StudentStudyAssistantController;
 use App\Http\Controllers\Tenant\SubjectController;
 use App\Http\Controllers\Tenant\SuperAdminAccessController;
 use App\Http\Controllers\Tenant\TimetableController;
@@ -73,6 +74,7 @@ Route::middleware([
 
     Route::middleware(['auth:tenant'])->group(function () {
         Route::get('dashboard', DashboardController::class)->middleware('permission:tenant.dashboard.view,tenant')->name('tenant.dashboard');
+        Route::get('student/ai-study-assistant', StudentStudyAssistantController::class)->middleware('permission:tenant.dashboard.view,tenant')->name('tenant.student.ai-study-assistant');
         Route::get('student/previous-year-papers', [PreviousYearPaperController::class, 'studentIndex'])->middleware('permission:tenant.previous-year-papers.view,tenant')->name('tenant.student.previous-year-papers.index');
         Route::get('student/previous-year-papers/{previousYearPaper:slug}', [PreviousYearPaperController::class, 'studentShow'])->middleware('permission:tenant.previous-year-papers.view,tenant')->name('tenant.student.previous-year-papers.show');
         Route::get('website-settings', [WebsiteSettingsController::class, 'edit'])->middleware('permission:tenant.website-settings.manage,tenant')->name('tenant.website-settings.edit');

@@ -1,7 +1,9 @@
 import {
     BookOpen,
+    BrainCircuit,
     CreditCard,
     LayoutDashboard,
+    MessageSquare,
     NotebookPen,
     Presentation,
     ScrollText,
@@ -16,6 +18,18 @@ const navLinks = [
         icon: LayoutDashboard,
         permissions: ['tenant.dashboard.view'],
         exact: true,
+    },
+    {
+        href: '/dashboard#focus-session',
+        label: 'Focus Zone',
+        icon: BrainCircuit,
+        permissions: ['tenant.dashboard.view'],
+    },
+    {
+        href: '/student/ai-study-assistant',
+        label: 'AI Study Assistant',
+        icon: BrainCircuit,
+        permissions: ['tenant.dashboard.view'],
     },
     {
         href: '/e-content',
@@ -47,6 +61,11 @@ const navLinks = [
         icon: NotebookPen,
         permissions: ['tenant.marks.view'],
     },
+    {
+        href: '/chat',
+        label: 'Help Chat',
+        icon: MessageSquare,
+    },
 ];
 
 type StudentLayoutProps = {
@@ -61,7 +80,7 @@ export default function StudentLayout({
     return (
         <DashboardShell
             title={title}
-            subtitle="Track your attendance, fees, and class learning materials from one student portal."
+            subtitle="Study with lessons, practice papers, focus tools, and school support from one student portal."
             panelLabel="Student"
             navLinks={navLinks}
             accentClassName="bg-gradient-to-br from-sky-500 via-cyan-500 to-emerald-500"

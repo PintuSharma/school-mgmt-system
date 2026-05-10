@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use App\Models\Tenant\User;
 
 class SchoolChatController extends Controller
 {
@@ -20,6 +21,7 @@ class SchoolChatController extends Controller
     {
         $tenant = tenant();
         $chat = $this->schoolChatService->chatForTenant($tenant);
+        $user = $request->user('tenant');
 
         SchoolChatMessage::query()
             ->where('school_chat_id', $chat->id)
@@ -28,6 +30,7 @@ class SchoolChatController extends Controller
             ->update(['read_at' => now()]);
 
         return Inertia::render('Tenant/Chat/Index', [
+            'mode' => $user instanceof User && $user->hasRole('student') ? 'student' : 'manage',
             'tenantChat' => [
                 'tenant_id' => $tenant->id,
                 'tenant_name' => $tenant->displayName(),

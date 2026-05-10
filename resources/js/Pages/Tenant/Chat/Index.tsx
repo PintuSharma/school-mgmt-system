@@ -1,7 +1,8 @@
-import TenantLayout from '@/Layouts/TenantLayout';
-import { getEcho } from '@/lib/echo';
 import { useForm } from '@inertiajs/react';
 import React from 'react';
+import StudentLayout from '@/Layouts/StudentLayout';
+import TenantLayout from '@/Layouts/TenantLayout';
+import { getEcho } from '@/lib/echo';
 
 type Message = {
     id: number;
@@ -13,6 +14,7 @@ type Message = {
 };
 
 type Props = {
+    mode: 'manage' | 'student';
     tenantChat: {
         tenant_id: string;
         tenant_name: string;
@@ -144,6 +146,9 @@ function MessageBubble({ message }: { message: Message }) {
     );
 }
 
-TenantChatIndex.layout = (page: React.ReactNode) => (
-    <TenantLayout title="Support Chat">{page}</TenantLayout>
-);
+TenantChatIndex.layout = (page: React.ReactElement<{ mode?: 'manage' | 'student' }>) =>
+    page.props.mode === 'student' ? (
+        <StudentLayout title="Support Chat">{page}</StudentLayout>
+    ) : (
+        <TenantLayout title="Support Chat">{page}</TenantLayout>
+    );

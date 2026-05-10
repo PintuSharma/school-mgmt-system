@@ -4,13 +4,16 @@ import {
     BrainCircuit,
     BookOpen,
     CalendarCheck2,
+    CircleHelp,
     ClipboardList,
     Clock3,
     FileQuestion,
     Flame,
     GraduationCap,
+    ImageIcon,
     Languages,
     MessageSquareQuote,
+    Newspaper,
     PlayCircle,
     ScrollText,
     Search,
@@ -136,9 +139,15 @@ type Props = {
         } | null;
     };
     routes: {
+        dashboard: string;
         e_content: string;
         fees: string;
         previous_papers: string;
+        ai_study_assistant: string;
+        chat: string;
+        blogs: string;
+        gallery: string;
+        board_results: string;
         exams: string | null;
         marks: string | null;
     };
@@ -306,6 +315,96 @@ export default function StudentDashboard({
         dailyMissions.length > 0
             ? Math.round((completedMissionIds.length / dailyMissions.length) * 100)
             : 0;
+    const [focusDurationMinutes, setFocusDurationMinutes] = React.useState(25);
+    const [focusSecondsLeft, setFocusSecondsLeft] = React.useState(25 * 60);
+    const [focusRunning, setFocusRunning] = React.useState(false);
+
+    const studentModules = React.useMemo(
+        () => [
+            {
+                title: 'Interactive Lessons',
+                detail: 'Watch class videos, switch language support, and learn topic by topic.',
+                href: routes.e_content,
+                icon: PlayCircle,
+                badge: `${summary.available_content} ready`,
+            },
+            {
+                title: 'AI Study Assistant',
+                detail: 'Get guided revision ideas, class-wise study support, and AI-powered paper practice.',
+                href: routes.ai_study_assistant,
+                icon: BrainCircuit,
+                badge: 'Smart help',
+            },
+            {
+                title: 'Focus Zone',
+                detail: 'Start a guided focus timer and follow a short revision plan.',
+                href: `${routes.dashboard}#focus-session`,
+                icon: BrainCircuit,
+                badge: `${focusDurationMinutes} min`,
+            },
+            {
+                title: 'Daily Missions',
+                detail: 'Turn studying into a repeatable habit with simple daily learning actions.',
+                href: `${routes.dashboard}#daily-study-mission`,
+                icon: Sparkles,
+                badge: `${missionCompletionRate}% done`,
+            },
+            {
+                title: 'Previous Papers',
+                detail: 'Practice real exam-style questions and build writing speed.',
+                href: study_support.recommended_paper?.show_url || routes.previous_papers,
+                icon: ScrollText,
+                badge: study_support.recommended_paper ? 'Recommended' : 'Revise',
+            },
+            {
+                title: 'Progress Tracker',
+                detail: routes.marks
+                    ? 'Review marks and find the subjects that need another revision round.'
+                    : 'Use attendance, quizzes, and revision stats to stay on track.',
+                href: routes.marks || `${routes.dashboard}#recent-attendance`,
+                icon: Trophy,
+                badge: routes.marks ? 'Marks' : `${attendance.attendance_rate}% attendance`,
+            },
+            {
+                title: 'Exam Updates',
+                detail: routes.exams
+                    ? 'Check upcoming exams and plan your study sequence early.'
+                    : 'Use attendance and mission blocks to stay exam-ready every week.',
+                href: routes.exams || `${routes.dashboard}#study-support`,
+                icon: ClipboardList,
+                badge: routes.exams ? 'Schedule' : 'Plan ahead',
+            },
+            {
+                title: 'Ask For Help',
+                detail: 'Send questions or support messages when you feel stuck.',
+                href: routes.chat,
+                icon: CircleHelp,
+                badge: 'Chat open',
+            },
+            {
+                title: 'Campus Stories',
+                detail: 'Explore school blogs, achievements, and gallery updates for extra motivation.',
+                href: routes.blogs,
+                icon: Newspaper,
+                badge: 'Fresh reads',
+            },
+        ],
+        [
+            attendance.attendance_rate,
+            focusDurationMinutes,
+            missionCompletionRate,
+            routes.blogs,
+            routes.chat,
+            routes.ai_study_assistant,
+            routes.dashboard,
+            routes.e_content,
+            routes.exams,
+            routes.marks,
+            routes.previous_papers,
+            study_support.recommended_paper,
+            summary.available_content,
+        ],
+    );
     const studyCoach = React.useMemo(
         () =>
             buildStudyCoach({
@@ -327,9 +426,6 @@ export default function StudentDashboard({
             summary.available_content,
         ],
     );
-    const [focusDurationMinutes, setFocusDurationMinutes] = React.useState(25);
-    const [focusSecondsLeft, setFocusSecondsLeft] = React.useState(25 * 60);
-    const [focusRunning, setFocusRunning] = React.useState(false);
 
     React.useEffect(() => {
         if (focusRunning) {
@@ -412,6 +508,47 @@ export default function StudentDashboard({
                 <MetricCard label="Present Days" value={attendance.present_days} helper="Days marked present or late in the active session." accent="bg-gradient-to-br from-emerald-500 to-teal-600" icon={GraduationCap} />
             </div>
 
+            <div id="study-menu">
+                <DashboardSection
+                    title="Student Power Menu"
+                    subtitle="A quick menu of the most useful study actions so students keep returning to the portal for learning, revision, and support."
+                >
+                    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                        {studentModules.map((module) => (
+                            <StudentMenuCard
+                                key={module.title}
+                                icon={module.icon}
+                                title={module.title}
+                                detail={module.detail}
+                                href={module.href}
+                                badge={module.badge}
+                            />
+                        ))}
+                    </div>
+
+                    <div className="mt-4 grid gap-4 md:grid-cols-3">
+                        <MiniAccessCard
+                            icon={ImageIcon}
+                            title="School Gallery"
+                            detail="See events, activities, and campus moments that keep school life interesting."
+                            href={routes.gallery}
+                        />
+                        <MiniAccessCard
+                            icon={FileQuestion}
+                            title="Board Results"
+                            detail="Check result highlights and stay inspired by student achievement stories."
+                            href={routes.board_results}
+                        />
+                        <MiniAccessCard
+                            icon={BookOpen}
+                            title="Study Library"
+                            detail="Jump back to class learning material anytime you need quick revision."
+                            href={routes.e_content}
+                        />
+                    </div>
+                </DashboardSection>
+            </div>
+
             <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
                 <DashboardSection
                     title="Smart Study Coach"
@@ -479,10 +616,11 @@ export default function StudentDashboard({
                     </div>
                 </DashboardSection>
 
-                <DashboardSection
-                    title="Focus Session"
-                    subtitle="Use a simple study timer so one learning task gets your full attention."
-                >
+                <div id="focus-session">
+                    <DashboardSection
+                        title="Focus Session"
+                        subtitle="Use a simple study timer so one learning task gets your full attention."
+                    >
                     <div className="space-y-5">
                         <div className="rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,#082f49,#0f766e)] px-5 py-6 text-white">
                             <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-white/70">
@@ -555,19 +693,21 @@ export default function StudentDashboard({
                             ))}
                         </div>
                     </div>
-                </DashboardSection>
+                    </DashboardSection>
+                </div>
             </div>
 
             <div className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
-                <DashboardSection
-                    title="Daily Study Mission"
-                    subtitle="Use this as a simple daily routine so the portal becomes part of revision, not just a place to check notices."
-                    action={
-                        <div className="rounded-[14px] bg-[var(--dashboard-chip)] px-4 py-2 text-sm font-semibold text-[var(--dashboard-heading)]">
-                            {missionCompletionRate}% completed today
-                        </div>
-                    }
-                >
+                <div id="daily-study-mission">
+                    <DashboardSection
+                        title="Daily Study Mission"
+                        subtitle="Use this as a simple daily routine so the portal becomes part of revision, not just a place to check notices."
+                        action={
+                            <div className="rounded-[14px] bg-[var(--dashboard-chip)] px-4 py-2 text-sm font-semibold text-[var(--dashboard-heading)]">
+                                {missionCompletionRate}% completed today
+                            </div>
+                        }
+                    >
                     <div className="space-y-4">
                         <div className="h-3 overflow-hidden rounded-full bg-[var(--dashboard-chip)]">
                             <div
@@ -633,12 +773,14 @@ export default function StudentDashboard({
                             })}
                         </div>
                     </div>
-                </DashboardSection>
+                    </DashboardSection>
+                </div>
 
-                <DashboardSection
-                    title="Study Support"
-                    subtitle="A quick overview of what deserves attention and what to revise next."
-                >
+                <div id="study-support">
+                    <DashboardSection
+                        title="Study Support"
+                        subtitle="A quick overview of what deserves attention and what to revise next."
+                    >
                     <div className="space-y-4">
                         {study_support.attention_items.length > 0 ? (
                             study_support.attention_items.map((item) => (
@@ -730,7 +872,8 @@ export default function StudentDashboard({
                             ))}
                         </div>
                     </div>
-                </DashboardSection>
+                    </DashboardSection>
+                </div>
             </div>
 
             <DashboardSection
@@ -923,10 +1066,11 @@ export default function StudentDashboard({
                 </DashboardSection>
             </div>
 
-            <DashboardSection
-                title="Recent Attendance"
-                subtitle="Your latest attendance records from the current academic session."
-            >
+            <div id="recent-attendance">
+                <DashboardSection
+                    title="Recent Attendance"
+                    subtitle="Your latest attendance records from the current academic session."
+                >
                 <div className="space-y-3">
                     {attendance.recent.length > 0 ? (
                         attendance.recent.map((row, index) => (
@@ -950,7 +1094,8 @@ export default function StudentDashboard({
                         </p>
                     )}
                 </div>
-            </DashboardSection>
+                </DashboardSection>
+            </div>
 
             <DashboardSection
                 title="Revision Subjects"
@@ -995,6 +1140,76 @@ function QuickFact({ label, value }: { label: string; value: string }) {
             <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-white/58">{label}</div>
             <div className="mt-2 text-sm font-semibold text-white">{value}</div>
         </div>
+    );
+}
+
+function StudentMenuCard({
+    icon: Icon,
+    title,
+    detail,
+    href,
+    badge,
+}: {
+    icon: React.ComponentType<{ className?: string }>;
+    title: string;
+    detail: string;
+    href: string;
+    badge: string;
+}) {
+    return (
+        <Link
+            href={href}
+            className="group block rounded-[24px] border border-[var(--dashboard-line)] bg-white p-5 no-underline transition hover:-translate-y-1 hover:border-sky-300 hover:bg-sky-50/50"
+        >
+            <div className="flex items-start justify-between gap-3">
+                <div className="flex size-12 items-center justify-center rounded-[18px] bg-[linear-gradient(135deg,rgba(14,165,233,0.14),rgba(16,185,129,0.18))] text-sky-700">
+                    <Icon className="size-5" />
+                </div>
+                <span className="rounded-full bg-[var(--dashboard-chip)] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--dashboard-heading)]">
+                    {badge}
+                </span>
+            </div>
+            <div className="mt-4 text-lg font-semibold text-[var(--dashboard-heading)]">
+                {title}
+            </div>
+            <p className="mt-2 text-sm leading-7 text-[var(--dashboard-muted)]">
+                {detail}
+            </p>
+            <div className="mt-4 text-sm font-semibold text-sky-700">
+                Open module
+            </div>
+        </Link>
+    );
+}
+
+function MiniAccessCard({
+    icon: Icon,
+    title,
+    detail,
+    href,
+}: {
+    icon: React.ComponentType<{ className?: string }>;
+    title: string;
+    detail: string;
+    href: string;
+}) {
+    return (
+        <Link
+            href={href}
+            className="flex items-start gap-3 rounded-[20px] border border-[var(--dashboard-line)] bg-white px-4 py-4 no-underline transition hover:border-sky-300 hover:bg-sky-50/40"
+        >
+            <div className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-[14px] bg-[var(--dashboard-chip)] text-sky-700">
+                <Icon className="size-4" />
+            </div>
+            <div>
+                <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
+                    {title}
+                </div>
+                <p className="mt-1 text-sm leading-6 text-[var(--dashboard-muted)]">
+                    {detail}
+                </p>
+            </div>
+        </Link>
     );
 }
 
