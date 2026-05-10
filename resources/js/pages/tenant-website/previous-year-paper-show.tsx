@@ -90,6 +90,7 @@ export default function PreviousYearPaperShow(props: Props) {
             eyebrow="Previous Year Paper"
             title={props.paper.title}
             intro="Read the paper, open the PDF if available, and generate AI answers in the paper language or your chosen language."
+            hidePageHero
         >
             <div className="grid gap-6 xl:grid-cols-[minmax(0,1.1fr)_420px]">
                 <section className="rounded-[30px] border border-[#decdb7] bg-white/95 p-6 shadow-[0_20px_60px_rgba(122,77,27,0.14)]">
