@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             PlanSeeder::class,
             BlogSeeder::class,
             AdminDemoEContentSeeder::class,
+            PreviousYearPaperDemoSeeder::class,
             DemoTenantSeeder::class,
             SchoolTestimonialSeeder::class,
             TenantIdCardBrandingSeeder::class,

@@ -31,6 +31,7 @@ export default function LavenderThemeShell({
     title,
     intro,
     heroContent,
+    hidePageHero,
 }: TenantThemeLayoutProps) {
     const [menuOpen, setMenuOpen] = React.useState(false);
     const { language, setLanguage } = useWebsiteLanguage();
@@ -168,7 +169,7 @@ export default function LavenderThemeShell({
                         <section className="relative z-10 px-3 pt-2 pb-5 sm:px-6 sm:pb-8 lg:px-8">
                             {heroContent}
                         </section>
-                    ) : (
+                    ) : hidePageHero ? null : (
                         <section className="relative z-10 px-5 pt-6 pb-8 sm:px-8 sm:pb-10 lg:px-10">
                             <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-center">
                                 <div className="max-w-3xl">

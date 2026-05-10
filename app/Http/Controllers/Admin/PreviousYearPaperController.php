@@ -34,7 +34,7 @@ class PreviousYearPaperController extends Controller
                 'subject_name' => $paper->subject_name,
                 'description' => $paper->description,
                 'paper_text' => $paper->paper_text,
-                'pdf_url' => $paper->pdf_file_path ? asset('storage/'.ltrim($paper->pdf_file_path, '/')) : null,
+                'pdf_url' => $this->paperPdfUrl($paper->pdf_file_path),
                 'is_published' => $paper->is_published,
                 'sort_order' => $paper->sort_order,
                 'uploaded_by' => $paper->uploader?->name,
@@ -68,7 +68,7 @@ class PreviousYearPaperController extends Controller
         return Inertia::render('Admin/PreviousYearPapers/Form', [
             'paper' => [
                 ...$this->paperPayload($previousYearPaper),
-                'existing_pdf_url' => $previousYearPaper->pdf_file_path ? asset('storage/'.ltrim($previousYearPaper->pdf_file_path, '/')) : null,
+                'existing_pdf_url' => $this->paperPdfUrl($previousYearPaper->pdf_file_path),
             ],
             'routes' => [
                 'index' => route('admin.previous-year-papers.index'),
@@ -158,6 +158,19 @@ class PreviousYearPaperController extends Controller
         $filename = Str::uuid()->toString().'.'.$file->getClientOriginalExtension();
 
         return $file->storeAs('previous-year-papers', $filename, 'public');
+    }
+
+    protected function paperPdfUrl(?string $path): ?string
+    {
+        if ($path === null || trim($path) === '') {
+            return null;
+        }
+
+        if (filter_var($path, FILTER_VALIDATE_URL)) {
+            return $path;
+        }
+
+        return asset('storage/'.ltrim($path, '/'));
     }
 
     /**

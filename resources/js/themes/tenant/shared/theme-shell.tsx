@@ -85,6 +85,7 @@ export default function ThemeShell({
     title,
     intro,
     heroContent,
+    hidePageHero,
     config,
     Navigation = DefaultThemeNavigation,
 }: TenantThemeLayoutProps & {
@@ -381,7 +382,7 @@ export default function ThemeShell({
                             </div>
                         </section>
                     </>
-                ) : (
+                ) : hidePageHero ? null : (
                     <section className="relative overflow-hidden">
                         <div className="mx-auto w-full max-w-7xl gap-10 px-3 py-12 sm:px-5 md:grid md:grid-cols-[1.15fr_0.85fr] md:py-18">
                             <div>
@@ -495,7 +496,7 @@ export default function ThemeShell({
                             >
                                 <div
                                     className={cn(
-                                        'px-6 py-6 text-white sm:px-8 sm:py-7',
+                                        'px-5 py-4 text-white sm:px-6 sm:py-5',
                                         config?.heroInfoHeaderClassName,
                                     )}
                                     style={
@@ -506,7 +507,7 @@ export default function ThemeShell({
                                 >
                                     <div
                                         className={cn(
-                                            'text-sm tracking-[0.24em] text-white/75 uppercase',
+                                            'text-xs tracking-[0.22em] text-white/75 uppercase',
                                             config?.heroInfoTaglineClassName,
                                         )}
                                     >
@@ -514,26 +515,22 @@ export default function ThemeShell({
                                     </div>
                                     <div
                                         className={cn(
-                                            'mt-3 text-xl font-semibold sm:text-2xl',
+                                            'mt-2 text-lg font-semibold sm:text-xl',
                                             config?.heroInfoTitleClassName,
                                         )}
                                     >
-                                        {school.hero_description}
+                                        {school.hero_title || school.short_name}
                                     </div>
                                 </div>
                                 <div
                                     className={cn(
-                                        'space-y-5 p-6 sm:p-8',
+                                        'space-y-4 p-5 sm:p-6',
                                         config?.heroInfoBodyClassName,
                                     )}
                                 >
                                     <InfoRow
                                         label="Location"
                                         value={school.location}
-                                    />
-                                    <InfoRow
-                                        label="Established"
-                                        value={school.established}
                                     />
                                     <InfoRow
                                         label="Principal"
@@ -580,7 +577,7 @@ export default function ThemeShell({
                                             Latest Announcements
                                         </div>
                                         <div className="mt-4 space-y-3">
-                                            {sections.announcements.map(
+                                            {sections.announcements.slice(0, 2).map(
                                                 (item) => (
                                                     <div
                                                         key={item}

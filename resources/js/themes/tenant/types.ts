@@ -27,6 +27,7 @@ export type TenantThemeLayoutProps = SchoolWebsiteProps & {
     title: string;
     intro: string;
     heroContent?: React.ReactNode;
+    hidePageHero?: boolean;
 };
 
 export type TenantThemeNavigationProps = {

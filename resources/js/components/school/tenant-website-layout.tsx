@@ -12,6 +12,7 @@ type TenantWebsiteLayoutProps = SchoolWebsiteProps & {
     title: string;
     intro: string;
     heroContent?: React.ReactNode;
+    hidePageHero?: boolean;
 };
 
 export default function TenantWebsiteLayout(props: TenantWebsiteLayoutProps) {

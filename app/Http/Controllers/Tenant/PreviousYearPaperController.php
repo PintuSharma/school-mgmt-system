@@ -29,8 +29,7 @@ class PreviousYearPaperController extends Controller
 
     public function index(Request $request): Response
     {
-        $tenant = tenant();
-        $board = trim((string) ($request->string('board')->toString() ?: ($tenant?->board ?? '')));
+        $board = trim((string) $request->string('board')->toString());
 
         $papers = PreviousYearPaper::query()
             ->where('is_published', true)
@@ -38,16 +37,29 @@ class PreviousYearPaperController extends Controller
             ->orderByDesc('exam_year')
             ->orderBy('sort_order')
             ->orderByDesc('id')
-            ->get()
-            ->map(fn (PreviousYearPaper $paper) => $this->paperCardPayload($paper))
-            ->values()
-            ->all();
+            ->paginate(25)
+            ->withQueryString();
 
         return Inertia::render('tenant-website/previous-year-papers', array_merge(
             $this->baseWebsiteProps($request, 'Previous Year Papers', 'Browse board-wise and term-wise previous year papers with optional AI-generated answers for students.'),
             [
-                'papers' => $papers,
+                'papers' => $papers->getCollection()
+                    ->map(fn (PreviousYearPaper $paper) => $this->paperLibraryPayload($paper))
+                    ->all(),
                 'selected_board' => $board,
+                'pagination' => [
+                    'current_page' => $papers->currentPage(),
+                    'last_page' => $papers->lastPage(),
+                    'per_page' => $papers->perPage(),
+                    'total' => $papers->total(),
+                    'from' => $papers->firstItem(),
+                    'to' => $papers->lastItem(),
+                    'links' => $papers->linkCollection()->map(fn ($link) => [
+                        'url' => $link['url'],
+                        'label' => html_entity_decode((string) $link['label']),
+                        'active' => $link['active'],
+                    ])->all(),
+                ],
             ],
         ));
     }
@@ -66,7 +78,7 @@ class PreviousYearPaperController extends Controller
                     ...$this->paperCardPayload($previousYearPaper),
                     'description' => $previousYearPaper->description,
                     'paper_text' => $previousYearPaper->paper_text,
-                    'pdf_url' => $previousYearPaper->pdf_file_path ? asset('storage/'.ltrim($previousYearPaper->pdf_file_path, '/')) : null,
+                    'pdf_url' => $this->paperPdfUrl($previousYearPaper->pdf_file_path),
                 ],
                 'student_ai' => [
                     ...$studentAccess,
@@ -155,7 +167,34 @@ class PreviousYearPaperController extends Controller
             'class_name' => $paper->class_name,
             'subject_name' => $paper->subject_name,
             'show_url' => route('tenant.website.previous-year-papers.show', $paper),
+            'answer_url' => route('tenant.previous-year-papers.answer', $paper),
         ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function paperLibraryPayload(PreviousYearPaper $paper): array
+    {
+        return [
+            ...$this->paperCardPayload($paper),
+            'description' => $paper->description,
+            'paper_text' => $paper->paper_text,
+            'pdf_url' => $this->paperPdfUrl($paper->pdf_file_path),
+        ];
+    }
+
+    protected function paperPdfUrl(?string $path): ?string
+    {
+        if ($path === null || trim($path) === '') {
+            return null;
+        }
+
+        if (filter_var($path, FILTER_VALIDATE_URL)) {
+            return $path;
+        }
+
+        return asset('storage/'.ltrim($path, '/'));
     }
 
     /**

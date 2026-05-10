@@ -29,6 +29,7 @@ export default function EduraThemeShell({
     title,
     intro,
     heroContent,
+    hidePageHero,
 }: TenantThemeLayoutProps) {
     const [menuOpen, setMenuOpen] = React.useState(false);
     const { language, setLanguage } = useWebsiteLanguage();
@@ -213,7 +214,7 @@ export default function EduraThemeShell({
             <main className="pb-16">
                 {heroContent ? (
                     heroContent
-                ) : (
+                ) : hidePageHero ? null : (
                     <section className="mx-auto max-w-7xl px-4 pt-8 pb-4 sm:px-6 lg:px-8">
                         <div className="overflow-hidden rounded-[2rem] border border-[#dce9ff] bg-[linear-gradient(135deg,#ffffff_0%,#eef5ff_100%)] px-6 py-8 shadow-[0_30px_76px_-48px_rgba(13,63,145,0.28)] sm:px-8 sm:py-10 lg:px-10">
                             <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-center">

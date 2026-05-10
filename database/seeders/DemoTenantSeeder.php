@@ -146,6 +146,7 @@ class DemoTenantSeeder extends Seeder
         ]);
 
         $this->call([
+            PreviousYearPaperDemoSeeder::class,
             SchoolTestimonialSeeder::class,
         ]);
     }

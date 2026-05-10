@@ -167,6 +167,10 @@ export type PreviousYearPaperCard = {
     class_name: string | null;
     subject_name: string | null;
     show_url: string;
+    answer_url?: string;
+    description?: string | null;
+    paper_text?: string;
+    pdf_url?: string | null;
 };
 
 export type SchoolWebsiteProps = {
