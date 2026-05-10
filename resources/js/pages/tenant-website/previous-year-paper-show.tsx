@@ -16,6 +16,7 @@ import {
 import React from 'react';
 import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
 import { useClipboard } from '@/hooks/use-clipboard';
+import StudentLayout from '@/Layouts/StudentLayout';
 import type { PreviousYearPaperCard, SchoolWebsiteProps } from '@/types/school';
 
 type Props = SchoolWebsiteProps & {
@@ -24,6 +25,7 @@ type Props = SchoolWebsiteProps & {
         paper_text: string;
         pdf_url: string | null;
     };
+    portal_mode?: 'public' | 'student';
     student_ai: {
         can_use_ai: boolean;
         is_logged_in: boolean;
@@ -239,14 +241,8 @@ export default function PreviousYearPaperShow(props: Props) {
         );
     };
 
-    return (
-        <TenantWebsiteLayout
-            {...props}
-            eyebrow="Previous Year Paper"
-            title={props.paper.title}
-            intro="Read the paper, track your practice progress, save revision notes, and use AI answers when you need guided help."
-            hidePageHero
-        >
+    const content = (
+        <>
             <div className="space-y-6">
                 <section className="rounded-[30px] border border-[#decdb7] bg-[linear-gradient(135deg,#fff9f1_0%,#f9eedb_54%,#f5ddbf_100%)] p-6 shadow-[0_20px_60px_rgba(122,77,27,0.14)]">
                     <div className="flex flex-wrap items-start justify-between gap-4">
@@ -707,6 +703,22 @@ export default function PreviousYearPaperShow(props: Props) {
                     </aside>
                 </div>
             </div>
+        </>
+    );
+
+    if (props.portal_mode === 'student') {
+        return <StudentLayout title={props.paper.title}>{content}</StudentLayout>;
+    }
+
+    return (
+        <TenantWebsiteLayout
+            {...props}
+            eyebrow="Previous Year Paper"
+            title={props.paper.title}
+            intro="Read the paper, track your practice progress, save revision notes, and use AI answers when you need guided help."
+            hidePageHero
+        >
+            {content}
         </TenantWebsiteLayout>
     );
 }

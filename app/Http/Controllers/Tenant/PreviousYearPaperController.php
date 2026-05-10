@@ -29,11 +29,49 @@ class PreviousYearPaperController extends Controller
 
     public function index(Request $request): Response
     {
+        return $this->renderIndexPage($request, 'tenant.website.previous-year-papers.show');
+    }
+
+    public function studentIndex(Request $request): Response
+    {
+        return $this->renderIndexPage($request, 'tenant.student.previous-year-papers.show');
+    }
+
+    public function show(Request $request, PreviousYearPaper $previousYearPaper): Response
+    {
+        return $this->renderShowPage(
+            $request,
+            $previousYearPaper,
+            'tenant.website.previous-year-papers.show',
+        );
+    }
+
+    public function studentShow(Request $request, PreviousYearPaper $previousYearPaper): Response
+    {
+        return $this->renderShowPage(
+            $request,
+            $previousYearPaper,
+            'tenant.student.previous-year-papers.show',
+        );
+    }
+
+    protected function renderIndexPage(Request $request, string $showRouteName): Response
+    {
         $board = trim((string) $request->string('board')->toString());
+        $portalMode = str_starts_with($showRouteName, 'tenant.student.')
+            ? 'student'
+            : 'public';
+        $studentClassNames = $portalMode === 'student'
+            ? $this->studentClassNames($request)
+            : [];
 
         $papers = PreviousYearPaper::query()
             ->where('is_published', true)
             ->when($board !== '', fn ($query) => $query->where('board', $board))
+            ->when(
+                $portalMode === 'student' && count($studentClassNames) > 0,
+                fn ($query) => $query->whereIn('class_name', $studentClassNames),
+            )
             ->orderByDesc('exam_year')
             ->orderBy('sort_order')
             ->orderByDesc('id')
@@ -44,8 +82,9 @@ class PreviousYearPaperController extends Controller
             $this->baseWebsiteProps($request, 'Previous Year Papers', 'Browse board-wise and term-wise previous year papers with optional AI-generated answers for students.'),
             [
                 'papers' => $papers->getCollection()
-                    ->map(fn (PreviousYearPaper $paper) => $this->paperLibraryPayload($paper))
+                    ->map(fn (PreviousYearPaper $paper) => $this->paperLibraryPayload($paper, $showRouteName))
                     ->all(),
+                'portal_mode' => $portalMode,
                 'selected_board' => $board,
                 'pagination' => [
                     'current_page' => $papers->currentPage(),
@@ -64,9 +103,26 @@ class PreviousYearPaperController extends Controller
         ));
     }
 
-    public function show(Request $request, PreviousYearPaper $previousYearPaper): Response
+    protected function renderShowPage(
+        Request $request,
+        PreviousYearPaper $previousYearPaper,
+        string $showRouteName,
+    ): Response
     {
         abort_unless($previousYearPaper->is_published, 404);
+        $portalMode = str_starts_with($showRouteName, 'tenant.student.')
+            ? 'student'
+            : 'public';
+        $studentClassNames = $portalMode === 'student'
+            ? $this->studentClassNames($request)
+            : [];
+
+        if ($portalMode === 'student' && count($studentClassNames) > 0) {
+            abort_unless(
+                in_array($previousYearPaper->class_name, $studentClassNames, true),
+                404,
+            );
+        }
 
         $studentAccess = $this->studentAccessPayload($request);
         $resolvedLanguage = $studentAccess['preferred_answer_language'] ?? $this->paperLanguageFallback($previousYearPaper);
@@ -75,15 +131,18 @@ class PreviousYearPaperController extends Controller
             $this->baseWebsiteProps($request, 'Previous Year Papers', 'Open a previous year paper and generate AI answers in the paper language or your chosen language.'),
             [
                 'paper' => [
-                    ...$this->paperCardPayload($previousYearPaper),
+                    ...$this->paperCardPayload($previousYearPaper, $showRouteName),
                     'description' => $previousYearPaper->description,
                     'paper_text' => $previousYearPaper->paper_text,
                     'pdf_url' => $this->paperPdfUrl($previousYearPaper->pdf_file_path),
                 ],
+                'portal_mode' => $portalMode,
                 'student_ai' => [
                     ...$studentAccess,
                     'default_answer_language' => $resolvedLanguage,
-                    'generate_url' => route('tenant.previous-year-papers.answer', $previousYearPaper),
+                    'generate_url' => route('tenant.previous-year-papers.answer', [
+                        'previousYearPaper' => $previousYearPaper->slug,
+                    ]),
                     'payment_url' => route('tenant.payments.previous-year-paper-ai.show'),
                 ],
             ],
@@ -154,7 +213,10 @@ class PreviousYearPaperController extends Controller
     /**
      * @return array<string, mixed>
      */
-    protected function paperCardPayload(PreviousYearPaper $paper): array
+    protected function paperCardPayload(
+        PreviousYearPaper $paper,
+        string $showRouteName = 'tenant.website.previous-year-papers.show',
+    ): array
     {
         return [
             'id' => $paper->id,
@@ -166,18 +228,25 @@ class PreviousYearPaperController extends Controller
             'language' => $paper->language,
             'class_name' => $paper->class_name,
             'subject_name' => $paper->subject_name,
-            'show_url' => route('tenant.website.previous-year-papers.show', $paper),
-            'answer_url' => route('tenant.previous-year-papers.answer', $paper),
+            'show_url' => route($showRouteName, [
+                'previousYearPaper' => $paper->slug,
+            ]),
+            'answer_url' => route('tenant.previous-year-papers.answer', [
+                'previousYearPaper' => $paper->slug,
+            ]),
         ];
     }
 
     /**
      * @return array<string, mixed>
      */
-    protected function paperLibraryPayload(PreviousYearPaper $paper): array
+    protected function paperLibraryPayload(
+        PreviousYearPaper $paper,
+        string $showRouteName = 'tenant.website.previous-year-papers.show',
+    ): array
     {
         return [
-            ...$this->paperCardPayload($paper),
+            ...$this->paperCardPayload($paper, $showRouteName),
             'description' => $paper->description,
             'paper_text' => $paper->paper_text,
             'pdf_url' => $this->paperPdfUrl($paper->pdf_file_path),
@@ -251,6 +320,31 @@ class PreviousYearPaperController extends Controller
     protected function resolveStudentForUser(User $user): ?Student
     {
         return $user->student ?: Student::query()->firstWhere('email', $user->email);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    protected function studentClassNames(Request $request): array
+    {
+        $user = $request->user('tenant');
+
+        if (! $user instanceof User || ! $user->hasRole('student')) {
+            return [];
+        }
+
+        $student = $this->resolveStudentForUser($user);
+
+        if (! $student instanceof Student) {
+            return [];
+        }
+
+        $student->loadMissing('schoolClass');
+
+        return array_values(array_filter([
+            trim((string) ($student->schoolClass?->name_en ?: '')),
+            trim((string) ($student->schoolClass?->name ?: '')),
+        ]));
     }
 
     /**

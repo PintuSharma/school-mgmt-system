@@ -73,6 +73,8 @@ Route::middleware([
 
     Route::middleware(['auth:tenant'])->group(function () {
         Route::get('dashboard', DashboardController::class)->middleware('permission:tenant.dashboard.view,tenant')->name('tenant.dashboard');
+        Route::get('student/previous-year-papers', [PreviousYearPaperController::class, 'studentIndex'])->middleware('permission:tenant.previous-year-papers.view,tenant')->name('tenant.student.previous-year-papers.index');
+        Route::get('student/previous-year-papers/{previousYearPaper:slug}', [PreviousYearPaperController::class, 'studentShow'])->middleware('permission:tenant.previous-year-papers.view,tenant')->name('tenant.student.previous-year-papers.show');
         Route::get('website-settings', [WebsiteSettingsController::class, 'edit'])->middleware('permission:tenant.website-settings.manage,tenant')->name('tenant.website-settings.edit');
         Route::patch('website-settings', [WebsiteSettingsController::class, 'update'])->middleware('permission:tenant.website-settings.manage,tenant')->name('tenant.website-settings.update');
         Route::get('schoolms-review', [SchoolTestimonialController::class, 'edit'])->middleware('permission:tenant.website-settings.manage,tenant')->name('tenant.school-testimonial.edit');

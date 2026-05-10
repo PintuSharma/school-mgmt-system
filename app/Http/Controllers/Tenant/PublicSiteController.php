@@ -43,7 +43,9 @@ class PublicSiteController extends Controller
                 'language' => $paper->language,
                 'class_name' => $paper->class_name,
                 'subject_name' => $paper->subject_name,
-                'show_url' => $this->previewAwareUrl(route('tenant.website.previous-year-papers.show', $paper), $previewThemeKey),
+                'show_url' => $this->previewAwareUrl(route('tenant.website.previous-year-papers.show', [
+                    'previousYearPaper' => $paper->slug,
+                ]), $previewThemeKey),
             ])
             ->values()
             ->all();

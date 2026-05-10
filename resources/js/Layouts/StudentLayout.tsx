@@ -30,7 +30,7 @@ const navLinks = [
         permissions: ['tenant.fees.pay'],
     },
     {
-        href: '/previous-year-papers',
+        href: '/student/previous-year-papers',
         label: 'Previous Papers',
         icon: ScrollText,
         permissions: ['tenant.previous-year-papers.view'],
@@ -67,6 +67,7 @@ export default function StudentLayout({
             accentClassName="bg-gradient-to-br from-sky-500 via-cyan-500 to-emerald-500"
             activeItemClassName="bg-[linear-gradient(135deg,rgba(14,165,233,0.16),rgba(16,185,129,0.18))]"
             activeItemIconClassName="bg-gradient-to-br from-sky-500 via-cyan-500 to-emerald-500"
+            showHeaderBanner={false}
         >
             {children}
         </DashboardShell>

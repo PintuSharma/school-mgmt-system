@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import React from 'react';
 import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
+import StudentLayout from '@/Layouts/StudentLayout';
 import type { PreviousYearPaperCard, SchoolWebsiteProps } from '@/types/school';
 
 type Paper = PreviousYearPaperCard & {
@@ -20,6 +21,7 @@ type Paper = PreviousYearPaperCard & {
 
 type Props = SchoolWebsiteProps & {
     papers: Paper[];
+    portal_mode?: 'public' | 'student';
     selected_board: string;
     pagination: {
         current_page: number;
@@ -189,14 +191,8 @@ export default function PreviousYearPapersPage(props: Props) {
         setLanguage('all');
     };
 
-    return (
-        <TenantWebsiteLayout
-            {...props}
-            eyebrow="Practice Library"
-            title="Previous year papers"
-            intro="Find the right paper faster, compare boards and sessions, and jump into focused practice with a cleaner student-friendly library."
-            hidePageHero
-        >
+    const content = (
+        <>
             <section className="rounded-[34px] border border-[#decdb7] bg-[linear-gradient(135deg,#fff8ef_0%,#f7ead4_52%,#f0d1b2_100%)] p-6 shadow-[0_24px_80px_rgba(122,77,27,0.12)]">
                 <div className="grid gap-8 xl:grid-cols-[minmax(0,1.1fr)_360px]">
                     <div>
@@ -466,6 +462,24 @@ export default function PreviousYearPapersPage(props: Props) {
                     </div>
                 ) : null}
             </section>
+        </>
+    );
+
+    if (props.portal_mode === 'student') {
+        return (
+            <StudentLayout title="Previous Papers">{content}</StudentLayout>
+        );
+    }
+
+    return (
+        <TenantWebsiteLayout
+            {...props}
+            eyebrow="Practice Library"
+            title="Previous year papers"
+            intro="Find the right paper faster, compare boards and sessions, and jump into focused practice with a cleaner student-friendly library."
+            hidePageHero
+        >
+            {content}
         </TenantWebsiteLayout>
     );
 }

@@ -267,7 +267,9 @@ class DashboardController extends Controller
                         'exam_year' => $recommendedPaper->exam_year,
                         'exam_session' => $recommendedPaper->exam_session,
                         'subject_name' => $recommendedPaper->subject_name,
-                        'show_url' => route('tenant.website.previous-year-papers.show', $recommendedPaper),
+                        'show_url' => route('tenant.website.previous-year-papers.show', [
+                            'previousYearPaper' => $recommendedPaper->slug,
+                        ]),
                     ]
                     : null,
             ],
