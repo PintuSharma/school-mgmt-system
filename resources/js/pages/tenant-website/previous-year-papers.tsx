@@ -1,13 +1,16 @@
-import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
-import type { PreviousYearPaperCard, SchoolWebsiteProps } from '@/types/school';
 import { Link } from '@inertiajs/react';
 import {
     BookOpen,
     FileText,
     Filter,
+    GraduationCap,
+    Languages,
     Search,
+    Sparkles,
 } from 'lucide-react';
 import React from 'react';
+import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
+import type { PreviousYearPaperCard, SchoolWebsiteProps } from '@/types/school';
 
 type Paper = PreviousYearPaperCard & {
     description: string | null;
@@ -44,8 +47,12 @@ export default function PreviousYearPapersPage(props: Props) {
 
     const filterOptions = React.useMemo(
         () => ({
-            boards: uniqueOptionValues(props.papers.map((paper) => paper.board)),
-            years: uniqueOptionValues(props.papers.map((paper) => String(paper.exam_year))),
+            boards: uniqueOptionValues(
+                props.papers.map((paper) => paper.board),
+            ),
+            years: uniqueOptionValues(
+                props.papers.map((paper) => String(paper.exam_year)),
+            ),
             sessions: uniqueOptionValues(
                 props.papers.map((paper) => formatSession(paper.exam_session)),
             ),
@@ -59,7 +66,9 @@ export default function PreviousYearPapersPage(props: Props) {
                     .map((paper) => paper.subject_name)
                     .filter((value): value is string => Boolean(value)),
             ),
-            languages: uniqueOptionValues(props.papers.map((paper) => paper.language)),
+            languages: uniqueOptionValues(
+                props.papers.map((paper) => paper.language),
+            ),
         }),
         [props.papers],
     );
@@ -72,10 +81,7 @@ export default function PreviousYearPapersPage(props: Props) {
                 return false;
             }
 
-            if (
-                year !== 'all' &&
-                String(paper.exam_year) !== year
-            ) {
+            if (year !== 'all' && String(paper.exam_year) !== year) {
                 return false;
             }
 
@@ -115,38 +121,160 @@ export default function PreviousYearPapersPage(props: Props) {
                 .toLowerCase()
                 .includes(searchValue);
         });
-    }, [board, className, language, props.papers, search, session, subject, year]);
+    }, [
+        board,
+        className,
+        language,
+        props.papers,
+        search,
+        session,
+        subject,
+        year,
+    ]);
+
+    const stats = React.useMemo(
+        () => [
+            {
+                label: 'Practice papers',
+                value: String(props.pagination.total),
+                icon: BookOpen,
+            },
+            {
+                label: 'Boards covered',
+                value: String(filterOptions.boards.length),
+                icon: GraduationCap,
+            },
+            {
+                label: 'Subjects',
+                value: String(filterOptions.subjects.length),
+                icon: FileText,
+            },
+            {
+                label: 'Languages',
+                value: String(filterOptions.languages.length),
+                icon: Languages,
+            },
+        ],
+        [
+            filterOptions.boards.length,
+            filterOptions.languages.length,
+            filterOptions.subjects.length,
+            props.pagination.total,
+        ],
+    );
+
+    const featuredSubjects = React.useMemo(
+        () =>
+            topOptionValues(
+                props.papers
+                    .map((paper) => paper.subject_name)
+                    .filter((value): value is string => Boolean(value)),
+                4,
+            ),
+        [props.papers],
+    );
+
+    const selectedFilterCount =
+        [board, year, session, className, subject, language].filter(
+            (value) => value !== 'all',
+        ).length + (search.trim() ? 1 : 0);
+
+    const resetFilters = () => {
+        setSearch('');
+        setBoard(props.selected_board || 'all');
+        setYear('all');
+        setSession('all');
+        setClassName('all');
+        setSubject('all');
+        setLanguage('all');
+    };
 
     return (
         <TenantWebsiteLayout
             {...props}
             eyebrow="Practice Library"
             title="Previous year papers"
-            intro="Browse previous papers as easy-to-read tiles, use filters to narrow the results, and open any paper on its own page."
+            intro="Find the right paper faster, compare boards and sessions, and jump into focused practice with a cleaner student-friendly library."
             hidePageHero
         >
             <section className="rounded-[34px] border border-[#decdb7] bg-[linear-gradient(135deg,#fff8ef_0%,#f7ead4_52%,#f0d1b2_100%)] p-6 shadow-[0_24px_80px_rgba(122,77,27,0.12)]">
-                <div>
-                    <div className="inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-2 text-[11px] font-bold tracking-[0.22em] text-[#7a4d1b] uppercase">
-                        <BookOpen className="size-4" />
-                        Previous Paper Hub
+                <div className="grid gap-8 xl:grid-cols-[minmax(0,1.1fr)_360px]">
+                    <div>
+                        <div className="inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-2 text-[11px] font-bold tracking-[0.22em] text-[#7a4d1b] uppercase">
+                            <Sparkles className="size-4" />
+                            Student Practice Hub
+                        </div>
+                        <h2 className="mt-4 text-3xl font-semibold tracking-[-0.04em] text-[#132a5a] md:text-4xl">
+                            Search smarter, shortlist faster, and practice the
+                            right paper
+                        </h2>
+                        <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-700">
+                            Use the filters to narrow by board, class, session,
+                            subject, language, and year. Every card now shows
+                            study cues like question count and reading load so
+                            students can choose a paper that matches today’s
+                            revision goal.
+                        </p>
+
+                        {featuredSubjects.length > 0 ? (
+                            <div className="mt-5 flex flex-wrap gap-3">
+                                {featuredSubjects.map((option) => (
+                                    <button
+                                        key={option}
+                                        type="button"
+                                        onClick={() => setSubject(option)}
+                                        className="rounded-full border border-[#d9c0a3] bg-white/80 px-4 py-2 text-sm font-semibold text-[#7a4d1b] transition hover:border-[#c20f12] hover:text-[#c20f12]"
+                                    >
+                                        Focus on {option}
+                                    </button>
+                                ))}
+                            </div>
+                        ) : null}
                     </div>
-                    <h2 className="mt-4 text-3xl font-semibold tracking-[-0.04em] text-[#132a5a] md:text-4xl">
-                        Pick a paper tile and open the full question paper page
-                    </h2>
-                    <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-700">
-                        Each paper is shown as a tile with board, year, class,
-                        subject, and language. Click any tile to open its full
-                        question paper page, then view the paper and use AI solve
-                        there.
-                    </p>
+
+                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+                        {stats.map((stat) => (
+                            <div
+                                key={stat.label}
+                                className="rounded-[24px] border border-white/70 bg-white/80 p-4 shadow-[0_16px_40px_rgba(122,77,27,0.08)]"
+                            >
+                                <div className="flex items-center gap-3">
+                                    <div className="rounded-2xl bg-[#f6ead9] p-3 text-[#7a4d1b]">
+                                        <stat.icon className="size-5" />
+                                    </div>
+                                    <div>
+                                        <div className="text-2xl font-semibold text-[#132a5a]">
+                                            {stat.value}
+                                        </div>
+                                        <div className="text-xs font-semibold tracking-[0.16em] text-slate-500 uppercase">
+                                            {stat.label}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
                 </div>
             </section>
 
             <section className="mt-8 rounded-[30px] border border-[#decdb7] bg-white/95 p-5 shadow-[0_20px_60px_rgba(122,77,27,0.12)]">
-                <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.22em] text-[#7a4d1b] uppercase">
-                    <Filter className="size-4" />
-                    Filters
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.22em] text-[#7a4d1b] uppercase">
+                        <Filter className="size-4" />
+                        Filters
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3 text-sm text-slate-600">
+                        <span>{filteredPapers.length} papers match</span>
+                        {selectedFilterCount > 0 ? (
+                            <button
+                                type="button"
+                                onClick={resetFilters}
+                                className="rounded-full border border-[#e0d0bb] px-4 py-2 font-semibold text-[#132a5a] transition hover:border-[#c20f12] hover:text-[#c20f12]"
+                            >
+                                Reset filters
+                            </button>
+                        ) : null}
+                    </div>
                 </div>
 
                 <div className="mt-4 rounded-[20px] border border-[#eadbc8] bg-[#fffaf3] px-4 py-3">
@@ -155,7 +283,7 @@ export default function PreviousYearPapersPage(props: Props) {
                         <input
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
-                            placeholder="Search title, subject, class, board..."
+                            placeholder="Search title, subject, class, board, or question text..."
                             className="w-full border-0 bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
                         />
                     </div>
@@ -209,67 +337,105 @@ export default function PreviousYearPapersPage(props: Props) {
                         </div>
                         <p className="mt-2 text-sm text-slate-600">
                             Showing {props.pagination.from ?? 0} to{' '}
-                            {props.pagination.to ?? 0} of {props.pagination.total}{' '}
-                            papers
+                            {props.pagination.to ?? 0} of{' '}
+                            {props.pagination.total} papers
                         </p>
                     </div>
                 </div>
 
                 {filteredPapers.length > 0 ? (
                     <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-                        {filteredPapers.map((paper) => (
-                            <Link
-                                key={paper.id}
-                                href={paper.show_url}
-                                className="group rounded-[30px] border border-[#decdb7] bg-white/95 p-6 no-underline shadow-[0_20px_60px_rgba(122,77,27,0.12)] transition hover:-translate-y-1 hover:border-[#c20f12] hover:shadow-[0_26px_70px_rgba(194,15,18,0.14)]"
-                            >
-                                <div className="flex flex-wrap gap-2 text-[11px] font-bold tracking-[0.18em] text-[#7a4d1b] uppercase">
-                                    <span className="rounded-full bg-[#f1dfc4] px-3 py-1">
-                                        {paper.board}
-                                    </span>
-                                    <span className="rounded-full bg-[#f1dfc4] px-3 py-1">
-                                        {paper.exam_year}
-                                    </span>
-                                </div>
+                        {filteredPapers.map((paper) => {
+                            const insight = derivePaperInsights(
+                                paper.paper_text,
+                            );
 
-                                <h3 className="mt-4 text-2xl font-semibold leading-tight text-[#132a5a]">
-                                    {paper.title}
-                                </h3>
+                            return (
+                                <Link
+                                    key={paper.id}
+                                    href={paper.show_url}
+                                    className="group rounded-[30px] border border-[#decdb7] bg-white/95 p-6 no-underline shadow-[0_20px_60px_rgba(122,77,27,0.12)] transition hover:-translate-y-1 hover:border-[#c20f12] hover:shadow-[0_26px_70px_rgba(194,15,18,0.14)]"
+                                >
+                                    <div className="flex flex-wrap gap-2 text-[11px] font-bold tracking-[0.18em] text-[#7a4d1b] uppercase">
+                                        <span className="rounded-full bg-[#f1dfc4] px-3 py-1">
+                                            {paper.board}
+                                        </span>
+                                        <span className="rounded-full bg-[#f1dfc4] px-3 py-1">
+                                            {paper.exam_year}
+                                        </span>
+                                    </div>
 
-                                <p className="mt-3 text-sm leading-7 text-slate-600">
-                                    {formatSession(paper.exam_session)}
-                                    {paper.class_name ? ` • ${paper.class_name}` : ''}
-                                    {paper.subject_name
-                                        ? ` • ${paper.subject_name}`
-                                        : ''}
-                                </p>
+                                    <h3 className="mt-4 text-2xl leading-tight font-semibold text-[#132a5a]">
+                                        {paper.title}
+                                    </h3>
 
-                                {paper.description ? (
-                                    <p className="mt-4 line-clamp-3 text-sm leading-7 text-slate-600">
-                                        {paper.description}
+                                    <p className="mt-3 text-sm leading-7 text-slate-600">
+                                        {formatSession(paper.exam_session)}
+                                        {paper.class_name
+                                            ? ` • ${paper.class_name}`
+                                            : ''}
+                                        {paper.subject_name
+                                            ? ` • ${paper.subject_name}`
+                                            : ''}
                                     </p>
-                                ) : null}
 
-                                <div className="mt-5 flex flex-wrap gap-2">
-                                    <Chip label={paper.language} />
-                                    {paper.pdf_url ? (
-                                        <Chip label="PDF available" />
-                                    ) : (
-                                        <Chip label="Text preview" />
-                                    )}
-                                </div>
+                                    {paper.description ? (
+                                        <p className="mt-4 line-clamp-3 text-sm leading-7 text-slate-600">
+                                            {paper.description}
+                                        </p>
+                                    ) : null}
 
-                                <div className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#c20f12]">
-                                    <FileText className="size-4" />
-                                    Open question paper
-                                </div>
-                            </Link>
-                        ))}
+                                    <div className="mt-5 grid gap-3 rounded-[24px] bg-[#fff8ef] p-4 text-sm text-slate-600 sm:grid-cols-2">
+                                        <StatPill
+                                            label="Questions"
+                                            value={String(
+                                                insight.questionCount,
+                                            )}
+                                        />
+                                        <StatPill
+                                            label="Sections"
+                                            value={String(insight.sectionCount)}
+                                        />
+                                        <StatPill
+                                            label="Read time"
+                                            value={insight.readTimeLabel}
+                                        />
+                                        <StatPill
+                                            label="Format"
+                                            value={
+                                                paper.pdf_url
+                                                    ? 'PDF + text'
+                                                    : 'Text'
+                                            }
+                                        />
+                                    </div>
+
+                                    <div className="mt-5 flex flex-wrap gap-2">
+                                        <Chip label={paper.language} />
+                                        {paper.pdf_url ? (
+                                            <Chip label="PDF available" />
+                                        ) : (
+                                            <Chip label="Text preview" />
+                                        )}
+                                        {insight.questionCount >= 5 ? (
+                                            <Chip label="Good for full practice" />
+                                        ) : (
+                                            <Chip label="Quick revision" />
+                                        )}
+                                    </div>
+
+                                    <div className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#c20f12]">
+                                        <FileText className="size-4" />
+                                        Open study view
+                                    </div>
+                                </Link>
+                            );
+                        })}
                     </div>
                 ) : (
                     <div className="rounded-[30px] border border-dashed border-[#decdb7] bg-white/90 p-10 text-center text-sm text-slate-500">
-                        No papers match the current filters. Try a different board,
-                        year, subject, or search text.
+                        No papers match the current filters. Try a different
+                        board, year, subject, language, or search word.
                     </div>
                 )}
 
@@ -310,8 +476,48 @@ function uniqueOptionValues(values: string[]) {
     );
 }
 
+function topOptionValues(values: string[], limit: number) {
+    const counts = new Map<string, number>();
+
+    values.forEach((value) => {
+        counts.set(value, (counts.get(value) ?? 0) + 1);
+    });
+
+    return Array.from(counts.entries())
+        .sort((left, right) => {
+            if (right[1] !== left[1]) {
+                return right[1] - left[1];
+            }
+
+            return left[0].localeCompare(right[0]);
+        })
+        .slice(0, limit)
+        .map(([value]) => value);
+}
+
 function formatSession(value: string) {
     return value.replaceAll('_', ' ');
+}
+
+function derivePaperInsights(paperText: string) {
+    const lines = paperText
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean);
+    const questionCount = lines.filter((line) =>
+        /^([0-9०-९]+)[.)]\s+/u.test(line),
+    ).length;
+    const sectionCount = lines.filter((line) =>
+        /^(section|खंड)\b/iu.test(line),
+    ).length;
+    const wordCount = paperText.trim().split(/\s+/).filter(Boolean).length;
+    const readTime = Math.max(1, Math.ceil(wordCount / 180));
+
+    return {
+        questionCount,
+        sectionCount: sectionCount || 1,
+        readTimeLabel: `${readTime} min`,
+    };
 }
 
 function FilterSelect({
@@ -351,5 +557,18 @@ function Chip({ label }: { label: string }) {
         <span className="rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-slate-600">
             {label}
         </span>
+    );
+}
+
+function StatPill({ label, value }: { label: string; value: string }) {
+    return (
+        <div className="rounded-[18px] bg-white px-3 py-3">
+            <div className="text-[11px] font-bold tracking-[0.16em] text-slate-500 uppercase">
+                {label}
+            </div>
+            <div className="mt-1 text-sm font-semibold text-[#132a5a]">
+                {value}
+            </div>
+        </div>
     );
 }
