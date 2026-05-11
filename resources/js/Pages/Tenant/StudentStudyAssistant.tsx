@@ -2,7 +2,6 @@ import { Link } from '@inertiajs/react';
 import {
     ArrowRight,
     BookOpen,
-    BrainCircuit,
     CalendarClock,
     CheckCircle2,
     ClipboardList,
@@ -18,15 +17,9 @@ import StudentLayout from '@/Layouts/StudentLayout';
 type Props = {
     student: {
         name: string;
-        first_name: string;
-        class_name: string | null;
-        class_teacher: string | null;
     };
     assistant: {
         class_level: number | null;
-        class_band: string;
-        headline: string;
-        focus: string;
         study_modes: Array<{
             title: string;
             detail: string;
@@ -80,45 +73,8 @@ export default function StudentStudyAssistant({
     library,
     routes,
 }: Props) {
-    const nextBestStep = library.available_content > 0 ? 'Open your lesson shelf and revise one topic before using AI answer support.' : 'Start with previous papers and ask your teacher to add more class lessons for guided revision.';
-
     return (
         <div className="space-y-6 lg:space-y-7">
-            <section className="overflow-hidden rounded-[32px] border border-[var(--dashboard-line)] bg-[radial-gradient(circle_at_top_right,rgba(250,204,21,0.24),transparent_22%),linear-gradient(135deg,#0f172a_0%,#0f766e_46%,#0ea5e9_100%)] px-5 py-6 text-white shadow-[0_28px_70px_rgba(14,165,233,0.22)] sm:px-6 lg:px-7">
-                <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_320px] lg:items-end">
-                    <div>
-                        <div className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-bold tracking-[0.24em] uppercase text-white/75">
-                            {assistant.class_band}
-                        </div>
-                        <h1 className="mt-4 text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">
-                            AI Study Assistant for {student.first_name}
-                        </h1>
-                        <p className="mt-3 max-w-3xl text-sm leading-7 text-white/82 sm:text-[15px]">
-                            {assistant.headline}
-                        </p>
-                        <div className="mt-6 grid gap-3 sm:grid-cols-3">
-                            <HeroFact label="Class" value={student.class_name || 'Not assigned'} />
-                            <HeroFact label="Teacher" value={student.class_teacher || 'Not assigned'} />
-                            <HeroFact label="AI access" value={ai_access.is_paid_unlocked ? 'Unlocked' : `${ai_access.remaining_free_answers} free left`} />
-                        </div>
-                    </div>
-
-                    <div className="rounded-[24px] border border-white/12 bg-white/10 p-5 backdrop-blur">
-                        <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.22em] uppercase text-white/62">
-                            <BrainCircuit className="size-4" />
-                            Smart guidance
-                        </div>
-                        <p className="mt-3 text-sm leading-7 text-white/82">
-                            {assistant.focus}
-                        </p>
-                        <div className="mt-5 rounded-[18px] border border-white/12 bg-black/10 px-4 py-4">
-                            <div className="text-xs font-semibold text-white/70">Best next step</div>
-                            <div className="mt-2 text-sm text-white">{nextBestStep}</div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                 <MetricCard label="Lesson Library" value={library.available_content} helper="Approved class learning items available now." accent="bg-gradient-to-br from-sky-500 to-cyan-600" icon={BookOpen} />
                 <MetricCard label="Paper Practice" value={library.paper_count} helper="Previous year papers available for your class." accent="bg-gradient-to-br from-amber-500 to-orange-600" icon={ScrollText} />
@@ -295,17 +251,6 @@ export default function StudentStudyAssistant({
 StudentStudyAssistant.layout = (page: React.ReactNode) => (
     <StudentLayout title="AI Study Assistant">{page}</StudentLayout>
 );
-
-function HeroFact({ label, value }: { label: string; value: string }) {
-    return (
-        <div className="rounded-[18px] border border-white/12 bg-black/10 px-4 py-4">
-            <div className="text-[11px] font-bold tracking-[0.2em] uppercase text-white/62">
-                {label}
-            </div>
-            <div className="mt-2 text-sm font-semibold text-white">{value}</div>
-        </div>
-    );
-}
 
 function ActionCard({
     title,

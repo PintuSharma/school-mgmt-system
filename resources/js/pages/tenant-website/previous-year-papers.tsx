@@ -1,12 +1,9 @@
 import { Link } from '@inertiajs/react';
 import {
-    BookOpen,
     FileText,
     Filter,
-    GraduationCap,
     Languages,
     Search,
-    Sparkles,
 } from 'lucide-react';
 import React from 'react';
 import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
@@ -134,48 +131,6 @@ export default function PreviousYearPapersPage(props: Props) {
         year,
     ]);
 
-    const stats = React.useMemo(
-        () => [
-            {
-                label: 'Practice papers',
-                value: String(props.pagination.total),
-                icon: BookOpen,
-            },
-            {
-                label: 'Boards covered',
-                value: String(filterOptions.boards.length),
-                icon: GraduationCap,
-            },
-            {
-                label: 'Subjects',
-                value: String(filterOptions.subjects.length),
-                icon: FileText,
-            },
-            {
-                label: 'Languages',
-                value: String(filterOptions.languages.length),
-                icon: Languages,
-            },
-        ],
-        [
-            filterOptions.boards.length,
-            filterOptions.languages.length,
-            filterOptions.subjects.length,
-            props.pagination.total,
-        ],
-    );
-
-    const featuredSubjects = React.useMemo(
-        () =>
-            topOptionValues(
-                props.papers
-                    .map((paper) => paper.subject_name)
-                    .filter((value): value is string => Boolean(value)),
-                4,
-            ),
-        [props.papers],
-    );
-
     const selectedFilterCount =
         [board, year, session, className, subject, language].filter(
             (value) => value !== 'all',
@@ -193,67 +148,7 @@ export default function PreviousYearPapersPage(props: Props) {
 
     const content = (
         <>
-            <section className="rounded-[34px] border border-[#decdb7] bg-[linear-gradient(135deg,#fff8ef_0%,#f7ead4_52%,#f0d1b2_100%)] p-6 shadow-[0_24px_80px_rgba(122,77,27,0.12)]">
-                <div className="grid gap-8 xl:grid-cols-[minmax(0,1.1fr)_360px]">
-                    <div>
-                        <div className="inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-2 text-[11px] font-bold tracking-[0.22em] text-[#7a4d1b] uppercase">
-                            <Sparkles className="size-4" />
-                            Student Practice Hub
-                        </div>
-                        <h2 className="mt-4 text-3xl font-semibold tracking-[-0.04em] text-[#132a5a] md:text-4xl">
-                            Search smarter, shortlist faster, and practice the
-                            right paper
-                        </h2>
-                        <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-700">
-                            Use the filters to narrow by board, class, session,
-                            subject, language, and year. Every card now shows
-                            study cues like question count and reading load so
-                            students can choose a paper that matches today’s
-                            revision goal.
-                        </p>
-
-                        {featuredSubjects.length > 0 ? (
-                            <div className="mt-5 flex flex-wrap gap-3">
-                                {featuredSubjects.map((option) => (
-                                    <button
-                                        key={option}
-                                        type="button"
-                                        onClick={() => setSubject(option)}
-                                        className="rounded-full border border-[#d9c0a3] bg-white/80 px-4 py-2 text-sm font-semibold text-[#7a4d1b] transition hover:border-[#c20f12] hover:text-[#c20f12]"
-                                    >
-                                        Focus on {option}
-                                    </button>
-                                ))}
-                            </div>
-                        ) : null}
-                    </div>
-
-                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
-                        {stats.map((stat) => (
-                            <div
-                                key={stat.label}
-                                className="rounded-[24px] border border-white/70 bg-white/80 p-4 shadow-[0_16px_40px_rgba(122,77,27,0.08)]"
-                            >
-                                <div className="flex items-center gap-3">
-                                    <div className="rounded-2xl bg-[#f6ead9] p-3 text-[#7a4d1b]">
-                                        <stat.icon className="size-5" />
-                                    </div>
-                                    <div>
-                                        <div className="text-2xl font-semibold text-[#132a5a]">
-                                            {stat.value}
-                                        </div>
-                                        <div className="text-xs font-semibold tracking-[0.16em] text-slate-500 uppercase">
-                                            {stat.label}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </section>
-
-            <section className="mt-8 rounded-[30px] border border-[#decdb7] bg-white/95 p-5 shadow-[0_20px_60px_rgba(122,77,27,0.12)]">
+            <section className="rounded-[30px] border border-[#decdb7] bg-white/95 p-5 shadow-[0_20px_60px_rgba(122,77,27,0.12)]">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.22em] text-[#7a4d1b] uppercase">
                         <Filter className="size-4" />
@@ -488,25 +383,6 @@ function uniqueOptionValues(values: string[]) {
     return Array.from(new Set(values)).sort((left, right) =>
         left.localeCompare(right, undefined, { numeric: true }),
     );
-}
-
-function topOptionValues(values: string[], limit: number) {
-    const counts = new Map<string, number>();
-
-    values.forEach((value) => {
-        counts.set(value, (counts.get(value) ?? 0) + 1);
-    });
-
-    return Array.from(counts.entries())
-        .sort((left, right) => {
-            if (right[1] !== left[1]) {
-                return right[1] - left[1];
-            }
-
-            return left[0].localeCompare(right[0]);
-        })
-        .slice(0, limit)
-        .map(([value]) => value);
 }
 
 function formatSession(value: string) {

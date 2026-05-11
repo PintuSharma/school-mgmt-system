@@ -340,45 +340,6 @@ export default function FeesIndex(props: Props) {
 
     return (
         <div className="space-y-6">
-            <section className="overflow-hidden rounded-[32px] border border-[var(--dashboard-line)] bg-[linear-gradient(135deg,#082f49_0%,#0f766e_52%,#f59e0b_130%)] px-6 py-7 text-white shadow-[0_28px_72px_rgba(8,47,73,0.28)]">
-                <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_360px]">
-                    <div>
-                        <div className="text-[11px] font-bold tracking-[0.24em] text-white/70 uppercase">
-                            Fees module
-                        </div>
-                        <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em]">
-                            {mode === 'manage'
-                                ? 'Collect class fees quickly and keep every student status clear'
-                                : 'View your fees, pay online, and download your receipt'}
-                        </h1>
-                        <p className="mt-3 max-w-3xl text-sm leading-7 text-white/84">
-                            Fee plans are created class-wise for the new academic session,
-                            manual collection stays simple for teachers, online payment is
-                            available for students, and exemptions can be recorded with a
-                            clear reason.
-                        </p>
-                        <div className="mt-5 flex flex-wrap gap-2">
-                            <Pill label={`Session ${current_session.name}`} />
-                            <Pill label={module_enabled ? 'Module enabled' : 'Module disabled'} />
-                            <Pill label={gateway.configured ? 'Online gateway ready' : 'Gateway pending'} />
-                        </div>
-                    </div>
-
-                    <div className="rounded-[24px] border border-white/12 bg-white/10 p-5 backdrop-blur">
-                        <div className="text-[11px] font-bold tracking-[0.22em] text-white/68 uppercase">
-                            Common school account
-                        </div>
-                        <div className="mt-3 space-y-2 text-sm text-white/84">
-                            <div>{settings.account_name || 'Account holder not set'}</div>
-                            <div>{settings.bank_name || 'Bank name not set'}</div>
-                            <div>{settings.account_number || 'Account number not set'}</div>
-                            <div>{settings.upi_id || 'UPI id not set'}</div>
-                            <div>{settings.ifsc_code || 'IFSC not set'}</div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
             {!module_enabled ? (
                 <section className="rounded-[24px] border border-amber-300/70 bg-amber-50 px-5 py-4 text-sm text-amber-900">
                     The fees module is currently disabled. Students cannot pay online until
@@ -1022,14 +983,6 @@ function InfoCard({ label, value }: { label: string; value: string }) {
                 {value}
             </div>
         </div>
-    );
-}
-
-function Pill({ label }: { label: string }) {
-    return (
-        <span className="rounded-full border border-white/18 bg-black/10 px-3 py-1 text-xs font-semibold text-white/88">
-            {label}
-        </span>
     );
 }
 

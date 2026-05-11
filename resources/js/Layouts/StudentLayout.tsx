@@ -20,12 +20,6 @@ const navLinks = [
         exact: true,
     },
     {
-        href: '/dashboard#focus-session',
-        label: 'Focus Zone',
-        icon: BrainCircuit,
-        permissions: ['tenant.dashboard.view'],
-    },
-    {
         href: '/student/ai-study-assistant',
         label: 'AI Study Assistant',
         icon: BrainCircuit,

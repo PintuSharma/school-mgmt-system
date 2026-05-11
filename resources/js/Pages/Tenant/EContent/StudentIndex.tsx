@@ -15,7 +15,6 @@ import {
     ExternalLink,
     FileText,
     FolderOpen,
-    GraduationCap,
     Languages,
     MessageSquareQuote,
     MonitorPlay,
@@ -197,116 +196,6 @@ export default function StudentEContentIndex({
 
     return (
         <div className="space-y-6 lg:space-y-7">
-            <section className="overflow-hidden rounded-[30px] border border-[var(--dashboard-line)] bg-[radial-gradient(circle_at_top_right,rgba(56,189,248,0.24),transparent_28%),radial-gradient(circle_at_bottom_left,rgba(34,197,94,0.18),transparent_30%),linear-gradient(135deg,#0f172a_0%,#1d4ed8_48%,#164e63_100%)] px-5 py-6 text-white shadow-[0_28px_70px_rgba(15,23,42,0.32)] sm:px-6 lg:px-7">
-                <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_340px] lg:items-end">
-                    <div>
-                        <div className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-bold tracking-[0.24em] uppercase text-white/75">
-                            Student E-Content
-                        </div>
-                        <h1 className="mt-4 text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">
-                            {pageTitle}
-                        </h1>
-                        <p className="mt-3 max-w-2xl text-sm leading-7 text-white/80 sm:text-[15px]">
-                            {pageSubtitle}
-                        </p>
-
-                        <div className="mt-6 flex flex-wrap items-center gap-3 text-sm text-white/78">
-                            <HeroPill icon={GraduationCap} label={student.class_name || 'Class not assigned'} />
-                            <HeroPill icon={BookOpen} label={`${library.subject_count} subjects`} />
-                            <HeroPill icon={FolderOpen} label={`${library.lesson_count} lessons`} />
-                            <HeroPill icon={Video} label={`${library.video_count} videos`} />
-                        </div>
-
-                        <div className="mt-5 flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-white/70">
-                            <span>E-Content</span>
-                            {selectedSubject ? (
-                                <>
-                                    <ChevronRight className="size-3.5" />
-                                    <span>
-                                        {translate(
-                                            language,
-                                            selectedSubject.name_en,
-                                            selectedSubject.name_hi,
-                                            'Subject',
-                                        )}
-                                    </span>
-                                </>
-                            ) : null}
-                            {selectedLesson ? (
-                                <>
-                                    <ChevronRight className="size-3.5" />
-                                    <span>
-                                        {translate(
-                                            language,
-                                            selectedLesson.name_en,
-                                            selectedLesson.name_hi,
-                                            'Lesson',
-                                        )}
-                                    </span>
-                                </>
-                            ) : null}
-                        </div>
-                    </div>
-
-                    <div className="rounded-[24px] border border-white/12 bg-white/10 p-5 backdrop-blur">
-                        <div className="text-[11px] font-bold tracking-[0.22em] uppercase text-white/62">
-                            Navigation
-                        </div>
-                        <div className="mt-4 space-y-3">
-                            <ExplorerStat label="Current page" value={pageTitle} />
-                            <ExplorerStat
-                                label="Visible items"
-                                value={
-                                    selectedLesson
-                                        ? visibleVideos.length + visibleResources.length
-                                        : selectedSubject
-                                          ? visibleLessons.length
-                                          : visibleSubjects.length
-                                }
-                            />
-                            <ExplorerStat label="Reading mode" value={language === 'hi' ? 'Hindi' : 'English'} />
-                        </div>
-
-                        <div className="mt-5 flex flex-wrap gap-3">
-                            <Link
-                                href={routes.dashboard}
-                                className="inline-flex items-center rounded-[14px] border border-white/18 px-4 py-2 text-sm font-semibold text-white no-underline transition hover:bg-white/10"
-                            >
-                                Back to dashboard
-                            </Link>
-                            {selectedSubject ? (
-                                <button
-                                    type="button"
-                                    className="inline-flex items-center rounded-[14px] border border-white/18 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10"
-                                    onClick={() => visitStep({})}
-                                >
-                                    Subjects
-                                </button>
-                            ) : null}
-                            {selectedLesson && selectedSubject ? (
-                                <button
-                                    type="button"
-                                    className="inline-flex items-center rounded-[14px] border border-white/18 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10"
-                                    onClick={() => visitStep({ subject: selectedSubject.id })}
-                                >
-                                    Lessons
-                                </button>
-                            ) : null}
-                            {selectedVideo ? (
-                                <button
-                                    type="button"
-                                    className="inline-flex items-center gap-2 rounded-[14px] bg-white px-4 py-2 text-sm font-semibold text-slate-900 transition hover:bg-slate-100"
-                                    onClick={() => setPlayerOpen(true)}
-                                >
-                                    <PlayCircle className="size-4" />
-                                    Play video
-                                </button>
-                            ) : null}
-                        </div>
-                    </div>
-                </div>
-            </section>
-
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                 <MetricCard
                     label={selectedLesson ? 'Lesson Videos' : selectedSubject ? 'Subject Lessons' : 'Subjects'}
@@ -799,30 +688,6 @@ export default function StudentEContentIndex({
                 selectedVideoId={selectedVideoId}
                 onSelectVideo={setSelectedVideoId}
             />
-        </div>
-    );
-}
-
-function HeroPill({
-    icon: Icon,
-    label,
-}: {
-    icon: React.ComponentType<{ className?: string }>;
-    label: string;
-}) {
-    return (
-        <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/8 px-3 py-1.5">
-            <Icon className="size-4 text-white/80" />
-            <span>{label}</span>
-        </div>
-    );
-}
-
-function ExplorerStat({ label, value }: { label: string; value: React.ReactNode }) {
-    return (
-        <div className="flex items-center justify-between rounded-[16px] border border-white/10 bg-black/10 px-4 py-3">
-            <span className="text-sm text-white/72">{label}</span>
-            <span className="text-sm font-semibold text-white">{value}</span>
         </div>
     );
 }
