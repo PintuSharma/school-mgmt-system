@@ -1,5 +1,6 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import LoginShowcase from '@/components/auth/login-showcase';
+import type { LoginShowcaseSlide } from '@/components/auth/login-showcase';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
@@ -12,231 +13,212 @@ export default function TenantLogin() {
     const form = useForm({ email: '', password: '', remember: false });
     const { name } = usePage().props as { name?: string };
     const schoolName = name || 'School Portal';
+    const slides: LoginShowcaseSlide[] = [
+        {
+            id: 'student-journey',
+            quote: 'A smoother school portal helps every student and staff member get where they need to go faster.',
+            description:
+                'Attendance, exams, fees, and academics stay connected in one consistent experience.',
+            author: 'School MS Team',
+            role: 'Unified tenant experience',
+            accentClassName: 'bg-fuchsia-500/20',
+        },
+        {
+            id: 'family-access',
+            quote: 'Parents and students need a login experience that feels simple on mobile and clear enough to use without training.',
+            description:
+                'This portal keeps the essentials within reach, even on smaller screens.',
+            author: 'Parent Support Desk',
+            role: 'School community services',
+            accentClassName: 'bg-rose-400/20',
+        },
+        {
+            id: 'staff-workflow',
+            quote: 'When the sign-in flow is polished, teachers and office staff spend less time getting in and more time doing real work.',
+            description:
+                'The result is a cleaner daily routine across academics and administration.',
+            author: 'Academic Operations',
+            role: 'Staff enablement',
+            accentClassName: 'bg-violet-500/20',
+        },
+    ];
 
     return (
         <>
             <Head title="School Portal Login" />
 
-            <div className="min-h-screen bg-[#f3f1ee]">
-                <div className="grid min-h-screen w-full overflow-hidden bg-white lg:grid-cols-[minmax(0,0.95fr)_minmax(420px,1.05fr)]">
-                    <section className="flex items-center justify-center px-5 py-8 sm:px-8 sm:py-10 lg:px-16 lg:py-16">
-                        <div className="w-full max-w-md">
-                            <Link
-                                href="/"
-                                className="mb-8 inline-flex items-center rounded-full border border-black/10 px-4 py-1.5 text-sm font-medium text-[#171717] transition hover:border-black/20 hover:bg-black/[0.03]"
-                            >
-                                {schoolName}
-                            </Link>
+            <div className="h-screen overflow-hidden bg-[radial-gradient(circle_at_top,#f8f4ef_0%,#efe9e1_52%,#e6ddd2_100%)] sm:p-4 xl:p-6">
+                <div className="relative mx-auto h-full max-w-[1680px] overflow-hidden bg-white/88 sm:rounded-[30px] sm:border sm:border-white/70 sm:shadow-[0_30px_90px_rgba(17,17,17,0.14)] sm:ring-1 sm:ring-black/5 sm:backdrop-blur-xl">
+                    <div className="pointer-events-none absolute inset-x-[8%] top-0 hidden h-24 rounded-b-full bg-white/55 blur-3xl sm:block" />
+                    <div className="pointer-events-none absolute -left-16 top-20 hidden h-44 w-44 rounded-full bg-[#f1c7dc]/40 blur-3xl animate-pulse sm:block" />
+                    <div className="pointer-events-none absolute bottom-16 right-10 hidden h-56 w-56 rounded-full bg-[#d6d0ff]/35 blur-3xl animate-pulse sm:block" />
 
-                            <div className="space-y-2 text-center">
-                                <h1 className="text-3xl font-semibold tracking-tight text-[#111111] sm:text-[2rem]">
-                                    Welcome back to {schoolName}!
-                                </h1>
-                                <p className="text-sm leading-6 text-[#666666]">
-                                    Students, staff, and school admins can sign
-                                    in with their tenant credentials here.
-                                </p>
-                            </div>
-
-                            <div className="mt-8 space-y-3">
-                                <button
-                                    type="button"
-                                    className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-[#e7e3dd] bg-white text-sm font-medium text-[#161616] shadow-sm transition hover:bg-[#faf8f6]"
+                    <div className="grid h-full w-full overflow-hidden xl:grid-cols-[minmax(0,0.95fr)_minmax(420px,1.05fr)]">
+                        <section className="relative flex h-full items-center justify-center bg-[linear-gradient(180deg,rgba(255,255,255,0.96)_0%,rgba(250,247,243,0.92)_100%)] px-3 py-4 sm:px-6 md:px-10 md:py-8 xl:border-r xl:border-black/6 xl:px-16 xl:py-10">
+                            <div className="w-full max-w-md rounded-[28px] border border-black/6 bg-white/72 p-4 shadow-[0_18px_50px_rgba(17,17,17,0.05)] backdrop-blur sm:max-w-lg sm:p-6 md:max-w-xl md:p-8 xl:max-w-md">
+                                <Link
+                                    href="/"
+                                    className="mb-8 inline-flex items-center rounded-full border border-black/10 px-4 py-1.5 text-sm font-medium text-[#171717] transition hover:border-black/20 hover:bg-black/[0.03]"
                                 >
-                                    <GoogleIcon />
-                                    Continue with Google
-                                </button>
-                                <button
-                                    type="button"
-                                    className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-[#e7e3dd] bg-white text-sm font-medium text-[#161616] shadow-sm transition hover:bg-[#faf8f6]"
+                                    {schoolName}
+                                </Link>
+
+                                <div className="space-y-2 text-center">
+                                    <h1 className="text-3xl font-semibold tracking-tight text-[#111111] sm:text-[2rem] md:text-[2.4rem]">
+                                        Welcome back to {schoolName}!
+                                    </h1>
+                                    <p className="text-sm leading-6 text-[#666666] md:text-base">
+                                        Students, staff, and school admins can sign
+                                        in with their tenant credentials here.
+                                    </p>
+                                </div>
+
+                                <div className="mt-8 space-y-3">
+                                    <button
+                                        type="button"
+                                        className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-[#e7e3dd] bg-white text-sm font-medium text-[#161616] shadow-sm transition hover:bg-[#faf8f6]"
+                                    >
+                                        <GoogleIcon />
+                                        Continue with Google
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-[#e7e3dd] bg-white text-sm font-medium text-[#161616] shadow-sm transition hover:bg-[#faf8f6]"
+                                    >
+                                        <AppleIcon />
+                                        Continue with Apple
+                                    </button>
+                                </div>
+
+                                <div className="my-6 flex items-center gap-4">
+                                    <div className="h-px flex-1 bg-[#ece7e0]" />
+                                    <span className="text-sm text-[#8a8178]">
+                                        Or sign in with
+                                    </span>
+                                    <div className="h-px flex-1 bg-[#ece7e0]" />
+                                </div>
+
+                                <form
+                                    onSubmit={(event) => {
+                                        event.preventDefault();
+                                        form.post('/login');
+                                    }}
+                                    className="space-y-5"
                                 >
-                                    <AppleIcon />
-                                    Continue with Apple
-                                </button>
-                            </div>
+                                    <InputError
+                                        message={
+                                            form.errors.email ||
+                                            form.errors.password
+                                        }
+                                        className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
+                                    />
 
-                            <div className="my-6 flex items-center gap-4">
-                                <div className="h-px flex-1 bg-[#ece7e0]" />
-                                <span className="text-sm text-[#8a8178]">
-                                    Or sign in with
-                                </span>
-                                <div className="h-px flex-1 bg-[#ece7e0]" />
-                            </div>
-
-                            <form
-                                onSubmit={(event) => {
-                                    event.preventDefault();
-                                    form.post('/login');
-                                }}
-                                className="space-y-5"
-                            >
-                                <InputError
-                                    message={
-                                        form.errors.email || form.errors.password
-                                    }
-                                    className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
-                                />
-
-                                <div className="grid gap-5">
-                                    <div className="grid gap-2">
-                                        <Label
-                                            htmlFor="email"
-                                            className="text-sm font-medium text-[#171717]"
-                                        >
-                                            Email
-                                        </Label>
-                                        <Input
-                                            id="email"
-                                            type="email"
-                                            name="email"
-                                            required
-                                            autoFocus
-                                            autoComplete="email"
-                                            value={form.data.email}
-                                            onChange={(event) =>
-                                                form.setData(
-                                                    'email',
-                                                    event.target.value,
-                                                )
-                                            }
-                                            placeholder="johndoe@gmail.com"
-                                            className="h-12 rounded-xl border-[#e7e3dd] bg-[#fcfbf9] px-4 text-sm shadow-none placeholder:text-[#b0a79e] focus-visible:ring-black/20"
-                                        />
-                                        <InputError
-                                            message={form.errors.email}
-                                        />
-                                    </div>
-
-                                    <div className="grid gap-2">
-                                        <Label
-                                            htmlFor="password"
-                                            className="text-sm font-medium text-[#171717]"
-                                        >
-                                            Password
-                                        </Label>
-                                        <PasswordInput
-                                            id="password"
-                                            name="password"
-                                            required
-                                            autoComplete="current-password"
-                                            value={form.data.password}
-                                            onChange={(event) =>
-                                                form.setData(
-                                                    'password',
-                                                    event.target.value,
-                                                )
-                                            }
-                                            placeholder="minimum 8 character"
-                                            className="h-12 rounded-xl border-[#e7e3dd] bg-[#fcfbf9] px-4 text-sm shadow-none placeholder:text-[#b0a79e] focus-visible:ring-black/20"
-                                        />
-                                        <InputError
-                                            message={form.errors.password}
-                                        />
-                                    </div>
-
-                                    <div className="flex items-center justify-between gap-4">
-                                        <div className="flex items-center space-x-3">
-                                            <Checkbox
-                                                id="remember"
-                                                name="remember"
-                                                checked={form.data.remember}
-                                                onCheckedChange={(checked) =>
+                                    <div className="grid gap-5">
+                                        <div className="grid gap-2">
+                                            <Label
+                                                htmlFor="email"
+                                                className="text-sm font-medium text-[#171717]"
+                                            >
+                                                Email
+                                            </Label>
+                                            <Input
+                                                id="email"
+                                                type="email"
+                                                name="email"
+                                                required
+                                                autoFocus
+                                                autoComplete="email"
+                                                value={form.data.email}
+                                                onChange={(event) =>
                                                     form.setData(
-                                                        'remember',
-                                                        checked === true,
+                                                        'email',
+                                                        event.target.value,
                                                     )
                                                 }
+                                                placeholder="johndoe@gmail.com"
+                                                className="h-12 rounded-xl border-[#e7e3dd] bg-[#fcfbf9] px-4 text-sm shadow-none placeholder:text-[#b0a79e] focus-visible:ring-black/20"
                                             />
-                                            <Label
-                                                htmlFor="remember"
-                                                className="text-sm text-[#5f5a54]"
-                                            >
-                                                Remember me
-                                            </Label>
+                                            <InputError
+                                                message={form.errors.email}
+                                            />
                                         </div>
 
-                                        <Link
-                                            href="/"
-                                            className="text-sm font-medium text-[#171717] underline-offset-4 hover:underline"
+                                        <div className="grid gap-2">
+                                            <Label
+                                                htmlFor="password"
+                                                className="text-sm font-medium text-[#171717]"
+                                            >
+                                                Password
+                                            </Label>
+                                            <PasswordInput
+                                                id="password"
+                                                name="password"
+                                                required
+                                                autoComplete="current-password"
+                                                value={form.data.password}
+                                                onChange={(event) =>
+                                                    form.setData(
+                                                        'password',
+                                                        event.target.value,
+                                                    )
+                                                }
+                                                placeholder="minimum 8 character"
+                                                className="h-12 rounded-xl border-[#e7e3dd] bg-[#fcfbf9] px-4 text-sm shadow-none placeholder:text-[#b0a79e] focus-visible:ring-black/20"
+                                            />
+                                            <InputError
+                                                message={form.errors.password}
+                                            />
+                                        </div>
+
+                                        <div className="flex items-center justify-between gap-4">
+                                            <div className="flex items-center space-x-3">
+                                                <Checkbox
+                                                    id="remember"
+                                                    name="remember"
+                                                    checked={form.data.remember}
+                                                    onCheckedChange={(
+                                                        checked,
+                                                    ) =>
+                                                        form.setData(
+                                                            'remember',
+                                                            checked === true,
+                                                        )
+                                                    }
+                                                />
+                                                <Label
+                                                    htmlFor="remember"
+                                                    className="text-sm text-[#5f5a54]"
+                                                >
+                                                    Remember me
+                                                </Label>
+                                            </div>
+
+                                            <Link
+                                                href="/"
+                                                className="text-sm font-medium text-[#171717] underline-offset-4 hover:underline"
+                                            >
+                                                Back to site
+                                            </Link>
+                                        </div>
+
+                                        <Button
+                                            type="submit"
+                                            className="mt-2 h-12 w-full rounded-xl bg-black text-sm font-medium text-white hover:bg-black/90"
+                                            disabled={form.processing}
                                         >
-                                            Back to site
-                                        </Link>
+                                            {form.processing && <Spinner />}
+                                            Sign In
+                                        </Button>
                                     </div>
-
-                                    <Button
-                                        type="submit"
-                                        className="mt-2 h-12 w-full rounded-xl bg-black text-sm font-medium text-white hover:bg-black/90"
-                                        disabled={form.processing}
-                                    >
-                                        {form.processing && <Spinner />}
-                                        Sign In
-                                    </Button>
-                                </div>
-                            </form>
-                        </div>
-                    </section>
-
-                    <aside className="relative hidden lg:block">
-                        <div className="relative h-full overflow-hidden bg-[#050505] text-white">
-                            <div className="absolute inset-0 bg-[radial-gradient(circle_at_58%_32%,rgba(255,182,193,0.92),rgba(255,182,193,0.02)_12%),radial-gradient(circle_at_54%_36%,rgba(246,84,164,0.85),rgba(246,84,164,0.02)_18%),radial-gradient(circle_at_52%_36%,rgba(20,7,18,0.98),rgba(20,7,18,0.95)_20%,rgba(20,7,18,0.0)_21%),repeating-radial-gradient(circle_at_55%_34%,rgba(221,72,151,0.95)_0_8px,rgba(57,18,93,0.85)_8px_18px,rgba(11,6,26,0.95)_18px_34px,rgba(186,76,150,0.8)_34px_44px,rgba(9,6,22,0.98)_44px_60px)] opacity-90" />
-                            <div className="absolute inset-0 bg-[linear-gradient(140deg,rgba(12,7,20,0.12),rgba(0,0,0,0.65))]" />
-                            <div className="absolute -left-20 top-16 h-64 w-64 rounded-full bg-fuchsia-500/20 blur-3xl" />
-                            <div className="absolute bottom-8 right-0 h-72 w-72 rounded-full bg-violet-500/10 blur-3xl" />
-
-                            <div className="relative flex h-full flex-col justify-end p-8 xl:p-10">
-                                <div className="mb-5 flex gap-2">
-                                    {Array.from({ length: 5 }).map((_, index) => (
-                                        <span
-                                            key={index}
-                                            className={`h-2.5 w-2.5 rounded-full ${
-                                                index === 0
-                                                    ? 'bg-white'
-                                                    : 'bg-white/35'
-                                            }`}
-                                        />
-                                    ))}
-                                </div>
-
-                                <blockquote className="max-w-md text-[1.65rem] font-medium leading-tight text-white">
-                                    A smoother school portal helps every student
-                                    and staff member get where they need to go
-                                    faster.
-                                </blockquote>
-                                <p className="mt-4 max-w-md text-base leading-7 text-white/80">
-                                    Attendance, exams, fees, and academics stay
-                                    connected in one consistent experience.
-                                </p>
-
-                                <div className="mt-10 flex items-end justify-between gap-6">
-                                    <div>
-                                        <p className="text-lg font-medium">
-                                            School MS Team
-                                        </p>
-                                        <p className="mt-1 text-sm text-white/65">
-                                            Unified tenant experience
-                                        </p>
-                                    </div>
-
-                                    <div className="flex items-center gap-2">
-                                        <button
-                                            type="button"
-                                            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition hover:bg-white/10"
-                                            aria-label="Previous testimonial"
-                                        >
-                                            <ArrowLeft className="size-4" />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition hover:bg-white/10"
-                                            aria-label="Next testimonial"
-                                        >
-                                            <ArrowRight className="size-4" />
-                                        </button>
-                                    </div>
-                                </div>
+                                </form>
                             </div>
-                        </div>
-                    </aside>
+                        </section>
+
+                        <LoginShowcase
+                            slides={slides}
+                            className="border-l border-white/10"
+                        />
+                    </div>
                 </div>
             </div>
         </>
