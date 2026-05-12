@@ -217,16 +217,40 @@ export default function ThemeShell({
                             {heroContent}
                         </section>
                         <section className="relative overflow-hidden">
-                            <div className="mx-auto w-full max-w-7xl gap-10 px-3 py-12 sm:px-5 md:grid md:grid-cols-[1.15fr_0.85fr]">
-                                <div>
-                                    <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                            <div
+                                className="school-home-spotlight mx-auto w-full max-w-7xl gap-7 px-3 py-12 sm:px-5 md:grid md:grid-cols-[1.1fr_0.9fr] md:items-stretch"
+                                style={
+                                    {
+                                        '--school-primary': school.theme.primary,
+                                        '--school-secondary':
+                                            school.theme.secondary,
+                                        '--school-accent': school.theme.accent,
+                                        '--school-ink': school.theme.ink,
+                                        '--school-surface':
+                                            school.theme.surface,
+                                    } as React.CSSProperties
+                                }
+                            >
+                                <div className="school-home-spotlight__left">
+                                    <div className="school-home-stats-grid grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                                         {sections.stats.map((item) => (
                                             <Card
                                                 key={item.label}
                                                 className={cn(
-                                                    'rounded-[28px] border-white/70 bg-white/90 px-4 py-4 shadow-sm sm:px-5 sm:py-5',
+                                                    'school-home-stat-card rounded-[28px] border-white/70 bg-white/90 px-4 py-4 shadow-sm sm:px-5 sm:py-5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4',
                                                     config?.statCardClassName,
                                                 )}
+                                                style={
+                                                    {
+                                                        animationDelay: `${
+                                                            sections.stats.findIndex(
+                                                                (stat) =>
+                                                                    stat.label ===
+                                                                    item.label,
+                                                            ) * 90
+                                                        }ms`,
+                                                    } as React.CSSProperties
+                                                }
                                             >
                                                 <div
                                                     className={cn(
@@ -247,17 +271,91 @@ export default function ThemeShell({
                                             </Card>
                                         ))}
                                     </div>
+
+                                    {(sections.highlights.length > 0 ||
+                                        sections.programs.length > 0) && (
+                                        <Card className="school-home-feature-card mt-5 overflow-hidden rounded-[32px] border-white/70 bg-white/88 px-5 py-5 shadow-sm sm:px-6 sm:py-6 motion-safe:animate-in motion-safe:duration-700 motion-safe:fade-in motion-safe:slide-in-from-left-5">
+                                            <div className="school-home-feature-glow" />
+                                            <div className="school-home-feature-grid relative z-10 grid gap-5 lg:grid-cols-[minmax(0,1.12fr)_minmax(260px,0.88fr)] lg:items-start">
+                                                <div>
+                                                    <div className="school-home-kicker text-xs font-semibold tracking-[0.24em] uppercase">
+                                                        Why Families Choose Us
+                                                    </div>
+                                                    <h3 className="mt-3 max-w-xl text-[1.75rem] leading-tight font-semibold tracking-[-0.04em] text-slate-950 sm:text-[2rem]">
+                                                        A warmer first impression
+                                                        with a stronger school
+                                                        identity.
+                                                    </h3>
+                                                    <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
+                                                        Everything here is tuned
+                                                        to make the homepage feel
+                                                        more premium, more alive,
+                                                        and easier to trust at a
+                                                        glance.
+                                                    </p>
+
+                                                    <div className="mt-5 flex flex-wrap gap-2.5">
+                                                        {sections.highlights
+                                                            .slice(0, 4)
+                                                            .map((item) => (
+                                                                <span
+                                                                    key={item}
+                                                                    className="school-home-highlight-pill rounded-full px-3 py-2 text-sm font-medium"
+                                                                    style={{
+                                                                        backgroundColor:
+                                                                            school
+                                                                                .theme
+                                                                                .surface,
+                                                                        color: school
+                                                                            .theme
+                                                                            .ink,
+                                                                    }}
+                                                                >
+                                                                    {item}
+                                                                </span>
+                                                            ))}
+                                                    </div>
+                                                </div>
+
+                                                {sections.programs.length > 0 && (
+                                                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+                                                        {sections.programs
+                                                            .slice(0, 2)
+                                                            .map((program) => (
+                                                                <div
+                                                                    key={
+                                                                        program.title
+                                                                    }
+                                                                    className="school-home-program-card rounded-[24px] border border-slate-200/80 bg-slate-50/80 px-4 py-4"
+                                                                >
+                                                                    <div className="text-sm font-semibold text-slate-900">
+                                                                        {
+                                                                            program.title
+                                                                        }
+                                                                    </div>
+                                                                    <div className="mt-2 text-sm leading-6 text-slate-600">
+                                                                        {
+                                                                            program.description
+                                                                        }
+                                                                    </div>
+                                                                </div>
+                                                            ))}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </Card>
+                                    )}
                                 </div>
 
                                 <Card
                                     className={cn(
-                                        'mt-6 overflow-hidden rounded-[32px] border-white/70 bg-white/92 p-0 shadow-xl md:mt-0',
+                                        'school-home-profile-card mt-6 overflow-hidden rounded-[32px] border-white/70 bg-white/92 p-0 shadow-xl md:mt-0 md:h-full md:max-w-[29rem] md:justify-self-end motion-safe:animate-in motion-safe:duration-700 motion-safe:fade-in motion-safe:slide-in-from-right-6',
                                         config?.heroInfoCardClassName,
                                     )}
                                 >
                                     <div
                                         className={cn(
-                                            'px-6 py-6 text-white sm:px-8 sm:py-7',
+                                            'school-home-profile-header px-6 py-6 text-white sm:px-8 sm:py-7',
                                             config?.heroInfoHeaderClassName,
                                         )}
                                         style={
@@ -285,7 +383,7 @@ export default function ThemeShell({
                                     </div>
                                     <div
                                         className={cn(
-                                            'space-y-5 p-6 sm:p-8',
+                                            'school-home-profile-body space-y-4 p-6 sm:p-7',
                                             config?.heroInfoBodyClassName,
                                         )}
                                     >
@@ -308,7 +406,7 @@ export default function ThemeShell({
                                         {school.plan_label && (
                                             <div
                                                 className={cn(
-                                                    'inline-flex rounded-full px-4 py-2 text-sm font-semibold',
+                                                    'school-home-plan-badge inline-flex rounded-full px-4 py-2 text-sm font-semibold',
                                                     config?.planBadgeClassName,
                                                 )}
                                                 style={
@@ -324,7 +422,7 @@ export default function ThemeShell({
                                         )}
                                         <div
                                             className={cn(
-                                                'rounded-[28px] border px-4 py-4 sm:px-5 sm:py-5',
+                                                'school-home-announcement-card rounded-[28px] border px-4 py-4 sm:px-5 sm:py-4',
                                                 config?.announcementCardClassName,
                                             )}
                                             style={{
@@ -349,7 +447,7 @@ export default function ThemeShell({
                                                         <div
                                                             key={item}
                                                             className={cn(
-                                                                'flex items-start gap-3 text-sm text-slate-700',
+                                                                'school-home-announcement-item flex items-start gap-3 text-sm text-slate-700',
                                                                 config?.announcementItemClassName,
                                                             )}
                                                         >

@@ -1,0 +1,15 @@
+{
+    "key": "prism",
+    "name": "Prism 3D",
+    "description": "A paid 3D school theme with premium typography, dimensional cards, glossy gradients, and a high-end admissions-first presentation.",
+    "access": "paid",
+    "unlock_mode": "product",
+    "payment_product_code": "website-theme-prism-3d",
+    "palette": {
+        "primary": "#0f172a",
+        "secondary": "#0ea5e9",
+        "accent": "#f97316",
+        "surface": "#eef6ff",
+        "ink": "#0b1120"
+    }
+}
