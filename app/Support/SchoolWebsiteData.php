@@ -203,7 +203,6 @@ class SchoolWebsiteData
                 ->orderByRaw("case when coalesce(subject, '') = '' then 1 else 0 end")
                 ->orderBy('subject')
                 ->orderBy('name')
-                ->limit(3)
                 ->get()
                 ->map(function (Staff $member): array {
                     $role = $this->staffRoleLabel($member);

@@ -364,8 +364,100 @@ function StaffTestimonialsSection({ school, sections }: SchoolWebsiteProps) {
                     )}`,
                 }}
             >
+                <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                    <div
+                        className="absolute -top-18 left-[4%] h-56 w-56 rounded-full blur-3xl"
+                        style={{
+                            background: `radial-gradient(circle, ${withAlpha(
+                                school.theme.accent,
+                                0.42,
+                            )} 0%, transparent 72%)`,
+                        }}
+                    />
+                    <div
+                        className="absolute top-[10%] right-[6%] h-72 w-72 rounded-full blur-3xl"
+                        style={{
+                            background: `radial-gradient(circle, ${withAlpha(
+                                school.theme.secondary,
+                                0.28,
+                            )} 0%, transparent 74%)`,
+                        }}
+                    />
+                    <div
+                        className="absolute bottom-[-4rem] left-[16%] h-64 w-64 rounded-full blur-3xl"
+                        style={{
+                            background: `radial-gradient(circle, ${withAlpha(
+                                school.theme.primary,
+                                0.24,
+                            )} 0%, transparent 72%)`,
+                        }}
+                    />
+                    <div
+                        className="absolute inset-y-[12%] left-[9%] w-px"
+                        style={{
+                            background: `linear-gradient(180deg, transparent, ${withAlpha(
+                                '#ffffff',
+                                0.18,
+                            )}, transparent)`,
+                        }}
+                    />
+                    <div
+                        className="absolute inset-y-[18%] right-[11%] w-px"
+                        style={{
+                            background: `linear-gradient(180deg, transparent, ${withAlpha(
+                                '#ffffff',
+                                0.16,
+                            )}, transparent)`,
+                        }}
+                    />
+                    <div
+                        className="absolute left-[12%] right-[12%] top-[28%] h-px"
+                        style={{
+                            background: `linear-gradient(90deg, transparent, ${withAlpha(
+                                '#ffffff',
+                                0.12,
+                            )}, transparent)`,
+                        }}
+                    />
+                    <div
+                        className="absolute left-[18%] right-[18%] bottom-[22%] h-px"
+                        style={{
+                            background: `linear-gradient(90deg, transparent, ${withAlpha(
+                                '#ffffff',
+                                0.1,
+                            )}, transparent)`,
+                        }}
+                    />
+                    <div
+                        className="absolute -left-8 top-[18%] h-40 w-40 rounded-[40px] border backdrop-blur-sm"
+                        style={{
+                            borderColor: withAlpha('#ffffff', 0.14),
+                            background:
+                                'linear-gradient(135deg, rgba(255,255,255,0.14), rgba(255,255,255,0.03))',
+                            transform:
+                                activeIndex % 2 === 0
+                                    ? 'rotate(-18deg) scale(1)'
+                                    : 'rotate(-10deg) scale(1.06)',
+                            transition: 'transform 900ms ease',
+                        }}
+                    />
+                    <div
+                        className="absolute -right-10 bottom-[14%] h-44 w-44 rounded-full border backdrop-blur-sm"
+                        style={{
+                            borderColor: withAlpha('#ffffff', 0.12),
+                            background:
+                                'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.18), rgba(255,255,255,0.02) 70%)',
+                            transform:
+                                activeIndex % 2 === 0
+                                    ? 'scale(1.02)'
+                                    : 'scale(0.94)',
+                            transition: 'transform 900ms ease',
+                        }}
+                    />
+                </div>
+
                 <div
-                    className="relative mx-auto flex min-h-[23rem] max-w-6xl items-center justify-center"
+                    className="relative z-10 mx-auto flex min-h-[23rem] max-w-6xl items-center justify-center"
                     style={{ perspective: '1800px' }}
                 >
                     {visibleTestimonials.map((testimonial, index) => (
@@ -535,7 +627,7 @@ function StaffTestimonialsSection({ school, sections }: SchoolWebsiteProps) {
 }
 
 function buildStaffTestimonials(testimonials: SchoolWebsiteProps['sections']['staff_testimonials']) {
-    const items = testimonials.slice(0, 3);
+    const items = testimonials;
     const fallback = [
         { name: 'School Staff', role: 'Faculty', quote: 'Our team is committed to student growth and a welcoming school experience.' },
     ];
