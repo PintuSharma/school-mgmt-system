@@ -13,6 +13,7 @@ import {
     MessageCircle,
     Quote,
 } from 'lucide-react';
+import * as React from 'react';
 
 export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
     const { school, sections } = props;
@@ -332,11 +333,26 @@ export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
 
 function StaffTestimonialsSection({ school, sections }: SchoolWebsiteProps) {
     const testimonials = buildStaffTestimonials(sections.staff_testimonials);
+    const [activeIndex, setActiveIndex] = React.useState(0);
+
+    React.useEffect(() => {
+        if (testimonials.length <= 1) {
+            return;
+        }
+
+        const interval = window.setInterval(() => {
+            setActiveIndex((current) => (current + 1) % testimonials.length);
+        }, 3200);
+
+        return () => window.clearInterval(interval);
+    }, [testimonials.length]);
+
+    const visibleTestimonials = arrangeTestimonials(testimonials, activeIndex);
 
     return (
         <section className="mt-8 overflow-hidden rounded-[32px]">
             <div
-                className="relative overflow-hidden rounded-[32px] px-6 py-10 text-white sm:px-8 sm:py-14 lg:px-10"
+                className="relative overflow-hidden rounded-[32px] px-6 py-8 text-white sm:px-8 sm:py-8 lg:px-10"
                 style={{
                     background: `radial-gradient(circle at top, ${withAlpha(
                         school.theme.accent,
@@ -348,25 +364,14 @@ function StaffTestimonialsSection({ school, sections }: SchoolWebsiteProps) {
                     )}`,
                 }}
             >
-                <div className="mx-auto max-w-3xl text-center">
-                    <div className="text-xs font-semibold tracking-[0.28em] uppercase text-white/64">
-                        Staff Voices
-                    </div>
-                    <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
-                        Families trust the people
-                        <br className="hidden sm:block" /> behind the school.
-                    </h2>
-                    <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-white/72 sm:text-base">
-                        A testimonial block styled from the active theme so it
-                        feels native across every school website.
-                    </p>
-                </div>
-
-                <div className="relative mx-auto mt-12 flex min-h-[22rem] max-w-5xl items-center justify-center">
-                    {testimonials.map((testimonial, index) => (
+                <div
+                    className="relative mx-auto flex min-h-[23rem] max-w-6xl items-center justify-center"
+                    style={{ perspective: '1800px' }}
+                >
+                    {visibleTestimonials.map((testimonial, index) => (
                         <article
                             key={`${testimonial.name}-${index}`}
-                            className={`absolute w-full max-w-[18rem] rounded-[28px] border p-5 text-center shadow-[0_24px_60px_-36px_rgba(15,23,42,0.62)] backdrop-blur-xl sm:max-w-[20rem] sm:p-6 ${
+                            className={`absolute flex min-h-[18rem] w-full max-w-[21rem] flex-col justify-center overflow-hidden rounded-[32px] border px-6 py-7 text-center backdrop-blur-xl transition-[transform,opacity,box-shadow] duration-700 ease-out sm:min-h-[20rem] sm:max-w-[24rem] sm:px-7 sm:py-8 ${
                                 testimonial.featured ? '' : 'hidden sm:block'
                             }`}
                             style={{
@@ -376,21 +381,101 @@ function StaffTestimonialsSection({ school, sections }: SchoolWebsiteProps) {
                                 opacity: testimonial.featured ? 1 : 0.44,
                                 zIndex: testimonial.featured ? 3 : 1,
                                 background: testimonial.featured
-                                    ? 'linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,255,255,0.93))'
-                                    : 'linear-gradient(180deg, rgba(255,255,255,0.3), rgba(255,255,255,0.18))',
+                                    ? 'linear-gradient(180deg, rgba(255,255,255,0.99), rgba(255,255,255,0.95))'
+                                    : 'linear-gradient(180deg, rgba(255,255,255,0.38), rgba(255,255,255,0.18))',
                                 borderColor: testimonial.featured
-                                    ? withAlpha(school.theme.accent, 0.34)
-                                    : 'rgba(255,255,255,0.16)',
+                                    ? withAlpha(school.theme.accent, 0.48)
+                                    : 'rgba(255,255,255,0.2)',
+                                boxShadow: testimonial.featured
+                                    ? `0 34px 80px -36px ${withAlpha(
+                                          school.theme.ink,
+                                          0.52,
+                                      )}, 0 0 0 1px ${withAlpha(
+                                          school.theme.accent,
+                                          0.18,
+                                      )}, inset 0 1px 0 rgba(255,255,255,0.92)`
+                                    : `0 22px 48px -34px ${withAlpha(
+                                          school.theme.ink,
+                                          0.48,
+                                      )}, inset 0 1px 0 rgba(255,255,255,0.38)`,
                             }}
                         >
                             <div
-                                className="mx-auto flex size-16 items-center justify-center overflow-hidden rounded-full text-lg font-semibold text-white"
+                                className={`pointer-events-none absolute -inset-8 ${
+                                    testimonial.featured
+                                        ? 'animate-[spin_7s_linear_infinite]'
+                                        : 'animate-[spin_14s_linear_infinite]'
+                                }`}
+                                style={{
+                                    background: `conic-gradient(from 90deg, ${withAlpha(
+                                        school.theme.accent,
+                                        testimonial.featured ? 0.72 : 0.18,
+                                    )}, transparent 18%, ${withAlpha(
+                                        school.theme.secondary,
+                                        testimonial.featured ? 0.58 : 0.14,
+                                    )}, transparent 44%, ${withAlpha(
+                                        school.theme.primary,
+                                        testimonial.featured ? 0.62 : 0.16,
+                                    )}, transparent 72%, ${withAlpha(
+                                        school.theme.accent,
+                                        testimonial.featured ? 0.72 : 0.18,
+                                    )})`,
+                                    filter: testimonial.featured
+                                        ? 'blur(24px)'
+                                        : 'blur(30px)',
+                                    opacity: testimonial.featured ? 0.9 : 0.42,
+                                }}
+                            />
+                            <div
+                                className={`pointer-events-none absolute inset-0 ${
+                                    testimonial.featured
+                                        ? 'animate-pulse'
+                                        : ''
+                                }`}
+                                style={{
+                                    background: testimonial.featured
+                                        ? `radial-gradient(circle at top, ${withAlpha(
+                                              school.theme.accent,
+                                              0.18,
+                                          )}, transparent 38%)`
+                                        : 'none',
+                                }}
+                            />
+                            <div
+                                className="pointer-events-none absolute inset-0"
+                                style={{
+                                    background: testimonial.featured
+                                        ? 'linear-gradient(135deg, rgba(255,255,255,0.46), transparent 26%, transparent 68%, rgba(255,255,255,0.12) 100%)'
+                                        : 'linear-gradient(135deg, rgba(255,255,255,0.18), transparent 24%, transparent 70%, rgba(255,255,255,0.06) 100%)',
+                                }}
+                            />
+                            <div
+                                className="pointer-events-none absolute inset-[1px] rounded-[30px] border"
+                                style={{
+                                    borderColor: testimonial.featured
+                                        ? 'rgba(255,255,255,0.72)'
+                                        : 'rgba(255,255,255,0.22)',
+                                }}
+                            />
+                            <div
+                                className="pointer-events-none absolute inset-[10px] rounded-[24px]"
+                                style={{
+                                    boxShadow: testimonial.featured
+                                        ? `inset 0 0 0 1px ${withAlpha(
+                                              school.theme.accent,
+                                              0.18,
+                                          )}, inset 0 18px 32px -26px rgba(255,255,255,0.92)`
+                                        : `inset 0 0 0 1px rgba(255,255,255,0.08), inset 0 16px 28px -26px rgba(255,255,255,0.34)`,
+                                }}
+                            />
+                            <div
+                                className="relative mx-auto flex size-20 items-center justify-center overflow-hidden rounded-full text-lg font-semibold text-white"
                                 style={{
                                     background: `linear-gradient(135deg, ${school.theme.primary} 0%, ${school.theme.secondary} 60%, ${school.theme.accent} 100%)`,
-                                    boxShadow: `0 18px 34px -22px ${withAlpha(
+                                    boxShadow: `0 20px 38px -20px ${withAlpha(
                                         school.theme.ink,
                                         0.8,
-                                    )}`,
+                                    )}, inset 0 1px 0 rgba(255,255,255,0.42)`,
                                 }}
                             >
                                 {testimonial.photo_url ? (
@@ -414,7 +499,7 @@ function StaffTestimonialsSection({ school, sections }: SchoolWebsiteProps) {
                             />
 
                             <p
-                                className={`mt-4 text-sm leading-7 ${
+                                className={`mt-5 text-sm leading-7 ${
                                     testimonial.featured
                                         ? 'text-slate-700'
                                         : 'text-white/78'
@@ -424,7 +509,7 @@ function StaffTestimonialsSection({ school, sections }: SchoolWebsiteProps) {
                             </p>
 
                             <div
-                                className={`mt-5 text-lg font-semibold ${
+                                className={`mt-6 text-lg font-semibold ${
                                     testimonial.featured
                                         ? 'text-slate-950'
                                         : 'text-white'
@@ -454,23 +539,6 @@ function buildStaffTestimonials(testimonials: SchoolWebsiteProps['sections']['st
     const fallback = [
         { name: 'School Staff', role: 'Faculty', quote: 'Our team is committed to student growth and a welcoming school experience.' },
     ];
-    const positions = [
-        {
-            featured: false,
-            top: '4.75rem',
-            transform: 'translateX(calc(-50% - clamp(9rem, 18vw, 12rem))) scale(0.88)',
-        },
-        {
-            featured: true,
-            top: '0',
-            transform: 'translateX(-50%)',
-        },
-        {
-            featured: false,
-            top: '4.75rem',
-            transform: 'translateX(calc(-50% + clamp(9rem, 18vw, 12rem))) scale(0.88)',
-        },
-    ];
 
     return (items.length > 0 ? items : fallback).map((testimonial, index) => ({
         ...testimonial,
@@ -480,8 +548,56 @@ function buildStaffTestimonials(testimonials: SchoolWebsiteProps['sections']['st
             .slice(0, 2)
             .map((part) => part.charAt(0).toUpperCase())
             .join(''),
-        position: positions[index] ?? positions[1],
-        featured: positions[index]?.featured ?? true,
+        originalIndex: index,
+    }));
+}
+
+function arrangeTestimonials(
+    testimonials: Array<
+        ReturnType<typeof buildStaffTestimonials>[number]
+    >,
+    activeIndex: number,
+) {
+    const positions = [
+        {
+            featured: false,
+            top: '50%',
+            transform:
+                'translate3d(calc(-50% - clamp(10rem, 18vw, 13rem)), calc(-50% + 0.75rem), -120px) rotateY(24deg) scale(0.9)',
+        },
+        {
+            featured: true,
+            top: '50%',
+            transform: 'translate3d(-50%, -50%, 0) rotateY(0deg) scale(1)',
+        },
+        {
+            featured: false,
+            top: '50%',
+            transform:
+                'translate3d(calc(-50% + clamp(10rem, 18vw, 13rem)), calc(-50% + 0.75rem), -120px) rotateY(-24deg) scale(0.9)',
+        },
+    ];
+
+    if (testimonials.length <= 1) {
+        return testimonials.map((testimonial) => ({
+            ...testimonial,
+            position: positions[1],
+            featured: true,
+        }));
+    }
+
+    const previousIndex =
+        (activeIndex - 1 + testimonials.length) % testimonials.length;
+    const nextIndex = (activeIndex + 1) % testimonials.length;
+    const visibleIndexes =
+        testimonials.length === 2
+            ? [activeIndex, activeIndex, nextIndex]
+            : [previousIndex, activeIndex, nextIndex];
+
+    return visibleIndexes.map((testimonialIndex, positionIndex) => ({
+        ...testimonials[testimonialIndex],
+        position: positions[positionIndex],
+        featured: positions[positionIndex].featured,
     }));
 }
 
