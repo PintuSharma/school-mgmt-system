@@ -1,73 +1,169 @@
-import ThemeShell from '../shared/theme-shell';
+import { Head, Link } from '@inertiajs/react';
+import { GraduationCap, Menu, Sparkles } from 'lucide-react';
+import * as React from 'react';
+import { useWebsiteLanguage } from '@/components/school/website-language';
+import { cn } from '@/lib/utils';
 import type { TenantThemeLayoutProps } from '../types';
 import Navigation from './navigation';
-import manifest from './theme.json';
 
-const palette = manifest.palette;
+export default function PrismThemeShell({
+    children,
+    authenticated,
+    links,
+    school,
+    page,
+    eyebrow,
+    title,
+    intro,
+    heroContent,
+    hidePageHero,
+}: TenantThemeLayoutProps) {
+    const [menuOpen, setMenuOpen] = React.useState(false);
+    const { language, setLanguage } = useWebsiteLanguage();
+    const homeHref = page.nav[0]?.href ?? '/';
 
-export default function PrismThemeShell(props: TenantThemeLayoutProps) {
     return (
-        <ThemeShell
-            {...props}
-            Navigation={Navigation}
-            config={{
-                pageClassName: 'theme-prism-3d',
-                pageStyle: {
-                    backgroundImage:
-                        'radial-gradient(circle at 12% 12%, rgba(14,165,233,0.22), transparent 18%), radial-gradient(circle at 86% 10%, rgba(249,115,22,0.22), transparent 18%), radial-gradient(circle at 78% 78%, rgba(59,130,246,0.18), transparent 16%), linear-gradient(180deg, #030712 0%, #0b1120 28%, #111c33 58%, #edf5ff 100%)',
-                },
-                headerClassName:
-                    'border-white/10 bg-[#050b18]/68 shadow-[0_18px_55px_rgba(15,23,42,0.35)] backdrop-blur-2xl',
-                brandMarkClassName: 'rounded-[1.35rem] ring-1 ring-white/12',
-                brandMarkStyle: {
-                    background:
-                        'linear-gradient(145deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04)), linear-gradient(135deg, #0ea5e9, #f97316)',
-                },
-                brandKickerClassName:
-                    'theme-prism-brand text-white/92 tracking-[0.32em]',
-                mobileMenuButtonClassName:
-                    'border-white/12 bg-white/8 text-white backdrop-blur',
-                statCardClassName:
-                    'prism-3d-card prism-3d-float border-white/12 bg-white/82 backdrop-blur-xl',
-                statLabelClassName: 'text-slate-500',
-                statValueClassName: 'theme-prism-title text-slate-950',
-                heroInfoCardClassName:
-                    'prism-3d-card prism-3d-float border-white/10 bg-[#07101f]/88 text-white backdrop-blur-2xl',
-                heroInfoHeaderClassName: 'relative overflow-hidden',
-                heroInfoHeaderStyle: {
-                    background:
-                        'linear-gradient(135deg, rgba(14,165,233,0.9), rgba(249,115,22,0.9))',
-                },
-                heroInfoTitleClassName: 'theme-prism-title',
-                heroInfoBodyClassName: 'bg-transparent',
-                announcementCardClassName:
-                    'prism-3d-card border-white/10 bg-white/84 backdrop-blur-xl',
-                primaryButtonClassName:
-                    'rounded-full border-0 px-6 shadow-[0_20px_45px_-24px_rgba(14,165,233,0.72)]',
-                primaryButtonStyle: {
-                    background: `linear-gradient(135deg, ${palette.secondary}, ${palette.accent})`,
-                },
-                secondaryButtonClassName:
-                    'rounded-full border-white/14 bg-white/80 text-slate-950 hover:bg-white',
-                ctaCardClassName:
-                    'prism-3d-card border-white/10 bg-[#06101d]/90 text-white backdrop-blur-2xl',
-                ctaLeftClassName: 'bg-transparent',
-                ctaLabelClassName: 'text-white/65',
-                ctaTitleClassName: 'theme-prism-title text-white',
-                ctaBodyClassName: 'text-white/74',
-                ctaPrimaryButtonClassName:
-                    'rounded-full border-0 text-slate-950 shadow-[0_20px_45px_-24px_rgba(251,146,60,0.72)]',
-                ctaPrimaryButtonStyle: {
-                    background: 'linear-gradient(135deg, #f8fafc, #fdba74)',
-                },
-                ctaSecondaryButtonClassName:
-                    'rounded-full border-white/16 bg-white/6 text-white hover:bg-white/12',
-                footerClassName:
-                    'border-white/10 bg-[linear-gradient(135deg,#020617_0%,#0b1120_48%,#172554_100%)]',
-                footerNameClassName: 'theme-prism-title text-white',
-                footerMetaClassName: 'text-white/64',
-                footerLinkClassName: 'text-white/68 hover:text-white',
+        <div
+            className="theme-prism-3d min-h-screen overflow-x-hidden bg-[#000814] text-slate-900"
+            style={{
+                backgroundImage:
+                    'radial-gradient(circle at 50% -8%, rgba(56,189,248,0.18), transparent 26%), radial-gradient(circle at 82% 24%, rgba(129,140,248,0.12), transparent 20%), linear-gradient(180deg, #000814 0%, #030d1d 26%, #06162d 54%, #edf5ff 100%)',
             }}
-        />
+        >
+            <Head title={`${page.name} | ${school.short_name}`} />
+
+            <header className="sticky top-0 z-40 border-b border-white/8 bg-[#000814]/72 backdrop-blur-2xl">
+                <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+                    <Link
+                        href={homeHref}
+                        className="flex min-w-0 items-center gap-3 text-white"
+                    >
+                        <span className="inline-flex size-10 items-center justify-center rounded-full border border-white/10 bg-white/6">
+                            <GraduationCap className="size-5" />
+                        </span>
+                        <span className="min-w-0">
+                            <span className="theme-prism-brand block text-[10px] tracking-[0.28em] text-white/48">
+                                Prism
+                            </span>
+                            <span className="theme-prism-title block truncate text-sm font-semibold text-white">
+                                {school.short_name}
+                            </span>
+                        </span>
+                    </Link>
+
+                    <div className="hidden items-center gap-6 xl:flex">
+                        <Navigation
+                            page={page}
+                            authenticated={authenticated}
+                            links={links}
+                            school={school}
+                            language={language}
+                            setLanguage={setLanguage}
+                        />
+                    </div>
+
+                    <button
+                        type="button"
+                        className="rounded-full border border-white/10 bg-white/6 p-2 text-white xl:hidden"
+                        onClick={() => setMenuOpen((value) => !value)}
+                    >
+                        <Menu className="size-5" />
+                    </button>
+                </div>
+
+                <div className="border-t border-white/6 bg-black/16">
+                    <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+                        <div className="flex items-center gap-2 text-white/76">
+                            <Sparkles className="size-4 text-sky-300" />
+                            <span className="theme-prism-brand text-[10px] tracking-[0.24em]">
+                                {eyebrow ?? 'School Website'}
+                            </span>
+                        </div>
+                        <div className="hidden text-sm text-white/52 md:block">
+                            {school.board}
+                        </div>
+                    </div>
+                </div>
+
+                {menuOpen ? (
+                    <div className="mx-auto max-w-7xl px-4 pb-4 sm:px-6 lg:px-8 xl:hidden">
+                        <Navigation
+                            page={page}
+                            authenticated={authenticated}
+                            links={links}
+                            school={school}
+                            language={language}
+                            setLanguage={setLanguage}
+                            mobile
+                        />
+                    </div>
+                ) : null}
+            </header>
+
+            <main>
+                {heroContent ? (
+                    <>
+                        <section className="relative overflow-hidden">
+                            {heroContent}
+                        </section>
+                        <div className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
+                            {children}
+                        </div>
+                    </>
+                ) : hidePageHero ? (
+                    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+                        {children}
+                    </div>
+                ) : (
+                    <>
+                        <section className="relative overflow-hidden px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+                            <div className="mx-auto max-w-5xl text-center">
+                                <div className="theme-prism-brand text-[11px] tracking-[0.3em] text-white/48">
+                                    {eyebrow ?? school.board}
+                                </div>
+                                <h1 className="theme-prism-title mt-6 text-4xl leading-[0.95] font-semibold tracking-[-0.06em] text-white sm:text-6xl lg:text-7xl">
+                                    {title}
+                                </h1>
+                                <p className="mx-auto mt-6 max-w-3xl text-base leading-8 text-white/70 sm:text-xl">
+                                    {intro}
+                                </p>
+                            </div>
+                        </section>
+                        <div className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
+                            {children}
+                        </div>
+                    </>
+                )}
+            </main>
+
+            <footer className="border-t border-white/8 bg-[#020916]/86">
+                <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+                    <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+                        <div>
+                            <div className="theme-prism-title text-2xl font-semibold text-white">
+                                {school.name}
+                            </div>
+                            <p className="mt-3 max-w-2xl text-sm leading-7 text-white/56">
+                                A cinematic school web experience inspired by
+                                modern product storytelling.
+                            </p>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                            {page.nav.slice(0, 6).map((item) => (
+                                <Link
+                                    key={item.key}
+                                    href={item.href}
+                                    className={cn(
+                                        'rounded-full border border-white/10 px-4 py-2 text-sm text-white/68 transition hover:bg-white/6 hover:text-white',
+                                    )}
+                                >
+                                    {item.label}
+                                </Link>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
     );
 }
