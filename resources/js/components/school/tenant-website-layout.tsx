@@ -1,8 +1,5 @@
 import * as React from 'react';
 import '../../../css/custom/school-frontend.css';
-import {
-    WebsiteLanguageProvider,
-} from '@/components/school/website-language';
 import { resolveTenantTheme } from '@/themes/tenant/registry';
 import type { SchoolWebsiteProps } from '@/types/school';
 
@@ -19,9 +16,5 @@ export default function TenantWebsiteLayout(props: TenantWebsiteLayoutProps) {
     const theme = resolveTenantTheme(props.school.theme.key);
     const Shell = theme.Shell;
 
-    return (
-        <WebsiteLanguageProvider>
-            <Shell {...props} />
-        </WebsiteLanguageProvider>
-    );
+    return <Shell {...props} />;
 }

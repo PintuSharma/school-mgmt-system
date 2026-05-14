@@ -1,3 +1,10 @@
+import {
+    translateWebsiteText,
+} from '@/components/school/tenant-website-copy';
+import {
+    useWebsiteLanguage,
+    WebsiteLanguageProvider,
+} from '@/components/school/website-language';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
@@ -16,7 +23,16 @@ import {
 import * as React from 'react';
 
 export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
+    return (
+        <WebsiteLanguageProvider>
+            <TenantWebsiteHomeContent {...props} />
+        </WebsiteLanguageProvider>
+    );
+}
+
+function TenantWebsiteHomeContent(props: SchoolWebsiteProps) {
     const { school, sections } = props;
+    const { language } = useWebsiteLanguage();
     const contactHref =
         props.page.nav.find((item) => item.key === 'Contact')?.href ??
         props.links.login;
@@ -31,7 +47,11 @@ export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
         return (
             <TenantWebsiteLayout
                 {...props}
-                eyebrow="School Website"
+                eyebrow={translateWebsiteText(
+                    language,
+                    'School Website',
+                    'स्कूल वेबसाइट',
+                )}
                 title={school.hero_title}
                 intro={school.hero_description}
                 heroContent={
@@ -71,7 +91,11 @@ export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
     return (
         <TenantWebsiteLayout
             {...props}
-            eyebrow="School Website"
+            eyebrow={translateWebsiteText(
+                language,
+                'School Website',
+                'स्कूल वेबसाइट',
+            )}
             title={school.hero_title}
             intro={school.hero_description}
             heroContent={
@@ -102,10 +126,18 @@ export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
                         className="text-sm font-semibold tracking-[0.22em] uppercase"
                         style={{ color: school.theme.primary }}
                     >
-                        About The School
+                        {translateWebsiteText(
+                            language,
+                            'About The School',
+                            'स्कूल के बारे में',
+                        )}
                     </div>
                     <h2 className="mt-4 text-2xl font-semibold tracking-tight sm:text-3xl">
-                        A complete digital front door for {school.short_name}.
+                        {translateWebsiteText(
+                            language,
+                            `A complete digital front door for ${school.short_name}.`,
+                            `${school.short_name} के लिए एक संपूर्ण डिजिटल परिचय।`,
+                        )}
                     </h2>
                     <p className="mt-4 text-base leading-7 text-slate-600">
                         {school.overview}
@@ -153,10 +185,18 @@ export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
                             className="text-sm font-semibold tracking-[0.22em] uppercase"
                             style={{ color: school.theme.primary }}
                         >
-                            Recent Events
+                            {translateWebsiteText(
+                                language,
+                                'Recent Events',
+                                'हाल के कार्यक्रम',
+                            )}
                         </div>
                         <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
-                            Fresh moments from campus life.
+                            {translateWebsiteText(
+                                language,
+                                'Fresh moments from campus life.',
+                                'कैंपस जीवन के नए पल।',
+                            )}
                         </h2>
                     </div>
                     <Button
@@ -164,7 +204,13 @@ export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
                         variant="ghost"
                         className="w-fit px-3 text-xs sm:px-4 sm:text-sm"
                     >
-                        <Link href={galleryHref}>Open gallery</Link>
+                        <Link href={galleryHref}>
+                            {translateWebsiteText(
+                                language,
+                                'Open gallery',
+                                'गैलरी खोलें',
+                            )}
+                        </Link>
                     </Button>
                 </div>
 
@@ -195,10 +241,20 @@ export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
                             <div className="px-5 py-5 sm:px-6 sm:py-6">
                                 <div className="flex flex-wrap gap-2 text-xs font-semibold tracking-[0.18em] text-slate-500 uppercase">
                                     <span className="rounded-full bg-slate-100 px-2 py-1 sm:px-3 sm:py-1">
-                                        {event.images_count} images
+                                        {event.images_count}{' '}
+                                        {translateWebsiteText(
+                                            language,
+                                            'images',
+                                            'तस्वीरें',
+                                        )}
                                     </span>
                                     <span className="rounded-full bg-slate-100 px-2 py-1 sm:px-3 sm:py-1">
-                                        {event.videos_count} videos
+                                        {event.videos_count}{' '}
+                                        {translateWebsiteText(
+                                            language,
+                                            'videos',
+                                            'वीडियो',
+                                        )}
                                     </span>
                                 </div>
                                 <h3 className="mt-4 text-lg font-semibold text-slate-950 sm:text-xl">
@@ -211,7 +267,12 @@ export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
                                     <div className="flex items-center gap-2 break-words">
                                         <CalendarDays className="size-4 flex-shrink-0" />
                                         <span>
-                                            {event.event_date ?? 'Recent event'}
+                                            {event.event_date ??
+                                                translateWebsiteText(
+                                                    language,
+                                                    'Recent event',
+                                                    'हाल का कार्यक्रम',
+                                                )}
                                         </span>
                                     </div>
                                     {event.location && (
@@ -239,7 +300,11 @@ export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
                                             background: `linear-gradient(135deg, ${school.theme.primary}, ${school.theme.secondary})`,
                                         }}
                                     >
-                                        View event
+                                        {translateWebsiteText(
+                                            language,
+                                            'View event',
+                                            'कार्यक्रम देखें',
+                                        )}
                                     </Link>
                                 </div>
                             </div>
@@ -629,7 +694,12 @@ function StaffTestimonialsSection({ school, sections }: SchoolWebsiteProps) {
 function buildStaffTestimonials(testimonials: SchoolWebsiteProps['sections']['staff_testimonials']) {
     const items = testimonials;
     const fallback = [
-        { name: 'School Staff', role: 'Faculty', quote: 'Our team is committed to student growth and a welcoming school experience.' },
+        {
+            name: 'School Staff',
+            role: 'Faculty',
+            quote: 'Our team is committed to student growth and a welcoming school experience.',
+            photo_url: null,
+        },
     ];
 
     return (items.length > 0 ? items : fallback).map((testimonial, index) => ({

@@ -1,4 +1,7 @@
 import { Link } from '@inertiajs/react';
+import { translateWebsiteText } from '@/components/school/tenant-website-copy';
+import { WebsiteLanguageProvider } from '@/components/school/website-language';
+import { useWebsiteLanguage } from '@/components/school/website-language';
 import {
     BookCheck,
     CheckCircle2,
@@ -49,7 +52,16 @@ type ParsedQuestion = {
 };
 
 export default function PreviousYearPaperShow(props: Props) {
+    return (
+        <WebsiteLanguageProvider>
+            <PreviousYearPaperShowContent {...props} />
+        </WebsiteLanguageProvider>
+    );
+}
+
+function PreviousYearPaperShowContent(props: Props) {
     const [answerLanguage, setAnswerLanguage] = React.useState('paper');
+    const { language } = useWebsiteLanguage();
     const [loading, setLoading] = React.useState(false);
     const [answer, setAnswer] = React.useState('');
     const [message, setMessage] = React.useState('');
@@ -713,9 +725,17 @@ export default function PreviousYearPaperShow(props: Props) {
     return (
         <TenantWebsiteLayout
             {...props}
-            eyebrow="Previous Year Paper"
+            eyebrow={translateWebsiteText(
+                language,
+                'Previous Year Paper',
+                'पिछला प्रश्नपत्र',
+            )}
             title={props.paper.title}
-            intro="Read the paper, track your practice progress, save revision notes, and use AI answers when you need guided help."
+            intro={translateWebsiteText(
+                language,
+                'Read the paper, track your practice progress, save revision notes, and use AI answers when you need guided help.',
+                'प्रश्नपत्र पढ़ें, अपनी अभ्यास प्रगति ट्रैक करें, पुनरावृत्ति नोट्स सहेजें और जरूरत होने पर AI उत्तर सहायता लें।',
+            )}
             hidePageHero
         >
             {content}

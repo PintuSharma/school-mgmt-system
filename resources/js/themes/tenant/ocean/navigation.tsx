@@ -1,4 +1,9 @@
 import { Button } from '@/components/ui/button';
+import {
+    translateLoginLabel,
+    translatePortalLabel,
+    translateWebsiteNavLabel,
+} from '@/components/school/tenant-website-copy';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
 import type { TenantThemeNavigationProps } from '../types';
@@ -46,7 +51,7 @@ export default function OceanThemeNavigation({
                                 : 'text-slate-700 hover:bg-slate-100',
                         )}
                     >
-                        {item.label}
+                        {translateWebsiteNavLabel(language, item.key)}
                     </Link>
                 ))}
                 <Link
@@ -56,7 +61,7 @@ export default function OceanThemeNavigation({
                         background: `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
                     }}
                 >
-                    {authenticated ? 'Dashboard' : 'School Portal'}
+                    {translatePortalLabel(language, authenticated)}
                 </Link>
             </div>
         );
@@ -80,7 +85,7 @@ export default function OceanThemeNavigation({
                                 : 'text-slate-600 hover:bg-white hover:text-slate-950',
                         )}
                     >
-                        {item.label}
+                        {translateWebsiteNavLabel(language, item.key)}
                     </Link>
                 ))}
                 </nav>
@@ -111,7 +116,7 @@ export default function OceanThemeNavigation({
                             className="px-3 py-1.5 text-[12px] font-semibold tracking-[0.12em] uppercase"
                             href={links.login}
                         >
-                            Login
+                            {translateLoginLabel(language)}
                         </Link>
                     </Button>
                 )}
@@ -123,7 +128,7 @@ export default function OceanThemeNavigation({
                     }}
                 >
                     <Link href={authenticated ? links.dashboard : links.login}>
-                        {authenticated ? 'Dashboard' : 'School Portal'}
+                        {translatePortalLabel(language, authenticated)}
                     </Link>
                 </Button>
                 </div>

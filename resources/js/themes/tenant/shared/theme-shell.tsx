@@ -2,6 +2,14 @@ import { cn } from '@/lib/utils';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowRight, GraduationCap, Menu, Phone } from 'lucide-react';
 import * as React from 'react';
+import {
+    translateEnterPortalLabel,
+    translateLoginLabel,
+    translateOpenDashboardLabel,
+    translatePortalLabel,
+    translateWebsiteNavLabel,
+    translateWebsiteText,
+} from '@/components/school/tenant-website-copy';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useWebsiteLanguage } from '@/components/school/website-language';
@@ -279,19 +287,25 @@ export default function ThemeShell({
                                             <div className="school-home-feature-grid relative z-10 grid gap-5 lg:grid-cols-[minmax(0,1.12fr)_minmax(260px,0.88fr)] lg:items-start">
                                                 <div>
                                                     <div className="school-home-kicker text-xs font-semibold tracking-[0.24em] uppercase">
-                                                        Why Families Choose Us
+                                                        {translateWebsiteText(
+                                                            language,
+                                                            'Why Families Choose Us',
+                                                            'परिवार हमें क्यों चुनते हैं',
+                                                        )}
                                                     </div>
                                                     <h3 className="mt-3 max-w-xl text-[1.75rem] leading-tight font-semibold tracking-[-0.04em] text-slate-950 sm:text-[2rem]">
-                                                        A warmer first impression
-                                                        with a stronger school
-                                                        identity.
+                                                        {translateWebsiteText(
+                                                            language,
+                                                            'A warmer first impression with a stronger school identity.',
+                                                            'मजबूत स्कूल पहचान के साथ और भी भरोसेमंद पहली छाप।',
+                                                        )}
                                                     </h3>
                                                     <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
-                                                        Everything here is tuned
-                                                        to make the homepage feel
-                                                        more premium, more alive,
-                                                        and easier to trust at a
-                                                        glance.
+                                                        {translateWebsiteText(
+                                                            language,
+                                                            'Everything here is tuned to make the homepage feel more premium, more alive, and easier to trust at a glance.',
+                                                            'यह सब कुछ इस तरह बनाया गया है कि होमपेज अधिक प्रभावशाली, जीवंत और पहली नजर में भरोसेमंद लगे।',
+                                                        )}
                                                     </p>
 
                                                     <div className="mt-5 flex flex-wrap gap-2.5">
@@ -537,8 +551,12 @@ export default function ThemeShell({
                                             }
                                         >
                                             {authenticated
-                                                ? 'Open Dashboard'
-                                                : 'Enter Portal'}
+                                                ? translateOpenDashboardLabel(
+                                                      language,
+                                                  )
+                                                : translateEnterPortalLabel(
+                                                      language,
+                                                  )}
                                         </Link>
                                     </Button>
                                     <Button
@@ -551,7 +569,11 @@ export default function ThemeShell({
                                         )}
                                     >
                                         <Link href={contactHref}>
-                                            Contact School
+                                            {translateWebsiteText(
+                                                language,
+                                                'Contact School',
+                                                'स्कूल से संपर्क करें',
+                                            )}
                                         </Link>
                                     </Button>
                                 </div>
@@ -748,7 +770,11 @@ export default function ThemeShell({
                                         }
                                     }
                                 >
-                                    Admissions & Portal
+                                    {translateWebsiteText(
+                                        language,
+                                        'Admissions & Portal',
+                                        'प्रवेश और पोर्टल',
+                                    )}
                                 </div>
                                 <h2
                                     className={cn(
@@ -781,8 +807,12 @@ export default function ThemeShell({
                                             }
                                         }
                                     >
-                                        <Link href={admissionsHref}>
-                                            View Admissions
+                                    <Link href={admissionsHref}>
+                                            {translateWebsiteText(
+                                                language,
+                                                'View Admissions',
+                                                'प्रवेश देखें',
+                                            )}
                                         </Link>
                                     </Button>
                                     <Button
@@ -801,8 +831,14 @@ export default function ThemeShell({
                                             }
                                         >
                                             {authenticated
-                                                ? 'Open Dashboard'
-                                                : 'Portal Login'}
+                                                ? translateOpenDashboardLabel(
+                                                      language,
+                                                  )
+                                                : translateWebsiteText(
+                                                      language,
+                                                      'Portal Login',
+                                                      'पोर्टल लॉगिन',
+                                                  )}
                                         </Link>
                                     </Button>
                                 </div>
@@ -823,7 +859,11 @@ export default function ThemeShell({
                                     )}
                                 >
                                     <Phone className="size-4 flex-shrink-0" />
-                                    Reach The School
+                                    {translateWebsiteText(
+                                        language,
+                                        'Reach The School',
+                                        'स्कूल से जुड़ें',
+                                    )}
                                 </div>
                                 <div className="mt-6 space-y-4">
                                     <InfoRow
@@ -905,7 +945,7 @@ export default function ThemeShell({
                                     config?.footerLinkClassName,
                                 )}
                             >
-                                {item.label}
+                                {translateWebsiteNavLabel(language, item.key)}
                             </Link>
                         ))}
                     </div>
@@ -972,14 +1012,14 @@ function DefaultThemeNavigation({
                         href={item.href}
                         className="rounded-xl px-2.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
                     >
-                        {item.label}
+                        {translateWebsiteNavLabel(language, item.key)}
                     </Link>
                 ))}
                 <Link
                     href={authenticated ? links.dashboard : links.login}
                     className="rounded-xl px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-slate-50"
                 >
-                    {authenticated ? 'Dashboard' : 'School Portal'}
+                    {translatePortalLabel(language, authenticated)}
                 </Link>
             </div>
         );
@@ -1002,7 +1042,7 @@ function DefaultThemeNavigation({
                                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950',
                             )}
                         >
-                            {item.label}
+                            {translateWebsiteNavLabel(language, item.key)}
                         </Link>
                     );
                 })}
@@ -1027,9 +1067,11 @@ function DefaultThemeNavigation({
                     style={{
                         background: 'linear-gradient(135deg, #0f766e, #f59e0b)',
                     }}
-                >
-                    <Link href={authenticated ? links.dashboard : links.login}>
-                        {authenticated ? 'Dashboard' : 'Login'}
+                    >
+                        <Link href={authenticated ? links.dashboard : links.login}>
+                        {authenticated
+                            ? translatePortalLabel(language, true)
+                            : translateLoginLabel(language)}
                     </Link>
                 </Button>
             </div>

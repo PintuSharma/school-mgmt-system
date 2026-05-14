@@ -1,15 +1,35 @@
+import {
+    translateWebsiteText,
+} from '@/components/school/tenant-website-copy';
+import {
+    useWebsiteLanguage,
+    WebsiteLanguageProvider,
+} from '@/components/school/website-language';
 import { Card } from '@/components/ui/card';
 import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
 import type { SchoolWebsiteProps } from '@/types/school';
 
 export default function TenantWebsiteAdmissions(props: SchoolWebsiteProps) {
+    return (
+        <WebsiteLanguageProvider>
+            <TenantWebsiteAdmissionsContent {...props} />
+        </WebsiteLanguageProvider>
+    );
+}
+
+function TenantWebsiteAdmissionsContent(props: SchoolWebsiteProps) {
     const { school, sections } = props;
+    const { language } = useWebsiteLanguage();
 
     return (
         <TenantWebsiteLayout
             {...props}
-            eyebrow="Admissions"
-            title="Admission Process"
+            eyebrow={translateWebsiteText(language, 'Admissions', 'प्रवेश')}
+            title={translateWebsiteText(
+                language,
+                'Admission Process',
+                'प्रवेश प्रक्रिया',
+            )}
             intro={school.admission_note}
         >
             <div className="grid gap-6 md:grid-cols-[1fr_0.9fr]">
@@ -23,7 +43,11 @@ export default function TenantWebsiteAdmissions(props: SchoolWebsiteProps) {
                                 className="text-sm font-semibold tracking-[0.22em] uppercase"
                                 style={{ color: school.theme.primary }}
                             >
-                                Step {index + 1}
+                                {translateWebsiteText(
+                                    language,
+                                    `Step ${index + 1}`,
+                                    `चरण ${index + 1}`,
+                                )}
                             </div>
                             <h3
                                 className="mt-3 text-xl font-semibold"
@@ -45,7 +69,11 @@ export default function TenantWebsiteAdmissions(props: SchoolWebsiteProps) {
                         className="text-sm font-semibold tracking-[0.22em] uppercase"
                         style={{ color: school.theme.primary }}
                     >
-                        Documents Required
+                        {translateWebsiteText(
+                            language,
+                            'Documents Required',
+                            'आवश्यक दस्तावेज',
+                        )}
                     </div>
                     <div className="mt-6 space-y-4">
                         {sections.documents_required.map((document) => (

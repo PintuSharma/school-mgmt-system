@@ -1,4 +1,9 @@
+import { translateWebsiteText } from '@/components/school/tenant-website-copy';
 import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
+import {
+    useWebsiteLanguage,
+    WebsiteLanguageProvider,
+} from '@/components/school/website-language';
 import type { SchoolWebsiteProps } from '@/types/school';
 import { Link, router } from '@inertiajs/react';
 import {
@@ -86,7 +91,16 @@ const actionClassName =
 export default function TenantWebsiteBoardResults(
     props: BoardResultsPageProps,
 ) {
+    return (
+        <WebsiteLanguageProvider>
+            <TenantWebsiteBoardResultsContent {...props} />
+        </WebsiteLanguageProvider>
+    );
+}
+
+function TenantWebsiteBoardResultsContent(props: BoardResultsPageProps) {
     const [form, setForm] = React.useState(props.form);
+    const { language } = useWebsiteLanguage();
     const lookup = props.lookup;
 
     React.useEffect(() => {
@@ -100,9 +114,21 @@ export default function TenantWebsiteBoardResults(
     return (
         <TenantWebsiteLayout
             {...props}
-            eyebrow="Board Result Search"
-            title="Board result lookup"
-            intro="Enter board, year, class, and roll number to fetch the student's official result from your school website."
+            eyebrow={translateWebsiteText(
+                language,
+                'Board Result Search',
+                'बोर्ड परिणाम खोज',
+            )}
+            title={translateWebsiteText(
+                language,
+                'Board result lookup',
+                'बोर्ड परिणाम खोजें',
+            )}
+            intro={translateWebsiteText(
+                language,
+                "Enter board, year, class, and roll number to fetch the student's official result from your school website.",
+                'अपने स्कूल वेबसाइट से छात्र का आधिकारिक परिणाम पाने के लिए बोर्ड, वर्ष, कक्षा और रोल नंबर दर्ज करें।',
+            )}
         >
             <div className="space-y-6">
                 <section className="rounded-[30px] border border-[#decdb7] bg-white/95 p-6 shadow-[0_20px_60px_rgba(122,77,27,0.14)]">

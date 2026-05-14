@@ -1,5 +1,10 @@
 import { Card } from '@/components/ui/card';
+import { translateWebsiteText } from '@/components/school/tenant-website-copy';
 import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
+import {
+    useWebsiteLanguage,
+    WebsiteLanguageProvider,
+} from '@/components/school/website-language';
 import type { SchoolGalleryMedia, SchoolWebsiteProps } from '@/types/school';
 import { Link, router, useForm } from '@inertiajs/react';
 import {
@@ -43,7 +48,16 @@ type Props = SchoolWebsiteProps & {
 };
 
 export default function TenantWebsiteGalleryShow(props: Props) {
+    return (
+        <WebsiteLanguageProvider>
+            <TenantWebsiteGalleryShowContent {...props} />
+        </WebsiteLanguageProvider>
+    );
+}
+
+function TenantWebsiteGalleryShowContent(props: Props) {
     const { school, gallery_event: event } = props;
+    const { language } = useWebsiteLanguage();
     const commentForm = useForm({
         author_name: '',
         author_email: '',
@@ -53,9 +67,20 @@ export default function TenantWebsiteGalleryShow(props: Props) {
     return (
         <TenantWebsiteLayout
             {...props}
-            eyebrow="Gallery Event"
+            eyebrow={translateWebsiteText(
+                language,
+                'Gallery Event',
+                'गैलरी कार्यक्रम',
+            )}
             title={event.title}
-            intro={event.excerpt ?? 'School memories shared through photos, videos, and public engagement.'}
+            intro={
+                event.excerpt ??
+                translateWebsiteText(
+                    language,
+                    'School memories shared through photos, videos, and public engagement.',
+                    'फोटो, वीडियो और सार्वजनिक सहभागिता के साथ साझा की गई स्कूल यादें।',
+                )
+            }
         >
             <div className="space-y-8">
                 <Card className="rounded-[30px] border-black/5 px-6 py-6 shadow-sm sm:px-8">

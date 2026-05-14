@@ -1,4 +1,7 @@
 import { Link } from '@inertiajs/react';
+import { translateWebsiteText } from '@/components/school/tenant-website-copy';
+import { WebsiteLanguageProvider } from '@/components/school/website-language';
+import { useWebsiteLanguage } from '@/components/school/website-language';
 import {
     FileText,
     Filter,
@@ -36,7 +39,16 @@ type Props = SchoolWebsiteProps & {
 };
 
 export default function PreviousYearPapersPage(props: Props) {
+    return (
+        <WebsiteLanguageProvider>
+            <PreviousYearPapersPageContent {...props} />
+        </WebsiteLanguageProvider>
+    );
+}
+
+function PreviousYearPapersPageContent(props: Props) {
     const [search, setSearch] = React.useState('');
+    const { language: websiteLanguage } = useWebsiteLanguage();
     const [board, setBoard] = React.useState(props.selected_board || 'all');
     const [year, setYear] = React.useState('all');
     const [session, setSession] = React.useState('all');
@@ -369,9 +381,21 @@ export default function PreviousYearPapersPage(props: Props) {
     return (
         <TenantWebsiteLayout
             {...props}
-            eyebrow="Practice Library"
-            title="Previous year papers"
-            intro="Find the right paper faster, compare boards and sessions, and jump into focused practice with a cleaner student-friendly library."
+            eyebrow={translateWebsiteText(
+                websiteLanguage,
+                'Practice Library',
+                'अभ्यास पुस्तकालय',
+            )}
+            title={translateWebsiteText(
+                websiteLanguage,
+                'Previous year papers',
+                'पिछले वर्ष के प्रश्नपत्र',
+            )}
+            intro={translateWebsiteText(
+                websiteLanguage,
+                'Find the right paper faster, compare boards and sessions, and jump into focused practice with a cleaner student-friendly library.',
+                'सही प्रश्नपत्र जल्दी खोजें, बोर्ड और सत्र की तुलना करें, और अधिक साफ छात्र-अनुकूल लाइब्रेरी के साथ केंद्रित अभ्यास शुरू करें।',
+            )}
             hidePageHero
         >
             {content}

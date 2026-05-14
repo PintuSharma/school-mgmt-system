@@ -1,6 +1,10 @@
 import { Head, Link } from '@inertiajs/react';
 import { GraduationCap, Menu, Sparkles } from 'lucide-react';
 import * as React from 'react';
+import {
+    translateWebsiteNavLabel,
+    translateWebsiteText,
+} from '@/components/school/tenant-website-copy';
 import { useWebsiteLanguage } from '@/components/school/website-language';
 import { cn } from '@/lib/utils';
 import type { TenantThemeLayoutProps } from '../types';
@@ -144,8 +148,11 @@ export default function PrismThemeShell({
                                 {school.name}
                             </div>
                             <p className="mt-3 max-w-2xl text-sm leading-7 text-white/56">
-                                A cinematic school web experience inspired by
-                                modern product storytelling.
+                                {translateWebsiteText(
+                                    language,
+                                    'A cinematic school web experience inspired by modern product storytelling.',
+                                    'आधुनिक प्रस्तुति शैली से प्रेरित एक प्रभावशाली स्कूल वेबसाइट अनुभव।',
+                                )}
                             </p>
                         </div>
                         <div className="flex flex-wrap gap-2">
@@ -157,7 +164,10 @@ export default function PrismThemeShell({
                                         'rounded-full border border-white/10 px-4 py-2 text-sm text-white/68 transition hover:bg-white/6 hover:text-white',
                                     )}
                                 >
-                                    {item.label}
+                                    {translateWebsiteNavLabel(
+                                        language,
+                                        item.key,
+                                    )}
                                 </Link>
                             ))}
                         </div>

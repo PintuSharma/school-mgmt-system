@@ -18,6 +18,7 @@ import {
     pickLocalizedList,
     pickLocalizedValue,
     useWebsiteLanguage,
+    WebsiteLanguageProvider,
 } from '@/components/school/website-language';
 import { Card } from '@/components/ui/card';
 import {
@@ -43,17 +44,19 @@ const iconMap = {
 
 export default function TenantWebsiteFacilities(props: SchoolWebsiteProps) {
     return (
-        <TenantWebsiteLayout
-            {...props}
-            eyebrow="Facilities"
-            title="Campus Facilities"
-            intro="Walk through the spaces that define the school experience, from bright learning commons to high-energy labs and carefully designed student support zones."
-        >
-            <TenantWebsiteFacilitiesContent
-                school={props.school}
-                sections={props.sections}
-            />
-        </TenantWebsiteLayout>
+        <WebsiteLanguageProvider>
+            <TenantWebsiteLayout
+                {...props}
+                eyebrow="Facilities"
+                title="Campus Facilities"
+                intro="Walk through the spaces that define the school experience, from bright learning commons to high-energy labs and carefully designed student support zones."
+            >
+                <TenantWebsiteFacilitiesContent
+                    school={props.school}
+                    sections={props.sections}
+                />
+            </TenantWebsiteLayout>
+        </WebsiteLanguageProvider>
     );
 }
 

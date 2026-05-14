@@ -1,16 +1,40 @@
+import {
+    translateWebsiteText,
+} from '@/components/school/tenant-website-copy';
+import {
+    useWebsiteLanguage,
+    WebsiteLanguageProvider,
+} from '@/components/school/website-language';
 import { Card } from '@/components/ui/card';
 import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
 import type { SchoolWebsiteProps } from '@/types/school';
 
 export default function TenantWebsiteBlogs(props: SchoolWebsiteProps) {
+    return (
+        <WebsiteLanguageProvider>
+            <TenantWebsiteBlogsContent {...props} />
+        </WebsiteLanguageProvider>
+    );
+}
+
+function TenantWebsiteBlogsContent(props: SchoolWebsiteProps) {
     const { school, sections } = props;
+    const { language } = useWebsiteLanguage();
 
     return (
         <TenantWebsiteLayout
             {...props}
-            eyebrow="Blogs"
-            title="School Blog & Updates"
-            intro="Use the public school website to publish notices, academic updates, and campus stories under the active tenant domain."
+            eyebrow={translateWebsiteText(language, 'Blogs', 'ब्लॉग')}
+            title={translateWebsiteText(
+                language,
+                'School Blog & Updates',
+                'स्कूल ब्लॉग और अपडेट',
+            )}
+            intro={translateWebsiteText(
+                language,
+                'Use the public school website to publish notices, academic updates, and campus stories under the active tenant domain.',
+                'सक्रिय टेनेंट डोमेन पर सूचनाएं, शैक्षणिक अपडेट और कैंपस कहानियां प्रकाशित करने के लिए सार्वजनिक स्कूल वेबसाइट का उपयोग करें।',
+            )}
         >
             <div className="grid gap-6 md:grid-cols-3">
                 {sections.blog_posts.map((post) => (

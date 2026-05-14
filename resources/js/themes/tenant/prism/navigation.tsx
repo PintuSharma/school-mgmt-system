@@ -1,5 +1,10 @@
 import { Link } from '@inertiajs/react';
 import { LogIn, Sparkles } from 'lucide-react';
+import {
+    translateLoginLabel,
+    translatePortalLabel,
+    translateWebsiteNavLabel,
+} from '@/components/school/tenant-website-copy';
 import { cn } from '@/lib/utils';
 import type { TenantThemeNavigationProps } from '../types';
 import manifest from './theme.json';
@@ -49,7 +54,7 @@ export default function PrismThemeNavigation({
                                     : 'text-white/76 hover:bg-white/8 hover:text-white',
                             )}
                         >
-                            {item.label}
+                            {translateWebsiteNavLabel(language, item.key)}
                         </Link>
                     ))}
                 </div>
@@ -60,7 +65,7 @@ export default function PrismThemeNavigation({
                         className="inline-flex items-center justify-center gap-2 rounded-full border border-white/10 bg-white/6 px-4 py-3 text-sm font-medium text-white"
                     >
                         <LogIn className="size-4" />
-                        Login
+                        {translateLoginLabel(language)}
                     </Link>
                 ) : null}
 
@@ -72,7 +77,7 @@ export default function PrismThemeNavigation({
                     }}
                 >
                     <Sparkles className="size-4" />
-                    {authenticated ? 'Dashboard' : 'Portal'}
+                    {translatePortalLabel(language, authenticated)}
                 </Link>
             </div>
         );
@@ -92,7 +97,7 @@ export default function PrismThemeNavigation({
                                 : 'text-white/62 hover:text-white',
                         )}
                     >
-                        {item.label}
+                        {translateWebsiteNavLabel(language, item.key)}
                     </Link>
                 ))}
             </nav>
@@ -120,7 +125,7 @@ export default function PrismThemeNavigation({
                     href={links.login}
                     className="ml-2 text-sm text-white/68 transition hover:text-white"
                 >
-                    Login
+                    {translateLoginLabel(language)}
                 </Link>
             ) : null}
 
@@ -132,7 +137,7 @@ export default function PrismThemeNavigation({
                 }}
             >
                 <Sparkles className="size-4" />
-                {authenticated ? 'Dashboard' : 'Portal'}
+                {translatePortalLabel(language, authenticated)}
             </Link>
         </div>
     );

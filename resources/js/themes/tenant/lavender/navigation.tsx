@@ -1,4 +1,10 @@
 import { cn } from '@/lib/utils';
+import {
+    translateOpenDashboardLabel,
+    translatePortalLabel,
+    translateWebsiteNavLabel,
+    translateWebsiteText,
+} from '@/components/school/tenant-website-copy';
 import { Link } from '@inertiajs/react';
 import { Search, Sparkles } from 'lucide-react';
 import type { TenantThemeNavigationProps } from '../types';
@@ -37,7 +43,9 @@ export default function LavenderThemeNavigation({
                 </div>
 
                 <div className="flex items-center gap-2 rounded-full border border-[#ddd8ff] bg-[#fbfbff] px-4 py-2.5 text-sm text-[#9692af] shadow-inner">
-                    <span className="flex-1">Search</span>
+                    <span className="flex-1">
+                        {translateWebsiteText(language, 'Search', 'खोजें')}
+                    </span>
                     <Search className="size-4 text-[#7a73ff]" />
                 </div>
 
@@ -52,7 +60,7 @@ export default function LavenderThemeNavigation({
                                 : 'bg-[#f7f7ff] text-[#49456a] hover:bg-[#efedff]',
                         )}
                     >
-                        {item.label}
+                        {translateWebsiteNavLabel(language, item.key)}
                     </Link>
                 ))}
 
@@ -64,7 +72,9 @@ export default function LavenderThemeNavigation({
                     }}
                 >
                     <Sparkles className="size-4" />
-                    {authenticated ? 'Open Dashboard' : 'School Portal'}
+                    {authenticated
+                        ? translateOpenDashboardLabel(language)
+                        : translatePortalLabel(language, false)}
                 </Link>
             </div>
         );
@@ -97,7 +107,7 @@ export default function LavenderThemeNavigation({
                             {item.key === page.name && (
                                 <span className="absolute top-0 left-1/2 h-1.5 w-12 -translate-x-1/2 rounded-full bg-white/95" />
                             )}
-                            {item.label}
+                            {translateWebsiteNavLabel(language, item.key)}
                         </Link>
                     ))}
                     </nav>
@@ -125,7 +135,9 @@ export default function LavenderThemeNavigation({
                 </div>
 
                 <div className="hidden min-w-[220px] items-center gap-3 rounded-full bg-white px-4 py-2 text-sm text-[#9a95b6] shadow-inner xl:flex">
-                    <span className="flex-1">Search</span>
+                    <span className="flex-1">
+                        {translateWebsiteText(language, 'Search', 'खोजें')}
+                    </span>
                     <Search className="size-4 text-[#726cf3]" />
                 </div>
                 </>

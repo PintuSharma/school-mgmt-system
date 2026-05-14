@@ -4,6 +4,16 @@ export type WebsiteLanguage = 'en' | 'hi';
 
 const STORAGE_KEY = 'tenant-website-language';
 
+function resolveStoredLanguage(): WebsiteLanguage {
+    if (typeof window === 'undefined') {
+        return 'en';
+    }
+
+    const storedLanguage = window.localStorage.getItem(STORAGE_KEY);
+
+    return storedLanguage === 'hi' ? 'hi' : 'en';
+}
+
 const WebsiteLanguageContext = React.createContext<{
     language: WebsiteLanguage;
     setLanguage: (language: WebsiteLanguage) => void;
@@ -14,15 +24,13 @@ export function WebsiteLanguageProvider({
 }: {
     children: React.ReactNode;
 }) {
-    const [language, setLanguage] = React.useState<WebsiteLanguage>('en');
+    const [language, setLanguage] = React.useState<WebsiteLanguage>(
+        resolveStoredLanguage,
+    );
 
     React.useEffect(() => {
-        const storedLanguage = window.localStorage.getItem(STORAGE_KEY);
-
-        if (storedLanguage === 'en' || storedLanguage === 'hi') {
-            setLanguage(storedLanguage);
-        }
-    }, []);
+        document.documentElement.lang = language;
+    }, [language]);
 
     const handleLanguageChange = React.useCallback(
         (nextLanguage: WebsiteLanguage) => {

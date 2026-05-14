@@ -1,4 +1,9 @@
 import { cn } from '@/lib/utils';
+import {
+    translateLoginLabel,
+    translatePortalLabel,
+    translateWebsiteNavLabel,
+} from '@/components/school/tenant-website-copy';
 import { Link } from '@inertiajs/react';
 import type { TenantThemeNavigationProps } from '../types';
 import manifest from './theme.json';
@@ -45,7 +50,7 @@ export default function SunriseThemeNavigation({
                                 : 'border-[#f4d9bf] text-[#7c2d12] hover:text-[#431407]',
                         )}
                     >
-                        {item.label}
+                        {translateWebsiteNavLabel(language, item.key)}
                     </Link>
                 ))}
                 <Link
@@ -53,7 +58,7 @@ export default function SunriseThemeNavigation({
                     className="px-3 py-3 text-center text-sm font-semibold uppercase tracking-[0.12em] text-white"
                     style={{ backgroundColor: palette.primary }}
                 >
-                    {authenticated ? 'Dashboard' : 'School Portal'}
+                    {translatePortalLabel(language, authenticated)}
                 </Link>
             </div>
         );
@@ -77,7 +82,7 @@ export default function SunriseThemeNavigation({
                                 : 'border-transparent text-[#7c2d12] hover:border-[#d97706] hover:text-[#431407]',
                         )}
                     >
-                        {item.label}
+                        {translateWebsiteNavLabel(language, item.key)}
                     </Link>
                 ))}
                 </nav>
@@ -107,7 +112,7 @@ export default function SunriseThemeNavigation({
                         href={links.login}
                         className="rounded-full px-2.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.11em] text-[#7c2d12]"
                     >
-                        Login
+                        {translateLoginLabel(language)}
                     </Link>
                 )}
                 <Link
@@ -115,7 +120,7 @@ export default function SunriseThemeNavigation({
                     className="rounded-full px-4 py-2.5 text-[12px] font-semibold uppercase tracking-[0.11em] text-white"
                     style={{ backgroundColor: palette.primary }}
                 >
-                    {authenticated ? 'Dashboard' : 'School Portal'}
+                    {translatePortalLabel(language, authenticated)}
                 </Link>
                 </div>
             )}

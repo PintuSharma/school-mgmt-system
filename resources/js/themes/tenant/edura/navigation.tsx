@@ -1,4 +1,10 @@
 import { cn } from '@/lib/utils';
+import {
+    translateLoginRegisterLabel,
+    translateOpenDashboardLabel,
+    translateWebsiteNavLabel,
+    translateWebsiteText,
+} from '@/components/school/tenant-website-copy';
 import { Link } from '@inertiajs/react';
 import {
     ChevronDown,
@@ -26,7 +32,13 @@ export default function EduraThemeNavigation({
         return (
             <div className="mt-4 grid gap-3 rounded-[1.8rem] border border-[#d6e7ff] bg-white p-4 shadow-[0_24px_48px_-34px_rgba(13,63,145,0.35)] md:hidden">
                 <div className="flex items-center gap-3 rounded-full border border-[#dce9ff] bg-[#f7fbff] px-4 py-3 text-sm text-[#7a8ba7]">
-                    <span className="flex-1">Search school pages</span>
+                    <span className="flex-1">
+                        {translateWebsiteText(
+                            language,
+                            'Search school pages',
+                            'स्कूल पेज खोजें',
+                        )}
+                    </span>
                     <Search className="size-4 text-[#165dff]" />
                 </div>
 
@@ -59,7 +71,9 @@ export default function EduraThemeNavigation({
                                 : 'bg-[#f7fbff] text-[#28405d] hover:bg-[#eef5ff]',
                         )}
                     >
-                        <span>{item.label}</span>
+                        <span>
+                            {translateWebsiteNavLabel(language, item.key)}
+                        </span>
                         {index < 4 && <ChevronDown className="size-4 opacity-70" />}
                     </Link>
                 ))}
@@ -70,7 +84,7 @@ export default function EduraThemeNavigation({
                         className="inline-flex items-center justify-center gap-2 rounded-[1.25rem] border border-[#dce9ff] bg-white px-4 py-3 text-sm font-semibold text-[#1c3658]"
                     >
                         <LogIn className="size-4" />
-                        Login / Register
+                        {translateLoginRegisterLabel(language)}
                     </Link>
                 )}
 
@@ -82,7 +96,13 @@ export default function EduraThemeNavigation({
                     }}
                 >
                     <Sparkles className="size-4" />
-                    {authenticated ? 'Open Dashboard' : 'Contact us'}
+                    {authenticated
+                        ? translateOpenDashboardLabel(language)
+                        : translateWebsiteText(
+                              language,
+                              'Contact us',
+                              'हमसे संपर्क करें',
+                          )}
                 </Link>
             </div>
         );
@@ -106,7 +126,9 @@ export default function EduraThemeNavigation({
                                 : 'text-[#304560] hover:bg-[#f5f9ff] hover:text-[#10213a]',
                         )}
                     >
-                        <span>{item.label}</span>
+                        <span>
+                            {translateWebsiteNavLabel(language, item.key)}
+                        </span>
                         {index < 4 && <ChevronDown className="size-3.5 opacity-60" />}
                     </Link>
                 ))}
@@ -116,7 +138,13 @@ export default function EduraThemeNavigation({
             {showActions && (
                 <>
             <div className="hidden min-w-[190px] items-center gap-3 rounded-full border border-[#dce9ff] bg-[#f8fbff] px-4 py-2 text-sm text-[#7a8ba7] xl:flex">
-                <span className="flex-1">Search for course...</span>
+                <span className="flex-1">
+                    {translateWebsiteText(
+                        language,
+                        'Search for course...',
+                        'कोर्स खोजें...',
+                    )}
+                </span>
                 <Search className="size-4 text-[#165dff]" />
             </div>
 
@@ -143,7 +171,7 @@ export default function EduraThemeNavigation({
                     href={links.login}
                     className="rounded-full px-2.5 py-1.5 text-[12px] font-semibold tracking-[0.12em] uppercase text-[#28405d] transition hover:bg-[#f5f9ff] hover:text-[#165dff]"
                 >
-                    Login / Register
+                    {translateLoginRegisterLabel(language)}
                 </Link>
             )}
 
@@ -155,7 +183,17 @@ export default function EduraThemeNavigation({
                 }}
                 >
                     <Sparkles className="size-4" />
-                    {authenticated ? 'Dashboard' : 'Contact Us'}
+                    {authenticated
+                        ? translateWebsiteText(
+                              language,
+                              'Dashboard',
+                              'डैशबोर्ड',
+                          )
+                        : translateWebsiteText(
+                              language,
+                              'Contact Us',
+                              'हमसे संपर्क करें',
+                          )}
                 </Link>
                 </>
             )}

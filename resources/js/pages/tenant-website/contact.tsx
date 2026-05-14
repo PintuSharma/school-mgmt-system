@@ -1,16 +1,40 @@
+import {
+    translateWebsiteText,
+} from '@/components/school/tenant-website-copy';
+import {
+    useWebsiteLanguage,
+    WebsiteLanguageProvider,
+} from '@/components/school/website-language';
 import { Card } from '@/components/ui/card';
 import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
 import type { SchoolWebsiteProps } from '@/types/school';
 
 export default function TenantWebsiteContact(props: SchoolWebsiteProps) {
+    return (
+        <WebsiteLanguageProvider>
+            <TenantWebsiteContactContent {...props} />
+        </WebsiteLanguageProvider>
+    );
+}
+
+function TenantWebsiteContactContent(props: SchoolWebsiteProps) {
     const { school, sections, host } = props;
+    const { language } = useWebsiteLanguage();
 
     return (
         <TenantWebsiteLayout
             {...props}
-            eyebrow="Contact"
-            title="Contact The School"
-            intro="Help parents, guardians, and students reach the right office through the school website and tenant portal."
+            eyebrow={translateWebsiteText(language, 'Contact', 'संपर्क')}
+            title={translateWebsiteText(
+                language,
+                'Contact The School',
+                'स्कूल से संपर्क करें',
+            )}
+            intro={translateWebsiteText(
+                language,
+                'Help parents, guardians, and students reach the right office through the school website and tenant portal.',
+                'अभिभावकों और छात्रों को स्कूल वेबसाइट और टेनेंट पोर्टल के माध्यम से सही कार्यालय तक पहुंचने में मदद करें।',
+            )}
         >
             <div className="grid gap-6 md:grid-cols-[0.9fr_1.1fr]">
                 <Card
@@ -21,26 +45,56 @@ export default function TenantWebsiteContact(props: SchoolWebsiteProps) {
                         className="text-sm font-semibold tracking-[0.22em] uppercase"
                         style={{ color: school.theme.primary }}
                     >
-                        Contact Details
+                        {translateWebsiteText(
+                            language,
+                            'Contact Details',
+                            'संपर्क विवरण',
+                        )}
                     </div>
                     <div className="mt-6 space-y-4 text-sm text-slate-700">
                         <div>
-                            <strong>School:</strong> {school.name}
+                            <strong>
+                                {translateWebsiteText(language, 'School:', 'स्कूल:')}
+                            </strong>{' '}
+                            {school.name}
                         </div>
                         <div>
-                            <strong>Domain:</strong> {host}
+                            <strong>
+                                {translateWebsiteText(language, 'Domain:', 'डोमेन:')}
+                            </strong>{' '}
+                            {host}
                         </div>
                         <div>
-                            <strong>Phone:</strong> {school.phone}
+                            <strong>
+                                {translateWebsiteText(language, 'Phone:', 'फोन:')}
+                            </strong>{' '}
+                            {school.phone}
                         </div>
                         <div>
-                            <strong>Email:</strong> {school.email}
+                            <strong>
+                                {translateWebsiteText(language, 'Email:', 'ईमेल:')}
+                            </strong>{' '}
+                            {school.email}
                         </div>
                         <div>
-                            <strong>Principal:</strong> {school.principal}
+                            <strong>
+                                {translateWebsiteText(
+                                    language,
+                                    'Principal:',
+                                    'प्रधानाचार्य:',
+                                )}
+                            </strong>{' '}
+                            {school.principal}
                         </div>
                         <div>
-                            <strong>Location:</strong> {school.location}
+                            <strong>
+                                {translateWebsiteText(
+                                    language,
+                                    'Location:',
+                                    'स्थान:',
+                                )}
+                            </strong>{' '}
+                            {school.location}
                         </div>
                     </div>
                 </Card>

@@ -1,4 +1,9 @@
 import { cn } from '@/lib/utils';
+import {
+    translateLoginLabel,
+    translatePortalLabel,
+    translateWebsiteNavLabel,
+} from '@/components/school/tenant-website-copy';
 import { Link } from '@inertiajs/react';
 import type { TenantThemeNavigationProps } from '../types';
 import manifest from './theme.json';
@@ -45,7 +50,7 @@ export default function ForestThemeNavigation({
                                 : 'text-emerald-50/85 hover:bg-white/8',
                         )}
                     >
-                        {item.label}
+                        {translateWebsiteNavLabel(language, item.key)}
                     </Link>
                 ))}
                 <Link
@@ -55,7 +60,7 @@ export default function ForestThemeNavigation({
                         background: `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
                     }}
                 >
-                    {authenticated ? 'Dashboard' : 'School Portal'}
+                    {translatePortalLabel(language, authenticated)}
                 </Link>
             </div>
         );
@@ -79,7 +84,7 @@ export default function ForestThemeNavigation({
                                 : 'text-emerald-50/72 hover:bg-white/10 hover:text-white',
                         )}
                     >
-                        {item.label}
+                        {translateWebsiteNavLabel(language, item.key)}
                     </Link>
                 ))}
                 </nav>
@@ -109,7 +114,7 @@ export default function ForestThemeNavigation({
                         href={links.login}
                         className="rounded-full px-3 py-1.5 text-[12px] font-semibold tracking-[0.12em] uppercase text-white/88 transition hover:bg-white/8"
                     >
-                        Login
+                        {translateLoginLabel(language)}
                     </Link>
                 )}
                 <Link
@@ -119,7 +124,7 @@ export default function ForestThemeNavigation({
                         background: `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
                     }}
                 >
-                    {authenticated ? 'Dashboard' : 'School Portal'}
+                    {translatePortalLabel(language, authenticated)}
                 </Link>
                 </div>
             )}

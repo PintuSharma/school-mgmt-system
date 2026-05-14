@@ -1,3 +1,10 @@
+import {
+    translateWebsiteText,
+} from '@/components/school/tenant-website-copy';
+import {
+    useWebsiteLanguage,
+    WebsiteLanguageProvider,
+} from '@/components/school/website-language';
 import { Card } from '@/components/ui/card';
 import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
 import type { SchoolGalleryEvent, SchoolWebsiteProps } from '@/types/school';
@@ -15,14 +22,31 @@ type Props = SchoolWebsiteProps & {
 };
 
 export default function TenantWebsiteGallery(props: Props) {
+    return (
+        <WebsiteLanguageProvider>
+            <TenantWebsiteGalleryContent {...props} />
+        </WebsiteLanguageProvider>
+    );
+}
+
+function TenantWebsiteGalleryContent(props: Props) {
     const { school, gallery } = props;
+    const { language } = useWebsiteLanguage();
 
     return (
         <TenantWebsiteLayout
             {...props}
-            eyebrow="Gallery"
-            title="School Gallery"
-            intro="Explore campus moments, celebrations, competitions, and recent school events through photos and videos."
+            eyebrow={translateWebsiteText(language, 'Gallery', 'गैलरी')}
+            title={translateWebsiteText(
+                language,
+                'School Gallery',
+                'स्कूल गैलरी',
+            )}
+            intro={translateWebsiteText(
+                language,
+                'Explore campus moments, celebrations, competitions, and recent school events through photos and videos.',
+                'फोटो और वीडियो के माध्यम से कैंपस के पल, उत्सव, प्रतियोगिताएं और हाल के स्कूल कार्यक्रम देखें।',
+            )}
         >
             <div className="grid gap-6 lg:grid-cols-2">
                 {gallery.events.map((event) => (
@@ -57,7 +81,11 @@ export default function TenantWebsiteGallery(props: Props) {
                                         <div className="text-center">
                                             <ImageIcon className="mx-auto size-10" />
                                             <div className="mt-3 text-sm font-semibold tracking-[0.24em] uppercase">
-                                                School Event
+                                                {translateWebsiteText(
+                                                    language,
+                                                    'School Event',
+                                                    'स्कूल कार्यक्रम',
+                                                )}
                                             </div>
                                         </div>
                                     </div>
@@ -67,10 +95,20 @@ export default function TenantWebsiteGallery(props: Props) {
                             <div className="px-6 py-6">
                                 <div className="flex flex-wrap gap-2 text-xs font-semibold tracking-[0.18em] text-slate-500 uppercase">
                                     <span className="rounded-full bg-slate-100 px-3 py-1">
-                                        {event.images_count} images
+                                        {event.images_count}{' '}
+                                        {translateWebsiteText(
+                                            language,
+                                            'images',
+                                            'तस्वीरें',
+                                        )}
                                     </span>
                                     <span className="rounded-full bg-slate-100 px-3 py-1">
-                                        {event.videos_count} videos
+                                        {event.videos_count}{' '}
+                                        {translateWebsiteText(
+                                            language,
+                                            'videos',
+                                            'वीडियो',
+                                        )}
                                     </span>
                                 </div>
                                 <h2 className="mt-4 text-2xl font-semibold text-slate-950">
@@ -83,7 +121,14 @@ export default function TenantWebsiteGallery(props: Props) {
                                 <div className="mt-4 grid gap-2 text-sm text-slate-500">
                                     <InfoRow
                                         icon={CalendarDays}
-                                        value={event.event_date ?? 'Recent school event'}
+                                        value={
+                                            event.event_date ??
+                                            translateWebsiteText(
+                                                language,
+                                                'Recent school event',
+                                                'हाल का स्कूल कार्यक्रम',
+                                            )
+                                        }
                                     />
                                     {event.location && (
                                         <InfoRow
@@ -100,7 +145,11 @@ export default function TenantWebsiteGallery(props: Props) {
                                     <Stat
                                         icon={MessageCircle}
                                         value={event.comments_count}
-                                        suffix=" comments"
+                                        suffix={translateWebsiteText(
+                                            language,
+                                            ' comments',
+                                            ' टिप्पणियां',
+                                        )}
                                     />
                                 </div>
 
@@ -112,7 +161,11 @@ export default function TenantWebsiteGallery(props: Props) {
                                             background: `linear-gradient(135deg, ${school.theme.primary}, ${school.theme.secondary})`,
                                         }}
                                     >
-                                        Open event
+                                        {translateWebsiteText(
+                                            language,
+                                            'Open event',
+                                            'कार्यक्रम देखें',
+                                        )}
                                     </Link>
                                 </div>
                             </div>
