@@ -211,7 +211,7 @@ function AboutStaffTestimonials({
 
                 <div className="relative z-10 grid gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(18rem,0.95fr)] lg:items-center">
                     <div className="flex justify-center lg:justify-start">
-                        <div className="relative flex h-[32rem] w-full max-w-[36rem] items-center justify-center sm:h-[34rem]">
+                        <div className="relative flex h-[34rem] w-full max-w-[38rem] items-center justify-center sm:h-[36rem]">
                             <div
                                 className="absolute h-[17rem] w-[17rem] rounded-full border opacity-45 sm:h-[20rem] sm:w-[20rem]"
                                 style={{
@@ -229,6 +229,13 @@ function AboutStaffTestimonials({
                                 className="absolute h-[29rem] w-[29rem] rounded-full border opacity-28 sm:h-[32rem] sm:w-[32rem]"
                                 style={{
                                     borderColor: withAlpha('#ffffff', 0.1),
+                                    borderStyle: 'dashed',
+                                }}
+                            />
+                            <div
+                                className="absolute h-[35rem] w-[35rem] rounded-full border opacity-22 sm:h-[38rem] sm:w-[38rem]"
+                                style={{
+                                    borderColor: withAlpha('#ffffff', 0.08),
                                     borderStyle: 'dashed',
                                 }}
                             />
@@ -434,21 +441,37 @@ function getOrbitLayout(index: number, total: number) {
         {
             radiusRem: 11.8,
             animationClass: 'animate-[spin_30s_linear_infinite_reverse]',
-            sizeClass: 'h-[3.25rem] w-[3.25rem] sm:h-16 sm:w-16',
+            sizeClass: 'h-12 w-12 sm:h-[3.25rem] sm:w-[3.25rem]',
         },
         {
             radiusRem: 14.8,
             animationClass: 'animate-[spin_36s_linear_infinite]',
-            sizeClass: 'h-12 w-12 sm:h-[4.5rem] sm:w-[4.5rem]',
+            sizeClass: 'h-[2.75rem] w-[2.75rem] sm:h-14 sm:w-14',
+        },
+        {
+            radiusRem: 17.8,
+            animationClass: 'animate-[spin_42s_linear_infinite_reverse]',
+            sizeClass: 'h-11 w-11 sm:h-[3.25rem] sm:w-[3.25rem]',
         },
     ] as const;
 
-    const ringIndex = index % ringConfigs.length;
+    const ringCounts = distributeAcrossRings(total, ringConfigs.length);
+    let remainingIndex = index;
+    let ringIndex = 0;
+
+    while (
+        ringIndex < ringCounts.length - 1 &&
+        remainingIndex >= ringCounts[ringIndex]
+    ) {
+        remainingIndex -= ringCounts[ringIndex];
+        ringIndex += 1;
+    }
+
     const ring = ringConfigs[ringIndex];
-    const itemsInRing = Math.ceil((total - ringIndex) / ringConfigs.length);
-    const indexInRing = Math.floor(index / ringConfigs.length);
-    const angleOffset = ringIndex * 18;
-    const angle = angleOffset + (360 / Math.max(itemsInRing, 1)) * indexInRing;
+    const itemsInRing = ringCounts[ringIndex];
+    const angleOffset = ringIndex * 14;
+    const angle =
+        angleOffset + (360 / Math.max(itemsInRing, 1)) * remainingIndex;
 
     return {
         angle,
@@ -456,6 +479,16 @@ function getOrbitLayout(index: number, total: number) {
         radiusRem: ring.radiusRem,
         sizeClass: ring.sizeClass,
     };
+}
+
+function distributeAcrossRings(total: number, ringCount: number) {
+    const counts = Array.from({ length: ringCount }, () => 0);
+
+    for (let index = 0; index < total; index += 1) {
+        counts[index % ringCount] += 1;
+    }
+
+    return counts;
 }
 
 function withAlpha(color: string, alpha: number) {
