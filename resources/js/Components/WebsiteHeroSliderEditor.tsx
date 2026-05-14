@@ -76,13 +76,14 @@ export function normalizeHeroSlides(
         secondary_label_en: slide.secondary_label_en ?? '',
         secondary_label_hi: slide.secondary_label_hi ?? '',
         secondary_href: slide.secondary_href ?? '',
-        image_url: slide.image_url ?? '',
         images: (slide.images ?? []).map((image) => ({
             image_url: image.image_url ?? '',
             alt_text_en: image.alt_text_en ?? '',
             alt_text_hi: image.alt_text_hi ?? '',
             image_file: null,
         })),
+        image_url:
+            slide.images?.[0]?.image_url ?? slide.image_url ?? '',
         tone: slide.tone ?? 'ad',
         is_active: slide.is_active ?? true,
     }));
@@ -93,6 +94,14 @@ export default function WebsiteHeroSliderEditor({
     setSlides,
     errors = {},
 }: Props) {
+    const syncSlideImageUrl = React.useCallback(
+        (slide: HeroSlideFormData): HeroSlideFormData => ({
+            ...slide,
+            image_url: slide.images[0]?.image_url ?? '',
+        }),
+        [],
+    );
+
     const updateSlide = (
         index: number,
         key: keyof HeroSlideFormData,
@@ -101,10 +110,10 @@ export default function WebsiteHeroSliderEditor({
         setSlides(
             slides.map((slide, currentIndex) =>
                 currentIndex === index
-                    ? {
+                    ? syncSlideImageUrl({
                           ...slide,
                           [key]: value,
-                      }
+                      } as HeroSlideFormData)
                     : slide,
             ),
         );
@@ -119,7 +128,7 @@ export default function WebsiteHeroSliderEditor({
         setSlides(
             slides.map((slide, currentSlideIndex) =>
                 currentSlideIndex === slideIndex
-                    ? {
+                    ? syncSlideImageUrl({
                           ...slide,
                           images: slide.images.map(
                               (image, currentImageIndex) =>
@@ -127,7 +136,7 @@ export default function WebsiteHeroSliderEditor({
                                       ? { ...image, [key]: value }
                                       : image,
                           ),
-                      }
+                      })
                     : slide,
             ),
         );
@@ -162,7 +171,7 @@ export default function WebsiteHeroSliderEditor({
         setSlides(
             slides.map((slide, currentIndex) =>
                 currentIndex === slideIndex
-                    ? {
+                    ? syncSlideImageUrl({
                           ...slide,
                           images: [
                               ...slide.images,
@@ -173,7 +182,7 @@ export default function WebsiteHeroSliderEditor({
                                   image_file: null,
                               },
                           ].slice(0, 8),
-                      }
+                      })
                     : slide,
             ),
         );
@@ -183,13 +192,13 @@ export default function WebsiteHeroSliderEditor({
         setSlides(
             slides.map((slide, currentIndex) =>
                 currentIndex === slideIndex
-                    ? {
+                    ? syncSlideImageUrl({
                           ...slide,
                           images: slide.images.filter(
                               (_, currentImageIndex) =>
                                   currentImageIndex !== imageIndex,
                           ),
-                      }
+                      })
                     : slide,
             ),
         );
@@ -570,7 +579,8 @@ export default function WebsiteHeroSliderEditor({
                                                 <p className="small mb-0 text-muted">
                                                     Add one or more images. The
                                                     first image becomes the
-                                                    slide cover.
+                                                    slide cover. Max upload
+                                                    size: 5 MB per image.
                                                 </p>
                                             </div>
                                             <button
@@ -703,11 +713,24 @@ export default function WebsiteHeroSliderEditor({
                                                                         )
                                                                     }
                                                                 />
+                                                                <div className="form-text">
+                                                                    JPG, PNG,
+                                                                    WEBP. Max 5
+                                                                    MB.
+                                                                </div>
                                                                 <ValidationText
                                                                     message={
                                                                         errors[
                                                                             `hero_slides.${index}.images.${imageIndex}.image_file`
                                                                         ]
+                                                                    }
+                                                                />
+                                                            </div>
+
+                                                            <div className="col-12">
+                                                                <ImagePreview
+                                                                    image={
+                                                                        image
                                                                     }
                                                                 />
                                                             </div>
@@ -833,4 +856,41 @@ function ValidationText({ message }: { message?: string }) {
     }
 
     return <div className="text-danger small mt-1">{message}</div>;
+}
+
+function ImagePreview({ image }: { image: HeroSlideImageFormData }) {
+    const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
+
+    React.useEffect(() => {
+        if (image.image_file instanceof File) {
+            const objectUrl = URL.createObjectURL(image.image_file);
+            setPreviewUrl(objectUrl);
+
+            return () => URL.revokeObjectURL(objectUrl);
+        }
+
+        setPreviewUrl(image.image_url.trim() !== '' ? image.image_url : null);
+
+        return undefined;
+    }, [image.image_file, image.image_url]);
+
+    if (!previewUrl) {
+        return (
+            <div className="rounded border bg-light px-3 py-4 text-center small text-muted">
+                No image preview yet.
+            </div>
+        );
+    }
+
+    return (
+        <div className="rounded border p-2">
+            <div className="small fw-semibold mb-2">Preview</div>
+            <img
+                src={previewUrl}
+                alt={image.alt_text_en || 'Slide preview'}
+                className="img-fluid rounded"
+                style={{ maxHeight: '220px', objectFit: 'cover' }}
+            />
+        </div>
+    );
 }

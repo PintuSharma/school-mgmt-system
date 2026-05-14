@@ -331,22 +331,74 @@ class SchoolWebsiteData
         $tenant = tenant();
 
         if ($tenant instanceof Tenant) {
-            return $this->homeSliderRepository->currentTenantSlides([
+            return $this->normalizeHeroSlideImageUrls($this->homeSliderRepository->currentTenantSlides([
                 'name' => $profile['name'] ?? null,
                 'hero_title' => $profile['hero_title'] ?? null,
                 'hero_description' => $profile['hero_description'] ?? null,
                 'admission_note' => $profile['admission_note'] ?? null,
                 'announcements' => $profile['announcements'] ?? [],
-            ]);
+            ]));
         }
 
-        return HomeSliderData::sanitize(Arr::get($tenantData, 'hero_slides'), [
+        return $this->normalizeHeroSlideImageUrls(HomeSliderData::sanitize(Arr::get($tenantData, 'hero_slides'), [
             'name' => $profile['name'] ?? null,
             'hero_title' => $profile['hero_title'] ?? null,
             'hero_description' => $profile['hero_description'] ?? null,
             'admission_note' => $profile['admission_note'] ?? null,
             'announcements' => $profile['announcements'] ?? [],
-        ]);
+        ]));
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $slides
+     * @return array<int, array<string, mixed>>
+     */
+    protected function normalizeHeroSlideImageUrls(array $slides): array
+    {
+        return collect($slides)
+            ->map(function (array $slide): array {
+                $slide['image_url'] = $this->browserImageUrl($slide['image_url'] ?? null);
+                $slide['images'] = collect($slide['images'] ?? [])
+                    ->map(function ($image): ?array {
+                        if (! is_array($image)) {
+                            return null;
+                        }
+
+                        $image['image_url'] = $this->browserImageUrl($image['image_url'] ?? null);
+
+                        return filled($image['image_url']) ? $image : null;
+                    })
+                    ->filter()
+                    ->values()
+                    ->all();
+
+                if (! filled($slide['image_url'] ?? null)) {
+                    $slide['image_url'] = $slide['images'][0]['image_url'] ?? null;
+                }
+
+                return $slide;
+            })
+            ->values()
+            ->all();
+    }
+
+    protected function browserImageUrl(?string $imageUrl): ?string
+    {
+        $imageUrl = is_string($imageUrl) ? trim($imageUrl) : null;
+
+        if (! filled($imageUrl)) {
+            return null;
+        }
+
+        if (Str::startsWith($imageUrl, ['http://', 'https://', '//', 'data:'])) {
+            return $imageUrl;
+        }
+
+        if (Str::startsWith($imageUrl, '/storage/')) {
+            return tenant_asset(Str::after($imageUrl, '/storage/'));
+        }
+
+        return asset(ltrim($imageUrl, '/'));
     }
 
     /**

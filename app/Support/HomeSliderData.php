@@ -167,6 +167,7 @@ class HomeSliderData
      */
     protected static function sanitizeImages(mixed $images, ?string $legacyImageUrl = null): array
     {
+        $hasExplicitImages = is_array($images);
         $normalized = collect(is_array($images) ? $images : [])
             ->take(8)
             ->map(function ($image) {
@@ -193,7 +194,7 @@ class HomeSliderData
             return $normalized;
         }
 
-        if (filled($legacyImageUrl)) {
+        if (! $hasExplicitImages && filled($legacyImageUrl)) {
             return [[
                 'image_url' => $legacyImageUrl,
                 'alt_text_en' => null,

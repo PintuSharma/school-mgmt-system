@@ -36,10 +36,10 @@ class HomeSliderController extends Controller
 
     public function update(Request $request)
     {
-        $request->validate(HomeSliderData::rules());
+        $data = $request->validate(HomeSliderData::rules());
 
         $this->homeSliderRepository->replaceForCurrentTenant(
-            $request->input('hero_slides', []),
+            $data['hero_slides'] ?? [],
         );
 
         return Redirect::route('tenant.home-sliders.edit')
