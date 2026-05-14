@@ -18,6 +18,7 @@ import React from 'react';
 type StaffMember = {
     id: number;
     name: string;
+    photo_url: string | null;
     employee_id: string | null;
     post: string | null;
     subject: string | null;
@@ -182,13 +183,26 @@ export default function StaffIndex({
                                 label: 'Staff',
                                 key: 'name',
                                 render: (member: StaffMember) => (
-                                    <div>
-                                        <div className="font-semibold text-[var(--dashboard-heading)]">
-                                            {member.name}
+                                    <div className="flex items-center gap-3">
+                                        <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-[var(--dashboard-chip)] text-xs font-semibold text-[var(--dashboard-heading)]">
+                                            {member.photo_url ? (
+                                                <img
+                                                    src={member.photo_url}
+                                                    alt={member.name}
+                                                    className="h-full w-full object-cover"
+                                                />
+                                            ) : (
+                                                initialsOf(member.name)
+                                            )}
                                         </div>
-                                        <div className="text-xs text-[var(--dashboard-muted)]">
-                                            {member.employee_id ??
-                                                'No employee ID'}
+                                        <div>
+                                            <div className="font-semibold text-[var(--dashboard-heading)]">
+                                                {member.name}
+                                            </div>
+                                            <div className="text-xs text-[var(--dashboard-muted)]">
+                                                {member.employee_id ??
+                                                    'No employee ID'}
+                                            </div>
                                         </div>
                                     </div>
                                 ),
@@ -300,6 +314,15 @@ export default function StaffIndex({
             </DashboardSection>
         </div>
     );
+}
+
+function initialsOf(name: string) {
+    return name
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part.charAt(0).toUpperCase())
+        .join('');
 }
 
 function ClassTeacherAssignmentForm({

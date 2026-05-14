@@ -11,6 +11,7 @@ import {
     ImageIcon,
     MapPin,
     MessageCircle,
+    Quote,
 } from 'lucide-react';
 
 export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
@@ -61,6 +62,7 @@ export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
                     links={props.links}
                     authenticated={props.authenticated}
                 />
+                <StaffTestimonialsSection {...props} />
             </TenantWebsiteLayout>
         );
     }
@@ -245,6 +247,8 @@ export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
                 </div>
             </section>
 
+            <StaffTestimonialsSection {...props} />
+
             {props.previous_year_papers &&
             props.previous_year_papers.items.length > 0 ? (
                 <section className="mt-8">
@@ -324,4 +328,184 @@ export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
             ) : null}
         </TenantWebsiteLayout>
     );
+}
+
+function StaffTestimonialsSection({ school, sections }: SchoolWebsiteProps) {
+    const testimonials = buildStaffTestimonials(sections.staff_testimonials);
+
+    return (
+        <section className="mt-8 overflow-hidden rounded-[32px]">
+            <div
+                className="relative overflow-hidden rounded-[32px] px-6 py-10 text-white sm:px-8 sm:py-14 lg:px-10"
+                style={{
+                    background: `radial-gradient(circle at top, ${withAlpha(
+                        school.theme.accent,
+                        0.26,
+                    )}, transparent 32%), linear-gradient(135deg, ${school.theme.primary} 0%, ${school.theme.secondary} 100%)`,
+                    boxShadow: `0 30px 80px -40px ${withAlpha(
+                        school.theme.primary,
+                        0.6,
+                    )}`,
+                }}
+            >
+                <div className="mx-auto max-w-3xl text-center">
+                    <div className="text-xs font-semibold tracking-[0.28em] uppercase text-white/64">
+                        Staff Voices
+                    </div>
+                    <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl">
+                        Families trust the people
+                        <br className="hidden sm:block" /> behind the school.
+                    </h2>
+                    <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-white/72 sm:text-base">
+                        A testimonial block styled from the active theme so it
+                        feels native across every school website.
+                    </p>
+                </div>
+
+                <div className="relative mx-auto mt-12 flex min-h-[22rem] max-w-5xl items-center justify-center">
+                    {testimonials.map((testimonial, index) => (
+                        <article
+                            key={`${testimonial.name}-${index}`}
+                            className={`absolute w-full max-w-[18rem] rounded-[28px] border p-5 text-center shadow-[0_24px_60px_-36px_rgba(15,23,42,0.62)] backdrop-blur-xl sm:max-w-[20rem] sm:p-6 ${
+                                testimonial.featured ? '' : 'hidden sm:block'
+                            }`}
+                            style={{
+                                left: '50%',
+                                top: testimonial.position.top,
+                                transform: testimonial.position.transform,
+                                opacity: testimonial.featured ? 1 : 0.44,
+                                zIndex: testimonial.featured ? 3 : 1,
+                                background: testimonial.featured
+                                    ? 'linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,255,255,0.93))'
+                                    : 'linear-gradient(180deg, rgba(255,255,255,0.3), rgba(255,255,255,0.18))',
+                                borderColor: testimonial.featured
+                                    ? withAlpha(school.theme.accent, 0.34)
+                                    : 'rgba(255,255,255,0.16)',
+                            }}
+                        >
+                            <div
+                                className="mx-auto flex size-16 items-center justify-center overflow-hidden rounded-full text-lg font-semibold text-white"
+                                style={{
+                                    background: `linear-gradient(135deg, ${school.theme.primary} 0%, ${school.theme.secondary} 60%, ${school.theme.accent} 100%)`,
+                                    boxShadow: `0 18px 34px -22px ${withAlpha(
+                                        school.theme.ink,
+                                        0.8,
+                                    )}`,
+                                }}
+                            >
+                                {testimonial.photo_url ? (
+                                    <img
+                                        src={testimonial.photo_url}
+                                        alt={testimonial.name}
+                                        className="h-full w-full object-cover"
+                                    />
+                                ) : (
+                                    testimonial.initials
+                                )}
+                            </div>
+
+                            <Quote
+                                className={`mx-auto mt-4 ${
+                                    testimonial.featured
+                                        ? 'text-slate-400'
+                                        : 'text-white/64'
+                                }`}
+                                size={18}
+                            />
+
+                            <p
+                                className={`mt-4 text-sm leading-7 ${
+                                    testimonial.featured
+                                        ? 'text-slate-700'
+                                        : 'text-white/78'
+                                }`}
+                            >
+                                "{testimonial.quote}"
+                            </p>
+
+                            <div
+                                className={`mt-5 text-lg font-semibold ${
+                                    testimonial.featured
+                                        ? 'text-slate-950'
+                                        : 'text-white'
+                                }`}
+                            >
+                                {testimonial.name}
+                            </div>
+                            <div
+                                className={`mt-1 text-xs font-semibold tracking-[0.22em] uppercase ${
+                                    testimonial.featured
+                                        ? 'text-slate-400'
+                                        : 'text-white/54'
+                                }`}
+                            >
+                                {testimonial.role}
+                            </div>
+                        </article>
+                    ))}
+                </div>
+            </div>
+        </section>
+    );
+}
+
+function buildStaffTestimonials(testimonials: SchoolWebsiteProps['sections']['staff_testimonials']) {
+    const items = testimonials.slice(0, 3);
+    const fallback = [
+        { name: 'School Staff', role: 'Faculty', quote: 'Our team is committed to student growth and a welcoming school experience.' },
+    ];
+    const positions = [
+        {
+            featured: false,
+            top: '4.75rem',
+            transform: 'translateX(calc(-50% - clamp(9rem, 18vw, 12rem))) scale(0.88)',
+        },
+        {
+            featured: true,
+            top: '0',
+            transform: 'translateX(-50%)',
+        },
+        {
+            featured: false,
+            top: '4.75rem',
+            transform: 'translateX(calc(-50% + clamp(9rem, 18vw, 12rem))) scale(0.88)',
+        },
+    ];
+
+    return (items.length > 0 ? items : fallback).map((testimonial, index) => ({
+        ...testimonial,
+        initials: testimonial.name
+            .split(/\s+/)
+            .filter(Boolean)
+            .slice(0, 2)
+            .map((part) => part.charAt(0).toUpperCase())
+            .join(''),
+        position: positions[index] ?? positions[1],
+        featured: positions[index]?.featured ?? true,
+    }));
+}
+
+function withAlpha(color: string, alpha: number) {
+    const normalized = color.trim();
+
+    if (normalized.startsWith('#')) {
+        const hex = normalized.slice(1);
+        const value =
+            hex.length === 3
+                ? hex
+                      .split('')
+                      .map((char) => char + char)
+                      .join('')
+                : hex;
+
+        if (value.length === 6) {
+            const red = parseInt(value.slice(0, 2), 16);
+            const green = parseInt(value.slice(2, 4), 16);
+            const blue = parseInt(value.slice(4, 6), 16);
+
+            return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+        }
+    }
+
+    return normalized;
 }

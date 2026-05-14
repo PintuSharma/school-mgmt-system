@@ -11,10 +11,12 @@ use App\Support\StaffSpreadsheetImporter;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -101,7 +103,7 @@ class StaffController extends Controller
             $user = $this->syncUserAccount(null, $validated);
 
             Staff::create([
-                ...$this->normalizeStaffPayload($validated),
+                ...$this->normalizeStaffPayload($validated, null),
                 'user_id' => $user?->id,
             ]);
         });
@@ -129,7 +131,7 @@ class StaffController extends Controller
             $user = $this->syncUserAccount($staff->user, $validated);
 
             $staff->update([
-                ...$this->normalizeStaffPayload($validated),
+                ...$this->normalizeStaffPayload($validated, $staff),
                 'user_id' => $user?->id,
             ]);
         });
@@ -142,6 +144,10 @@ class StaffController extends Controller
         DB::transaction(function () use ($staff): void {
             $staff->load('user');
             $user = $staff->user;
+
+            if ($staff->photo_url) {
+                $this->deleteStoredImage($staff->photo_url);
+            }
 
             $staff->delete();
 
@@ -175,10 +181,10 @@ class StaffController extends Controller
 
         foreach ($rows as $row) {
             $existing = null;
-            $prepared = $this->normalizeStaffPayload($row);
+            $employeeId = $this->cleanString($row['employee_id'] ?? null);
 
-            if (! empty($prepared['employee_id'])) {
-                $existing = Staff::query()->firstWhere('employee_id', $prepared['employee_id']);
+            if ($employeeId !== null) {
+                $existing = Staff::query()->firstWhere('employee_id', $employeeId);
             }
 
             $validator = Validator::make($row, $this->importRules($existing));
@@ -187,6 +193,8 @@ class StaffController extends Controller
                 $skipped[] = 'row '.($row['__row'] ?? '?').' ('.$validator->errors()->first().')';
                 continue;
             }
+
+            $prepared = $this->normalizeStaffPayload($row, $existing);
 
             DB::transaction(function () use ($existing, $row, $prepared, &$created, &$updated): void {
                 if ($existing) {
@@ -343,6 +351,8 @@ class StaffController extends Controller
     {
         return [
             'name' => '',
+            'existing_photo_url' => null,
+            'photo' => null,
             'employee_id' => '',
             'father_name' => '',
             'gender' => '',
@@ -369,6 +379,7 @@ class StaffController extends Controller
         return [
             'id' => $staff->id,
             'name' => $staff->name,
+            'photo_url' => $this->browserImageUrl($staff->photo_url),
             'employee_id' => $staff->employee_id,
             'father_name' => $staff->father_name,
             'gender' => $staff->gender,
@@ -402,6 +413,8 @@ class StaffController extends Controller
     {
         return [
             'name' => $staff->name ?? '',
+            'existing_photo_url' => $this->browserImageUrl($staff->photo_url),
+            'photo' => null,
             'employee_id' => $staff->employee_id ?? '',
             'father_name' => $staff->father_name ?? '',
             'gender' => $staff->gender ?? '',
@@ -423,10 +436,17 @@ class StaffController extends Controller
     /**
      * @return array<string, mixed>
      */
-    protected function normalizeStaffPayload(array $payload): array
+    protected function normalizeStaffPayload(array $payload, ?Staff $staff = null): array
     {
+        $photoUrl = $this->syncStaffPhoto(
+            $payload['existing_photo_url'] ?? null,
+            $payload['photo'] ?? null,
+            $staff?->photo_url,
+        );
+
         return [
             'name' => $this->cleanString($payload['name'] ?? null),
+            'photo_url' => $photoUrl,
             'employee_id' => $this->cleanString($payload['employee_id'] ?? null),
             'father_name' => $this->cleanString($payload['father_name'] ?? null),
             'gender' => $this->normalizeGender($payload['gender'] ?? null),
@@ -453,6 +473,8 @@ class StaffController extends Controller
 
         return [
             'name' => ['required', 'string', 'max:255'],
+            'existing_photo_url' => ['nullable', 'string', 'max:2048'],
+            'photo' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'employee_id' => ['nullable', 'string', 'max:255', Rule::unique('staff', 'employee_id')->ignore($staffId)],
             'father_name' => ['nullable', 'string', 'max:255'],
             'gender' => ['nullable', 'string', Rule::in(['Male', 'Female', 'Other'])],
@@ -571,5 +593,76 @@ class StaffController extends Controller
         } catch (\Throwable) {
             return $date;
         }
+    }
+
+    protected function syncStaffPhoto(mixed $keptValue, mixed $uploadedFile, ?string $currentUrl): ?string
+    {
+        $keepExisting = is_string($keptValue) ? $this->normalizeStoredImageUrl($keptValue) : null;
+
+        if ($uploadedFile instanceof UploadedFile) {
+            if ($currentUrl) {
+                $this->deleteStoredImage($currentUrl);
+            }
+
+            return '/storage/'.$this->storeUploadedImage($uploadedFile, 'staff');
+        }
+
+        if ($keepExisting !== null) {
+            return $keepExisting;
+        }
+
+        if ($currentUrl) {
+            $this->deleteStoredImage($currentUrl);
+        }
+
+        return null;
+    }
+
+    protected function storeUploadedImage(UploadedFile $uploadedImage, string $folder): string
+    {
+        $tenantKey = (string) (tenant()?->id ?? 'default');
+        $extension = $uploadedImage->getClientOriginalExtension() ?: $uploadedImage->extension() ?: 'jpg';
+        $filename = Str::uuid()->toString().'.'.$extension;
+
+        return $uploadedImage->storeAs(
+            "staff/{$tenantKey}/{$folder}",
+            $filename,
+            'public',
+        );
+    }
+
+    protected function deleteStoredImage(string $imageUrl): void
+    {
+        if (! str_starts_with($imageUrl, '/storage/')) {
+            return;
+        }
+
+        Storage::disk('public')->delete(Str::after($imageUrl, '/storage/'));
+    }
+
+    protected function normalizeStoredImageUrl(?string $imageUrl): ?string
+    {
+        $imageUrl = trim((string) $imageUrl);
+
+        return $imageUrl !== '' ? $imageUrl : null;
+    }
+
+    protected function browserImageUrl(?string $imageUrl): ?string
+    {
+        $imageUrl = $this->normalizeStoredImageUrl($imageUrl);
+
+        if ($imageUrl === null) {
+            return null;
+        }
+
+        if (Str::startsWith($imageUrl, ['http://', 'https://', '//', 'data:'])) {
+            return $imageUrl;
+        }
+
+        if (Str::startsWith($imageUrl, '/storage/')) {
+            return tenant_asset(Str::after($imageUrl, '/storage/'));
+        }
+
+        return asset(ltrim($imageUrl, '/'));
     }
 }

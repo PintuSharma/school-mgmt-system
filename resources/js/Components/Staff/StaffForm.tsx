@@ -6,6 +6,8 @@ import React from 'react';
 
 type StaffFormValues = {
     name: string;
+    existing_photo_url: string | null;
+    photo: File | null;
     employee_id: string;
     father_name: string;
     gender: string;
@@ -44,6 +46,22 @@ export default function StaffForm({
     method = 'post',
 }: Props) {
     const form = useForm(staff);
+    const photoInputRef = React.useRef<HTMLInputElement | null>(null);
+    const [photoPreviewUrl, setPhotoPreviewUrl] = React.useState<string | null>(
+        staff.existing_photo_url,
+    );
+
+    React.useEffect(() => {
+        if (!form.data.photo) {
+            setPhotoPreviewUrl(form.data.existing_photo_url);
+            return;
+        }
+
+        const objectUrl = URL.createObjectURL(form.data.photo);
+        setPhotoPreviewUrl(objectUrl);
+
+        return () => URL.revokeObjectURL(objectUrl);
+    }, [form.data.photo, form.data.existing_photo_url]);
 
     return (
         <div className="space-y-6">
@@ -77,11 +95,19 @@ export default function StaffForm({
                         event.preventDefault();
 
                         if (method === 'patch') {
-                            form.patch(submitUrl);
+                            form.transform((data) => ({
+                                ...data,
+                                _method: 'patch',
+                            }));
+                            form.post(submitUrl, {
+                                forceFormData: true,
+                            });
                             return;
                         }
 
-                        form.post(submitUrl);
+                        form.post(submitUrl, {
+                            forceFormData: true,
+                        });
                     }}
                 >
                     <Field
@@ -91,6 +117,81 @@ export default function StaffForm({
                         error={form.errors.name}
                         className="md:col-span-2"
                     />
+
+                    <div className="md:col-span-2">
+                        <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                            Staff Photo
+                        </label>
+                        <input
+                            ref={photoInputRef}
+                            className="hidden"
+                            type="file"
+                            accept=".jpg,.jpeg,.png,.webp"
+                            onChange={(event) =>
+                                form.setData(
+                                    'photo',
+                                    event.target.files?.[0] ?? null,
+                                )
+                            }
+                        />
+                        <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
+                            <button
+                                type="button"
+                                className="flex h-28 w-24 items-center justify-center overflow-hidden rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 text-xs font-semibold text-[var(--dashboard-muted)]"
+                                onClick={() => photoInputRef.current?.click()}
+                            >
+                                {photoPreviewUrl ? (
+                                    <img
+                                        src={photoPreviewUrl}
+                                        alt="Staff"
+                                        className="h-full w-full object-cover"
+                                    />
+                                ) : (
+                                    <span className="px-3 text-center">
+                                        Click to upload photo
+                                    </span>
+                                )}
+                            </button>
+                            <div className="flex flex-wrap gap-3">
+                                <button
+                                    type="button"
+                                    className="inline-flex items-center justify-center rounded-[12px] border border-[var(--dashboard-line)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)]"
+                                    onClick={() =>
+                                        photoInputRef.current?.click()
+                                    }
+                                >
+                                    {photoPreviewUrl
+                                        ? 'Change photo'
+                                        : 'Upload photo'}
+                                </button>
+                                {photoPreviewUrl ? (
+                                    <button
+                                        type="button"
+                                        className="inline-flex items-center justify-center rounded-[12px] border border-[var(--dashboard-line)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)]"
+                                        onClick={() => {
+                                            form.setData(
+                                                'existing_photo_url',
+                                                null,
+                                            );
+                                            form.setData('photo', null);
+                                            setPhotoPreviewUrl(null);
+
+                                            if (photoInputRef.current) {
+                                                photoInputRef.current.value =
+                                                    '';
+                                            }
+                                        }}
+                                    >
+                                        Remove photo
+                                    </button>
+                                ) : null}
+                            </div>
+                        </div>
+                        <InputError
+                            className="mt-2"
+                            message={form.errors.photo}
+                        />
+                    </div>
                     <Field
                         label="Employee ID"
                         value={form.data.employee_id}

@@ -16,6 +16,7 @@ class Staff extends BaseModel
     protected $fillable = [
         'user_id',
         'name',
+        'photo_url',
         'employee_id',
         'father_name',
         'gender',

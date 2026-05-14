@@ -6,6 +6,7 @@ use App\Models\Central\Tenant;
 use App\Models\Tenant\BlogPost;
 use App\Models\Tenant\Facility;
 use App\Models\Tenant\GalleryEvent;
+use App\Models\Tenant\Staff;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
@@ -75,6 +76,7 @@ class SchoolWebsiteData
         $profile['highlights'] = $this->resolveHighlights($profile, $tenantData);
         $profile['programs'] = $this->resolvePrograms($profile, $tenantData);
         $profile['facilities'] = $this->resolveFacilities($profile, $tenantData);
+        $profile['staff_testimonials'] = $this->resolveStaffTestimonials($profile, $tenantData);
         $profile['announcements'] = $this->resolveAnnouncements($profile, $tenantData);
         $profile['hero_slides'] = $this->resolveHeroSlides($profile, $tenantData);
         $profile['admission_steps'] = $this->resolveAdmissionSteps($profile);
@@ -104,6 +106,7 @@ class SchoolWebsiteData
                 'highlights' => $profile['highlights'],
                 'programs' => $profile['programs'],
                 'facilities' => $profile['facilities'],
+                'staff_testimonials' => $profile['staff_testimonials'],
                 'announcements' => $profile['announcements'],
                 'admission_steps' => $profile['admission_steps'],
                 'documents_required' => $profile['documents_required'],
@@ -184,6 +187,118 @@ class SchoolWebsiteData
             ['title' => 'Middle School', 'description' => 'Subject enrichment, science exposure, guided assessments, and steady student mentoring.'],
             ['title' => 'Senior Secondary', 'description' => 'Focused academic streams, exam preparation, counseling, and career guidance.'],
         ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $profile
+     * @param  array<string, mixed>  $tenantData
+     * @return array<int, array<string, string>>
+     */
+    protected function resolveStaffTestimonials(array $profile, array $tenantData): array
+    {
+        if ($this->tenantStaffAvailable()) {
+            $staff = Staff::query()
+                ->orderByRaw("case when coalesce(post, '') = '' then 1 else 0 end")
+                ->orderBy('post')
+                ->orderByRaw("case when coalesce(subject, '') = '' then 1 else 0 end")
+                ->orderBy('subject')
+                ->orderBy('name')
+                ->limit(3)
+                ->get()
+                ->map(function (Staff $member): array {
+                    $role = $this->staffRoleLabel($member);
+
+                    return [
+                        'name' => $member->name,
+                        'role' => $role,
+                        'quote' => $this->staffQuote($member, $role),
+                        'photo_url' => $this->browserImageUrl($member->photo_url),
+                    ];
+                })
+                ->filter(fn (array $testimonial): bool => filled($testimonial['name']))
+                ->values()
+                ->all();
+
+            if ($staff !== []) {
+                return $staff;
+            }
+        }
+
+        return collect(Arr::get($tenantData, 'staff_testimonials', [
+            [
+                'name' => (string) ($profile['principal'] ?? 'Principal Office'),
+                'role' => 'Principal',
+                'quote' => 'We focus on disciplined learning, visible progress, and a campus culture where every family feels informed and supported.',
+                'photo_url' => null,
+            ],
+            [
+                'name' => 'Meera Sharma',
+                'role' => 'Academic Coordinator',
+                'quote' => 'Our teaching teams work closely across classes so students experience clarity, consistency, and stronger confidence each term.',
+                'photo_url' => null,
+            ],
+            [
+                'name' => 'Arjun Verma',
+                'role' => 'Senior Faculty Mentor',
+                'quote' => 'Beyond results, we help learners build communication, responsibility, and the curiosity to keep growing beyond the classroom.',
+                'photo_url' => null,
+            ],
+        ]))
+            ->map(function ($testimonial): array {
+                if (! is_array($testimonial)) {
+                    return [
+                        'name' => 'School Staff',
+                        'role' => 'Faculty',
+                        'quote' => (string) $testimonial,
+                        'photo_url' => null,
+                    ];
+                }
+
+                return [
+                    'name' => (string) ($testimonial['name'] ?? 'School Staff'),
+                    'role' => (string) ($testimonial['role'] ?? 'Faculty'),
+                    'quote' => (string) ($testimonial['quote'] ?? 'Our team is committed to student growth and a welcoming school experience.'),
+                    'photo_url' => $this->browserImageUrl($testimonial['photo_url'] ?? null),
+                ];
+            })
+            ->filter(fn (array $testimonial): bool => filled($testimonial['quote']))
+            ->values()
+            ->all();
+    }
+
+    protected function staffRoleLabel(Staff $member): string
+    {
+        $parts = collect([
+            $member->post,
+            $member->subject,
+        ])
+            ->filter(fn ($value) => filled($value))
+            ->map(fn ($value) => trim((string) $value))
+            ->unique()
+            ->values();
+
+        return $parts->isNotEmpty()
+            ? $parts->implode(' • ')
+            : 'Faculty';
+    }
+
+    protected function staffQuote(Staff $member, string $role): string
+    {
+        $subject = filled($member->subject) ? trim((string) $member->subject) : null;
+        $post = filled($member->post) ? trim((string) $member->post) : 'our students';
+
+        if ($subject) {
+            return sprintf(
+                'Through %s, we help students build clarity, confidence, and steady progress every term.',
+                $subject
+            );
+        }
+
+        return sprintf(
+            'As %s, we focus on discipline, encouragement, and a supportive learning environment for %s.',
+            Str::lower($role),
+            Str::lower($post)
+        );
     }
 
     /**
@@ -302,6 +417,15 @@ class SchoolWebsiteData
     {
         try {
             return Facility::query()->getModel()->getConnection()->getSchemaBuilder()->hasTable('facilities');
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    protected function tenantStaffAvailable(): bool
+    {
+        try {
+            return Staff::query()->getModel()->getConnection()->getSchemaBuilder()->hasTable('staff');
         } catch (\Throwable) {
             return false;
         }

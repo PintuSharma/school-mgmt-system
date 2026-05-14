@@ -69,6 +69,13 @@ export type SchoolGalleryEvent = {
     media?: SchoolGalleryMedia[];
 };
 
+export type SchoolTestimonial = {
+    name: string;
+    role: string;
+    quote: string;
+    photo_url?: string | null;
+};
+
 export type SchoolTheme = {
     key: string;
     name: string;
@@ -136,6 +143,7 @@ export type SchoolSections = {
     highlights: string[];
     programs: SchoolProgram[];
     facilities: SchoolFacility[];
+    staff_testimonials: SchoolTestimonial[];
     announcements: string[];
     admission_steps: SchoolStep[];
     documents_required: string[];
