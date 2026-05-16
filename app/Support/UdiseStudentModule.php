@@ -196,6 +196,8 @@ class UdiseStudentModule
             'father_name' => $student->father_name,
             'mother_name' => $student->mother_name,
             'date_of_birth' => $student->date_of_birth?->format('d/m/Y'),
+            'category' => $student->category,
+            'contact_number' => $student->contact_number,
             'udise_progression_status' => $student->udise_progression_status,
             'udise_marks_percentage' => $student->udise_marks_percentage,
             'udise_days_attended' => $student->udise_days_attended,

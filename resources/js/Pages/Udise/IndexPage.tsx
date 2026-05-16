@@ -24,6 +24,8 @@ type StudentRow = {
     father_name: string | null;
     mother_name: string | null;
     date_of_birth: string | null;
+    category: string | null;
+    contact_number: string | null;
     udise_progression_status: number | null;
     udise_marks_percentage: number | null;
     udise_days_attended: number | null;
@@ -484,6 +486,7 @@ export default function UdiseIndexPage({
         Record<number, Partial<Record<UdiseField, string>>>
     >({});
     const [generatedCode, setGeneratedCode] = React.useState('');
+    const [generatedCheckCode, setGeneratedCheckCode] = React.useState('');
     const [copyState, setCopyState] = React.useState<'idle' | 'copied' | 'error'>('idle');
     const [importFile, setImportFile] = React.useState<File | null>(null);
     const [importState, setImportState] = React.useState<ImportState>({
@@ -507,6 +510,7 @@ export default function UdiseIndexPage({
         setValidationErrors({});
         setMobileIndex(0);
         setGeneratedCode('');
+        setGeneratedCheckCode('');
         setCopyState('idle');
         setImportFile(null);
         setImportState({
@@ -1011,11 +1015,230 @@ setTimeout(updateStudents, 3000);
 `;
 
         setGeneratedCode(code);
+        setGeneratedCheckCode('');
+        setCopyState('idle');
+    };
+
+    const buildGeneratedCheckCode = () => {
+        const studentData = rows.map(
+            (student) =>
+                `{class:"${escapeJsString(student.class_name)}",section:"${escapeJsString(student.section)}",srno:"${escapeJsString(student.admission_number || student.class_roll_no)}",name:"${escapeJsString(student.name)}",father:"${escapeJsString(student.father_name)}",mother:"${escapeJsString(student.mother_name)}",dob:"${escapeJsString(student.date_of_birth)}",category:"${escapeJsString(student.category)}",mobile:"${escapeJsString(student.contact_number)}"}`,
+        );
+
+        const code = `const studentData = [
+${studentData.join(',\n')}
+];
+
+// =======================================
+// MATCH SCRIPT
+// HIDE SUCCESS ROWS
+// =======================================
+
+setTimeout(() => {
+
+    const rows = document.querySelectorAll("table tbody tr");
+
+    console.clear();
+
+    console.log("TOTAL ROWS FOUND =", rows.length);
+
+    // =========================
+    // NORMALIZE FUNCTION
+    // =========================
+
+    function normalize(txt) {
+
+        return (txt || "")
+            .toUpperCase()
+            .replace(/\\s+/g, " ")
+            .trim();
+    }
+
+    // =========================
+    // LOOP TABLE ROWS
+    // =========================
+
+    rows.forEach((row, index) => {
+
+        const text = row.innerText;
+
+        const tableData = {
+
+            name: normalize(
+                row.querySelector(".anchorClass")?.innerText
+            ),
+
+            father: normalize(
+                text.match(/Father's Name -\\s*([^\\n]+)/i)?.[1]
+            ),
+
+            mother: normalize(
+                text.match(/Mother's Name -\\s*([^\\n]+)/i)?.[1]
+            ),
+
+            dob: normalize(
+                text.match(/DOB -\\s*([0-9/]+)/)?.[1]
+            ),
+
+            category: normalize(
+                text.match(/Social Category -\\s*([^\\n]+)/i)?.[1]
+                    ?.replace(/^\\d+-/, "")
+            ),
+
+            mobile: normalize(
+                text.match(/\\b\\d{10}\\b/)?.[0]
+            )
+        };
+
+        // REMOVE OLD RESULT
+        row.querySelectorAll(".matchResultDiv")
+            .forEach(e => e.remove());
+
+        // =========================
+        // FIND MATCH
+        // =========================
+
+        const matched = studentData.find(s =>
+
+            normalize(s.name) === tableData.name &&
+            normalize(s.father) === tableData.father &&
+            normalize(s.dob) === tableData.dob
+        );
+
+        // =========================
+        // RESULT DIV
+        // =========================
+
+        const resultDiv = document.createElement("div");
+
+        resultDiv.className = "matchResultDiv";
+        resultDiv.style.padding = "10px";
+        resultDiv.style.marginTop = "8px";
+        resultDiv.style.borderRadius = "6px";
+        resultDiv.style.fontWeight = "bold";
+        resultDiv.style.whiteSpace = "pre-line";
+        resultDiv.style.fontSize = "13px";
+
+        // =========================
+        // NOT FOUND
+        // =========================
+
+        if (!matched) {
+
+            row.style.background = "#ffcccc";
+
+            resultDiv.style.background = "red";
+            resultDiv.style.color = "white";
+
+            resultDiv.innerHTML =
+\`❌ STUDENT NOT FOUND
+
+Reason:
+Name + Father Name + DOB combination not found\`;
+
+            row.cells[1]?.appendChild(resultDiv);
+
+            console.log("❌ NOT FOUND:", tableData.name);
+
+            return;
+        }
+
+        // =========================
+        // CHECK MISMATCH
+        // =========================
+
+        let errors = [];
+
+        // MOTHER
+        if (normalize(matched.mother) !== tableData.mother) {
+
+            errors.push(
+\`Mother Name Mismatch
+
+Data  : \${matched.mother}
+Table : \${tableData.mother}\`
+            );
+        }
+
+        // CATEGORY
+        const dataCategory = normalize(matched.category)
+            .replace("SBC", "OBC");
+
+        const tableCategory = normalize(tableData.category)
+            .replace("SBC", "OBC");
+
+        if (!tableCategory.includes(dataCategory)) {
+
+            errors.push(
+\`Category Mismatch
+
+Data  : \${matched.category}
+Table : \${tableData.category}\`
+            );
+        }
+
+        // MOBILE
+        if (
+            matched.mobile &&
+            tableData.mobile &&
+            normalize(matched.mobile) !== tableData.mobile
+        ) {
+
+            errors.push(
+\`Mobile Mismatch
+
+Data  : \${matched.mobile}
+Table : \${tableData.mobile}\`
+            );
+        }
+
+        // =========================
+        // ALL MATCHED
+        // =========================
+
+        if (errors.length === 0) {
+
+            console.log("✅ MATCHED:", tableData.name);
+
+            // HIDE MATCHED ROW
+            row.style.display = "none";
+
+            return;
+        }
+
+        // =========================
+        // SHOW ONLY ERROR ROWS
+        // =========================
+
+        row.style.background = "#ffe0e0";
+
+        resultDiv.style.background = "red";
+        resultDiv.style.color = "white";
+
+        resultDiv.innerHTML =
+\`❌ UNMATCHED DATA
+
+\${errors.join("\\n\\n")}\`;
+
+        row.cells[1]?.appendChild(resultDiv);
+
+        console.log("❌ MISMATCH:", tableData.name);
+    });
+
+    console.log("DONE");
+
+}, 3000);
+`;
+
+        setGeneratedCheckCode(code);
+        setGeneratedCode('');
         setCopyState('idle');
     };
 
     const copyGeneratedCode = async () => {
-        if (!generatedCode) {
+        const codeToCopy = generatedCheckCode || generatedCode;
+
+        if (!codeToCopy) {
             return;
         }
 
@@ -1025,7 +1248,7 @@ setTimeout(updateStudents, 3000);
 
         try {
             if (navigator.clipboard && window.isSecureContext) {
-                await navigator.clipboard.writeText(generatedCode);
+                await navigator.clipboard.writeText(codeToCopy);
             } else {
                 const textarea = generatedCodeRef.current;
 
@@ -1474,7 +1697,7 @@ setTimeout(updateStudents, 3000);
 
             <DashboardSection
                 title="Generated JS Code"
-                subtitle="Build browser script from the currently loaded student records and their latest UDISE values."
+                subtitle="Build browser script from the currently loaded student records, including a UDISE check script."
             >
                 <div className="space-y-4">
                     <div className="flex flex-wrap gap-3">
@@ -1489,11 +1712,20 @@ setTimeout(updateStudents, 3000);
 
                         <button
                             type="button"
+                            className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-white/90 px-6 py-3 text-sm font-semibold text-[var(--dashboard-heading)] transition hover:bg-[var(--dashboard-chip)]/70 disabled:opacity-50 dark:bg-white/5"
+                            onClick={buildGeneratedCheckCode}
+                            disabled={rows.length === 0}
+                        >
+                            Generate Check
+                        </button>
+
+                        <button
+                            type="button"
                             className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-6 py-3 text-sm font-semibold text-[var(--dashboard-heading)] transition hover:bg-[var(--dashboard-chip)]/90 disabled:opacity-50"
                             onClick={() => {
                                 void copyGeneratedCode();
                             }}
-                            disabled={!generatedCode}
+                            disabled={!generatedCode && !generatedCheckCode}
                         >
                             {copyState === 'copied'
                                 ? 'Copied'
@@ -1503,16 +1735,16 @@ setTimeout(updateStudents, 3000);
                         </button>
                     </div>
 
-                    {generatedCode ? (
+                    {generatedCode || generatedCheckCode ? (
                         <textarea
                             ref={generatedCodeRef}
                             className="min-h-[28rem] w-full rounded-[18px] border border-[var(--dashboard-line)] bg-white/90 px-4 py-4 font-mono text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
-                            value={generatedCode}
+                            value={generatedCheckCode || generatedCode}
                             readOnly
                         />
                     ) : (
                         <div className="rounded-[18px] border border-dashed border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/40 px-4 py-8 text-sm text-[var(--dashboard-muted)]">
-                            Click the button to generate updated student JS for the current filtered list.
+                            Click a button to generate updated student JS or the check script for the current filtered list.
                         </div>
                     )}
                 </div>
