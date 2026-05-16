@@ -64,26 +64,38 @@ export default function Login({
 
                     <div className="grid h-full w-full xl:grid-cols-[minmax(0,0.95fr)_minmax(420px,1.05fr)]">
                         <section className="relative flex h-full items-center justify-center bg-[linear-gradient(180deg,rgba(255,255,255,0.96)_0%,rgba(250,247,243,0.92)_100%)] px-3 py-4 sm:px-6 md:px-10 md:py-8 xl:border-r xl:border-black/6 xl:px-16 xl:py-10">
-                            <div className="w-full max-w-md rounded-[28px] border border-black/6 bg-white/72 p-4 shadow-[0_18px_50px_rgba(17,17,17,0.05)] backdrop-blur sm:max-w-lg sm:p-6 md:max-w-xl md:p-8 xl:max-w-md">
+                            <div className="w-full max-w-md rounded-[32px] border border-black/6 bg-[linear-gradient(180deg,rgba(255,255,255,0.94)_0%,rgba(248,243,237,0.9)_100%)] p-4 shadow-[0_28px_80px_rgba(17,17,17,0.08)] backdrop-blur sm:max-w-lg sm:p-6 md:max-w-xl md:p-8 xl:max-w-md">
+                                <div className="mb-6 flex items-center justify-between gap-3">
+                                    <span className="inline-flex items-center rounded-full border border-[#e8ddd2] bg-white/80 px-3 py-1 text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-[#7f6d5f]">
+                                        Central Portal
+                                    </span>
+                                    <span className="rounded-full bg-[#f3ebe3] px-3 py-1 text-xs font-medium text-[#7b6759]">
+                                        Secure access
+                                    </span>
+                                </div>
+
                                 <Link
                                     href="/"
-                                    className="mb-8 inline-flex items-center rounded-full border border-black/10 px-4 py-1.5 text-sm font-medium text-[#171717] transition hover:border-black/20 hover:bg-black/[0.03]"
+                                    className="mb-7 inline-flex items-center rounded-full border border-black/10 bg-white/80 px-4 py-1.5 text-sm font-medium text-[#171717] shadow-sm transition hover:border-black/20 hover:bg-black/[0.03]"
                                 >
                                     {name}
                                 </Link>
 
-                                <div className="space-y-2 text-center">
-                                    <h1 className="text-3xl font-semibold tracking-tight text-[#111111] md:text-[2.4rem]">
+                                <div className="space-y-3 text-left">
+                                    <p className="text-sm font-medium uppercase tracking-[0.22em] text-[#a08b7b]">
+                                        Welcome Back
+                                    </p>
+                                    <h1 className="text-3xl font-semibold tracking-tight text-[#111111] md:text-[2.5rem]">
                                         Welcome back to {name}!
                                     </h1>
-                                    <p className="text-sm leading-6 text-[#666666] md:text-base">
+                                    <p className="max-w-md text-sm leading-6 text-[#666666] md:text-base">
                                         Please enter your details to sign in to
                                         your account
                                     </p>
                                 </div>
 
                                 {status && (
-                                    <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+                                    <div className="mt-6 rounded-2xl border border-emerald-200/80 bg-emerald-50/90 px-4 py-3 text-sm font-medium text-emerald-700">
                                         {status}
                                     </div>
                                 )}
@@ -91,11 +103,11 @@ export default function Login({
                                 <Form
                                     {...store.form()}
                                     resetOnSuccess={['password']}
-                                    className="space-y-5"
+                                    className="mt-6 space-y-5"
                                 >
                                     {({ processing, errors }) => (
                                         <>
-                                            <div className="grid gap-4">
+                                            <div className="grid gap-4 rounded-[26px] border border-[#ebe1d8] bg-white/75 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] sm:p-5">
                                                 <div className="grid gap-2">
                                                     <Label
                                                         htmlFor="email"
@@ -112,12 +124,12 @@ export default function Login({
                                                         tabIndex={1}
                                                         autoComplete="email"
                                                         placeholder="johndoe@gmail.com"
-                                                        className="h-12 rounded-xl border-[#e7e3dd] bg-[#fcfbf9] px-4 text-sm shadow-none placeholder:text-[#b0a79e] focus-visible:ring-black/20"
+                                                        className="h-12 rounded-2xl border-[#e7ddd2] bg-[#fcfaf7] px-4 text-sm shadow-none placeholder:text-[#b0a79e] focus-visible:ring-black/20"
                                                     />
                                                     <InputError
                                                         message={errors.email}
                                                         as="span"
-                                                        className="block"
+                                                        className="block pl-1 text-[0.82rem]"
                                                     />
                                                 </div>
 
@@ -135,18 +147,18 @@ export default function Login({
                                                         tabIndex={2}
                                                         autoComplete="current-password"
                                                         placeholder="minimum 8 character"
-                                                        className="h-12 rounded-xl border-[#e7e3dd] bg-[#fcfbf9] px-4 text-sm shadow-none placeholder:text-[#b0a79e] focus-visible:ring-black/20"
+                                                        className="h-12 rounded-2xl border-[#e7ddd2] bg-[#fcfaf7] px-4 text-sm shadow-none placeholder:text-[#b0a79e] focus-visible:ring-black/20"
                                                     />
                                                     <InputError
                                                         message={
                                                             errors.password
                                                         }
                                                         as="span"
-                                                        className="block"
+                                                        className="block pl-1 text-[0.82rem]"
                                                     />
                                                 </div>
 
-                                                <div className="flex items-center justify-between gap-4">
+                                                <div className="flex items-center justify-between gap-4 pt-1">
                                                     <div className="flex items-center space-x-3">
                                                         <Checkbox
                                                             id="remember"
@@ -174,7 +186,7 @@ export default function Login({
 
                                                 <Button
                                                     type="submit"
-                                                    className="mt-2 h-12 w-full rounded-xl bg-black text-sm font-medium text-white hover:bg-black/90"
+                                                    className="mt-2 h-12 w-full rounded-2xl bg-[linear-gradient(135deg,#171717_0%,#353535_100%)] text-sm font-medium text-white shadow-[0_14px_30px_rgba(23,23,23,0.18)] hover:opacity-95"
                                                     tabIndex={4}
                                                     disabled={processing}
                                                     data-test="login-button"
@@ -183,10 +195,21 @@ export default function Login({
                                                     Sign In
                                                 </Button>
                                             </div>
-
                                         </>
                                     )}
                                 </Form>
+
+                                <div className="mt-5 flex flex-wrap gap-2 text-xs text-[#7d6b5f]">
+                                    <span className="rounded-full border border-[#eadfd4] bg-white/80 px-3 py-1.5">
+                                        Admin dashboard
+                                    </span>
+                                    <span className="rounded-full border border-[#eadfd4] bg-white/80 px-3 py-1.5">
+                                        Permission-aware access
+                                    </span>
+                                    <span className="rounded-full border border-[#eadfd4] bg-white/80 px-3 py-1.5">
+                                        Session protected
+                                    </span>
+                                </div>
                             </div>
                         </section>
 
