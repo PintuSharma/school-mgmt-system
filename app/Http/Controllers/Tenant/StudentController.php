@@ -39,6 +39,8 @@ class StudentController extends Controller
         $search = $this->cleanString($request->string('search')->toString());
         $className = $this->cleanString($request->string('class_name')->toString());
         $section = $this->cleanString($request->string('section')->toString());
+        $sort = $this->normalizeStudentSort($request->string('sort')->toString());
+        $direction = $this->normalizeSortDirection($request->string('direction')->toString());
         $hasActiveFilters = $search !== null || $className !== null || $section !== null;
 
         $students = Student::query()
@@ -61,7 +63,7 @@ class StudentController extends Controller
                         ->orWhere('apaar_id', 'like', "%{$search}%");
                 });
             })
-            ->tap(fn (Builder $query) => $this->applyClassWiseOrdering($query))
+            ->tap(fn (Builder $query) => $this->applyStudentOrdering($query, $sort, $direction))
             ->paginate(100)
             ->withQueryString()
             ->through(fn (Student $student) => $this->studentPayload($student));
@@ -78,6 +80,8 @@ class StudentController extends Controller
                 'search' => $search ?? '',
                 'class_name' => $className ?? '',
                 'section' => $section ?? '',
+                'sort' => $sort,
+                'direction' => $direction,
                 'has_active_filters' => $hasActiveFilters,
             ],
             'class_options' => $this->classFilterOptions(),
@@ -1030,20 +1034,99 @@ class StudentController extends Controller
         return max(0, (int) round((float) $cleaned));
     }
 
-    protected function applyClassWiseOrdering(Builder $query): void
+    protected function applyClassWiseOrdering(Builder $query, string $direction = 'asc'): void
     {
+        $direction = $direction === 'desc' ? 'desc' : 'asc';
+
         $query
             ->orderByRaw(
                 "CASE
                     WHEN COALESCE(NULLIF(classes.grade_en, ''), NULLIF(classes.name_en, ''), NULLIF(classes.grade, ''), classes.name) REGEXP '^[0-9]+'
                         THEN CAST(COALESCE(NULLIF(classes.grade_en, ''), NULLIF(classes.name_en, ''), NULLIF(classes.grade, ''), classes.name) AS UNSIGNED)
                     ELSE 999
-                END"
+                END {$direction}"
             )
-            ->orderByRaw("COALESCE(NULLIF(classes.grade_en, ''), NULLIF(classes.name_en, ''), NULLIF(classes.grade, ''), classes.name)")
-            ->orderBy('classes.section')
-            ->orderBy('students.first_name')
-            ->orderBy('students.last_name');
+            ->orderByRaw("COALESCE(NULLIF(classes.grade_en, ''), NULLIF(classes.name_en, ''), NULLIF(classes.grade, ''), classes.name) {$direction}")
+            ->orderBy('classes.section', $direction)
+            ->orderBy('students.first_name', $direction)
+            ->orderBy('students.last_name', $direction);
+    }
+
+    protected function applyStudentOrdering(Builder $query, string $sort, string $direction): void
+    {
+        $direction = $direction === 'desc' ? 'desc' : 'asc';
+
+        switch ($sort) {
+            case 'name':
+                $query
+                    ->orderBy('students.first_name', $direction)
+                    ->orderBy('students.last_name', $direction);
+                break;
+            case 'email':
+                $query->orderBy('students.email', $direction);
+                break;
+            case 'admission_number':
+                $this->applyAdmissionNumberOrdering($query, $direction);
+                break;
+            case 'gender':
+                $query->orderBy('students.gender', $direction);
+                break;
+            case 'date_of_birth':
+                $query->orderBy('students.date_of_birth', $direction);
+                break;
+            case 'is_active':
+                $query
+                    ->orderBy('students.is_active', $direction)
+                    ->orderBy('students.first_name')
+                    ->orderBy('students.last_name');
+                break;
+            case 'class_name':
+            default:
+                $this->applyClassWiseOrdering($query, $direction);
+                break;
+        }
+    }
+
+    protected function normalizeStudentSort(?string $sort): string
+    {
+        return in_array($sort, [
+            'name',
+            'email',
+            'class_name',
+            'admission_number',
+            'gender',
+            'date_of_birth',
+            'is_active',
+        ], true) ? $sort : 'class_name';
+    }
+
+    protected function normalizeSortDirection(?string $direction): string
+    {
+        return $direction === 'desc' ? 'desc' : 'asc';
+    }
+
+    protected function applyAdmissionNumberOrdering(Builder $query, string $direction = 'asc'): void
+    {
+        $direction = $direction === 'desc' ? 'desc' : 'asc';
+
+        $query
+            ->orderByRaw(
+                "CASE
+                    WHEN students.admission_number REGEXP '^[0-9]+$' THEN 0
+                    WHEN students.admission_number IS NULL OR students.admission_number = '' THEN 2
+                    ELSE 1
+                END asc"
+            )
+            ->orderByRaw(
+                "CASE
+                    WHEN students.admission_number REGEXP '^[0-9]+$'
+                        THEN CAST(students.admission_number AS UNSIGNED)
+                    ELSE NULL
+                END {$direction}"
+            )
+            ->orderBy('students.admission_number', $direction)
+            ->orderBy('students.first_name', 'asc')
+            ->orderBy('students.last_name', 'asc');
     }
 
     /**

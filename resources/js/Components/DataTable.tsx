@@ -2,6 +2,7 @@ import React from 'react';
 
 type Column<T> = {
     label: string;
+    header?: React.ReactNode;
     key: keyof T | string;
     render?: (row: T) => React.ReactNode;
 };
@@ -58,7 +59,7 @@ export default function DataTable<T extends Record<string, unknown>>({
                                     key={String(column.key)}
                                     className="px-4 py-4 text-left text-[11px] font-bold tracking-[0.2em] text-[var(--dashboard-muted)] uppercase sm:px-5"
                                 >
-                                    {column.label}
+                                    {column.header ?? column.label}
                                 </th>
                             ))}
                         </tr>

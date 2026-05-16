@@ -4,7 +4,7 @@ import TenantLayout from '@/Layouts/TenantLayout';
 import InputError from '@/components/input-error';
 import { Spinner as CircleLoader } from '@/components/ui/spinner';
 import { Link, router, useForm } from '@inertiajs/react';
-import { FileSpreadsheet, IdCard, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronsUpDown, FileSpreadsheet, IdCard, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import React from 'react';
 
 type Student = {
@@ -25,6 +25,17 @@ type FilterOption = {
     value: string;
     label: string;
 };
+
+type SortKey =
+    | 'name'
+    | 'email'
+    | 'class_name'
+    | 'admission_number'
+    | 'gender'
+    | 'date_of_birth'
+    | 'is_active';
+
+type SortDirection = 'asc' | 'desc';
 
 type StudentsProps = {
     students: {
@@ -47,6 +58,8 @@ type StudentsProps = {
         search: string;
         class_name: string;
         section: string;
+        sort: SortKey;
+        direction: SortDirection;
         has_active_filters: boolean;
     };
     class_options: FilterOption[];
@@ -94,39 +107,48 @@ export default function StudentIndex({
         });
     }, [class_options]);
 
-    const sortedStudents = React.useMemo(() => {
-        return [...students.data].sort((a, b) => {
-            // Extract numeric class (e.g., "Class 1" -> 1)
-            const getClassNumber = (className: string | null) => {
-                if (!className) return 999;
-                const match = className.match(/\d+/);
-                return match ? parseInt(match[0], 10) : 999;
-            };
-
-            const classA = getClassNumber(a.class_name);
-            const classB = getClassNumber(b.class_name);
-
-            // Sort by class number first
-            if (classA !== classB) {
-                return classA - classB;
-            }
-
-            // If same class, sort by name alphabetically
-            return a.name.localeCompare(b.name);
-        });
-    }, [students.data]);
-
     const tableRows = React.useMemo(() => {
         const startNumber = students.from ?? 1;
 
-        return sortedStudents.map((student, index) => ({
+        return students.data.map((student, index) => ({
             ...student,
             serial_number: startNumber + index,
         }));
-    }, [sortedStudents, students.from]);
+    }, [students.data, students.from]);
 
     const applyFilters = () => {
         const payload: Record<string, string> = {};
+
+        if (className.trim()) {
+            payload.class_name = className.trim();
+        }
+
+        if (section.trim()) {
+            payload.section = section.trim();
+        }
+
+        if (search.trim()) {
+            payload.search = search.trim();
+        }
+
+        payload.sort = filters.sort;
+        payload.direction = filters.direction;
+
+        router.get(window.location.pathname, payload, {
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+        });
+    };
+
+    const toggleSort = (key: SortKey) => {
+        const direction =
+            filters.sort === key && filters.direction === 'asc' ? 'desc' : 'asc';
+
+        const payload: Record<string, string> = {
+            sort: key,
+            direction,
+        };
 
         if (className.trim()) {
             payload.class_name = className.trim();
@@ -146,6 +168,29 @@ export default function StudentIndex({
             replace: true,
         });
     };
+
+    const sortIcon = (key: SortKey) => {
+        if (filters.sort !== key) {
+            return <ChevronsUpDown className="size-3.5" strokeWidth={2} />;
+        }
+
+        return filters.direction === 'asc' ? (
+            <ArrowUp className="size-3.5" strokeWidth={2} />
+        ) : (
+            <ArrowDown className="size-3.5" strokeWidth={2} />
+        );
+    };
+
+    const sortableHeader = (label: string, key: SortKey) => (
+        <button
+            type="button"
+            onClick={() => toggleSort(key)}
+            className="inline-flex items-center gap-1.5 rounded-md text-left text-[11px] font-bold tracking-[0.2em] text-[var(--dashboard-muted)] uppercase transition hover:text-[var(--dashboard-heading)]"
+        >
+            <span>{label}</span>
+            {sortIcon(key)}
+        </button>
+    );
 
     return (
         <div className="space-y-6">
@@ -363,10 +408,19 @@ export default function StudentIndex({
                                 render: (student: Student & { serial_number: number }) =>
                                     student.serial_number,
                             },
-                            { label: 'Student', key: 'name' },
-                            { label: 'Email', key: 'email' },
+                            {
+                                label: 'Student',
+                                header: sortableHeader('Student', 'name'),
+                                key: 'name',
+                            },
+                            {
+                                label: 'Email',
+                                header: sortableHeader('Email', 'email'),
+                                key: 'email',
+                            },
                             {
                                 label: 'Class',
+                                header: sortableHeader('Class', 'class_name'),
                                 key: 'class_name',
                                 render: (student: Student) =>
                                     [student.class_name, student.section]
@@ -375,19 +429,26 @@ export default function StudentIndex({
                             },
                             {
                                 label: 'Adm No',
+                                header: sortableHeader('Adm No', 'admission_number'),
                                 key: 'admission_number',
                                 render: (student: Student) =>
                                     student.admission_number || 'NA',
                             },
                             {
                                 label: 'Gender',
+                                header: sortableHeader('Gender', 'gender'),
                                 key: 'gender',
                                 render: (student: Student) =>
                                     student.gender || 'NA',
                             },
-                            { label: 'DOB', key: 'date_of_birth' },
+                            {
+                                label: 'DOB',
+                                header: sortableHeader('DOB', 'date_of_birth'),
+                                key: 'date_of_birth',
+                            },
                             {
                                 label: 'Status',
+                                header: sortableHeader('Status', 'is_active'),
                                 key: 'is_active',
                                 render: (student: Student) =>
                                     student.is_active ? 'Active' : 'Inactive',
