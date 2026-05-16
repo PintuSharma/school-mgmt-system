@@ -65,7 +65,7 @@ export default function Login({
                     <div className="pointer-events-none absolute -left-16 top-20 hidden h-44 w-44 rounded-full bg-[#f1c7dc]/40 blur-3xl animate-pulse sm:block" />
                     <div className="pointer-events-none absolute bottom-16 right-10 hidden h-56 w-56 rounded-full bg-[#d6d0ff]/35 blur-3xl animate-pulse sm:block" />
 
-                    <div className="grid h-full w-full overflow-hidden xl:grid-cols-[minmax(0,0.95fr)_minmax(420px,1.05fr)]">
+                    <div className="grid h-full w-full xl:grid-cols-[minmax(0,0.95fr)_minmax(420px,1.05fr)]">
                         <section className="relative flex h-full items-center justify-center bg-[linear-gradient(180deg,rgba(255,255,255,0.96)_0%,rgba(250,247,243,0.92)_100%)] px-3 py-4 sm:px-6 md:px-10 md:py-8 xl:border-r xl:border-black/6 xl:px-16 xl:py-10">
                             <div className="w-full max-w-md rounded-[28px] border border-black/6 bg-white/72 p-4 shadow-[0_18px_50px_rgba(17,17,17,0.05)] backdrop-blur sm:max-w-lg sm:p-6 md:max-w-xl md:p-8 xl:max-w-md">
                                 <Link
@@ -123,15 +123,7 @@ export default function Login({
                                 >
                                     {({ processing, errors }) => (
                                         <>
-                                            <InputError
-                                                message={
-                                                    errors.email ||
-                                                    errors.password
-                                                }
-                                                className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
-                                            />
-
-                                            <div className="grid gap-5">
+                                            <div className="grid gap-4">
                                                 <div className="grid gap-2">
                                                     <Label
                                                         htmlFor="email"
@@ -152,6 +144,8 @@ export default function Login({
                                                     />
                                                     <InputError
                                                         message={errors.email}
+                                                        as="span"
+                                                        className="block"
                                                     />
                                                 </div>
 
@@ -175,6 +169,8 @@ export default function Login({
                                                         message={
                                                             errors.password
                                                         }
+                                                        as="span"
+                                                        className="block"
                                                     />
                                                 </div>
 
