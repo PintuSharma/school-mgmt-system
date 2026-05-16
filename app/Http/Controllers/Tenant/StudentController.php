@@ -209,7 +209,9 @@ class StudentController extends Controller
 
         $created = 0;
         $updated = 0;
+        $softDeleted = 0;
         $skipped = [];
+        $importSrnos = [];
 
         foreach ($rows as $row) {
             $validator = Validator::make($row, $this->importRules());
@@ -222,10 +224,14 @@ class StudentController extends Controller
             DB::transaction(function () use ($row, &$created, &$updated): void {
                 $payload = $this->normalizeStudentPayload($row);
                 $userPayload = $this->normalizeImportedUserPayload($row, $payload);
-                $existing = Student::query()->firstWhere('admission_number', $payload['admission_number']);
+                $existing = Student::withTrashed()->firstWhere('admission_number', $payload['admission_number']);
                 $existingUser = null;
 
                 if ($existing) {
+                    if ($existing->trashed()) {
+                        $existing->restore();
+                    }
+
                     $existingUser = $this->resolveImportedUser($existing, $payload);
                     $existing->update($payload);
                     $userPayload['student_id'] = $existing->id;
@@ -243,16 +249,43 @@ class StudentController extends Controller
                 $this->syncImportedUserAccount(null, $userPayload);
                 $created++;
             });
+
+            $srno = $this->cleanString($row['srno'] ?? null);
+
+            if ($srno !== null) {
+                $importSrnos[] = $srno;
+            }
         }
 
-        if ($created === 0 && $updated === 0) {
+        $importSrnos = array_values(array_unique($importSrnos));
+
+        if ($importSrnos !== []) {
+            $softDeleted = DB::transaction(function () use ($importSrnos): int {
+                $studentsToDelete = Student::query()
+                    ->whereNotNull('admission_number')
+                    ->whereNotIn('admission_number', $importSrnos)
+                    ->get();
+
+                foreach ($studentsToDelete as $student) {
+                    $student->forceFill([
+                        'is_active' => false,
+                    ])->save();
+
+                    $student->delete();
+                }
+
+                return $studentsToDelete->count();
+            });
+        }
+
+        if ($created === 0 && $updated === 0 && $softDeleted === 0) {
             return Redirect::route('tenant.students.index')->with(
                 'error',
                 'No student records were imported. Skipped '.count($skipped).' row(s): '.implode(', ', array_slice($skipped, 0, 5)),
             );
         }
 
-        $summary = "Import complete: {$created} created, {$updated} updated.";
+        $summary = "Import complete: {$created} created, {$updated} updated, {$softDeleted} soft deleted.";
 
         if ($skipped !== []) {
             $summary .= ' Skipped '.count($skipped).' row(s): '.implode(', ', array_slice($skipped, 0, 5));
