@@ -166,7 +166,7 @@ export default function ThemeShell({
                             </div>
                         </Link>
 
-                        <div className="hidden min-w-0 flex-1 md:flex md:justify-center">
+                        <div className="hidden min-w-0 flex-1 lg:flex lg:justify-center">
                             <div className="w-full max-w-7xl min-w-0">
                                 <Navigation
                                     page={page}
@@ -180,7 +180,7 @@ export default function ThemeShell({
                             </div>
                         </div>
 
-                        <div className="hidden flex-shrink-0 items-center md:flex">
+                        <div className="hidden flex-shrink-0 items-center lg:flex">
                             <Navigation
                                 page={page}
                                 authenticated={authenticated}
@@ -195,7 +195,7 @@ export default function ThemeShell({
                         <button
                             type="button"
                             className={cn(
-                                'rounded-lg border border-black/10 p-2 hover:bg-slate-50 md:hidden',
+                                'rounded-lg border border-black/10 p-2 hover:bg-slate-50 lg:hidden',
                                 config?.mobileMenuButtonClassName,
                             )}
                             onClick={() => setMenuOpen((value) => !value)}
@@ -226,10 +226,11 @@ export default function ThemeShell({
                         </section>
                         <section className="relative overflow-hidden">
                             <div
-                                className="school-home-spotlight mx-auto w-full max-w-7xl gap-7 px-3 py-12 sm:px-5 md:grid md:grid-cols-[1.1fr_0.9fr] md:items-stretch"
+                                className="school-home-spotlight mx-auto w-full max-w-7xl gap-7 px-3 py-10 sm:px-5 sm:py-12 md:grid md:grid-cols-[1.1fr_0.9fr] md:items-stretch"
                                 style={
                                     {
-                                        '--school-primary': school.theme.primary,
+                                        '--school-primary':
+                                            school.theme.primary,
                                         '--school-secondary':
                                             school.theme.secondary,
                                         '--school-accent': school.theme.accent,
@@ -245,7 +246,7 @@ export default function ThemeShell({
                                             <Card
                                                 key={item.label}
                                                 className={cn(
-                                                    'school-home-stat-card rounded-[28px] border-white/70 bg-white/90 px-4 py-4 shadow-sm sm:px-5 sm:py-5 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4',
+                                                    'school-home-stat-card rounded-[28px] border-white/70 bg-white/90 px-4 py-4 shadow-sm motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 sm:px-5 sm:py-5',
                                                     config?.statCardClassName,
                                                 )}
                                                 style={
@@ -282,7 +283,7 @@ export default function ThemeShell({
 
                                     {(sections.highlights.length > 0 ||
                                         sections.programs.length > 0) && (
-                                        <Card className="school-home-feature-card mt-5 overflow-hidden rounded-[32px] border-white/70 bg-white/88 px-5 py-5 shadow-sm sm:px-6 sm:py-6 motion-safe:animate-in motion-safe:duration-700 motion-safe:fade-in motion-safe:slide-in-from-left-5">
+                                        <Card className="school-home-feature-card mt-5 overflow-hidden rounded-[28px] border-white/70 bg-white/88 px-4 py-4 shadow-sm motion-safe:animate-in motion-safe:duration-700 motion-safe:slide-in-from-left-5 motion-safe:fade-in sm:rounded-[32px] sm:px-6 sm:py-6">
                                             <div className="school-home-feature-glow" />
                                             <div className="school-home-feature-grid relative z-10 grid gap-5 lg:grid-cols-[minmax(0,1.12fr)_minmax(260px,0.88fr)] lg:items-start">
                                                 <div>
@@ -293,7 +294,7 @@ export default function ThemeShell({
                                                             'परिवार हमें क्यों चुनते हैं',
                                                         )}
                                                     </div>
-                                                    <h3 className="mt-3 max-w-xl text-[1.75rem] leading-tight font-semibold tracking-[-0.04em] text-slate-950 sm:text-[2rem]">
+                                                    <h3 className="mt-3 max-w-xl text-[1.5rem] leading-tight font-semibold tracking-[-0.04em] text-slate-950 sm:text-[2rem]">
                                                         {translateWebsiteText(
                                                             language,
                                                             'A warmer first impression with a stronger school identity.',
@@ -331,7 +332,8 @@ export default function ThemeShell({
                                                     </div>
                                                 </div>
 
-                                                {sections.programs.length > 0 && (
+                                                {sections.programs.length >
+                                                    0 && (
                                                     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
                                                         {sections.programs
                                                             .slice(0, 2)
@@ -363,7 +365,7 @@ export default function ThemeShell({
 
                                 <Card
                                     className={cn(
-                                        'school-home-profile-card mt-6 overflow-hidden rounded-[32px] border-white/70 bg-white/92 p-0 shadow-xl md:mt-0 md:h-full md:max-w-[29rem] md:justify-self-end motion-safe:animate-in motion-safe:duration-700 motion-safe:fade-in motion-safe:slide-in-from-right-6',
+                                        'school-home-profile-card mt-6 overflow-hidden rounded-[28px] border-white/70 bg-white/92 p-0 shadow-xl motion-safe:animate-in motion-safe:duration-700 motion-safe:fade-in motion-safe:slide-in-from-right-6 sm:rounded-[32px] md:mt-0 md:h-full md:max-w-[29rem] md:justify-self-end',
                                         config?.heroInfoCardClassName,
                                     )}
                                 >
@@ -496,7 +498,7 @@ export default function ThemeShell({
                     </>
                 ) : hidePageHero ? null : (
                     <section className="relative overflow-hidden">
-                        <div className="mx-auto w-full max-w-7xl gap-10 px-3 py-12 sm:px-5 md:grid md:grid-cols-[1.15fr_0.85fr] md:py-18">
+                        <div className="mx-auto w-full max-w-7xl gap-8 px-3 py-10 sm:px-5 sm:py-12 md:grid md:grid-cols-[1.15fr_0.85fr] md:gap-10 md:py-18">
                             <div>
                                 <div
                                     className={cn(
@@ -514,7 +516,7 @@ export default function ThemeShell({
                                 </div>
                                 <h1
                                     className={cn(
-                                        'mt-6 max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl sm:text-5xl',
+                                        'mt-6 max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl',
                                         config?.titleClassName,
                                     )}
                                 >
@@ -697,8 +699,9 @@ export default function ThemeShell({
                                             Latest Announcements
                                         </div>
                                         <div className="mt-4 space-y-3">
-                                            {sections.announcements.slice(0, 2).map(
-                                                (item) => (
+                                            {sections.announcements
+                                                .slice(0, 2)
+                                                .map((item) => (
                                                     <div
                                                         key={item}
                                                         className={cn(
@@ -726,8 +729,7 @@ export default function ThemeShell({
                                                             {item}
                                                         </span>
                                                     </div>
-                                                ),
-                                            )}
+                                                ))}
                                         </div>
                                     </div>
                                 </div>
@@ -807,7 +809,7 @@ export default function ThemeShell({
                                             }
                                         }
                                     >
-                                    <Link href={admissionsHref}>
+                                        <Link href={admissionsHref}>
                                             {translateWebsiteText(
                                                 language,
                                                 'View Admissions',
@@ -1067,8 +1069,8 @@ function DefaultThemeNavigation({
                     style={{
                         background: 'linear-gradient(135deg, #0f766e, #f59e0b)',
                     }}
-                    >
-                        <Link href={authenticated ? links.dashboard : links.login}>
+                >
+                    <Link href={authenticated ? links.dashboard : links.login}>
                         {authenticated
                             ? translatePortalLabel(language, true)
                             : translateLoginLabel(language)}

@@ -194,7 +194,8 @@ export default function ThemeHomeHero({
                 className="absolute inset-0"
                 style={
                     config?.accentOverlayStyle ?? {
-                        background: 'linear-gradient(90deg, rgba(255,145,0,0.72) 0%, rgba(242,105,32,0.56) 45%, rgba(220,76,43,0.5) 100%)',
+                        background:
+                            'linear-gradient(90deg, rgba(255,145,0,0.72) 0%, rgba(242,105,32,0.56) 45%, rgba(220,76,43,0.5) 100%)',
                     }
                 }
             />
@@ -258,20 +259,20 @@ export default function ThemeHomeHero({
                 )}
                 style={config?.cornerGlowStyle}
             />
-            <div className="relative z-10 mx-auto max-w-7xl px-6 py-14 md:px-8 md:py-16 lg:min-h-[580px] lg:px-16">
-                <div className="flex min-h-[440px] items-center">
-                    <div className="grid w-full gap-12 lg:grid-cols-[minmax(0,1.1fr)_360px] lg:items-center">
+            <div className="relative z-10 mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 md:px-8 md:py-16 lg:min-h-[580px] lg:px-16">
+                <div className="flex min-h-[auto] items-center sm:min-h-[440px]">
+                    <div className="grid w-full gap-8 sm:gap-10 lg:grid-cols-[minmax(0,1.1fr)_360px] lg:items-center lg:gap-12">
                         <div className="max-w-3xl">
                             <div
                                 className={cn(
-                                    'inline-flex items-center gap-3 rounded-full bg-white px-4 py-3 text-sm font-semibold tracking-[0.16em] text-[#d9541e] uppercase shadow-lg',
+                                    'inline-flex max-w-full flex-wrap items-center gap-2 rounded-full bg-white px-3 py-2.5 text-[11px] font-semibold tracking-[0.14em] text-[#d9541e] uppercase shadow-lg sm:gap-3 sm:px-4 sm:py-3 sm:text-sm sm:tracking-[0.16em]',
                                     config?.badgeClassName,
                                 )}
                                 style={config?.badgeStyle}
                             >
                                 <span
                                     className={cn(
-                                        'inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#f59f7b] text-sm',
+                                        'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#f59f7b] text-xs sm:h-8 sm:w-8 sm:text-sm',
                                         config?.badgeIconClassName,
                                     )}
                                     style={config?.badgeIconStyle}
@@ -282,7 +283,7 @@ export default function ThemeHomeHero({
                             </div>
                             <h1
                                 className={cn(
-                                    'mt-7 max-w-3xl text-4xl leading-[0.95] font-black tracking-tight text-white uppercase sm:text-5xl lg:text-[4.6rem]',
+                                    'mt-6 max-w-3xl text-[2rem] leading-[0.98] font-black tracking-tight text-white uppercase sm:mt-7 sm:text-5xl lg:text-[4.6rem]',
                                     config?.titleClassName,
                                 )}
                             >
@@ -316,7 +317,7 @@ export default function ThemeHomeHero({
                             ) : (
                                 <p
                                     className={cn(
-                                        'mt-5 max-w-2xl text-lg leading-8 text-white/88 sm:text-[1.32rem]',
+                                        'mt-5 max-w-2xl text-base leading-7 text-white/88 sm:text-[1.32rem] sm:leading-8',
                                         config?.descriptionClassName,
                                     )}
                                 >
@@ -325,12 +326,12 @@ export default function ThemeHomeHero({
                                 </p>
                             )}
 
-                            <div className="mt-10 flex flex-col gap-4 sm:flex-row">
+                            <div className="mt-8 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:gap-4">
                                 <Button
                                     asChild
                                     size="lg"
                                     className={cn(
-                                        'h-14 rounded-full border-0 bg-white px-8 text-sm font-semibold tracking-[0.22em] text-[#da5a23] uppercase shadow-xl hover:bg-white/95',
+                                        'h-12 w-full rounded-full border-0 bg-white px-6 text-sm font-semibold tracking-[0.18em] text-[#da5a23] uppercase shadow-xl hover:bg-white/95 sm:h-14 sm:w-auto sm:px-8 sm:tracking-[0.22em]',
                                         config?.primaryButtonClassName,
                                     )}
                                     style={config?.primaryButtonStyle}
@@ -352,7 +353,7 @@ export default function ThemeHomeHero({
                                     variant="outline"
                                     size="lg"
                                     className={cn(
-                                        'h-14 rounded-full border-white/70 bg-transparent px-8 text-sm font-semibold tracking-[0.22em] text-white uppercase hover:bg-white/10',
+                                        'h-12 w-full rounded-full border-white/70 bg-transparent px-6 text-sm font-semibold tracking-[0.18em] text-white uppercase hover:bg-white/10 sm:h-14 sm:w-auto sm:px-8 sm:tracking-[0.22em]',
                                         config?.secondaryButtonClassName,
                                     )}
                                 >
@@ -369,13 +370,13 @@ export default function ThemeHomeHero({
 
                             <div
                                 className={cn(
-                                    'mt-10 flex flex-wrap items-center gap-4 text-white/75',
+                                    'mt-8 flex flex-wrap items-center gap-3 text-white/75 sm:mt-10 sm:gap-4',
                                     config?.metaWrapClassName,
                                 )}
                             >
                                 <div
                                     className={cn(
-                                        'text-sm font-semibold tracking-[0.24em] uppercase',
+                                        'text-xs font-semibold tracking-[0.18em] uppercase sm:text-sm sm:tracking-[0.24em]',
                                         config?.metaPillClassName,
                                     )}
                                 >
@@ -383,7 +384,7 @@ export default function ThemeHomeHero({
                                 </div>
                                 <div
                                     className={cn(
-                                        'text-sm font-semibold tracking-[0.24em] uppercase',
+                                        'text-xs font-semibold tracking-[0.18em] uppercase sm:text-sm sm:tracking-[0.24em]',
                                         config?.metaPillClassName,
                                     )}
                                 >
@@ -391,7 +392,7 @@ export default function ThemeHomeHero({
                                 </div>
                                 <div
                                     className={cn(
-                                        'rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold tracking-[0.24em] text-white/90 uppercase backdrop-blur',
+                                        'rounded-full border border-white/20 bg-white/10 px-3 py-2 text-[11px] font-semibold tracking-[0.18em] text-white/90 uppercase backdrop-blur sm:px-4 sm:text-xs sm:tracking-[0.24em]',
                                         config?.metaPillClassName,
                                     )}
                                 >
@@ -401,7 +402,7 @@ export default function ThemeHomeHero({
                         </div>
                         <div
                             className={cn(
-                                'relative mx-auto w-full max-w-[360px]',
+                                'relative mx-auto w-full max-w-[280px] sm:max-w-[320px] lg:max-w-[360px]',
                                 config?.mediaWrapClassName,
                             )}
                         >
@@ -509,14 +510,14 @@ export default function ThemeHomeHero({
                                             className="h-2.5 w-10 rounded-full border-0 transition"
                                             style={
                                                 isActiveImage
-                                                    ? config?.imageDotActiveStyle ?? {
+                                                    ? (config?.imageDotActiveStyle ?? {
                                                           backgroundColor:
                                                               '#ffffff',
-                                                      }
-                                                    : config?.imageDotInactiveStyle ?? {
+                                                      })
+                                                    : (config?.imageDotInactiveStyle ?? {
                                                           backgroundColor:
                                                               'rgba(255,255,255,0.35)',
-                                                      }
+                                                      })
                                             }
                                             onClick={() =>
                                                 setActiveImageIndex(imageIndex)
