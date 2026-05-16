@@ -1037,17 +1037,46 @@ class StudentController extends Controller
     protected function applyClassWiseOrdering(Builder $query, string $direction = 'asc'): void
     {
         $direction = $direction === 'desc' ? 'desc' : 'asc';
+        $classLabel = "COALESCE(NULLIF(classes.grade_en, ''), NULLIF(classes.name_en, ''), NULLIF(classes.grade, ''), classes.name)";
+        $sectionLabel = "COALESCE(NULLIF(classes.section_en, ''), classes.section)";
 
         $query
             ->orderByRaw(
                 "CASE
-                    WHEN COALESCE(NULLIF(classes.grade_en, ''), NULLIF(classes.name_en, ''), NULLIF(classes.grade, ''), classes.name) REGEXP '^[0-9]+'
-                        THEN CAST(COALESCE(NULLIF(classes.grade_en, ''), NULLIF(classes.name_en, ''), NULLIF(classes.grade, ''), classes.name) AS UNSIGNED)
-                    ELSE 999
+                    WHEN {$classLabel} REGEXP '^[0-9]+'
+                        THEN 0
+                    WHEN {$classLabel} IS NULL
+                        OR {$classLabel} = ''
+                        THEN 2
+                    ELSE 1
+                END asc"
+            )
+            ->orderByRaw(
+                "CASE
+                    WHEN {$classLabel} REGEXP '^[0-9]+'
+                        THEN CAST({$classLabel} AS UNSIGNED)
+                    ELSE NULL
                 END {$direction}"
             )
-            ->orderByRaw("COALESCE(NULLIF(classes.grade_en, ''), NULLIF(classes.name_en, ''), NULLIF(classes.grade, ''), classes.name) {$direction}")
-            ->orderBy('classes.section', $direction)
+            ->orderByRaw("{$classLabel} {$direction}")
+            ->orderByRaw(
+                "CASE
+                    WHEN {$sectionLabel} REGEXP '^[0-9]+'
+                        THEN 0
+                    WHEN {$sectionLabel} IS NULL
+                        OR {$sectionLabel} = ''
+                        THEN 2
+                    ELSE 1
+                END asc"
+            )
+            ->orderByRaw(
+                "CASE
+                    WHEN {$sectionLabel} REGEXP '^[0-9]+'
+                        THEN CAST({$sectionLabel} AS UNSIGNED)
+                    ELSE NULL
+                END {$direction}"
+            )
+            ->orderByRaw("{$sectionLabel} {$direction}")
             ->orderBy('students.first_name', $direction)
             ->orderBy('students.last_name', $direction);
     }
