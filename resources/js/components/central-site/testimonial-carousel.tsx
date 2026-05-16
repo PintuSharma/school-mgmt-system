@@ -61,7 +61,7 @@ export default function TestimonialCarousel({
                 <div className="central-section-kicker text-orange-300">
                     Trusted by schools
                 </div>
-                <h2 className="mt-4 font-[Sora] text-3xl font-semibold tracking-tight">
+                <h2 className="mt-4 font-[Sora] text-2xl font-semibold tracking-tight sm:text-3xl">
                     What schools say after using School MS.
                 </h2>
                 <p className="mt-4 text-sm leading-7 text-white/78">
@@ -133,7 +133,7 @@ export default function TestimonialCarousel({
 
             <CentralCard className="central-panel overflow-hidden border border-white/70 bg-white/88 shadow-[0_26px_64px_rgba(15,23,42,0.12)]">
                 <div className="flex flex-wrap items-start justify-between gap-5">
-                    <div className="flex items-center gap-4">
+                    <div className="flex min-w-0 items-center gap-4">
                         {activeTestimonial.schoolLogoUrl ? (
                             <img
                                 src={activeTestimonial.schoolLogoUrl}
@@ -146,8 +146,8 @@ export default function TestimonialCarousel({
                             </div>
                         )}
 
-                        <div>
-                            <div className="font-[Sora] text-xl font-semibold text-slate-950">
+                        <div className="min-w-0">
+                            <div className="font-[Sora] text-lg font-semibold text-slate-950 sm:text-xl">
                                 {activeTestimonial.schoolName}
                             </div>
                             <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-500">
@@ -179,12 +179,12 @@ export default function TestimonialCarousel({
                 </div>
 
                 {activeTestimonial.title ? (
-                    <h3 className="mt-8 font-[Sora] text-2xl font-semibold text-slate-950">
+                    <h3 className="mt-8 font-[Sora] text-xl font-semibold text-slate-950 sm:text-2xl">
                         {activeTestimonial.title}
                     </h3>
                 ) : null}
 
-                <p className="mt-5 text-base leading-8 text-slate-600 md:text-lg">
+                <p className="mt-5 text-sm leading-7 text-slate-600 sm:text-base md:text-lg md:leading-8">
                     {activeTestimonial.review}
                 </p>
 
@@ -206,7 +206,7 @@ export default function TestimonialCarousel({
                 </div>
 
                 {testimonials.length > 1 ? (
-                    <div className="mt-8 flex items-center gap-2">
+                    <div className="mt-8 flex flex-wrap items-center gap-2">
                         {testimonials.map((testimonial, index) => (
                             <button
                                 key={testimonial.id}

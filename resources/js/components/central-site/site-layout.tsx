@@ -9,13 +9,7 @@ import {
 } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import { Head, Link } from '@inertiajs/react';
-import {
-    ArrowRight,
-    GraduationCap,
-    Menu,
-    Orbit,
-    Sparkles,
-} from 'lucide-react';
+import { ArrowRight, GraduationCap, Menu, Orbit, Sparkles } from 'lucide-react';
 import type { PropsWithChildren, ReactNode } from 'react';
 import '../../../css/custom/superadmin-frontend.css';
 import { footerGroups, siteLinks } from './site-content';
@@ -59,16 +53,16 @@ export default function SiteLayout({
             <div className="central-site-grid" />
 
             <header className="sticky top-0 z-40 border-b border-white/50 bg-white/65 backdrop-blur-xl">
-                <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 md:px-6">
-                    <Link href="/" className="flex items-center gap-3">
+                <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-5 sm:py-4 md:px-6">
+                    <Link href="/" className="flex min-w-0 items-center gap-3">
                         <span className="central-site-logo">
                             <GraduationCap className="size-5" />
                         </span>
-                        <div>
-                            <div className="font-[Sora] text-sm font-semibold tracking-[0.26em] text-slate-500 uppercase">
+                        <div className="min-w-0">
+                            <div className="truncate font-[Sora] text-[11px] font-semibold tracking-[0.22em] text-slate-500 uppercase sm:text-sm sm:tracking-[0.26em]">
                                 School MS
                             </div>
-                            <div className="font-[Sora] text-base font-semibold text-slate-950">
+                            <div className="truncate font-[Sora] text-sm font-semibold text-slate-950 sm:text-base">
                                 Superadmin Frontend
                             </div>
                         </div>
@@ -121,7 +115,7 @@ export default function SiteLayout({
                         </SheetTrigger>
                         <SheetContent
                             side="right"
-                            className="border-l-white/70 bg-white/95"
+                            className="w-[90vw] max-w-sm border-l-white/70 bg-white/95"
                         >
                             <SheetHeader>
                                 <SheetTitle className="font-[Sora] text-slate-950">
@@ -158,25 +152,25 @@ export default function SiteLayout({
             </header>
 
             <main className="relative z-10">
-                <section className="mx-auto max-w-7xl px-5 pb-6 pt-10 md:px-6 md:pb-10 md:pt-16">
+                <section className="mx-auto max-w-7xl px-4 pt-8 pb-6 sm:px-5 sm:pt-10 md:px-6 md:pt-16 md:pb-10">
                     <div className="central-fade-up">
-                        <div className="inline-flex items-center gap-2 rounded-full border border-orange-200/70 bg-white/80 px-4 py-2 text-xs font-semibold tracking-[0.28em] text-orange-600 uppercase shadow-[0_10px_30px_rgba(249,115,22,0.12)] backdrop-blur">
+                        <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-orange-200/70 bg-white/80 px-3 py-2 text-[11px] font-semibold tracking-[0.18em] text-orange-600 uppercase shadow-[0_10px_30px_rgba(249,115,22,0.12)] backdrop-blur sm:px-4 sm:text-xs sm:tracking-[0.28em]">
                             <Sparkles className="size-3.5" />
-                            {eyebrow}
+                            <span className="truncate">{eyebrow}</span>
                         </div>
                         <div className="mt-6 grid gap-8 lg:grid-cols-[1.08fr_0.92fr] lg:items-end">
                             <div>
-                                <h1 className="max-w-4xl font-[Sora] text-4xl font-semibold tracking-tight text-slate-950 md:text-6xl">
+                                <h1 className="max-w-4xl font-[Sora] text-[2.15rem] leading-tight font-semibold tracking-tight text-slate-950 sm:text-4xl md:text-6xl">
                                     {title}
                                 </h1>
-                                <p className="mt-5 max-w-2xl text-base leading-8 text-slate-600 md:text-lg">
+                                <p className="mt-5 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base md:text-lg md:leading-8">
                                     {description}
                                 </p>
                                 <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                                     <Button
                                         asChild
                                         size="lg"
-                                        className="rounded-full border-0 bg-slate-950 text-white shadow-[0_18px_40px_rgba(15,23,42,0.18)]"
+                                        className="w-full rounded-full border-0 bg-slate-950 text-white shadow-[0_18px_40px_rgba(15,23,42,0.18)] sm:w-auto"
                                     >
                                         <Link href="/school-website-request">
                                             Request Website
@@ -186,7 +180,7 @@ export default function SiteLayout({
                                         asChild
                                         size="lg"
                                         variant="outline"
-                                        className="rounded-full border-slate-300 bg-white/75"
+                                        className="w-full rounded-full border-slate-300 bg-white/75 sm:w-auto"
                                     >
                                         <Link href="/admin/login">
                                             Open Admin Login
@@ -198,13 +192,14 @@ export default function SiteLayout({
                             <div className="central-fade-up central-fade-up-delay-1">
                                 {hero ?? (
                                     <div className="central-hero-card">
-                                        <div className="flex items-center justify-between">
+                                        <div className="flex flex-wrap items-start justify-between gap-4">
                                             <div>
-                                                <div className="text-sm font-semibold tracking-[0.24em] text-slate-500 uppercase">
+                                                <div className="text-xs font-semibold tracking-[0.2em] text-slate-500 uppercase sm:text-sm sm:tracking-[0.24em]">
                                                     Central Experience
                                                 </div>
-                                                <div className="mt-3 font-[Sora] text-2xl font-semibold text-slate-950">
-                                                    Modern, animated, and ready to grow.
+                                                <div className="mt-3 font-[Sora] text-xl font-semibold text-slate-950 sm:text-2xl">
+                                                    Modern, animated, and ready
+                                                    to grow.
                                                 </div>
                                             </div>
                                             <span className="rounded-full border border-orange-200 bg-orange-50 p-3 text-orange-600">
@@ -217,7 +212,9 @@ export default function SiteLayout({
                                                     Motion
                                                 </div>
                                                 <div className="mt-3 text-lg font-semibold">
-                                                    Gradient orbs, glass surfaces, and soft reveal animations
+                                                    Gradient orbs, glass
+                                                    surfaces, and soft reveal
+                                                    animations
                                                 </div>
                                             </div>
                                             <div className="rounded-[24px] bg-[linear-gradient(145deg,#eff6ff_0%,#fff7ed_100%)] px-5 py-5 text-slate-900">
@@ -225,7 +222,8 @@ export default function SiteLayout({
                                                     Structure
                                                 </div>
                                                 <div className="mt-3 text-lg font-semibold">
-                                                    Dedicated pages for every top-level menu
+                                                    Dedicated pages for every
+                                                    top-level menu
                                                 </div>
                                             </div>
                                         </div>
@@ -240,7 +238,7 @@ export default function SiteLayout({
             </main>
 
             <footer className="relative z-10 border-t border-white/60 bg-white/70 backdrop-blur-xl">
-                <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 md:px-6 lg:grid-cols-[1.1fr_0.9fr]">
+                <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-5 md:px-6 lg:grid-cols-[1.1fr_0.9fr]">
                     <div>
                         <div className="flex items-center gap-3">
                             <span className="central-site-logo">
@@ -251,15 +249,21 @@ export default function SiteLayout({
                                     School MS Platform
                                 </div>
                                 <div className="text-sm text-slate-500">
-                                    Multi-school superadmin frontend and rollout layer
+                                    Multi-school superadmin frontend and rollout
+                                    layer
                                 </div>
                             </div>
                         </div>
                         <p className="mt-5 max-w-xl text-sm leading-7 text-slate-600">
-                            A cleaner central frontend gives schools and partners a stronger first impression while keeping the real operational power inside the platform.
+                            A cleaner central frontend gives schools and
+                            partners a stronger first impression while keeping
+                            the real operational power inside the platform.
                         </p>
                         <div className="mt-6">
-                            <Button asChild className="rounded-full bg-slate-950 text-white">
+                            <Button
+                                asChild
+                                className="w-full rounded-full bg-slate-950 text-white sm:w-auto"
+                            >
                                 <Link href="/school-website-request">
                                     Start a School Website Request
                                     <ArrowRight className="ml-2 size-4" />

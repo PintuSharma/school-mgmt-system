@@ -39,13 +39,13 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                             </span>
                         ))}
                     </div>
-                    <div className="mt-8 grid gap-4 sm:grid-cols-3">
+                    <div className="mt-6 grid gap-3 sm:mt-8 sm:grid-cols-3 sm:gap-4">
                         {props.stats.map((item) => (
                             <div
                                 key={item.label}
-                                className="rounded-[26px] border border-white/70 bg-white/85 px-5 py-5 shadow-[0_18px_44px_rgba(15,23,42,0.08)]"
+                                className="rounded-[22px] border border-white/70 bg-white/85 px-4 py-4 shadow-[0_18px_44px_rgba(15,23,42,0.08)] sm:rounded-[26px] sm:px-5 sm:py-5"
                             >
-                                <div className="font-[Sora] text-3xl font-semibold text-slate-950">
+                                <div className="font-[Sora] text-2xl font-semibold text-slate-950 sm:text-3xl">
                                     {item.value}
                                 </div>
                                 <div className="mt-2 text-sm leading-6 text-slate-500">
@@ -57,13 +57,13 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                 </div>
             }
         >
-            <section className="mx-auto max-w-7xl px-5 py-6 md:px-6 md:py-10">
+            <section className="mx-auto max-w-7xl px-4 py-6 sm:px-5 md:px-6 md:py-10">
                 <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
                     <CentralCard className="central-panel central-fade-up">
                         <div className="central-section-kicker">
                             Why this matters
                         </div>
-                        <h2 className="mt-4 font-[Sora] text-3xl font-semibold tracking-tight text-slate-950">
+                        <h2 className="mt-4 font-[Sora] text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
                             The frontend now sells the platform before the
                             dashboard has to.
                         </h2>
@@ -72,10 +72,10 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                             product faster, understand the multi-school model,
                             and move smoothly into onboarding or admin access.
                         </p>
-                        <div className="mt-8 flex flex-wrap gap-3">
+                        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                             <Button
                                 asChild
-                                className="rounded-full bg-slate-950 text-white"
+                                className="w-full rounded-full bg-slate-950 text-white sm:w-auto"
                             >
                                 <Link href="/modules">
                                     Explore Modules
@@ -85,7 +85,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                             <Button
                                 asChild
                                 variant="outline"
-                                className="rounded-full border-slate-300 bg-white/75"
+                                className="w-full rounded-full border-slate-300 bg-white/75 sm:w-auto"
                             >
                                 <Link href="/contact">
                                     Talk to the Platform
@@ -122,13 +122,13 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                 </div>
             </section>
 
-            <section className="mx-auto max-w-7xl px-5 py-6 md:px-6 md:py-10">
-                <div className="flex items-end justify-between gap-6">
+            <section className="mx-auto max-w-7xl px-4 py-6 sm:px-5 md:px-6 md:py-10">
+                <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
                     <div>
                         <div className="central-section-kicker">
                             Platform preview
                         </div>
-                        <h2 className="mt-4 font-[Sora] text-3xl font-semibold text-slate-950">
+                        <h2 className="mt-4 font-[Sora] text-2xl font-semibold text-slate-950 sm:text-3xl">
                             Key modules now introduced through a cleaner public
                             narrative.
                         </h2>
@@ -158,10 +158,19 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                         </CentralCard>
                     ))}
                 </div>
+                <div className="mt-6 lg:hidden">
+                    <Button
+                        asChild
+                        variant="outline"
+                        className="w-full rounded-full border-slate-300 bg-white/70"
+                    >
+                        <Link href="/modules">View all modules</Link>
+                    </Button>
+                </div>
             </section>
 
             {props.testimonials.length > 0 ? (
-                <section className="mx-auto max-w-7xl px-5 py-6 md:px-6 md:py-10">
+                <section className="mx-auto max-w-7xl px-4 py-6 sm:px-5 md:px-6 md:py-10">
                     <TestimonialCarousel
                         testimonials={props.testimonials}
                         summary={props.testimonialSummary}
@@ -169,13 +178,13 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                 </section>
             ) : null}
 
-            <section className="mx-auto max-w-7xl px-5 py-6 md:px-6 md:py-10">
+            <section className="mx-auto max-w-7xl px-4 py-6 sm:px-5 md:px-6 md:py-10">
                 <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
                     <CentralCard className="central-panel">
                         <div className="central-section-kicker">
                             Pricing Preview
                         </div>
-                        <h2 className="mt-4 font-[Sora] text-3xl font-semibold text-slate-950">
+                        <h2 className="mt-4 font-[Sora] text-2xl font-semibold text-slate-950 sm:text-3xl">
                             Pricing now has its own dedicated page with more
                             room to compare plans properly.
                         </h2>
@@ -197,7 +206,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                             {props.plans.map((plan, index) => (
                                 <div
                                     key={plan.slug}
-                                    className="flex min-h-[22rem] flex-col rounded-[28px] border border-white/70 bg-white/85 px-5 py-5 shadow-[0_16px_40px_rgba(15,23,42,0.08)]"
+                                    className="flex min-h-[20rem] flex-col rounded-[24px] border border-white/70 bg-white/85 px-4 py-4 shadow-[0_16px_40px_rgba(15,23,42,0.08)] sm:min-h-[22rem] sm:rounded-[28px] sm:px-5 sm:py-5"
                                 >
                                     <div className="flex items-center justify-between gap-3">
                                         <div className="font-[Sora] text-xl font-semibold text-slate-950">
@@ -215,7 +224,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                                     <div className="mt-3 text-sm leading-7 text-slate-600">
                                         {plan.description}
                                     </div>
-                                    <div className="mt-auto pt-4 flex items-center gap-2 text-sm text-slate-500">
+                                    <div className="mt-auto flex items-center gap-2 pt-4 text-sm text-slate-500">
                                         <span className="inline-flex rounded-full bg-slate-100 p-2 text-slate-700">
                                             <Rocket className="size-4" />
                                         </span>
@@ -231,7 +240,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                         <div className="mt-8">
                             <Button
                                 asChild
-                                className="rounded-full bg-slate-950 text-white"
+                                className="w-full rounded-full bg-slate-950 text-white sm:w-auto"
                             >
                                 <Link href="/pricing">
                                     View Pricing Page
@@ -245,7 +254,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                         <div className="central-section-kicker text-orange-300">
                             Pricing notes
                         </div>
-                        <h2 className="mt-4 font-[Sora] text-3xl font-semibold">
+                        <h2 className="mt-4 font-[Sora] text-2xl font-semibold sm:text-3xl">
                             Simple for launch teams, flexible enough for larger
                             rollouts.
                         </h2>
@@ -280,7 +289,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                             </p>
                             <Button
                                 asChild
-                                className="mt-5 rounded-full bg-white text-slate-950 hover:bg-white/90"
+                                className="mt-5 w-full rounded-full bg-white text-slate-950 hover:bg-white/90 sm:w-auto"
                             >
                                 <Link href="/school-website-request">
                                     Request Website
@@ -292,13 +301,13 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                 </div>
             </section>
 
-            <section className="mx-auto max-w-7xl px-5 py-8 md:px-6 md:py-12">
-                <div className="flex items-end justify-between gap-6">
+            <section className="mx-auto max-w-7xl px-4 py-8 sm:px-5 md:px-6 md:py-12">
+                <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
                     <div>
                         <div className="central-section-kicker">
                             From the blog
                         </div>
-                        <h2 className="mt-4 font-[Sora] text-3xl font-semibold text-slate-950">
+                        <h2 className="mt-4 font-[Sora] text-2xl font-semibold text-slate-950 sm:text-3xl">
                             Recent platform stories and rollout updates.
                         </h2>
                     </div>
@@ -316,6 +325,15 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                         <BlogCard key={`${post.slug}-${index}`} post={post} />
                     ))}
                 </div>
+                <div className="mt-6 lg:hidden">
+                    <Button
+                        asChild
+                        variant="outline"
+                        className="w-full rounded-full border-slate-300 bg-white/70"
+                    >
+                        <Link href="/blog">Open blog page</Link>
+                    </Button>
+                </div>
             </section>
         </SiteLayout>
     );
@@ -325,14 +343,14 @@ function BlogCard({ post }: { post: BlogPreview }) {
     return (
         <CentralCard className="central-soft-card overflow-hidden p-0">
             <div
-                className="h-48"
+                className="h-44 sm:h-48"
                 style={{
                     background: post.image
                         ? `linear-gradient(180deg, rgba(15,23,42,0.16), rgba(15,23,42,0.52)), url(${post.image}) center/cover`
                         : 'linear-gradient(135deg, #1d4ed8 0%, #0f766e 50%, #f97316 100%)',
                 }}
             />
-            <div className="px-6 py-6">
+            <div className="px-5 py-5 sm:px-6 sm:py-6">
                 <div className="flex flex-wrap items-center gap-3 text-xs font-semibold tracking-[0.18em] text-slate-500 uppercase">
                     <span className="central-chip">{post.category}</span>
                     <span>{post.date}</span>
