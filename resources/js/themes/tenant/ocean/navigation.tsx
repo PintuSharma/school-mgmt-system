@@ -30,6 +30,7 @@ export default function OceanThemeNavigation({
                             type="button"
                             className={cn(
                                 'rounded-full px-3 py-1 text-xs font-semibold tracking-[0.18em] uppercase transition',
+                                option === 'hi' && 'text-sm tracking-normal normal-case',
                                 language === option
                                     ? 'bg-slate-900 text-white'
                                     : 'text-slate-600',
@@ -46,6 +47,7 @@ export default function OceanThemeNavigation({
                         href={item.href}
                         className={cn(
                             'rounded-2xl px-3 py-2 text-sm font-medium transition',
+                            language === 'hi' && 'px-4 py-2.5 text-base',
                             item.key === page.name
                                 ? 'bg-slate-900 text-white'
                                 : 'text-slate-700 hover:bg-slate-100',
@@ -80,6 +82,7 @@ export default function OceanThemeNavigation({
                         href={item.href}
                         className={cn(
                             'rounded-full px-2.5 py-1.5 text-[12px] font-semibold tracking-[0.12em] whitespace-nowrap uppercase transition lg:px-3',
+                            language === 'hi' && 'px-3.5 py-2 text-[14px] tracking-normal normal-case',
                             item.key === page.name
                                 ? 'bg-slate-900 text-white'
                                 : 'text-slate-600 hover:bg-white hover:text-slate-950',
@@ -100,6 +103,7 @@ export default function OceanThemeNavigation({
                             type="button"
                             className={cn(
                                 'rounded-full px-3 py-1.5 text-[11px] font-semibold tracking-[0.16em] uppercase transition',
+                                option === 'hi' && 'text-sm tracking-normal normal-case',
                                 language === option
                                     ? 'bg-slate-900 text-white'
                                     : 'text-slate-600',

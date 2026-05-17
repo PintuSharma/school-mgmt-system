@@ -49,6 +49,7 @@ export default function EduraThemeNavigation({
                             type="button"
                             className={cn(
                                 'rounded-full px-3 py-1 text-[11px] font-semibold tracking-[0.18em] uppercase transition',
+                                option === 'hi' && 'text-sm tracking-normal normal-case',
                                 language === option
                                     ? 'bg-[#165dff] text-white'
                                     : 'text-[#56708e]',
@@ -66,6 +67,7 @@ export default function EduraThemeNavigation({
                         href={item.href}
                         className={cn(
                             'flex items-center justify-between rounded-[1.25rem] px-4 py-3 text-sm font-medium transition',
+                            language === 'hi' && 'px-5 py-3.5 text-base',
                             item.key === page.name
                                 ? 'bg-[#165dff] text-white'
                                 : 'bg-[#f7fbff] text-[#28405d] hover:bg-[#eef5ff]',
@@ -121,6 +123,7 @@ export default function EduraThemeNavigation({
                         href={item.href}
                         className={cn(
                             'inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[12px] font-semibold tracking-[0.12em] uppercase transition xl:px-3',
+                            language === 'hi' && 'px-3.5 py-2 text-[14px] tracking-normal normal-case',
                             item.key === page.name
                                 ? 'bg-[#eef5ff] text-[#165dff]'
                                 : 'text-[#304560] hover:bg-[#f5f9ff] hover:text-[#10213a]',
@@ -155,6 +158,7 @@ export default function EduraThemeNavigation({
                         type="button"
                         className={cn(
                             'rounded-full px-3 py-1.5 text-[11px] font-semibold tracking-[0.16em] uppercase transition',
+                            option === 'hi' && 'text-sm tracking-normal normal-case',
                             language === option
                                 ? 'bg-[#165dff] text-white'
                                 : 'text-[#56708e]',

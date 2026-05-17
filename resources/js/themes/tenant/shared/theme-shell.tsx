@@ -1000,6 +1000,7 @@ function DefaultThemeNavigation({
                     type="button"
                     className={cn(
                         'inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-900 uppercase shadow-sm transition hover:bg-white hover:text-slate-950',
+                        language === 'hi' && 'text-sm normal-case',
                         language === 'en'
                             ? 'bg-slate-950 text-white hover:bg-slate-900'
                             : 'bg-slate-100 text-slate-900',
@@ -1012,7 +1013,10 @@ function DefaultThemeNavigation({
                     <Link
                         key={item.key}
                         href={item.href}
-                        className="rounded-xl px-2.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                        className={cn(
+                            'rounded-xl px-2.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50',
+                            language === 'hi' && 'px-3 py-2.5 text-base',
+                        )}
                     >
                         {translateWebsiteNavLabel(language, item.key)}
                     </Link>
@@ -1039,6 +1043,7 @@ function DefaultThemeNavigation({
                             href={item.href}
                             className={cn(
                                 'rounded-full px-2 py-1.5 text-xs whitespace-nowrap transition sm:text-sm',
+                                language === 'hi' && 'px-3 py-2 text-sm sm:text-base',
                                 isActive
                                     ? 'bg-slate-100 font-semibold text-slate-950'
                                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950',
@@ -1055,6 +1060,7 @@ function DefaultThemeNavigation({
                     type="button"
                     className={cn(
                         'inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-900 uppercase shadow-sm transition hover:bg-white hover:text-slate-950',
+                        language === 'hi' && 'text-sm normal-case',
                         language === 'en'
                             ? 'bg-slate-950 text-white hover:bg-slate-900'
                             : 'bg-slate-100 text-slate-900',

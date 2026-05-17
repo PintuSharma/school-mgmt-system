@@ -29,6 +29,7 @@ export default function SunriseThemeNavigation({
                             type="button"
                             className={cn(
                                 'px-3 py-1 text-xs font-semibold tracking-[0.18em] uppercase transition',
+                                option === 'hi' && 'text-sm tracking-normal normal-case',
                                 language === option
                                     ? 'bg-[#431407] text-white'
                                     : 'text-[#7c2d12]',
@@ -45,6 +46,7 @@ export default function SunriseThemeNavigation({
                         href={item.href}
                         className={cn(
                             'border-b px-0 py-3 text-sm font-semibold tracking-[0.12em] uppercase transition',
+                            language === 'hi' && 'px-1 py-3.5 text-base tracking-normal normal-case',
                             item.key === page.name
                                 ? 'border-[#d97706] text-[#431407]'
                                 : 'border-[#f4d9bf] text-[#7c2d12] hover:text-[#431407]',
@@ -77,6 +79,7 @@ export default function SunriseThemeNavigation({
                             href={item.href}
                             className={cn(
                                 'border-b-2 px-1 pb-1 text-[11px] font-semibold tracking-[0.09em] whitespace-nowrap uppercase transition xl:text-[12px] xl:tracking-[0.11em]',
+                                language === 'hi' && 'px-2 pb-1.5 text-[14px] tracking-normal normal-case xl:text-[14px] xl:tracking-normal',
                                 item.key === page.name
                                     ? 'border-[#d97706] text-[#431407]'
                                     : 'border-transparent text-[#7c2d12] hover:border-[#d97706] hover:text-[#431407]',
@@ -97,6 +100,7 @@ export default function SunriseThemeNavigation({
                                 type="button"
                                 className={cn(
                                     'rounded-full px-3 py-1.5 text-[11px] font-semibold tracking-[0.16em] uppercase transition',
+                                    option === 'hi' && 'text-sm tracking-normal normal-case',
                                     language === option
                                         ? 'bg-[#431407] text-white'
                                         : 'text-[#7c2d12]',

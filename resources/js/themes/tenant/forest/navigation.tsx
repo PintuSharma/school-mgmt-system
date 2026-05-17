@@ -29,6 +29,7 @@ export default function ForestThemeNavigation({
                             type="button"
                             className={cn(
                                 'rounded-full px-3 py-1 text-xs font-semibold tracking-[0.18em] uppercase transition',
+                                option === 'hi' && 'text-sm tracking-normal normal-case',
                                 language === option
                                     ? 'bg-white text-emerald-950'
                                     : 'text-emerald-50/80',
@@ -45,6 +46,7 @@ export default function ForestThemeNavigation({
                         href={item.href}
                         className={cn(
                             'rounded-2xl px-3 py-2 text-sm font-medium transition',
+                            language === 'hi' && 'px-4 py-2.5 text-base',
                             item.key === page.name
                                 ? 'bg-white/14 text-white'
                                 : 'text-emerald-50/85 hover:bg-white/8',
@@ -79,6 +81,7 @@ export default function ForestThemeNavigation({
                         href={item.href}
                         className={cn(
                             'rounded-full px-2.5 py-1.5 text-[12px] font-semibold tracking-[0.12em] whitespace-nowrap uppercase transition lg:px-3',
+                            language === 'hi' && 'px-3.5 py-2 text-[14px] tracking-normal normal-case',
                             item.key === page.name
                                 ? 'bg-white/12 text-white'
                                 : 'text-emerald-50/72 hover:bg-white/10 hover:text-white',
@@ -99,6 +102,7 @@ export default function ForestThemeNavigation({
                             type="button"
                             className={cn(
                                 'rounded-full px-3 py-1.5 text-[11px] font-semibold tracking-[0.16em] uppercase transition',
+                                option === 'hi' && 'text-sm tracking-normal normal-case',
                                 language === option
                                     ? 'bg-white text-emerald-950'
                                     : 'text-emerald-50/72',

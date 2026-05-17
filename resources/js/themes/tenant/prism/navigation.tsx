@@ -31,6 +31,7 @@ export default function PrismThemeNavigation({
                             type="button"
                             className={cn(
                                 'rounded-full px-3 py-1.5 text-[11px] font-semibold tracking-[0.18em] uppercase transition',
+                                option === 'hi' && 'text-sm tracking-normal normal-case',
                                 language === option
                                     ? 'bg-white text-slate-950'
                                     : 'text-white/64',
@@ -49,6 +50,7 @@ export default function PrismThemeNavigation({
                             href={item.href}
                             className={cn(
                                 'rounded-[1rem] px-4 py-3 text-sm transition',
+                                language === 'hi' && 'px-5 py-3.5 text-base',
                                 item.key === page.name
                                     ? 'bg-white text-slate-950'
                                     : 'text-white/76 hover:bg-white/8 hover:text-white',
@@ -92,6 +94,7 @@ export default function PrismThemeNavigation({
                         href={item.href}
                         className={cn(
                             'rounded-full px-3 py-2 text-sm transition',
+                            language === 'hi' && 'px-4 py-2.5 text-base',
                             item.key === page.name
                                 ? 'bg-white/10 text-white'
                                 : 'text-white/62 hover:text-white',
@@ -109,6 +112,7 @@ export default function PrismThemeNavigation({
                         type="button"
                         className={cn(
                             'rounded-full px-3 py-1 text-[11px] font-semibold tracking-[0.16em] uppercase transition',
+                            option === 'hi' && 'text-sm tracking-normal normal-case',
                             language === option
                                 ? 'bg-white text-slate-950'
                                 : 'text-white/62',

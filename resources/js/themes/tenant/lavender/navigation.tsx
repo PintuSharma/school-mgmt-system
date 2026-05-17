@@ -31,6 +31,7 @@ export default function LavenderThemeNavigation({
                             type="button"
                             className={cn(
                                 'rounded-full px-3 py-1 text-[11px] font-semibold tracking-[0.18em] uppercase transition',
+                                option === 'hi' && 'text-sm tracking-normal normal-case',
                                 language === option
                                     ? 'bg-[#6f67f6] text-white shadow-sm'
                                     : 'text-[#5d5983]',
@@ -55,6 +56,7 @@ export default function LavenderThemeNavigation({
                         href={item.href}
                         className={cn(
                             'rounded-[1.35rem] px-4 py-3 text-sm font-medium transition',
+                            language === 'hi' && 'px-5 py-3.5 text-base',
                             item.key === page.name
                                 ? 'bg-[#6f67f6] text-white shadow-sm'
                                 : 'bg-[#f7f7ff] text-[#49456a] hover:bg-[#efedff]',
@@ -99,6 +101,7 @@ export default function LavenderThemeNavigation({
                             href={item.href}
                             className={cn(
                                 'relative rounded-full px-2.5 py-1.5 text-[12px] font-semibold tracking-[0.12em] whitespace-nowrap uppercase transition lg:px-3',
+                                language === 'hi' && 'px-3.5 py-2 text-[14px] tracking-normal normal-case',
                                 item.key === page.name
                                     ? 'bg-white/10 text-white'
                                     : 'text-white/92 hover:bg-white/10 hover:text-white',
@@ -123,6 +126,7 @@ export default function LavenderThemeNavigation({
                             type="button"
                             className={cn(
                                 'rounded-full px-3 py-1.5 text-[11px] font-semibold tracking-[0.16em] uppercase transition',
+                                option === 'hi' && 'text-sm tracking-normal normal-case',
                                 language === option
                                     ? 'bg-white text-[#5f58e6]'
                                     : 'text-white/80 hover:text-white',
