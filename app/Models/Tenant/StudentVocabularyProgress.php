@@ -9,6 +9,14 @@ class StudentVocabularyProgress extends BaseModel
 {
     use HasFactory;
 
+    protected $attributes = [
+        'correct_attempts' => 0,
+        'wrong_attempts' => 0,
+        'consecutive_correct' => 0,
+        'mastery_score' => 0,
+        'review_interval_days' => 1,
+    ];
+
     protected $fillable = [
         'student_id',
         'vocabulary_word_id',

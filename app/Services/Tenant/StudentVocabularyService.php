@@ -198,12 +198,17 @@ class StudentVocabularyService
                 ]
             );
 
-            $progress->correct_attempts = $isCorrect ? $progress->correct_attempts + 1 : $progress->correct_attempts;
-            $progress->wrong_attempts = $isCorrect ? $progress->wrong_attempts : $progress->wrong_attempts + 1;
-            $progress->consecutive_correct = $isCorrect ? $progress->consecutive_correct + 1 : 0;
+            $correctAttempts = (int) ($progress->correct_attempts ?? 0);
+            $wrongAttempts = (int) ($progress->wrong_attempts ?? 0);
+            $consecutiveCorrect = (int) ($progress->consecutive_correct ?? 0);
+            $masteryScore = (int) ($progress->mastery_score ?? 0);
+
+            $progress->correct_attempts = $isCorrect ? $correctAttempts + 1 : $correctAttempts;
+            $progress->wrong_attempts = $isCorrect ? $wrongAttempts : $wrongAttempts + 1;
+            $progress->consecutive_correct = $isCorrect ? $consecutiveCorrect + 1 : 0;
             $progress->mastery_score = $isCorrect
-                ? min(100, $progress->mastery_score + 15)
-                : max(0, $progress->mastery_score - 10);
+                ? min(100, $masteryScore + 15)
+                : max(0, $masteryScore - 10);
             $progress->review_interval_days = $this->reviewIntervalForConsecutiveCorrect($progress->consecutive_correct);
             $progress->last_reviewed_on = $today->toDateString();
             $progress->last_challenge_on = $today->toDateString();

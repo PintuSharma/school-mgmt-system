@@ -12,18 +12,12 @@ use App\Models\Tenant\Staff;
 use App\Models\Tenant\Student;
 use App\Models\Tenant\User;
 use App\Models\Central\PreviousYearPaper;
-use App\Services\Tenant\StudentVocabularyService;
 use Inertia\Response;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 class DashboardController extends Controller
 {
-    public function __construct(
-        protected StudentVocabularyService $studentVocabularyService,
-    ) {
-    }
-
     public function __invoke(): Response
     {
         $user = request()->user('tenant');
@@ -262,7 +256,6 @@ class DashboardController extends Controller
                 'available_content' => $availableContentCount,
                 'session_name' => $currentSession->name,
             ],
-            'vocabulary' => $this->studentVocabularyService->dashboardPreview($student),
             'study_support' => [
                 'goals' => $studyGoals,
                 'attention_items' => $attentionItems,
@@ -286,7 +279,6 @@ class DashboardController extends Controller
                 'fees' => route('tenant.fees.index'),
                 'previous_papers' => route('tenant.student.previous-year-papers.index'),
                 'ai_study_assistant' => route('tenant.student.ai-study-assistant'),
-                'vocabulary' => route('tenant.student.vocabulary'),
                 'chat' => route('tenant.chat.index'),
                 'blogs' => route('tenant.website.blogs'),
                 'gallery' => route('tenant.website.gallery'),
