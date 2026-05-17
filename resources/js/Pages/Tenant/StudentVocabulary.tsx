@@ -1,4 +1,4 @@
-import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
     ArrowRight,
     ArrowRightLeft,
@@ -92,6 +92,7 @@ type Props = {
     };
     search: {
         term: string;
+        direction: 'en_to_hi' | 'hi_to_en';
         results: VocabularyWord[];
     };
     routes: {
@@ -101,28 +102,30 @@ type Props = {
     };
 };
 
-type PageProps = {
-    flash?: {
-        success?: string;
-        error?: string;
-        info?: string;
-    };
-};
-
 export default function StudentVocabulary({
     vocabulary,
     search,
     routes,
 }: Props) {
-    const page = usePage<PageProps>();
-    const flash = page.props.flash ?? {};
     const { data, setData, post, processing, errors } = useForm({
         selected_option: vocabulary.daily_challenge.result?.selected_option ?? '',
     });
     const [searchTerm, setSearchTerm] = React.useState(search.term);
+    const [isSearching, setIsSearching] = React.useState(false);
+    const [direction, setDirection] = React.useState<'en_to_hi' | 'hi_to_en'>(search.direction);
+    const deferredSearchTerm = React.useDeferredValue(searchTerm);
 
     const dailyWord = vocabulary.daily_word;
     const displayWord = search.results[0] ?? dailyWord;
+    const isHindiToEnglish = direction === 'hi_to_en';
+    const sourceLabel = isHindiToEnglish ? 'हिंदी अर्थ' : 'English Meaning';
+    const targetLabel = isHindiToEnglish ? 'English Meaning' : 'हिंदी अर्थ';
+    const sourceText = isHindiToEnglish
+        ? (displayWord?.meaning_hi || 'Hindi meaning will appear here.')
+        : (displayWord?.meaning_en || 'English meaning will appear here.');
+    const targetText = isHindiToEnglish
+        ? (displayWord?.meaning_en || 'English meaning will appear here.')
+        : (displayWord?.meaning_hi || 'Hindi meaning will appear here.');
     const popularWords = React.useMemo(() => {
         const seeds = [
             displayWord?.word,
@@ -149,39 +152,72 @@ export default function StudentVocabulary({
             .slice(0, 5);
     }, [vocabulary.recent_attempts]);
 
-    const bannerMessage = flash.success || flash.error || flash.info;
-    const bannerTone = flash.error ? 'rose' : flash.info ? 'amber' : 'emerald';
+    const performSearch = React.useCallback((term: string, nextDirection = direction) => {
+        const normalizedTerm = term.trim();
+        const activeSearchTerm = search.term.trim();
+        const activeDirection = search.direction;
+
+        if (normalizedTerm === activeSearchTerm && nextDirection === activeDirection) {
+            setIsSearching(false);
+            return;
+        }
+
+        setIsSearching(true);
+        router.get(
+            routes.index,
+            {
+                ...(normalizedTerm === '' ? {} : { search: normalizedTerm }),
+                direction: nextDirection,
+            },
+            {
+                only: ['search'],
+                preserveScroll: true,
+                preserveState: true,
+                replace: true,
+                onFinish: () => setIsSearching(false),
+            },
+        );
+    }, [direction, routes.index, search.direction, search.term]);
+
+    React.useEffect(() => {
+        setSearchTerm(search.term);
+        setDirection(search.direction);
+    }, [search.direction, search.term]);
+
+    React.useEffect(() => {
+        const timeoutId = window.setTimeout(() => {
+            performSearch(deferredSearchTerm, direction);
+        }, 350);
+
+        return () => window.clearTimeout(timeoutId);
+    }, [deferredSearchTerm, direction, performSearch]);
 
     return (
         <>
             <Head title="Vocabulary Builder" />
 
             <div className="space-y-6">
-                {bannerMessage ? (
-                    <div className={`rounded-[22px] border px-4 py-4 text-sm leading-6 shadow-sm ${
-                        bannerTone === 'rose'
-                            ? 'border-rose-200 bg-rose-50 text-rose-800'
-                            : bannerTone === 'amber'
-                              ? 'border-amber-200 bg-amber-50 text-amber-800'
-                              : 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                    }`}>
-                        {bannerMessage}
-                    </div>
-                ) : null}
-
                 <div className="rounded-[34px] border border-[#e7ebff] bg-[radial-gradient(circle_at_top_left,rgba(98,84,255,0.09),transparent_32%),linear-gradient(180deg,#fffefc_0%,#ffffff_100%)] p-4 shadow-[0_22px_60px_rgba(38,57,117,0.08)] sm:p-5 lg:p-6">
                     <div className="grid gap-5 xl:grid-cols-[1.8fr_0.95fr]">
                         <div className="space-y-4">
                             <section className="rounded-[28px] border border-[#e7ebff] bg-white/95 p-4 shadow-[0_20px_50px_rgba(79,70,229,0.08)] sm:p-5">
                                 <h1 className="text-[26px] font-semibold tracking-[-0.04em] text-[#1e2b63] sm:text-[34px]">
-                                    English to <span className="text-[#4747ff]">हिंदी</span> Translation
+                                    {isHindiToEnglish ? (
+                                        <>
+                                            हिंदी to <span className="text-[#4747ff]">English</span> Translation
+                                        </>
+                                    ) : (
+                                        <>
+                                            English to <span className="text-[#4747ff]">हिंदी</span> Translation
+                                        </>
+                                    )}
                                 </h1>
 
                                 <form
                                     className="mt-5 flex flex-col gap-3 lg:flex-row"
                                     onSubmit={(event) => {
                                         event.preventDefault();
-                                        router.get(routes.index, { search: searchTerm }, { preserveScroll: true, preserveState: true, replace: true });
+                                        performSearch(searchTerm);
                                     }}
                                 >
                                     <div className="relative flex-1">
@@ -190,7 +226,7 @@ export default function StudentVocabulary({
                                             type="text"
                                             value={searchTerm}
                                             onChange={(event) => setSearchTerm(event.target.value)}
-                                            placeholder="Search English word..."
+                                            placeholder={isHindiToEnglish ? 'Search Hindi meaning...' : 'Search English word...'}
                                             className="h-14 w-full rounded-[16px] border border-[#e4e8fb] bg-white pl-11 pr-12 text-[15px] text-[#243162] shadow-[0_12px_32px_rgba(23,33,84,0.07)] outline-none transition placeholder:text-[#9aa2ca] focus:border-[#6b63ff]"
                                         />
                                         {searchTerm !== '' ? (
@@ -198,7 +234,7 @@ export default function StudentVocabulary({
                                                 type="button"
                                                 onClick={() => {
                                                     setSearchTerm('');
-                                                    router.get(routes.index, {}, { preserveScroll: true, preserveState: false, replace: true });
+                                                    performSearch('');
                                                 }}
                                                 className="absolute right-4 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full bg-[#8f98c2] text-white"
                                                 aria-label="Clear search"
@@ -212,11 +248,16 @@ export default function StudentVocabulary({
                                         type="submit"
                                         className="h-14 rounded-[16px] bg-[linear-gradient(135deg,#5661ff_0%,#4639ee_100%)] px-8 text-[15px] font-semibold text-white shadow-[0_16px_40px_rgba(82,73,243,0.34)]"
                                     >
-                                        Search
+                                        {isSearching ? 'Searching...' : 'Search'}
                                     </button>
 
                                     <button
                                         type="button"
+                                        onClick={() => {
+                                            const nextDirection = isHindiToEnglish ? 'en_to_hi' : 'hi_to_en';
+                                            setDirection(nextDirection);
+                                            performSearch(searchTerm, nextDirection);
+                                        }}
                                         className="flex h-14 w-14 items-center justify-center rounded-[16px] border border-[#e4e8fb] bg-white text-[#4f46e5] shadow-[0_12px_32px_rgba(23,33,84,0.07)]"
                                         aria-label="Switch languages"
                                     >
@@ -232,13 +273,18 @@ export default function StudentVocabulary({
                                             type="button"
                                             onClick={() => {
                                                 setSearchTerm(word);
-                                                router.get(routes.index, { search: word }, { preserveScroll: true, preserveState: true, replace: true });
+                                                performSearch(word);
                                             }}
                                             className="rounded-full border border-[#edf0ff] bg-[#f7f8ff] px-4 py-1.5 text-sm text-[#55618f] transition hover:border-[#cfd6ff] hover:text-[#3f48d6]"
                                         >
                                             {word}
                                         </button>
                                     ))}
+                                    {isSearching ? (
+                                        <span className="text-xs font-medium text-[#7d86b6]">
+                                            Fetching translation...
+                                        </span>
+                                    ) : null}
                                 </div>
                             </section>
 
@@ -278,9 +324,9 @@ export default function StudentVocabulary({
 
                                         <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_auto_1fr]">
                                             <div>
-                                                <div className="text-sm font-semibold text-[#4a59ff]">English Meaning</div>
+                                                <div className="text-sm font-semibold text-[#4a59ff]">{sourceLabel}</div>
                                                 <p className="mt-4 text-[17px] leading-8 text-[#1d2a58]">
-                                                    {displayWord.meaning_en}
+                                                    {sourceText}
                                                 </p>
                                             </div>
 
@@ -292,14 +338,16 @@ export default function StudentVocabulary({
 
                                             <div>
                                                 <div className="flex items-center gap-2 text-sm font-semibold text-[#4a59ff]">
-                                                    हिंदी अर्थ
-                                                    <Volume2 className="size-4" />
+                                                    {targetLabel}
+                                                    {!isHindiToEnglish ? <Volume2 className="size-4" /> : null}
                                                 </div>
-                                                <div className="mt-2 text-[16px] text-[#6d78a7]">
-                                                    ({toHindiPronunciation(displayWord.meaning_hi)})
-                                                </div>
+                                                {!isHindiToEnglish ? (
+                                                    <div className="mt-2 text-[16px] text-[#6d78a7]">
+                                                        ({toHindiPronunciation(displayWord.meaning_hi)})
+                                                    </div>
+                                                ) : null}
                                                 <p className="mt-2 text-[17px] font-semibold leading-8 text-[#17275b]">
-                                                    {displayWord.meaning_hi || 'Hindi meaning will appear here.'}
+                                                    {targetText}
                                                 </p>
                                             </div>
                                         </div>

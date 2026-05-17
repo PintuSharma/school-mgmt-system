@@ -26,6 +26,9 @@ class StudentVocabularyController extends Controller
 
         $student = $this->resolveStudent($user);
         $search = trim((string) $request->string('search')->toString());
+        $direction = $request->string('direction')->toString() === 'hi_to_en'
+            ? 'hi_to_en'
+            : 'en_to_hi';
 
         return Inertia::render('Tenant/StudentVocabulary', [
             'student' => [
@@ -36,7 +39,8 @@ class StudentVocabularyController extends Controller
             'vocabulary' => $this->vocabularyService->pagePayload($student),
             'search' => [
                 'term' => $search,
-                'results' => $search !== '' ? $this->vocabularyService->searchWords($search) : [],
+                'direction' => $direction,
+                'results' => $search !== '' ? $this->vocabularyService->searchWords($search, 8, $direction) : [],
             ],
             'routes' => [
                 'dashboard' => route('tenant.dashboard'),

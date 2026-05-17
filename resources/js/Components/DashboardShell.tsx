@@ -19,6 +19,7 @@ import {
     X,
 } from 'lucide-react';
 import React from 'react';
+import FlashToast from '@/Components/FlashToast';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
     DropdownMenu,
@@ -60,10 +61,6 @@ type FlashProps = {
             roles?: string[];
             permissions?: string[];
         };
-    };
-    flash?: {
-        success?: string;
-        error?: string;
     };
     tenantContext?: {
         features?: string[];
@@ -193,7 +190,7 @@ export default function DashboardShell({
     const logoutUrl = currentPath.startsWith('/admin')
         ? '/admin/logout'
         : '/logout';
-    const { auth, flash } = page.props;
+    const { auth } = page.props;
     const user = auth?.user;
     const userRoles = user?.roles ?? [];
     const userPermissions = user?.permissions ?? [];
@@ -677,25 +674,12 @@ export default function DashboardShell({
                             </div>
                         )}
 
-                        {(flash?.success || flash?.error) && (
-                            <div className="mb-6 space-y-3">
-                                {flash?.success && (
-                                    <div className="rounded-[18px] border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
-                                        {flash.success}
-                                    </div>
-                                )}
-                                {flash?.error && (
-                                    <div className="rounded-[18px] border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200">
-                                        {flash.error}
-                                    </div>
-                                )}
-                            </div>
-                        )}
-
                         {children}
                     </div>
                 </main>
             </div>
+
+            <FlashToast />
 
             <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
                 <SheetContent

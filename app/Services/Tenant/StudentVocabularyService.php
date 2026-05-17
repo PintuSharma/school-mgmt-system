@@ -114,7 +114,7 @@ class StudentVocabularyService
     /**
      * @return array<int, array<string, mixed>>
      */
-    public function searchWords(string $term, int $limit = 8): array
+    public function searchWords(string $term, int $limit = 8, string $direction = 'en_to_hi'): array
     {
         $normalized = trim($term);
 
@@ -130,13 +130,21 @@ class StudentVocabularyService
                     ->orWhere('meaning_en', 'like', "%{$normalized}%")
                     ->orWhere('meaning_hi', 'like', "%{$normalized}%");
             })
-            ->orderByRaw('CASE WHEN lower(word) = ? THEN 0 ELSE 1 END', [strtolower($normalized)])
+            ->when(
+                $direction === 'hi_to_en',
+                fn ($query) => $query->orderByRaw('CASE WHEN meaning_hi = ? THEN 0 ELSE 1 END', [$normalized]),
+                fn ($query) => $query->orderByRaw('CASE WHEN lower(word) = ? THEN 0 ELSE 1 END', [strtolower($normalized)]),
+            )
             ->orderBy('word')
             ->limit($limit)
             ->get()
             ->map(fn (CentralVocabularyWord $word) => $this->wordPayload($word))
             ->values()
             ->all();
+
+        if ($direction === 'hi_to_en') {
+            return $results;
+        }
 
         $exactWord = collect($results)->contains(
             fn (array $result): bool => strtolower((string) $result['word']) === strtolower($normalized)
@@ -619,43 +627,22 @@ class StudentVocabularyService
 
     protected function enrichCentralWordWithHindi(CentralVocabularyWord $word): CentralVocabularyWord
     {
-        $needsMeaningTranslation = blank($word->meaning_hi) && filled($word->meaning_en);
-        $needsExampleTranslation = collect($word->example_sentences ?? [])
-            ->contains(fn ($item) => is_array($item) && filled($item['en'] ?? null) && blank($item['hi'] ?? null));
-
-        if (! $needsMeaningTranslation && ! $needsExampleTranslation) {
+        if (filled($word->meaning_hi) || blank($word->meaning_en)) {
             return $word;
         }
 
-        $exampleSentences = collect($word->example_sentences ?? [])
-            ->map(function ($item): array {
-                $english = trim((string) data_get($item, 'en', ''));
-                $hindi = data_get($item, 'hi');
+        $meaningHi = $this->translateEnglishToHindi((string) $word->meaning_en);
 
-                if ($english === '') {
-                    return [
-                        'en' => '',
-                        'hi' => is_string($hindi) ? $hindi : null,
-                    ];
-                }
-
-                return [
-                    'en' => $english,
-                    'hi' => filled($hindi) ? (string) $hindi : $this->translateEnglishToHindi($english),
-                ];
-            })
-            ->filter(fn (array $item) => $item['en'] !== '')
-            ->values()
-            ->all();
+        if (blank($meaningHi)) {
+            return $word;
+        }
 
         $word->forceFill([
-            'meaning_hi' => filled($word->meaning_hi)
-                ? $word->meaning_hi
-                : $this->translateEnglishToHindi((string) $word->meaning_en),
-            'example_sentences' => $exampleSentences,
+            'meaning_hi' => $meaningHi,
             'meta' => array_merge($word->meta ?? [], [
                 'translated_with' => 'mymemory',
                 'translated_at' => now()->toIso8601String(),
+                'example_translation_skipped' => true,
             ]),
         ])->save();
 
@@ -673,7 +660,7 @@ class StudentVocabularyService
         try {
             $response = Http::baseUrl((string) config('services.mymemory.base_url', 'https://api.mymemory.translated.net'))
                 ->acceptJson()
-                ->timeout((int) config('services.mymemory.timeout', 10))
+                ->timeout((int) config('services.mymemory.timeout', 3))
                 ->get('/get', array_filter([
                     'q' => $normalized,
                     'langpair' => 'en|hi',
