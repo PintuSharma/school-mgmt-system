@@ -90,4 +90,14 @@ class Student extends BaseModel
     {
         return $this->hasOne(User::class);
     }
+
+    public function vocabularyAttempts(): HasMany
+    {
+        return $this->hasMany(StudentVocabularyAttempt::class);
+    }
+
+    public function vocabularyProgressRecords(): HasMany
+    {
+        return $this->hasMany(StudentVocabularyProgress::class);
+    }
 }

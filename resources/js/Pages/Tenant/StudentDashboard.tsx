@@ -99,6 +99,18 @@ type Props = {
         available_content: number;
         session_name: string;
     };
+    vocabulary: {
+        daily_word: {
+            word: string;
+            pronunciation: string | null;
+            meaning_hi: string | null;
+        } | null;
+        streak: number;
+        leaderboard_rank: number | null;
+        total_points: number;
+        pending_reviews: number;
+        completed_today: boolean;
+    };
     study_support: {
         goals: Array<{
             id: string;
@@ -134,6 +146,7 @@ type Props = {
         fees: string;
         previous_papers: string;
         ai_study_assistant: string;
+        vocabulary: string;
         chat: string;
         blogs: string;
         gallery: string;
@@ -155,6 +168,7 @@ export default function StudentDashboard({
     attendance,
     e_contents,
     summary,
+    vocabulary,
     study_support,
     routes,
 }: Props) {
@@ -283,6 +297,48 @@ export default function StudentDashboard({
                 <MetricCard label="Attendance" value={`${attendance.attendance_rate}%`} helper="Your current recorded attendance percentage." accent="bg-gradient-to-br from-sky-500 to-cyan-600" icon={CalendarCheck2} />
                 <MetricCard label="Present Days" value={attendance.present_days} helper="Days marked present or late in the active session." accent="bg-gradient-to-br from-emerald-500 to-teal-600" icon={GraduationCap} />
             </div>
+
+            <DashboardSection
+                title="Vocabulary Builder"
+                subtitle="Grow English-Hindi word power with a rotating daily word, one challenge per day, spaced reviews, and leaderboard energy."
+                action={
+                    <Link href={routes.vocabulary} className="inline-flex items-center rounded-[14px] bg-[var(--dashboard-button)] px-4 py-2 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline">
+                        Open vocabulary
+                    </Link>
+                }
+            >
+                <div className="grid gap-4 xl:grid-cols-[1.15fr_1fr]">
+                    <div className="rounded-[24px] border border-[var(--dashboard-line)] bg-[linear-gradient(135deg,#082f49_0%,#0f766e_52%,#14532d_100%)] p-5 text-white shadow-[0_24px_60px_rgba(8,47,73,0.22)]">
+                        <div className="text-[11px] font-bold tracking-[0.22em] uppercase text-white/65">
+                            Daily Word
+                        </div>
+                        {vocabulary.daily_word ? (
+                            <>
+                                <h3 className="mt-3 text-3xl font-semibold tracking-[-0.04em]">
+                                    {vocabulary.daily_word.word}
+                                </h3>
+                                <p className="mt-2 text-sm leading-6 text-white/78">
+                                    {vocabulary.daily_word.pronunciation || 'Pronunciation ready'} | {vocabulary.daily_word.meaning_hi || 'Hindi meaning available in the practice page'}
+                                </p>
+                                <div className="mt-5 inline-flex rounded-full border border-white/12 bg-white/10 px-3 py-1 text-xs font-semibold">
+                                    {vocabulary.completed_today ? 'Challenge completed today' : 'Challenge waiting today'}
+                                </div>
+                            </>
+                        ) : (
+                            <p className="mt-3 text-sm leading-6 text-white/78">
+                                Vocabulary words will appear here when the module has active entries.
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <MetricCard label="Streak" value={`${vocabulary.streak} days`} helper="Daily completion keeps your learning streak alive." accent="bg-gradient-to-br from-amber-500 to-orange-600" icon={Trophy} />
+                        <MetricCard label="Points" value={vocabulary.total_points} helper="Correct answers and streak bonuses add to your score." accent="bg-gradient-to-br from-emerald-500 to-teal-600" icon={BookOpen} />
+                        <MetricCard label="Rank" value={vocabulary.leaderboard_rank ? `#${vocabulary.leaderboard_rank}` : 'Unranked'} helper="See where you stand on the student vocabulary board." accent="bg-gradient-to-br from-sky-500 to-cyan-600" icon={Languages} />
+                        <MetricCard label="Reviews Due" value={vocabulary.pending_reviews} helper="Spaced repetition brings back words that need another look." accent="bg-gradient-to-br from-fuchsia-500 to-pink-600" icon={MessageSquareQuote} />
+                    </div>
+                </div>
+            </DashboardSection>
 
             <div id="study-support">
                 <DashboardSection

@@ -58,4 +58,15 @@ return [
         'renew_url_template' => env('GODADDY_RENEW_URL_TEMPLATE'),
     ],
 
+    'dictionary_api' => [
+        'base_url' => env('DICTIONARY_API_BASE_URL', 'https://api.dictionaryapi.dev'),
+        'timeout' => env('DICTIONARY_API_TIMEOUT', 10),
+    ],
+
+    'mymemory' => [
+        'base_url' => env('MYMEMORY_BASE_URL', 'https://api.mymemory.translated.net'),
+        'timeout' => env('MYMEMORY_TIMEOUT', 10),
+        'contact_email' => env('MYMEMORY_CONTACT_EMAIL'),
+    ],
+
 ];

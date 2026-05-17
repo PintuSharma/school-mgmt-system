@@ -3,6 +3,7 @@ import {
     BrainCircuit,
     CreditCard,
     LayoutDashboard,
+    Languages,
     MessageSquare,
     NotebookPen,
     Presentation,
@@ -23,6 +24,12 @@ const navLinks = [
         href: '/student/ai-study-assistant',
         label: 'AI Study Assistant',
         icon: BrainCircuit,
+        permissions: ['tenant.dashboard.view'],
+    },
+    {
+        href: '/student/vocabulary',
+        label: 'Vocabulary',
+        icon: Languages,
         permissions: ['tenant.dashboard.view'],
     },
     {
