@@ -114,9 +114,10 @@ export default function StudentVocabulary({
     const [isSearching, setIsSearching] = React.useState(false);
     const [direction, setDirection] = React.useState<'en_to_hi' | 'hi_to_en'>(search.direction);
     const deferredSearchTerm = React.useDeferredValue(searchTerm);
+    const hasActiveSearch = search.term.trim() !== '';
 
     const dailyWord = vocabulary.daily_word;
-    const displayWord = search.results[0] ?? dailyWord;
+    const displayWord = hasActiveSearch ? (search.results[0] ?? null) : dailyWord;
     const isHindiToEnglish = direction === 'hi_to_en';
     const sourceLabel = isHindiToEnglish ? 'हिंदी अर्थ' : 'English Meaning';
     const targetLabel = isHindiToEnglish ? 'English Meaning' : 'हिंदी अर्थ';
@@ -395,7 +396,11 @@ export default function StudentVocabulary({
                                     </>
                                 ) : (
                                     <div className="rounded-[22px] border border-dashed border-[#d7ddff] bg-[#fafbff] px-5 py-8 text-center text-[15px] leading-7 text-[#6d78a7]">
-                                        Search any saved vocabulary word to view its English meaning, Hindi meaning, and examples here.
+                                        {hasActiveSearch
+                                            ? (isHindiToEnglish
+                                                ? 'No matching Hindi meaning was found. Try a simpler Hindi word or switch back to English to Hindi.'
+                                                : 'No matching English word was found. Try a simpler word or another spelling.')
+                                            : 'Search any saved vocabulary word to view its English meaning, Hindi meaning, and examples here.'}
                                     </div>
                                 )}
                             </section>
