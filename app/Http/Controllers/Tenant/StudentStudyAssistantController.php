@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Central\AdminEContent;
 use App\Models\Central\PaymentProduct;
 use App\Models\Central\PreviousYearPaper;
+use App\Models\Central\SchoolChatMessage;
 use App\Models\Tenant\Student;
 use App\Models\Tenant\StudentAiFeatureAccess;
 use App\Models\Tenant\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -84,6 +86,22 @@ class StudentStudyAssistantController extends Controller
         $access = StudentAiFeatureAccess::query()->firstWhere('user_id', $user->id);
         $freeLimit = $this->freeAnswerLimit();
         $freeUsed = (int) ($access?->free_answers_used ?? 0);
+        $recentMessages = SchoolChatMessage::query()
+            ->where('tenant_id', (string) tenant()?->id)
+            ->latest('created_at')
+            ->take(12)
+            ->get();
+
+        $recentChats = $recentMessages
+            ->take(4)
+            ->map(fn (SchoolChatMessage $message) => [
+                'title' => $this->shortMessageTitle($message->body),
+                'time' => $this->friendlyRecentLabel($message->created_at),
+            ])
+            ->values()
+            ->all();
+
+        $streak = $this->studyStreakPayload($recentMessages, $access?->last_answered_at);
 
         return Inertia::render('Tenant/StudentStudyAssistant', [
             'student' => [
@@ -123,6 +141,11 @@ class StudentStudyAssistantController extends Controller
                         ]),
                     ]
                     : null,
+            ],
+            'activity' => [
+                'recent_chats' => $recentChats,
+                'study_streak' => $streak,
+                'quote' => $this->quoteForLevel($classLevel),
             ],
             'routes' => [
                 'dashboard' => route('tenant.dashboard'),
@@ -301,6 +324,108 @@ class StudentStudyAssistantController extends Controller
                 'Create a smart revision plan for this subject.',
                 'Generate a strong exam-style answer with clear structure.',
                 'Compare two topics and show what I should focus on first.',
+            ],
+        };
+    }
+
+    /**
+     * @param \Illuminate\Support\Collection<int, SchoolChatMessage> $recentMessages
+     * @return array<string, mixed>
+     */
+    protected function studyStreakPayload($recentMessages, $lastAnsweredAt): array
+    {
+        $weekStart = now()->startOfWeek(Carbon::MONDAY);
+        $weekDays = collect(range(0, 6))->map(function (int $offset) use ($weekStart, $recentMessages, $lastAnsweredAt): array {
+            $date = $weekStart->copy()->addDays($offset);
+            $hasChat = $recentMessages->contains(fn (SchoolChatMessage $message) => optional($message->created_at)?->isSameDay($date));
+            $hasAiActivity = $lastAnsweredAt instanceof Carbon && $lastAnsweredAt->isSameDay($date);
+
+            return [
+                'label' => $date->format('D'),
+                'active' => $hasChat || $hasAiActivity,
+                'date' => $date->toDateString(),
+            ];
+        });
+
+        $streakCount = 0;
+        foreach ($weekDays->reverse() as $day) {
+            if (! $day['active']) {
+                if ($streakCount > 0) {
+                    break;
+                }
+
+                continue;
+            }
+
+            $streakCount++;
+        }
+
+        return [
+            'count' => max($streakCount, (int) $weekDays->where('active', true)->count()),
+            'message' => $weekDays->where('active', true)->count() > 0
+                ? 'Keep going! You\'re doing great.'
+                : 'Start one study action today to begin your streak.',
+            'days' => $weekDays->values()->all(),
+        ];
+    }
+
+    protected function shortMessageTitle(?string $body): string
+    {
+        $plain = trim(preg_replace('/\s+/', ' ', (string) $body) ?? '');
+
+        if ($plain === '') {
+            return 'School support message';
+        }
+
+        return mb_strlen($plain) > 34
+            ? rtrim(mb_substr($plain, 0, 34)).'...'
+            : $plain;
+    }
+
+    protected function friendlyRecentLabel($dateTime): string
+    {
+        if (! $dateTime instanceof Carbon) {
+            return 'Just now';
+        }
+
+        if ($dateTime->isToday()) {
+            return $dateTime->format('h:i A');
+        }
+
+        if ($dateTime->isYesterday()) {
+            return 'Yesterday';
+        }
+
+        $days = now()->diffInDays($dateTime);
+
+        return $days <= 7 ? $days.' Days Ago' : $dateTime->format('d M');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function quoteForLevel(?int $level): array
+    {
+        return match (true) {
+            $level !== null && $level <= 5 => [
+                'title' => 'Daily Quote',
+                'body' => 'The beautiful thing about learning is that no one can take it away from you.',
+                'author' => 'B.B. King',
+            ],
+            $level !== null && $level <= 8 => [
+                'title' => 'Daily Quote',
+                'body' => 'Success is the sum of small efforts, repeated day in and day out.',
+                'author' => 'Robert Collier',
+            ],
+            $level !== null && $level <= 10 => [
+                'title' => 'Daily Quote',
+                'body' => 'There are no secrets to success. It is the result of preparation, hard work, and learning from failure.',
+                'author' => 'Colin Powell',
+            ],
+            default => [
+                'title' => 'Daily Quote',
+                'body' => 'The future depends on what you do today.',
+                'author' => 'Mahatma Gandhi',
             ],
         };
     }

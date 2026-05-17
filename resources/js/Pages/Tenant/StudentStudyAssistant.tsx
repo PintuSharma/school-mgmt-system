@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import {
     Bot,
     CalendarDays,
@@ -27,9 +27,15 @@ import StudentLayout from '@/Layouts/StudentLayout';
 type Props = {
     student: {
         name: string;
+        first_name: string;
+        class_name: string;
+        class_teacher: string | null;
     };
     assistant: {
         class_level: number | null;
+        class_band: string;
+        headline: string;
+        focus: string;
         study_modes: Array<{
             title: string;
             detail: string;
@@ -64,6 +70,26 @@ type Props = {
             show_url: string;
         } | null;
     };
+    activity: {
+        recent_chats: Array<{
+            title: string;
+            time: string;
+        }>;
+        study_streak: {
+            count: number;
+            message: string;
+            days: Array<{
+                label: string;
+                active: boolean;
+                date: string;
+            }>;
+        };
+        quote: {
+            title: string;
+            body: string;
+            author: string;
+        };
+    };
     routes: {
         dashboard: string;
         e_content: string;
@@ -76,69 +102,173 @@ type Props = {
     };
 };
 
-const studyDays = [
-    { label: 'Mon', active: true },
-    { label: 'Tue', active: true },
-    { label: 'Wed', active: true },
-    { label: 'Thu', active: true },
-    { label: 'Fri', active: true },
-    { label: 'Sat', active: true },
-    { label: 'Sun', active: false },
-];
+export default function StudentStudyAssistant({
+    student,
+    assistant,
+    ai_access,
+    library,
+    activity,
+    routes,
+}: Props) {
+    const initialPrompt = assistant.prompts[0] ?? `Help me revise for ${student.class_name || 'my class'}.`;
+    const [currentPrompt, setCurrentPrompt] = React.useState(initialPrompt);
+    const [statusMessage, setStatusMessage] = React.useState<string | null>(null);
+    const form = useForm({
+        body: initialPrompt,
+    });
 
-const quickTools = [
-    {
-        title: 'Doubt Solver',
-        subtitle: 'Get instant solution',
-        icon: HelpCircle,
-        iconClassName: 'text-violet-600',
-        bgClassName: 'bg-violet-100',
-    },
-    {
-        title: 'AI Explain',
-        subtitle: 'Explain any topic',
-        icon: Lightbulb,
-        iconClassName: 'text-amber-500',
-        bgClassName: 'bg-amber-100',
-    },
-    {
-        title: 'Math Solver',
-        subtitle: 'Solve step by step',
-        icon: SquarePen,
-        iconClassName: 'text-blue-600',
-        bgClassName: 'bg-blue-100',
-    },
-    {
-        title: 'Translator',
-        subtitle: 'English ↔ हिन्दी',
-        icon: Languages,
-        iconClassName: 'text-indigo-600',
-        bgClassName: 'bg-indigo-100',
-    },
-    {
-        title: 'More',
-        subtitle: 'Explore all tools',
-        icon: MoreHorizontal,
-        iconClassName: 'text-sky-600',
-        bgClassName: 'bg-sky-100',
-    },
-];
+    const quickTools = [
+        {
+            title: 'Doubt Solver',
+            subtitle: ai_access.is_paid_unlocked ? 'Unlimited answer support' : `${ai_access.remaining_free_answers} free tries left`,
+            icon: HelpCircle,
+            iconClassName: 'text-violet-600',
+            bgClassName: 'bg-violet-100',
+            action: () => {
+                const nextPrompt = assistant.prompts[0] ?? initialPrompt;
+                setCurrentPrompt(nextPrompt);
+                form.setData('body', nextPrompt);
+                setStatusMessage(null);
+            },
+        },
+        {
+            title: 'AI Explain',
+            subtitle: assistant.headline,
+            icon: Lightbulb,
+            iconClassName: 'text-amber-500',
+            bgClassName: 'bg-amber-100',
+            action: () => {
+                const nextPrompt = assistant.prompts[1] ?? assistant.prompts[0] ?? initialPrompt;
+                setCurrentPrompt(nextPrompt);
+                form.setData('body', nextPrompt);
+                setStatusMessage(null);
+            },
+        },
+        {
+            title: 'Math Solver',
+            subtitle: library.recommended_paper ? library.recommended_paper.title : 'Solve step by step',
+            icon: SquarePen,
+            iconClassName: 'text-blue-600',
+            bgClassName: 'bg-blue-100',
+            action: () => {
+                const nextPrompt = `Solve one ${student.class_name || 'class'} math problem step by step.`;
+                setCurrentPrompt(nextPrompt);
+                form.setData('body', nextPrompt);
+                setStatusMessage(null);
+            },
+        },
+        {
+            title: 'Translator',
+            subtitle: ai_access.preferred_answer_language ? `Last used: ${ai_access.preferred_answer_language}` : 'English ↔ हिन्दी',
+            icon: Languages,
+            iconClassName: 'text-indigo-600',
+            bgClassName: 'bg-indigo-100',
+            action: () => {
+                const nextPrompt = 'Translate this answer in simple English and Hindi.';
+                setCurrentPrompt(nextPrompt);
+                form.setData('body', nextPrompt);
+                setStatusMessage(null);
+            },
+        },
+        {
+            title: 'More',
+            subtitle: `${library.available_content} learning items available`,
+            icon: MoreHorizontal,
+            iconClassName: 'text-sky-600',
+            bgClassName: 'bg-sky-100',
+            action: () => {
+                setCurrentPrompt(assistant.focus);
+                form.setData('body', assistant.focus);
+                setStatusMessage(null);
+            },
+        },
+    ];
 
-const sideTools = [
-    { title: 'Notes Maker', subtitle: 'Create notes', icon: NotebookText, tone: 'text-sky-600', bg: 'bg-sky-100' },
-    { title: 'Mind Map', subtitle: 'Visualize ideas', icon: Sparkles, tone: 'text-amber-500', bg: 'bg-amber-100' },
-    { title: 'Summarizer', subtitle: 'Summarize text', icon: PencilLine, tone: 'text-pink-600', bg: 'bg-pink-100' },
-    { title: 'Quiz Generator', subtitle: 'Generate quizzes', icon: Star, tone: 'text-violet-600', bg: 'bg-violet-100' },
-];
+    const sideTools = [
+        {
+            title: 'Notes Maker',
+            subtitle: assistant.weekly_plan[0]?.day ?? 'Create revision notes',
+            icon: NotebookText,
+            tone: 'text-sky-600',
+            bg: 'bg-sky-100',
+            href: routes.e_content,
+        },
+        {
+            title: 'Mind Map',
+            subtitle: library.subject_buckets[0]?.subject ?? assistant.class_band,
+            icon: Sparkles,
+            tone: 'text-amber-500',
+            bg: 'bg-amber-100',
+            href: routes.e_content,
+        },
+        {
+            title: 'Summarizer',
+            subtitle: assistant.study_modes[0]?.title ?? 'Summarize text',
+            icon: PencilLine,
+            tone: 'text-pink-600',
+            bg: 'bg-pink-100',
+            href: routes.recommended_paper,
+        },
+        {
+            title: 'Quiz Generator',
+            subtitle: `${library.paper_count} papers ready`,
+            icon: Star,
+            tone: 'text-violet-600',
+            bg: 'bg-violet-100',
+            href: routes.previous_papers,
+        },
+    ];
 
-const recentChats = [
-    { title: 'Photosynthesis Process', time: '10:20 AM' },
-    { title: 'Quadratic Equation Solution', time: 'Yesterday' },
-    { title: 'History of India Notes', time: 'Yesterday' },
-    { title: 'Trigonometry Doubt', time: '2 Days Ago' },
-];
+    const recentChats = activity.recent_chats.length > 0
+        ? activity.recent_chats
+        : assistant.prompts.slice(0, 4).map((prompt, index) => ({
+              title: prompt.length > 34 ? `${prompt.slice(0, 34)}...` : prompt,
+              time: index === 0 ? 'Just now' : `${index} Day${index > 1 ? 's' : ''} Ago`,
+          }));
 
-export default function StudentStudyAssistant({ routes }: Props) {
+    const aiResponsePoints = [
+        assistant.headline,
+        `Best focus: ${assistant.focus}`,
+        assistant.study_modes[0]?.detail,
+    ].filter(Boolean);
+
+    const handleClearChat = () => {
+        setCurrentPrompt('');
+        form.setData('body', '');
+        form.clearErrors();
+        setStatusMessage(null);
+    };
+
+    const handleSubmitDoubt = (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+
+        const trimmed = form.data.body.trim();
+
+        if (!trimmed) {
+            setStatusMessage('Enter your doubt before submitting.');
+
+            return;
+        }
+
+        setCurrentPrompt(trimmed);
+        setStatusMessage(null);
+
+        form.transform((data) => ({
+            ...data,
+            body: trimmed,
+        })).post('/chat/messages', {
+            preserveScroll: true,
+            preserveState: true,
+            onSuccess: () => {
+                form.setData('body', '');
+                setStatusMessage('Doubt submitted to support chat.');
+            },
+            onError: () => {
+                setStatusMessage('Could not submit your doubt right now.');
+            },
+        });
+    };
+
     return (
         <div className="space-y-4">
             <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_56px]">
@@ -147,6 +277,7 @@ export default function StudentStudyAssistant({ routes }: Props) {
                         <button
                             key={tool.title}
                             type="button"
+                            onClick={tool.action}
                             className={`rounded-[18px] border border-[var(--dashboard-line)] bg-white px-4 py-3 text-left shadow-[0_10px_30px_rgba(15,23,42,0.05)] transition hover:-translate-y-0.5 ${
                                 index === 0 ? 'ring-1 ring-violet-100' : ''
                             }`}
@@ -159,7 +290,7 @@ export default function StudentStudyAssistant({ routes }: Props) {
                                     <div className="text-[15px] font-semibold leading-5 text-[var(--dashboard-heading)]">
                                         {tool.title}
                                     </div>
-                                    <div className="mt-0.5 text-[13px] leading-5 text-[var(--dashboard-muted)]">
+                                    <div className="mt-0.5 line-clamp-2 text-[13px] leading-5 text-[var(--dashboard-muted)]">
                                         {tool.subtitle}
                                     </div>
                                 </div>
@@ -170,6 +301,7 @@ export default function StudentStudyAssistant({ routes }: Props) {
 
                 <button
                     type="button"
+                    onClick={handleClearChat}
                     className="flex h-12 w-12 items-center justify-center self-start rounded-full border border-[var(--dashboard-line)] bg-white text-[var(--dashboard-muted)] shadow-[0_10px_30px_rgba(15,23,42,0.05)]"
                 >
                     <X className="size-4" />
@@ -188,13 +320,14 @@ export default function StudentStudyAssistant({ routes }: Props) {
                                     AI Doubt Solver
                                 </h2>
                                 <p className="mt-1 text-[14px] leading-6 text-[var(--dashboard-muted)]">
-                                    Ask any question or upload an image of your doubt.
+                                    {student.first_name ? `${student.first_name}, ` : ''}{assistant.focus}
                                 </p>
                             </div>
                         </div>
 
                         <button
                             type="button"
+                            onClick={handleClearChat}
                             className="inline-flex items-center gap-2 rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-2.5 text-[14px] font-medium text-[var(--dashboard-heading)]"
                         >
                             <Trash2 className="size-3.5" />
@@ -203,15 +336,17 @@ export default function StudentStudyAssistant({ routes }: Props) {
                     </div>
 
                     <div className="space-y-4 pt-1">
-                        <div className="flex justify-end">
-                            <div className="max-w-[500px] rounded-[18px] rounded-tr-md bg-[linear-gradient(135deg,#ebe8ff,#dee6ff)] px-4 py-3.5 text-[14px] text-[var(--dashboard-heading)] shadow-[0_10px_24px_rgba(99,102,241,0.1)]">
-                                <p>Explain Newton&apos;s Second Law of Motion with example.</p>
-                                <div className="mt-2.5 flex items-center justify-end gap-2 text-[12px] text-[var(--dashboard-muted)]">
-                                    <span>10:30 AM</span>
-                                    <span className="text-violet-600">✓✓</span>
+                        {currentPrompt.trim() ? (
+                            <div className="flex justify-end">
+                                <div className="max-w-[500px] rounded-[18px] rounded-tr-md bg-[linear-gradient(135deg,#ebe8ff,#dee6ff)] px-4 py-3.5 text-[14px] text-[var(--dashboard-heading)] shadow-[0_10px_24px_rgba(99,102,241,0.1)]">
+                                    <p>{currentPrompt}</p>
+                                    <div className="mt-2.5 flex items-center justify-end gap-2 text-[12px] text-[var(--dashboard-muted)]">
+                                        <span>{ai_access.last_answered_at ? ai_access.last_answered_at.split(', ')[1] ?? 'Now' : 'Now'}</span>
+                                        <span className="text-violet-600">✓✓</span>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        ) : null}
 
                         <div className="flex items-start gap-3">
                             <div className="mt-1 flex size-10 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#eef2ff,#ede9fe)]">
@@ -220,31 +355,33 @@ export default function StudentStudyAssistant({ routes }: Props) {
 
                             <div className="max-w-[610px] rounded-[20px] rounded-tl-md border border-[var(--dashboard-line)] bg-white px-4 py-4 shadow-[0_14px_34px_rgba(15,23,42,0.06)]">
                                 <p className="text-[14px] leading-7 text-[var(--dashboard-heading)]">
-                                    Newton&apos;s Second Law states that the rate of change of momentum of an object is directly proportional to the net force applied on it and takes place in the direction of the net force.
+                                    {assistant.headline}
                                 </p>
 
                                 <div className="mt-3 text-[24px] font-semibold text-violet-700">
-                                    F = ma
+                                    {student.class_name || assistant.class_band}
                                 </div>
 
                                 <ul className="mt-3 space-y-1.5 text-[14px] text-[var(--dashboard-heading)]">
-                                    <li>• F = Force (in Newtons)</li>
-                                    <li>• m = Mass (in kg)</li>
-                                    <li>• a = Acceleration (in m/s²)</li>
+                                    {aiResponsePoints.map((point) => (
+                                        <li key={point}>• {point}</li>
+                                    ))}
                                 </ul>
 
                                 <div className="mt-4">
-                                    <div className="text-[14px] font-semibold text-sky-700">Example:</div>
+                                    <div className="text-[14px] font-semibold text-sky-700">Next Best Step:</div>
                                     <p className="mt-2 text-[14px] leading-7 text-[var(--dashboard-heading)]">
-                                        If a 5 kg object is pushed with a force of 20 N, then the acceleration produced is:
+                                        {assistant.weekly_plan[0]?.detail ?? 'Open one lesson, revise it, and then try one paper question.'}
                                     </p>
-                                    <div className="mt-3 inline-flex rounded-2xl border border-violet-200 bg-violet-50 px-4 py-2.5 text-[20px] font-medium text-violet-700">
-                                        a = F / m = 20 / 5 = 4 m/s²
+                                    <div className="mt-3 inline-flex rounded-2xl border border-violet-200 bg-violet-50 px-4 py-2.5 text-[14px] font-medium text-violet-700">
+                                        {library.recommended_paper
+                                            ? `${library.recommended_paper.subject_name || 'General'} • ${library.recommended_paper.exam_year}`
+                                            : `${library.available_content} lesson items available`}
                                     </div>
                                 </div>
 
                                 <div className="mt-4 flex items-center justify-between text-[13px] text-[var(--dashboard-muted)]">
-                                    <span>10:31 AM</span>
+                                    <span>{ai_access.last_answered_at ?? 'Ready now'}</span>
                                     <div className="flex items-center gap-3 text-[15px]">
                                         <button type="button">👍</button>
                                         <button type="button">📋</button>
@@ -255,11 +392,18 @@ export default function StudentStudyAssistant({ routes }: Props) {
                         </div>
                     </div>
 
-                    <div className="rounded-[24px] border border-[var(--dashboard-line)] bg-white shadow-[0_14px_34px_rgba(15,23,42,0.05)]">
+                    <form
+                        onSubmit={handleSubmitDoubt}
+                        className="rounded-[24px] border border-[var(--dashboard-line)] bg-white shadow-[0_14px_34px_rgba(15,23,42,0.05)]"
+                    >
                         <textarea
+                            value={form.data.body}
+                            onChange={(event) => {
+                                form.setData('body', event.target.value);
+                                setStatusMessage(null);
+                            }}
                             className="min-h-[96px] w-full resize-none rounded-t-[24px] border-0 bg-transparent px-4 py-4 text-[14px] text-[var(--dashboard-heading)] outline-none placeholder:text-[var(--dashboard-muted)]"
-                            placeholder="Ask anything..."
-                            defaultValue=""
+                            placeholder={assistant.prompts[0] ?? 'Ask anything...'}
                         />
 
                         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--dashboard-line)] px-4 py-3">
@@ -279,16 +423,17 @@ export default function StudentStudyAssistant({ routes }: Props) {
                             </div>
 
                             <button
-                                type="button"
-                                className="inline-flex size-11 items-center justify-center rounded-[18px] bg-[linear-gradient(135deg,#6366f1,#7c3aed)] text-white shadow-[0_12px_24px_rgba(99,102,241,0.24)]"
+                                type="submit"
+                                disabled={form.processing}
+                                className="inline-flex size-11 items-center justify-center rounded-[18px] bg-[linear-gradient(135deg,#6366f1,#7c3aed)] text-white shadow-[0_12px_24px_rgba(99,102,241,0.24)] disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 <Plane className="size-4" />
                             </button>
                         </div>
-                    </div>
+                    </form>
 
                     <p className="text-center text-[13px] text-[var(--dashboard-muted)]">
-                        AI can make mistakes. Please verify important information.
+                        {statusMessage ?? 'AI can make mistakes. Please verify important information.'}
                     </p>
                 </div>
 
@@ -300,11 +445,11 @@ export default function StudentStudyAssistant({ routes }: Props) {
                                     Study Streak <Flame className="mb-0.5 ml-1 inline size-4 text-orange-500" />
                                 </div>
                                 <div className="mt-3 flex items-end gap-2">
-                                    <span className="text-[44px] font-bold leading-none text-[var(--dashboard-heading)]">12</span>
+                                    <span className="text-[44px] font-bold leading-none text-[var(--dashboard-heading)]">{activity.study_streak.count}</span>
                                     <span className="pb-1 text-[16px] text-[var(--dashboard-heading)]">Days</span>
                                 </div>
                                 <p className="mt-2 text-[13px] leading-5 text-[var(--dashboard-muted)]">
-                                    Keep going! You&apos;re doing great.
+                                    {activity.study_streak.message}
                                 </p>
                             </div>
                             <div className="flex flex-col items-end gap-3">
@@ -320,7 +465,7 @@ export default function StudentStudyAssistant({ routes }: Props) {
                         </div>
 
                         <div className="mt-6 flex items-center justify-between gap-2 border-t border-violet-100 pt-4">
-                            {studyDays.map((day) => (
+                            {activity.study_streak.days.map((day) => (
                                 <div key={day.label} className="flex flex-col items-center gap-2">
                                     <div
                                         className={`flex size-7 items-center justify-center rounded-full border text-[10px] ${
@@ -347,9 +492,9 @@ export default function StudentStudyAssistant({ routes }: Props) {
 
                         <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-2">
                             {sideTools.map((tool) => (
-                                <button
+                                <Link
                                     key={tool.title}
-                                    type="button"
+                                    href={tool.href}
                                     className="rounded-[18px] border border-[var(--dashboard-line)] bg-white px-4 py-3.5 text-left"
                                 >
                                     <div className="flex items-center gap-3">
@@ -360,12 +505,12 @@ export default function StudentStudyAssistant({ routes }: Props) {
                                             <div className="text-[14px] font-semibold text-[var(--dashboard-heading)]">
                                                 {tool.title}
                                             </div>
-                                            <div className="mt-0.5 text-[13px] text-[var(--dashboard-muted)]">
+                                            <div className="mt-0.5 line-clamp-2 text-[13px] text-[var(--dashboard-muted)]">
                                                 {tool.subtitle}
                                             </div>
                                         </div>
                                     </div>
-                                </button>
+                                </Link>
                             ))}
                         </div>
                     </SideCard>
@@ -405,15 +550,15 @@ export default function StudentStudyAssistant({ routes }: Props) {
                             <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2.5 text-[13px] text-white/90">
                                 <span className="inline-flex items-center gap-2">
                                     <Check className="size-3.5" />
-                                    Instant Answers
+                                    {ai_access.is_paid_unlocked ? 'Paid AI unlocked' : `${ai_access.remaining_free_answers} free answers left`}
                                 </span>
                                 <span className="inline-flex items-center gap-2">
                                     <Check className="size-3.5" />
-                                    Step-by-step Explanations
+                                    {library.paper_count} papers for guided practice
                                 </span>
                                 <span className="inline-flex items-center gap-2">
                                     <Check className="size-3.5" />
-                                    Smart &amp; Accurate
+                                    {library.available_content} lesson items in library
                                 </span>
                             </div>
                         </div>
@@ -442,13 +587,13 @@ export default function StudentStudyAssistant({ routes }: Props) {
                             <Quote className="size-4 text-violet-600" />
                         </div>
                         <div className="text-[16px] font-semibold text-[var(--dashboard-heading)]">
-                            Daily Quote
+                            {activity.quote.title}
                         </div>
                     </div>
                     <blockquote className="mt-4 text-[14px] leading-7 text-[var(--dashboard-heading)]">
-                        “The beautiful thing about learning is that no one can take it away from you.”
+                        “{activity.quote.body}”
                     </blockquote>
-                    <p className="mt-4 text-[13px] font-medium text-violet-700">B.B. King</p>
+                    <p className="mt-4 text-[13px] font-medium text-violet-700">{activity.quote.author}</p>
                 </div>
             </div>
         </div>
