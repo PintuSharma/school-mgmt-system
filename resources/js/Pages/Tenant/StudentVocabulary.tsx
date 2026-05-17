@@ -1,19 +1,44 @@
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import {
+    ArrowRight,
+    ArrowRightLeft,
     AudioLines,
-    BookCheck,
-    BrainCircuit,
+    BookOpenText,
+    Check,
     CheckCircle2,
-    Crown,
-    Flame,
-    Languages,
+    ChevronRight,
+    Copy,
+    Heart,
+    Quote,
     Search,
-    Target,
+    Share2,
+    Sparkles,
+    Trophy,
+    Volume2,
+    X,
     XCircle,
 } from 'lucide-react';
 import React from 'react';
-import { DashboardSection, MetricCard } from '@/Components/DashboardPrimitives';
 import StudentLayout from '@/Layouts/StudentLayout';
+
+type VocabularyWord = {
+    id: number;
+    word: string;
+    pronunciation: string | null;
+    part_of_speech: string | null;
+    meaning_en: string;
+    meaning_hi: string | null;
+    synonyms: string[];
+    antonyms: string[];
+    example_sentences: Array<{
+        en: string;
+        hi: string | null;
+    }>;
+    quiz_question: string;
+    quiz_options: string[];
+    difficulty_level: number;
+    source: string;
+};
 
 type Props = {
     student: {
@@ -22,24 +47,7 @@ type Props = {
         class_name: string | null;
     };
     vocabulary: {
-        daily_word: {
-            id: number;
-            word: string;
-            pronunciation: string | null;
-            part_of_speech: string | null;
-            meaning_en: string;
-            meaning_hi: string | null;
-            synonyms: string[];
-            antonyms: string[];
-            example_sentences: Array<{
-                en: string;
-                hi: string | null;
-            }>;
-            quiz_question: string;
-            quiz_options: string[];
-            difficulty_level: number;
-            source: string;
-        } | null;
+        daily_word: VocabularyWord | null;
         daily_challenge: {
             date: string;
             attempted: boolean;
@@ -84,24 +92,7 @@ type Props = {
     };
     search: {
         term: string;
-        results: Array<{
-            id: number;
-            word: string;
-            pronunciation: string | null;
-            part_of_speech: string | null;
-            meaning_en: string;
-            meaning_hi: string | null;
-            synonyms: string[];
-            antonyms: string[];
-            example_sentences: Array<{
-                en: string;
-                hi: string | null;
-            }>;
-            quiz_question: string;
-            quiz_options: string[];
-            difficulty_level: number;
-            source: string;
-        }>;
+        results: VocabularyWord[];
     };
     routes: {
         dashboard: string;
@@ -131,7 +122,32 @@ export default function StudentVocabulary({
     const [searchTerm, setSearchTerm] = React.useState(search.term);
 
     const dailyWord = vocabulary.daily_word;
-    const firstSearchResult = search.results[0] ?? null;
+    const displayWord = search.results[0] ?? dailyWord;
+    const popularWords = React.useMemo(() => {
+        const seeds = [
+            displayWord?.word,
+            ...search.results.slice(1, 4).map((item) => item.word),
+            ...vocabulary.recent_attempts.slice(0, 4).map((item) => item.word),
+            ...((dailyWord?.synonyms ?? []).slice(0, 4)),
+            'Knowledge',
+            'Success',
+            'Happy',
+            'Freedom',
+            'Believe',
+        ];
+
+        return seeds
+            .filter((value): value is string => Boolean(value))
+            .filter((value, index, array) => array.findIndex((item) => item.toLowerCase() === value.toLowerCase()) === index)
+            .slice(0, 5);
+    }, [dailyWord, displayWord?.word, search.results, vocabulary.recent_attempts]);
+
+    const recentWords = React.useMemo(() => {
+        return vocabulary.recent_attempts
+            .filter((attempt): attempt is typeof attempt & { word: string } => Boolean(attempt.word))
+            .filter((attempt, index, array) => array.findIndex((item) => item.word === attempt.word) === index)
+            .slice(0, 5);
+    }, [vocabulary.recent_attempts]);
 
     const bannerMessage = flash.success || flash.error || flash.info;
     const bannerTone = flash.error ? 'rose' : flash.info ? 'amber' : 'emerald';
@@ -140,9 +156,9 @@ export default function StudentVocabulary({
         <>
             <Head title="Vocabulary Builder" />
 
-            <div className="space-y-6 lg:space-y-7">
+            <div className="space-y-6">
                 {bannerMessage ? (
-                    <div className={`rounded-[20px] border px-4 py-4 text-sm leading-6 ${
+                    <div className={`rounded-[22px] border px-4 py-4 text-sm leading-6 shadow-sm ${
                         bannerTone === 'rose'
                             ? 'border-rose-200 bg-rose-50 text-rose-800'
                             : bannerTone === 'amber'
@@ -153,486 +169,546 @@ export default function StudentVocabulary({
                     </div>
                 ) : null}
 
-                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                    <MetricCard label="Streak" value={`${vocabulary.summary.streak} days`} helper="Solve the daily challenge consistently to keep the streak alive." accent="bg-gradient-to-br from-amber-500 to-orange-600" icon={Flame} />
-                    <MetricCard label="Words Mastered" value={vocabulary.summary.words_mastered} helper="Words with strong spaced-review mastery scores." accent="bg-gradient-to-br from-emerald-500 to-teal-600" icon={BookCheck} />
-                    <MetricCard label="Reviews Due" value={vocabulary.summary.pending_reviews} helper="Revision reminders surfaced by the review scheduler." accent="bg-gradient-to-br from-sky-500 to-cyan-600" icon={BrainCircuit} />
-                    <MetricCard label="Rank" value={vocabulary.summary.leaderboard_rank ? `#${vocabulary.summary.leaderboard_rank}` : 'Unranked'} helper="Leaderboard updates from total challenge points earned." accent="bg-gradient-to-br from-fuchsia-500 to-pink-600" icon={Crown} />
-                </div>
+                <div className="rounded-[34px] border border-[#e7ebff] bg-[radial-gradient(circle_at_top_left,rgba(98,84,255,0.09),transparent_32%),linear-gradient(180deg,#fffefc_0%,#ffffff_100%)] p-4 shadow-[0_22px_60px_rgba(38,57,117,0.08)] sm:p-5 lg:p-6">
+                    <div className="grid gap-5 xl:grid-cols-[1.8fr_0.95fr]">
+                        <div className="space-y-4">
+                            <section className="rounded-[28px] border border-[#e7ebff] bg-white/95 p-4 shadow-[0_20px_50px_rgba(79,70,229,0.08)] sm:p-5">
+                                <h1 className="text-[26px] font-semibold tracking-[-0.04em] text-[#1e2b63] sm:text-[34px]">
+                                    English to <span className="text-[#4747ff]">हिंदी</span> Translation
+                                </h1>
 
-                <DashboardSection
-                    title="Word Search"
-                    subtitle="Type an English word to quickly see its pronunciation, meaning, Hindi translation, and examples."
-                >
-                    <div className="grid gap-6 xl:grid-cols-[0.82fr_1.18fr]">
-                        <form
-                            className="space-y-4"
-                            onSubmit={(event) => {
-                                event.preventDefault();
-                                router.get(routes.index, { search: searchTerm }, { preserveScroll: true, preserveState: true, replace: true });
-                            }}
-                        >
-                            <label className="flex items-center gap-3 rounded-[18px] border border-[var(--dashboard-line)] bg-white px-4 py-4">
-                                <Search className="size-4 text-[var(--dashboard-muted)]" />
-                                <input
-                                    type="text"
-                                    value={searchTerm}
-                                    onChange={(event) => setSearchTerm(event.target.value)}
-                                    placeholder="Search English word like curious, resilient, harmony"
-                                    className="w-full bg-transparent text-sm outline-none"
-                                />
-                            </label>
-                            <div className="flex flex-wrap gap-3">
-                                <button
-                                    type="submit"
-                                    className="inline-flex items-center rounded-[14px] bg-[var(--dashboard-button)] px-4 py-2 text-sm font-semibold text-[var(--dashboard-button-foreground)]"
+                                <form
+                                    className="mt-5 flex flex-col gap-3 lg:flex-row"
+                                    onSubmit={(event) => {
+                                        event.preventDefault();
+                                        router.get(routes.index, { search: searchTerm }, { preserveScroll: true, preserveState: true, replace: true });
+                                    }}
                                 >
-                                    Search word
-                                </button>
-                                {search.term !== '' ? (
-                                    <Link
-                                        href={routes.index}
-                                        className="inline-flex items-center rounded-[14px] border border-[var(--dashboard-line)] px-4 py-2 text-sm font-semibold text-[var(--dashboard-heading)] no-underline"
+                                    <div className="relative flex-1">
+                                        <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-[#8f98c2]" />
+                                        <input
+                                            type="text"
+                                            value={searchTerm}
+                                            onChange={(event) => setSearchTerm(event.target.value)}
+                                            placeholder="Search English word..."
+                                            className="h-14 w-full rounded-[16px] border border-[#e4e8fb] bg-white pl-11 pr-12 text-[15px] text-[#243162] shadow-[0_12px_32px_rgba(23,33,84,0.07)] outline-none transition placeholder:text-[#9aa2ca] focus:border-[#6b63ff]"
+                                        />
+                                        {searchTerm !== '' ? (
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setSearchTerm('');
+                                                    router.get(routes.index, {}, { preserveScroll: true, preserveState: false, replace: true });
+                                                }}
+                                                className="absolute right-4 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full bg-[#8f98c2] text-white"
+                                                aria-label="Clear search"
+                                            >
+                                                <X className="size-3.5" />
+                                            </button>
+                                        ) : null}
+                                    </div>
+
+                                    <button
+                                        type="submit"
+                                        className="h-14 rounded-[16px] bg-[linear-gradient(135deg,#5661ff_0%,#4639ee_100%)] px-8 text-[15px] font-semibold text-white shadow-[0_16px_40px_rgba(82,73,243,0.34)]"
                                     >
-                                        Clear
-                                    </Link>
-                                ) : null}
-                            </div>
+                                        Search
+                                    </button>
 
-                            <div className="space-y-3">
-                                {search.results.length > 0 ? (
-                                    search.results.map((result) => (
-                                        <div key={result.id} className="rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/35 px-4 py-4">
-                                            <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
-                                                {result.word}
-                                            </div>
-                                            <div className="mt-1 text-sm text-[var(--dashboard-muted)]">
-                                                {result.pronunciation || 'Pronunciation available'}{result.part_of_speech ? ` • ${result.part_of_speech}` : ''}
-                                            </div>
-                                            <p className="mt-2 text-sm leading-6 text-[var(--dashboard-muted)]">
-                                                {result.meaning_en}
-                                            </p>
-                                        </div>
-                                    ))
-                                ) : search.term !== '' ? (
-                                    <div className="rounded-[18px] border border-amber-200 bg-amber-50 px-4 py-4 text-sm leading-6 text-amber-800">
-                                        No vocabulary word matched "{search.term}" yet.
-                                    </div>
-                                ) : (
-                                    <div className="rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/35 px-4 py-4 text-sm leading-6 text-[var(--dashboard-muted)]">
-                                        Search any stored vocabulary word to open its meaning quickly.
-                                    </div>
-                                )}
-                            </div>
-                        </form>
+                                    <button
+                                        type="button"
+                                        className="flex h-14 w-14 items-center justify-center rounded-[16px] border border-[#e4e8fb] bg-white text-[#4f46e5] shadow-[0_12px_32px_rgba(23,33,84,0.07)]"
+                                        aria-label="Switch languages"
+                                    >
+                                        <ArrowRightLeft className="size-5" />
+                                    </button>
+                                </form>
 
-                        <div className="rounded-[24px] border border-[var(--dashboard-line)] bg-white p-5">
-                            <div className="text-[11px] font-bold tracking-[0.22em] uppercase text-[var(--dashboard-muted)]">
-                                Search Result
-                            </div>
-                            {firstSearchResult ? (
-                                <div className="mt-4 space-y-4">
-                                    <div className="rounded-[22px] border border-[var(--dashboard-line)] bg-[linear-gradient(135deg,#082f49_0%,#0f766e_54%,#14532d_100%)] p-5 text-white">
-                                        <div className="flex flex-wrap items-start justify-between gap-4">
+                                <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                                    <span className="text-sm font-semibold text-[#1e2b63]">Popular:</span>
+                                    {popularWords.map((word) => (
+                                        <button
+                                            key={word}
+                                            type="button"
+                                            onClick={() => {
+                                                setSearchTerm(word);
+                                                router.get(routes.index, { search: word }, { preserveScroll: true, preserveState: true, replace: true });
+                                            }}
+                                            className="rounded-full border border-[#edf0ff] bg-[#f7f8ff] px-4 py-1.5 text-sm text-[#55618f] transition hover:border-[#cfd6ff] hover:text-[#3f48d6]"
+                                        >
+                                            {word}
+                                        </button>
+                                    ))}
+                                </div>
+                            </section>
+
+                            <section className="rounded-[28px] border border-[#e7ebff] bg-white p-5 shadow-[0_20px_50px_rgba(79,70,229,0.08)]">
+                                {displayWord ? (
+                                    <>
+                                        <div className="flex items-start justify-between gap-4">
                                             <div>
-                                                <div className="text-3xl font-semibold tracking-[-0.04em]">
-                                                    {firstSearchResult.word}
-                                                </div>
-                                                <div className="mt-2 flex flex-wrap gap-2 text-sm text-white/78">
-                                                    <span className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/10 px-3 py-1">
+                                                <h2 className="text-[30px] font-semibold tracking-[-0.04em] text-[#142353]">
+                                                    {displayWord.word}
+                                                </h2>
+                                                <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-[#6d78a7]">
+                                                    <span>{displayWord.pronunciation || '/pronunciation/'}</span>
+                                                    <button
+                                                        type="button"
+                                                        className="inline-flex items-center justify-center text-[#4f46e5]"
+                                                        aria-label="Play pronunciation"
+                                                    >
                                                         <AudioLines className="size-4" />
-                                                        {firstSearchResult.pronunciation || 'Pronunciation available'}
-                                                    </span>
-                                                    {firstSearchResult.part_of_speech ? (
-                                                        <span className="inline-flex rounded-full border border-white/12 bg-white/10 px-3 py-1">
-                                                            {firstSearchResult.part_of_speech}
+                                                    </button>
+                                                    {displayWord.part_of_speech ? (
+                                                        <span className="rounded-full bg-[#f4f6ff] px-2.5 py-1 text-xs font-medium text-[#4f5b8a]">
+                                                            {displayWord.part_of_speech}
                                                         </span>
                                                     ) : null}
                                                 </div>
                                             </div>
-                                            <div className="rounded-[18px] border border-white/12 bg-white/10 px-4 py-3 text-sm">
-                                                <div className="text-white/65">Hindi meaning</div>
-                                                <div className="mt-1 font-semibold text-white">{firstSearchResult.meaning_hi || 'Not added yet'}</div>
-                                            </div>
-                                        </div>
-                                        <p className="mt-4 text-sm leading-7 text-white/84">
-                                            {firstSearchResult.meaning_en}
-                                        </p>
-                                    </div>
 
-                                    <div className="grid gap-4 md:grid-cols-2">
-                                        <WordList title="Synonyms" items={firstSearchResult.synonyms} icon={Languages} tone="emerald" />
-                                        <WordList title="Antonyms" items={firstSearchResult.antonyms} icon={Target} tone="rose" />
-                                    </div>
-
-                                    <div className="rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/35 px-4 py-4">
-                                        <div className="text-[11px] font-bold tracking-[0.22em] uppercase text-[var(--dashboard-muted)]">
-                                            Example Sentences
-                                        </div>
-                                        <div className="mt-3 space-y-3">
-                                            {firstSearchResult.example_sentences.map((sentence, index) => (
-                                                <div key={`${firstSearchResult.id}-search-example-${index}`} className="rounded-[16px] border border-[var(--dashboard-line)] bg-white px-4 py-4">
-                                                    <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
-                                                        {sentence.en}
-                                                    </div>
-                                                    <div className="mt-2 text-sm leading-6 text-[var(--dashboard-muted)]">
-                                                        {sentence.hi || 'Hindi translation is not available from the current dictionary source.'}
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                </div>
-                            ) : (
-                                <div className="mt-4 rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/35 px-4 py-4 text-sm leading-6 text-[var(--dashboard-muted)]">
-                                    Search results will appear here with meaning, Hindi translation, pronunciation, and examples.
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                </DashboardSection>
-
-                <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-                    <DashboardSection
-                        title="Daily Word"
-                        subtitle="Every day focuses on one high-utility word with bilingual support and a quick recall check."
-                    >
-                        {dailyWord ? (
-                            <div className="space-y-5">
-                                <div className="rounded-[24px] border border-[var(--dashboard-line)] bg-[linear-gradient(135deg,#082f49_0%,#0f766e_55%,#14532d_100%)] p-5 text-white">
-                                    <div className="flex flex-wrap items-start justify-between gap-4">
-                                        <div>
-                                            <div className="text-[11px] font-bold tracking-[0.24em] uppercase text-white/68">
-                                                Daily word
-                                            </div>
-                                            <h2 className="mt-3 text-4xl font-semibold tracking-[-0.04em]">
-                                                {dailyWord.word}
-                                            </h2>
-                                            <div className="mt-2 flex flex-wrap gap-2 text-sm text-white/75">
-                                                <span className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/10 px-3 py-1">
-                                                    <AudioLines className="size-4" />
-                                                    {dailyWord.pronunciation || 'Pronunciation available'}
-                                                </span>
-                                                {dailyWord.part_of_speech ? (
-                                                    <span className="inline-flex rounded-full border border-white/12 bg-white/10 px-3 py-1">
-                                                        {dailyWord.part_of_speech}
-                                                    </span>
-                                                ) : null}
-                                                <span className="inline-flex rounded-full border border-white/12 bg-white/10 px-3 py-1">
-                                                    Level {dailyWord.difficulty_level}
-                                                </span>
-                                            </div>
-                                        </div>
-                                        <div className="rounded-[18px] border border-white/12 bg-white/10 px-4 py-3 text-sm">
-                                            <div className="text-white/65">Hindi meaning</div>
-                                            <div className="mt-1 font-semibold text-white">{dailyWord.meaning_hi || 'Coming soon'}</div>
-                                        </div>
-                                    </div>
-                                    <p className="mt-5 max-w-3xl text-sm leading-7 text-white/84">
-                                        {dailyWord.meaning_en}
-                                    </p>
-                                </div>
-
-                                <div className="grid gap-4 md:grid-cols-2">
-                                    <WordList title="Synonyms" items={dailyWord.synonyms} icon={Languages} tone="emerald" />
-                                    <WordList title="Antonyms" items={dailyWord.antonyms} icon={Target} tone="rose" />
-                                </div>
-
-                                <div className="rounded-[22px] border border-[var(--dashboard-line)] bg-white p-5">
-                                    <div className="text-[11px] font-bold tracking-[0.22em] uppercase text-[var(--dashboard-muted)]">
-                                        Sentence Usage
-                                    </div>
-                                    <div className="mt-4 grid gap-3">
-                                        {dailyWord.example_sentences.map((sentence, index) => (
-                                            <div key={`${dailyWord.word}-example-${index}`} className="rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/40 px-4 py-4">
-                                                <p className="text-sm font-semibold leading-6 text-[var(--dashboard-heading)]">
-                                                    {sentence.en}
-                                                </p>
-                                                <p className="mt-2 text-sm leading-6 text-[var(--dashboard-muted)]">
-                                                    {sentence.hi || 'Hindi translation is not available from the current dictionary source.'}
-                                                </p>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-                        ) : (
-                            <p className="text-sm text-[var(--dashboard-muted)]">
-                                No active vocabulary words are available right now.
-                            </p>
-                        )}
-                    </DashboardSection>
-
-                    <DashboardSection
-                        title="Daily Challenge"
-                        subtitle="One quick quiz keeps the word fresh and feeds your spaced repetition review cycle."
-                    >
-                        {dailyWord ? (
-                            <form
-                                className="space-y-4"
-                                onSubmit={(event) => {
-                                    event.preventDefault();
-                                    post(routes.submit);
-                                }}
-                            >
-                                <div className="rounded-[22px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/35 px-4 py-4">
-                                    <div className="text-[11px] font-bold tracking-[0.22em] uppercase text-[var(--dashboard-muted)]">
-                                        Question
-                                    </div>
-                                    <p className="mt-3 text-base font-semibold leading-7 text-[var(--dashboard-heading)]">
-                                        {dailyWord.quiz_question}
-                                    </p>
-                                </div>
-
-                                <div className="grid gap-3">
-                                    {dailyWord.quiz_options.map((option) => {
-                                        const checked = data.selected_option === option;
-                                        const isChosenAnswer = vocabulary.daily_challenge.result?.selected_option === option;
-
-                                        return (
-                                            <label
-                                                key={option}
-                                                className={`flex cursor-pointer items-start gap-3 rounded-[18px] border px-4 py-4 transition ${
-                                                    checked
-                                                        ? 'border-sky-300 bg-sky-50'
-                                                        : 'border-[var(--dashboard-line)] bg-white hover:border-sky-200 hover:bg-sky-50/50'
-                                                } ${vocabulary.daily_challenge.attempted ? 'cursor-default' : ''}`}
+                                            <button
+                                                type="button"
+                                                className="inline-flex size-10 items-center justify-center rounded-full border border-[#e8ebff] text-[#7781b0]"
+                                                aria-label="Favorite word"
                                             >
-                                                <input
-                                                    type="radio"
-                                                    name="selected_option"
-                                                    value={option}
-                                                    checked={checked}
-                                                    disabled={vocabulary.daily_challenge.attempted}
-                                                    onChange={(event) => setData('selected_option', event.target.value)}
-                                                    className="mt-1"
-                                                />
-                                                <div className="min-w-0 flex-1">
-                                                    <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
-                                                        {option}
-                                                    </div>
-                                                    {vocabulary.daily_challenge.attempted && isChosenAnswer ? (
-                                                        <div className="mt-2 text-xs font-semibold text-[var(--dashboard-muted)]">
-                                                            Your answer
-                                                        </div>
-                                                    ) : null}
-                                                </div>
-                                            </label>
-                                        );
-                                    })}
-                                </div>
-
-                                {errors.selected_option ? (
-                                    <div className="text-sm text-rose-600">{errors.selected_option}</div>
-                                ) : null}
-
-                                {vocabulary.daily_challenge.result ? (
-                                    <div className={`rounded-[20px] border px-4 py-4 ${
-                                        vocabulary.daily_challenge.result.is_correct
-                                            ? 'border-emerald-200 bg-emerald-50'
-                                            : 'border-amber-200 bg-amber-50'
-                                    }`}>
-                                        <div className="flex items-start gap-3">
-                                            <div className={`flex size-10 items-center justify-center rounded-[14px] ${
-                                                vocabulary.daily_challenge.result.is_correct ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'
-                                            }`}>
-                                                {vocabulary.daily_challenge.result.is_correct ? <CheckCircle2 className="size-4" /> : <XCircle className="size-4" />}
-                                            </div>
-                                            <div>
-                                                <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
-                                                    {vocabulary.daily_challenge.result.is_correct ? 'Correct answer' : 'Answer saved'}
-                                                </div>
-                                                <p className="mt-1 text-sm leading-6 text-[var(--dashboard-muted)]">
-                                                    You chose "{vocabulary.daily_challenge.result.selected_option}" and earned {vocabulary.daily_challenge.result.points} point{vocabulary.daily_challenge.result.points === 1 ? '' : 's'}.
-                                                </p>
-                                                {vocabulary.daily_challenge.result.answered_at ? (
-                                                    <p className="mt-1 text-xs text-[var(--dashboard-muted)]">
-                                                        Answered on {vocabulary.daily_challenge.result.answered_at}
-                                                    </p>
-                                                ) : null}
-                                            </div>
+                                                <Heart className="size-5" />
+                                            </button>
                                         </div>
-                                    </div>
-                                ) : null}
 
-                                <button
-                                    type="submit"
-                                    disabled={processing || vocabulary.daily_challenge.attempted}
-                                    className="inline-flex items-center rounded-[14px] bg-[var(--dashboard-button)] px-4 py-2 text-sm font-semibold text-[var(--dashboard-button-foreground)] disabled:cursor-not-allowed disabled:opacity-60"
-                                >
-                                    {vocabulary.daily_challenge.attempted ? 'Completed for today' : processing ? 'Submitting...' : 'Submit answer'}
-                                </button>
-                            </form>
-                        ) : (
-                            <p className="text-sm text-[var(--dashboard-muted)]">
-                                The challenge will unlock once a daily word is available.
-                            </p>
-                        )}
-                    </DashboardSection>
-                </div>
-
-                <div className="grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
-                    <DashboardSection
-                        title="Spaced Reviews"
-                        subtitle="Words return when they need reinforcement, so revision time stays focused."
-                    >
-                        <div className="space-y-3">
-                            {vocabulary.review_queue.length > 0 ? (
-                                vocabulary.review_queue.map((item) => (
-                                    <div key={`${item.word}-${item.next_review_on}`} className="rounded-[20px] border border-[var(--dashboard-line)] bg-white px-4 py-4">
-                                        <div className="flex items-start justify-between gap-3">
+                                        <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_auto_1fr]">
                                             <div>
-                                                <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
-                                                    {item.word || 'Vocabulary word'}
-                                                </div>
-                                                <p className="mt-1 text-sm leading-6 text-[var(--dashboard-muted)]">
-                                                    {item.meaning_hi || item.meaning_en || 'Meaning will appear here.'}
+                                                <div className="text-sm font-semibold text-[#4a59ff]">English Meaning</div>
+                                                <p className="mt-4 text-[17px] leading-8 text-[#1d2a58]">
+                                                    {displayWord.meaning_en}
                                                 </p>
                                             </div>
-                                            <div className="rounded-full bg-[var(--dashboard-chip)] px-3 py-1 text-xs font-semibold text-[var(--dashboard-heading)]">
-                                                {item.mastery_score}% mastery
+
+                                            <div className="flex items-center justify-center">
+                                                <div className="flex size-12 items-center justify-center rounded-full bg-[#f3f4ff] text-[#4f46e5] shadow-[0_10px_24px_rgba(79,70,229,0.12)]">
+                                                    <ArrowRightLeft className="size-5" />
+                                                </div>
+                                            </div>
+
+                                            <div>
+                                                <div className="flex items-center gap-2 text-sm font-semibold text-[#4a59ff]">
+                                                    हिंदी अर्थ
+                                                    <Volume2 className="size-4" />
+                                                </div>
+                                                <div className="mt-2 text-[16px] text-[#6d78a7]">
+                                                    ({toHindiPronunciation(displayWord.meaning_hi)})
+                                                </div>
+                                                <p className="mt-2 text-[17px] font-semibold leading-8 text-[#17275b]">
+                                                    {displayWord.meaning_hi || 'Hindi meaning will appear here.'}
+                                                </p>
                                             </div>
                                         </div>
-                                        <div className="mt-3 flex flex-wrap gap-2 text-xs text-[var(--dashboard-muted)]">
-                                            <span>Review due: {item.next_review_on || 'Today'}</span>
-                                            <span>Cycle: {item.review_interval_days} day{item.review_interval_days === 1 ? '' : 's'}</span>
-                                        </div>
-                                    </div>
-                                ))
-                            ) : (
-                                <div className="rounded-[20px] border border-emerald-200 bg-emerald-50 px-4 py-4 text-sm leading-6 text-emerald-800">
-                                    No review is due right now. Keep up the daily challenge to build your next revision queue.
-                                </div>
-                            )}
-                        </div>
-                    </DashboardSection>
 
-                    <DashboardSection
-                        title="Leaderboard"
-                        subtitle="A light competition layer that rewards consistency, accuracy, and repeat practice."
-                        action={
-                            <Link href={routes.dashboard} className="inline-flex items-center rounded-[14px] border border-[var(--dashboard-line)] px-4 py-2 text-sm font-semibold text-[var(--dashboard-heading)] no-underline">
-                                Back to dashboard
-                            </Link>
-                        }
-                    >
-                        <div className="grid gap-4 lg:grid-cols-[0.92fr_1.08fr]">
-                            <div className="rounded-[22px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/35 p-4">
-                                <div className="text-[11px] font-bold tracking-[0.22em] uppercase text-[var(--dashboard-muted)]">
-                                    Top students
-                                </div>
-                                <div className="mt-4 space-y-3">
-                                    {vocabulary.leaderboard.top_students.length > 0 ? (
-                                        vocabulary.leaderboard.top_students.map((entry) => (
-                                            <div key={`${entry.rank}-${entry.name}`} className={`flex items-center justify-between rounded-[18px] border px-4 py-3 ${
-                                                entry.is_current_student
-                                                    ? 'border-sky-300 bg-sky-50'
-                                                    : 'border-[var(--dashboard-line)] bg-white'
-                                            }`}>
-                                                <div className="flex items-center gap-3">
-                                                    <div className="flex size-9 items-center justify-center rounded-[14px] bg-[var(--dashboard-chip)] font-semibold text-[var(--dashboard-heading)]">
-                                                        {entry.rank}
+                                        <div className="mt-7 border-t border-[#eef1ff] pt-6">
+                                            <div className="grid gap-4 lg:grid-cols-[1fr_1fr_auto]">
+                                                <div>
+                                                    <div className="text-sm font-semibold text-[#4a59ff]">Examples / उदाहरण</div>
+                                                    <ul className="mt-3 space-y-2 text-[15px] leading-7 text-[#1f2b59]">
+                                                        {(displayWord.example_sentences.length > 0
+                                                            ? displayWord.example_sentences
+                                                            : [{ en: 'Example sentence will appear here.', hi: null }]
+                                                        ).slice(0, 2).map((sentence, index) => (
+                                                            <li key={`${displayWord.id}-en-${index}`} className="flex gap-2">
+                                                                <span className="mt-2 size-1.5 rounded-full bg-[#4f46e5]" />
+                                                                <span>{sentence.en}</span>
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                </div>
+
+                                                <div>
+                                                    <div className="text-sm font-semibold text-[#4a59ff] opacity-0 lg:opacity-100">
+                                                        Translation
                                                     </div>
+                                                    <ul className="mt-3 space-y-2 text-[15px] leading-7 text-[#1f2b59]">
+                                                        {(displayWord.example_sentences.length > 0
+                                                            ? displayWord.example_sentences
+                                                            : [{ en: 'Example sentence will appear here.', hi: 'Hindi translation will appear here.' }]
+                                                        ).slice(0, 2).map((sentence, index) => (
+                                                            <li key={`${displayWord.id}-hi-${index}`} className="flex gap-2">
+                                                                <span className="mt-2 size-1.5 rounded-full bg-[#4f46e5]" />
+                                                                <span>{sentence.hi || 'Hindi translation is not available from the current dictionary source.'}</span>
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                </div>
+
+                                                <div className="flex items-end gap-2">
+                                                    <IconButton icon={Copy} label="Copy" />
+                                                    <IconButton icon={Share2} label="Share" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </>
+                                ) : (
+                                    <div className="rounded-[22px] border border-dashed border-[#d7ddff] bg-[#fafbff] px-5 py-8 text-center text-[15px] leading-7 text-[#6d78a7]">
+                                        Search any saved vocabulary word to view its English meaning, Hindi meaning, and examples here.
+                                    </div>
+                                )}
+                            </section>
+
+                            <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                                <FeatureCard
+                                    icon={BookOpenText}
+                                    title="Word of the Day"
+                                    description="Learn a new word every day"
+                                    action="Explore"
+                                    tone="blue"
+                                />
+                                <FeatureCard
+                                    icon={Sparkles}
+                                    title="Grammar Tips"
+                                    description="Improve your English grammar"
+                                    action="Learn"
+                                    tone="green"
+                                />
+                                <FeatureCard
+                                    icon={CheckCircle2}
+                                    title="Practice Quiz"
+                                    description="Test your vocabulary skills"
+                                    action="Start"
+                                    tone="violet"
+                                />
+                                <FeatureCard
+                                    icon={Heart}
+                                    title="My Favorites"
+                                    description="View your saved favorite words"
+                                    action="View"
+                                    tone="orange"
+                                />
+                            </section>
+
+                            <section className="rounded-[24px] border border-[#e7ebff] bg-white p-4 shadow-[0_20px_50px_rgba(79,70,229,0.08)] sm:p-5">
+                                <div className="flex items-center justify-between gap-4">
+                                    <h3 className="text-[26px] font-semibold tracking-[-0.04em] text-[#1c2854]">
+                                        Recent Words
+                                    </h3>
+                                    <Link
+                                        href={routes.dashboard}
+                                        className="inline-flex items-center gap-1 text-sm font-semibold text-[#4f46e5] no-underline"
+                                    >
+                                        View All <ArrowRight className="size-4" />
+                                    </Link>
+                                </div>
+
+                                <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                                    {recentWords.length > 0 ? (
+                                        recentWords.map((attempt) => (
+                                            <div key={`${attempt.word}-${attempt.challenge_date}`} className="rounded-[18px] border border-[#e7ebff] bg-[#f9faff] px-4 py-3">
+                                                <div className="flex items-start justify-between gap-2">
                                                     <div>
-                                                        <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
-                                                            {entry.name}
+                                                        <div className="text-[15px] font-semibold text-[#1d2a58]">
+                                                            {attempt.word}
                                                         </div>
-                                                        <div className="text-xs text-[var(--dashboard-muted)]">
-                                                            {entry.is_current_student ? 'You' : 'Learner'}
+                                                        <div className="mt-1 text-[13px] text-[#6d78a7]">
+                                                            {attempt.selected_option}
                                                         </div>
                                                     </div>
-                                                </div>
-                                                <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
-                                                    {entry.points} pts
+                                                    <Volume2 className="mt-0.5 size-4 text-[#4f46e5]" />
                                                 </div>
                                             </div>
                                         ))
                                     ) : (
-                                        <p className="text-sm text-[var(--dashboard-muted)]">
-                                            The leaderboard will appear after students start answering challenges.
-                                        </p>
+                                        <div className="sm:col-span-2 lg:col-span-3 xl:col-span-5 rounded-[18px] border border-dashed border-[#d7ddff] bg-[#fafbff] px-4 py-6 text-sm text-[#6d78a7]">
+                                            Recent solved vocabulary words will appear here after you attempt the daily challenge.
+                                        </div>
                                     )}
                                 </div>
-                            </div>
+                            </section>
+                        </div>
 
-                            <div className="rounded-[22px] border border-[var(--dashboard-line)] bg-white p-4">
-                                <div className="text-[11px] font-bold tracking-[0.22em] uppercase text-[var(--dashboard-muted)]">
-                                    Recent activity
+                        <aside className="space-y-4">
+                            <section className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(180deg,#1e2aa0_0%,#2f38b7_32%,#4b3dbf_64%,#5a48ca_100%)] p-5 text-white shadow-[0_24px_60px_rgba(38,34,120,0.28)]">
+                                <div className="flex items-center justify-between gap-3">
+                                    <div className="inline-flex items-center gap-2 text-[13px] font-semibold">
+                                        <span className="flex size-8 items-center justify-center rounded-[10px] bg-white/12">
+                                            <BookOpenText className="size-4" />
+                                        </span>
+                                        Daily Word
+                                    </div>
+                                    <div className="rounded-full bg-white/14 px-4 py-2 text-[13px] font-semibold">
+                                        {formatBadgeDate(vocabulary.daily_challenge.date)}
+                                    </div>
                                 </div>
-                                <div className="mt-4 space-y-3">
-                                    {vocabulary.recent_attempts.length > 0 ? (
-                                        vocabulary.recent_attempts.map((attempt) => (
-                                            <div key={`${attempt.word}-${attempt.challenge_date}`} className="rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/35 px-4 py-4">
-                                                <div className="flex items-start justify-between gap-3">
+
+                                {dailyWord ? (
+                                    <>
+                                        <div className="relative z-10 mt-6 max-w-[220px]">
+                                            <h3 className="text-[28px] font-semibold tracking-[-0.04em]">
+                                                {dailyWord.word}
+                                            </h3>
+                                            <div className="mt-2 flex items-center gap-2 text-sm text-white/85">
+                                                <span>{dailyWord.pronunciation || '/word/'}</span>
+                                                <AudioLines className="size-4" />
+                                            </div>
+                                            <div className="mt-4 text-[18px] font-semibold">
+                                                {dailyWord.meaning_hi || 'Hindi meaning ready'}
+                                            </div>
+                                            <p className="mt-3 text-sm leading-7 text-white/88">
+                                                {dailyWord.meaning_en}
+                                            </p>
+                                            <button
+                                                type="button"
+                                                className="mt-5 inline-flex items-center rounded-[12px] bg-white px-5 py-3 text-sm font-semibold text-[#3140c8] shadow-[0_12px_24px_rgba(9,13,60,0.18)]"
+                                            >
+                                                View Details
+                                            </button>
+                                        </div>
+
+                                        <MountainArtwork />
+                                    </>
+                                ) : (
+                                    <p className="mt-6 relative z-10 max-w-[240px] text-sm leading-7 text-white/88">
+                                        The daily word card will appear here once a vocabulary word is available for today.
+                                    </p>
+                                )}
+                            </section>
+
+                            <section className="rounded-[26px] border border-[#ffe9c9] bg-[linear-gradient(180deg,#fffaf1_0%,#fff6e7_100%)] p-5 shadow-[0_18px_45px_rgba(255,176,79,0.16)]">
+                                <div className="flex items-center justify-between gap-3">
+                                    <div className="inline-flex items-center gap-2 text-[13px] font-semibold text-[#6f4812]">
+                                        <Trophy className="size-4 text-[#f59e0b]" />
+                                        Daily Challenge
+                                    </div>
+                                    <div className="rounded-full bg-[#fff0d9] px-4 py-2 text-[13px] font-semibold text-[#ff8a00]">
+                                        Score: {vocabulary.summary.total_points}
+                                    </div>
+                                </div>
+
+                                {dailyWord ? (
+                                    <form
+                                        className="mt-4"
+                                        onSubmit={(event) => {
+                                            event.preventDefault();
+                                            post(routes.submit);
+                                        }}
+                                    >
+                                        <p className="text-sm text-[#7b6240]">
+                                            {dailyWord.quiz_question || 'What is the Hindi meaning of the word?'}
+                                        </p>
+                                        <div className="mt-3 flex items-center gap-2">
+                                            <h4 className="text-[26px] font-semibold tracking-[-0.04em] text-[#2b2417]">
+                                                {dailyWord.word}
+                                            </h4>
+                                            <Volume2 className="size-4 text-[#4f46e5]" />
+                                        </div>
+
+                                        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                                            {dailyWord.quiz_options.map((option) => {
+                                                const checked = data.selected_option === option;
+                                                const attempted = vocabulary.daily_challenge.attempted;
+                                                const isChosenAnswer = vocabulary.daily_challenge.result?.selected_option === option;
+
+                                                return (
+                                                    <label
+                                                        key={option}
+                                                        className={`relative flex min-h-[52px] cursor-pointer items-center justify-center rounded-[14px] border px-4 py-3 text-center text-sm font-semibold transition ${
+                                                            checked
+                                                                ? 'border-[#4db98a] bg-[#e9fff5] text-[#166b47]'
+                                                                : 'border-[#ffd1bf] bg-white text-[#9a5429] hover:border-[#ffb18e]'
+                                                        } ${attempted ? 'cursor-default' : ''}`}
+                                                    >
+                                                        <input
+                                                            type="radio"
+                                                            name="selected_option"
+                                                            value={option}
+                                                            checked={checked}
+                                                            disabled={attempted}
+                                                            onChange={(event) => setData('selected_option', event.target.value)}
+                                                            className="sr-only"
+                                                        />
+                                                        <span>{option}</span>
+                                                        {attempted && isChosenAnswer ? (
+                                                            <span className="absolute right-3 top-3 inline-flex size-5 items-center justify-center rounded-full bg-[#4db98a] text-white">
+                                                                <Check className="size-3" />
+                                                            </span>
+                                                        ) : null}
+                                                    </label>
+                                                );
+                                            })}
+                                        </div>
+
+                                        {errors.selected_option ? (
+                                            <div className="mt-3 text-sm text-rose-600">{errors.selected_option}</div>
+                                        ) : null}
+
+                                        <button
+                                            type="submit"
+                                            disabled={processing || vocabulary.daily_challenge.attempted}
+                                            className="mt-4 inline-flex w-full items-center justify-center rounded-[14px] bg-[linear-gradient(180deg,#ff9800_0%,#ff7b00_100%)] px-4 py-3.5 text-sm font-semibold text-white shadow-[0_16px_28px_rgba(255,136,0,0.26)] disabled:cursor-not-allowed disabled:opacity-60"
+                                        >
+                                            {vocabulary.daily_challenge.attempted ? 'Completed for today' : processing ? 'Submitting...' : 'Submit Answer'}
+                                        </button>
+
+                                        {vocabulary.daily_challenge.result ? (
+                                            <div className={`mt-4 rounded-[18px] border px-4 py-4 text-sm leading-6 ${
+                                                vocabulary.daily_challenge.result.is_correct
+                                                    ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                                                    : 'border-amber-200 bg-amber-50 text-amber-800'
+                                            }`}>
+                                                <div className="flex items-start gap-3">
+                                                    {vocabulary.daily_challenge.result.is_correct ? (
+                                                        <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
+                                                    ) : (
+                                                        <XCircle className="mt-0.5 size-4 shrink-0" />
+                                                    )}
                                                     <div>
-                                                        <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
-                                                            {attempt.word || 'Vocabulary word'}
-                                                        </div>
-                                                        <p className="mt-1 text-sm text-[var(--dashboard-muted)]">
-                                                            {attempt.challenge_date || 'Recent challenge'} • Answer: {attempt.selected_option}
-                                                        </p>
-                                                    </div>
-                                                    <div className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
-                                                        attempt.is_correct
-                                                            ? 'bg-emerald-100 text-emerald-700'
-                                                            : 'bg-amber-100 text-amber-700'
-                                                    }`}>
-                                                        {attempt.is_correct ? `+${attempt.points} pts` : `${attempt.points} pt`}
+                                                        You chose "{vocabulary.daily_challenge.result.selected_option}" and earned {vocabulary.daily_challenge.result.points} point{vocabulary.daily_challenge.result.points === 1 ? '' : 's'}.
+                                                        {vocabulary.daily_challenge.result.answered_at ? ` Answered on ${vocabulary.daily_challenge.result.answered_at}.` : ''}
                                                     </div>
                                                 </div>
                                             </div>
-                                        ))
-                                    ) : (
-                                        <p className="text-sm text-[var(--dashboard-muted)]">
-                                            Your solved challenges will appear here.
+                                        ) : null}
+                                    </form>
+                                ) : (
+                                    <p className="mt-4 text-sm leading-7 text-[#7b6240]">
+                                        The challenge will unlock once a daily word is available.
+                                    </p>
+                                )}
+                            </section>
+
+                            <section className="rounded-[24px] border border-[#e0f0e7] bg-[linear-gradient(180deg,#f8fffb_0%,#eef9f2_100%)] p-5 shadow-[0_18px_45px_rgba(79,161,120,0.12)]">
+                                <div className="flex items-start gap-3">
+                                    <Quote className="mt-1 size-5 text-[#42a36f]" />
+                                    <div>
+                                        <p className="text-[22px] leading-10 text-[#1d2a58]">
+                                            The beautiful thing about learning is that no one can take it away from you.
                                         </p>
-                                    )}
+                                        <p className="mt-4 text-[18px] font-semibold text-[#296f4a]">
+                                            - B.B. King
+                                        </p>
+                                    </div>
                                 </div>
-                            </div>
-                        </div>
-                    </DashboardSection>
+
+                                <div className="mt-4 flex justify-end">
+                                    <PlantArtwork />
+                                </div>
+                            </section>
+                        </aside>
+                    </div>
                 </div>
             </div>
         </>
     );
 }
 
-function WordList({
-    title,
-    items,
+function FeatureCard({
     icon: Icon,
+    title,
+    description,
+    action,
     tone,
 }: {
-    title: string;
-    items: string[];
     icon: React.ComponentType<{ className?: string }>;
-    tone: 'emerald' | 'rose';
+    title: string;
+    description: string;
+    action: string;
+    tone: 'blue' | 'green' | 'violet' | 'orange';
 }) {
+    const palette = {
+        blue: 'from-[#f5f6ff] to-[#f7f3ff] text-[#4f46e5] shadow-[0_14px_30px_rgba(79,70,229,0.10)]',
+        green: 'from-[#f1fff7] to-[#effbf4] text-[#1f8a57] shadow-[0_14px_30px_rgba(31,138,87,0.10)]',
+        violet: 'from-[#fbf3ff] to-[#fff5fb] text-[#9333ea] shadow-[0_14px_30px_rgba(147,51,234,0.10)]',
+        orange: 'from-[#fff7f1] to-[#fff8f4] text-[#ea580c] shadow-[0_14px_30px_rgba(234,88,12,0.10)]',
+    }[tone];
+
     return (
-        <div className="rounded-[22px] border border-[var(--dashboard-line)] bg-white p-5">
-            <div className="flex items-center gap-3">
-                <div className={`flex size-10 items-center justify-center rounded-[14px] ${
-                    tone === 'emerald' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
-                }`}>
-                    <Icon className="size-4" />
-                </div>
-                <div className="text-[11px] font-bold tracking-[0.22em] uppercase text-[var(--dashboard-muted)]">
-                    {title}
-                </div>
+        <div className={`rounded-[22px] border border-[#e7ebff] bg-gradient-to-br p-4 ${palette}`}>
+            <div className="flex size-11 items-center justify-center rounded-[14px] bg-white shadow-sm">
+                <Icon className="size-5" />
             </div>
-            <div className="mt-4 flex flex-wrap gap-2">
-                {items.length > 0 ? (
-                    items.map((item) => (
-                        <span key={`${title}-${item}`} className="inline-flex rounded-full border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-3 py-1.5 text-sm font-semibold text-[var(--dashboard-heading)]">
-                            {item}
-                        </span>
-                    ))
-                ) : (
-                    <span className="text-sm text-[var(--dashboard-muted)]">No entries yet.</span>
-                )}
+            <div className="mt-4 text-[18px] font-semibold text-[#1c2854]">{title}</div>
+            <p className="mt-2 text-sm leading-6 text-[#5c6896]">{description}</p>
+            <div className="mt-4 inline-flex items-center gap-1 text-sm font-semibold">
+                {action} <ChevronRight className="size-4" />
             </div>
         </div>
     );
+}
+
+function IconButton({
+    icon: Icon,
+    label,
+}: {
+    icon: React.ComponentType<{ className?: string }>;
+    label: string;
+}) {
+    return (
+        <button
+            type="button"
+            className="inline-flex size-10 items-center justify-center rounded-[12px] border border-[#e6eaff] bg-white text-[#6f79ab] transition hover:border-[#ccd3ff] hover:text-[#4854dc]"
+            aria-label={label}
+        >
+            <Icon className="size-4" />
+        </button>
+    );
+}
+
+function MountainArtwork() {
+    return (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[220px]">
+            <div className="absolute right-12 top-5 size-14 rounded-full bg-[#ff7d4d] shadow-[0_0_0_6px_rgba(255,255,255,0.08)]" />
+            <div className="absolute right-16 top-14 h-14 w-0.5 bg-[#ffca48]" />
+            <div className="absolute right-[58px] top-[92px]">
+                <div className="h-0 w-0 border-b-[18px] border-l-[15px] border-r-[15px] border-b-[#ff4658] border-l-transparent border-r-transparent" />
+            </div>
+            <div className="absolute right-5 top-10 h-3 w-16 rounded-full bg-white/18 blur-[1px]" />
+            <div className="absolute left-10 top-16 h-2.5 w-10 rounded-full bg-white/18 blur-[1px]" />
+            <div className="absolute left-14 top-9 h-1.5 w-1.5 rounded-full bg-white/60" />
+            <div className="absolute left-24 top-13 h-1.5 w-1.5 rounded-full bg-white/60" />
+            <div className="absolute left-40 top-8 h-1.5 w-1.5 rounded-full bg-white/60" />
+            <div className="absolute left-56 top-18 h-1.5 w-1.5 rounded-full bg-white/60" />
+            <div className="absolute bottom-0 right-0 h-[150px] w-[82%] rounded-tl-[120px] bg-[#46389d]" />
+            <div className="absolute bottom-0 right-14 h-[170px] w-[58%] rounded-tl-[120px] bg-[#5f54c0]" />
+            <div className="absolute bottom-0 right-24 h-[185px] w-[42%] [clip-path:polygon(50%_0%,100%_100%,0%_100%)] bg-[#8e7df0]" />
+            <div className="absolute bottom-[120px] right-[115px] h-[58px] w-[58px] [clip-path:polygon(50%_0%,100%_100%,0%_100%)] bg-white" />
+            <div className="absolute bottom-0 left-0 h-16 w-40 rounded-tr-[80px] bg-[#3d327f]/90" />
+            <div className="absolute bottom-0 left-20 h-12 w-28 rounded-tr-[60px] bg-[#5747ad]/95" />
+        </div>
+    );
+}
+
+function PlantArtwork() {
+    return (
+        <div className="relative h-20 w-24">
+            <div className="absolute bottom-0 left-7 h-7 w-10 rounded-t-[8px] rounded-b-[12px] bg-[linear-gradient(180deg,#ffc857_0%,#f59e0b_100%)]" />
+            <div className="absolute bottom-7 left-[45px] h-8 w-0.5 bg-[#3ea56f]" />
+            <div className="absolute bottom-11 left-8 h-8 w-5 rotate-[-35deg] rounded-[100%_0_100%_0] bg-[#8dd7a7]" />
+            <div className="absolute bottom-12 left-[46px] h-9 w-5 rotate-[25deg] rounded-[0_100%_0_100%] bg-[#76c992]" />
+            <div className="absolute bottom-17 left-[30px] h-6 w-4 rotate-[-15deg] rounded-[100%_0_100%_0] bg-[#9ee2b5]" />
+            <div className="absolute bottom-16 left-[53px] h-7 w-4 rotate-[20deg] rounded-[0_100%_0_100%] bg-[#8dd7a7]" />
+        </div>
+    );
+}
+
+function toHindiPronunciation(value: string | null): string {
+    if (!value) {
+        return 'hindi';
+    }
+
+    return value
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}\s-]/gu, '')
+        .replace(/\s+/g, '-');
+}
+
+function formatBadgeDate(value: string): string {
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return value;
+    }
+
+    return new Intl.DateTimeFormat('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+    }).format(date);
 }
 
 StudentVocabulary.layout = (page: React.ReactNode) => (
