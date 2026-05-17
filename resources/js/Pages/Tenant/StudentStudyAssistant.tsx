@@ -1,14 +1,15 @@
 import { Link } from '@inertiajs/react';
 import {
     Bot,
+    CalendarDays,
     Check,
     Flame,
     HelpCircle,
     ImagePlus,
     Languages,
     Lightbulb,
-    Link2,
     MoreHorizontal,
+    MessageCircle,
     NotebookText,
     Paperclip,
     PencilLine,
@@ -139,7 +140,7 @@ const recentChats = [
 
 export default function StudentStudyAssistant({ routes }: Props) {
     return (
-        <div className="space-y-5">
+        <div className="space-y-4">
             <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_56px]">
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
                     {quickTools.map((tool, index) => (
@@ -175,8 +176,8 @@ export default function StudentStudyAssistant({ routes }: Props) {
                 </button>
             </div>
 
-            <div className="grid gap-5 xl:grid-cols-[minmax(0,1.9fr)_minmax(320px,0.95fr)]">
-                <div className="space-y-5 rounded-[26px] border border-[var(--dashboard-line)] bg-[radial-gradient(circle_at_top_left,rgba(99,102,241,0.06),transparent_30%),white] p-5 shadow-[0_16px_40px_rgba(15,23,42,0.06)]">
+            <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.9fr)_minmax(320px,0.95fr)]">
+                <div className="self-start space-y-5 rounded-[26px] border border-[var(--dashboard-line)] bg-[radial-gradient(circle_at_top_left,rgba(99,102,241,0.06),transparent_30%),white] p-5 shadow-[0_16px_40px_rgba(15,23,42,0.06)]">
                     <div className="flex flex-wrap items-start justify-between gap-4">
                         <div className="flex items-center gap-3">
                             <div className="flex size-12 items-center justify-center rounded-full bg-[linear-gradient(135deg,#eef2ff,#ede9fe)]">
@@ -291,7 +292,7 @@ export default function StudentStudyAssistant({ routes }: Props) {
                     </p>
                 </div>
 
-                <div className="space-y-5">
+                <div className="self-start space-y-5">
                     <SideCard>
                         <div className="flex items-start justify-between gap-4">
                             <div>
@@ -306,12 +307,19 @@ export default function StudentStudyAssistant({ routes }: Props) {
                                     Keep going! You&apos;re doing great.
                                 </p>
                             </div>
-                            <Link href={routes.dashboard} className="text-[13px] font-semibold text-violet-600 no-underline">
-                                View Stats
-                            </Link>
+                            <div className="flex flex-col items-end gap-3">
+                                <Link href={routes.dashboard} className="text-[13px] font-semibold text-violet-600 no-underline">
+                                    View Stats
+                                </Link>
+                                <div className="relative flex size-12 items-center justify-center rounded-2xl bg-orange-50 text-orange-500">
+                                    <CalendarDays className="size-6" />
+                                    <Flame className="absolute -bottom-1 -left-1 size-4 fill-current" />
+                                    <Flame className="absolute -right-1 -bottom-1 size-4 fill-current" />
+                                </div>
+                            </div>
                         </div>
 
-                        <div className="mt-6 flex items-center justify-between gap-2">
+                        <div className="mt-6 flex items-center justify-between gap-2 border-t border-violet-100 pt-4">
                             {studyDays.map((day) => (
                                 <div key={day.label} className="flex flex-col items-center gap-2">
                                     <div
@@ -375,7 +383,7 @@ export default function StudentStudyAssistant({ routes }: Props) {
                                 <div key={chat.title} className="flex items-center justify-between gap-4">
                                     <div className="flex items-center gap-3">
                                         <div className="flex size-7 items-center justify-center rounded-full bg-[var(--dashboard-chip)] text-violet-600">
-                                            <Bot className="size-3.5" />
+                                            <MessageCircle className="size-3.5" />
                                         </div>
                                         <span className="text-[14px] text-[var(--dashboard-heading)]">{chat.title}</span>
                                     </div>
@@ -384,23 +392,10 @@ export default function StudentStudyAssistant({ routes }: Props) {
                             ))}
                         </div>
                     </SideCard>
-
-                    <SideCard className="bg-[radial-gradient(circle_at_top_right,rgba(168,85,247,0.12),transparent_40%),linear-gradient(135deg,rgba(255,255,255,1),rgba(245,243,255,1))]">
-                        <div className="flex items-center gap-3">
-                            <div className="flex size-9 items-center justify-center rounded-[14px] bg-violet-100">
-                                <Quote className="size-4 text-violet-600" />
-                            </div>
-                            <h3 className="text-[16px] font-semibold text-[var(--dashboard-heading)]">Daily Quote</h3>
-                        </div>
-                        <blockquote className="mt-4 text-[14px] leading-7 text-[var(--dashboard-heading)]">
-                            “The beautiful thing about learning is that no one can take it away from you.”
-                        </blockquote>
-                        <p className="mt-3 text-[13px] font-medium text-violet-700">B.B. King</p>
-                    </SideCard>
                 </div>
             </div>
 
-            <div className="grid gap-5 xl:grid-cols-[minmax(0,1.9fr)_minmax(320px,0.95fr)]">
+            <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1.9fr)_minmax(320px,0.95fr)]">
                 <div className="overflow-hidden rounded-[26px] bg-[linear-gradient(135deg,#3558e6,#a855f7)] px-6 py-5 text-white shadow-[0_18px_40px_rgba(99,102,241,0.22)]">
                     <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                         <div className="max-w-xl">
@@ -424,8 +419,12 @@ export default function StudentStudyAssistant({ routes }: Props) {
                         </div>
 
                         <div className="flex items-center gap-4">
-                            <div className="hidden h-24 w-24 items-center justify-center rounded-full bg-white/12 backdrop-blur md:flex">
-                                <Bot className="size-10 text-white" />
+                            <div className="hidden items-end md:flex">
+                                <div className="relative flex h-28 w-28 items-center justify-center rounded-full bg-white/10 backdrop-blur">
+                                    <Bot className="size-12 text-white" />
+                                    <div className="absolute -top-2 left-2 h-3 w-3 rounded-full bg-white/40" />
+                                    <div className="absolute right-0 top-4 h-2.5 w-2.5 rounded-full bg-white/30" />
+                                </div>
                             </div>
                             <Link
                                 href={routes.payment}
@@ -437,24 +436,19 @@ export default function StudentStudyAssistant({ routes }: Props) {
                     </div>
                 </div>
 
-                <div className="rounded-[26px] border border-[var(--dashboard-line)] bg-[radial-gradient(circle_at_bottom_right,rgba(196,181,253,0.28),transparent_32%),white] p-5 shadow-[0_16px_40px_rgba(15,23,42,0.06)]">
-                    <div className="text-[12px] font-semibold uppercase tracking-[0.18em] text-violet-600">
-                        Quick Access
+                <div className="self-start rounded-[22px] border border-[var(--dashboard-line)] bg-[radial-gradient(circle_at_bottom_right,rgba(196,181,253,0.22),transparent_32%),linear-gradient(135deg,rgba(255,255,255,1),rgba(248,245,255,1))] p-5 shadow-[0_16px_40px_rgba(15,23,42,0.06)]">
+                    <div className="flex items-center gap-3">
+                        <div className="flex size-8 items-center justify-center rounded-xl bg-violet-100">
+                            <Quote className="size-4 text-violet-600" />
+                        </div>
+                        <div className="text-[16px] font-semibold text-[var(--dashboard-heading)]">
+                            Daily Quote
+                        </div>
                     </div>
-                    <div className="mt-4 space-y-3">
-                        <Link href={routes.previous_papers} className="flex items-center justify-between rounded-[16px] border border-[var(--dashboard-line)] bg-white px-4 py-3 text-[14px] font-medium text-[var(--dashboard-heading)] no-underline">
-                            Previous Papers
-                            <Link2 className="size-4 text-violet-500" />
-                        </Link>
-                        <Link href={routes.e_content} className="flex items-center justify-between rounded-[16px] border border-[var(--dashboard-line)] bg-white px-4 py-3 text-[14px] font-medium text-[var(--dashboard-heading)] no-underline">
-                            Lesson Library
-                            <Link2 className="size-4 text-violet-500" />
-                        </Link>
-                        <Link href={routes.chat} className="flex items-center justify-between rounded-[16px] border border-[var(--dashboard-line)] bg-white px-4 py-3 text-[14px] font-medium text-[var(--dashboard-heading)] no-underline">
-                            School Help Chat
-                            <Link2 className="size-4 text-violet-500" />
-                        </Link>
-                    </div>
+                    <blockquote className="mt-4 text-[14px] leading-7 text-[var(--dashboard-heading)]">
+                        “The beautiful thing about learning is that no one can take it away from you.”
+                    </blockquote>
+                    <p className="mt-4 text-[13px] font-medium text-violet-700">B.B. King</p>
                 </div>
             </div>
         </div>
