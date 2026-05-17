@@ -24,6 +24,7 @@ import StudentLayout from '@/Layouts/StudentLayout';
 type VocabularyWord = {
     id: number;
     word: string;
+    slug: string;
     pronunciation: string | null;
     part_of_speech: string | null;
     meaning_en: string;
@@ -38,6 +39,7 @@ type VocabularyWord = {
     quiz_options: string[];
     difficulty_level: number;
     source: string;
+    is_favorite: boolean;
 };
 
 type Props = {
@@ -89,6 +91,12 @@ type Props = {
             points: number;
             selected_option: string;
         }>;
+        favorites: Array<{
+            word: string;
+            slug: string;
+            meaning_en: string | null;
+            meaning_hi: string | null;
+        }>;
     };
     search: {
         term: string;
@@ -99,6 +107,7 @@ type Props = {
         dashboard: string;
         index: string;
         submit: string;
+        favorite: string;
     };
 };
 
@@ -153,6 +162,56 @@ export default function StudentVocabulary({
             .slice(0, 5);
     }, [vocabulary.recent_attempts]);
 
+    const featureCards = React.useMemo(() => {
+        const dynamicWord = dailyWord?.word ?? displayWord?.word ?? 'Vocabulary';
+        const grammarReference = displayWord?.part_of_speech
+            ? `${displayWord.part_of_speech} usage`
+            : displayWord?.example_sentences[0]?.en
+                ? 'Sentence pattern'
+                : 'Word structure';
+
+        return [
+            {
+                icon: BookOpenText,
+                title: 'Word of the Day',
+                description: dailyWord
+                    ? `${dailyWord.word} is ready with ${dailyWord.meaning_hi || 'Hindi meaning'} and today's challenge.`
+                    : 'The next daily vocabulary word will appear here as soon as it is available.',
+                action: dailyWord ? `Explore ${dailyWord.word}` : 'Waiting',
+                tone: 'blue' as const,
+            },
+            {
+                icon: Sparkles,
+                title: 'Grammar Tips',
+                description: displayWord
+                    ? `Learn ${grammarReference} through ${dynamicWord} and build stronger sentence sense.`
+                    : 'Search a word to unlock grammar clues, examples, and part-of-speech guidance.',
+                action: displayWord ? 'See Tip' : 'Search Word',
+                tone: 'green' as const,
+            },
+            {
+                icon: CheckCircle2,
+                title: 'Practice Quiz',
+                description: vocabulary.daily_challenge.attempted
+                    ? `Today's quiz is done. You earned ${vocabulary.daily_challenge.result?.points ?? 0} point${(vocabulary.daily_challenge.result?.points ?? 0) === 1 ? '' : 's'}.`
+                    : dailyWord
+                        ? `Today's question for ${dailyWord.word} is waiting. Current streak: ${vocabulary.summary.streak} day${vocabulary.summary.streak === 1 ? '' : 's'}.`
+                        : 'The quiz unlocks as soon as a daily word is ready.',
+                action: vocabulary.daily_challenge.attempted ? 'Completed' : 'Start Quiz',
+                tone: 'violet' as const,
+            },
+            {
+                icon: Heart,
+                title: 'My Favorites',
+                description: vocabulary.favorites.length > 0
+                    ? `${vocabulary.favorites.length} saved favorite word${vocabulary.favorites.length === 1 ? '' : 's'} ready to revisit, led by ${vocabulary.favorites[0]?.word}.`
+                    : 'Tap the heart on any word to build your personal favorite list.',
+                action: vocabulary.favorites.length > 0 ? 'Review Words' : 'Save Word',
+                tone: 'orange' as const,
+            },
+        ];
+    }, [dailyWord, displayWord, vocabulary.daily_challenge.attempted, vocabulary.daily_challenge.result?.points, vocabulary.favorites, vocabulary.summary.streak]);
+
     const performSearch = React.useCallback((term: string, nextDirection = direction) => {
         const normalizedTerm = term.trim();
         const activeSearchTerm = search.term.trim();
@@ -192,6 +251,19 @@ export default function StudentVocabulary({
 
         return () => window.clearTimeout(timeoutId);
     }, [deferredSearchTerm, direction, performSearch]);
+
+    const toggleFavorite = React.useCallback((slug: string) => {
+        router.post(
+            routes.favorite,
+            { slug },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                replace: true,
+                only: ['vocabulary', 'search', 'flash'],
+            },
+        );
+    }, [routes.favorite]);
 
     return (
         <>
@@ -316,10 +388,11 @@ export default function StudentVocabulary({
 
                                             <button
                                                 type="button"
+                                                onClick={() => displayWord?.slug ? toggleFavorite(displayWord.slug) : undefined}
                                                 className="inline-flex size-10 items-center justify-center rounded-full border border-[#e8ebff] text-[#7781b0]"
-                                                aria-label="Favorite word"
+                                                aria-label={displayWord?.is_favorite ? 'Remove from favorites' : 'Add to favorites'}
                                             >
-                                                <Heart className="size-5" />
+                                                <Heart className={`size-5 ${displayWord?.is_favorite ? 'fill-[#ef4444] text-[#ef4444]' : ''}`} />
                                             </button>
                                         </div>
 
@@ -406,34 +479,60 @@ export default function StudentVocabulary({
                             </section>
 
                             <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                                <FeatureCard
-                                    icon={BookOpenText}
-                                    title="Word of the Day"
-                                    description="Learn a new word every day"
-                                    action="Explore"
-                                    tone="blue"
-                                />
-                                <FeatureCard
-                                    icon={Sparkles}
-                                    title="Grammar Tips"
-                                    description="Improve your English grammar"
-                                    action="Learn"
-                                    tone="green"
-                                />
-                                <FeatureCard
-                                    icon={CheckCircle2}
-                                    title="Practice Quiz"
-                                    description="Test your vocabulary skills"
-                                    action="Start"
-                                    tone="violet"
-                                />
-                                <FeatureCard
-                                    icon={Heart}
-                                    title="My Favorites"
-                                    description="View your saved favorite words"
-                                    action="View"
-                                    tone="orange"
-                                />
+                                {featureCards.map((card) => (
+                                    <FeatureCard
+                                        key={card.title}
+                                        icon={card.icon}
+                                        title={card.title}
+                                        description={card.description}
+                                        action={card.action}
+                                        tone={card.tone}
+                                    />
+                                ))}
+                            </section>
+
+                            <section className="rounded-[24px] border border-[#e7ebff] bg-white p-4 shadow-[0_20px_50px_rgba(79,70,229,0.08)] sm:p-5">
+                                <div className="flex items-center justify-between gap-4">
+                                    <h3 className="text-[26px] font-semibold tracking-[-0.04em] text-[#1c2854]">
+                                        My Favorites
+                                    </h3>
+                                    <span className="rounded-full bg-[#fff3f1] px-3 py-1 text-xs font-semibold text-[#e85d3f]">
+                                        {vocabulary.favorites.length} saved
+                                    </span>
+                                </div>
+
+                                <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                                    {vocabulary.favorites.length > 0 ? (
+                                        vocabulary.favorites.map((favorite) => (
+                                            <button
+                                                key={favorite.slug}
+                                                type="button"
+                                                onClick={() => {
+                                                    setSearchTerm(favorite.word);
+                                                    setDirection('en_to_hi');
+                                                    performSearch(favorite.word, 'en_to_hi');
+                                                }}
+                                                className="rounded-[18px] border border-[#ffe2da] bg-[#fff7f4] px-4 py-4 text-left transition hover:border-[#ffcabd]"
+                                            >
+                                                <div className="flex items-start justify-between gap-3">
+                                                    <div>
+                                                        <div className="text-[15px] font-semibold text-[#1d2a58]">
+                                                            {favorite.word}
+                                                        </div>
+                                                        <div className="mt-1 text-[13px] text-[#b25b42]">
+                                                            {favorite.meaning_hi || favorite.meaning_en || 'Saved vocabulary word'}
+                                                        </div>
+                                                    </div>
+                                                    <Heart className="size-4 fill-[#ef4444] text-[#ef4444]" />
+                                                </div>
+                                            </button>
+                                        ))
+                                    ) : (
+                                        <div className="sm:col-span-2 lg:col-span-3 xl:col-span-4 rounded-[18px] border border-dashed border-[#ffd6cb] bg-[#fffaf8] px-4 py-6 text-sm text-[#9a6a5a]">
+                                            Tap the heart button on any vocabulary word to save it here.
+                                        </div>
+                                    )}
+                                </div>
                             </section>
 
                             <section className="rounded-[24px] border border-[#e7ebff] bg-white p-4 shadow-[0_20px_50px_rgba(79,70,229,0.08)] sm:p-5">

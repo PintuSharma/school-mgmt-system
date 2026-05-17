@@ -78,6 +78,7 @@ Route::middleware([
         Route::get('student/ai-study-assistant', StudentStudyAssistantController::class)->middleware('permission:tenant.dashboard.view,tenant')->name('tenant.student.ai-study-assistant');
         Route::get('student/vocabulary', [StudentVocabularyController::class, 'index'])->middleware('permission:tenant.dashboard.view,tenant')->name('tenant.student.vocabulary');
         Route::post('student/vocabulary', [StudentVocabularyController::class, 'submit'])->middleware('permission:tenant.dashboard.view,tenant')->name('tenant.student.vocabulary.submit');
+        Route::post('student/vocabulary/favorite', [StudentVocabularyController::class, 'toggleFavorite'])->middleware('permission:tenant.dashboard.view,tenant')->name('tenant.student.vocabulary.favorite');
         Route::get('student/previous-year-papers', [PreviousYearPaperController::class, 'studentIndex'])->middleware('permission:tenant.previous-year-papers.view,tenant')->name('tenant.student.previous-year-papers.index');
         Route::get('student/previous-year-papers/{previousYearPaper:slug}', [PreviousYearPaperController::class, 'studentShow'])->middleware('permission:tenant.previous-year-papers.view,tenant')->name('tenant.student.previous-year-papers.show');
         Route::get('website-settings', [WebsiteSettingsController::class, 'edit'])->middleware('permission:tenant.website-settings.manage,tenant')->name('tenant.website-settings.edit');

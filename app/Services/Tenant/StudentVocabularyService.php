@@ -5,6 +5,7 @@ namespace App\Services\Tenant;
 use App\Models\Central\VocabularyWord as CentralVocabularyWord;
 use App\Models\Tenant\Student;
 use App\Models\Tenant\StudentVocabularyAttempt;
+use App\Models\Tenant\StudentVocabularyFavorite;
 use App\Models\Tenant\StudentVocabularyProgress;
 use App\Models\Tenant\VocabularyWord as TenantVocabularyWord;
 use Carbon\Carbon;
@@ -93,7 +94,7 @@ class StudentVocabularyService
             : null;
 
         return [
-            'daily_word' => $word ? $this->wordPayload($word) : null,
+            'daily_word' => $word ? $this->wordPayload($word, $student) : null,
             'daily_challenge' => [
                 'date' => $today->format('d M Y'),
                 'attempted' => $todayAttempt !== null,
@@ -108,13 +109,14 @@ class StudentVocabularyService
             'review_queue' => $this->reviewQueue($student),
             'leaderboard' => $this->leaderboard($student),
             'recent_attempts' => $this->recentAttempts($student),
+            'favorites' => $this->favorites($student),
         ];
     }
 
     /**
      * @return array<int, array<string, mixed>>
      */
-    public function searchWords(string $term, int $limit = 8, string $direction = 'en_to_hi'): array
+    public function searchWords(Student $student, string $term, int $limit = 8, string $direction = 'en_to_hi'): array
     {
         $normalized = trim($term);
 
@@ -138,7 +140,7 @@ class StudentVocabularyService
             ->orderBy('word')
             ->limit($limit)
             ->get()
-            ->map(fn (CentralVocabularyWord $word) => $this->wordPayload($word))
+            ->map(fn (CentralVocabularyWord $word) => $this->wordPayload($word, $student))
             ->values()
             ->all();
 
@@ -154,7 +156,7 @@ class StudentVocabularyService
             $fetched = $this->findOrFetchCentralWord($normalized);
 
             if ($fetched instanceof CentralVocabularyWord) {
-                $fetchedPayload = $this->wordPayload($fetched);
+                $fetchedPayload = $this->wordPayload($fetched, $student);
 
                 $results = collect([$fetchedPayload])
                     ->merge($results)
@@ -256,6 +258,51 @@ class StudentVocabularyService
             'message' => $isCorrect
                 ? 'Nice work. Your answer is correct and your streak has been updated.'
                 : 'Answer saved. Tomorrow the same learning cycle continues, and this word will return sooner for revision.',
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toggleFavorite(Student $student, string $slug): array
+    {
+        $word = CentralVocabularyWord::query()
+            ->where('slug', $slug)
+            ->first();
+
+        if (! $word instanceof CentralVocabularyWord) {
+            return [
+                'status' => 'error',
+                'message' => 'This vocabulary word could not be found.',
+            ];
+        }
+
+        $tenantWord = $this->ensureTenantWordShadow($word);
+
+        $favorite = StudentVocabularyFavorite::query()
+            ->where('student_id', $student->id)
+            ->where('vocabulary_word_id', $tenantWord->id)
+            ->first();
+
+        if ($favorite instanceof StudentVocabularyFavorite) {
+            $favorite->delete();
+
+            return [
+                'status' => 'success',
+                'message' => sprintf('%s was removed from your favorites.', $tenantWord->word),
+                'is_favorite' => false,
+            ];
+        }
+
+        StudentVocabularyFavorite::query()->create([
+            'student_id' => $student->id,
+            'vocabulary_word_id' => $tenantWord->id,
+        ]);
+
+        return [
+            'status' => 'success',
+            'message' => sprintf('%s was added to your favorites.', $tenantWord->word),
+            'is_favorite' => true,
         ];
     }
 
@@ -433,11 +480,14 @@ class StudentVocabularyService
     /**
      * @return array<string, mixed>
      */
-    protected function wordPayload(CentralVocabularyWord|TenantVocabularyWord $word): array
+    protected function wordPayload(CentralVocabularyWord|TenantVocabularyWord $word, ?Student $student = null): array
     {
+        $favoriteSlug = $student ? Str::slug($word->word) : null;
+
         return [
             'id' => $word->id,
             'word' => $word->word,
+            'slug' => Str::slug($word->word),
             'pronunciation' => $word->pronunciation,
             'part_of_speech' => $word->part_of_speech,
             'meaning_en' => $word->meaning_en,
@@ -449,7 +499,35 @@ class StudentVocabularyService
             'quiz_options' => $word->quiz_options ?? [],
             'difficulty_level' => $word->difficulty_level,
             'source' => data_get($word->meta, 'source', 'dictionaryapi.dev'),
+            'is_favorite' => $student && $favoriteSlug
+                ? StudentVocabularyFavorite::query()
+                    ->where('student_id', $student->id)
+                    ->whereHas('word', fn ($query) => $query->where('slug', $favoriteSlug))
+                    ->exists()
+                : false,
         ];
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    protected function favorites(Student $student): array
+    {
+        return StudentVocabularyFavorite::query()
+            ->with('word')
+            ->where('student_id', $student->id)
+            ->latest('id')
+            ->limit(8)
+            ->get()
+            ->map(fn (StudentVocabularyFavorite $favorite) => $favorite->word ? [
+                'word' => $favorite->word->word,
+                'slug' => $favorite->word->slug,
+                'meaning_en' => $favorite->word->meaning_en,
+                'meaning_hi' => $favorite->word->meaning_hi,
+            ] : null)
+            ->filter()
+            ->values()
+            ->all();
     }
 
     protected function ensureTenantWordShadow(CentralVocabularyWord $word): TenantVocabularyWord

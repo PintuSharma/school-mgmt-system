@@ -40,12 +40,13 @@ class StudentVocabularyController extends Controller
             'search' => [
                 'term' => $search,
                 'direction' => $direction,
-                'results' => $search !== '' ? $this->vocabularyService->searchWords($search, 8, $direction) : [],
+                'results' => $search !== '' ? $this->vocabularyService->searchWords($student, $search, 8, $direction) : [],
             ],
             'routes' => [
                 'dashboard' => route('tenant.dashboard'),
                 'index' => route('tenant.student.vocabulary'),
                 'submit' => route('tenant.student.vocabulary.submit'),
+                'favorite' => route('tenant.student.vocabulary.favorite'),
             ],
         ]);
     }
@@ -61,6 +62,21 @@ class StudentVocabularyController extends Controller
 
         $student = $this->resolveStudent($user);
         $result = $this->vocabularyService->submitDailyChallenge($student, $validated['selected_option']);
+
+        return back()->with($result['status'], $result['message']);
+    }
+
+    public function toggleFavorite(Request $request): RedirectResponse
+    {
+        $user = $request->user('tenant');
+        abort_unless($user instanceof User && $user->hasRole('student'), HttpResponse::HTTP_FORBIDDEN, 'Only student accounts can access vocabulary practice.');
+
+        $validated = $request->validate([
+            'slug' => ['required', 'string', 'max:255'],
+        ]);
+
+        $student = $this->resolveStudent($user);
+        $result = $this->vocabularyService->toggleFavorite($student, $validated['slug']);
 
         return back()->with($result['status'], $result['message']);
     }

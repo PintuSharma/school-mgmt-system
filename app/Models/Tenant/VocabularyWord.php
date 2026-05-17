@@ -50,4 +50,9 @@ class VocabularyWord extends BaseModel
     {
         return $this->hasMany(StudentVocabularyProgress::class);
     }
+
+    public function favorites(): HasMany
+    {
+        return $this->hasMany(StudentVocabularyFavorite::class, 'vocabulary_word_id');
+    }
 }

@@ -100,4 +100,9 @@ class Student extends BaseModel
     {
         return $this->hasMany(StudentVocabularyProgress::class);
     }
+
+    public function vocabularyFavorites(): HasMany
+    {
+        return $this->hasMany(StudentVocabularyFavorite::class);
+    }
 }
