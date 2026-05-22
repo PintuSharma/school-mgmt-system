@@ -76,6 +76,8 @@ Route::middleware([
     Route::middleware(['auth:tenant'])->group(function () {
         Route::get('dashboard', DashboardController::class)->middleware('permission:tenant.dashboard.view,tenant')->name('tenant.dashboard');
         Route::get('student/ai-study-assistant', StudentStudyAssistantController::class)->middleware('permission:tenant.dashboard.view,tenant')->name('tenant.student.ai-study-assistant');
+        Route::post('student/ai-study-assistant/converse', [StudentStudyAssistantController::class, 'converse'])->middleware('permission:tenant.dashboard.view,tenant')->name('tenant.student.ai-study-assistant.converse');
+        Route::post('student/ai-study-assistant/voice', [StudentStudyAssistantController::class, 'updateVoicePreference'])->middleware('permission:tenant.dashboard.view,tenant')->name('tenant.student.ai-study-assistant.voice');
         Route::get('student/vocabulary', [StudentVocabularyController::class, 'index'])->middleware('permission:tenant.dashboard.view,tenant')->name('tenant.student.vocabulary');
         Route::post('student/vocabulary', [StudentVocabularyController::class, 'submit'])->middleware('permission:tenant.dashboard.view,tenant')->name('tenant.student.vocabulary.submit');
         Route::post('student/vocabulary/favorite', [StudentVocabularyController::class, 'toggleFavorite'])->middleware('permission:tenant.dashboard.view,tenant')->name('tenant.student.vocabulary.favorite');

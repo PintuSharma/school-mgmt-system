@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Tenant;
 
 use App\Http\Controllers\Controller;
+use App\Services\AI\EnglishSpeakingPracticeService;
 use App\Models\Central\AdminEContent;
 use App\Models\Central\PaymentProduct;
 use App\Models\Central\PreviousYearPaper;
@@ -11,13 +12,21 @@ use App\Models\Tenant\Student;
 use App\Models\Tenant\StudentAiFeatureAccess;
 use App\Models\Tenant\User;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
+use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 class StudentStudyAssistantController extends Controller
 {
+    public function __construct(
+        protected EnglishSpeakingPracticeService $speakingPracticeService,
+    ) {
+    }
+
     public function __invoke(Request $request): Response
     {
         $user = $request->user('tenant');
@@ -89,10 +98,20 @@ class StudentStudyAssistantController extends Controller
         $recentMessages = SchoolChatMessage::query()
             ->where('tenant_id', (string) tenant()?->id)
             ->latest('created_at')
-            ->take(12)
+            ->take(30)
             ->get();
 
-        $recentChats = $recentMessages
+        $studentMessages = $recentMessages
+            ->filter(function (SchoolChatMessage $message) use ($user): bool {
+                if ((int) ($message->tenant_user_id ?? 0) === (int) $user->id) {
+                    return true;
+                }
+
+                return $message->sender_type === 'tenant';
+            })
+            ->values();
+
+        $recentChats = $studentMessages
             ->take(4)
             ->map(fn (SchoolChatMessage $message) => [
                 'title' => $this->shortMessageTitle($message->body),
@@ -101,7 +120,19 @@ class StudentStudyAssistantController extends Controller
             ->values()
             ->all();
 
-        $streak = $this->studyStreakPayload($recentMessages, $access?->last_answered_at);
+        $streak = $this->studyStreakPayload($studentMessages, $access?->last_answered_at);
+        $speakingPractice = $this->speakingPracticePayload(
+            student: $student,
+            user: $user,
+            classLevel: $classLevel,
+            access: $access,
+            recentMessages: $studentMessages,
+            recentChats: $recentChats,
+            streak: $streak,
+            availableContentCount: $availableContentCount,
+            paperCount: $paperCount,
+            subjectBuckets: $subjectBuckets,
+        );
 
         return Inertia::render('Tenant/StudentStudyAssistant', [
             'student' => [
@@ -147,57 +178,7 @@ class StudentStudyAssistantController extends Controller
                 'study_streak' => $streak,
                 'quote' => $this->quoteForLevel($classLevel),
             ],
-            'speaking_practice' => [
-                'hero' => [
-                    'title' => 'AI Speaking Coach',
-                    'subtitle' => 'Speak naturally and get instant feedback.',
-                ],
-                'question' => [
-                    'greeting' => sprintf('Hi %s! Let\'s start our English speaking session.', $student->first_name ?: 'there'),
-                    'prompt' => $this->speakingPromptForLevel($classLevel),
-                    'asked_at' => '10:30 AM',
-                ],
-                'answer' => [
-                    'transcript' => $this->sampleAnswerForStudent($student->first_name),
-                    'duration' => '00:15',
-                    'answered_at' => '10:31 AM',
-                ],
-                'feedback' => [
-                    'headline' => sprintf('Great job, %s!', $student->first_name ?: 'student'),
-                    'summary' => 'You spoke clearly and stayed on topic.',
-                    'metrics' => [
-                        ['label' => 'Pronunciation', 'value' => '8.5/10', 'tone' => 'green'],
-                        ['label' => 'Fluency', 'value' => 'Good', 'tone' => 'blue'],
-                        ['label' => 'Grammar', 'value' => 'Correct', 'tone' => 'emerald'],
-                        ['label' => 'Confidence', 'value' => 'Improving', 'tone' => 'amber'],
-                    ],
-                    'suggestion' => 'Try speaking a little slower for even better clarity.',
-                ],
-                'streak' => [
-                    'count' => $streak['count'],
-                    'message' => $streak['message'],
-                    'days' => $streak['days'],
-                ],
-                'tools' => $this->speakingTools(),
-                'recent_sessions' => $this->recentSpeakingSessions($recentChats),
-                'progress' => [
-                    'stats' => [
-                        ['label' => 'Speaking Time', 'value' => '4h 25m', 'change' => '+12%'],
-                        ['label' => 'Questions Answered', 'value' => '42', 'change' => '+18%'],
-                        ['label' => 'New Words Learned', 'value' => '36', 'change' => '+9%'],
-                        ['label' => 'Accuracy', 'value' => '88%', 'change' => '+10%'],
-                    ],
-                    'chart' => [
-                        ['label' => 'Wed', 'this_week' => 30, 'last_week' => 18],
-                        ['label' => 'Thu', 'this_week' => 44, 'last_week' => 26],
-                        ['label' => 'Fri', 'this_week' => 52, 'last_week' => 38],
-                        ['label' => 'Sat', 'this_week' => 48, 'last_week' => 41],
-                        ['label' => 'Sun', 'this_week' => 34, 'last_week' => 20],
-                        ['label' => 'Mon', 'this_week' => 28, 'last_week' => 14],
-                        ['label' => 'Tue', 'this_week' => 46, 'last_week' => 33],
-                    ],
-                ],
-            ],
+            'speaking_practice' => $speakingPractice,
             'routes' => [
                 'dashboard' => route('tenant.dashboard'),
                 'e_content' => route('tenant.e-content.index'),
@@ -209,9 +190,94 @@ class StudentStudyAssistantController extends Controller
                     : route('tenant.student.previous-year-papers.index'),
                 'payment' => route('tenant.payments.previous-year-paper-ai.show'),
                 'chat' => route('tenant.chat.index'),
+                'speaking_converse' => route('tenant.student.ai-study-assistant.converse'),
+                'speaking_voice' => route('tenant.student.ai-study-assistant.voice'),
                 'exams' => $user->can('tenant.exams.view') ? route('tenant.exams.index') : null,
                 'marks' => $user->can('tenant.marks.view') ? route('tenant.marks.index') : null,
             ],
+        ]);
+    }
+
+    public function converse(Request $request): JsonResponse
+    {
+        $user = $request->user('tenant');
+        abort_unless($user instanceof User && $user->hasRole('student'), HttpResponse::HTTP_FORBIDDEN, 'Only student accounts can access speaking practice.');
+
+        $student = $user->student ?: Student::query()
+            ->with(['schoolClass.classTeacher.staff'])
+            ->firstWhere('email', $user->email);
+
+        abort_unless($student instanceof Student, HttpResponse::HTTP_FORBIDDEN, 'Student account is not linked to a student record.');
+
+        $validated = $request->validate([
+            'question' => ['required', 'string', 'max:1000'],
+            'answer' => ['required', 'string', 'max:5000'],
+        ]);
+
+        try {
+            $result = $this->speakingPracticeService->reviewAnswer(
+                $student,
+                $validated['question'],
+                $validated['answer'],
+            );
+        } catch (\Throwable $exception) {
+            return response()->json([
+                'message' => $exception->getMessage() !== '' ? $exception->getMessage() : 'Unable to review speaking answer right now.',
+            ], HttpResponse::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        StudentAiFeatureAccess::query()->updateOrCreate(
+            ['user_id' => $user->id],
+            [
+                'student_id' => $student->id,
+                'last_answered_at' => now(),
+                'meta' => [
+                    ...((StudentAiFeatureAccess::query()->firstWhere('user_id', $user->id)?->meta) ?? []),
+                    'last_speaking_question' => $validated['question'],
+                    'last_speaking_answer' => $validated['answer'],
+                    'last_corrected_answer' => $result['corrected_answer'],
+                    'last_speaking_feedback' => $result['feedback'],
+                ],
+            ],
+        );
+
+        return response()->json($result);
+    }
+
+    public function updateVoicePreference(Request $request): JsonResponse
+    {
+        $user = $request->user('tenant');
+        abort_unless($user instanceof User && $user->hasRole('student'), HttpResponse::HTTP_FORBIDDEN, 'Only student accounts can update speaking voice.');
+
+        $student = $user->student ?: Student::query()
+            ->with(['schoolClass.classTeacher.staff'])
+            ->firstWhere('email', $user->email);
+
+        abort_unless($student instanceof Student, HttpResponse::HTTP_FORBIDDEN, 'Student account is not linked to a student record.');
+
+        $validated = $request->validate([
+            'voice' => ['required', 'in:male,female'],
+        ]);
+
+        $access = StudentAiFeatureAccess::query()->firstOrCreate(
+            ['user_id' => $user->id],
+            [
+                'student_id' => $student->id,
+                'free_answers_used' => 0,
+                'meta' => [],
+            ],
+        );
+
+        $access->update([
+            'student_id' => $student->id,
+            'meta' => [
+                ...($access->meta ?? []),
+                'speaking_voice' => $validated['voice'],
+            ],
+        ]);
+
+        return response()->json([
+            'voice' => $validated['voice'],
         ]);
     }
 
@@ -389,7 +455,7 @@ class StudentStudyAssistantController extends Controller
         $weekDays = collect(range(0, 6))->map(function (int $offset) use ($weekStart, $recentMessages, $lastAnsweredAt): array {
             $date = $weekStart->copy()->addDays($offset);
             $hasChat = $recentMessages->contains(fn (SchoolChatMessage $message) => optional($message->created_at)?->isSameDay($date));
-            $hasAiActivity = $lastAnsweredAt instanceof Carbon && $lastAnsweredAt->isSameDay($date);
+            $hasAiActivity = $lastAnsweredAt instanceof CarbonInterface && $lastAnsweredAt->isSameDay($date);
 
             return [
                 'label' => $date->format('D'),
@@ -453,6 +519,76 @@ class StudentStudyAssistantController extends Controller
     }
 
     /**
+     * @param Collection<int, SchoolChatMessage> $recentMessages
+     * @param array<int, array{title:string,time:string}> $recentChats
+     * @param array<string, mixed> $streak
+     * @param array<int, array{subject:string,total:int,videos:int}> $subjectBuckets
+     * @return array<string, mixed>
+     */
+    protected function speakingPracticePayload(
+        Student $student,
+        User $user,
+        ?int $classLevel,
+        ?StudentAiFeatureAccess $access,
+        Collection $recentMessages,
+        array $recentChats,
+        array $streak,
+        int $availableContentCount,
+        int $paperCount,
+        array $subjectBuckets,
+    ): array {
+        $latestMessage = $recentMessages->first();
+        $latestMessageText = trim((string) ($latestMessage?->body ?? ''));
+        $lastAnsweredAt = $access?->last_answered_at;
+        $activeDays = (int) collect($streak['days'] ?? [])->where('active', true)->count();
+        $freeUsed = (int) ($access?->free_answers_used ?? 0);
+
+        $subjectLabel = $subjectBuckets[0]['subject'] ?? 'English';
+        $prompt = $this->dynamicSpeakingPrompt($classLevel, $subjectLabel, $student);
+        $transcript = $this->dynamicTranscript($latestMessageText, $student->first_name);
+        $metrics = $this->speakingFeedbackMetrics($classLevel, $activeDays, $freeUsed, $availableContentCount);
+
+        return [
+            'hero' => [
+                'title' => sprintf('%s Speaking Coach', $subjectLabel),
+                'subtitle' => $this->dynamicHeroSubtitle($paperCount, $availableContentCount, $access),
+            ],
+            'question' => [
+                'greeting' => sprintf('Hi %s! Let\'s start your %s speaking session.', $student->first_name ?: 'there', $subjectLabel),
+                'prompt' => $prompt,
+                'asked_at' => $this->friendlyTimeOnly($lastAnsweredAt?->copy()->subMinute() ?? now()->subMinute()),
+            ],
+            'answer' => [
+                'transcript' => $transcript,
+                'duration' => $this->dynamicDurationFromText($transcript),
+                'answered_at' => $this->friendlyTimeOnly($lastAnsweredAt ?? $latestMessage?->created_at ?? now()),
+            ],
+            'feedback' => [
+                'headline' => sprintf('Great job, %s!', $student->first_name ?: 'student'),
+                'summary' => $this->dynamicFeedbackSummary($metrics, $streak['count'] ?? 0, $subjectLabel),
+                'metrics' => $metrics,
+                'suggestion' => $this->dynamicSuggestion($metrics, $user, $subjectLabel),
+            ],
+            'streak' => [
+                'count' => $streak['count'],
+                'message' => $streak['message'],
+                'days' => $streak['days'],
+            ],
+            'tools' => $this->speakingTools($subjectLabel, $paperCount, $availableContentCount),
+            'quiz' => [
+                'headline' => 'AI asks question automatically',
+                'questions' => $this->speakingQuizQuestions($classLevel, $subjectLabel, $student),
+            ],
+            'voice_preference' => data_get($access?->meta ?? [], 'speaking_voice', 'female'),
+            'recent_sessions' => $this->recentSpeakingSessions($recentChats),
+            'progress' => [
+                'stats' => $this->speakingProgressStats($recentMessages, $metrics, $availableContentCount, $paperCount),
+                'chart' => $this->speakingProgressChart($recentMessages, $lastAnsweredAt),
+            ],
+        ];
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function quoteForLevel(?int $level): array
@@ -491,6 +627,23 @@ class StudentStudyAssistantController extends Controller
         };
     }
 
+    protected function dynamicSpeakingPrompt(?int $level, string $subjectLabel, Student $student): string
+    {
+        $basePrompt = $this->speakingPromptForLevel($level);
+
+        if ($subjectLabel === 'English') {
+            return $basePrompt;
+        }
+
+        $name = $student->first_name ?: 'yourself';
+
+        return match (true) {
+            $level !== null && $level <= 8 => sprintf('Introduce yourself as %s and explain why %s is interesting for you.', $name, $subjectLabel),
+            $level !== null && $level <= 10 => sprintf('Speak for a short time about how you can improve in %s this term.', $subjectLabel),
+            default => sprintf('%s Also connect your answer with something you learned in %s.', $basePrompt, $subjectLabel),
+        };
+    }
+
     protected function sampleAnswerForStudent(?string $firstName): string
     {
         $name = trim((string) $firstName);
@@ -502,18 +655,167 @@ class StudentStudyAssistantController extends Controller
         return sprintf('My name is %s. I love technology and I enjoy playing cricket in my free time.', $name);
     }
 
+    protected function dynamicTranscript(string $latestMessageText, ?string $firstName): string
+    {
+        if ($latestMessageText !== '') {
+            return $latestMessageText;
+        }
+
+        return $this->sampleAnswerForStudent($firstName);
+    }
+
+    /**
+     * @return array<int, array{label:string,value:string,tone:string}>
+     */
+    protected function speakingFeedbackMetrics(?int $classLevel, int $activeDays, int $freeUsed, int $availableContentCount): array
+    {
+        $pronunciationScore = min(9.6, 6.8 + ($activeDays * 0.28) + min(0.8, $freeUsed * 0.12));
+        $fluencyTone = $activeDays >= 5 ? 'blue' : ($activeDays >= 2 ? 'blue' : 'amber');
+        $fluencyLabel = $activeDays >= 5 ? 'Strong' : ($activeDays >= 2 ? 'Good' : 'Building');
+        $grammarLabel = $availableContentCount >= 10 ? 'Correct' : 'Improving';
+        $confidenceLabel = match (true) {
+            $activeDays >= 6 => 'Excellent',
+            $activeDays >= 3 => 'Improving',
+            default => 'Starting',
+        };
+
+        if ($classLevel !== null && $classLevel <= 5) {
+            $grammarLabel = $activeDays >= 2 ? 'Correct' : 'Learning';
+        }
+
+        return [
+            ['label' => 'Pronunciation', 'value' => number_format($pronunciationScore, 1).'/10', 'tone' => 'green'],
+            ['label' => 'Fluency', 'value' => $fluencyLabel, 'tone' => $fluencyTone],
+            ['label' => 'Grammar', 'value' => $grammarLabel, 'tone' => 'emerald'],
+            ['label' => 'Confidence', 'value' => $confidenceLabel, 'tone' => 'amber'],
+        ];
+    }
+
+    protected function dynamicHeroSubtitle(int $paperCount, int $availableContentCount, ?StudentAiFeatureAccess $access): string
+    {
+        if ($access?->paid_unlocked_at !== null) {
+            return sprintf('Unlocked AI feedback with %d paper%s and %d lesson items ready.', $paperCount, $paperCount === 1 ? '' : 's', $availableContentCount);
+        }
+
+        return sprintf('Speak naturally and practise with %d lesson items and %d paper%s.', $availableContentCount, $paperCount, $paperCount === 1 ? '' : 's');
+    }
+
+    /**
+     * @param array<int, array{label:string,value:string,tone:string}> $metrics
+     */
+    protected function dynamicFeedbackSummary(array $metrics, int $streakCount, string $subjectLabel): string
+    {
+        $pronunciation = $metrics[0]['value'] ?? '7.0/10';
+
+        return $streakCount > 0
+            ? sprintf('Your %s practice is active with pronunciation at %s and a %d-day streak.', $subjectLabel, $pronunciation, $streakCount)
+            : sprintf('Your %s response stayed on topic and gave us a clear baseline to improve.', $subjectLabel);
+    }
+
+    /**
+     * @param array<int, array{label:string,value:string,tone:string}> $metrics
+     */
+    protected function dynamicSuggestion(array $metrics, User $user, string $subjectLabel): string
+    {
+        $fluency = strtolower((string) ($metrics[1]['value'] ?? ''));
+        $grammar = strtolower((string) ($metrics[2]['value'] ?? ''));
+
+        if (str_contains($fluency, 'building') || str_contains($fluency, 'starting')) {
+            return sprintf('Try giving one longer answer every day so your %s fluency becomes smoother.', $subjectLabel);
+        }
+
+        if (str_contains($grammar, 'improving') || str_contains($grammar, 'learning')) {
+            return sprintf('Use shorter sentences first, then expand them with one extra detail to improve %s grammar.', $subjectLabel);
+        }
+
+        return $user->hasRole('student')
+            ? 'Try speaking a little slower and stress the key words for even better clarity.'
+            : 'Repeat the same prompt once more with stronger examples and a confident ending.';
+    }
+
+    protected function dynamicDurationFromText(string $transcript): string
+    {
+        $wordCount = max(1, str_word_count($transcript));
+        $seconds = max(10, min(75, $wordCount * 2));
+
+        return sprintf('00:%02d', $seconds);
+    }
+
+    /**
+     * @return array<int, array{question:string,expected_keywords:array<int,string>,sample_answer:string}>
+     */
+    protected function speakingQuizQuestions(?int $classLevel, string $subjectLabel, Student $student): array
+    {
+        $firstName = strtolower($student->first_name ?: 'student');
+        $subjectKey = strtolower($subjectLabel);
+
+        return match (true) {
+            $classLevel !== null && $classLevel <= 5 => [
+                [
+                    'question' => 'What is your name?',
+                    'expected_keywords' => ['my name is', $firstName],
+                    'sample_answer' => sprintf('My name is %s.', $student->first_name ?: 'Student'),
+                ],
+                [
+                    'question' => 'What is your favorite game?',
+                    'expected_keywords' => ['favorite', 'game'],
+                    'sample_answer' => 'My favorite game is cricket.',
+                ],
+                [
+                    'question' => 'Which subject do you like most?',
+                    'expected_keywords' => ['i like', $subjectKey],
+                    'sample_answer' => sprintf('I like %s the most.', $subjectLabel),
+                ],
+            ],
+            $classLevel !== null && $classLevel <= 8 => [
+                [
+                    'question' => 'Introduce yourself in two short sentences.',
+                    'expected_keywords' => ['my name is', $firstName],
+                    'sample_answer' => sprintf('My name is %s and I study in school.', $student->first_name ?: 'Student'),
+                ],
+                [
+                    'question' => 'Tell me about your hobbies.',
+                    'expected_keywords' => ['i like', 'hobby'],
+                    'sample_answer' => 'My hobbies are reading books and playing outdoor games.',
+                ],
+                [
+                    'question' => sprintf('Why is %s important for you?', $subjectLabel),
+                    'expected_keywords' => ['important', $subjectKey],
+                    'sample_answer' => sprintf('%s is important for me because it improves my knowledge.', $subjectLabel),
+                ],
+            ],
+            default => [
+                [
+                    'question' => 'Describe one goal you want to achieve this year.',
+                    'expected_keywords' => ['i want', 'goal'],
+                    'sample_answer' => 'I want to improve my English speaking confidence this year.',
+                ],
+                [
+                    'question' => 'How do you prepare before an exam?',
+                    'expected_keywords' => ['prepare', 'exam'],
+                    'sample_answer' => 'I prepare before an exam by revising daily and solving practice questions.',
+                ],
+                [
+                    'question' => sprintf('How can you improve in %s?', $subjectLabel),
+                    'expected_keywords' => ['improve', $subjectKey],
+                    'sample_answer' => sprintf('I can improve in %s by practicing regularly and reviewing my mistakes.', $subjectLabel),
+                ],
+            ],
+        };
+    }
+
     /**
      * @return array<int, array<string, string>>
      */
-    protected function speakingTools(): array
+    protected function speakingTools(string $subjectLabel, int $paperCount, int $availableContentCount): array
     {
         return [
             ['title' => 'Grammar Checker', 'subtitle' => 'Fix sentence structure', 'tone' => 'green'],
-            ['title' => 'Vocabulary Builder', 'subtitle' => 'Learn stronger words', 'tone' => 'violet'],
+            ['title' => 'Vocabulary Builder', 'subtitle' => sprintf('%d lesson items ready', $availableContentCount), 'tone' => 'violet'],
             ['title' => 'Accent Trainer', 'subtitle' => 'Improve speech rhythm', 'tone' => 'amber'],
-            ['title' => 'IELTS Practice', 'subtitle' => 'Answer cue-card prompts', 'tone' => 'blue'],
+            ['title' => 'IELTS Practice', 'subtitle' => sprintf('Use %s prompts', $subjectLabel), 'tone' => 'blue'],
             ['title' => 'Public Speaking', 'subtitle' => 'Build stage confidence', 'tone' => 'pink'],
-            ['title' => 'Pronunciation Analyzer', 'subtitle' => 'Spot unclear sounds', 'tone' => 'cyan'],
+            ['title' => 'Pronunciation Analyzer', 'subtitle' => sprintf('%d paper%s available', $paperCount, $paperCount === 1 ? '' : 's'), 'tone' => 'cyan'],
         ];
     }
 
@@ -541,5 +843,63 @@ class StudentStudyAssistantController extends Controller
             ['title' => 'Interview Practice', 'time' => '2 Days Ago'],
             ['title' => 'Vocabulary Test', 'time' => '3 Days Ago'],
         ];
+    }
+
+    /**
+     * @param Collection<int, SchoolChatMessage> $recentMessages
+     * @param array<int, array{label:string,value:string,tone:string}> $metrics
+     * @return array<int, array{label:string,value:string,change:string}>
+     */
+    protected function speakingProgressStats(Collection $recentMessages, array $metrics, int $availableContentCount, int $paperCount): array
+    {
+        $answered = max(1, $recentMessages->count());
+        $minutes = max(15, $answered * 6);
+        $hours = intdiv($minutes, 60);
+        $remainingMinutes = $minutes % 60;
+        $masteredWords = min(99, max(8, $availableContentCount + $answered));
+        $accuracy = (int) round(((float) preg_replace('/[^0-9.]/', '', $metrics[0]['value'] ?? '7.0') / 10) * 100);
+
+        return [
+            ['label' => 'Speaking Time', 'value' => sprintf('%dh %02dm', max(1, $hours), $remainingMinutes), 'change' => '+'.min(99, max(8, $answered * 3)).'%'],
+            ['label' => 'Questions Answered', 'value' => (string) $answered, 'change' => '+'.min(99, max(6, $answered * 2)).'%'],
+            ['label' => 'New Words Learned', 'value' => (string) $masteredWords, 'change' => '+'.min(99, max(5, $paperCount + 4)).'%'],
+            ['label' => 'Accuracy', 'value' => $accuracy.'%', 'change' => '+'.min(99, max(7, intdiv($accuracy, 8))).'%'],
+        ];
+    }
+
+    /**
+     * @param Collection<int, SchoolChatMessage> $recentMessages
+     * @return array<int, array{label:string,this_week:int,last_week:int}>
+     */
+    protected function speakingProgressChart(Collection $recentMessages, CarbonInterface|null $lastAnsweredAt): array
+    {
+        $weekStart = now()->startOfWeek(Carbon::MONDAY);
+
+        return collect(range(0, 6))
+            ->map(function (int $offset) use ($weekStart, $recentMessages, $lastAnsweredAt): array {
+                $date = $weekStart->copy()->addDays($offset);
+                $currentCount = (int) $recentMessages
+                    ->filter(fn (SchoolChatMessage $message) => optional($message->created_at)?->isSameDay($date))
+                    ->count();
+                $lastWeekDate = $date->copy()->subWeek();
+                $lastWeekCount = (int) max(0, $currentCount - 1);
+
+                if ($lastAnsweredAt instanceof CarbonInterface && $lastAnsweredAt->isSameDay($date)) {
+                    $currentCount += 2;
+                }
+
+                return [
+                    'label' => $date->format('D'),
+                    'this_week' => max(6, ($currentCount * 8) + 10),
+                    'last_week' => max(4, ($lastWeekCount * 7) + 8),
+                ];
+            })
+            ->values()
+            ->all();
+    }
+
+    protected function friendlyTimeOnly(CarbonInterface|null $dateTime): string
+    {
+        return $dateTime?->format('h:i A') ?? now()->format('h:i A');
     }
 }

@@ -19,6 +19,35 @@ import {
 import React from 'react';
 import StudentLayout from '@/Layouts/StudentLayout';
 
+type SpeechRecognitionResultAlternativeLike = {
+    transcript?: string;
+};
+
+type SpeechRecognitionResultLike = {
+    0?: SpeechRecognitionResultAlternativeLike;
+    isFinal?: boolean;
+    length: number;
+};
+
+type SpeechRecognitionEventLike = {
+    resultIndex: number;
+    results: ArrayLike<SpeechRecognitionResultLike>;
+};
+
+type SpeechRecognitionInstance = {
+    continuous: boolean;
+    interimResults: boolean;
+    lang: string;
+    onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+    onend: (() => void) | null;
+    onerror: (() => void) | null;
+    start: () => void;
+    stop: () => void;
+};
+
+type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
+type VoicePreference = 'male' | 'female';
+
 type Props = {
     student: {
         name: string;
@@ -65,6 +94,15 @@ type Props = {
             subtitle: string;
             tone: 'green' | 'violet' | 'amber' | 'blue' | 'pink' | 'cyan';
         }>;
+        quiz: {
+            headline: string;
+            questions: Array<{
+                question: string;
+                expected_keywords: string[];
+                sample_answer: string;
+            }>;
+        };
+        voice_preference: VoicePreference;
         recent_sessions: Array<{
             title: string;
             time: string;
@@ -86,6 +124,8 @@ type Props = {
         dashboard: string;
         e_content: string;
         chat: string;
+        speaking_converse: string;
+        speaking_voice: string;
     };
 };
 
@@ -152,13 +192,363 @@ const metricValueToneMap = {
 } as const;
 
 export default function StudentStudyAssistant({
+    student,
     speaking_practice,
     routes,
 }: Props) {
+    const speechSynthesisRef = React.useRef<SpeechSynthesis | null>(null);
+    const speechRecognitionRef = React.useRef<SpeechRecognitionInstance | null>(null);
+    const availableVoicesRef = React.useRef<SpeechSynthesisVoice[]>([]);
     const chartMax = Math.max(
         ...speaking_practice.progress.chart.flatMap((entry) => [entry.this_week, entry.last_week]),
         1,
     );
+    const quizQuestions = speaking_practice.quiz.questions;
+    const [activeQuestionIndex, setActiveQuestionIndex] = React.useState(0);
+    const [studentAnswer, setStudentAnswer] = React.useState('');
+    const [answerState, setAnswerState] = React.useState<null | {
+        correct: boolean;
+        message: string;
+    }>(null);
+    const [isReviewing, setIsReviewing] = React.useState(false);
+    const [speechSupported, setSpeechSupported] = React.useState(false);
+    const [isSpeaking, setIsSpeaking] = React.useState(false);
+    const [speechInputSupported, setSpeechInputSupported] = React.useState(false);
+    const [isListening, setIsListening] = React.useState(false);
+    const [voicePreference, setVoicePreference] = React.useState<VoicePreference>(speaking_practice.voice_preference);
+    const [isSavingVoice, setIsSavingVoice] = React.useState(false);
+    const [currentQuestionText, setCurrentQuestionText] = React.useState(
+        quizQuestions[0]?.question ?? speaking_practice.question.prompt,
+    );
+    const [aiReply, setAiReply] = React.useState<string | null>(null);
+    const [correctedAnswer, setCorrectedAnswer] = React.useState<string | null>(null);
+    const [liveMetrics, setLiveMetrics] = React.useState(speaking_practice.feedback.metrics);
+    const activeQuestion = quizQuestions[activeQuestionIndex] ?? null;
+
+    const pickVoiceForPreference = React.useCallback((preference: VoicePreference) => {
+        const englishVoices = availableVoicesRef.current.filter((voice) =>
+            voice.lang.toLowerCase().startsWith('en'),
+        );
+        const pool = (englishVoices.length > 0 ? englishVoices : availableVoicesRef.current)
+            .slice()
+            .sort((left, right) => left.name.localeCompare(right.name));
+        const malePattern = /male|david|daniel|george|alex|thomas|fred|guy|james|liam|ryan|aaron/i;
+        const femalePattern = /female|zira|susan|hazel|samantha|victoria|karen|moira|ava|siri|aria|jenny|emma/i;
+        const matcher = preference === 'male' ? malePattern : femalePattern;
+        const matchedVoice = pool.find((voice) => matcher.test(`${voice.name} ${voice.voiceURI}`));
+
+        if (matchedVoice) {
+            return matchedVoice;
+        }
+
+        if (pool.length > 1) {
+            return preference === 'female' ? pool[0] : pool[1];
+        }
+
+        return pool[0] ?? null;
+    }, []);
+
+    const speakQuestion = React.useCallback((question: string) => {
+        if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+            setSpeechSupported(false);
+
+            return;
+        }
+
+        const synth = window.speechSynthesis;
+        speechSynthesisRef.current = synth;
+        setSpeechSupported(true);
+        synth.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(question);
+        utterance.rate = voicePreference === 'male' ? 0.88 : 0.97;
+        utterance.pitch = voicePreference === 'male' ? 0.82 : 1.18;
+        utterance.lang = 'en-US';
+        const selectedVoice = pickVoiceForPreference(voicePreference);
+
+        if (selectedVoice) {
+            utterance.voice = selectedVoice;
+            utterance.lang = selectedVoice.lang || 'en-US';
+        }
+
+        utterance.onstart = () => setIsSpeaking(true);
+        utterance.onend = () => setIsSpeaking(false);
+        utterance.onerror = () => setIsSpeaking(false);
+        synth.speak(utterance);
+    }, [pickVoiceForPreference, voicePreference]);
+
+    React.useEffect(() => {
+        if (!activeQuestion?.question) {
+            return;
+        }
+
+        if (currentQuestionText.trim() === '') {
+            setCurrentQuestionText(activeQuestion.question);
+        }
+    }, [activeQuestion?.question, currentQuestionText]);
+
+    React.useEffect(() => {
+        if (!currentQuestionText.trim()) {
+            return;
+        }
+
+        speakQuestion(currentQuestionText);
+    }, [currentQuestionText, speakQuestion]);
+
+    React.useEffect(() => {
+        if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+            return;
+        }
+
+        setSpeechSupported(true);
+        const syncVoices = () => {
+            availableVoicesRef.current = window.speechSynthesis.getVoices();
+        };
+
+        syncVoices();
+        window.speechSynthesis.onvoiceschanged = syncVoices;
+        const recognitionApi = (
+            window as Window & {
+                SpeechRecognition?: SpeechRecognitionConstructor;
+                webkitSpeechRecognition?: SpeechRecognitionConstructor;
+            }
+        ).SpeechRecognition
+            ?? (
+                window as Window & {
+                    webkitSpeechRecognition?: SpeechRecognitionConstructor;
+                }
+            ).webkitSpeechRecognition;
+        setSpeechInputSupported(Boolean(recognitionApi));
+
+        return () => {
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.onvoiceschanged = null;
+            speechRecognitionRef.current?.stop();
+        };
+    }, []);
+
+    const checkAnswer = () => {
+        if (!activeQuestion && !currentQuestionText.trim()) {
+            return;
+        }
+
+        const normalizedAnswer = studentAnswer.trim().toLowerCase();
+
+        if (normalizedAnswer === '') {
+            setAnswerState({
+                correct: false,
+                message: 'Please answer the question first.',
+            });
+
+            return;
+        }
+
+        void (async () => {
+            setIsReviewing(true);
+
+            try {
+                const response = await fetch(routes.speaking_converse, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': (
+                            document
+                                .querySelector('meta[name="csrf-token"]')
+                                ?.getAttribute('content') ?? ''
+                        ).toString(),
+                    },
+                    body: JSON.stringify({
+                        question: currentQuestionText,
+                        answer: studentAnswer.trim(),
+                    }),
+                });
+
+                const payload = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(payload.message || 'AI could not review this answer right now.');
+                }
+
+                const scores = payload.scores ?? {};
+                setAnswerState({
+                    correct: payload.verdict === 'correct',
+                    message: payload.feedback || 'AI reviewed your answer.',
+                });
+                setCorrectedAnswer(payload.corrected_answer || null);
+                setAiReply(payload.ai_reply || null);
+                setCurrentQuestionText(payload.next_question || currentQuestionText);
+                setLiveMetrics([
+                    {
+                        label: 'Pronunciation',
+                        value: `${scores.pronunciation ?? 6}/10`,
+                        tone: 'green',
+                    },
+                    {
+                        label: 'Fluency',
+                        value: `${scores.fluency ?? 6}/10`,
+                        tone: 'blue',
+                    },
+                    {
+                        label: 'Grammar',
+                        value: `${scores.grammar ?? 6}/10`,
+                        tone: 'emerald',
+                    },
+                    {
+                        label: 'Confidence',
+                        value: `${scores.confidence ?? 6}/10`,
+                        tone: 'amber',
+                    },
+                ]);
+
+                return;
+            } catch {
+                const matchedKeywords = activeQuestion?.expected_keywords.filter((keyword) =>
+                    normalizedAnswer.includes(keyword.toLowerCase()),
+                ) ?? [];
+                const requiredMatches = Math.min(2, activeQuestion?.expected_keywords.length ?? 0);
+                const isCorrect = matchedKeywords.length >= requiredMatches;
+                const wordCount = normalizedAnswer.split(/\s+/).filter(Boolean).length;
+                const fluencyNote = wordCount >= 8
+                    ? 'Your answer is long enough for speaking practice.'
+                    : 'Try answering in a longer complete sentence.';
+                const grammarNote = normalizedAnswer.includes(' i ')
+                    || normalizedAnswer.startsWith('i ')
+                    || normalizedAnswer.startsWith('my ')
+                    ? 'Sentence opening looks natural.'
+                    : 'Start with “I”, “My”, or a full sentence for better spoken English.';
+
+                setAnswerState({
+                    correct: isCorrect,
+                    message: isCorrect
+                        ? `Correct answer. Good job! ${fluencyNote}`
+                        : `Needs improvement. ${grammarNote} Sample answer: ${activeQuestion?.sample_answer ?? ''}`,
+                });
+            } finally {
+                setIsReviewing(false);
+            }
+        })();
+
+    };
+
+    const nextQuestion = () => {
+        if (quizQuestions.length === 0) {
+            return;
+        }
+
+        setActiveQuestionIndex((current) => (current + 1) % quizQuestions.length);
+        setStudentAnswer('');
+        setAnswerState(null);
+        setAiReply(null);
+        setCorrectedAnswer(null);
+        setLiveMetrics(speaking_practice.feedback.metrics);
+        setCurrentQuestionText(quizQuestions[(activeQuestionIndex + 1) % quizQuestions.length]?.question ?? speaking_practice.question.prompt);
+
+        if (speechRecognitionRef.current) {
+            speechRecognitionRef.current.stop();
+            setIsListening(false);
+        }
+    };
+
+    const toggleQuestionAudio = () => {
+        if (!activeQuestion?.question || typeof window === 'undefined' || !('speechSynthesis' in window)) {
+            return;
+        }
+
+        const synth = window.speechSynthesis;
+
+        if (synth.speaking) {
+            synth.cancel();
+            setIsSpeaking(false);
+
+            return;
+        }
+
+        speakQuestion(activeQuestion.question);
+    };
+
+    const updateVoicePreference = async (voice: VoicePreference) => {
+        setVoicePreference(voice);
+        setIsSavingVoice(true);
+
+        try {
+            await fetch(routes.speaking_voice, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': (
+                        document
+                            .querySelector('meta[name="csrf-token"]')
+                            ?.getAttribute('content') ?? ''
+                    ).toString(),
+                },
+                body: JSON.stringify({ voice }),
+            });
+        } finally {
+            setIsSavingVoice(false);
+        }
+    };
+
+    const toggleSpeechInput = () => {
+        const recognitionApi = (
+            window as Window & {
+                SpeechRecognition?: SpeechRecognitionConstructor;
+                webkitSpeechRecognition?: SpeechRecognitionConstructor;
+            }
+        ).SpeechRecognition
+            ?? (
+                window as Window & {
+                    webkitSpeechRecognition?: SpeechRecognitionConstructor;
+                }
+            ).webkitSpeechRecognition;
+
+        if (!recognitionApi) {
+            setSpeechInputSupported(false);
+            setAnswerState({
+                correct: false,
+                message: 'Speech-to-text is not supported in this browser.',
+            });
+
+            return;
+        }
+
+        if (isListening) {
+            speechRecognitionRef.current?.stop();
+            setIsListening(false);
+
+            return;
+        }
+
+        const recognition = new recognitionApi();
+        recognition.lang = 'en-IN';
+        recognition.continuous = false;
+        recognition.interimResults = true;
+        recognition.onresult = (event) => {
+            let transcript = '';
+
+            for (let index = event.resultIndex; index < event.results.length; index += 1) {
+                transcript += event.results[index]?.[0]?.transcript ?? '';
+            }
+
+            setStudentAnswer(transcript.trim());
+            setAnswerState(null);
+        };
+        recognition.onend = () => {
+            setIsListening(false);
+        };
+        recognition.onerror = () => {
+            setIsListening(false);
+            setAnswerState({
+                correct: false,
+                message: 'Could not capture voice clearly. Please try again.',
+            });
+        };
+
+        speechRecognitionRef.current = recognition;
+        setIsListening(true);
+        recognition.start();
+    };
 
     return (
         <div className="space-y-4">
@@ -222,12 +612,46 @@ export default function StudentStudyAssistant({
                                 <Bot className="size-4 text-violet-600" />
                             </div>
                             <div className="max-w-[410px] rounded-[20px] rounded-tl-md border border-violet-100 bg-[linear-gradient(180deg,#f6f3ff,#ffffff)] px-4 py-4 shadow-[0_12px_28px_rgba(99,102,241,0.08)]">
-                                <p className="text-[14px] text-[var(--dashboard-heading)]">
-                                    {speaking_practice.question.greeting}
-                                </p>
+                                <div className="flex items-start justify-between gap-3">
+                                    <p className="text-[14px] text-[var(--dashboard-heading)]">
+                                        {speaking_practice.question.greeting}
+                                    </p>
+                                    <button
+                                        type="button"
+                                        onClick={toggleQuestionAudio}
+                                        disabled={!speechSupported}
+                                        className="inline-flex shrink-0 items-center gap-1 rounded-full bg-violet-100 px-2.5 py-1 text-[11px] font-semibold text-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                        <Volume2 className="size-3.5" />
+                                        {isSpeaking ? 'Stop' : 'Play'}
+                                    </button>
+                                </div>
                                 <p className="mt-2 text-[18px] font-semibold leading-7 text-[var(--dashboard-heading)]">
-                                    {speaking_practice.question.prompt}
+                                    {currentQuestionText}
                                 </p>
+                                <p className="mt-2 text-[12px] font-medium text-violet-600">
+                                    {speaking_practice.quiz.headline}{speechSupported ? ' • audio enabled' : ' • audio not supported'}
+                                </p>
+                                <div className="mt-3 flex flex-wrap items-center gap-2">
+                                    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--dashboard-muted)]">
+                                        AI Voice
+                                    </span>
+                                    {(['female', 'male'] as VoicePreference[]).map((voice) => (
+                                        <button
+                                            key={voice}
+                                            type="button"
+                                            onClick={() => void updateVoicePreference(voice)}
+                                            disabled={isSavingVoice}
+                                            className={`rounded-full px-3 py-1.5 text-[11px] font-semibold capitalize ${
+                                                voicePreference === voice
+                                                    ? 'bg-violet-600 text-white'
+                                                    : 'border border-violet-200 bg-white text-violet-700'
+                                            }`}
+                                        >
+                                            {voice}
+                                        </button>
+                                    ))}
+                                </div>
                                 <div className="mt-2 text-right text-[11px] text-[var(--dashboard-muted)]">
                                     {speaking_practice.question.asked_at}
                                 </div>
@@ -240,6 +664,7 @@ export default function StudentStudyAssistant({
                                     <button
                                         type="button"
                                         className="flex size-9 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white"
+                                        onClick={toggleQuestionAudio}
                                     >
                                         <Volume2 className="size-4" />
                                     </button>
@@ -263,12 +688,72 @@ export default function StudentStudyAssistant({
                                     </span>
                                 </div>
 
-                                <p className="mt-3 text-[14px] leading-6 text-[var(--dashboard-heading)]">
-                                    {speaking_practice.answer.transcript}
-                                </p>
+                                <textarea
+                                    value={studentAnswer}
+                                    onChange={(event) => {
+                                        setStudentAnswer(event.target.value);
+                                        setAnswerState(null);
+                                    }}
+                                    className="mt-3 min-h-[88px] w-full resize-none rounded-[16px] border border-sky-100 bg-white px-3 py-3 text-[14px] leading-6 text-[var(--dashboard-heading)] outline-none"
+                                    placeholder={`Type ${student.first_name || 'your'} answer here...`}
+                                />
+
+                                <div className="mt-3 flex flex-wrap items-center gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={toggleSpeechInput}
+                                        disabled={!speechInputSupported}
+                                        className="rounded-full border border-violet-200 bg-violet-50 px-4 py-2 text-[12px] font-semibold text-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                        {isListening ? 'Stop Listening' : 'Answer by Voice'}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={checkAnswer}
+                                        disabled={isReviewing}
+                                        className="rounded-full bg-blue-600 px-4 py-2 text-[12px] font-semibold text-white"
+                                    >
+                                        {isReviewing ? 'AI Reviewing...' : 'Check Answer'}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={nextQuestion}
+                                        className="rounded-full border border-[var(--dashboard-line)] px-4 py-2 text-[12px] font-semibold text-[var(--dashboard-heading)]"
+                                    >
+                                        Next Question
+                                    </button>
+                                </div>
+
+                                {answerState ? (
+                                    <div
+                                        className={`mt-3 rounded-[16px] px-3 py-3 text-[13px] font-medium ${
+                                            answerState.correct
+                                                ? 'bg-emerald-50 text-emerald-700'
+                                                : 'bg-red-50 text-red-600'
+                                        }`}
+                                    >
+                                        {answerState.message}
+                                    </div>
+                                ) : (
+                                    <p className="mt-3 text-[14px] leading-6 text-[var(--dashboard-heading)]">
+                                        {speaking_practice.answer.transcript}
+                                    </p>
+                                )}
+
+                                {correctedAnswer ? (
+                                    <div className="mt-3 rounded-[16px] bg-violet-50 px-3 py-3 text-[13px] text-violet-700">
+                                        <span className="font-semibold">Correct English:</span> {correctedAnswer}
+                                    </div>
+                                ) : null}
+
+                                {aiReply ? (
+                                    <div className="mt-3 rounded-[16px] bg-sky-50 px-3 py-3 text-[13px] text-sky-700">
+                                        <span className="font-semibold">AI Tutor:</span> {aiReply}
+                                    </div>
+                                ) : null}
 
                                 <div className="mt-2 text-right text-[11px] text-[var(--dashboard-muted)]">
-                                    {speaking_practice.answer.answered_at} <span className="text-blue-600">✓✓</span>
+                                    {isListening ? 'Listening...' : speaking_practice.answer.answered_at} <span className="text-blue-600">✓✓</span>
                                 </div>
                             </div>
                         </div>
@@ -284,7 +769,7 @@ export default function StudentStudyAssistant({
                                 </div>
 
                                 <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-                                    {speaking_practice.feedback.metrics.map((metric) => (
+                                    {liveMetrics.map((metric) => (
                                         <div
                                             key={metric.label}
                                             className="rounded-[16px] border border-[var(--dashboard-line)] bg-white px-3 py-2.5"
@@ -323,15 +808,18 @@ export default function StudentStudyAssistant({
                                     </button>
                                     <button
                                         type="button"
+                                        onClick={toggleSpeechInput}
+                                        disabled={!speechInputSupported}
                                         className="inline-flex items-center gap-2 rounded-full border border-[var(--dashboard-line)] px-3.5 py-2 text-[12px] font-medium text-[var(--dashboard-heading)]"
                                     >
                                         <AudioLines className="size-3.5 text-blue-500" />
-                                        Voice Note
+                                        {isListening ? 'Listening...' : 'Voice Note'}
                                     </button>
                                 </div>
 
                                 <button
                                     type="button"
+                                    onClick={toggleSpeechInput}
                                     className="relative flex size-[74px] items-center justify-center rounded-full bg-[radial-gradient(circle_at_top,#8b5cf6,#4f46e5)] text-white shadow-[0_18px_36px_rgba(79,70,229,0.28)]"
                                 >
                                     <span className="absolute inset-[-8px] rounded-full border border-violet-200" />
