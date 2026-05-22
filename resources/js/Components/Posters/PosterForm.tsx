@@ -113,6 +113,95 @@ export default function PosterForm({
         });
     };
 
+    const updateShowcaseValue = (field: string, value: any) => {
+        form.setData('details', {
+            ...form.data.details,
+            showcase: {
+                ...form.data.details.showcase,
+                [field]: value,
+            },
+        });
+    };
+
+    const setShowcaseListItem = (
+        key: string,
+        index: number,
+        value: string,
+    ) => {
+        const current = [...(form.data.details.showcase?.[key] ?? [''])];
+        current[index] = value;
+        updateShowcaseValue(key, current);
+    };
+
+    const addShowcaseListItem = (key: string) => {
+        updateShowcaseValue(key, [
+            ...(form.data.details.showcase?.[key] ?? []),
+            '',
+        ]);
+    };
+
+    const removeShowcaseListItem = (key: string, index: number) => {
+        updateShowcaseValue(
+            key,
+            (form.data.details.showcase?.[key] ?? []).filter(
+                (_: string, itemIndex: number) => itemIndex !== index,
+            ),
+        );
+    };
+
+    const updateShowcaseImageItem = (
+        key: string,
+        index: number,
+        field: string,
+        value: string | File | null,
+    ) => {
+        const items = [...(form.data.details.showcase?.[key] ?? [])];
+        items[index] = {
+            ...items[index],
+            [field]: value,
+        };
+        updateShowcaseValue(key, items);
+    };
+
+    const addShowcaseImageItem = (key: string, seed: Record<string, any>) => {
+        updateShowcaseValue(key, [...(form.data.details.showcase?.[key] ?? []), seed]);
+    };
+
+    const removeShowcaseImageItem = (key: string, index: number) => {
+        updateShowcaseValue(
+            key,
+            (form.data.details.showcase?.[key] ?? []).filter(
+                (_: any, itemIndex: number) => itemIndex !== index,
+            ),
+        );
+    };
+
+    const updateShowcaseStaffRow = (
+        index: number,
+        field: string,
+        value: string,
+    ) => {
+        const rows = [...(form.data.details.showcase?.staff_rows ?? [])];
+        rows[index] = {
+            ...rows[index],
+            [field]: value,
+        };
+        updateShowcaseValue('staff_rows', rows);
+    };
+
+    const updateShowcaseStatBox = (
+        index: number,
+        field: string,
+        value: string | string[],
+    ) => {
+        const boxes = [...(form.data.details.showcase?.stat_boxes ?? [])];
+        boxes[index] = {
+            ...boxes[index],
+            [field]: value,
+        };
+        updateShowcaseValue('stat_boxes', boxes);
+    };
+
     return (
         <div className="space-y-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -383,6 +472,490 @@ export default function PosterForm({
                         />
                     </div>
                 </FormCard>
+
+                {activeTemplate?.fields.includes('school_showcase') ? (
+                    <>
+                        <FormCard
+                            title="Showcase header"
+                            description="Set the result poster headings, admission badge, quote, and campus image used in the large collage layout."
+                        >
+                            <div className="grid gap-4 md:grid-cols-2">
+                                <Field
+                                    label="Class 12 heading"
+                                    value={
+                                        form.data.details.showcase
+                                            .class_12_title ?? ''
+                                    }
+                                    onChange={(value) =>
+                                        updateShowcaseValue(
+                                            'class_12_title',
+                                            value,
+                                        )
+                                    }
+                                />
+                                <Field
+                                    label="Class 10 heading"
+                                    value={
+                                        form.data.details.showcase
+                                            .class_10_title ?? ''
+                                    }
+                                    onChange={(value) =>
+                                        updateShowcaseValue(
+                                            'class_10_title',
+                                            value,
+                                        )
+                                    }
+                                />
+                                <Field
+                                    label="Admission badge title"
+                                    value={
+                                        form.data.details.showcase
+                                            .admission_title ?? ''
+                                    }
+                                    onChange={(value) =>
+                                        updateShowcaseValue(
+                                            'admission_title',
+                                            value,
+                                        )
+                                    }
+                                />
+                                <Field
+                                    label="Admission badge line"
+                                    value={
+                                        form.data.details.showcase
+                                            .admission_session ?? ''
+                                    }
+                                    onChange={(value) =>
+                                        updateShowcaseValue(
+                                            'admission_session',
+                                            value,
+                                        )
+                                    }
+                                />
+                                <div className="md:col-span-2">
+                                    <TextAreaField
+                                        label="Motivational quote"
+                                        value={
+                                            form.data.details.showcase
+                                                .quote_text ?? ''
+                                        }
+                                        onChange={(value) =>
+                                            updateShowcaseValue(
+                                                'quote_text',
+                                                value,
+                                            )
+                                        }
+                                    />
+                                </div>
+                                <div className="md:col-span-2">
+                                    <TextAreaField
+                                        label="Footer line"
+                                        value={
+                                            form.data.details.showcase
+                                                .footer_text ?? ''
+                                        }
+                                        onChange={(value) =>
+                                            updateShowcaseValue(
+                                                'footer_text',
+                                                value,
+                                            )
+                                        }
+                                    />
+                                </div>
+                                <div className="md:col-span-2">
+                                    <ImageField
+                                        label="Campus / school image"
+                                        existingUrl={
+                                            form.data.details.showcase
+                                                .existing_campus_image_url
+                                        }
+                                        onClear={() =>
+                                            updateShowcaseValue(
+                                                'existing_campus_image_url',
+                                                null,
+                                            )
+                                        }
+                                        onChange={(file) =>
+                                            updateShowcaseValue(
+                                                'campus_image',
+                                                file,
+                                            )
+                                        }
+                                    />
+                                </div>
+                            </div>
+                        </FormCard>
+
+                        <ShowcaseListSection
+                            title="Feature points"
+                            description="These show as the left-side school strengths list."
+                            items={form.data.details.showcase.feature_points}
+                            setItem={(index, value) =>
+                                setShowcaseListItem(
+                                    'feature_points',
+                                    index,
+                                    value,
+                                )
+                            }
+                            addItem={() =>
+                                addShowcaseListItem('feature_points')
+                            }
+                            removeItem={(index) =>
+                                removeShowcaseListItem(
+                                    'feature_points',
+                                    index,
+                                )
+                            }
+                        />
+
+                        <ShowcaseListSection
+                            title="Admission lines"
+                            description="Short admission copy shown inside the central badge."
+                            items={form.data.details.showcase.admission_lines}
+                            setItem={(index, value) =>
+                                setShowcaseListItem(
+                                    'admission_lines',
+                                    index,
+                                    value,
+                                )
+                            }
+                            addItem={() =>
+                                addShowcaseListItem('admission_lines')
+                            }
+                            removeItem={(index) =>
+                                removeShowcaseListItem(
+                                    'admission_lines',
+                                    index,
+                                )
+                            }
+                        />
+
+                        <ShowcaseImageGroupSection
+                            title="Class 12 toppers"
+                            description="Add the left-side topper cards shown beside the admission badge."
+                            items={form.data.details.showcase.left_toppers}
+                            onChange={(index, field, value) =>
+                                updateShowcaseImageItem(
+                                    'left_toppers',
+                                    index,
+                                    field,
+                                    value,
+                                )
+                            }
+                            onAdd={() =>
+                                addShowcaseImageItem('left_toppers', {
+                                    name: '',
+                                    parent: '',
+                                    score: '',
+                                    existing_image_url: null,
+                                    image: null,
+                                })
+                            }
+                            onRemove={(index) =>
+                                removeShowcaseImageItem('left_toppers', index)
+                            }
+                            imageLabel="Topper image"
+                            valueField="name"
+                            titleLabel="Student name"
+                            subtitleLabel="Parent line"
+                            scoreLabel="Result score"
+                        />
+
+                        <ShowcaseImageGroupSection
+                            title="Class 10 toppers"
+                            description="Add the right-side topper cards shown after the admission badge."
+                            items={form.data.details.showcase.right_toppers}
+                            onChange={(index, field, value) =>
+                                updateShowcaseImageItem(
+                                    'right_toppers',
+                                    index,
+                                    field,
+                                    value,
+                                )
+                            }
+                            onAdd={() =>
+                                addShowcaseImageItem('right_toppers', {
+                                    name: '',
+                                    parent: '',
+                                    score: '',
+                                    existing_image_url: null,
+                                    image: null,
+                                })
+                            }
+                            onRemove={(index) =>
+                                removeShowcaseImageItem('right_toppers', index)
+                            }
+                            imageLabel="Topper image"
+                            valueField="name"
+                            titleLabel="Student name"
+                            subtitleLabel="Parent line"
+                            scoreLabel="Result score"
+                        />
+
+                        <ShowcaseImageGroupSection
+                            title="Activity gallery"
+                            description="Add captioned activity photos for the collage section."
+                            items={form.data.details.showcase.gallery_items}
+                            onChange={(index, field, value) =>
+                                updateShowcaseImageItem(
+                                    'gallery_items',
+                                    index,
+                                    field,
+                                    value,
+                                )
+                            }
+                            onAdd={() =>
+                                addShowcaseImageItem('gallery_items', {
+                                    title: '',
+                                    existing_image_url: null,
+                                    image: null,
+                                })
+                            }
+                            onRemove={(index) =>
+                                removeShowcaseImageItem('gallery_items', index)
+                            }
+                            imageLabel="Gallery image"
+                            valueField="title"
+                            titleLabel="Caption"
+                        />
+
+                        <FormCard
+                            title="Result stat boxes"
+                            description="Small summary boxes used in the center collage area."
+                        >
+                            <div className="space-y-4">
+                                {(
+                                    form.data.details.showcase.stat_boxes ?? []
+                                ).map((box: any, index: number) => (
+                                    <div
+                                        key={`stat-box-${index}`}
+                                        className="rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/30 p-4"
+                                    >
+                                        <div className="grid gap-4 md:grid-cols-[1fr_auto]">
+                                            <Field
+                                                label="Box title"
+                                                value={box.title ?? ''}
+                                                onChange={(value) =>
+                                                    updateShowcaseStatBox(
+                                                        index,
+                                                        'title',
+                                                        value,
+                                                    )
+                                                }
+                                            />
+                                            <div className="flex items-end">
+                                                <button
+                                                    type="button"
+                                                    className="inline-flex items-center justify-center rounded-[14px] border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700"
+                                                    onClick={() =>
+                                                        updateShowcaseValue(
+                                                            'stat_boxes',
+                                                            (
+                                                                form.data
+                                                                    .details
+                                                                    .showcase
+                                                                    .stat_boxes ??
+                                                                []
+                                                            ).filter(
+                                                                (
+                                                                    _: any,
+                                                                    itemIndex: number,
+                                                                ) =>
+                                                                    itemIndex !==
+                                                                    index,
+                                                            ),
+                                                        )
+                                                    }
+                                                >
+                                                    <Trash2 className="mr-2 size-4" />
+                                                    Remove
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <ShowcaseListSection
+                                            title="Lines"
+                                            description="Add each percentage/count line."
+                                            items={box.lines ?? ['']}
+                                            setItem={(lineIndex, value) => {
+                                                const lines = [
+                                                    ...(box.lines ?? ['']),
+                                                ];
+                                                lines[lineIndex] = value;
+                                                updateShowcaseStatBox(
+                                                    index,
+                                                    'lines',
+                                                    lines,
+                                                );
+                                            }}
+                                            addItem={() =>
+                                                updateShowcaseStatBox(
+                                                    index,
+                                                    'lines',
+                                                    [...(box.lines ?? []), ''],
+                                                )
+                                            }
+                                            removeItem={(lineIndex) =>
+                                                updateShowcaseStatBox(
+                                                    index,
+                                                    'lines',
+                                                    (box.lines ?? []).filter(
+                                                        (
+                                                            _: string,
+                                                            itemIndex: number,
+                                                        ) =>
+                                                            itemIndex !==
+                                                            lineIndex,
+                                                    ),
+                                                )
+                                            }
+                                            compact
+                                        />
+                                    </div>
+                                ))}
+                                <button
+                                    type="button"
+                                    className="inline-flex items-center rounded-[14px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)]"
+                                    onClick={() =>
+                                        updateShowcaseValue('stat_boxes', [
+                                            ...(form.data.details.showcase
+                                                .stat_boxes ?? []),
+                                            { title: '', lines: [''] },
+                                        ])
+                                    }
+                                >
+                                    <Plus className="mr-2 size-4" />
+                                    Add stat box
+                                </button>
+                            </div>
+                        </FormCard>
+
+                        <FormCard
+                            title="Staff experience table"
+                            description="Fill the right-side faculty table with name, designation, and experience."
+                        >
+                            <div className="space-y-4">
+                                {(
+                                    form.data.details.showcase.staff_rows ?? []
+                                ).map((row: any, index: number) => (
+                                    <div
+                                        key={`staff-row-${index}`}
+                                        className="grid gap-4 md:grid-cols-[1fr_1fr_180px_auto]"
+                                    >
+                                        <Field
+                                            label="Name"
+                                            value={row.name ?? ''}
+                                            onChange={(value) =>
+                                                updateShowcaseStaffRow(
+                                                    index,
+                                                    'name',
+                                                    value,
+                                                )
+                                            }
+                                        />
+                                        <Field
+                                            label="Designation"
+                                            value={row.designation ?? ''}
+                                            onChange={(value) =>
+                                                updateShowcaseStaffRow(
+                                                    index,
+                                                    'designation',
+                                                    value,
+                                                )
+                                            }
+                                        />
+                                        <Field
+                                            label="Experience"
+                                            value={row.experience ?? ''}
+                                            onChange={(value) =>
+                                                updateShowcaseStaffRow(
+                                                    index,
+                                                    'experience',
+                                                    value,
+                                                )
+                                            }
+                                        />
+                                        <div className="flex items-end">
+                                            <button
+                                                type="button"
+                                                className="inline-flex items-center justify-center rounded-[14px] border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700"
+                                                onClick={() =>
+                                                    updateShowcaseValue(
+                                                        'staff_rows',
+                                                        (
+                                                            form.data.details
+                                                                .showcase
+                                                                .staff_rows ?? []
+                                                        ).filter(
+                                                            (
+                                                                _: any,
+                                                                itemIndex: number,
+                                                            ) =>
+                                                                itemIndex !==
+                                                                index,
+                                                        ),
+                                                    )
+                                                }
+                                            >
+                                                <Trash2 className="mr-2 size-4" />
+                                                Remove
+                                            </button>
+                                        </div>
+                                    </div>
+                                ))}
+                                <button
+                                    type="button"
+                                    className="inline-flex items-center rounded-[14px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)]"
+                                    onClick={() =>
+                                        updateShowcaseValue('staff_rows', [
+                                            ...(form.data.details.showcase
+                                                .staff_rows ?? []),
+                                            {
+                                                name: '',
+                                                designation: '',
+                                                experience: '',
+                                            },
+                                        ])
+                                    }
+                                >
+                                    <Plus className="mr-2 size-4" />
+                                    Add staff row
+                                </button>
+                            </div>
+                        </FormCard>
+
+                        <ShowcaseImageGroupSection
+                            title="Bottom merit strip"
+                            description="Add the small student cards shown in the lower merit strip."
+                            items={form.data.details.showcase.merit_students}
+                            onChange={(index, field, value) =>
+                                updateShowcaseImageItem(
+                                    'merit_students',
+                                    index,
+                                    field,
+                                    value,
+                                )
+                            }
+                            onAdd={() =>
+                                addShowcaseImageItem('merit_students', {
+                                    name: '',
+                                    score: '',
+                                    existing_image_url: null,
+                                    image: null,
+                                })
+                            }
+                            onRemove={(index) =>
+                                removeShowcaseImageItem(
+                                    'merit_students',
+                                    index,
+                                )
+                            }
+                            imageLabel="Student image"
+                            valueField="name"
+                            titleLabel="Student name"
+                            scoreLabel="Score"
+                        />
+                    </>
+                ) : null}
 
                 {activeTemplate?.fields.includes('winners') ? (
                     <FormCard
@@ -839,6 +1412,165 @@ function ListSection({
                 >
                     <Plus className="mr-2 size-4" />
                     Add row
+                </button>
+            </div>
+        </FormCard>
+    );
+}
+
+function ShowcaseListSection({
+    title,
+    description,
+    items,
+    setItem,
+    addItem,
+    removeItem,
+    compact = false,
+}: {
+    title: string;
+    description: string;
+    items: string[];
+    setItem: (index: number, value: string) => void;
+    addItem: () => void;
+    removeItem: (index: number) => void;
+    compact?: boolean;
+}) {
+    return (
+        <FormCard title={title} description={description}>
+            <div className="space-y-4">
+                {(items?.length ? items : ['']).map((item, index) => (
+                    <div
+                        key={`${title}-${index}`}
+                        className={`grid gap-4 ${compact ? 'md:grid-cols-[1fr_auto]' : 'md:grid-cols-[1fr_auto]'}`}
+                    >
+                        <Field
+                            label={`${title} ${index + 1}`}
+                            value={item ?? ''}
+                            onChange={(value) => setItem(index, value)}
+                        />
+                        <div className="flex items-end">
+                            <button
+                                type="button"
+                                className="inline-flex items-center justify-center rounded-[14px] border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700"
+                                onClick={() => removeItem(index)}
+                            >
+                                <Trash2 className="mr-2 size-4" />
+                                Remove
+                            </button>
+                        </div>
+                    </div>
+                ))}
+                <button
+                    type="button"
+                    className="inline-flex items-center rounded-[14px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)]"
+                    onClick={addItem}
+                >
+                    <Plus className="mr-2 size-4" />
+                    Add row
+                </button>
+            </div>
+        </FormCard>
+    );
+}
+
+function ShowcaseImageGroupSection({
+    title,
+    description,
+    items,
+    onChange,
+    onAdd,
+    onRemove,
+    imageLabel,
+    valueField,
+    titleLabel,
+    subtitleLabel,
+    scoreLabel,
+}: {
+    title: string;
+    description: string;
+    items: any[];
+    onChange: (index: number, field: string, value: any) => void;
+    onAdd: () => void;
+    onRemove: (index: number) => void;
+    imageLabel: string;
+    valueField: 'name' | 'title';
+    titleLabel: string;
+    subtitleLabel?: string;
+    scoreLabel?: string;
+}) {
+    return (
+        <FormCard title={title} description={description}>
+            <div className="space-y-4">
+                {(items?.length ? items : [{}]).map((item: any, index: number) => (
+                    <div
+                        key={`${title}-${index}`}
+                        className="rounded-[22px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/30 p-4"
+                    >
+                        <div className="mb-4 flex items-center justify-between">
+                            <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
+                                {title} #{index + 1}
+                            </div>
+                            <button
+                                type="button"
+                                className="inline-flex items-center rounded-[12px] border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700"
+                                onClick={() => onRemove(index)}
+                            >
+                                <Trash2 className="mr-2 size-4" />
+                                Remove
+                            </button>
+                        </div>
+                        <div className="grid gap-4 md:grid-cols-2">
+                            <Field
+                                label={titleLabel}
+                                value={item[valueField] ?? ''}
+                                onChange={(value) =>
+                                    onChange(index, valueField, value)
+                                }
+                            />
+                            {subtitleLabel ? (
+                                <Field
+                                    label={subtitleLabel}
+                                    value={item.parent ?? ''}
+                                    onChange={(value) =>
+                                        onChange(index, 'parent', value)
+                                    }
+                                />
+                            ) : null}
+                            {scoreLabel ? (
+                                <Field
+                                    label={scoreLabel}
+                                    value={item.score ?? ''}
+                                    onChange={(value) =>
+                                        onChange(index, 'score', value)
+                                    }
+                                />
+                            ) : null}
+                            <div className={subtitleLabel || scoreLabel ? 'md:col-span-2' : 'md:col-span-1'}>
+                                <ImageField
+                                    label={imageLabel}
+                                    existingUrl={item.existing_image_url}
+                                    onClear={() =>
+                                        onChange(
+                                            index,
+                                            'existing_image_url',
+                                            null,
+                                        )
+                                    }
+                                    onChange={(file) =>
+                                        onChange(index, 'image', file)
+                                    }
+                                />
+                            </div>
+                        </div>
+                    </div>
+                ))}
+                <button
+                    type="button"
+                    className="inline-flex items-center rounded-[14px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)]"
+                    onClick={onAdd}
+                >
+                    <Plus className="mr-2 size-4" />
+                    Add item
                 </button>
             </div>
         </FormCard>

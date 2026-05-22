@@ -335,9 +335,382 @@
             font-size: 12px;
             margin-bottom: 2.4mm;
         }
+
+        .showcase-page {
+            background: #fdeaf4;
+            color: #24151c;
+            min-height: 420mm;
+            padding: 6mm;
+        }
+
+        .showcase-shell {
+            background: #fff;
+            border: 2mm solid #c026d3;
+        }
+
+        .showcase-inner {
+            border: 1mm solid #d946ef;
+            padding: 2mm;
+        }
+
+        .showcase-hero {
+            height: 64mm;
+            position: relative;
+        }
+
+        .showcase-hero-image {
+            height: 64mm;
+            object-fit: cover;
+            width: 100%;
+        }
+
+        .showcase-hero-copy {
+            left: 4mm;
+            position: absolute;
+            right: 4mm;
+            top: 4mm;
+        }
+
+        .showcase-title {
+            color: #2b1f24;
+            font-size: 22px;
+            font-weight: 700;
+            line-height: 1.15;
+        }
+
+        .showcase-subtitle {
+            color: #43383d;
+            font-size: 10px;
+            margin-top: 2mm;
+        }
+
+        .showcase-logo {
+            background: rgba(255,255,255,0.94);
+            border: 1mm solid #fde68a;
+            border-radius: 100%;
+            height: 24mm;
+            padding: 1mm;
+            width: 24mm;
+        }
+
+        .showcase-section {
+            padding: 3mm;
+        }
+
+        .showcase-pill {
+            background: linear-gradient(90deg, #16a34a, #22c55e);
+            border-radius: 999px;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 2mm;
+            padding: 2mm 3mm;
+            text-align: center;
+        }
+
+        .topper-card {
+            background: #fef3c7;
+            border: 0.4mm solid rgba(124, 58, 237, 0.25);
+            border-radius: 4mm;
+            overflow: hidden;
+        }
+
+        .topper-card img {
+            display: block;
+            height: 28mm;
+            object-fit: cover;
+            width: 100%;
+        }
+
+        .topper-copy {
+            background: linear-gradient(180deg, #312e81, #1f2937);
+            color: #fff;
+            padding: 2mm;
+            text-align: center;
+        }
+
+        .topper-score {
+            color: #fde047;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .admission-box {
+            background: linear-gradient(180deg, #db2777, #6d28d9);
+            border: 0.8mm dashed #f9a8d4;
+            border-radius: 7mm;
+            color: #fff;
+            padding: 4mm;
+            text-align: center;
+        }
+
+        .showcase-panel {
+            background: #fff;
+            border: 0.4mm solid #f5d0fe;
+            border-radius: 5mm;
+            padding: 3mm;
+        }
+
+        .showcase-panel-title {
+            color: #6b21a8;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 2mm;
+            text-align: center;
+        }
+
+        .gallery-card {
+            background: #fff;
+            border: 0.3mm solid #f5d0fe;
+            border-radius: 4mm;
+            overflow: hidden;
+        }
+
+        .gallery-card img {
+            display: block;
+            height: 18mm;
+            object-fit: cover;
+            width: 100%;
+        }
+
+        .gallery-caption {
+            color: #4a1d95;
+            font-size: 8px;
+            font-weight: 700;
+            padding: 1.5mm;
+            text-align: center;
+        }
+
+        .merit-card {
+            background: #fff;
+            border: 0.3mm solid #fdba74;
+            border-radius: 3mm;
+            display: inline-block;
+            margin: 1mm;
+            overflow: hidden;
+            vertical-align: top;
+            width: 24mm;
+        }
+
+        .merit-card img {
+            display: block;
+            height: 18mm;
+            object-fit: cover;
+            width: 100%;
+        }
+
+        .merit-copy {
+            background: linear-gradient(180deg, #fed7aa, #fdba74);
+            padding: 1.2mm;
+            text-align: center;
+        }
+
+        .quote-box {
+            background: linear-gradient(135deg, #fff7ed, #ffe4e6);
+            border-radius: 5mm;
+            color: #7f1d1d;
+            font-size: 18px;
+            font-weight: 700;
+            margin-top: 3mm;
+            padding: 4mm;
+            text-align: center;
+        }
+
+        .footer-box {
+            background: linear-gradient(90deg, #a21caf, #9333ea);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            margin-top: 3mm;
+            padding: 3mm;
+            text-align: center;
+        }
     </style>
 </head>
 <body>
+@if(($poster['template_key'] ?? null) === 'result-school-showcase')
+@php
+    $showcase = $details['showcase'] ?? [];
+    $campusPath = $pdfImagePath($showcase['campus_image_url'] ?? $poster['background_image_url'] ?? null);
+@endphp
+<div class="showcase-page">
+    <div class="showcase-shell">
+        <div class="showcase-inner">
+            <div class="showcase-hero">
+                @if($campusPath)
+                    <img class="showcase-hero-image" src="{{ $campusPath }}" alt="{{ $poster['school']['name'] }}">
+                @endif
+                <table class="showcase-hero-copy" style="width: 100%;">
+                    <tr>
+                        @if($schoolLogoPath = $pdfImagePath($poster['school_logo_url'] ?? null))
+                            <td style="width: 28mm; vertical-align: top;">
+                                <img class="showcase-logo" src="{{ $schoolLogoPath }}" alt="{{ $poster['school']['name'] }}">
+                            </td>
+                        @endif
+                        <td style="vertical-align: top;">
+                            <div class="showcase-title">{{ $localize($poster['title_en'], $poster['title_hi']) }}</div>
+                            @if(! empty($poster['subtitle_en']) || ! empty($poster['subtitle_hi']))
+                                <div class="showcase-subtitle">{{ $localize($poster['subtitle_en'], $poster['subtitle_hi']) }}</div>
+                            @endif
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="showcase-section">
+                <table style="width: 100%;">
+                    <tr>
+                        <td style="width: 39%; vertical-align: top;">
+                            <div class="showcase-pill">{{ $showcase['class_12_title'] ?? 'कक्षा 12 परिणाम' }}</div>
+                            <table style="width: 100%;">
+                                <tr>
+                                    @foreach($showcase['left_toppers'] ?? [] as $topper)
+                                        <td style="padding-right: 2mm; padding-bottom: 2mm; width: 50%;">
+                                            <div class="topper-card">
+                                                @if($topperPath = $pdfImagePath($topper['image_url'] ?? null))
+                                                    <img src="{{ $topperPath }}" alt="{{ $topper['name'] ?? 'Topper' }}">
+                                                @endif
+                                                <div class="topper-copy">
+                                                    <div class="topper-score">{{ $topper['score'] ?? '' }}</div>
+                                                    <div style="font-size: 8px; font-weight: 700;">{{ $topper['name'] ?? '' }}</div>
+                                                    <div style="font-size: 7px;">{{ $topper['parent'] ?? '' }}</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        @if(($loop->iteration % 2) === 0 && ! $loop->last)
+                                            </tr><tr>
+                                        @endif
+                                    @endforeach
+                                </tr>
+                            </table>
+                        </td>
+                        <td style="width: 22%; padding: 0 3mm; vertical-align: top;">
+                            <div class="admission-box">
+                                <div style="font-size: 18px; font-weight: 700;">{{ $showcase['admission_title'] ?? 'प्रवेश प्रारंभ' }}</div>
+                                <div style="font-size: 10px; margin-top: 2mm;">{{ $showcase['admission_session'] ?? '' }}</div>
+                                @foreach($showcase['admission_lines'] ?? [] as $line)
+                                    <div style="font-size: 8px; margin-top: 1.5mm;">{{ $line }}</div>
+                                @endforeach
+                            </div>
+                        </td>
+                        <td style="width: 39%; vertical-align: top;">
+                            <div class="showcase-pill">{{ $showcase['class_10_title'] ?? 'कक्षा 10 परिणाम' }}</div>
+                            <table style="width: 100%;">
+                                <tr>
+                                    @foreach($showcase['right_toppers'] ?? [] as $topper)
+                                        <td style="padding-right: 2mm; width: 50%;">
+                                            <div class="topper-card">
+                                                @if($topperPath = $pdfImagePath($topper['image_url'] ?? null))
+                                                    <img src="{{ $topperPath }}" alt="{{ $topper['name'] ?? 'Topper' }}">
+                                                @endif
+                                                <div class="topper-copy">
+                                                    <div class="topper-score">{{ $topper['score'] ?? '' }}</div>
+                                                    <div style="font-size: 8px; font-weight: 700;">{{ $topper['name'] ?? '' }}</div>
+                                                    <div style="font-size: 7px;">{{ $topper['parent'] ?? '' }}</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        @if(($loop->iteration % 2) === 0 && ! $loop->last)
+                                            </tr><tr>
+                                        @endif
+                                    @endforeach
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+
+                <table style="margin-top: 3mm; width: 100%;">
+                    <tr>
+                        <td style="width: 28%; padding-right: 2mm; vertical-align: top;">
+                            <div class="showcase-panel">
+                                <div class="showcase-panel-title">School Strengths</div>
+                                <ul>
+                                    @foreach($showcase['feature_points'] ?? [] as $point)
+                                        <li>{{ $point }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                            <table style="margin-top: 2mm; width: 100%;">
+                                <tr>
+                                    @foreach($showcase['stat_boxes'] ?? [] as $box)
+                                        <td style="padding-right: 2mm; vertical-align: top;">
+                                            <div class="showcase-panel">
+                                                <div class="showcase-panel-title">{{ $box['title'] ?? '' }}</div>
+                                                @foreach($box['lines'] ?? [] as $line)
+                                                    <div style="color: #4a1d95; font-size: 9px; font-weight: 700; margin-bottom: 1mm;">{{ $line }}</div>
+                                                @endforeach
+                                            </div>
+                                        </td>
+                                    @endforeach
+                                </tr>
+                            </table>
+                        </td>
+                        <td style="width: 44%; padding: 0 2mm; vertical-align: top;">
+                            <table style="width: 100%;">
+                                @foreach(collect($showcase['gallery_items'] ?? [])->chunk(3) as $row)
+                                    <tr>
+                                        @foreach($row as $item)
+                                            <td style="padding: 1mm; width: 33.33%;">
+                                                <div class="gallery-card">
+                                                    @if($itemPath = $pdfImagePath($item['image_url'] ?? null))
+                                                        <img src="{{ $itemPath }}" alt="{{ $item['title'] ?? 'Activity' }}">
+                                                    @endif
+                                                    <div class="gallery-caption">{{ $item['title'] ?? '' }}</div>
+                                                </div>
+                                            </td>
+                                        @endforeach
+                                    </tr>
+                                @endforeach
+                            </table>
+                        </td>
+                        <td style="width: 28%; padding-left: 2mm; vertical-align: top;">
+                            <div class="showcase-panel">
+                                <div class="showcase-panel-title">Faculty Experience</div>
+                                <table style="width: 100%; border-collapse: collapse;">
+                                    <tr style="background: #0f766e; color: #fff;">
+                                        <td style="font-size: 8px; font-weight: 700; padding: 1.5mm;">नाम</td>
+                                        <td style="font-size: 8px; font-weight: 700; padding: 1.5mm;">पदनाम</td>
+                                        <td style="font-size: 8px; font-weight: 700; padding: 1.5mm;">अनुभव</td>
+                                    </tr>
+                                    @foreach($showcase['staff_rows'] ?? [] as $row)
+                                        <tr>
+                                            <td style="border-top: 0.2mm solid #cffafe; font-size: 7.5px; padding: 1.2mm;">{{ $row['name'] ?? '' }}</td>
+                                            <td style="border-top: 0.2mm solid #cffafe; font-size: 7.5px; padding: 1.2mm;">{{ $row['designation'] ?? '' }}</td>
+                                            <td style="border-top: 0.2mm solid #cffafe; font-size: 7.5px; padding: 1.2mm;">{{ $row['experience'] ?? '' }}</td>
+                                        </tr>
+                                    @endforeach
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+
+                <div style="background: linear-gradient(180deg, #fff7ed, #fff1f2); border: 0.3mm solid #f5d0fe; border-radius: 6mm; margin-top: 3mm; padding: 3mm;">
+                    @foreach($showcase['merit_students'] ?? [] as $student)
+                        <div class="merit-card">
+                            @if($studentPath = $pdfImagePath($student['image_url'] ?? null))
+                                <img src="{{ $studentPath }}" alt="{{ $student['name'] ?? 'Student' }}">
+                            @endif
+                            <div class="merit-copy">
+                                <div style="color: #4a1d95; font-size: 7px; font-weight: 700;">{{ $student['name'] ?? '' }}</div>
+                                <div style="color: #7c2d12; font-size: 7px; font-weight: 700;">{{ $student['score'] ?? '' }}</div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+                @if(! empty($showcase['quote_text']))
+                    <div class="quote-box">{{ $showcase['quote_text'] }}</div>
+                @endif
+                @if(! empty($showcase['footer_text']))
+                    <div class="footer-box">{{ $showcase['footer_text'] }}</div>
+                @endif
+            </div>
+        </div>
+    </div>
+</div>
+@else
 <div class="poster">
     <div class="poster-frame"></div>
     <div class="content">
@@ -462,5 +835,6 @@
         </table>
     </div>
 </div>
+@endif
 </body>
 </html>

@@ -42,6 +42,14 @@ class PosterTemplateCatalog
                 'accent' => 'from-lime-500 to-emerald-700',
                 'fields' => ['bullet_points', 'result_stats'],
             ],
+            'result-school-showcase' => [
+                'key' => 'result-school-showcase',
+                'category' => 'result',
+                'name' => 'School Showcase Poster',
+                'description' => 'Large school-result collage poster with topper rows, admission badge, activities, staff list, and merit strip.',
+                'accent' => 'from-fuchsia-600 via-pink-500 to-amber-400',
+                'fields' => ['school_showcase'],
+            ],
             'achievement-student-spotlight' => [
                 'key' => 'achievement-student-spotlight',
                 'category' => 'achievement',

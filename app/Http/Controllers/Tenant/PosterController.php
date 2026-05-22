@@ -323,6 +323,48 @@ class PosterController extends Controller
             'details.winners.*.marks' => ['nullable', 'string', 'max:120'],
             'details.winners.*.existing_image_url' => ['nullable', 'string', 'max:2048'],
             'details.winners.*.image' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'details.showcase' => ['nullable', 'array'],
+            'details.showcase.class_12_title' => ['nullable', 'string', 'max:255'],
+            'details.showcase.class_10_title' => ['nullable', 'string', 'max:255'],
+            'details.showcase.admission_title' => ['nullable', 'string', 'max:255'],
+            'details.showcase.admission_session' => ['nullable', 'string', 'max:255'],
+            'details.showcase.quote_text' => ['nullable', 'string', 'max:1000'],
+            'details.showcase.footer_text' => ['nullable', 'string', 'max:1000'],
+            'details.showcase.feature_points' => ['nullable', 'array'],
+            'details.showcase.feature_points.*' => ['nullable', 'string', 'max:255'],
+            'details.showcase.admission_lines' => ['nullable', 'array'],
+            'details.showcase.admission_lines.*' => ['nullable', 'string', 'max:255'],
+            'details.showcase.existing_campus_image_url' => ['nullable', 'string', 'max:2048'],
+            'details.showcase.campus_image' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'details.showcase.left_toppers' => ['nullable', 'array'],
+            'details.showcase.left_toppers.*.name' => ['nullable', 'string', 'max:255'],
+            'details.showcase.left_toppers.*.parent' => ['nullable', 'string', 'max:255'],
+            'details.showcase.left_toppers.*.score' => ['nullable', 'string', 'max:120'],
+            'details.showcase.left_toppers.*.existing_image_url' => ['nullable', 'string', 'max:2048'],
+            'details.showcase.left_toppers.*.image' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'details.showcase.right_toppers' => ['nullable', 'array'],
+            'details.showcase.right_toppers.*.name' => ['nullable', 'string', 'max:255'],
+            'details.showcase.right_toppers.*.parent' => ['nullable', 'string', 'max:255'],
+            'details.showcase.right_toppers.*.score' => ['nullable', 'string', 'max:120'],
+            'details.showcase.right_toppers.*.existing_image_url' => ['nullable', 'string', 'max:2048'],
+            'details.showcase.right_toppers.*.image' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'details.showcase.gallery_items' => ['nullable', 'array'],
+            'details.showcase.gallery_items.*.title' => ['nullable', 'string', 'max:255'],
+            'details.showcase.gallery_items.*.existing_image_url' => ['nullable', 'string', 'max:2048'],
+            'details.showcase.gallery_items.*.image' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'details.showcase.staff_rows' => ['nullable', 'array'],
+            'details.showcase.staff_rows.*.name' => ['nullable', 'string', 'max:255'],
+            'details.showcase.staff_rows.*.designation' => ['nullable', 'string', 'max:255'],
+            'details.showcase.staff_rows.*.experience' => ['nullable', 'string', 'max:120'],
+            'details.showcase.stat_boxes' => ['nullable', 'array'],
+            'details.showcase.stat_boxes.*.title' => ['nullable', 'string', 'max:255'],
+            'details.showcase.stat_boxes.*.lines' => ['nullable', 'array'],
+            'details.showcase.stat_boxes.*.lines.*' => ['nullable', 'string', 'max:255'],
+            'details.showcase.merit_students' => ['nullable', 'array'],
+            'details.showcase.merit_students.*.name' => ['nullable', 'string', 'max:255'],
+            'details.showcase.merit_students.*.score' => ['nullable', 'string', 'max:120'],
+            'details.showcase.merit_students.*.existing_image_url' => ['nullable', 'string', 'max:2048'],
+            'details.showcase.merit_students.*.image' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ]);
 
         if (($template['category'] ?? null) !== ($validated['category'] ?? null)) {
@@ -403,6 +445,40 @@ class PosterController extends Controller
             $details['winners'] = $posterWinners;
         }
 
+        if (isset($details['showcase']) && is_array($details['showcase'])) {
+            $showcase = $details['showcase'];
+            $showcase['campus_image_url'] = $this->syncSingleImage(
+                $showcase['existing_campus_image_url'] ?? null,
+                $showcase['campus_image'] ?? null,
+                data_get($poster->details, 'showcase.campus_image_url'),
+                'showcase',
+            );
+            unset($showcase['existing_campus_image_url'], $showcase['campus_image']);
+
+            $showcase['left_toppers'] = $this->syncImageEntries(
+                $showcase['left_toppers'] ?? [],
+                data_get($poster->details, 'showcase.left_toppers', []),
+                'showcase-left',
+            );
+            $showcase['right_toppers'] = $this->syncImageEntries(
+                $showcase['right_toppers'] ?? [],
+                data_get($poster->details, 'showcase.right_toppers', []),
+                'showcase-right',
+            );
+            $showcase['gallery_items'] = $this->syncImageEntries(
+                $showcase['gallery_items'] ?? [],
+                data_get($poster->details, 'showcase.gallery_items', []),
+                'showcase-gallery',
+            );
+            $showcase['merit_students'] = $this->syncImageEntries(
+                $showcase['merit_students'] ?? [],
+                data_get($poster->details, 'showcase.merit_students', []),
+                'showcase-merit',
+            );
+
+            $details['showcase'] = $showcase;
+        }
+
         $poster->fill([
             'category' => $validated['category'],
             'template_key' => $validated['template_key'],
@@ -456,7 +532,69 @@ class PosterController extends Controller
                 ->all();
         }
 
+        if (isset($details['showcase']) && is_array($details['showcase'])) {
+            $details['showcase']['feature_points'] = collect($details['showcase']['feature_points'] ?? [])
+                ->map(fn (mixed $value) => $this->nullableTrim($value))
+                ->filter()
+                ->values()
+                ->all();
+
+            $details['showcase']['admission_lines'] = collect($details['showcase']['admission_lines'] ?? [])
+                ->map(fn (mixed $value) => $this->nullableTrim($value))
+                ->filter()
+                ->values()
+                ->all();
+
+            $details['showcase']['stat_boxes'] = collect($details['showcase']['stat_boxes'] ?? [])
+                ->map(function (mixed $box): ?array {
+                    if (! is_array($box)) {
+                        return null;
+                    }
+
+                    $box['title'] = $this->nullableTrim($box['title'] ?? null);
+                    $box['lines'] = collect($box['lines'] ?? [])
+                        ->map(fn (mixed $value) => $this->nullableTrim($value))
+                        ->filter()
+                        ->values()
+                        ->all();
+
+                    return $box['title'] || $box['lines'] !== [] ? $box : null;
+                })
+                ->filter()
+                ->values()
+                ->all();
+        }
+
         return $details;
+    }
+
+    /**
+     * @param  array<int, mixed>  $items
+     * @param  array<int, mixed>  $currentItems
+     * @return array<int, mixed>
+     */
+    protected function syncImageEntries(array $items, array $currentItems, string $folder): array
+    {
+        return collect($items)
+            ->values()
+            ->map(function (mixed $item, int $index) use ($currentItems, $folder) {
+                if (! is_array($item)) {
+                    return null;
+                }
+
+                $item['image_url'] = $this->syncSingleImage(
+                    $item['existing_image_url'] ?? null,
+                    $item['image'] ?? null,
+                    data_get($currentItems, "{$index}.image_url"),
+                    $folder,
+                );
+                unset($item['existing_image_url'], $item['image']);
+
+                return $item;
+            })
+            ->filter()
+            ->values()
+            ->all();
     }
 
     protected function syncSingleImage(mixed $keptValue, mixed $uploadedFile, ?string $currentUrl, string $folder): ?string
@@ -619,6 +757,63 @@ class PosterController extends Controller
                         'image' => null,
                     ],
                 ],
+                'showcase' => [
+                    'class_12_title' => 'कक्षा:- 12 परीक्षा परिणाम',
+                    'class_10_title' => 'कक्षा:- 10 परीक्षा परिणाम',
+                    'admission_title' => 'प्रवेश प्रारंभ',
+                    'admission_session' => '1 अप्रैल 2026 से कक्षा 1 से 12 सत्र 2026-27',
+                    'quote_text' => 'शिक्षा वह शेरनी का दूध है, जो पियेगा, वही दहाड़ेगा।',
+                    'footer_text' => 'निवेदक:- प्राचार्य, SDMC / SMC सदस्य एवं विद्यालय परिवार',
+                    'feature_points' => [
+                        'उपलब्ध सुविधाएं',
+                        'स्मार्ट कक्षाएं और कंप्यूटर लैब',
+                        'बालिका शिक्षा पर विशेष ध्यान',
+                        'खेलकूद, सांस्कृतिक और एनएसएस गतिविधियां',
+                    ],
+                    'admission_lines' => [
+                        'प्रवेश खुला है',
+                        'विद्यालय में गुणवत्तापूर्ण शिक्षा',
+                        'नियमित अनुशासन और अनुभवी स्टाफ',
+                    ],
+                    'existing_campus_image_url' => null,
+                    'campus_image' => null,
+                    'left_toppers' => [
+                        ['name' => '', 'parent' => '', 'score' => '90.00%', 'existing_image_url' => null, 'image' => null],
+                        ['name' => '', 'parent' => '', 'score' => '84.80%', 'existing_image_url' => null, 'image' => null],
+                        ['name' => '', 'parent' => '', 'score' => '84.80%', 'existing_image_url' => null, 'image' => null],
+                        ['name' => '', 'parent' => '', 'score' => '83.20%', 'existing_image_url' => null, 'image' => null],
+                    ],
+                    'right_toppers' => [
+                        ['name' => '', 'parent' => '', 'score' => '86.33%', 'existing_image_url' => null, 'image' => null],
+                        ['name' => '', 'parent' => '', 'score' => '83.83%', 'existing_image_url' => null, 'image' => null],
+                        ['name' => '', 'parent' => '', 'score' => '80.83%', 'existing_image_url' => null, 'image' => null],
+                    ],
+                    'gallery_items' => [
+                        ['title' => 'राष्ट्रीय सेवा योजना', 'existing_image_url' => null, 'image' => null],
+                        ['title' => 'प्रार्थना सभा', 'existing_image_url' => null, 'image' => null],
+                        ['title' => 'शैक्षिक भ्रमण', 'existing_image_url' => null, 'image' => null],
+                        ['title' => 'खेलकूद गतिविधि', 'existing_image_url' => null, 'image' => null],
+                        ['title' => 'टेबलेट वितरण', 'existing_image_url' => null, 'image' => null],
+                        ['title' => 'वृक्षारोपण अभियान', 'existing_image_url' => null, 'image' => null],
+                    ],
+                    'staff_rows' => [
+                        ['name' => 'श्री उदाहरण', 'designation' => 'व्याख्याता', 'experience' => '14 वर्ष'],
+                        ['name' => 'श्रीमती उदाहरण', 'designation' => 'वरिष्ठ अध्यापक', 'experience' => '9 वर्ष'],
+                        ['name' => 'श्री स्टाफ सदस्य', 'designation' => 'अध्यापक', 'experience' => '6 वर्ष'],
+                    ],
+                    'stat_boxes' => [
+                        ['title' => 'कक्षा 12 परिणाम', 'lines' => ['80% से अधिक 9', '75% से अधिक 21', '70% से अधिक 29']],
+                        ['title' => 'कक्षा 10 परिणाम', 'lines' => ['80% से अधिक 7', '75% से अधिक 16', '70% से अधिक 29']],
+                    ],
+                    'merit_students' => [
+                        ['name' => '', 'score' => '83.00%', 'existing_image_url' => null, 'image' => null],
+                        ['name' => '', 'score' => '82.80%', 'existing_image_url' => null, 'image' => null],
+                        ['name' => '', 'score' => '81.80%', 'existing_image_url' => null, 'image' => null],
+                        ['name' => '', 'score' => '80.00%', 'existing_image_url' => null, 'image' => null],
+                        ['name' => '', 'score' => '79.17%', 'existing_image_url' => null, 'image' => null],
+                        ['name' => '', 'score' => '78.83%', 'existing_image_url' => null, 'image' => null],
+                    ],
+                ],
             ],
         ];
     }
@@ -639,6 +834,7 @@ class PosterController extends Controller
             'existing_image_url' => $this->browserImageUrl(data_get($winner, 'image_url')),
             'image' => null,
         ])->all();
+        $showcase = $details['showcase'] ?? [];
 
         return [
             'category' => $poster->category,
@@ -686,6 +882,24 @@ class PosterController extends Controller
                     'image' => null,
                 ],
                 'winners' => $winners === [] ? $this->blankPoster()['details']['winners'] : $winners,
+                'showcase' => [
+                    'class_12_title' => (string) ($showcase['class_12_title'] ?? ''),
+                    'class_10_title' => (string) ($showcase['class_10_title'] ?? ''),
+                    'admission_title' => (string) ($showcase['admission_title'] ?? ''),
+                    'admission_session' => (string) ($showcase['admission_session'] ?? ''),
+                    'quote_text' => (string) ($showcase['quote_text'] ?? ''),
+                    'footer_text' => (string) ($showcase['footer_text'] ?? ''),
+                    'feature_points' => $showcase['feature_points'] ?? [''],
+                    'admission_lines' => $showcase['admission_lines'] ?? [''],
+                    'existing_campus_image_url' => $this->browserImageUrl($showcase['campus_image_url'] ?? null),
+                    'campus_image' => null,
+                    'left_toppers' => $this->formImageEntries($showcase['left_toppers'] ?? []),
+                    'right_toppers' => $this->formImageEntries($showcase['right_toppers'] ?? []),
+                    'gallery_items' => $this->formImageEntries($showcase['gallery_items'] ?? []),
+                    'staff_rows' => $showcase['staff_rows'] ?? [['name' => '', 'designation' => '', 'experience' => '']],
+                    'stat_boxes' => $showcase['stat_boxes'] ?? [['title' => '', 'lines' => ['']]],
+                    'merit_students' => $this->formImageEntries($showcase['merit_students'] ?? []),
+                ],
             ],
         ];
     }
@@ -717,6 +931,14 @@ class PosterController extends Controller
                     return $winner;
                 })
                 ->all();
+        }
+
+        if ($forBrowser && isset($details['showcase']) && is_array($details['showcase'])) {
+            $details['showcase']['campus_image_url'] = $this->browserImageUrl($details['showcase']['campus_image_url'] ?? null);
+            $details['showcase']['left_toppers'] = $this->browserReadyImageEntries($details['showcase']['left_toppers'] ?? []);
+            $details['showcase']['right_toppers'] = $this->browserReadyImageEntries($details['showcase']['right_toppers'] ?? []);
+            $details['showcase']['gallery_items'] = $this->browserReadyImageEntries($details['showcase']['gallery_items'] ?? []);
+            $details['showcase']['merit_students'] = $this->browserReadyImageEntries($details['showcase']['merit_students'] ?? []);
         }
 
         return [
@@ -757,6 +979,45 @@ class PosterController extends Controller
         $trimmed = trim((string) $value);
 
         return $trimmed === '' ? null : $trimmed;
+    }
+
+    /**
+     * @param  array<int, mixed>  $items
+     * @return array<int, mixed>
+     */
+    protected function formImageEntries(array $items): array
+    {
+        $entries = collect($items)->values()->map(function (mixed $item): array {
+            return [
+                'name' => (string) data_get($item, 'name', ''),
+                'parent' => (string) data_get($item, 'parent', ''),
+                'score' => (string) data_get($item, 'score', ''),
+                'title' => (string) data_get($item, 'title', ''),
+                'existing_image_url' => $this->browserImageUrl(data_get($item, 'image_url')),
+                'image' => null,
+            ];
+        })->all();
+
+        return $entries === [] ? [['name' => '', 'parent' => '', 'score' => '', 'title' => '', 'existing_image_url' => null, 'image' => null]] : $entries;
+    }
+
+    /**
+     * @param  array<int, mixed>  $items
+     * @return array<int, mixed>
+     */
+    protected function browserReadyImageEntries(array $items): array
+    {
+        return collect($items)
+            ->map(function (mixed $item): mixed {
+                if (! is_array($item)) {
+                    return $item;
+                }
+
+                $item['image_url'] = $this->browserImageUrl($item['image_url'] ?? null);
+
+                return $item;
+            })
+            ->all();
     }
 
     protected function primaryCopy(?string $english, ?string $hindi, string $languageMode): ?string
