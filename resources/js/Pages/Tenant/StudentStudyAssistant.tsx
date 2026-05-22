@@ -9,7 +9,6 @@ import {
     NotebookPen,
     ScanSearch,
     Square,
-    Trash2,
     Upload,
     Volume2,
 } from 'lucide-react';
@@ -556,31 +555,43 @@ export default function StudentStudyAssistant({
     return (
         <div className="space-y-4">
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
-                {studyAssistantModuleCards.map((card) => (
+                {studyAssistantModuleCards.map((card) => {
+                    const isActive = active_module === card.key;
+
+                    return (
                     <Link
                         key={`${card.title}-${card.key}`}
                         href={routes.modules[card.key]}
                         className={`rounded-[22px] border px-4 py-4 text-left shadow-[0_12px_28px_rgba(15,23,42,0.05)] transition hover:-translate-y-0.5 ${
-                            active_module === card.key
-                                ? 'border-violet-200 bg-[linear-gradient(180deg,#ffffff,rgba(246,242,255,0.95))]'
+                            isActive
+                                ? 'border-violet-500 bg-[linear-gradient(180deg,#ffffff,rgba(246,242,255,0.95))] ring-2 ring-violet-200 shadow-[0_18px_36px_rgba(124,58,237,0.14)]'
                                 : 'border-[var(--dashboard-line)] bg-white'
                         }`}
+                        aria-current={isActive ? 'page' : undefined}
                     >
-                        <div className="flex items-center gap-3">
-                            <div className={`flex size-10 shrink-0 items-center justify-center rounded-2xl ${card.bgClassName}`}>
-                                <card.icon className={`size-5 ${card.iconClassName}`} />
-                            </div>
-                            <div className="min-w-0">
-                                <div className="truncate text-[15px] font-semibold text-[var(--dashboard-heading)]">
-                                    {card.title}
+                        <div className="flex items-start justify-between gap-3">
+                            <div className="flex items-center gap-3">
+                                <div className={`flex size-10 shrink-0 items-center justify-center rounded-2xl ${card.bgClassName}`}>
+                                    <card.icon className={`size-5 ${card.iconClassName}`} />
                                 </div>
-                                <div className="mt-0.5 line-clamp-2 text-[12px] leading-5 text-[var(--dashboard-muted)]">
-                                    {card.subtitle}
+                                <div className="min-w-0">
+                                    <div className="truncate text-[15px] font-semibold text-[var(--dashboard-heading)]">
+                                        {card.title}
+                                    </div>
+                                    <div className="mt-0.5 line-clamp-2 text-[12px] leading-5 text-[var(--dashboard-muted)]">
+                                        {card.subtitle}
+                                    </div>
                                 </div>
                             </div>
+                            {isActive ? (
+                                <span className="shrink-0 rounded-full border border-violet-200 bg-violet-50 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-violet-700">
+                                    Active
+                                </span>
+                            ) : null}
                         </div>
                     </Link>
-                ))}
+                    );
+                })}
             </div>
 
             <div className={`grid items-start gap-4 ${isAiQnaPage ? '' : 'xl:grid-cols-[minmax(0,1.68fr)_340px]'}`}>
@@ -865,52 +876,6 @@ export default function StudentStudyAssistant({
                     </div>
                 ) : isSpeakingPage ? (
                 <div className="rounded-[28px] border border-[var(--dashboard-line)] bg-[radial-gradient(circle_at_top_left,rgba(99,102,241,0.07),transparent_28%),linear-gradient(180deg,#ffffff,#fdfdff)] shadow-[0_18px_42px_rgba(15,23,42,0.06)]">
-                    <div className="flex items-center justify-between gap-3 border-b border-[var(--dashboard-line)] px-5 py-4">
-                        <div className="flex items-center gap-3">
-                            <div className="flex size-11 items-center justify-center rounded-full bg-[linear-gradient(135deg,#eef2ff,#ede9fe)]">
-                                <Bot className="size-5 text-violet-600" />
-                            </div>
-                            <div className="flex flex-wrap items-center gap-3">
-                                <h2 className="text-[18px] font-semibold text-[var(--dashboard-heading)]">
-                                    {speaking_practice.hero.title}
-                                </h2>
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--dashboard-muted)]">
-                                        AI Voice
-                                    </span>
-                                    {(['female', 'male'] as VoicePreference[]).map((voice) => (
-                                        <button
-                                            key={voice}
-                                            type="button"
-                                            onClick={() => void updateVoicePreference(voice)}
-                                            disabled={isSavingVoice}
-                                            className={`rounded-full px-3 py-1.5 text-[11px] font-semibold capitalize ${
-                                                voicePreference === voice
-                                                    ? 'bg-violet-600 text-white'
-                                                    : 'border border-violet-200 bg-white text-violet-700'
-                                            }`}
-                                        >
-                                            {voice}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="flex flex-col items-end gap-1">
-                            <button
-                                type="button"
-                                className="inline-flex items-center gap-2 rounded-2xl border border-[var(--dashboard-line)] bg-white px-4 py-2 text-[13px] font-medium text-[var(--dashboard-heading)]"
-                            >
-                                <Trash2 className="size-3.5" />
-                                Clear Chat
-                            </button>
-                            <p className="text-[13px] text-[var(--dashboard-muted)]">
-                                {speaking_practice.hero.subtitle}
-                            </p>
-                        </div>
-                    </div>
-
                     <div className="space-y-4 px-5 py-4">
                         <div className="flex items-start gap-3">
                             <div className="mt-1 flex size-9 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#eef2ff,#ede9fe)]">
