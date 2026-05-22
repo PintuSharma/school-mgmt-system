@@ -220,6 +220,7 @@ export default function StudentStudyAssistant({
     const [currentQuestionText, setCurrentQuestionText] = React.useState(
         quizQuestions[0]?.question ?? speaking_practice.question.prompt,
     );
+    const [pendingNextQuestion, setPendingNextQuestion] = React.useState<string | null>(null);
     const [aiReply, setAiReply] = React.useState<string | null>(null);
     const [correctedAnswer, setCorrectedAnswer] = React.useState<string | null>(null);
     const [liveMetrics, setLiveMetrics] = React.useState(speaking_practice.feedback.metrics);
@@ -377,7 +378,7 @@ export default function StudentStudyAssistant({
                 });
                 setCorrectedAnswer(payload.corrected_answer || null);
                 setAiReply(payload.ai_reply || null);
-                setCurrentQuestionText(payload.next_question || currentQuestionText);
+                setPendingNextQuestion(payload.next_question || null);
                 setLiveMetrics([
                     {
                         label: 'Pronunciation',
@@ -432,6 +433,23 @@ export default function StudentStudyAssistant({
     };
 
     const nextQuestion = () => {
+        if (pendingNextQuestion) {
+            setStudentAnswer('');
+            setAnswerState(null);
+            setAiReply(null);
+            setCorrectedAnswer(null);
+            setLiveMetrics(speaking_practice.feedback.metrics);
+            setCurrentQuestionText(pendingNextQuestion);
+            setPendingNextQuestion(null);
+
+            if (speechRecognitionRef.current) {
+                speechRecognitionRef.current.stop();
+                setIsListening(false);
+            }
+
+            return;
+        }
+
         if (quizQuestions.length === 0) {
             return;
         }
@@ -441,6 +459,7 @@ export default function StudentStudyAssistant({
         setAnswerState(null);
         setAiReply(null);
         setCorrectedAnswer(null);
+        setPendingNextQuestion(null);
         setLiveMetrics(speaking_practice.feedback.metrics);
         setCurrentQuestionText(quizQuestions[(activeQuestionIndex + 1) % quizQuestions.length]?.question ?? speaking_practice.question.prompt);
 
@@ -587,23 +606,45 @@ export default function StudentStudyAssistant({
                             <div className="flex size-11 items-center justify-center rounded-full bg-[linear-gradient(135deg,#eef2ff,#ede9fe)]">
                                 <Bot className="size-5 text-violet-600" />
                             </div>
-                            <div>
+                            <div className="flex flex-wrap items-center gap-3">
                                 <h2 className="text-[18px] font-semibold text-[var(--dashboard-heading)]">
                                     {speaking_practice.hero.title}
                                 </h2>
-                                <p className="text-[13px] text-[var(--dashboard-muted)]">
-                                    {speaking_practice.hero.subtitle}
-                                </p>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--dashboard-muted)]">
+                                        AI Voice
+                                    </span>
+                                    {(['female', 'male'] as VoicePreference[]).map((voice) => (
+                                        <button
+                                            key={voice}
+                                            type="button"
+                                            onClick={() => void updateVoicePreference(voice)}
+                                            disabled={isSavingVoice}
+                                            className={`rounded-full px-3 py-1.5 text-[11px] font-semibold capitalize ${
+                                                voicePreference === voice
+                                                    ? 'bg-violet-600 text-white'
+                                                    : 'border border-violet-200 bg-white text-violet-700'
+                                            }`}
+                                        >
+                                            {voice}
+                                        </button>
+                                    ))}
+                                </div>
                             </div>
                         </div>
 
-                        <button
-                            type="button"
-                            className="inline-flex items-center gap-2 rounded-2xl border border-[var(--dashboard-line)] bg-white px-4 py-2 text-[13px] font-medium text-[var(--dashboard-heading)]"
-                        >
-                            <Trash2 className="size-3.5" />
-                            Clear Chat
-                        </button>
+                        <div className="flex flex-col items-end gap-1">
+                            <button
+                                type="button"
+                                className="inline-flex items-center gap-2 rounded-2xl border border-[var(--dashboard-line)] bg-white px-4 py-2 text-[13px] font-medium text-[var(--dashboard-heading)]"
+                            >
+                                <Trash2 className="size-3.5" />
+                                Clear Chat
+                            </button>
+                            <p className="text-[13px] text-[var(--dashboard-muted)]">
+                                {speaking_practice.hero.subtitle}
+                            </p>
+                        </div>
                     </div>
 
                     <div className="space-y-4 px-5 py-4">
@@ -632,26 +673,6 @@ export default function StudentStudyAssistant({
                                 <p className="mt-2 text-[12px] font-medium text-violet-600">
                                     {speaking_practice.quiz.headline}{speechSupported ? ' • audio enabled' : ' • audio not supported'}
                                 </p>
-                                <div className="mt-3 flex flex-wrap items-center gap-2">
-                                    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--dashboard-muted)]">
-                                        AI Voice
-                                    </span>
-                                    {(['female', 'male'] as VoicePreference[]).map((voice) => (
-                                        <button
-                                            key={voice}
-                                            type="button"
-                                            onClick={() => void updateVoicePreference(voice)}
-                                            disabled={isSavingVoice}
-                                            className={`rounded-full px-3 py-1.5 text-[11px] font-semibold capitalize ${
-                                                voicePreference === voice
-                                                    ? 'bg-violet-600 text-white'
-                                                    : 'border border-violet-200 bg-white text-violet-700'
-                                            }`}
-                                        >
-                                            {voice}
-                                        </button>
-                                    ))}
-                                </div>
                                 <div className="mt-2 text-right text-[11px] text-[var(--dashboard-muted)]">
                                     {speaking_practice.question.asked_at}
                                 </div>
@@ -720,7 +741,7 @@ export default function StudentStudyAssistant({
                                         onClick={nextQuestion}
                                         className="rounded-full border border-[var(--dashboard-line)] px-4 py-2 text-[12px] font-semibold text-[var(--dashboard-heading)]"
                                     >
-                                        Next Question
+                                        {pendingNextQuestion ? 'Continue' : 'Next Question'}
                                     </button>
                                 </div>
 
@@ -749,6 +770,12 @@ export default function StudentStudyAssistant({
                                 {aiReply ? (
                                     <div className="mt-3 rounded-[16px] bg-sky-50 px-3 py-3 text-[13px] text-sky-700">
                                         <span className="font-semibold">AI Tutor:</span> {aiReply}
+                                    </div>
+                                ) : null}
+
+                                {pendingNextQuestion ? (
+                                    <div className="mt-3 rounded-[16px] bg-amber-50 px-3 py-3 text-[13px] text-amber-700">
+                                        <span className="font-semibold">Next AI Question Ready:</span> {pendingNextQuestion}
                                     </div>
                                 ) : null}
 
