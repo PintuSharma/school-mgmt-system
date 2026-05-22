@@ -75,7 +75,8 @@ Route::middleware([
 
     Route::middleware(['auth:tenant'])->group(function () {
         Route::get('dashboard', DashboardController::class)->middleware('permission:tenant.dashboard.view,tenant')->name('tenant.dashboard');
-        Route::get('student/ai-study-assistant', StudentStudyAssistantController::class)->middleware('permission:tenant.dashboard.view,tenant')->name('tenant.student.ai-study-assistant');
+        Route::get('student/ai-study-assistant', [StudentStudyAssistantController::class, 'index'])->middleware('permission:tenant.dashboard.view,tenant')->name('tenant.student.ai-study-assistant');
+        Route::get('student/ai-study-assistant/{module}', [StudentStudyAssistantController::class, 'show'])->middleware('permission:tenant.dashboard.view,tenant')->name('tenant.student.ai-study-assistant.module');
         Route::post('student/ai-study-assistant/converse', [StudentStudyAssistantController::class, 'converse'])->middleware('permission:tenant.dashboard.view,tenant')->name('tenant.student.ai-study-assistant.converse');
         Route::post('student/ai-study-assistant/voice', [StudentStudyAssistantController::class, 'updateVoicePreference'])->middleware('permission:tenant.dashboard.view,tenant')->name('tenant.student.ai-study-assistant.voice');
         Route::get('student/vocabulary', [StudentVocabularyController::class, 'index'])->middleware('permission:tenant.dashboard.view,tenant')->name('tenant.student.vocabulary');

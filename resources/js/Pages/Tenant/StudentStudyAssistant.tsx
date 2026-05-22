@@ -3,9 +3,7 @@ import {
     AudioLines,
     BadgeHelp,
     Bot,
-    BriefcaseBusiness,
     Check,
-    Languages,
     MessageCircle,
     Mic,
     NotebookPen,
@@ -13,11 +11,12 @@ import {
     Square,
     Trash2,
     Upload,
-    UserRound,
     Volume2,
 } from 'lucide-react';
 import React from 'react';
 import StudentLayout from '@/Layouts/StudentLayout';
+import { studyAssistantModuleCards } from './aiStudyAssistantModules';
+import type { StudyAssistantModuleKey } from './aiStudyAssistantModules';
 
 type SpeechRecognitionResultAlternativeLike = {
     transcript?: string;
@@ -49,6 +48,7 @@ type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
 type VoicePreference = 'male' | 'female';
 
 type Props = {
+    active_module: StudyAssistantModuleKey;
     student: {
         name: string;
         first_name: string;
@@ -63,6 +63,7 @@ type Props = {
         question: {
             greeting: string;
             prompt: string;
+            subject: string;
             asked_at: string;
         };
         answer: {
@@ -79,6 +80,8 @@ type Props = {
                 tone: 'green' | 'blue' | 'emerald' | 'amber';
             }>;
             suggestion: string;
+            mistakes: string[];
+            ideal_answer: string;
         };
         streak: {
             count: number;
@@ -96,11 +99,9 @@ type Props = {
         }>;
         quiz: {
             headline: string;
-            questions: Array<{
-                question: string;
-                expected_keywords: string[];
-                sample_answer: string;
-            }>;
+            subject_pool: string[];
+            current_subject: string;
+            initial_question: string;
         };
         voice_preference: VoicePreference;
         recent_sessions: Array<{
@@ -122,58 +123,14 @@ type Props = {
     };
     routes: {
         dashboard: string;
+        assistant_home: string;
         e_content: string;
         chat: string;
         speaking_converse: string;
         speaking_voice: string;
+        modules: Record<StudyAssistantModuleKey, string>;
     };
 };
-
-const moduleCards = [
-    {
-        title: 'Speaking Practice',
-        subtitle: 'Talk with AI in real time',
-        icon: Mic,
-        iconClassName: 'text-violet-600',
-        bgClassName: 'bg-violet-100',
-        active: true,
-    },
-    {
-        title: 'AI Q&A',
-        subtitle: 'Answer AI questions',
-        icon: BadgeHelp,
-        iconClassName: 'text-teal-600',
-        bgClassName: 'bg-teal-100',
-    },
-    {
-        title: 'Debate Arena',
-        subtitle: 'Debate with AI',
-        icon: AudioLines,
-        iconClassName: 'text-orange-600',
-        bgClassName: 'bg-orange-100',
-    },
-    {
-        title: 'Group Discussion',
-        subtitle: 'Discuss with AI',
-        icon: UserRound,
-        iconClassName: 'text-blue-600',
-        bgClassName: 'bg-blue-100',
-    },
-    {
-        title: 'Interview Practice',
-        subtitle: 'Mock interviews',
-        icon: BriefcaseBusiness,
-        iconClassName: 'text-fuchsia-600',
-        bgClassName: 'bg-fuchsia-100',
-    },
-    {
-        title: 'Translator',
-        subtitle: 'Eng → Hindi',
-        icon: Languages,
-        iconClassName: 'text-cyan-600',
-        bgClassName: 'bg-cyan-100',
-    },
-] as const;
 
 const toolToneMap = {
     green: 'bg-green-100 text-green-600',
@@ -191,7 +148,46 @@ const metricValueToneMap = {
     amber: 'text-amber-500',
 } as const;
 
+const buildFallbackQuestion = (subject: string, firstName: string, round: number) => {
+    const subjectKey = subject.toLowerCase();
+
+    if (subjectKey.includes('english')) {
+        return round % 2 === 0
+            ? `What is an adjective? Explain with one example, ${firstName || 'student'}.`
+            : 'Make two simple sentences about your school.';
+    }
+
+    if (subjectKey.includes('math')) {
+        return round % 2 === 0
+            ? 'What is the difference between area and perimeter?'
+            : 'What is a fraction? Give one example.';
+    }
+
+    if (subjectKey.includes('science')) {
+        return round % 2 === 0
+            ? 'Why do plants need sunlight?'
+            : 'Explain photosynthesis in simple words.';
+    }
+
+    if (subjectKey.includes('social')) {
+        return round % 2 === 0
+            ? 'What is democracy?'
+            : 'Why are rules important in society?';
+    }
+
+    return `Tell me one important thing you learned in ${subject}.`;
+};
+
+const metricScore = (value: string) => {
+    const match = value.match(/(\d+)/);
+
+    return match ? Number(match[1]) : 0;
+};
+
+const waveformBars = [20, 36, 28, 42, 24, 48, 34, 18, 30, 44, 26, 40];
+
 export default function StudentStudyAssistant({
+    active_module,
     student,
     speaking_practice,
     routes,
@@ -203,8 +199,6 @@ export default function StudentStudyAssistant({
         ...speaking_practice.progress.chart.flatMap((entry) => [entry.this_week, entry.last_week]),
         1,
     );
-    const quizQuestions = speaking_practice.quiz.questions;
-    const [activeQuestionIndex, setActiveQuestionIndex] = React.useState(0);
     const [studentAnswer, setStudentAnswer] = React.useState('');
     const [answerState, setAnswerState] = React.useState<null | {
         correct: boolean;
@@ -217,14 +211,32 @@ export default function StudentStudyAssistant({
     const [isListening, setIsListening] = React.useState(false);
     const [voicePreference, setVoicePreference] = React.useState<VoicePreference>(speaking_practice.voice_preference);
     const [isSavingVoice, setIsSavingVoice] = React.useState(false);
-    const [currentQuestionText, setCurrentQuestionText] = React.useState(
-        quizQuestions[0]?.question ?? speaking_practice.question.prompt,
-    );
+    const [currentQuestionText, setCurrentQuestionText] = React.useState(speaking_practice.quiz.initial_question);
+    const [currentSubject, setCurrentSubject] = React.useState(speaking_practice.quiz.current_subject);
     const [pendingNextQuestion, setPendingNextQuestion] = React.useState<string | null>(null);
+    const [pendingNextSubject, setPendingNextSubject] = React.useState<string | null>(null);
     const [aiReply, setAiReply] = React.useState<string | null>(null);
     const [correctedAnswer, setCorrectedAnswer] = React.useState<string | null>(null);
+    const [idealAnswer, setIdealAnswer] = React.useState<string | null>(speaking_practice.feedback.ideal_answer || null);
+    const [mistakes, setMistakes] = React.useState<string[]>(speaking_practice.feedback.mistakes ?? []);
     const [liveMetrics, setLiveMetrics] = React.useState(speaking_practice.feedback.metrics);
-    const activeQuestion = quizQuestions[activeQuestionIndex] ?? null;
+    const [questionRound, setQuestionRound] = React.useState(0);
+    const overallScore = Math.round(
+        liveMetrics.reduce((total, metric) => total + metricScore(metric.value), 0) / Math.max(liveMetrics.length, 1),
+    );
+    const activeCard = studyAssistantModuleCards.find((card) => card.key === active_module) ?? studyAssistantModuleCards[0];
+    const isAiQnaPage = active_module === 'ai-qna';
+    const isSpeakingPage = active_module === 'speaking-practice';
+
+    const resetAnswerReview = React.useCallback(() => {
+        setStudentAnswer('');
+        setAnswerState(null);
+        setAiReply(null);
+        setCorrectedAnswer(null);
+        setIdealAnswer(null);
+        setMistakes([]);
+        setLiveMetrics(speaking_practice.feedback.metrics);
+    }, [speaking_practice.feedback.metrics]);
 
     const pickVoiceForPreference = React.useCallback((preference: VoicePreference) => {
         const englishVoices = availableVoicesRef.current.filter((voice) =>
@@ -279,16 +291,6 @@ export default function StudentStudyAssistant({
     }, [pickVoiceForPreference, voicePreference]);
 
     React.useEffect(() => {
-        if (!activeQuestion?.question) {
-            return;
-        }
-
-        if (currentQuestionText.trim() === '') {
-            setCurrentQuestionText(activeQuestion.question);
-        }
-    }, [activeQuestion?.question, currentQuestionText]);
-
-    React.useEffect(() => {
         if (!currentQuestionText.trim()) {
             return;
         }
@@ -329,13 +331,11 @@ export default function StudentStudyAssistant({
     }, []);
 
     const checkAnswer = () => {
-        if (!activeQuestion && !currentQuestionText.trim()) {
+        if (!currentQuestionText.trim()) {
             return;
         }
 
-        const normalizedAnswer = studentAnswer.trim().toLowerCase();
-
-        if (normalizedAnswer === '') {
+        if (studentAnswer.trim() === '') {
             setAnswerState({
                 correct: false,
                 message: 'Please answer the question first.',
@@ -362,6 +362,7 @@ export default function StudentStudyAssistant({
                     body: JSON.stringify({
                         question: currentQuestionText,
                         answer: studentAnswer.trim(),
+                        subject: currentSubject,
                     }),
                 });
 
@@ -377,8 +378,9 @@ export default function StudentStudyAssistant({
                     message: payload.feedback || 'AI reviewed your answer.',
                 });
                 setCorrectedAnswer(payload.corrected_answer || null);
+                setIdealAnswer(payload.ideal_answer || null);
                 setAiReply(payload.ai_reply || null);
-                setPendingNextQuestion(payload.next_question || null);
+                setMistakes(Array.isArray(payload.mistakes) ? payload.mistakes : []);
                 setLiveMetrics([
                     {
                         label: 'Pronunciation',
@@ -401,29 +403,14 @@ export default function StudentStudyAssistant({
                         tone: 'amber',
                     },
                 ]);
+                setPendingNextSubject(payload.next_subject || currentSubject);
+                setPendingNextQuestion(payload.next_question || currentQuestionText);
 
                 return;
             } catch {
-                const matchedKeywords = activeQuestion?.expected_keywords.filter((keyword) =>
-                    normalizedAnswer.includes(keyword.toLowerCase()),
-                ) ?? [];
-                const requiredMatches = Math.min(2, activeQuestion?.expected_keywords.length ?? 0);
-                const isCorrect = matchedKeywords.length >= requiredMatches;
-                const wordCount = normalizedAnswer.split(/\s+/).filter(Boolean).length;
-                const fluencyNote = wordCount >= 8
-                    ? 'Your answer is long enough for speaking practice.'
-                    : 'Try answering in a longer complete sentence.';
-                const grammarNote = normalizedAnswer.includes(' i ')
-                    || normalizedAnswer.startsWith('i ')
-                    || normalizedAnswer.startsWith('my ')
-                    ? 'Sentence opening looks natural.'
-                    : 'Start with “I”, “My”, or a full sentence for better spoken English.';
-
                 setAnswerState({
-                    correct: isCorrect,
-                    message: isCorrect
-                        ? `Correct answer. Good job! ${fluencyNote}`
-                        : `Needs improvement. ${grammarNote} Sample answer: ${activeQuestion?.sample_answer ?? ''}`,
+                    correct: false,
+                    message: 'AI could not review this answer right now. Please try again in a moment.',
                 });
             } finally {
                 setIsReviewing(false);
@@ -434,13 +421,12 @@ export default function StudentStudyAssistant({
 
     const nextQuestion = () => {
         if (pendingNextQuestion) {
-            setStudentAnswer('');
-            setAnswerState(null);
-            setAiReply(null);
-            setCorrectedAnswer(null);
-            setLiveMetrics(speaking_practice.feedback.metrics);
+            resetAnswerReview();
+            setCurrentSubject(pendingNextSubject || currentSubject);
             setCurrentQuestionText(pendingNextQuestion);
             setPendingNextQuestion(null);
+            setPendingNextSubject(null);
+            setQuestionRound((current) => current + 1);
 
             if (speechRecognitionRef.current) {
                 speechRecognitionRef.current.stop();
@@ -450,18 +436,16 @@ export default function StudentStudyAssistant({
             return;
         }
 
-        if (quizQuestions.length === 0) {
+        if (speaking_practice.quiz.subject_pool.length === 0) {
             return;
         }
 
-        setActiveQuestionIndex((current) => (current + 1) % quizQuestions.length);
-        setStudentAnswer('');
-        setAnswerState(null);
-        setAiReply(null);
-        setCorrectedAnswer(null);
-        setPendingNextQuestion(null);
-        setLiveMetrics(speaking_practice.feedback.metrics);
-        setCurrentQuestionText(quizQuestions[(activeQuestionIndex + 1) % quizQuestions.length]?.question ?? speaking_practice.question.prompt);
+        const nextIndex = (questionRound + 1) % speaking_practice.quiz.subject_pool.length;
+        const nextSubject = speaking_practice.quiz.subject_pool[nextIndex] ?? speaking_practice.quiz.current_subject;
+        resetAnswerReview();
+        setCurrentSubject(nextSubject);
+        setCurrentQuestionText(buildFallbackQuestion(nextSubject, student.first_name, questionRound + 1));
+        setQuestionRound((current) => current + 1);
 
         if (speechRecognitionRef.current) {
             speechRecognitionRef.current.stop();
@@ -470,7 +454,7 @@ export default function StudentStudyAssistant({
     };
 
     const toggleQuestionAudio = () => {
-        if (!activeQuestion?.question || typeof window === 'undefined' || !('speechSynthesis' in window)) {
+        if (!currentQuestionText.trim() || typeof window === 'undefined' || !('speechSynthesis' in window)) {
             return;
         }
 
@@ -483,7 +467,7 @@ export default function StudentStudyAssistant({
             return;
         }
 
-        speakQuestion(activeQuestion.question);
+        speakQuestion(currentQuestionText);
     };
 
     const updateVoicePreference = async (voice: VoicePreference) => {
@@ -572,12 +556,12 @@ export default function StudentStudyAssistant({
     return (
         <div className="space-y-4">
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
-                {moduleCards.map((card) => (
-                    <button
-                        key={card.title}
-                        type="button"
+                {studyAssistantModuleCards.map((card) => (
+                    <Link
+                        key={`${card.title}-${card.key}`}
+                        href={routes.modules[card.key]}
                         className={`rounded-[22px] border px-4 py-4 text-left shadow-[0_12px_28px_rgba(15,23,42,0.05)] transition hover:-translate-y-0.5 ${
-                            card.active
+                            active_module === card.key
                                 ? 'border-violet-200 bg-[linear-gradient(180deg,#ffffff,rgba(246,242,255,0.95))]'
                                 : 'border-[var(--dashboard-line)] bg-white'
                         }`}
@@ -595,11 +579,291 @@ export default function StudentStudyAssistant({
                                 </div>
                             </div>
                         </div>
-                    </button>
+                    </Link>
                 ))}
             </div>
 
-            <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.68fr)_340px]">
+            <div className={`grid items-start gap-4 ${isAiQnaPage ? '' : 'xl:grid-cols-[minmax(0,1.68fr)_340px]'}`}>
+                {isAiQnaPage ? (
+                    <div className="overflow-hidden rounded-[30px] border border-[#223169] bg-[radial-gradient(circle_at_top,rgba(79,70,229,0.28),transparent_28%),linear-gradient(180deg,#0d1735,#091127)] text-white shadow-[0_24px_70px_rgba(4,10,30,0.55)]">
+                        <div className="border-b border-white/10 px-5 py-4">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div className="flex items-center gap-3">
+                                    <div className="flex size-11 items-center justify-center rounded-full bg-[linear-gradient(135deg,#6d5efc,#28d7b2)] shadow-[0_0_20px_rgba(109,94,252,0.4)]">
+                                        <BadgeHelp className="size-5 text-white" />
+                                    </div>
+                                    <div>
+                                        <h2 className="text-[19px] font-semibold text-white">AI Q&amp;A Interview</h2>
+                                        <p className="text-[13px] text-slate-300">
+                                            Class-based questions, voice answer, and instant AI analysis.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center gap-2">
+                                    <span className="rounded-full border border-violet-400/30 bg-violet-500/15 px-3 py-1 text-[11px] font-semibold text-violet-200">
+                                        {currentSubject}
+                                    </span>
+                                    <span className="rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-200">
+                                        {isListening ? 'Listening...' : pendingNextQuestion ? 'Reviewed' : 'Waiting for answer'}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="space-y-5 px-5 py-5">
+                            <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_320px]">
+                                <div className="rounded-[24px] border border-[#2a3c78] bg-[linear-gradient(180deg,rgba(16,28,63,0.98),rgba(10,18,44,0.98))] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+                                    <div className="flex items-center justify-between gap-3">
+                                        <div className="flex items-center gap-2">
+                                            <span className="flex size-8 items-center justify-center rounded-full bg-[#5b5af6] text-[13px] font-semibold text-white">1</span>
+                                            <span className="text-[18px] font-semibold text-white">AI Question</span>
+                                        </div>
+                                        <span className="rounded-full bg-violet-500/15 px-3 py-1 text-[11px] font-semibold text-violet-200">
+                                            {student.class_name}
+                                        </span>
+                                    </div>
+
+                                    <div className="mt-5 flex items-start gap-3">
+                                        <div className="flex size-12 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10">
+                                            <Bot className="size-6 text-cyan-200" />
+                                        </div>
+                                        <div className="flex-1 rounded-[18px] border border-white/8 bg-white/5 px-4 py-4">
+                                            <p className="text-[20px] font-medium leading-8 text-white">{currentQuestionText}</p>
+                                        </div>
+                                    </div>
+
+                                    <div className="mt-5 flex items-end gap-1.5">
+                                        {waveformBars.map((height, index) => (
+                                            <span
+                                                key={`question-wave-${height}-${index}`}
+                                                className="w-1.5 rounded-full bg-[linear-gradient(180deg,#4f7cff,#8b5cf6)] opacity-90"
+                                                style={{ height }}
+                                            />
+                                        ))}
+                                        <span className="ml-auto text-[12px] text-slate-400">{speaking_practice.answer.duration}</span>
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        onClick={toggleQuestionAudio}
+                                        disabled={!speechSupported}
+                                        className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-[16px] border border-white/12 bg-white/4 px-4 py-3 text-[13px] font-semibold text-slate-100 transition hover:bg-white/8 disabled:cursor-not-allowed disabled:opacity-50"
+                                    >
+                                        <Volume2 className="size-4" />
+                                        {isSpeaking ? 'Stop Replay' : 'Replay Question'}
+                                    </button>
+
+                                    <div className="mt-6 rounded-[18px] border border-white/10 bg-black/10 px-4 py-3">
+                                        <div className="flex items-center justify-between gap-3">
+                                            <span className="text-[13px] text-slate-300">Time Left</span>
+                                            <span className="text-[32px] font-semibold tracking-tight text-fuchsia-400">
+                                                {pendingNextQuestion ? 'Done' : '00:45'}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="rounded-[24px] border border-[#2a3c78] bg-[linear-gradient(180deg,rgba(16,28,63,0.98),rgba(10,18,44,0.98))] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+                                    <div className="flex items-center justify-between gap-3">
+                                        <div className="flex items-center gap-2">
+                                            <span className="flex size-8 items-center justify-center rounded-full bg-[#5b5af6] text-[13px] font-semibold text-white">2</span>
+                                            <span className="text-[18px] font-semibold text-white">Your Answer</span>
+                                        </div>
+                                        <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-200">
+                                            {isListening ? 'Listening...' : 'Ready'}
+                                        </span>
+                                    </div>
+
+                                    <textarea
+                                        value={studentAnswer}
+                                        onChange={(event) => {
+                                            setStudentAnswer(event.target.value);
+                                            setAnswerState(null);
+                                        }}
+                                        className="mt-5 min-h-[132px] w-full resize-none rounded-[18px] border border-white/10 bg-white/5 px-4 py-4 text-[15px] leading-7 text-white outline-none placeholder:text-slate-400"
+                                        placeholder={`Answer the ${currentSubject} question here...`}
+                                    />
+
+                                    <div className="mt-5 flex items-center justify-center">
+                                        <div className="relative flex size-[112px] items-center justify-center rounded-full bg-[radial-gradient(circle_at_top,#6d5efc,#7c3aed_55%,#3b82f6)] shadow-[0_0_38px_rgba(124,58,237,0.45)]">
+                                            <span className="absolute inset-[-10px] rounded-full border border-violet-400/30" />
+                                            <button
+                                                type="button"
+                                                onClick={toggleSpeechInput}
+                                                className="flex size-[76px] items-center justify-center rounded-full bg-white/12 backdrop-blur text-white"
+                                            >
+                                                <Mic className="size-9" />
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div className="mt-5 flex items-center justify-center gap-1.5">
+                                        {waveformBars.map((height, index) => (
+                                            <span
+                                                key={`answer-wave-${height}-${index}`}
+                                                className="w-1.5 rounded-full bg-[linear-gradient(180deg,#ef44ff,#3b82f6)]"
+                                                style={{ height: Math.max(14, height - (index % 3) * 6) }}
+                                            />
+                                        ))}
+                                    </div>
+
+                                    <div className="mt-5 flex flex-wrap gap-3">
+                                        <button
+                                            type="button"
+                                            onClick={toggleSpeechInput}
+                                            disabled={!speechInputSupported}
+                                            className="inline-flex flex-1 items-center justify-center gap-2 rounded-[16px] border border-white/12 bg-white/4 px-4 py-3 text-[13px] font-semibold text-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+                                        >
+                                            <Square className="size-4 fill-current" />
+                                            {isListening ? 'Stop' : 'Voice Answer'}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={checkAnswer}
+                                            disabled={isReviewing}
+                                            className="inline-flex flex-1 items-center justify-center rounded-[16px] bg-[linear-gradient(135deg,#8b5cf6,#3b82f6)] px-4 py-3 text-[13px] font-semibold text-white shadow-[0_10px_24px_rgba(79,70,229,0.35)]"
+                                        >
+                                            {isReviewing ? 'Submitting...' : 'Submit Answer'}
+                                        </button>
+                                    </div>
+
+                                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-white/8 bg-white/[0.03] px-4 py-3">
+                                        <span className="text-[13px] text-slate-300">
+                                            {pendingNextQuestion
+                                                ? 'Review complete. Continue when ready for the next question.'
+                                                : 'Type your answer or use the mic above.'}
+                                        </span>
+                                        <button
+                                            type="button"
+                                            onClick={nextQuestion}
+                                            className="rounded-full border border-white/12 px-3 py-1.5 text-[11px] font-semibold text-slate-200"
+                                        >
+                                            {pendingNextQuestion ? 'Ask Next Question' : 'Skip'}
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div className="rounded-[24px] border border-[#2a3c78] bg-[linear-gradient(180deg,rgba(16,28,63,0.98),rgba(10,18,44,0.98))] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+                                    <div className="flex items-center gap-2">
+                                        <span className="flex size-8 items-center justify-center rounded-full bg-[#5b5af6] text-[13px] font-semibold text-white">3</span>
+                                        <span className="text-[18px] font-semibold text-white">AI Analysis</span>
+                                    </div>
+
+                                    <div className="mt-5 rounded-[20px] border border-white/10 bg-white/5 px-4 py-4">
+                                        <div className="flex items-center gap-4">
+                                            <div className="relative flex size-24 items-center justify-center rounded-full border-[6px] border-emerald-400 text-[34px] font-semibold text-white">
+                                                {overallScore}
+                                            </div>
+                                            <div>
+                                                <div className="text-[13px] text-slate-300">Overall Score</div>
+                                                <div className="mt-1 text-[22px] font-semibold text-white">
+                                                    {answerState?.correct ? 'Great Job!' : 'Keep Improving!'}
+                                                </div>
+                                                <div className="mt-1 text-[13px] text-amber-300">
+                                                    {answerState?.message ?? 'Submit an answer to see your analysis.'}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="mt-5 space-y-3">
+                                        {liveMetrics.map((metric) => {
+                                            const score = metricScore(metric.value);
+                                            const barTone = {
+                                                green: 'from-emerald-400 to-green-500',
+                                                blue: 'from-sky-400 to-blue-500',
+                                                emerald: 'from-violet-400 to-fuchsia-500',
+                                                amber: 'from-orange-400 to-pink-500',
+                                            }[metric.tone];
+
+                                            return (
+                                                <div key={metric.label}>
+                                                    <div className="flex items-center justify-between gap-3 text-[13px]">
+                                                        <span className="text-slate-200">{metric.label}</span>
+                                                        <span className="text-slate-400">{score}/100</span>
+                                                    </div>
+                                                    <div className="mt-2 h-2.5 rounded-full bg-white/8">
+                                                        <div
+                                                            className={`h-2.5 rounded-full bg-gradient-to-r ${barTone}`}
+                                                            style={{ width: `${score}%` }}
+                                                        />
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="rounded-[24px] border border-[#2a3c78] bg-[linear-gradient(180deg,rgba(16,28,63,0.98),rgba(10,18,44,0.98))] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+                                <div className="flex items-center gap-2">
+                                    <span className="flex size-8 items-center justify-center rounded-full bg-[#5b5af6] text-[13px] font-semibold text-white">4</span>
+                                    <span className="text-[18px] font-semibold text-white">AI Feedback</span>
+                                </div>
+
+                                {aiReply ? (
+                                    <div className="mt-4 flex items-start gap-3 rounded-[18px] border border-white/8 bg-white/5 px-4 py-4">
+                                        <div className="flex size-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10">
+                                            <Bot className="size-5 text-cyan-200" />
+                                        </div>
+                                        <p className="text-[16px] leading-7 text-slate-100">{aiReply}</p>
+                                    </div>
+                                ) : null}
+
+                                <div className="mt-4 grid gap-4 xl:grid-cols-4">
+                                    <div className="rounded-[18px] border border-white/8 bg-white/[0.03] p-4">
+                                        <div className="text-[14px] font-semibold text-fuchsia-300">Better Answer Suggestion</div>
+                                        <p className="mt-3 text-[14px] leading-7 text-slate-200">
+                                            {idealAnswer || correctedAnswer || 'Submit your answer to get a better response suggestion.'}
+                                        </p>
+                                    </div>
+
+                                    <div className="rounded-[18px] border border-white/8 bg-white/[0.03] p-4">
+                                        <div className="text-[14px] font-semibold text-emerald-300">Better Vocabulary</div>
+                                        <ul className="mt-3 space-y-2 text-[14px] text-slate-200">
+                                            {['Clear', 'Confident', 'Curious', 'Accurate'].map((word) => (
+                                                <li key={word} className="flex items-center gap-2">
+                                                    <span className="size-1.5 rounded-full bg-emerald-400" />
+                                                    {word}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+
+                                    <div className="rounded-[18px] border border-white/8 bg-white/[0.03] p-4">
+                                        <div className="text-[14px] font-semibold text-rose-300">Common Mistakes</div>
+                                        <ul className="mt-3 space-y-2 text-[14px] text-slate-200">
+                                            {(mistakes.length > 0 ? mistakes : ['Sentence structure', 'Missing detail', 'Need clearer explanation']).map((mistake) => (
+                                                <li key={mistake} className="flex items-start gap-2">
+                                                    <span className="mt-2 size-1.5 rounded-full bg-rose-400" />
+                                                    <span>{mistake}</span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+
+                                    <div className="rounded-[18px] border border-white/8 bg-white/[0.03] p-4">
+                                        <div className="text-[14px] font-semibold text-lime-300">Pronunciation Tip</div>
+                                        <div className="mt-3 text-[22px] font-semibold text-white">
+                                            {currentSubject.split(' ')[0].toLowerCase()}
+                                        </div>
+                                        <div className="mt-1 text-[13px] text-slate-400">Replay and answer a little slower for more clarity.</div>
+                                        <button
+                                            type="button"
+                                            onClick={toggleQuestionAudio}
+                                            disabled={!speechSupported}
+                                            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-[14px] border border-white/10 bg-white/5 px-3 py-2.5 text-[13px] font-semibold text-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+                                        >
+                                            <Volume2 className="size-4" />
+                                            Replay
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                ) : isSpeakingPage ? (
                 <div className="rounded-[28px] border border-[var(--dashboard-line)] bg-[radial-gradient(circle_at_top_left,rgba(99,102,241,0.07),transparent_28%),linear-gradient(180deg,#ffffff,#fdfdff)] shadow-[0_18px_42px_rgba(15,23,42,0.06)]">
                     <div className="flex items-center justify-between gap-3 border-b border-[var(--dashboard-line)] px-5 py-4">
                         <div className="flex items-center gap-3">
@@ -669,6 +933,9 @@ export default function StudentStudyAssistant({
                                 </div>
                                 <p className="mt-2 text-[18px] font-semibold leading-7 text-[var(--dashboard-heading)]">
                                     {currentQuestionText}
+                                </p>
+                                <p className="mt-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-teal-600">
+                                    Subject: {currentSubject}
                                 </p>
                                 <p className="mt-2 text-[12px] font-medium text-violet-600">
                                     {speaking_practice.quiz.headline}{speechSupported ? ' • audio enabled' : ' • audio not supported'}
@@ -741,7 +1008,7 @@ export default function StudentStudyAssistant({
                                         onClick={nextQuestion}
                                         className="rounded-full border border-[var(--dashboard-line)] px-4 py-2 text-[12px] font-semibold text-[var(--dashboard-heading)]"
                                     >
-                                        {pendingNextQuestion ? 'Continue' : 'Next Question'}
+                                        Skip Question
                                     </button>
                                 </div>
 
@@ -767,15 +1034,26 @@ export default function StudentStudyAssistant({
                                     </div>
                                 ) : null}
 
+                                {idealAnswer ? (
+                                    <div className="mt-3 rounded-[16px] bg-emerald-50 px-3 py-3 text-[13px] text-emerald-700">
+                                        <span className="font-semibold">Correct Answer:</span> {idealAnswer}
+                                    </div>
+                                ) : null}
+
                                 {aiReply ? (
                                     <div className="mt-3 rounded-[16px] bg-sky-50 px-3 py-3 text-[13px] text-sky-700">
                                         <span className="font-semibold">AI Tutor:</span> {aiReply}
                                     </div>
                                 ) : null}
 
-                                {pendingNextQuestion ? (
-                                    <div className="mt-3 rounded-[16px] bg-amber-50 px-3 py-3 text-[13px] text-amber-700">
-                                        <span className="font-semibold">Next AI Question Ready:</span> {pendingNextQuestion}
+                                {mistakes.length > 0 ? (
+                                    <div className="mt-3 rounded-[16px] bg-amber-50 px-3 py-3 text-[13px] text-amber-800">
+                                        <div className="font-semibold">Mistakes to fix</div>
+                                        <ul className="mt-2 list-disc space-y-1 pl-5">
+                                            {mistakes.map((mistake) => (
+                                                <li key={mistake}>{mistake}</li>
+                                            ))}
+                                        </ul>
                                     </div>
                                 ) : null}
 
@@ -813,6 +1091,9 @@ export default function StudentStudyAssistant({
 
                                 <p className="mt-3 text-[13px] text-[var(--dashboard-heading)]">
                                     Suggestion: {speaking_practice.feedback.suggestion}
+                                </p>
+                                <p className="mt-2 text-[12px] font-medium text-teal-700">
+                                    Subjects in your class: {speaking_practice.quiz.subject_pool.join(', ')}
                                 </p>
                             </div>
                         </div>
@@ -873,7 +1154,82 @@ export default function StudentStudyAssistant({
                         </div>
                     </div>
                 </div>
+                ) : (
+                    <div className="overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.14),transparent_24%),radial-gradient(circle_at_bottom_right,rgba(16,185,129,0.12),transparent_24%),linear-gradient(180deg,#ffffff,#f7fbff)] shadow-[0_18px_42px_rgba(15,23,42,0.06)]">
+                        <div className="border-b border-[var(--dashboard-line)] px-6 py-5">
+                            <div className="flex flex-wrap items-center justify-between gap-4">
+                                <div className="flex items-center gap-3">
+                                    <div className={`flex size-12 items-center justify-center rounded-[18px] ${activeCard.bgClassName}`}>
+                                        <activeCard.icon className={`size-6 ${activeCard.iconClassName}`} />
+                                    </div>
+                                    <div>
+                                        <h2 className="text-[24px] font-semibold text-[var(--dashboard-heading)]">
+                                            {activeCard.title}
+                                        </h2>
+                                        <p className="mt-1 text-[14px] text-[var(--dashboard-muted)]">
+                                            {activeCard.description}
+                                        </p>
+                                    </div>
+                                </div>
 
+                                <Link
+                                    href={routes.assistant_home}
+                                    className="rounded-full border border-[var(--dashboard-line)] bg-white px-4 py-2 text-[13px] font-semibold text-[var(--dashboard-heading)] no-underline"
+                                >
+                                    Back to all tools
+                                </Link>
+                            </div>
+                        </div>
+
+                        <div className="grid gap-5 px-6 py-6 xl:grid-cols-[minmax(0,1.2fr)_320px]">
+                            <div className="space-y-4">
+                                <div className="rounded-[24px] border border-sky-100 bg-white/90 p-5 shadow-[0_12px_30px_rgba(14,165,233,0.08)]">
+                                    <div className="text-[12px] font-semibold uppercase tracking-[0.14em] text-sky-600">
+                                        Practice Zone
+                                    </div>
+                                    <p className="mt-3 text-[18px] leading-8 text-[var(--dashboard-heading)]">
+                                        {active_module === 'debate-arena' && 'Challenge the AI with a topic, build arguments, and improve rebuttal confidence.'}
+                                        {active_module === 'group-discussion' && 'Practice clear speaking turns, respectful responses, and topic flow for GD rounds.'}
+                                        {active_module === 'interview-practice' && 'Train with realistic interview prompts and improve confidence before your next round.'}
+                                        {active_module === 'translator' && 'Translate school phrases between English and Hindi and understand them in context.'}
+                                    </p>
+                                </div>
+
+                                <div className="grid gap-4 md:grid-cols-2">
+                                    {[
+                                        active_module === 'debate-arena' ? 'Topic cards with for/against positions' : null,
+                                        active_module === 'group-discussion' ? 'Round timer with communication prompts' : null,
+                                        active_module === 'interview-practice' ? 'HR, school, and viva style question sets' : null,
+                                        active_module === 'translator' ? 'Quick phrase translation with easy examples' : null,
+                                        active_module === 'debate-arena' ? 'AI scoring for clarity, logic, and confidence' : null,
+                                        active_module === 'group-discussion' ? 'Participation, structure, and clarity feedback' : null,
+                                        active_module === 'interview-practice' ? 'Answer framing tips and ideal responses' : null,
+                                        active_module === 'translator' ? 'Meaning, pronunciation, and usage tips' : null,
+                                    ].filter(Boolean).map((item) => (
+                                        <div
+                                            key={item}
+                                            className="rounded-[22px] border border-[var(--dashboard-line)] bg-white px-4 py-4 text-[14px] leading-7 text-[var(--dashboard-heading)]"
+                                        >
+                                            {item}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="rounded-[24px] border border-[var(--dashboard-line)] bg-white p-5 shadow-[0_12px_28px_rgba(15,23,42,0.05)]">
+                                <div className="text-[15px] font-semibold text-[var(--dashboard-heading)]">
+                                    Suggested Use
+                                </div>
+                                <div className="mt-4 space-y-3 text-[14px] leading-7 text-[var(--dashboard-muted)]">
+                                    <p>Use this page as a dedicated practice room for one communication skill at a time.</p>
+                                    <p>Speaking Practice and AI Q&amp;A are fully interactive today. The rest now have their own designed pages and are ready for feature wiring next.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {isAiQnaPage ? null : (
                 <div className="space-y-4">
                     <SideCard className="p-5">
                         <div className="flex items-start justify-between gap-4">
@@ -973,6 +1329,7 @@ export default function StudentStudyAssistant({
                     </SideCard>
 
                 </div>
+                )}
             </div>
 
             <div className="rounded-[28px] border border-[var(--dashboard-line)] bg-white px-5 py-4 shadow-[0_18px_42px_rgba(15,23,42,0.06)]">

@@ -22,23 +22,57 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 class StudentStudyAssistantController extends Controller
 {
+    private const MODULES = [
+        'speaking-practice',
+        'ai-qna',
+        'debate-arena',
+        'group-discussion',
+        'interview-practice',
+        'translator',
+    ];
+
     public function __construct(
         protected EnglishSpeakingPracticeService $speakingPracticeService,
     ) {
     }
 
-    public function __invoke(Request $request): Response
+    public function index(Request $request): Response
+    {
+        $payload = $this->studyAssistantPagePayload($request);
+
+        return Inertia::render('Tenant/StudentStudyAssistantHub', [
+            'student' => $payload['student'],
+            'routes' => [
+                'dashboard' => $payload['routes']['dashboard'],
+                'modules' => $payload['routes']['modules'],
+            ],
+        ]);
+    }
+
+    public function show(Request $request, string $module): Response
+    {
+        abort_unless(in_array($module, self::MODULES, true), HttpResponse::HTTP_NOT_FOUND);
+
+        $payload = $this->studyAssistantPagePayload($request);
+
+        return Inertia::render('Tenant/StudentStudyAssistant', [
+            ...$payload,
+            'active_module' => $module,
+        ]);
+    }
+
+    protected function studyAssistantPagePayload(Request $request): array
     {
         $user = $request->user('tenant');
         abort_unless($user instanceof User && $user->hasRole('student'), HttpResponse::HTTP_FORBIDDEN, 'Only student accounts can access the study assistant.');
 
         $student = $user->student ?: Student::query()
-            ->with(['schoolClass.classTeacher.staff'])
+            ->with(['schoolClass.classTeacher.staff', 'schoolClass.subjects'])
             ->firstWhere('email', $user->email);
 
         abort_unless($student instanceof Student, HttpResponse::HTTP_FORBIDDEN, 'Student account is not linked to a student record.');
 
-        $student->loadMissing(['schoolClass.classTeacher.staff']);
+        $student->loadMissing(['schoolClass.classTeacher.staff', 'schoolClass.subjects']);
 
         $matchingClassNames = array_values(array_unique(array_filter([
             trim((string) ($student->schoolClass?->name_en ?: '')),
@@ -134,7 +168,7 @@ class StudentStudyAssistantController extends Controller
             subjectBuckets: $subjectBuckets,
         );
 
-        return Inertia::render('Tenant/StudentStudyAssistant', [
+        return [
             'student' => [
                 'name' => trim($student->first_name.' '.$student->last_name),
                 'first_name' => $student->first_name,
@@ -181,6 +215,7 @@ class StudentStudyAssistantController extends Controller
             'speaking_practice' => $speakingPractice,
             'routes' => [
                 'dashboard' => route('tenant.dashboard'),
+                'assistant_home' => route('tenant.student.ai-study-assistant'),
                 'e_content' => route('tenant.e-content.index'),
                 'previous_papers' => route('tenant.student.previous-year-papers.index'),
                 'recommended_paper' => $recommendedPaper
@@ -192,10 +227,13 @@ class StudentStudyAssistantController extends Controller
                 'chat' => route('tenant.chat.index'),
                 'speaking_converse' => route('tenant.student.ai-study-assistant.converse'),
                 'speaking_voice' => route('tenant.student.ai-study-assistant.voice'),
+                'modules' => collect(self::MODULES)->mapWithKeys(fn (string $module) => [
+                    $module => route('tenant.student.ai-study-assistant.module', ['module' => $module]),
+                ])->all(),
                 'exams' => $user->can('tenant.exams.view') ? route('tenant.exams.index') : null,
                 'marks' => $user->can('tenant.marks.view') ? route('tenant.marks.index') : null,
             ],
-        ]);
+        ];
     }
 
     public function converse(Request $request): JsonResponse
@@ -204,7 +242,7 @@ class StudentStudyAssistantController extends Controller
         abort_unless($user instanceof User && $user->hasRole('student'), HttpResponse::HTTP_FORBIDDEN, 'Only student accounts can access speaking practice.');
 
         $student = $user->student ?: Student::query()
-            ->with(['schoolClass.classTeacher.staff'])
+            ->with(['schoolClass.classTeacher.staff', 'schoolClass.subjects'])
             ->firstWhere('email', $user->email);
 
         abort_unless($student instanceof Student, HttpResponse::HTTP_FORBIDDEN, 'Student account is not linked to a student record.');
@@ -212,13 +250,19 @@ class StudentStudyAssistantController extends Controller
         $validated = $request->validate([
             'question' => ['required', 'string', 'max:1000'],
             'answer' => ['required', 'string', 'max:5000'],
+            'subject' => ['nullable', 'string', 'max:120'],
         ]);
+
+        $student->loadMissing(['schoolClass.subjects']);
+        $subjectNames = $this->studySubjectNames($student);
 
         try {
             $result = $this->speakingPracticeService->reviewAnswer(
                 $student,
                 $validated['question'],
                 $validated['answer'],
+                $subjectNames,
+                $validated['subject'] ?? null,
             );
         } catch (\Throwable $exception) {
             return response()->json([
@@ -234,9 +278,14 @@ class StudentStudyAssistantController extends Controller
                 'meta' => [
                     ...((StudentAiFeatureAccess::query()->firstWhere('user_id', $user->id)?->meta) ?? []),
                     'last_speaking_question' => $validated['question'],
+                    'last_speaking_subject' => $result['subject'] ?: ($validated['subject'] ?? null),
                     'last_speaking_answer' => $validated['answer'],
                     'last_corrected_answer' => $result['corrected_answer'],
+                    'last_ideal_answer' => $result['ideal_answer'],
                     'last_speaking_feedback' => $result['feedback'],
+                    'last_speaking_mistakes' => $result['mistakes'],
+                    'next_speaking_question' => $result['next_question'],
+                    'next_speaking_subject' => $result['next_subject'],
                 ],
             ],
         );
@@ -542,9 +591,11 @@ class StudentStudyAssistantController extends Controller
         $lastAnsweredAt = $access?->last_answered_at;
         $activeDays = (int) collect($streak['days'] ?? [])->where('active', true)->count();
         $freeUsed = (int) ($access?->free_answers_used ?? 0);
+        $subjectNames = $this->studySubjectNames($student, $subjectBuckets);
+        $questionSeed = $this->startingQuestionPayload($student, $classLevel, $subjectNames, $access);
 
-        $subjectLabel = $subjectBuckets[0]['subject'] ?? 'English';
-        $prompt = $this->dynamicSpeakingPrompt($classLevel, $subjectLabel, $student);
+        $subjectLabel = $questionSeed['subject'];
+        $prompt = $questionSeed['question'];
         $transcript = $this->dynamicTranscript($latestMessageText, $student->first_name);
         $metrics = $this->speakingFeedbackMetrics($classLevel, $activeDays, $freeUsed, $availableContentCount);
 
@@ -554,8 +605,9 @@ class StudentStudyAssistantController extends Controller
                 'subtitle' => $this->dynamicHeroSubtitle($paperCount, $availableContentCount, $access),
             ],
             'question' => [
-                'greeting' => sprintf('Hi %s! Let\'s start your %s speaking session.', $student->first_name ?: 'there', $subjectLabel),
+                'greeting' => sprintf('Hi %s! Let\'s start your %s class Q&A practice.', $student->first_name ?: 'there', $student->schoolClass?->name_en ?: $student->schoolClass?->name ?: 'school'),
                 'prompt' => $prompt,
+                'subject' => $subjectLabel,
                 'asked_at' => $this->friendlyTimeOnly($lastAnsweredAt?->copy()->subMinute() ?? now()->subMinute()),
             ],
             'answer' => [
@@ -568,6 +620,11 @@ class StudentStudyAssistantController extends Controller
                 'summary' => $this->dynamicFeedbackSummary($metrics, $streak['count'] ?? 0, $subjectLabel),
                 'metrics' => $metrics,
                 'suggestion' => $this->dynamicSuggestion($metrics, $user, $subjectLabel),
+                'mistakes' => array_values(array_filter(array_map(
+                    static fn ($item): string => trim((string) $item),
+                    is_array(data_get($access?->meta ?? [], 'last_speaking_mistakes')) ? data_get($access?->meta ?? [], 'last_speaking_mistakes') : [],
+                ))),
+                'ideal_answer' => (string) data_get($access?->meta ?? [], 'last_ideal_answer', ''),
             ],
             'streak' => [
                 'count' => $streak['count'],
@@ -576,8 +633,10 @@ class StudentStudyAssistantController extends Controller
             ],
             'tools' => $this->speakingTools($subjectLabel, $paperCount, $availableContentCount),
             'quiz' => [
-                'headline' => 'AI asks question automatically',
-                'questions' => $this->speakingQuizQuestions($classLevel, $subjectLabel, $student),
+                'headline' => 'AI asks subject-wise questions for your class',
+                'subject_pool' => $subjectNames,
+                'current_subject' => $subjectLabel,
+                'initial_question' => $prompt,
             ],
             'voice_preference' => data_get($access?->meta ?? [], 'speaking_voice', 'female'),
             'recent_sessions' => $this->recentSpeakingSessions($recentChats),
@@ -742,65 +801,95 @@ class StudentStudyAssistantController extends Controller
     }
 
     /**
-     * @return array<int, array{question:string,expected_keywords:array<int,string>,sample_answer:string}>
+     * @param array<int, array{subject:string,total:int,videos:int}> $subjectBuckets
+     * @return array<int, string>
      */
-    protected function speakingQuizQuestions(?int $classLevel, string $subjectLabel, Student $student): array
+    protected function studySubjectNames(Student $student, array $subjectBuckets = []): array
     {
-        $firstName = strtolower($student->first_name ?: 'student');
-        $subjectKey = strtolower($subjectLabel);
+        $subjects = collect($student->schoolClass?->subjects ?? [])
+            ->map(fn ($subject): string => trim((string) ($subject->name_en ?: $subject->name ?: $subject->name_hi ?: '')))
+            ->filter()
+            ->values();
+
+        if ($subjects->isEmpty()) {
+            $subjects = collect($subjectBuckets)
+                ->map(fn (array $bucket): string => trim((string) ($bucket['subject'] ?? '')))
+                ->filter()
+                ->values();
+        }
+
+        if ($subjects->isEmpty()) {
+            $subjects = collect(['English', 'Mathematics', 'Science', 'Social Science']);
+        }
+
+        return $subjects
+            ->map(fn (string $subject): string => $this->normalizeSubjectLabel($subject))
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    protected function normalizeSubjectLabel(string $subject): string
+    {
+        $normalized = trim(preg_replace('/\s+/', ' ', $subject) ?? '');
+
+        return match (strtolower($normalized)) {
+            'math', 'maths' => 'Mathematics',
+            'sst', 'social studies' => 'Social Science',
+            default => $normalized,
+        };
+    }
+
+    /**
+     * @param array<int, string> $subjectNames
+     * @return array{subject:string,question:string}
+     */
+    protected function startingQuestionPayload(
+        Student $student,
+        ?int $classLevel,
+        array $subjectNames,
+        ?StudentAiFeatureAccess $access,
+    ): array {
+        $savedQuestion = trim((string) data_get($access?->meta ?? [], 'next_speaking_question', ''));
+        $savedSubject = trim((string) data_get($access?->meta ?? [], 'next_speaking_subject', ''));
+
+        if ($savedQuestion !== '') {
+            return [
+                'subject' => $savedSubject !== '' ? $savedSubject : ($subjectNames[0] ?? 'English'),
+                'question' => $savedQuestion,
+            ];
+        }
+
+        $subject = $subjectNames[0] ?? 'English';
+
+        return [
+            'subject' => $subject,
+            'question' => $this->fallbackAcademicQuestion($subject, $classLevel, $student),
+        ];
+    }
+
+    protected function fallbackAcademicQuestion(string $subject, ?int $classLevel, Student $student): string
+    {
+        $firstName = $student->first_name ?: 'student';
+        $level = $classLevel ?? 8;
+        $subjectKey = strtolower($subject);
 
         return match (true) {
-            $classLevel !== null && $classLevel <= 5 => [
-                [
-                    'question' => 'What is your name?',
-                    'expected_keywords' => ['my name is', $firstName],
-                    'sample_answer' => sprintf('My name is %s.', $student->first_name ?: 'Student'),
-                ],
-                [
-                    'question' => 'What is your favorite game?',
-                    'expected_keywords' => ['favorite', 'game'],
-                    'sample_answer' => 'My favorite game is cricket.',
-                ],
-                [
-                    'question' => 'Which subject do you like most?',
-                    'expected_keywords' => ['i like', $subjectKey],
-                    'sample_answer' => sprintf('I like %s the most.', $subjectLabel),
-                ],
-            ],
-            $classLevel !== null && $classLevel <= 8 => [
-                [
-                    'question' => 'Introduce yourself in two short sentences.',
-                    'expected_keywords' => ['my name is', $firstName],
-                    'sample_answer' => sprintf('My name is %s and I study in school.', $student->first_name ?: 'Student'),
-                ],
-                [
-                    'question' => 'Tell me about your hobbies.',
-                    'expected_keywords' => ['i like', 'hobby'],
-                    'sample_answer' => 'My hobbies are reading books and playing outdoor games.',
-                ],
-                [
-                    'question' => sprintf('Why is %s important for you?', $subjectLabel),
-                    'expected_keywords' => ['important', $subjectKey],
-                    'sample_answer' => sprintf('%s is important for me because it improves my knowledge.', $subjectLabel),
-                ],
-            ],
-            default => [
-                [
-                    'question' => 'Describe one goal you want to achieve this year.',
-                    'expected_keywords' => ['i want', 'goal'],
-                    'sample_answer' => 'I want to improve my English speaking confidence this year.',
-                ],
-                [
-                    'question' => 'How do you prepare before an exam?',
-                    'expected_keywords' => ['prepare', 'exam'],
-                    'sample_answer' => 'I prepare before an exam by revising daily and solving practice questions.',
-                ],
-                [
-                    'question' => sprintf('How can you improve in %s?', $subjectLabel),
-                    'expected_keywords' => ['improve', $subjectKey],
-                    'sample_answer' => sprintf('I can improve in %s by practicing regularly and reviewing my mistakes.', $subjectLabel),
-                ],
-            ],
+            str_contains($subjectKey, 'english') => $level <= 5
+                ? sprintf('%s, make one simple sentence about your school day.', $firstName)
+                : 'What is a noun? Explain it with one example.',
+            str_contains($subjectKey, 'math') => $level <= 8
+                ? 'What is a fraction? Explain with one example.'
+                : 'What is the difference between perimeter and area?',
+            str_contains($subjectKey, 'science') => $level <= 8
+                ? 'Why do plants need sunlight? Explain in simple words.'
+                : 'Explain the process of photosynthesis in short.',
+            str_contains($subjectKey, 'social') => $level <= 8
+                ? 'Why are rules important in a society?'
+                : 'What is democracy? Give one key feature.',
+            str_contains($subjectKey, 'hindi') => 'Explain one lesson or poem you studied in Hindi.',
+            default => sprintf('Tell me one important thing you learned in %s this week.', $subject),
         };
     }
 
