@@ -22,7 +22,7 @@ const navLinks = [
     },
     {
         href: '/student/ai-study-assistant',
-        label: 'AI Study Assistant',
+        label: 'AI Speaking Agent',
         icon: BrainCircuit,
         permissions: ['tenant.dashboard.view'],
     },

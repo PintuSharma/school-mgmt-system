@@ -147,6 +147,57 @@ class StudentStudyAssistantController extends Controller
                 'study_streak' => $streak,
                 'quote' => $this->quoteForLevel($classLevel),
             ],
+            'speaking_practice' => [
+                'hero' => [
+                    'title' => 'AI Speaking Coach',
+                    'subtitle' => 'Speak naturally and get instant feedback.',
+                ],
+                'question' => [
+                    'greeting' => sprintf('Hi %s! Let\'s start our English speaking session.', $student->first_name ?: 'there'),
+                    'prompt' => $this->speakingPromptForLevel($classLevel),
+                    'asked_at' => '10:30 AM',
+                ],
+                'answer' => [
+                    'transcript' => $this->sampleAnswerForStudent($student->first_name),
+                    'duration' => '00:15',
+                    'answered_at' => '10:31 AM',
+                ],
+                'feedback' => [
+                    'headline' => sprintf('Great job, %s!', $student->first_name ?: 'student'),
+                    'summary' => 'You spoke clearly and stayed on topic.',
+                    'metrics' => [
+                        ['label' => 'Pronunciation', 'value' => '8.5/10', 'tone' => 'green'],
+                        ['label' => 'Fluency', 'value' => 'Good', 'tone' => 'blue'],
+                        ['label' => 'Grammar', 'value' => 'Correct', 'tone' => 'emerald'],
+                        ['label' => 'Confidence', 'value' => 'Improving', 'tone' => 'amber'],
+                    ],
+                    'suggestion' => 'Try speaking a little slower for even better clarity.',
+                ],
+                'streak' => [
+                    'count' => $streak['count'],
+                    'message' => $streak['message'],
+                    'days' => $streak['days'],
+                ],
+                'tools' => $this->speakingTools(),
+                'recent_sessions' => $this->recentSpeakingSessions($recentChats),
+                'progress' => [
+                    'stats' => [
+                        ['label' => 'Speaking Time', 'value' => '4h 25m', 'change' => '+12%'],
+                        ['label' => 'Questions Answered', 'value' => '42', 'change' => '+18%'],
+                        ['label' => 'New Words Learned', 'value' => '36', 'change' => '+9%'],
+                        ['label' => 'Accuracy', 'value' => '88%', 'change' => '+10%'],
+                    ],
+                    'chart' => [
+                        ['label' => 'Wed', 'this_week' => 30, 'last_week' => 18],
+                        ['label' => 'Thu', 'this_week' => 44, 'last_week' => 26],
+                        ['label' => 'Fri', 'this_week' => 52, 'last_week' => 38],
+                        ['label' => 'Sat', 'this_week' => 48, 'last_week' => 41],
+                        ['label' => 'Sun', 'this_week' => 34, 'last_week' => 20],
+                        ['label' => 'Mon', 'this_week' => 28, 'last_week' => 14],
+                        ['label' => 'Tue', 'this_week' => 46, 'last_week' => 33],
+                    ],
+                ],
+            ],
             'routes' => [
                 'dashboard' => route('tenant.dashboard'),
                 'e_content' => route('tenant.e-content.index'),
@@ -428,5 +479,67 @@ class StudentStudyAssistantController extends Controller
                 'author' => 'Mahatma Gandhi',
             ],
         };
+    }
+
+    protected function speakingPromptForLevel(?int $level): string
+    {
+        return match (true) {
+            $level !== null && $level <= 5 => 'Introduce yourself and tell me about your favorite game.',
+            $level !== null && $level <= 8 => 'Introduce yourself and tell me about your hobbies.',
+            $level !== null && $level <= 10 => 'Describe one goal you want to achieve this year and how you will work for it.',
+            default => 'Tell me about yourself and explain one strength that helps you in school.',
+        };
+    }
+
+    protected function sampleAnswerForStudent(?string $firstName): string
+    {
+        $name = trim((string) $firstName);
+
+        if ($name === '') {
+            $name = 'Aarav';
+        }
+
+        return sprintf('My name is %s. I love technology and I enjoy playing cricket in my free time.', $name);
+    }
+
+    /**
+     * @return array<int, array<string, string>>
+     */
+    protected function speakingTools(): array
+    {
+        return [
+            ['title' => 'Grammar Checker', 'subtitle' => 'Fix sentence structure', 'tone' => 'green'],
+            ['title' => 'Vocabulary Builder', 'subtitle' => 'Learn stronger words', 'tone' => 'violet'],
+            ['title' => 'Accent Trainer', 'subtitle' => 'Improve speech rhythm', 'tone' => 'amber'],
+            ['title' => 'IELTS Practice', 'subtitle' => 'Answer cue-card prompts', 'tone' => 'blue'],
+            ['title' => 'Public Speaking', 'subtitle' => 'Build stage confidence', 'tone' => 'pink'],
+            ['title' => 'Pronunciation Analyzer', 'subtitle' => 'Spot unclear sounds', 'tone' => 'cyan'],
+        ];
+    }
+
+    /**
+     * @param array<int, array{title:string,time:string}> $recentChats
+     * @return array<int, array<string, string>>
+     */
+    protected function recentSpeakingSessions(array $recentChats): array
+    {
+        if ($recentChats !== []) {
+            return array_map(fn (array $chat, int $index): array => [
+                'title' => match ($index) {
+                    0 => 'Daily Conversation',
+                    1 => 'AI Debate: Technology vs Books',
+                    2 => 'Interview Practice',
+                    default => 'Vocabulary Test',
+                },
+                'time' => $chat['time'],
+            ], array_slice($recentChats, 0, 4), array_keys(array_slice($recentChats, 0, 4)));
+        }
+
+        return [
+            ['title' => 'Daily Conversation', 'time' => '10:20 AM'],
+            ['title' => 'AI Debate: Technology vs Books', 'time' => 'Yesterday'],
+            ['title' => 'Interview Practice', 'time' => '2 Days Ago'],
+            ['title' => 'Vocabulary Test', 'time' => '3 Days Ago'],
+        ];
     }
 }
