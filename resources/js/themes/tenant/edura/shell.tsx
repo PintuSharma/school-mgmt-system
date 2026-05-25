@@ -72,7 +72,7 @@ export default function EduraThemeShell({
         <div className="min-h-screen overflow-x-hidden bg-[linear-gradient(180deg,#f7fbff_0%,#eef5ff_38%,#f9fcff_100%)] text-[#10213a]">
             <Head title={`${page.name} | ${school.short_name}`} />
 
-            <div className="bg-[#0f2747] text-white">
+            <div className="bg-[linear-gradient(135deg,#0f2747_0%,#165dff_62%,#0e8cff_100%)] text-white">
                 <div className="mx-auto flex max-w-7xl flex-col gap-3 px-3 py-2 text-[11px] font-medium sm:px-5 lg:flex-row lg:items-center lg:justify-between">
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-white/84">
                         {school.phone && (
@@ -120,7 +120,7 @@ export default function EduraThemeShell({
                 </div>
             </div>
 
-            <header className="sticky top-0 z-40 border-b border-[#dce9ff] bg-white/95 backdrop-blur">
+            <header className="sticky top-0 z-40 border-b border-[#dce9ff] bg-[linear-gradient(135deg,rgba(255,255,255,0.95),rgba(239,245,255,0.94),rgba(219,234,254,0.88))] backdrop-blur">
                 <div className="w-full px-3 py-3 sm:px-5">
                     <div className="flex items-center gap-3">
                         <Link
@@ -295,7 +295,7 @@ export default function EduraThemeShell({
             </main>
 
             <footer className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
-                <div className="relative overflow-hidden rounded-[2.1rem] bg-[linear-gradient(135deg,#0f2d54_0%,#165dff_55%,#0e8cff_100%)] px-5 py-5 text-white shadow-[0_30px_80px_-44px_rgba(13,63,145,0.48)] sm:px-6">
+                <div className="relative overflow-hidden rounded-[2.1rem] bg-[linear-gradient(135deg,#0a2342_0%,#165dff_52%,#38bdf8_100%)] px-5 py-5 text-white shadow-[0_30px_80px_-44px_rgba(13,63,145,0.48)] sm:px-6">
                     <div className="absolute inset-x-8 top-[-3.25rem] h-24 rounded-full bg-[linear-gradient(90deg,rgba(255,255,255,0.2),rgba(125,211,252,0.24),rgba(191,219,254,0.2))] blur-3xl motion-safe:animate-pulse" />
 
                     <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">

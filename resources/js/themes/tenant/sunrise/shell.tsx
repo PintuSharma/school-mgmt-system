@@ -16,7 +16,7 @@ export default function SunriseThemeShell(props: TenantThemeLayoutProps) {
                     backgroundImage: `linear-gradient(180deg, #fff9f2 0%, ${palette.surface} 48%, #fff3e7 100%)`,
                 },
                 headerClassName:
-                    'border-[#f1d5bd] bg-[#fffaf3]/94 shadow-sm backdrop-blur-md',
+                    'border-[#f1d5bd] bg-[linear-gradient(135deg,rgba(255,250,243,0.96),rgba(255,237,213,0.94))] shadow-sm backdrop-blur-md',
                 brandMarkClassName: 'rounded-none',
                 brandMarkStyle: {
                     background: `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
@@ -82,7 +82,7 @@ export default function SunriseThemeShell(props: TenantThemeLayoutProps) {
                     'rounded-none border-[#f1d5bd] text-[#7c2d12]',
                 ctaRightClassName: 'bg-[#431407] text-white',
                 footerClassName:
-                    'border-[#f1d5bd] bg-[linear-gradient(135deg,#fff7ed_0%,#ffedd5_56%,#fde6bf_100%)]',
+                    'border-[#f1d5bd] bg-[linear-gradient(135deg,#fff1e2_0%,#fed7aa_56%,#fdba74_100%)]',
                 footerNameClassName: 'font-serif text-[#431407]',
                 footerMetaClassName: 'text-[#7c2d12]',
                 footerLinksClassName: 'justify-start lg:justify-end',

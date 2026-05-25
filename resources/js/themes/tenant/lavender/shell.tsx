@@ -70,7 +70,7 @@ export default function LavenderThemeShell({
             </div>
 
             <div className="relative mx-auto w-full max-w-7xl px-3 pt-5 sm:px-5 sm:pt-7">
-                <div className="relative overflow-hidden rounded-[2.7rem] border border-white/45 bg-[linear-gradient(135deg,rgba(255,255,255,0.94),rgba(246,248,255,0.9))] shadow-[0_38px_110px_-56px_rgba(19,15,72,0.72)] backdrop-blur-2xl motion-safe:animate-in motion-safe:duration-700 motion-safe:fade-in">
+                <div className="relative overflow-hidden rounded-[2.7rem] border border-white/45 bg-[linear-gradient(135deg,rgba(255,255,255,0.9),rgba(237,233,254,0.86),rgba(243,232,255,0.84))] shadow-[0_38px_110px_-56px_rgba(19,15,72,0.72)] backdrop-blur-2xl motion-safe:animate-in motion-safe:duration-700 motion-safe:fade-in">
                     <div className="absolute top-[-1rem] left-[18%] h-24 w-24 rounded-[40%_60%_62%_38%/46%_34%_66%_54%] bg-[#dbe1ff]/56" />
                     <div className="absolute top-[17%] right-[14%] h-40 w-40 rounded-full bg-[#e5fff2]/40 blur-2xl" />
                     <div className="absolute right-[-1rem] bottom-[-2rem] h-40 w-40 rounded-[46%_54%_58%_42%/40%_42%_58%_60%] bg-[#dce3ff]/54 blur-xl" />
@@ -428,7 +428,7 @@ export default function LavenderThemeShell({
             </section>
 
             <footer className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
-                <div className="relative overflow-hidden rounded-[2.4rem] border border-white/38 bg-[linear-gradient(135deg,rgba(255,255,255,0.94),rgba(245,248,255,0.86))] px-5 py-5 shadow-[0_32px_78px_-46px_rgba(18,15,66,0.72)] backdrop-blur-xl sm:px-6">
+                <div className="relative overflow-hidden rounded-[2.4rem] border border-white/38 bg-[linear-gradient(135deg,rgba(243,232,255,0.9),rgba(224,231,255,0.88),rgba(255,228,230,0.82))] px-5 py-5 shadow-[0_32px_78px_-46px_rgba(18,15,66,0.72)] backdrop-blur-xl sm:px-6">
                     <div className="absolute inset-x-8 top-[-3.25rem] h-24 rounded-full bg-[linear-gradient(90deg,rgba(111,103,246,0.38),rgba(154,150,255,0.34),rgba(255,179,214,0.34))] blur-3xl motion-safe:animate-pulse" />
 
                     <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">

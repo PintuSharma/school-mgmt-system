@@ -15,7 +15,7 @@ export default function ForestThemeShell(props: TenantThemeLayoutProps) {
                     backgroundImage: `radial-gradient(circle at 12% 12%, rgba(22,101,52,0.18), transparent 20%), radial-gradient(circle at 88% 8%, rgba(14,165,233,0.18), transparent 22%), linear-gradient(180deg, #f7fff8 0%, ${palette.surface} 48%, #effaf4 100%)`,
                 },
                 headerClassName:
-                    'border-emerald-950/10 bg-emerald-950/85 text-white backdrop-blur-xl',
+                    'border-emerald-950/10 bg-[linear-gradient(135deg,rgba(2,44,34,0.92),rgba(6,95,70,0.88),rgba(15,118,110,0.82))] text-white backdrop-blur-xl',
                 brandMarkClassName: 'rounded-3xl ring-1 ring-white/20',
                 brandMarkStyle: {
                     background: `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
@@ -58,7 +58,7 @@ export default function ForestThemeShell(props: TenantThemeLayoutProps) {
                 ctaLeftClassName: 'bg-white/92 backdrop-blur',
                 ctaRightClassName: 'relative overflow-hidden',
                 footerClassName:
-                    'border-emerald-900/20 bg-[linear-gradient(135deg,#022c22_0%,#065f46_58%,#0f766e_100%)] text-white backdrop-blur-xl',
+                    'border-emerald-900/20 bg-[linear-gradient(135deg,#021f18_0%,#064e3b_56%,#0f766e_100%)] text-white backdrop-blur-xl',
                 footerNameClassName: 'text-white',
                 footerMetaClassName: 'text-emerald-100/75',
                 footerLinksClassName: 'justify-start lg:justify-end',

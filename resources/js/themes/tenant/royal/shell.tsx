@@ -15,7 +15,7 @@ export default function RoyalThemeShell(props: TenantThemeLayoutProps) {
                     backgroundImage: `radial-gradient(circle at 20% 12%, rgba(29,78,216,0.2), transparent 20%), radial-gradient(circle at 82% 10%, rgba(124,58,237,0.2), transparent 20%), linear-gradient(180deg, #f8fbff 0%, ${palette.surface} 52%, #eef4ff 100%)`,
                 },
                 headerClassName:
-                    'border-white/55 bg-white/45 shadow-[0_16px_40px_rgba(59,130,246,0.12)] backdrop-blur-2xl',
+                    'border-white/40 bg-[linear-gradient(135deg,rgba(255,255,255,0.42),rgba(219,234,254,0.54),rgba(237,233,254,0.46))] shadow-[0_16px_40px_rgba(59,130,246,0.12)] backdrop-blur-2xl',
                 brandMarkClassName: 'rounded-[1.4rem] ring-1 ring-white/70',
                 brandMarkStyle: {
                     background: `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
@@ -59,7 +59,7 @@ export default function RoyalThemeShell(props: TenantThemeLayoutProps) {
                 ctaLeftClassName: 'bg-white/72 backdrop-blur',
                 ctaRightClassName: 'relative overflow-hidden',
                 footerClassName:
-                    'border-white/30 bg-[linear-gradient(135deg,#0f172a_0%,#1d4ed8_52%,#7c3aed_100%)] backdrop-blur-xl',
+                    'border-white/30 bg-[linear-gradient(135deg,#0b1120_0%,#1e3a8a_44%,#2563eb_68%,#7c3aed_100%)] backdrop-blur-xl',
                 footerNameClassName: 'text-white',
                 footerMetaClassName: 'text-blue-100/72',
                 footerLinksClassName: 'justify-start lg:justify-end',

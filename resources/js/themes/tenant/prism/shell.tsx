@@ -65,7 +65,7 @@ export default function PrismThemeShell({
         >
             <Head title={`${page.name} | ${school.short_name}`} />
 
-            <header className="sticky top-0 z-40 border-b border-white/8 bg-[#000814]/72 backdrop-blur-2xl">
+            <header className="sticky top-0 z-40 border-b border-sky-300/10 bg-[linear-gradient(135deg,rgba(0,8,20,0.88),rgba(3,13,29,0.82),rgba(8,47,73,0.72))] backdrop-blur-2xl">
                 <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
                     <Link
                         href={homeHref}
@@ -104,7 +104,7 @@ export default function PrismThemeShell({
                     </button>
                 </div>
 
-                <div className="border-t border-white/6 bg-black/16">
+                <div className="border-t border-sky-300/10 bg-[linear-gradient(90deg,rgba(2,6,23,0.38),rgba(14,116,144,0.18),rgba(30,41,59,0.3))]">
                     <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
                         <div className="flex items-center gap-2 text-white/76">
                             <Sparkles className="size-4 text-sky-300" />
@@ -169,7 +169,7 @@ export default function PrismThemeShell({
                 )}
             </main>
 
-            <footer className="border-t border-white/8 bg-[#020916]/86">
+            <footer className="border-t border-sky-300/10 bg-[linear-gradient(180deg,rgba(2,9,22,0.92),rgba(3,13,29,0.98))]">
                 <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
                     <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[linear-gradient(135deg,rgba(6,22,45,0.96),rgba(2,9,22,0.92))] px-5 py-5 shadow-[0_30px_90px_-56px_rgba(14,165,233,0.45)] sm:px-6">
                         <div className="absolute inset-x-8 top-[-3.5rem] h-24 rounded-full bg-[linear-gradient(90deg,rgba(56,189,248,0.45),rgba(129,140,248,0.42),rgba(34,211,238,0.4))] blur-3xl motion-safe:animate-pulse" />

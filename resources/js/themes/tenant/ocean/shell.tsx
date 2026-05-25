@@ -14,7 +14,8 @@ export default function OceanThemeShell(props: TenantThemeLayoutProps) {
                 pageStyle: {
                     backgroundImage: `radial-gradient(circle at top left, ${palette.accent}, transparent 22%), linear-gradient(180deg, #ffffff 0%, ${palette.surface} 58%, #ffffff 100%)`,
                 },
-                headerClassName: 'border-white/60 bg-white/80 backdrop-blur-xl',
+                headerClassName:
+                    'border-cyan-100/70 bg-[linear-gradient(135deg,rgba(255,255,255,0.78),rgba(236,254,255,0.92))] backdrop-blur-xl',
                 brandMarkStyle: {
                     background: `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
                 },
@@ -32,7 +33,7 @@ export default function OceanThemeShell(props: TenantThemeLayoutProps) {
                 },
                 ctaRightClassName: 'relative overflow-hidden',
                 footerClassName:
-                    'border-cyan-100/70 bg-[linear-gradient(135deg,rgba(255,255,255,0.84),rgba(236,254,255,0.92))] backdrop-blur-xl',
+                    'border-cyan-100/70 bg-[linear-gradient(135deg,rgba(240,249,255,0.88),rgba(224,242,254,0.96))] backdrop-blur-xl',
                 footerNameClassName: 'text-slate-950',
                 footerMetaClassName: 'text-cyan-900/72',
                 footerLinksClassName: 'justify-start lg:justify-end',
