@@ -1,5 +1,13 @@
 import { Head, Link } from '@inertiajs/react';
-import { GraduationCap, Menu, Sparkles } from 'lucide-react';
+import {
+    ArrowRight,
+    GraduationCap,
+    Mail,
+    MapPin,
+    Menu,
+    Phone,
+    Sparkles,
+} from 'lucide-react';
 import * as React from 'react';
 import {
     translateWebsiteNavLabel,
@@ -25,6 +33,27 @@ export default function PrismThemeShell({
     const [menuOpen, setMenuOpen] = React.useState(false);
     const { language, setLanguage } = useWebsiteLanguage();
     const homeHref = page.nav[0]?.href ?? '/';
+    const contactHref =
+        page.nav.find((item) => item.key === 'Contact')?.href ?? links.login;
+    const admissionsHref =
+        page.nav.find((item) => item.key === 'Admissions')?.href ?? links.login;
+    const footerReach = [
+        {
+            label: translateWebsiteText(language, 'Phone', 'फोन'),
+            value: school.phone,
+            icon: Phone,
+        },
+        {
+            label: translateWebsiteText(language, 'Email', 'ईमेल'),
+            value: school.email,
+            icon: Mail,
+        },
+        {
+            label: translateWebsiteText(language, 'Location', 'स्थान'),
+            value: school.location,
+            icon: MapPin,
+        },
+    ].filter((item) => item.value);
 
     return (
         <div
@@ -142,34 +171,91 @@ export default function PrismThemeShell({
 
             <footer className="border-t border-white/8 bg-[#020916]/86">
                 <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-                    <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-                        <div>
-                            <div className="theme-prism-title text-2xl font-semibold text-white">
-                                {school.name}
+                    <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[linear-gradient(135deg,rgba(6,22,45,0.96),rgba(2,9,22,0.92))] px-5 py-5 shadow-[0_30px_90px_-56px_rgba(14,165,233,0.45)] sm:px-6">
+                        <div className="absolute inset-x-8 top-[-3.5rem] h-24 rounded-full bg-[linear-gradient(90deg,rgba(56,189,248,0.45),rgba(129,140,248,0.42),rgba(34,211,238,0.4))] blur-3xl motion-safe:animate-pulse" />
+
+                        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                            <div>
+                                <div className="flex items-center gap-3">
+                                    <span className="inline-flex size-11 items-center justify-center rounded-2xl border border-white/10 bg-white/6 text-white">
+                                        <GraduationCap className="size-5" />
+                                    </span>
+                                    <div>
+                                        <div className="theme-prism-title text-lg font-semibold text-white sm:text-xl">
+                                            {school.name}
+                                        </div>
+                                        <div className="theme-prism-brand text-[10px] tracking-[0.26em] text-sky-200/52 uppercase">
+                                            {school.board || 'School Website'}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <p className="mt-3 max-w-xl text-sm text-white/60">
+                                    {school.overview ||
+                                        translateWebsiteText(
+                                            language,
+                                            'Cinematic, compact, and built to feel alive.',
+                                            'सिनेमैटिक, कॉम्पैक्ट और जीवंत अनुभव के साथ।',
+                                        )}
+                                </p>
                             </div>
-                            <p className="mt-3 max-w-2xl text-sm leading-7 text-white/56">
-                                {translateWebsiteText(
-                                    language,
-                                    'A cinematic school web experience inspired by modern product storytelling.',
-                                    'आधुनिक प्रस्तुति शैली से प्रेरित एक प्रभावशाली स्कूल वेबसाइट अनुभव।',
-                                )}
-                            </p>
+
+                            <div className="flex flex-wrap gap-2.5">
+                                {page.nav.slice(0, 4).map((item) => (
+                                    <Link
+                                        key={item.key}
+                                        href={item.href}
+                                        className="rounded-full border border-white/10 bg-white/6 px-3 py-2 text-xs text-white/74 transition hover:-translate-y-0.5 hover:bg-white/10 hover:text-white sm:text-sm"
+                                    >
+                                        {translateWebsiteNavLabel(
+                                            language,
+                                            item.key,
+                                        )}
+                                    </Link>
+                                ))}
+                            </div>
                         </div>
-                        <div className="flex flex-wrap gap-2">
-                            {page.nav.slice(0, 6).map((item) => (
+
+                        <div className="relative mt-5 flex flex-col gap-3 border-t border-white/8 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex flex-wrap gap-2.5">
+                                {footerReach.slice(0, 2).map((item) => {
+                                    const Icon = item.icon;
+
+                                    return (
+                                        <span
+                                            key={item.label}
+                                            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/6 px-3 py-2 text-xs text-white/72 sm:text-sm"
+                                        >
+                                            <Icon className="size-3.5" />
+                                            {item.value}
+                                        </span>
+                                    );
+                                })}
+                            </div>
+
+                            <div className="flex flex-wrap gap-2.5">
                                 <Link
-                                    key={item.key}
-                                    href={item.href}
-                                    className={cn(
-                                        'rounded-full border border-white/10 px-4 py-2 text-sm text-white/68 transition hover:bg-white/6 hover:text-white',
-                                    )}
+                                    href={contactHref}
+                                    className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/6 px-4 py-2 text-xs font-medium text-white/82 transition hover:bg-white/10 sm:text-sm"
                                 >
-                                    {translateWebsiteNavLabel(
+                                    {translateWebsiteText(
                                         language,
-                                        item.key,
+                                        'Contact',
+                                        'संपर्क',
                                     )}
                                 </Link>
-                            ))}
+                                <Link
+                                    href={admissionsHref}
+                                    className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#051427] transition hover:bg-sky-50 sm:text-sm"
+                                >
+                                    {translateWebsiteText(
+                                        language,
+                                        'Admissions',
+                                        'प्रवेश',
+                                    )}
+                                    <ArrowRight className="size-4" />
+                                </Link>
+                            </div>
                         </div>
                     </div>
                 </div>

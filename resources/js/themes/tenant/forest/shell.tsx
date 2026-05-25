@@ -57,9 +57,11 @@ export default function ForestThemeShell(props: TenantThemeLayoutProps) {
                     'border-emerald-950/8 bg-emerald-50/80 backdrop-blur',
                 ctaLeftClassName: 'bg-white/92 backdrop-blur',
                 ctaRightClassName: 'relative overflow-hidden',
-                footerClassName: 'border-black/5 bg-emerald-950 text-white',
+                footerClassName:
+                    'border-emerald-900/20 bg-[linear-gradient(135deg,#022c22_0%,#065f46_58%,#0f766e_100%)] text-white backdrop-blur-xl',
                 footerNameClassName: 'text-white',
                 footerMetaClassName: 'text-emerald-100/75',
+                footerLinksClassName: 'justify-start lg:justify-end',
                 footerLinkClassName: 'text-emerald-100/70 hover:text-white',
             }}
         />

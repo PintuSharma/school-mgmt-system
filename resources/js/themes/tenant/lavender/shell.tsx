@@ -7,6 +7,7 @@ import {
     ArrowRight,
     BookOpen,
     Mail,
+    MapPin,
     Menu,
     MessageCircle,
     Phone,
@@ -427,15 +428,14 @@ export default function LavenderThemeShell({
             </section>
 
             <footer className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
-                <div className="relative overflow-hidden rounded-[2.5rem] border border-white/38 bg-[linear-gradient(135deg,rgba(255,255,255,0.94),rgba(245,248,255,0.86))] px-6 py-8 shadow-[0_32px_78px_-46px_rgba(18,15,66,0.72)] backdrop-blur-xl sm:px-8 sm:py-10">
-                    <div className="absolute top-[-3rem] right-[-3rem] h-32 w-32 rounded-full bg-[#dfe6ff]/56 blur-2xl" />
-                    <div className="absolute bottom-[-3rem] left-[-2rem] h-32 w-32 rounded-full bg-[#ffe0ec]/56 blur-2xl" />
+                <div className="relative overflow-hidden rounded-[2.4rem] border border-white/38 bg-[linear-gradient(135deg,rgba(255,255,255,0.94),rgba(245,248,255,0.86))] px-5 py-5 shadow-[0_32px_78px_-46px_rgba(18,15,66,0.72)] backdrop-blur-xl sm:px-6">
+                    <div className="absolute inset-x-8 top-[-3.25rem] h-24 rounded-full bg-[linear-gradient(90deg,rgba(111,103,246,0.38),rgba(154,150,255,0.34),rgba(255,179,214,0.34))] blur-3xl motion-safe:animate-pulse" />
 
-                    <div className="relative z-10 grid gap-8 lg:grid-cols-[1.1fr_0.7fr_0.8fr]">
+                    <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                         <div>
                             <div className="flex items-center gap-3">
                                 <span
-                                    className="inline-flex size-12 items-center justify-center rounded-[1rem] text-white shadow-[0_22px_44px_-24px_rgba(73,63,174,0.74)]"
+                                    className="inline-flex size-11 items-center justify-center rounded-[1rem] text-white shadow-[0_22px_44px_-24px_rgba(73,63,174,0.74)]"
                                     style={{
                                         background: `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
                                     }}
@@ -443,81 +443,63 @@ export default function LavenderThemeShell({
                                     <BookOpen className="size-5" />
                                 </span>
                                 <div>
-                                    <div className="text-lg font-black text-[#6c64ef] uppercase">
+                                    <div className="text-base font-black text-[#6c64ef] uppercase sm:text-lg">
                                         {brandLines[0]}
                                     </div>
-                                    <div className="text-lg font-black text-[#2f2b47] uppercase">
+                                    <div className="text-base font-black text-[#2f2b47] uppercase sm:text-lg">
                                         {brandLines[1]}
                                     </div>
                                 </div>
                             </div>
 
-                            <p className="mt-5 max-w-md text-sm leading-7 text-[#686487]">
+                            <p className="mt-3 max-w-xl text-sm text-[#686487]">
                                 {school.overview}
                             </p>
-
-                            <div className="mt-6 flex flex-wrap gap-3">
-                                <a
-                                    href={toTelHref(school.phone)}
-                                    className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-[#6f67f6] shadow-sm"
-                                >
-                                    <Phone className="size-4" />
-                                    {school.phone}
-                                </a>
-                                <a
-                                    href={`mailto:${school.email}`}
-                                    className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-[#6f67f6] shadow-sm"
-                                >
-                                    <Mail className="size-4" />
-                                    {school.email}
-                                </a>
-                            </div>
                         </div>
 
-                        <div>
-                            <div className="text-xs font-semibold tracking-[0.22em] text-[#7b76a6] uppercase">
-                                Quick Links
-                            </div>
-                            <div className="mt-5 grid gap-3">
-                                {page.nav.slice(0, 5).map((item) => (
-                                    <Link
-                                        key={item.key}
-                                        href={item.href}
-                                        className="rounded-full bg-white px-4 py-2.5 text-sm font-medium text-[#4f4a72] shadow-sm transition hover:text-[#6f67f6]"
-                                    >
-                                        {item.label}
-                                    </Link>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div>
-                            <div className="text-xs font-semibold tracking-[0.22em] text-[#7b76a6] uppercase">
-                                Footer Notes
-                            </div>
-                            <div className="mt-5 rounded-[1.8rem] bg-[linear-gradient(135deg,rgba(111,103,246,1),rgba(154,150,255,1))] p-5 text-white shadow-[0_24px_50px_-30px_rgba(55,47,160,0.7)]">
-                                <div className="text-lg font-semibold">
-                                    Built to feel like a modern landing page.
-                                </div>
-                                <p className="mt-3 text-sm leading-6 text-white/84">
-                                    Soft cards, rounded navigation, framed hero
-                                    visuals, and a footer that keeps the same
-                                    design language all the way down.
-                                </p>
+                        <div className="flex flex-wrap gap-2.5">
+                            {page.nav.slice(0, 4).map((item) => (
                                 <Link
-                                    href={contactHref}
-                                    className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-white"
+                                    key={item.key}
+                                    href={item.href}
+                                    className="rounded-full border border-white/70 bg-white/92 px-3 py-2 text-xs font-medium text-[#4f4a72] shadow-sm transition hover:-translate-y-0.5 hover:text-[#6f67f6] sm:text-sm"
                                 >
-                                    Contact school
-                                    <ArrowRight className="size-4" />
+                                    {item.label}
                                 </Link>
-                            </div>
+                            ))}
                         </div>
                     </div>
 
-                    <div className="relative z-10 mt-8 flex flex-col gap-3 border-t border-[#e9e6ff] pt-5 text-sm text-[#7d79a0] sm:flex-row sm:items-center sm:justify-between">
-                        <div>{school.name}</div>
-                        <div>{school.board}</div>
+                    <div className="relative z-10 mt-5 flex flex-col gap-3 border-t border-[#e9e6ff] pt-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex flex-wrap gap-2.5">
+                            <a
+                                href={toTelHref(school.phone)}
+                                className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2 text-xs font-medium text-[#6f67f6] shadow-sm sm:text-sm"
+                            >
+                                <Phone className="size-4" />
+                                {school.phone}
+                            </a>
+                            <span className="inline-flex items-center gap-2 rounded-full bg-[#f8f7ff] px-3 py-2 text-xs font-medium text-[#5c5790] sm:text-sm">
+                                <MapPin className="size-4" />
+                                {school.location}
+                            </span>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2.5">
+                            <Link
+                                href={contactHref}
+                                className="inline-flex items-center justify-center rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#5f59a0] shadow-sm sm:text-sm"
+                            >
+                                Contact
+                            </Link>
+                            <Link
+                                href={admissionsHref}
+                                className="inline-flex items-center justify-center gap-2 rounded-full bg-[linear-gradient(135deg,rgba(111,103,246,1),rgba(154,150,255,1))] px-4 py-2 text-xs font-semibold text-white shadow-[0_18px_34px_-22px_rgba(55,47,160,0.74)] sm:text-sm"
+                            >
+                                Admissions
+                                <ArrowRight className="size-4" />
+                            </Link>
+                        </div>
                     </div>
                 </div>
             </footer>

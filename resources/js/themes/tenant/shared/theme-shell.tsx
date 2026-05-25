@@ -1,6 +1,14 @@
 import { cn } from '@/lib/utils';
 import { Head, Link } from '@inertiajs/react';
-import { ArrowRight, GraduationCap, Menu, Phone } from 'lucide-react';
+import {
+    ArrowRight,
+    Clock3,
+    GraduationCap,
+    Mail,
+    MapPin,
+    Menu,
+    Phone,
+} from 'lucide-react';
 import * as React from 'react';
 import {
     translateEnterPortalLabel,
@@ -106,6 +114,58 @@ export default function ThemeShell({
         page.nav.find((item) => item.key === 'Contact')?.href ?? links.login;
     const admissionsHref =
         page.nav.find((item) => item.key === 'Admissions')?.href ?? links.login;
+    const officeHours =
+        Object.entries(sections.contact_hours).find(
+            ([, value]) => value,
+        )?.[1] ??
+        translateWebsiteText(
+            language,
+            'Mon - Sat, 8 AM to 3 PM',
+            'सोम - शनि, सुबह 8 से दोपहर 3 बजे',
+        );
+    const footerSummary = getFooterSummary(
+        school.overview,
+        school.slogan,
+        sections.highlights,
+        language,
+    );
+    const footerPills = [
+        school.board,
+        school.established
+            ? translateWebsiteText(
+                  language,
+                  `Since ${school.established}`,
+                  `${school.established} से`,
+              )
+            : '',
+        school.plan_label || '',
+    ].filter(Boolean);
+    const footerReachItems = [
+        {
+            label: translateWebsiteText(language, 'Phone', 'फोन'),
+            value: school.phone,
+            icon: Phone,
+        },
+        {
+            label: translateWebsiteText(language, 'Email', 'ईमेल'),
+            value: school.email,
+            icon: Mail,
+        },
+        {
+            label: translateWebsiteText(
+                language,
+                'Office Hours',
+                'कार्यालय समय',
+            ),
+            value: officeHours,
+            icon: Clock3,
+        },
+        {
+            label: translateWebsiteText(language, 'Location', 'स्थान'),
+            value: school.location,
+            icon: MapPin,
+        },
+    ].filter((item) => item.value);
 
     return (
         <div
@@ -913,47 +973,156 @@ export default function ThemeShell({
                     config?.footerClassName,
                 )}
             >
-                <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-3 py-6 text-sm sm:px-5 sm:py-8 md:flex-row md:items-center md:justify-between">
-                    <div>
+                <div className="mx-auto w-full max-w-7xl px-3 py-8 sm:px-5 sm:py-10">
+                    <div className="relative overflow-hidden rounded-[2rem] border border-current/10 bg-white/70 px-4 py-5 shadow-[0_24px_70px_-42px_rgba(15,23,42,0.35)] backdrop-blur-xl sm:px-6">
                         <div
-                            className={cn(
-                                'font-semibold text-slate-900',
-                                config?.footerNameClassName,
-                            )}
-                        >
-                            {school.name}
-                        </div>
-                        <div
-                            className={cn(
-                                'text-xs text-slate-600 sm:text-sm',
-                                config?.footerMetaClassName,
-                            )}
-                        >
-                            {school.board}
-                        </div>
-                    </div>
-                    <div
-                        className={cn(
-                            'flex flex-wrap gap-3 sm:gap-4',
-                            config?.footerLinksClassName,
-                        )}
-                    >
-                        {page.nav.map((item) => (
-                            <Link
-                                key={item.key}
-                                href={item.href}
+                            className="absolute inset-x-10 top-[-3.5rem] h-24 rounded-full opacity-70 blur-3xl motion-safe:animate-pulse"
+                            style={{
+                                background: `linear-gradient(90deg, ${school.theme.primary}, ${school.theme.secondary}, ${school.theme.accent})`,
+                            }}
+                        />
+                        <div className="absolute right-0 bottom-0 h-20 w-20 rounded-full bg-white/30 blur-2xl" />
+
+                        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                            <div className="min-w-0">
+                                <div className="flex items-center gap-3">
+                                    <span
+                                        className="inline-flex size-11 flex-shrink-0 items-center justify-center overflow-hidden rounded-2xl text-white shadow-lg ring-1 ring-white/40"
+                                        style={{
+                                            background: `linear-gradient(135deg, ${school.theme.primary}, ${school.theme.secondary})`,
+                                        }}
+                                    >
+                                        {school.logo_url ? (
+                                            <img
+                                                src={school.logo_url}
+                                                alt={school.short_name}
+                                                className="h-full w-full bg-white object-contain p-1.5"
+                                            />
+                                        ) : (
+                                            <GraduationCap className="size-5" />
+                                        )}
+                                    </span>
+                                    <div className="min-w-0">
+                                        <div
+                                            className={cn(
+                                                'truncate text-base font-semibold text-slate-900 sm:text-lg',
+                                                config?.footerNameClassName,
+                                            )}
+                                        >
+                                            {school.name}
+                                        </div>
+                                        <div
+                                            className={cn(
+                                                'truncate text-xs text-slate-600 sm:text-sm',
+                                                config?.footerMetaClassName,
+                                            )}
+                                        >
+                                            {footerPills[0] || school.board}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <p
+                                    className={cn(
+                                        'mt-3 max-w-xl text-sm text-slate-600',
+                                        config?.footerMetaClassName,
+                                    )}
+                                >
+                                    {footerSummary}
+                                </p>
+                            </div>
+
+                            <div
                                 className={cn(
-                                    'text-xs break-words text-slate-600 hover:text-slate-950 sm:text-sm',
-                                    config?.footerLinkClassName,
+                                    'flex flex-wrap gap-2.5',
+                                    config?.footerLinksClassName,
                                 )}
                             >
-                                {translateWebsiteNavLabel(language, item.key)}
-                            </Link>
-                        ))}
+                                {page.nav.slice(0, 5).map((item) => (
+                                    <Link
+                                        key={item.key}
+                                        href={item.href}
+                                        className={cn(
+                                            'rounded-full border border-current/10 bg-white/72 px-3 py-2 text-xs font-medium text-slate-700 transition hover:-translate-y-0.5 hover:bg-white hover:text-slate-950 sm:text-sm',
+                                            config?.footerLinkClassName,
+                                        )}
+                                    >
+                                        {translateWebsiteNavLabel(
+                                            language,
+                                            item.key,
+                                        )}
+                                    </Link>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="relative mt-5 flex flex-col gap-3 border-t border-current/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex flex-wrap gap-2.5">
+                                {footerReachItems.slice(0, 2).map((item) => {
+                                    const Icon = item.icon;
+
+                                    return (
+                                        <span
+                                            key={item.label}
+                                            className="inline-flex items-center gap-2 rounded-full border border-current/10 bg-black/5 px-3 py-2 text-xs text-slate-700 sm:text-sm"
+                                        >
+                                            <Icon className="size-3.5" />
+                                            {item.value}
+                                        </span>
+                                    );
+                                })}
+                            </div>
+
+                            <div className="flex flex-wrap gap-2.5">
+                                <Link
+                                    href={contactHref}
+                                    className="inline-flex items-center gap-2 rounded-full border border-current/10 bg-black/5 px-4 py-2 text-xs font-medium text-slate-700 transition hover:bg-black/10 sm:text-sm"
+                                >
+                                    {translateWebsiteText(
+                                        language,
+                                        'Contact',
+                                        'संपर्क',
+                                    )}
+                                </Link>
+                                <Link
+                                    href={admissionsHref}
+                                    className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-white shadow-lg sm:text-sm"
+                                    style={{
+                                        background: `linear-gradient(135deg, ${school.theme.primary}, ${school.theme.secondary})`,
+                                    }}
+                                >
+                                    {translateWebsiteText(
+                                        language,
+                                        'Admissions',
+                                        'प्रवेश',
+                                    )}
+                                    <ArrowRight className="size-4" />
+                                </Link>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </footer>
         </div>
+    );
+}
+
+function getFooterSummary(
+    overview: string,
+    slogan: string,
+    highlights: string[],
+    language: 'en' | 'hi',
+) {
+    const summary = overview || slogan || highlights[0];
+
+    if (summary) {
+        return summary;
+    }
+
+    return translateWebsiteText(
+        language,
+        'A welcoming school website designed to help families explore academics, admissions, and campus life with ease.',
+        'एक आकर्षक स्कूल वेबसाइट जो परिवारों को शैक्षणिक जानकारी, प्रवेश और परिसर जीवन को आसानी से समझने में मदद करती है।',
     );
 }
 
@@ -1043,7 +1212,8 @@ function DefaultThemeNavigation({
                             href={item.href}
                             className={cn(
                                 'rounded-full px-2 py-1.5 text-xs whitespace-nowrap transition sm:text-sm',
-                                language === 'hi' && 'px-3 py-2 text-sm sm:text-base',
+                                language === 'hi' &&
+                                    'px-3 py-2 text-sm sm:text-base',
                                 isActive
                                     ? 'bg-slate-100 font-semibold text-slate-950'
                                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950',

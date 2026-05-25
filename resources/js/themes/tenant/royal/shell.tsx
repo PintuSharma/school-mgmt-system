@@ -54,13 +54,15 @@ export default function RoyalThemeShell(props: TenantThemeLayoutProps) {
                 heroInfoBodyClassName: 'backdrop-blur',
                 announcementCardClassName:
                     'border-white/70 bg-white/72 backdrop-blur',
-                ctaCardClassName: 'border border-white/60 bg-white/52 backdrop-blur-2xl',
+                ctaCardClassName:
+                    'border border-white/60 bg-white/52 backdrop-blur-2xl',
                 ctaLeftClassName: 'bg-white/72 backdrop-blur',
                 ctaRightClassName: 'relative overflow-hidden',
                 footerClassName:
-                    'border-white/40 bg-[linear-gradient(135deg,#172554_0%,#1d4ed8_52%,#7c3aed_100%)] backdrop-blur',
+                    'border-white/30 bg-[linear-gradient(135deg,#0f172a_0%,#1d4ed8_52%,#7c3aed_100%)] backdrop-blur-xl',
                 footerNameClassName: 'text-white',
                 footerMetaClassName: 'text-blue-100/72',
+                footerLinksClassName: 'justify-start lg:justify-end',
                 footerLinkClassName: 'text-blue-100/72 hover:text-white',
             }}
         />

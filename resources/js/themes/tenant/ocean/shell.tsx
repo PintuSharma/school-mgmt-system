@@ -31,7 +31,12 @@ export default function OceanThemeShell(props: TenantThemeLayoutProps) {
                     background: `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
                 },
                 ctaRightClassName: 'relative overflow-hidden',
-                footerClassName: 'border-black/5 bg-white/85 backdrop-blur',
+                footerClassName:
+                    'border-cyan-100/70 bg-[linear-gradient(135deg,rgba(255,255,255,0.84),rgba(236,254,255,0.92))] backdrop-blur-xl',
+                footerNameClassName: 'text-slate-950',
+                footerMetaClassName: 'text-cyan-900/72',
+                footerLinksClassName: 'justify-start lg:justify-end',
+                footerLinkClassName: 'text-cyan-900/78 hover:text-slate-950',
             }}
         />
     );

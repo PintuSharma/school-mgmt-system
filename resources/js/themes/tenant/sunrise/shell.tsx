@@ -27,7 +27,8 @@ export default function SunriseThemeShell(props: TenantThemeLayoutProps) {
                 navLinkClassName:
                     'border-b-2 border-transparent pb-1 text-[#7c2d12] hover:border-[#d97706] hover:text-[#431407]',
                 navLinkActiveClassName: 'border-[#d97706] text-[#431407]',
-                languageGroupClassName: 'rounded-none border-[#f1d5bd] bg-[#fff7ed]',
+                languageGroupClassName:
+                    'rounded-none border-[#f1d5bd] bg-[#fff7ed]',
                 languageButtonClassName: 'rounded-none text-[#7c2d12]',
                 languageButtonActiveClassName: 'bg-[#431407] text-white',
                 portalButtonClassName:
@@ -80,9 +81,11 @@ export default function SunriseThemeShell(props: TenantThemeLayoutProps) {
                 ctaSecondaryButtonClassName:
                     'rounded-none border-[#f1d5bd] text-[#7c2d12]',
                 ctaRightClassName: 'bg-[#431407] text-white',
-                footerClassName: 'border-[#f1d5bd] bg-[#fff7ed]',
+                footerClassName:
+                    'border-[#f1d5bd] bg-[linear-gradient(135deg,#fff7ed_0%,#ffedd5_56%,#fde6bf_100%)]',
                 footerNameClassName: 'font-serif text-[#431407]',
                 footerMetaClassName: 'text-[#7c2d12]',
+                footerLinksClassName: 'justify-start lg:justify-end',
                 footerLinkClassName:
                     'text-[#7c2d12] hover:text-[#431407] uppercase tracking-[0.12em]',
             }}

@@ -63,9 +63,11 @@ export default function RoseThemeShell(props: TenantThemeLayoutProps) {
                 ctaCardClassName: 'shadow-[0_22px_50px_rgba(190,24,93,0.08)]',
                 ctaLeftClassName: 'bg-white',
                 ctaRightClassName: 'relative overflow-hidden',
-                footerClassName: 'border-rose-100 bg-white/86',
+                footerClassName:
+                    'border-rose-100/90 bg-[linear-gradient(135deg,rgba(255,255,255,0.88),rgba(255,241,245,0.94))] backdrop-blur-xl',
                 footerNameClassName: 'text-rose-950',
                 footerMetaClassName: 'text-rose-800/70',
+                footerLinksClassName: 'justify-start lg:justify-end',
                 footerLinkClassName: 'text-rose-800/70 hover:text-rose-950',
             }}
         />
