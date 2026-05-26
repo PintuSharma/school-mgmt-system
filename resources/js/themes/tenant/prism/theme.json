@@ -1,15 +1,15 @@
 {
     "key": "prism",
-    "name": "Prism 3D",
-    "description": "A free 3D school theme with cinematic gradients, modern typography, layered glassmorphism, and polished admissions-first storytelling.",
-    "access": "free",
-    "unlock_mode": "free",
-    "payment_product_code": null,
+    "name": "Prism Studio",
+    "description": "A paid premium school theme with deep violet gradients, editorial framing, glowing UI accents, and polished admissions-first storytelling.",
+    "access": "paid",
+    "unlock_mode": "product",
+    "payment_product_code": "website-theme-prism-3d",
     "palette": {
-        "primary": "#07111f",
-        "secondary": "#38bdf8",
-        "accent": "#fb7185",
-        "surface": "#f3f8ff",
-        "ink": "#081120"
+        "primary": "#2f0a78",
+        "secondary": "#8b5cf6",
+        "accent": "#f59e0b",
+        "surface": "#f7f1ff",
+        "ink": "#1b1230"
     }
 }

@@ -10,6 +10,7 @@ test('school theme catalog loads tenant themes from theme folders', function () 
         'sunrise',
         'forest',
         'royal',
+        'prism',
         'lavender',
         'edura',
         'rose',
@@ -44,6 +45,18 @@ test('school theme catalog loads tenant themes from theme folders', function () 
     expect(SchoolThemeCatalog::paymentProductCode('edura'))
         ->toBe('website-theme-edura');
 
+    expect($themes['prism'])->toMatchArray([
+        'key' => 'prism',
+        'access' => 'paid',
+        'unlock_mode' => 'product',
+        'payment_product_code' => 'website-theme-prism-3d',
+    ]);
+
+    expect(SchoolThemeCatalog::requiresPaidPlan('prism'))->toBeFalse();
+    expect(SchoolThemeCatalog::requiresSeparatePurchase('prism'))->toBeTrue();
+    expect(SchoolThemeCatalog::paymentProductCode('prism'))
+        ->toBe('website-theme-prism-3d');
+
     expect($themes['royal']['description'])->not->toBe('');
 
     expect(SchoolThemeCatalog::labels())->toMatchArray([
@@ -51,6 +64,7 @@ test('school theme catalog loads tenant themes from theme folders', function () 
         'sunrise' => 'Sunrise Editorial (Free)',
         'forest' => 'Forest Horizon (Free)',
         'royal' => 'Royal Glass (Free)',
+        'prism' => 'Prism Studio (Paid)',
         'lavender' => 'Lavender Learn (Paid)',
         'edura' => 'Edura Academy (Paid)',
         'rose' => 'Rose Spotlight (Free)',

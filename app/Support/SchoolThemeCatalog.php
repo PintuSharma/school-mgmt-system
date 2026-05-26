@@ -293,6 +293,7 @@ class SchoolThemeCatalog
             'sunrise',
             'forest',
             'royal',
+            'prism',
             'lavender',
             'edura',
             'rose',

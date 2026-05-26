@@ -9,23 +9,23 @@ export default function PrismThemePreview(props: TenantThemePreviewProps) {
                 buttonClassName: 'rounded-5 overflow-hidden',
                 buttonStyle: {
                     background:
-                        'linear-gradient(180deg, rgba(4,12,27,0.98), rgba(13,30,58,0.96))',
+                        'linear-gradient(180deg, rgba(39,8,90,0.98), rgba(68,22,130,0.96))',
                 },
                 chromeStyle: {
                     background:
-                        'radial-gradient(circle at top right, rgba(251,113,133,0.24), transparent 18%), radial-gradient(circle at left, rgba(56,189,248,0.22), transparent 20%)',
+                        'radial-gradient(circle at top right, rgba(245,158,11,0.28), transparent 18%), radial-gradient(circle at left, rgba(168,85,247,0.24), transparent 20%)',
                 },
                 heroStyle: {
                     background:
-                        'linear-gradient(180deg, rgba(56,189,248,0.22), rgba(191,219,254,0.86) 58%, rgba(255,255,255,0.96))',
+                        'linear-gradient(180deg, rgba(139,92,246,0.26), rgba(237,224,255,0.88) 58%, rgba(255,255,255,0.96))',
                 },
                 panelStyle: {
-                    boxShadow: '0 26px 52px -30px rgba(8,17,32,0.62)',
+                    boxShadow: '0 26px 52px -30px rgba(47,10,120,0.58)',
                 },
                 footerStyle: { paddingTop: 0 },
                 activeRingStyle: {
                     boxShadow:
-                        '0 0 0 2px #38bdf8, 0 28px 58px -28px rgba(251,113,133,0.55)',
+                        '0 0 0 2px #8b5cf6, 0 28px 58px -28px rgba(245,158,11,0.45)',
                 },
             }}
         />

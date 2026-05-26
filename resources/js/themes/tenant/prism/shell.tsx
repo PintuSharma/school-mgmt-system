@@ -14,7 +14,6 @@ import {
     translateWebsiteText,
 } from '@/components/school/tenant-website-copy';
 import { useWebsiteLanguage } from '@/components/school/website-language';
-import { cn } from '@/lib/utils';
 import type { TenantThemeLayoutProps } from '../types';
 import Navigation from './navigation';
 
@@ -23,6 +22,7 @@ export default function PrismThemeShell({
     authenticated,
     links,
     school,
+    sections,
     page,
     eyebrow,
     title,
@@ -37,6 +37,24 @@ export default function PrismThemeShell({
         page.nav.find((item) => item.key === 'Contact')?.href ?? links.login;
     const admissionsHref =
         page.nav.find((item) => item.key === 'Admissions')?.href ?? links.login;
+    const marqueeItems = [
+        ...sections.announcements,
+        school.admission_note,
+        school.board,
+        school.overview,
+    ]
+        .filter((item): item is string => Boolean(item && item.trim()))
+        .slice(0, 6);
+    const marqueeContent =
+        marqueeItems.length > 0
+            ? marqueeItems
+            : [
+                  translateWebsiteText(
+                      language,
+                      'Admissions, academics, and campus updates all live here.',
+                      'प्रवेश, शिक्षाविद् और कैंपस अपडेट यहीं मिलते हैं।',
+                  ),
+              ];
     const footerReach = [
         {
             label: translateWebsiteText(language, 'Phone', 'फोन'),
@@ -57,16 +75,23 @@ export default function PrismThemeShell({
 
     return (
         <div
-            className="theme-prism-3d min-h-screen overflow-x-hidden bg-[#000814] text-slate-900"
+            className="theme-prism-3d min-h-screen overflow-x-hidden bg-[#1b0740] text-slate-900"
             style={{
                 backgroundImage:
-                    'radial-gradient(circle at 50% -8%, rgba(56,189,248,0.18), transparent 26%), radial-gradient(circle at 82% 24%, rgba(129,140,248,0.12), transparent 20%), linear-gradient(180deg, #000814 0%, #030d1d 26%, #06162d 54%, #edf5ff 100%)',
+                    'linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px), radial-gradient(circle at 50% -8%, rgba(173,110,255,0.28), transparent 26%), radial-gradient(circle at 80% 18%, rgba(245,158,11,0.16), transparent 18%), linear-gradient(180deg, #2b0b68 0%, #3a1182 24%, #2b0b68 50%, #f7f1ff 100%)',
+                backgroundSize: '220px 220px, 220px 220px, auto, auto, auto',
             }}
         >
             <Head title={`${page.name} | ${school.short_name}`} />
+            <style>{`
+                @keyframes prism-marquee {
+                    0% { transform: translate3d(0, 0, 0); }
+                    100% { transform: translate3d(-50%, 0, 0); }
+                }
+            `}</style>
 
-            <header className="sticky top-0 z-40 border-b border-sky-300/10 bg-[linear-gradient(135deg,rgba(0,8,20,0.88),rgba(3,13,29,0.82),rgba(8,47,73,0.72))] backdrop-blur-2xl">
-                <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+            <header className="sticky top-0 z-40 border-b border-white/10 bg-[linear-gradient(135deg,rgba(3,3,5,0.96),rgba(14,14,18,0.92),rgba(26,26,34,0.88))] backdrop-blur-2xl">
+                <div className="mx-auto flex max-w-[88rem] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
                     <Link
                         href={homeHref}
                         className="flex min-w-0 items-center gap-3 text-white"
@@ -76,7 +101,7 @@ export default function PrismThemeShell({
                         </span>
                         <span className="min-w-0">
                             <span className="theme-prism-brand block text-[10px] tracking-[0.28em] text-white/48">
-                                Prism
+                                Prism Studio
                             </span>
                             <span className="theme-prism-title block truncate text-sm font-semibold text-white">
                                 {school.short_name}
@@ -84,7 +109,7 @@ export default function PrismThemeShell({
                         </span>
                     </Link>
 
-                    <div className="hidden items-center gap-6 xl:flex">
+                    <div className="hidden items-center gap-3 lg:flex">
                         <Navigation
                             page={page}
                             authenticated={authenticated}
@@ -97,29 +122,48 @@ export default function PrismThemeShell({
 
                     <button
                         type="button"
-                        className="rounded-full border border-white/10 bg-white/6 p-2 text-white xl:hidden"
+                        className="rounded-full border border-white/10 bg-white/6 p-2 text-white lg:hidden"
                         onClick={() => setMenuOpen((value) => !value)}
                     >
                         <Menu className="size-5" />
                     </button>
                 </div>
 
-                <div className="border-t border-sky-300/10 bg-[linear-gradient(90deg,rgba(2,6,23,0.38),rgba(14,116,144,0.18),rgba(30,41,59,0.3))]">
-                    <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-                        <div className="flex items-center gap-2 text-white/76">
-                            <Sparkles className="size-4 text-sky-300" />
+                <div className="border-t border-white/10 bg-[linear-gradient(90deg,rgba(8,8,12,0.84),rgba(38,18,74,0.48),rgba(245,158,11,0.16))]">
+                    <div className="mx-auto flex max-w-[88rem] items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
+                        <div className="flex shrink-0 items-center gap-2 text-white/76">
+                            <Sparkles className="size-4 text-amber-300" />
                             <span className="theme-prism-brand text-[10px] tracking-[0.24em]">
                                 {eyebrow ?? 'School Website'}
                             </span>
                         </div>
-                        <div className="hidden text-sm text-white/52 md:block">
-                            {school.board}
+
+                        <div className="relative min-w-0 flex-1 overflow-hidden">
+                            <div
+                                className="flex w-max min-w-full items-center gap-8 pr-8 text-sm text-white/68 motion-safe:[animation:prism-marquee_28s_linear_infinite]"
+                                style={{
+                                    animation:
+                                        'prism-marquee 28s linear infinite',
+                                }}
+                            >
+                                {[...marqueeContent, ...marqueeContent].map(
+                                    (item, index) => (
+                                        <span
+                                            key={`${item}-${index}`}
+                                            className="inline-flex items-center gap-8 whitespace-nowrap"
+                                        >
+                                            <span>{item}</span>
+                                            <span className="h-1.5 w-1.5 rounded-full bg-amber-300/70" />
+                                        </span>
+                                    ),
+                                )}
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 {menuOpen ? (
-                    <div className="mx-auto max-w-7xl px-4 pb-4 sm:px-6 lg:px-8 xl:hidden">
+                    <div className="mx-auto max-w-[88rem] px-4 pb-4 sm:px-6 lg:hidden lg:px-8">
                         <Navigation
                             page={page}
                             authenticated={authenticated}
@@ -169,10 +213,10 @@ export default function PrismThemeShell({
                 )}
             </main>
 
-            <footer className="border-t border-sky-300/10 bg-[linear-gradient(180deg,rgba(2,9,22,0.92),rgba(3,13,29,0.98))]">
+            <footer className="border-t border-white/10 bg-[linear-gradient(180deg,rgba(4,4,6,0.98),rgba(12,12,16,1))]">
                 <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-                    <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[linear-gradient(135deg,rgba(6,22,45,0.96),rgba(2,9,22,0.92))] px-5 py-5 shadow-[0_30px_90px_-56px_rgba(14,165,233,0.45)] sm:px-6">
-                        <div className="absolute inset-x-8 top-[-3.5rem] h-24 rounded-full bg-[linear-gradient(90deg,rgba(56,189,248,0.45),rgba(129,140,248,0.42),rgba(34,211,238,0.4))] blur-3xl motion-safe:animate-pulse" />
+                    <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[linear-gradient(135deg,rgba(12,12,16,0.98),rgba(24,24,30,0.96))] px-5 py-5 shadow-[0_30px_90px_-56px_rgba(0,0,0,0.72)] sm:px-6">
+                        <div className="absolute inset-x-8 top-[-3.5rem] h-24 rounded-full bg-[linear-gradient(90deg,rgba(168,85,247,0.5),rgba(192,132,252,0.42),rgba(245,158,11,0.34))] blur-3xl motion-safe:animate-pulse" />
 
                         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                             <div>
@@ -184,7 +228,7 @@ export default function PrismThemeShell({
                                         <div className="theme-prism-title text-lg font-semibold text-white sm:text-xl">
                                             {school.name}
                                         </div>
-                                        <div className="theme-prism-brand text-[10px] tracking-[0.26em] text-sky-200/52 uppercase">
+                                        <div className="theme-prism-brand text-[10px] tracking-[0.26em] text-violet-100/52 uppercase">
                                             {school.board || 'School Website'}
                                         </div>
                                     </div>
@@ -246,7 +290,11 @@ export default function PrismThemeShell({
                                 </Link>
                                 <Link
                                     href={admissionsHref}
-                                    className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#051427] transition hover:bg-sky-50 sm:text-sm"
+                                    className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-[#2a1343] transition hover:brightness-105 sm:text-sm"
+                                    style={{
+                                        background:
+                                            'linear-gradient(135deg, #ffffff 0%, #f3e8ff 56%, #f59e0b 148%)',
+                                    }}
                                 >
                                     {translateWebsiteText(
                                         language,
