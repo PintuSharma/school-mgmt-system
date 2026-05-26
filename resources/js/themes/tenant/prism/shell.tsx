@@ -92,9 +92,38 @@ export default function PrismThemeShell({
 
             <header className="sticky top-0 z-40 border-b border-white/10 bg-[linear-gradient(135deg,rgba(3,3,5,0.96),rgba(14,14,18,0.92),rgba(26,26,34,0.88))] backdrop-blur-2xl">
                 <div className="mx-auto flex max-w-[88rem] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+                    <div className="hidden min-w-0 items-center gap-6 lg:flex">
+                        <Link
+                            href={homeHref}
+                            className="flex min-w-0 items-center gap-3 text-white"
+                        >
+                            <span className="inline-flex size-10 items-center justify-center rounded-full border border-white/10 bg-white/6">
+                                <GraduationCap className="size-5" />
+                            </span>
+                            <span className="min-w-0">
+                                <span className="theme-prism-brand block text-[10px] tracking-[0.28em] text-white/48">
+                                    Prism Studio
+                                </span>
+                                <span className="theme-prism-title block truncate text-sm font-semibold text-white">
+                                    {school.short_name}
+                                </span>
+                            </span>
+                        </Link>
+
+                        <Navigation
+                            page={page}
+                            authenticated={authenticated}
+                            links={links}
+                            school={school}
+                            language={language}
+                            setLanguage={setLanguage}
+                            mode="nav-only"
+                        />
+                    </div>
+
                     <Link
                         href={homeHref}
-                        className="flex min-w-0 items-center gap-3 text-white"
+                        className="flex min-w-0 items-center gap-3 text-white lg:hidden"
                     >
                         <span className="inline-flex size-10 items-center justify-center rounded-full border border-white/10 bg-white/6">
                             <GraduationCap className="size-5" />
@@ -117,6 +146,7 @@ export default function PrismThemeShell({
                             school={school}
                             language={language}
                             setLanguage={setLanguage}
+                            mode="actions-only"
                         />
                     </div>
 
