@@ -213,12 +213,12 @@ export default function PrismThemeShell({
                         <section className="relative overflow-hidden">
                             {heroContent}
                         </section>
-                        <div className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
+                        <div className="mx-auto max-w-[96rem] px-3 pb-12 sm:px-4 lg:px-5">
                             {children}
                         </div>
                     </>
                 ) : hidePageHero ? (
-                    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+                    <div className="mx-auto max-w-[96rem] px-3 py-10 sm:px-4 lg:px-5">
                         {children}
                     </div>
                 ) : (
@@ -236,7 +236,7 @@ export default function PrismThemeShell({
                                 </p>
                             </div>
                         </section>
-                        <div className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
+                        <div className="mx-auto max-w-[96rem] px-3 pb-12 sm:px-4 lg:px-5">
                             {children}
                         </div>
                     </>
