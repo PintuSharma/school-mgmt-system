@@ -25,20 +25,29 @@ class WebsiteSettingsController extends Controller
         return Inertia::render('Tenant/WebsiteSettings/Edit', [
             'settings' => [
                 'name' => $tenant->name ?? $tenant->id,
+                'name_hi' => data_get($tenant->data, 'name_hi', ''),
                 'slogan' => $tenant->slogan ?? '',
+                'slogan_hi' => data_get($tenant->data, 'slogan_hi', ''),
                 'logo_url' => $tenant->logo_url,
                 'board' => $tenant->board ?? '',
+                'board_hi' => data_get($tenant->data, 'board_hi', ''),
                 'address' => $tenant->address ?? $tenant->location ?? '',
+                'location_hi' => data_get($tenant->data, 'location_hi', ''),
                 'latitude' => filled($tenant->latitude) ? (string) $tenant->latitude : '',
                 'longitude' => filled($tenant->longitude) ? (string) $tenant->longitude : '',
                 'principal' => $tenant->principal ?? '',
+                'principal_hi' => data_get($tenant->data, 'principal_hi', ''),
                 'phone' => $tenant->phone ?? '',
                 'email' => $tenant->email ?? '',
                 'established' => $tenant->established ?? '',
                 'overview' => $tenant->overview ?? '',
+                'overview_hi' => data_get($tenant->data, 'overview_hi', ''),
                 'hero_title' => $tenant->hero_title ?? '',
+                'hero_title_hi' => data_get($tenant->data, 'hero_title_hi', ''),
                 'hero_description' => $tenant->hero_description ?? '',
+                'hero_description_hi' => data_get($tenant->data, 'hero_description_hi', ''),
                 'admission_note' => $tenant->admission_note ?? '',
+                'admission_note_hi' => data_get($tenant->data, 'admission_note_hi', ''),
                 'communication' => SchoolCommunicationSettings::forTenant($tenant),
             ],
         ]);
@@ -93,19 +102,27 @@ class WebsiteSettingsController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'slogan' => 'nullable|string|max:255',
+            'slogan_hi' => 'nullable|string|max:255',
             'logo' => 'nullable|file|image|mimes:jpg,jpeg,png,webp|max:5120',
             'board' => 'nullable|string|max:255',
+            'board_hi' => 'nullable|string|max:255',
             'address' => 'nullable|string|max:1000',
+            'location_hi' => 'nullable|string|max:1000',
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',
             'principal' => 'nullable|string|max:255',
+            'principal_hi' => 'nullable|string|max:255',
             'phone' => 'nullable|string|max:255',
             'email' => 'nullable|email|max:255',
             'established' => 'nullable|string|max:255',
             'overview' => 'nullable|string|max:1000',
+            'overview_hi' => 'nullable|string|max:1000',
             'hero_title' => 'nullable|string|max:255',
+            'hero_title_hi' => 'nullable|string|max:255',
             'hero_description' => 'nullable|string|max:1000',
+            'hero_description_hi' => 'nullable|string|max:1000',
             'admission_note' => 'nullable|string|max:1000',
+            'admission_note_hi' => 'nullable|string|max:1000',
             'communication' => 'nullable|array',
             'communication.sender_name' => 'nullable|string|max:255',
             'communication.allow_single' => 'nullable|boolean',
@@ -167,24 +184,35 @@ class WebsiteSettingsController extends Controller
 
         $tenant->name = $data['name'];
         $tenant->slogan = $data['slogan'] ?? null;
+        $tenantData = $tenant->data ?? [];
+        $tenantData['name_hi'] = $data['name_hi'] ?? null;
+        $tenantData['slogan_hi'] = $data['slogan_hi'] ?? null;
         $tenant->logo_url = $this->replaceStoredImage(
             $uploadedLogo,
             $tenant->logo_url,
             'tenant-assets/'.$tenant->id.'/logos'
         );
         $tenant->board = $data['board'] ?? null;
+        $tenantData['board_hi'] = $data['board_hi'] ?? null;
         $tenant->address = $data['address'] ?? null;
         $tenant->location = null;
+        $tenantData['location_hi'] = $data['location_hi'] ?? null;
         $tenant->latitude = $this->normalizeCoordinate($data['latitude'] ?? null);
         $tenant->longitude = $this->normalizeCoordinate($data['longitude'] ?? null);
         $tenant->principal = $data['principal'] ?? null;
+        $tenantData['principal_hi'] = $data['principal_hi'] ?? null;
         $tenant->phone = $data['phone'] ?? null;
         $tenant->email = $data['email'] ?? null;
         $tenant->established = $data['established'] ?? null;
         $tenant->overview = $data['overview'] ?? null;
+        $tenantData['overview_hi'] = $data['overview_hi'] ?? null;
         $tenant->hero_title = $data['hero_title'] ?? null;
+        $tenantData['hero_title_hi'] = $data['hero_title_hi'] ?? null;
         $tenant->hero_description = $data['hero_description'] ?? null;
+        $tenantData['hero_description_hi'] = $data['hero_description_hi'] ?? null;
         $tenant->admission_note = $data['admission_note'] ?? null;
+        $tenantData['admission_note_hi'] = $data['admission_note_hi'] ?? null;
+        $tenant->data = $tenantData;
         $tenant->save();
 
         return Redirect::route('tenant.website-settings.edit')

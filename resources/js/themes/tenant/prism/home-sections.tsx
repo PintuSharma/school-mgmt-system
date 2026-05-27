@@ -12,6 +12,19 @@ import {
     Sparkles,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+    blogCategory,
+    blogExcerpt,
+    blogTitle,
+    facilityCategory,
+    facilityShortDescription,
+    facilityTitle,
+    programDescription,
+    programTitle,
+    schoolAnnouncements,
+    schoolHighlights,
+} from '@/components/school/website-localized';
+import { useWebsiteLanguage } from '@/components/school/website-language';
 import type {
     SchoolBlogPost,
     SchoolFacility,
@@ -24,6 +37,7 @@ export default function PrismThemeHomeSections({
     page,
     links,
 }: TenantThemeHomeSectionsProps) {
+    const { language } = useWebsiteLanguage();
     const aboutHref =
         page.nav.find((item) => item.key === 'About Us')?.href ??
         page.nav[0]?.href ??
@@ -38,18 +52,21 @@ export default function PrismThemeHomeSections({
     const featureCards = buildFeatureCards(
         sections.programs,
         sections.facilities,
+        language,
     );
     const overviewCards = buildOverviewCards(sections);
     const communicationCards = buildCommunicationCards(
-        sections.announcements,
-        sections.highlights,
+        schoolAnnouncements(sections, language),
+        schoolHighlights(sections, language),
         sections.blog_posts,
+        language,
     );
-    const blogCards = buildBlogCards(sections.blog_posts, blogsHref);
+    const blogCards = buildBlogCards(sections.blog_posts, blogsHref, language);
     const actionPills = buildActionPills(
         sections.programs,
         sections.facilities,
-        sections.announcements,
+        schoolAnnouncements(sections, language),
+        language,
     );
 
     return (
@@ -78,17 +95,19 @@ export default function PrismThemeHomeSections({
                 <div className="relative grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
                     <div>
                         <div className="theme-prism-brand text-[11px] tracking-[0.32em] text-violet-500">
-                            Take a closer look
+                            {language === 'hi'
+                                ? 'करीब से देखें'
+                                : 'Take a closer look'}
                         </div>
                         <h2 className="theme-prism-title mt-5 max-w-4xl text-4xl leading-[0.92] font-semibold tracking-[-0.06em] text-slate-950 sm:text-5xl lg:text-7xl">
-                            A school website
-                            <br className="hidden sm:block" /> with premium
-                            visual rhythm.
+                            {language === 'hi'
+                                ? 'प्रीमियम दृश्य लय वाला एक स्कूल वेबसाइट।'
+                                : 'A school website with premium visual rhythm.'}
                         </h2>
                         <p className="mt-6 max-w-2xl text-base leading-8 text-slate-600 sm:text-xl">
-                            Each section now tells a different part of the
-                            story, instead of repeating the same color block
-                            from top to bottom.
+                            {language === 'hi'
+                                ? 'अब हर सेक्शन कहानी का अलग हिस्सा बताता है, बजाय इसके कि वही रंग-खंड बार-बार दोहराया जाए।'
+                                : 'Each section now tells a different part of the story, instead of repeating the same color block from top to bottom.'}
                         </p>
 
                         <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -121,7 +140,9 @@ export default function PrismThemeHomeSections({
                                                 : 'text-white/52'
                                         }`}
                                     >
-                                        Feature {String(index + 1).padStart(2, '0')}
+                                        {language === 'hi'
+                                            ? `विशेषता ${String(index + 1).padStart(2, '0')}`
+                                            : `Feature ${String(index + 1).padStart(2, '0')}`}
                                     </div>
                                     <h3 className="theme-prism-title mt-2 text-lg leading-tight font-semibold sm:text-xl">
                                         {card.title}
@@ -164,12 +185,12 @@ export default function PrismThemeHomeSections({
             >
                 <div className="rounded-[2.6rem] border border-white/70 bg-[linear-gradient(180deg,#ffffff_0%,#faf5ff_62%,#f3f8ff_100%)] px-6 py-10 shadow-[0_34px_100px_-62px_rgba(91,33,182,0.26)] ring-1 ring-white/35 sm:px-10 sm:py-14 lg:min-h-[37rem]">
                     <div className="theme-prism-brand text-[11px] tracking-[0.28em] text-violet-500">
-                        Communication
+                        {language === 'hi' ? 'संचार' : 'Communication'}
                     </div>
                     <h3 className="theme-prism-title mt-5 text-4xl leading-[0.96] font-semibold tracking-[-0.06em] text-slate-950 sm:text-5xl">
-                        Updates that feel
-                        <br className="hidden sm:block" /> important at first
-                        glance.
+                        {language === 'hi'
+                            ? 'ऐसे अपडेट जो पहली नज़र में ही महत्वपूर्ण लगें।'
+                            : 'Updates that feel important at first glance.'}
                     </h3>
                     <div className="mt-8 space-y-4">
                         {communicationCards.map((item, index) => (
@@ -211,16 +232,19 @@ export default function PrismThemeHomeSections({
                     />
                     <div className="absolute inset-x-12 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent)]" />
                     <div className="theme-prism-brand relative text-[11px] tracking-[0.28em] text-white/42">
-                        Action
+                        {language === 'hi' ? 'कार्रवाई' : 'Action'}
                     </div>
                     <h3 className="theme-prism-title relative mt-5 text-4xl leading-[0.96] font-semibold tracking-[-0.06em] sm:text-5xl">
-                        Ready for admissions,
+                        {language === 'hi'
+                            ? 'प्रवेश के लिए तैयार,'
+                            : 'Ready for admissions,'}
                         <br className="hidden sm:block" /> gallery, and school
-                        updates.
+                        {language === 'hi' ? 'अपडेट के लिए भी।' : 'updates.'}
                     </h3>
                     <p className="relative mt-5 max-w-xl text-base leading-8 text-white/66">
-                        A homepage should guide families naturally. This layout
-                        gives each next action more presence.
+                        {language === 'hi'
+                            ? 'होमपेज परिवारों को स्वाभाविक रूप से आगे बढ़ाए। यह लेआउट हर अगले कदम को अधिक स्पष्ट बनाता है।'
+                            : 'A homepage should guide families naturally. This layout gives each next action more presence.'}
                     </p>
 
                     <div className="relative mt-8 flex flex-col gap-3">
@@ -233,7 +257,9 @@ export default function PrismThemeHomeSections({
                             }}
                         >
                             <Link href={admissionsHref}>
-                                Start admissions
+                                {language === 'hi'
+                                    ? 'प्रवेश शुरू करें'
+                                    : 'Start admissions'}
                                 <ArrowRight className="size-4" />
                             </Link>
                         </Button>
@@ -243,7 +269,7 @@ export default function PrismThemeHomeSections({
                             className="h-12 justify-between rounded-full border-white/16 bg-white/8 px-6 text-sm font-semibold text-white transition duration-300 hover:scale-[1.02] hover:bg-white/12"
                         >
                             <Link href={galleryHref}>
-                                View gallery
+                                {language === 'hi' ? 'गैलरी देखें' : 'View gallery'}
                                 <ArrowRight className="size-4" />
                             </Link>
                         </Button>
@@ -253,7 +279,7 @@ export default function PrismThemeHomeSections({
                             className="h-12 justify-between rounded-full border-white/16 bg-white/8 px-6 text-sm font-semibold text-white transition duration-300 hover:scale-[1.02] hover:bg-white/12"
                         >
                             <Link href={blogsHref}>
-                                Read updates
+                                {language === 'hi' ? 'अपडेट पढ़ें' : 'Read updates'}
                                 <ArrowRight className="size-4" />
                             </Link>
                         </Button>
@@ -261,7 +287,9 @@ export default function PrismThemeHomeSections({
 
                     <div className="relative mt-10 flex flex-wrap items-center gap-2 text-sm text-white/56">
                         <Sparkles className="size-4 text-amber-300" />
-                        Product-style pacing, adapted for school websites.
+                        {language === 'hi'
+                            ? 'स्कूल वेबसाइटों के लिए अनुकूलित प्रोडक्ट-स्टाइल पेसिंग।'
+                            : 'Product-style pacing, adapted for school websites.'}
                     </div>
 
                     <div className="relative mt-5 flex flex-wrap gap-2.5">
@@ -305,19 +333,20 @@ export default function PrismThemeHomeSections({
                 </div>
                 <div className="relative text-center">
                     <div className="theme-prism-brand text-[11px] tracking-[0.32em] text-violet-500">
-                        • Featured blogs •
+                        {language === 'hi' ? '• प्रमुख ब्लॉग •' : '• Featured blogs •'}
                     </div>
                     <h3 className="theme-prism-title mt-4 text-4xl leading-[0.92] font-semibold tracking-[-0.07em] text-slate-950 sm:text-5xl lg:text-[3.8rem]">
-                        Latest Blogs
+                        {language === 'hi' ? 'ताज़ा ब्लॉग' : 'Latest Blogs'}
                         <span className="bg-[linear-gradient(135deg,#4f46e5_0%,#8b5cf6_46%,#60a5fa_100%)] bg-clip-text text-transparent">
                             {' '}
-                            & Insights
+                            {language === 'hi' ? 'और अंतर्दृष्टि' : '& Insights'}
                         </span>
                     </h3>
                     <div className="mx-auto mt-4 h-2 w-32 rounded-full bg-[radial-gradient(circle_at_center,#8b5cf6_0%,#8b5cf6_36%,transparent_38%)] opacity-70" />
                     <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-slate-600 sm:text-[1.15rem]">
-                        Fresh ideas, expert opinions, and in-depth guides
-                        to help you learn, grow and stay ahead.
+                        {language === 'hi'
+                            ? 'सीखने, बढ़ने और आगे रहने में मदद करने वाले नए विचार, विशेषज्ञ राय और विस्तृत मार्गदर्शिकाएँ।'
+                            : 'Fresh ideas, expert opinions, and in-depth guides to help you learn, grow and stay ahead.'}
                     </p>
                 </div>
 
@@ -397,7 +426,7 @@ export default function PrismThemeHomeSections({
                                               : 'text-indigo-600'
                                     }`}
                                 >
-                                    Read more
+                                    {language === 'hi' ? 'और पढ़ें' : 'Read more'}
                                     <span
                                         className={`inline-flex size-9 items-center justify-center rounded-full text-white ${
                                             index === 0
@@ -425,7 +454,7 @@ export default function PrismThemeHomeSections({
                         }}
                     >
                         <Link href={blogsHref} className="inline-flex items-center gap-3">
-                            View all blogs
+                            {language === 'hi' ? 'सभी ब्लॉग देखें' : 'View all blogs'}
                             <ArrowRight className="size-4" />
                         </Link>
                     </Button>
@@ -438,21 +467,22 @@ export default function PrismThemeHomeSections({
 function buildFeatureCards(
     programs: SchoolProgram[],
     facilities: SchoolFacility[],
+    language: 'en' | 'hi',
 ) {
     const dynamicCards = [
         ...programs.slice(0, 2).map((program) => ({
-            title: program.title,
+            title: programTitle(program, language),
             body: shorten(
-                program.description,
+                programDescription(program, language),
                 90,
                 'Academic pathways presented with stronger clarity.',
             ),
             icon: BookOpen,
         })),
         ...facilities.slice(0, 2).map((facility) => ({
-            title: facility.title_en,
+            title: facilityTitle(facility, language),
             body: shorten(
-                facility.short_description_en ||
+                facilityShortDescription(facility, language) ||
                     facility.description_en ||
                     facility.highlights_en[0],
                 90,
@@ -498,32 +528,40 @@ function buildCommunicationCards(
     announcements: string[],
     highlights: string[],
     posts: SchoolBlogPost[],
+    language: 'en' | 'hi',
 ) {
     const cards = [
         ...announcements.slice(0, 1).map((announcement) => ({
-            title: 'Recent announcement',
+            title: language === 'hi' ? 'हाल की सूचना' : 'Recent announcement',
             body: shorten(
                 announcement,
                 150,
-                'School communication stays visible for parents and students.',
+                language === 'hi'
+                    ? 'स्कूल संवाद अभिभावकों और छात्रों तक स्पष्ट रूप से पहुंचता रहता है।'
+                    : 'School communication stays visible for parents and students.',
             ),
             icon: Megaphone,
         })),
         ...highlights.slice(0, 1).map((highlight, index) => ({
             title: highlight,
             body: shorten(
-                highlights[index + 1] || posts[0]?.excerpt,
+                highlights[index + 1] ||
+                    (posts[0] ? blogExcerpt(posts[0], language) : ''),
                 150,
-                'Key school strengths are easier to notice at a glance.',
+                language === 'hi'
+                    ? 'स्कूल की प्रमुख खूबियां पहली नज़र में पहचानना आसान हो जाता है।'
+                    : 'Key school strengths are easier to notice at a glance.',
             ),
             icon: ShieldCheck,
         })),
         ...posts.slice(0, 1).map((post) => ({
-            title: post.title,
+            title: blogTitle(post, language),
             body: shorten(
-                post.excerpt,
+                blogExcerpt(post, language),
                 150,
-                'Published articles keep the homepage fresh and informative.',
+                language === 'hi'
+                    ? 'प्रकाशित लेख होमपेज को ताज़ा और जानकारीपूर्ण बनाए रखते हैं।'
+                    : 'Published articles keep the homepage fresh and informative.',
             ),
             icon: Sparkles,
         })),
@@ -536,18 +574,27 @@ function buildActionPills(
     programs: SchoolProgram[],
     facilities: SchoolFacility[],
     announcements: string[],
+    language: 'en' | 'hi',
 ) {
     return [
-        programs[0]?.title,
+        programs[0]?.title_en,
         facilities[0]?.title_en,
-        announcements[0] ? 'Live announcements' : null,
+        announcements[0]
+            ? language === 'hi'
+                ? 'ताज़ा सूचनाएं'
+                : 'Live announcements'
+            : null,
     ]
         .filter((item): item is string => Boolean(item))
         .map((item) => shorten(item, 28, item))
         .slice(0, 3);
 }
 
-function buildBlogCards(posts: SchoolBlogPost[], blogsHref: string) {
+function buildBlogCards(
+    posts: SchoolBlogPost[],
+    blogsHref: string,
+    language: 'en' | 'hi',
+) {
     const accentIcons = [NotebookPen, Leaf, Cpu];
     const demoImages = [
         '/demo/prism/blog-marketing-demo.svg',
@@ -556,14 +603,22 @@ function buildBlogCards(posts: SchoolBlogPost[], blogsHref: string) {
     ];
 
     const mappedPosts = posts.slice(0, 3).map((post, index) => ({
-        title: shorten(post.title, 58, 'School story'),
-        category: post.category || 'School Update',
-        excerpt: shorten(
-            post.excerpt,
-            120,
-            'Fresh updates, guidance, and insights from the school community.',
+        title: shorten(
+            blogTitle(post, language),
+            58,
+            language === 'hi' ? 'स्कूल कहानी' : 'School story',
         ),
-        date: post.date || 'Latest update',
+        category:
+            blogCategory(post, language) ||
+            (language === 'hi' ? 'स्कूल अपडेट' : 'School Update'),
+        excerpt: shorten(
+            blogExcerpt(post, language),
+            120,
+            language === 'hi'
+                ? 'विद्यालय समुदाय से ताज़ा अपडेट, मार्गदर्शन और अंतर्दृष्टि।'
+                : 'Fresh updates, guidance, and insights from the school community.',
+        ),
+        date: post.date || (language === 'hi' ? 'ताज़ा अपडेट' : 'Latest update'),
         image: demoImages[index % demoImages.length],
         href: blogsHref,
         icon: accentIcons[index % accentIcons.length],
@@ -575,31 +630,46 @@ function buildBlogCards(posts: SchoolBlogPost[], blogsHref: string) {
 
     const fallbackPosts = [
         {
-            title: 'Admissions tips for new families',
-            category: 'Admissions',
+            title:
+                language === 'hi'
+                    ? 'नए परिवारों के लिए प्रवेश सुझाव'
+                    : 'Admissions tips for new families',
+            category: language === 'hi' ? 'प्रवेश' : 'Admissions',
             excerpt:
-                'Use the blog to answer common parent questions before they even need to call the school office.',
-            date: 'Featured story',
+                language === 'hi'
+                    ? 'माता-पिता के सामान्य सवालों के जवाब देने के लिए ब्लॉग का उपयोग करें, इससे पहले कि उन्हें स्कूल कार्यालय को कॉल भी करना पड़े।'
+                    : 'Use the blog to answer common parent questions before they even need to call the school office.',
+            date: language === 'hi' ? 'मुख्य कहानी' : 'Featured story',
             image: demoImages[0],
             href: blogsHref,
             icon: NotebookPen,
         },
         {
-            title: 'Student wellbeing and learning habits',
-            category: 'Lifestyle',
+            title:
+                language === 'hi'
+                    ? 'छात्र कल्याण और सीखने की आदतें'
+                    : 'Student wellbeing and learning habits',
+            category: language === 'hi' ? 'जीवनशैली' : 'Lifestyle',
             excerpt:
-                'Share routines, study support, and parent-friendly guidance that makes the website feel genuinely useful.',
-            date: 'Fresh insight',
+                language === 'hi'
+                    ? 'दिनचर्या, अध्ययन सहायता और अभिभावक-उपयोगी मार्गदर्शन साझा करें, जिससे वेबसाइट सचमुच उपयोगी लगे।'
+                    : 'Share routines, study support, and parent-friendly guidance that makes the website feel genuinely useful.',
+            date: language === 'hi' ? 'नई अंतर्दृष्टि' : 'Fresh insight',
             image: demoImages[1],
             href: blogsHref,
             icon: Leaf,
         },
         {
-            title: 'Technology updates from campus',
-            category: 'Technology',
+            title:
+                language === 'hi'
+                    ? 'कैंपस से तकनीकी अपडेट'
+                    : 'Technology updates from campus',
+            category: language === 'hi' ? 'तकनीक' : 'Technology',
             excerpt:
-                'Highlight digital classrooms, events, and modern learning tools with a richer visual presentation.',
-            date: 'Campus update',
+                language === 'hi'
+                    ? 'डिजिटल कक्षाओं, आयोजनों और आधुनिक सीखने के उपकरणों को अधिक आकर्षक दृश्य प्रस्तुति के साथ दिखाएं।'
+                    : 'Highlight digital classrooms, events, and modern learning tools with a richer visual presentation.',
+            date: language === 'hi' ? 'कैंपस अपडेट' : 'Campus update',
             image: demoImages[2],
             href: blogsHref,
             icon: Cpu,

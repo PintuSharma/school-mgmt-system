@@ -27,45 +27,68 @@ class SchoolWebsiteData
 
         $profile = $profiles[$key] ?? [
             'name' => $tenantName,
+            'name_hi' => $tenantName,
             'short_name' => Str::upper(Str::of($tenantName)->replace('Government ', '')->replace('School', '')->squish()),
+            'short_name_hi' => Str::upper(Str::of($tenantName)->replace('Government ', '')->replace('School', '')->squish()),
             'slogan' => 'Learning with discipline, confidence, and community pride.',
+            'slogan_hi' => 'अनुशासन, आत्मविश्वास और समुदाय के गर्व के साथ शिक्षा।',
             'board' => 'State Board Curriculum',
+            'board_hi' => 'राज्य बोर्ड पाठ्यक्रम',
             'location' => Str::title(str_replace('.', ' ', $host)),
+            'location_hi' => Str::title(str_replace('.', ' ', $host)),
             'established' => '2008',
             'principal' => 'Principal Office',
+            'principal_hi' => 'प्रधानाचार्य कार्यालय',
             'phone' => '+91 98765 43210',
             'email' => 'office@'.$host,
             'overview' => $tenantName.' is a modern campus website built on a multi-domain school management platform. Families can explore academics, admissions, campus life, and connect with the school office from one place.',
+            'overview_hi' => $tenantName.' एक आधुनिक स्कूल वेबसाइट है, जिसे बहु-डोमेन स्कूल प्रबंधन प्लेटफॉर्म पर बनाया गया है। परिवार यहां एक ही स्थान पर शैक्षणिक जानकारी, प्रवेश, कैंपस जीवन और स्कूल कार्यालय से संपर्क देख सकते हैं।',
             'theme' => SchoolThemeCatalog::resolve($tenantThemeKey),
             'hero_title' => $tenantName,
+            'hero_title_hi' => $tenantName,
             'hero_description' => 'A complete school website for academics, campus life, admissions, and parent communication.',
+            'hero_description_hi' => 'शैक्षणिक जानकारी, कैंपस जीवन, प्रवेश और अभिभावक संवाद के लिए एक संपूर्ण स्कूल वेबसाइट।',
             'admission_note' => 'Admissions are open for Nursery to Class XII. Visit the school office with previous records and identity documents.',
+            'admission_note_hi' => 'नर्सरी से कक्षा XII तक प्रवेश खुले हैं। कृपया पिछली कक्षाओं के प्रमाणपत्र और पहचान दस्तावेजों के साथ स्कूल कार्यालय आएं।',
             'logo_url' => null,
         ];
 
         $overrides = array_filter([
             'name' => $tenant->name ?? ($tenantData['name'] ?? null),
+            'name_hi' => $tenantData['name_hi'] ?? null,
+            'short_name' => $tenantData['short_name'] ?? null,
+            'short_name_hi' => $tenantData['short_name_hi'] ?? null,
             'slogan' => $tenant->slogan ?? ($tenantData['slogan'] ?? null),
+            'slogan_hi' => $tenantData['slogan_hi'] ?? null,
             'board' => $tenant->board ?? ($tenantData['board'] ?? null),
+            'board_hi' => $tenantData['board_hi'] ?? null,
             'location' => $tenant->address
                 ?? ($tenantData['address'] ?? null)
                 ?? $tenant->location
                 ?? ($tenantData['location'] ?? null),
+            'location_hi' => $tenantData['location_hi'] ?? null,
             'established' => $tenant->established ?? ($tenantData['established'] ?? null),
             'principal' => $tenant->principal ?? ($tenantData['principal'] ?? null),
+            'principal_hi' => $tenantData['principal_hi'] ?? null,
             'phone' => $tenant->phone ?? ($tenantData['phone'] ?? null),
             'email' => $tenant->email ?? ($tenantData['email'] ?? null),
             'overview' => $tenant->overview ?? ($tenantData['overview'] ?? null),
+            'overview_hi' => $tenantData['overview_hi'] ?? null,
             'hero_title' => $tenant->hero_title ?? ($tenantData['hero_title'] ?? null),
+            'hero_title_hi' => $tenantData['hero_title_hi'] ?? null,
             'hero_description' => $tenant->hero_description ?? ($tenantData['hero_description'] ?? null),
+            'hero_description_hi' => $tenantData['hero_description_hi'] ?? null,
             'admission_note' => $tenant->admission_note ?? ($tenantData['admission_note'] ?? null),
+            'admission_note_hi' => $tenantData['admission_note_hi'] ?? null,
             'logo_url' => $tenant->logo_url ?? ($tenantData['logo_url'] ?? null),
         ], fn ($value) => filled($value));
 
         $profile = array_replace_recursive($profile, $overrides);
         $profile['theme'] = SchoolThemeCatalog::resolve($tenantThemeKey ?? $profiles[$key]['theme_key'] ?? null);
         $profile['name'] = $profile['name'] ?? $tenantName;
+        $profile['name_hi'] = $profile['name_hi'] ?? $profile['name'];
         $profile['short_name'] = $profile['short_name'] ?? Str::upper($this->normalizeSchoolShortName($profile['name']));
+        $profile['short_name_hi'] = $profile['short_name_hi'] ?? $profile['short_name'];
         $profile['email'] = $profile['email'] ?? 'office@'.$host;
         $profile['domain'] = $host;
         $plan = $tenant->plan ?? ($tenantData['plan'] ?? null);
@@ -73,20 +96,35 @@ class SchoolWebsiteData
         $profile['plan_label'] = $plan ? Str::of($plan)->replace('-', ' ')->title()->value() : null;
 
         $profile['stats'] = $this->resolveStats($profile, $tenantData);
-        $profile['highlights'] = $this->resolveHighlights($profile, $tenantData);
+        $highlights = $this->resolveHighlights($profile, $tenantData);
+        $profile['highlights'] = $highlights['highlights'];
+        $profile['highlights_en'] = $highlights['highlights_en'];
+        $profile['highlights_hi'] = $highlights['highlights_hi'];
         $profile['programs'] = $this->resolvePrograms($profile, $tenantData);
         $profile['facilities'] = $this->resolveFacilities($profile, $tenantData);
         $profile['staff_testimonials'] = $this->resolveStaffTestimonials($profile, $tenantData);
-        $profile['announcements'] = $this->resolveAnnouncements($profile, $tenantData);
+        $announcements = $this->resolveAnnouncements($profile, $tenantData);
+        $profile['announcements'] = $announcements['announcements'];
+        $profile['announcements_en'] = $announcements['announcements_en'];
+        $profile['announcements_hi'] = $announcements['announcements_hi'];
         $profile['hero_slides'] = $this->resolveHeroSlides($profile, $tenantData);
         $profile['admission_steps'] = $this->resolveAdmissionSteps($profile);
-        $profile['documents_required'] = $this->resolveDocumentsRequired($profile);
+        $documentsRequired = $this->resolveDocumentsRequired($profile);
+        $profile['documents_required'] = $documentsRequired['documents_required'];
+        $profile['documents_required_en'] = $documentsRequired['documents_required_en'];
+        $profile['documents_required_hi'] = $documentsRequired['documents_required_hi'];
         $profile['blog_posts'] = $this->resolveBlogPosts($profile);
         $profile['recent_gallery_events'] = $this->resolveRecentGalleryEvents($profile);
         $profile['contact_hours'] = [
             'School Office' => 'Monday to Saturday, 9:00 AM to 3:00 PM',
             'Admissions Desk' => 'Monday to Friday, 10:00 AM to 1:00 PM',
             'Parent Support' => 'During working hours on the school portal',
+        ];
+        $profile['contact_hours_en'] = $profile['contact_hours'];
+        $profile['contact_hours_hi'] = [
+            'स्कूल कार्यालय' => 'सोमवार से शनिवार, सुबह 9:00 से दोपहर 3:00 बजे तक',
+            'प्रवेश काउंटर' => 'सोमवार से शुक्रवार, सुबह 10:00 से दोपहर 1:00 बजे तक',
+            'अभिभावक सहायता' => 'स्कूल पोर्टल पर कार्य समय के दौरान',
         ];
 
         return $profile;
@@ -104,15 +142,23 @@ class SchoolWebsiteData
             'sections' => [
                 'stats' => $profile['stats'],
                 'highlights' => $profile['highlights'],
+                'highlights_en' => $profile['highlights_en'],
+                'highlights_hi' => $profile['highlights_hi'],
                 'programs' => $profile['programs'],
                 'facilities' => $profile['facilities'],
                 'staff_testimonials' => $profile['staff_testimonials'],
                 'announcements' => $profile['announcements'],
+                'announcements_en' => $profile['announcements_en'],
+                'announcements_hi' => $profile['announcements_hi'],
                 'admission_steps' => $profile['admission_steps'],
                 'documents_required' => $profile['documents_required'],
+                'documents_required_en' => $profile['documents_required_en'],
+                'documents_required_hi' => $profile['documents_required_hi'],
                 'blog_posts' => $profile['blog_posts'],
                 'recent_gallery_events' => $profile['recent_gallery_events'],
                 'contact_hours' => $profile['contact_hours'],
+                'contact_hours_en' => $profile['contact_hours_en'],
+                'contact_hours_hi' => $profile['contact_hours_hi'],
             ],
         ];
     }
@@ -153,12 +199,37 @@ class SchoolWebsiteData
      */
     protected function resolveStats(array $profile, array $tenantData): array
     {
-        return Arr::get($tenantData, 'stats', [
-            ['label' => 'Students', 'value' => '1,250+'],
-            ['label' => 'Faculty', 'value' => '62'],
-            ['label' => 'Board Results', 'value' => '96%'],
-            ['label' => 'Clubs', 'value' => '12'],
-        ]);
+        $defaultStats = [
+            ['label_en' => 'Students', 'label_hi' => 'छात्र', 'value' => '1,250+'],
+            ['label_en' => 'Faculty', 'label_hi' => 'शिक्षक', 'value' => '62'],
+            ['label_en' => 'Board Results', 'label_hi' => 'बोर्ड परिणाम', 'value' => '96%'],
+            ['label_en' => 'Clubs', 'label_hi' => 'क्लब', 'value' => '12'],
+        ];
+
+        return collect(Arr::get($tenantData, 'stats', $defaultStats))
+            ->map(function ($stat): array {
+                if (! is_array($stat)) {
+                    return [
+                        'label' => (string) $stat,
+                        'label_en' => (string) $stat,
+                        'label_hi' => (string) $stat,
+                        'value' => '',
+                    ];
+                }
+
+                $labelEn = (string) ($stat['label_en'] ?? $stat['label'] ?? 'Stat');
+                $labelHi = (string) ($stat['label_hi'] ?? $stat['label'] ?? $labelEn);
+
+                return [
+                    'label' => $labelEn,
+                    'label_en' => $labelEn,
+                    'label_hi' => $labelHi,
+                    'value' => (string) ($stat['value'] ?? ''),
+                ];
+            })
+            ->filter(fn (array $stat): bool => filled($stat['label_en']) || filled($stat['value']))
+            ->values()
+            ->all();
     }
 
     /**
@@ -168,11 +239,31 @@ class SchoolWebsiteData
      */
     protected function resolveHighlights(array $profile, array $tenantData): array
     {
-        return Arr::get($tenantData, 'highlights', [
+        $defaultHighlightsEn = [
             'Distinct school branding for the active tenant domain.',
             'Admissions, notices, and public communication aligned with the school package.',
             'Portal login, attendance, exams, fees, and academics connected to the same school identity.',
-        ]);
+        ];
+        $defaultHighlightsHi = [
+            'सक्रिय टेनेंट डोमेन के लिए अलग विद्यालयीय पहचान।',
+            'प्रवेश, सूचनाएं और सार्वजनिक संवाद स्कूल पैकेज के अनुसार समन्वित।',
+            'पोर्टल लॉगिन, उपस्थिति, परीक्षा, शुल्क और अध्ययन सामग्री एक ही विद्यालयीय पहचान से जुड़ी।',
+        ];
+
+        $english = collect(Arr::get($tenantData, 'highlights_en', Arr::get($tenantData, 'highlights', $defaultHighlightsEn)))
+            ->filter()
+            ->values()
+            ->all();
+        $hindi = collect(Arr::get($tenantData, 'highlights_hi', $defaultHighlightsHi))
+            ->filter()
+            ->values()
+            ->all();
+
+        return [
+            'highlights' => $english,
+            'highlights_en' => $english,
+            'highlights_hi' => $hindi,
+        ];
     }
 
     /**
@@ -182,11 +273,35 @@ class SchoolWebsiteData
      */
     protected function resolvePrograms(array $profile, array $tenantData): array
     {
-        return Arr::get($tenantData, 'programs', [
-            ['title' => 'Primary Wing', 'description' => 'Foundational literacy, numeracy, activity-based learning, and regular parent interaction.'],
-            ['title' => 'Middle School', 'description' => 'Subject enrichment, science exposure, guided assessments, and steady student mentoring.'],
-            ['title' => 'Senior Secondary', 'description' => 'Focused academic streams, exam preparation, counseling, and career guidance.'],
-        ]);
+        return collect(Arr::get($tenantData, 'programs', [
+            ['title_en' => 'Primary Wing', 'title_hi' => 'प्राथमिक विभाग', 'description_en' => 'Foundational literacy, numeracy, activity-based learning, and regular parent interaction.', 'description_hi' => 'मूलभूत साक्षरता, गणित, गतिविधि-आधारित सीख और नियमित अभिभावक संवाद।'],
+            ['title_en' => 'Middle School', 'title_hi' => 'माध्यमिक विभाग', 'description_en' => 'Subject enrichment, science exposure, guided assessments, and steady student mentoring.', 'description_hi' => 'विषय विस्तार, विज्ञान परिचय, निर्देशित मूल्यांकन और नियमित छात्र मार्गदर्शन।'],
+            ['title_en' => 'Senior Secondary', 'title_hi' => 'उच्च माध्यमिक', 'description_en' => 'Focused academic streams, exam preparation, counseling, and career guidance.', 'description_hi' => 'लक्षित शैक्षणिक संकाय, परीक्षा तैयारी, परामर्श और करियर मार्गदर्शन।'],
+        ]))
+            ->map(function ($program): array {
+                if (! is_array($program)) {
+                    $title = (string) $program;
+
+                    return [
+                        'title_en' => $title,
+                        'title_hi' => $title,
+                        'description_en' => $title,
+                        'description_hi' => $title,
+                    ];
+                }
+
+                $titleEn = (string) ($program['title_en'] ?? $program['title'] ?? 'Program');
+                $descriptionEn = (string) ($program['description_en'] ?? $program['description'] ?? '');
+
+                return [
+                    'title_en' => $titleEn,
+                    'title_hi' => (string) ($program['title_hi'] ?? $program['title'] ?? $titleEn),
+                    'description_en' => $descriptionEn,
+                    'description_hi' => (string) ($program['description_hi'] ?? $program['description'] ?? $descriptionEn),
+                ];
+            })
+            ->values()
+            ->all();
     }
 
     /**
@@ -437,11 +552,31 @@ class SchoolWebsiteData
      */
     protected function resolveAnnouncements(array $profile, array $tenantData): array
     {
-        return Arr::get($tenantData, 'announcements', [
+        $defaultAnnouncementsEn = [
             'Admissions are open for the upcoming session.',
             'Quarterly assessment schedule will be shared through the portal.',
             'Uniform and transport help desk is available every working Saturday.',
-        ]);
+        ];
+        $defaultAnnouncementsHi = [
+            'आगामी सत्र के लिए प्रवेश खुले हैं।',
+            'त्रैमासिक मूल्यांकन कार्यक्रम पोर्टल पर साझा किया जाएगा।',
+            'यूनिफॉर्म और परिवहन सहायता कक्ष हर कार्यशील शनिवार उपलब्ध है।',
+        ];
+
+        $english = collect(Arr::get($tenantData, 'announcements_en', Arr::get($tenantData, 'announcements', $defaultAnnouncementsEn)))
+            ->filter()
+            ->values()
+            ->all();
+        $hindi = collect(Arr::get($tenantData, 'announcements_hi', $defaultAnnouncementsHi))
+            ->filter()
+            ->values()
+            ->all();
+
+        return [
+            'announcements' => $english,
+            'announcements_en' => $english,
+            'announcements_hi' => $hindi,
+        ];
     }
 
     /**
@@ -531,10 +666,10 @@ class SchoolWebsiteData
     protected function resolveAdmissionSteps(array $profile): array
     {
         return [
-            ['title' => 'Enquiry', 'description' => 'Visit the office or contact the school portal to understand available classes and seats.'],
-            ['title' => 'Document Check', 'description' => 'Submit prior academic records, identity proof, and recent passport-size photographs.'],
-            ['title' => 'Interaction', 'description' => 'Meet the admissions desk for class guidance, fee structure, and package-enabled services.'],
-            ['title' => 'Confirmation', 'description' => 'Complete admission formalities and receive portal credentials for the school domain.'],
+            ['title_en' => 'Enquiry', 'title_hi' => 'जांच-पड़ताल', 'description_en' => 'Visit the office or contact the school portal to understand available classes and seats.', 'description_hi' => 'उपलब्ध कक्षाओं और सीटों की जानकारी के लिए कार्यालय आएं या स्कूल पोर्टल से संपर्क करें।'],
+            ['title_en' => 'Document Check', 'title_hi' => 'दस्तावेज़ जांच', 'description_en' => 'Submit prior academic records, identity proof, and recent passport-size photographs.', 'description_hi' => 'पूर्व शैक्षणिक रिकॉर्ड, पहचान प्रमाण और हाल की पासपोर्ट साइज तस्वीरें जमा करें।'],
+            ['title_en' => 'Interaction', 'title_hi' => 'परामर्श', 'description_en' => 'Meet the admissions desk for class guidance, fee structure, and package-enabled services.', 'description_hi' => 'कक्षा मार्गदर्शन, शुल्क संरचना और उपलब्ध सेवाओं के लिए प्रवेश काउंटर से मिलें।'],
+            ['title_en' => 'Confirmation', 'title_hi' => 'पुष्टि', 'description_en' => 'Complete admission formalities and receive portal credentials for the school domain.', 'description_hi' => 'प्रवेश औपचारिकताएं पूरी करें और स्कूल डोमेन के लिए पोर्टल क्रेडेंशियल प्राप्त करें।'],
         ];
     }
 
@@ -619,11 +754,24 @@ class SchoolWebsiteData
      */
     protected function resolveDocumentsRequired(array $profile): array
     {
-        return [
+        $english = [
             'Student birth certificate or age proof',
             'Previous class marksheet or transfer certificate',
             'Parent or guardian identity proof',
             'Address proof and recent passport-size photographs',
+        ];
+
+        $hindi = [
+            'छात्र का जन्म प्रमाण पत्र या आयु प्रमाण',
+            'पिछली कक्षा की अंकतालिका या स्थानांतरण प्रमाण पत्र',
+            'अभिभावक की पहचान प्रमाण',
+            'पते का प्रमाण और हाल की पासपोर्ट आकार की तस्वीरें',
+        ];
+
+        return [
+            'documents_required' => $english,
+            'documents_required_en' => $english,
+            'documents_required_hi' => $hindi,
         ];
     }
 
@@ -710,35 +858,55 @@ class SchoolWebsiteData
         return [
             'ggsssmandar' => [
                 'name' => 'Government Girls Senior Secondary School, Mandar',
+                'name_hi' => 'राजकीय बालिका उच्च माध्यमिक विद्यालय, मांडर',
                 'short_name' => 'GGSSS Mandar',
+                'short_name_hi' => 'GGSSS मांडर',
                 'slogan' => 'Rooted in values, rising through learning.',
+                'slogan_hi' => 'मूल्यों में जड़ें, सीख से ऊंचाई।',
                 'board' => 'Rajasthan State Board',
+                'board_hi' => 'राजस्थान राज्य बोर्ड',
                 'location' => 'Mandar',
+                'location_hi' => 'मांडर',
                 'established' => '1998',
                 'principal' => 'Mrs. Kavita Sharma',
+                'principal_hi' => 'श्रीमती कविता शर्मा',
                 'phone' => '+91 94140 22118',
                 'email' => 'ggsssmandar@school.local',
                 'overview' => 'GGSSS Mandar combines board-focused academics, student leadership, and school-wide communication through one trusted domain experience.',
+                'overview_hi' => 'GGSSS मांडर बोर्ड-उन्मुख शैक्षणिक, छात्र नेतृत्व और स्कूल स्तर के संवाद को एक भरोसेमंद डोमेन अनुभव में जोड़ता है।',
                 'theme_key' => 'sunrise',
                 'hero_title' => 'GGSSS Mandar',
+                'hero_title_hi' => 'GGSSS मांडर',
                 'hero_description' => 'An inviting school website for Mandar with academics, culture, campus information, blogs, and admissions at one trusted address.',
+                'hero_description_hi' => 'मांडर के लिए एक आकर्षक स्कूल वेबसाइट, जहां शैक्षणिक जानकारी, संस्कृति, कैंपस सूचना, ब्लॉग और प्रवेश एक ही भरोसेमंद पते पर मिलते हैं।',
                 'admission_note' => 'Admissions for Classes VI to XII are open. Science, arts, and commerce guidance is available from the counseling desk.',
+                'admission_note_hi' => 'कक्षा VI से XII तक प्रवेश खुले हैं। विज्ञान, कला और वाणिज्य के लिए परामर्श कक्ष पर मार्गदर्शन उपलब्ध है।',
             ],
             'ggssmagriward' => [
                 'name' => 'Government Girls Secondary School, Magri Ward',
+                'name_hi' => 'राजकीय बालिका माध्यमिक विद्यालय, मगरि वार्ड',
                 'short_name' => 'GGSS Magri Ward',
+                'short_name_hi' => 'GGSS मगरि वार्ड',
                 'slogan' => 'Community learning with confidence and care.',
+                'slogan_hi' => 'विश्वास और देखभाल के साथ सामुदायिक शिक्षा।',
                 'board' => 'Rajasthan State Board',
+                'board_hi' => 'राजस्थान राज्य बोर्ड',
                 'location' => 'Magri Ward',
+                'location_hi' => 'मगरि वार्ड',
                 'established' => '2004',
                 'principal' => 'Mrs. Neelam Joshi',
+                'principal_hi' => 'श्रीमती नीलम जोशी',
                 'phone' => '+91 94143 50862',
                 'email' => 'ggssmagriward@school.local',
                 'overview' => 'GGSS Magri Ward uses its school domain to showcase academics, announcements, facilities, and parent communication in one place.',
+                'overview_hi' => 'GGSS मगरि वार्ड अपने स्कूल डोमेन का उपयोग शैक्षणिक जानकारी, सूचनाएं, सुविधाएं और अभिभावक संवाद को एक ही स्थान पर प्रस्तुत करने के लिए करता है।',
                 'theme_key' => 'forest',
                 'hero_title' => 'GGSS Magri Ward',
+                'hero_title_hi' => 'GGSS मगरि वार्ड',
                 'hero_description' => 'A school-first website for Magri Ward that brings together learning, announcements, facilities, blogs, and parent access.',
+                'hero_description_hi' => 'मगरि वार्ड के लिए एक स्कूल-केंद्रित वेबसाइट, जो सीखने, सूचनाओं, सुविधाओं, ब्लॉग और अभिभावक प्रवेश को एक साथ लाती है।',
                 'admission_note' => 'Admissions are open for Classes I to X. Families can visit the school help desk on working days for document verification.',
+                'admission_note_hi' => 'कक्षा I से X तक प्रवेश खुले हैं। परिवार दस्तावेज़ सत्यापन के लिए कार्य दिवसों में स्कूल सहायता कक्ष पर आ सकते हैं।',
             ],
         ];
     }

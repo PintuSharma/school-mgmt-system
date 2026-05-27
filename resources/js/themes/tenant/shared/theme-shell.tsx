@@ -20,6 +20,24 @@ import {
 } from '@/components/school/tenant-website-copy';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import {
+    schoolAdmissionNote,
+    schoolBoard,
+    schoolHeroDescription,
+    schoolHeroTitle,
+    schoolName,
+    schoolLocation,
+    schoolOverview,
+    schoolPrincipal,
+    schoolShortName,
+    schoolSlogan,
+    schoolHighlights,
+    schoolContactHours,
+    schoolAnnouncements,
+    programDescription,
+    programTitle,
+    statLabel,
+} from '@/components/school/website-localized';
 import { useWebsiteLanguage } from '@/components/school/website-language';
 import type {
     TenantThemeLayoutProps,
@@ -115,7 +133,7 @@ export default function ThemeShell({
     const admissionsHref =
         page.nav.find((item) => item.key === 'Admissions')?.href ?? links.login;
     const officeHours =
-        Object.entries(sections.contact_hours).find(
+        Object.entries(schoolContactHours(sections, language)).find(
             ([, value]) => value,
         )?.[1] ??
         translateWebsiteText(
@@ -124,13 +142,13 @@ export default function ThemeShell({
             'सोम - शनि, सुबह 8 से दोपहर 3 बजे',
         );
     const footerSummary = getFooterSummary(
-        school.overview,
-        school.slogan,
-        sections.highlights,
+        schoolOverview(school, language),
+        schoolSlogan(school, language),
+        schoolHighlights(sections, language),
         language,
     );
     const footerPills = [
-        school.board,
+        schoolBoard(school, language),
         school.established
             ? translateWebsiteText(
                   language,
@@ -162,7 +180,7 @@ export default function ThemeShell({
         },
         {
             label: translateWebsiteText(language, 'Location', 'स्थान'),
-            value: school.location,
+            value: schoolLocation(school, language),
             icon: MapPin,
         },
     ].filter((item) => item.value);
@@ -179,7 +197,7 @@ export default function ThemeShell({
                 }
             }
         >
-            <Head title={`${page.name} | ${school.short_name}`} />
+            <Head title={`${page.name} | ${schoolShortName(school, language)}`} />
 
             <header
                 className={cn(
@@ -207,7 +225,10 @@ export default function ThemeShell({
                                 {school.logo_url ? (
                                     <img
                                         src={school.logo_url}
-                                        alt={school.short_name}
+                                                alt={schoolShortName(
+                                                    school,
+                                                    language,
+                                                )}
                                         className="h-full w-full bg-white object-contain p-1.5"
                                     />
                                 ) : (
@@ -221,7 +242,7 @@ export default function ThemeShell({
                                         config?.brandKickerClassName,
                                     )}
                                 >
-                                    {school.short_name}
+                                    {schoolShortName(school, language)}
                                 </div>
                             </div>
                         </Link>
@@ -304,7 +325,7 @@ export default function ThemeShell({
                                     <div className="school-home-stats-grid grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                                         {sections.stats.map((item) => (
                                             <Card
-                                                key={item.label}
+                                                key={item.label_en}
                                                 className={cn(
                                                     'school-home-stat-card rounded-[28px] border-white/70 bg-white/90 px-4 py-4 shadow-sm motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 sm:px-5 sm:py-5',
                                                     config?.statCardClassName,
@@ -312,10 +333,10 @@ export default function ThemeShell({
                                                 style={
                                                     {
                                                         animationDelay: `${
-                                                            sections.stats.findIndex(
-                                                                (stat) =>
-                                                                    stat.label ===
-                                                                    item.label,
+                                                        sections.stats.findIndex(
+                                                            (stat) =>
+                                                                stat.label_en ===
+                                                                item.label_en,
                                                             ) * 90
                                                         }ms`,
                                                     } as React.CSSProperties
@@ -327,7 +348,7 @@ export default function ThemeShell({
                                                         config?.statLabelClassName,
                                                     )}
                                                 >
-                                                    {item.label}
+                                                    {statLabel(item, language)}
                                                 </div>
                                                 <div
                                                     className={cn(
@@ -341,7 +362,7 @@ export default function ThemeShell({
                                         ))}
                                     </div>
 
-                                    {(sections.highlights.length > 0 ||
+                                    {(schoolHighlights(sections, language).length > 0 ||
                                         sections.programs.length > 0) && (
                                         <Card className="school-home-feature-card mt-5 overflow-hidden rounded-[28px] border-white/70 bg-white/88 px-4 py-4 shadow-sm motion-safe:animate-in motion-safe:duration-700 motion-safe:slide-in-from-left-5 motion-safe:fade-in sm:rounded-[32px] sm:px-6 sm:py-6">
                                             <div className="school-home-feature-glow" />
@@ -370,7 +391,7 @@ export default function ThemeShell({
                                                     </p>
 
                                                     <div className="mt-5 flex flex-wrap gap-2.5">
-                                                        {sections.highlights
+                                                        {schoolHighlights(sections, language)
                                                             .slice(0, 4)
                                                             .map((item) => (
                                                                 <span
@@ -400,19 +421,21 @@ export default function ThemeShell({
                                                             .map((program) => (
                                                                 <div
                                                                     key={
-                                                                        program.title
+                                                                        program.title_en
                                                                     }
                                                                     className="school-home-program-card rounded-[24px] border border-slate-200/80 bg-slate-50/80 px-4 py-4"
                                                                 >
                                                                     <div className="text-sm font-semibold text-slate-900">
-                                                                        {
-                                                                            program.title
-                                                                        }
+                                                                        {programTitle(
+                                                                            program,
+                                                                            language,
+                                                                        )}
                                                                     </div>
                                                                     <div className="mt-2 text-sm leading-6 text-slate-600">
-                                                                        {
-                                                                            program.description
-                                                                        }
+                                                                        {programDescription(
+                                                                            program,
+                                                                            language,
+                                                                        )}
                                                                     </div>
                                                                 </div>
                                                             ))}
@@ -446,7 +469,7 @@ export default function ThemeShell({
                                                 config?.heroInfoTaglineClassName,
                                             )}
                                         >
-                                            {school.slogan}
+                                            {schoolSlogan(school, language)}
                                         </div>
                                         <div
                                             className={cn(
@@ -454,7 +477,7 @@ export default function ThemeShell({
                                                 config?.heroInfoTitleClassName,
                                             )}
                                         >
-                                            {school.hero_description}
+                                            {schoolHeroDescription(school, language)}
                                         </div>
                                     </div>
                                     <div
@@ -465,7 +488,7 @@ export default function ThemeShell({
                                     >
                                         <InfoRow
                                             label="Location"
-                                            value={school.location}
+                                            value={schoolLocation(school, language)}
                                         />
                                         <InfoRow
                                             label="Established"
@@ -473,7 +496,7 @@ export default function ThemeShell({
                                         />
                                         <InfoRow
                                             label="Principal"
-                                            value={school.principal}
+                                            value={schoolPrincipal(school, language)}
                                         />
                                         <InfoRow
                                             label="Domain"
@@ -515,10 +538,17 @@ export default function ThemeShell({
                                                     color: school.theme.ink,
                                                 }}
                                             >
-                                                Latest Announcements
+                                                {translateWebsiteText(
+                                                    language,
+                                                    'Latest Announcements',
+                                                    'ताज़ा सूचनाएं',
+                                                )}
                                             </div>
                                             <div className="mt-4 space-y-3">
-                                                {sections.announcements.map(
+                                                {schoolAnnouncements(
+                                                    sections,
+                                                    language,
+                                                ).map(
                                                     (item) => (
                                                         <div
                                                             key={item}
@@ -572,7 +602,7 @@ export default function ThemeShell({
                                         }
                                     }
                                 >
-                                    {eyebrow ?? school.board}
+                                    {eyebrow ?? schoolBoard(school, language)}
                                 </div>
                                 <h1
                                     className={cn(
@@ -641,9 +671,9 @@ export default function ThemeShell({
                                 </div>
 
                                 <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                                    {sections.stats.map((item) => (
-                                        <Card
-                                            key={item.label}
+                                        {sections.stats.map((item) => (
+                                            <Card
+                                            key={item.label_en}
                                             className={cn(
                                                 'rounded-[28px] border-white/70 bg-white/90 px-4 py-4 shadow-sm sm:px-5 sm:py-5',
                                                 config?.statCardClassName,
@@ -655,7 +685,7 @@ export default function ThemeShell({
                                                     config?.statLabelClassName,
                                                 )}
                                             >
-                                                {item.label}
+                                                {statLabel(item, language)}
                                             </div>
                                             <div
                                                 className={cn(
@@ -693,7 +723,7 @@ export default function ThemeShell({
                                             config?.heroInfoTaglineClassName,
                                         )}
                                     >
-                                        {school.slogan}
+                                                {schoolSlogan(school, language)}
                                     </div>
                                     <div
                                         className={cn(
@@ -701,7 +731,8 @@ export default function ThemeShell({
                                             config?.heroInfoTitleClassName,
                                         )}
                                     >
-                                        {school.hero_title || school.short_name}
+                                        {schoolHeroTitle(school, language) ||
+                                            schoolShortName(school, language)}
                                     </div>
                                 </div>
                                 <div
@@ -712,11 +743,11 @@ export default function ThemeShell({
                                 >
                                     <InfoRow
                                         label="Location"
-                                        value={school.location}
+                                        value={schoolLocation(school, language)}
                                     />
                                     <InfoRow
                                         label="Principal"
-                                        value={school.principal}
+                                        value={schoolPrincipal(school, language)}
                                     />
                                     <InfoRow
                                         label="Domain"
@@ -756,10 +787,17 @@ export default function ThemeShell({
                                             )}
                                             style={{ color: school.theme.ink }}
                                         >
-                                            Latest Announcements
+                                            {translateWebsiteText(
+                                                language,
+                                                'Latest Announcements',
+                                                'ताज़ा सूचनाएं',
+                                            )}
                                         </div>
                                         <div className="mt-4 space-y-3">
-                                            {sections.announcements
+                                            {schoolAnnouncements(
+                                                sections,
+                                                language,
+                                            )
                                                 .slice(0, 2)
                                                 .map((item) => (
                                                     <div
@@ -845,8 +883,17 @@ export default function ThemeShell({
                                     )}
                                     style={{ color: school.theme.ink }}
                                 >
-                                    Join {school.short_name} and stay connected
-                                    from the first enquiry.
+                                    {translateWebsiteText(
+                                        language,
+                                        `Join ${schoolShortName(
+                                            school,
+                                            language,
+                                        )} and stay connected from the first enquiry.`,
+                                        `${schoolShortName(
+                                            school,
+                                            language,
+                                        )} से जुड़ें और पहली पूछताछ से ही संपर्क में रहें।`,
+                                    )}
                                 </h2>
                                 <p
                                     className={cn(
@@ -854,7 +901,7 @@ export default function ThemeShell({
                                         config?.ctaBodyClassName,
                                     )}
                                 >
-                                    {school.admission_note}
+                                    {schoolAdmissionNote(school, language)}
                                 </p>
                                 <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                                     <Button
@@ -947,18 +994,14 @@ export default function ThemeShell({
                                             config?.contactInfoInverted ?? true
                                         }
                                         label="Office Hours"
-                                        value={
-                                            sections.contact_hours[
-                                                'School Office'
-                                            ]
-                                        }
+                                        value={officeHours}
                                     />
                                     <InfoRow
                                         inverted={
                                             config?.contactInfoInverted ?? true
                                         }
                                         label="Location"
-                                        value={school.location}
+                                        value={schoolLocation(school, language)}
                                     />
                                 </div>
                             </div>
@@ -995,7 +1038,10 @@ export default function ThemeShell({
                                         {school.logo_url ? (
                                             <img
                                                 src={school.logo_url}
-                                                alt={school.short_name}
+                                                alt={schoolShortName(
+                                                    school,
+                                                    language,
+                                                )}
                                                 className="h-full w-full bg-white object-contain p-1.5"
                                             />
                                         ) : (
@@ -1009,7 +1055,7 @@ export default function ThemeShell({
                                                 config?.footerNameClassName,
                                             )}
                                         >
-                                            {school.name}
+                                            {schoolName(school, language)}
                                         </div>
                                         <div
                                             className={cn(
@@ -1017,7 +1063,8 @@ export default function ThemeShell({
                                                 config?.footerMetaClassName,
                                             )}
                                         >
-                                            {footerPills[0] || school.board}
+                                            {footerPills[0] ||
+                                                schoolBoard(school, language)}
                                         </div>
                                     </div>
                                 </div>

@@ -90,3 +90,18 @@ export function pickLocalizedList(
 
     return english.length > 0 ? english : hindi;
 }
+
+export function pickLocalizedRecord(
+    language: WebsiteLanguage,
+    englishValues: Record<string, string> | null | undefined,
+    hindiValues: Record<string, string> | null | undefined,
+) {
+    const english = englishValues ?? {};
+    const hindi = hindiValues ?? {};
+
+    if (language === 'hi') {
+        return Object.keys(hindi).length > 0 ? hindi : english;
+    }
+
+    return Object.keys(english).length > 0 ? english : hindi;
+}

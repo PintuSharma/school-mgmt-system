@@ -48,21 +48,30 @@ type CommunicationSettings = {
 
 type WebsiteSettingsForm = {
     name: string;
+    name_hi: string;
     slogan: string;
+    slogan_hi: string;
     logo_url: string | null;
     logo: File | null;
     board: string;
+    board_hi: string;
     address: string;
+    location_hi: string;
     latitude: string;
     longitude: string;
     principal: string;
+    principal_hi: string;
     phone: string;
     email: string;
     established: string;
     overview: string;
+    overview_hi: string;
     hero_title: string;
+    hero_title_hi: string;
     hero_description: string;
+    hero_description_hi: string;
     admission_note: string;
+    admission_note_hi: string;
     communication: CommunicationSettings;
 };
 
@@ -170,6 +179,22 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
                                 </div>
                                 <div className="col-md-6">
                                     <label className="form-label">
+                                        School name (Hindi)
+                                    </label>
+                                    <input
+                                        className="form-control"
+                                        value={form.data.name_hi}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'name_hi',
+                                                event.target.value,
+                                            )
+                                        }
+                                        placeholder="विद्यालय का नाम"
+                                    />
+                                </div>
+                                <div className="col-md-6">
+                                    <label className="form-label">
                                         School logo
                                     </label>
                                     <input
@@ -205,8 +230,24 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
                                             form.setData(
                                                 'slogan',
                                                 event.target.value,
+                                        )
+                                        }
+                                    />
+                                </div>
+                                <div className="col-12">
+                                    <label className="form-label">
+                                        Slogan (Hindi)
+                                    </label>
+                                    <input
+                                        className="form-control"
+                                        value={form.data.slogan_hi}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'slogan_hi',
+                                                event.target.value,
                                             )
                                         }
+                                        placeholder="विद्यालय की टैगलाइन"
                                     />
                                 </div>
                                 <div className="col-md-6">
@@ -218,8 +259,24 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
                                             form.setData(
                                                 'board',
                                                 event.target.value,
+                                        )
+                                        }
+                                    />
+                                </div>
+                                <div className="col-md-6">
+                                    <label className="form-label">
+                                        Board (Hindi)
+                                    </label>
+                                    <input
+                                        className="form-control"
+                                        value={form.data.board_hi}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'board_hi',
+                                                event.target.value,
                                             )
                                         }
+                                        placeholder="राजस्थान राज्य बोर्ड"
                                     />
                                 </div>
                                 <div className="col-md-6">
@@ -236,6 +293,22 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
                                             )
                                         }
                                         placeholder="Near Main Bus Stand, Mandar, Sirohi, Rajasthan"
+                                        />
+                                    </div>
+                                <div className="col-md-6">
+                                    <label className="form-label">
+                                        Location (Hindi)
+                                    </label>
+                                    <input
+                                        className="form-control"
+                                        value={form.data.location_hi}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'location_hi',
+                                                event.target.value,
+                                            )
+                                        }
+                                        placeholder="विद्यालय का स्थान"
                                     />
                                 </div>
                                 <div className="col-md-6">
@@ -287,6 +360,22 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
                                                 event.target.value,
                                             )
                                         }
+                                        />
+                                </div>
+                                <div className="col-md-6">
+                                    <label className="form-label">
+                                        Principal (Hindi)
+                                    </label>
+                                    <input
+                                        className="form-control"
+                                        value={form.data.principal_hi}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'principal_hi',
+                                                event.target.value,
+                                            )
+                                        }
+                                        placeholder="प्रधानाचार्य का नाम"
                                     />
                                 </div>
                                 <div className="col-md-6">
@@ -342,8 +431,24 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
                                             form.setData(
                                                 'hero_title',
                                                 event.target.value,
+                                        )
+                                        }
+                                    />
+                                </div>
+                                <div className="col-md-6">
+                                    <label className="form-label">
+                                        Hero title (Hindi)
+                                    </label>
+                                    <input
+                                        className="form-control"
+                                        value={form.data.hero_title_hi}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'hero_title_hi',
+                                                event.target.value,
                                             )
                                         }
+                                        placeholder="मुख्य शीर्षक"
                                     />
                                 </div>
                                 <div className="col-md-6">
@@ -357,8 +462,24 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
                                             form.setData(
                                                 'hero_description',
                                                 event.target.value,
+                                        )
+                                        }
+                                    />
+                                </div>
+                                <div className="col-md-6">
+                                    <label className="form-label">
+                                        Hero description (Hindi)
+                                    </label>
+                                    <input
+                                        className="form-control"
+                                        value={form.data.hero_description_hi}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'hero_description_hi',
+                                                event.target.value,
                                             )
                                         }
+                                        placeholder="मुख्य विवरण"
                                     />
                                 </div>
                                 <div className="col-12">
@@ -375,6 +496,23 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
                                                 event.target.value,
                                             )
                                         }
+                                        />
+                                </div>
+                                <div className="col-12">
+                                    <label className="form-label">
+                                        Overview (Hindi)
+                                    </label>
+                                    <textarea
+                                        className="form-control"
+                                        rows={4}
+                                        value={form.data.overview_hi}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'overview_hi',
+                                                event.target.value,
+                                            )
+                                        }
+                                        placeholder="स्कूल का परिचय"
                                     />
                                 </div>
                                 <div className="col-12">
@@ -391,6 +529,23 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
                                                 event.target.value,
                                             )
                                         }
+                                        />
+                                </div>
+                                <div className="col-12">
+                                    <label className="form-label">
+                                        Admission note (Hindi)
+                                    </label>
+                                    <textarea
+                                        className="form-control"
+                                        rows={3}
+                                        value={form.data.admission_note_hi}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'admission_note_hi',
+                                                event.target.value,
+                                            )
+                                        }
+                                        placeholder="प्रवेश नोट"
                                     />
                                 </div>
                             </div>

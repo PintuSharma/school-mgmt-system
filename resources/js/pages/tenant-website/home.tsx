@@ -2,6 +2,17 @@ import {
     translateWebsiteText,
 } from '@/components/school/tenant-website-copy';
 import {
+    schoolBoard,
+    schoolHeroDescription,
+    schoolHeroTitle,
+    schoolLocation,
+    schoolName,
+    schoolOverview,
+    schoolHighlights,
+    programDescription,
+    programTitle,
+} from '@/components/school/website-localized';
+import {
     useWebsiteLanguage,
     WebsiteLanguageProvider,
 } from '@/components/school/website-language';
@@ -52,8 +63,8 @@ function TenantWebsiteHomeContent(props: SchoolWebsiteProps) {
                     'School Website',
                     'स्कूल वेबसाइट',
                 )}
-                title={school.hero_title}
-                intro={school.hero_description}
+                title={schoolHeroTitle(school, language)}
+                intro={schoolHeroDescription(school, language)}
                 heroContent={
                     <HomeHero
                         slides={school.hero_slides}
@@ -63,13 +74,16 @@ function TenantWebsiteHomeContent(props: SchoolWebsiteProps) {
                                 : props.links.login
                         }
                         secondaryFallbackHref={contactHref}
-                        schoolName={school.short_name}
+                        schoolName={schoolName(school, language)}
                         schoolPhone={school.phone}
                         schoolEmail={school.email}
-                        schoolLocation={school.location}
-                        schoolBoard={school.board}
-                        schoolHeroTitle={school.hero_title}
-                        schoolHeroDescription={school.hero_description}
+                        schoolLocation={schoolLocation(school, language)}
+                        schoolBoard={schoolBoard(school, language)}
+                        schoolHeroTitle={schoolHeroTitle(school, language)}
+                        schoolHeroDescription={schoolHeroDescription(
+                            school,
+                            language,
+                        )}
                         theme={school.theme}
                         stats={sections.stats}
                         authenticated={props.authenticated}
@@ -96,8 +110,8 @@ function TenantWebsiteHomeContent(props: SchoolWebsiteProps) {
                 'School Website',
                 'स्कूल वेबसाइट',
             )}
-            title={school.hero_title}
-            intro={school.hero_description}
+            title={schoolHeroTitle(school, language)}
+            intro={schoolHeroDescription(school, language)}
             heroContent={
                 <HomeHero
                     slides={school.hero_slides}
@@ -107,13 +121,16 @@ function TenantWebsiteHomeContent(props: SchoolWebsiteProps) {
                             : props.links.login
                     }
                     secondaryFallbackHref={contactHref}
-                    schoolName={school.short_name}
+                    schoolName={schoolName(school, language)}
                     schoolPhone={school.phone}
                     schoolEmail={school.email}
-                    schoolLocation={school.location}
-                    schoolBoard={school.board}
-                    schoolHeroTitle={school.hero_title}
-                    schoolHeroDescription={school.hero_description}
+                    schoolLocation={schoolLocation(school, language)}
+                    schoolBoard={schoolBoard(school, language)}
+                    schoolHeroTitle={schoolHeroTitle(school, language)}
+                    schoolHeroDescription={schoolHeroDescription(
+                        school,
+                        language,
+                    )}
                     theme={school.theme}
                     stats={sections.stats}
                     authenticated={props.authenticated}
@@ -140,10 +157,10 @@ function TenantWebsiteHomeContent(props: SchoolWebsiteProps) {
                         )}
                     </h2>
                     <p className="mt-4 text-base leading-7 text-slate-600">
-                        {school.overview}
+                        {schoolOverview(school, language)}
                     </p>
                     <div className="mt-6 flex flex-wrap gap-3">
-                        {sections.highlights.map((item) => (
+                        {schoolHighlights(sections, language).map((item) => (
                             <span
                                 key={item}
                                 className="rounded-full px-3 py-2 text-xs font-medium break-words sm:px-4 sm:py-2 sm:text-sm"
@@ -161,17 +178,17 @@ function TenantWebsiteHomeContent(props: SchoolWebsiteProps) {
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                     {sections.programs.map((program) => (
                         <Card
-                            key={program.title}
+                            key={program.title_en}
                             className="rounded-[28px] px-5 py-5 shadow-sm sm:px-6 sm:py-6"
                         >
                             <h3
                                 className="text-lg font-semibold sm:text-xl"
                                 style={{ color: school.theme.ink }}
                             >
-                                {program.title}
+                                {programTitle(program, language)}
                             </h3>
                             <p className="mt-3 text-sm leading-6 text-slate-600">
-                                {program.description}
+                                {programDescription(program, language)}
                             </p>
                         </Card>
                     ))}
