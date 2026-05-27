@@ -135,6 +135,8 @@ class HomeSliderRepository
      */
     protected function serialize(HomeSlider $slide): array
     {
+        $imageUrl = $this->browserImageUrl($slide->images->first()?->image_url ?? $slide->image_url);
+
         return [
             'id' => 'slide-'.$slide->id,
             'badge_en' => $slide->badge_en ?? $slide->badge,
@@ -149,15 +151,34 @@ class HomeSliderRepository
             'secondary_label_en' => $slide->secondary_label_en ?? $slide->secondary_label,
             'secondary_label_hi' => $slide->secondary_label_hi,
             'secondary_href' => $slide->secondary_href,
-            'image_url' => $slide->images->first()?->image_url ?? $slide->image_url,
+            'image_url' => $imageUrl,
             'images' => $slide->images->map(fn (HomeSliderImage $image) => [
-                'image_url' => $image->image_url,
+                'image_url' => $this->browserImageUrl($image->image_url),
                 'alt_text_en' => $image->alt_text_en ?? $image->alt_text,
                 'alt_text_hi' => $image->alt_text_hi,
             ])->values()->all(),
             'tone' => $slide->tone,
             'is_active' => $slide->is_active,
         ];
+    }
+
+    protected function browserImageUrl(?string $imageUrl): ?string
+    {
+        $imageUrl = is_string($imageUrl) ? trim($imageUrl) : null;
+
+        if (! filled($imageUrl)) {
+            return null;
+        }
+
+        if (Str::startsWith($imageUrl, ['http://', 'https://', '//', 'data:'])) {
+            return $imageUrl;
+        }
+
+        if (Str::startsWith($imageUrl, '/storage/')) {
+            return tenant_asset(Str::after($imageUrl, '/storage/'));
+        }
+
+        return asset(ltrim($imageUrl, '/'));
     }
 
     /**
