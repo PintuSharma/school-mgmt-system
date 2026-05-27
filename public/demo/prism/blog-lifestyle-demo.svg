@@ -1,0 +1,21 @@
+<svg width="960" height="760" viewBox="0 0 960 760" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="960" height="760" rx="48" fill="url(#bg)"/>
+<ellipse cx="194" cy="588" rx="146" ry="108" fill="#D6FAF0"/>
+<ellipse cx="794" cy="156" rx="122" ry="96" fill="#D9FFF4"/>
+<rect x="280" y="350" width="312" height="166" rx="26" fill="#5EB9A7"/>
+<rect x="300" y="338" width="272" height="30" rx="15" fill="#7FE1CA"/>
+<path d="M378 235C378 205 400 184 428 184C457 184 479 205 479 235V248C479 278 457 299 428 299C400 299 378 278 378 248V235Z" fill="#F7FBFA"/>
+<path d="M454 249C454 219 476 198 504 198C533 198 555 219 555 249V263C555 292 533 314 504 314C476 314 454 292 454 263V249Z" fill="#F7FBFA"/>
+<path d="M418 186C418 156 440 135 468 135C497 135 519 156 519 186V198C519 228 497 249 468 249C440 249 418 228 418 198V186Z" fill="#F7FBFA"/>
+<rect x="258" y="520" width="360" height="36" rx="18" fill="#EAF8F4"/>
+<rect x="146" y="400" width="124" height="124" rx="62" fill="#E7FFF6"/>
+<path d="M176 452C193 417 230 403 256 420C244 463 210 489 176 482V452Z" fill="#84D35E"/>
+<path d="M173 465C196 432 226 423 248 434C231 470 204 491 173 490V465Z" fill="#68BB47"/>
+<ellipse cx="422" cy="586" rx="300" ry="28" fill="#D5F2E9"/>
+<defs>
+<linearGradient id="bg" x1="98" y1="64" x2="788" y2="692" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F2FFFB"/>
+<stop offset="1" stop-color="#E5FAF3"/>
+</linearGradient>
+</defs>
+</svg>
