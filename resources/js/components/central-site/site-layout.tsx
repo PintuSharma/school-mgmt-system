@@ -1,3 +1,6 @@
+import { Head, Link } from '@inertiajs/react';
+import { ArrowRight, GraduationCap, Menu, Orbit, Sparkles } from 'lucide-react';
+import type { PropsWithChildren, ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import {
     Sheet,
@@ -7,11 +10,8 @@ import {
     SheetTitle,
     SheetTrigger,
 } from '@/components/ui/sheet';
-import { cn } from '@/lib/utils';
-import { Head, Link } from '@inertiajs/react';
-import { ArrowRight, GraduationCap, Menu, Orbit, Sparkles } from 'lucide-react';
-import type { PropsWithChildren, ReactNode } from 'react';
 import '../../../css/custom/superadmin-frontend.css';
+import { cn } from '@/lib/utils';
 import { footerGroups, siteLinks } from './site-content';
 
 type SiteLayoutProps = PropsWithChildren<{
@@ -40,13 +40,7 @@ export default function SiteLayout({
 }: SiteLayoutProps) {
     return (
         <div className="central-site-shell min-h-screen text-slate-950">
-            <Head title={title}>
-                <link rel="preconnect" href="https://fonts.bunny.net" />
-                <link
-                    href="https://fonts.bunny.net/css?family=sora:400,500,600,700,800|manrope:400,500,600,700,800"
-                    rel="stylesheet"
-                />
-            </Head>
+            <Head title={title} />
 
             <div className="central-site-orb central-site-orb-a" />
             <div className="central-site-orb central-site-orb-b" />

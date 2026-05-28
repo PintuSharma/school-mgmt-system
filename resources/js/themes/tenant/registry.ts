@@ -5,11 +5,13 @@ import ocean from './ocean';
 import prism from './prism';
 import rose from './rose';
 import royal from './royal';
+import shalaDarpan from './shala-darpan';
 import sunrise from './sunrise';
 import type { TenantThemeManifest, TenantThemeModule } from './types';
 
 export const tenantThemes: TenantThemeModule[] = [
     ocean,
+    shalaDarpan,
     sunrise,
     forest,
     royal,

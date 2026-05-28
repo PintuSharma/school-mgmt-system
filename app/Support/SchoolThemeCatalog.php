@@ -290,6 +290,7 @@ class SchoolThemeCatalog
     {
         return [
             'ocean',
+            'shala-darpan',
             'sunrise',
             'forest',
             'royal',

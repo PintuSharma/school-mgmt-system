@@ -1,0 +1,13 @@
+{
+    "key": "shala-darpan",
+    "name": "Shala Darpan",
+    "description": "A government-portal inspired school theme with a formal utility bar, strong blue branding, marquee-style updates, and a structured information-heavy homepage.",
+    "access": "free",
+    "palette": {
+        "primary": "#024d84",
+        "secondary": "#0b6ea8",
+        "accent": "#ef9956",
+        "surface": "#f4f8fc",
+        "ink": "#10233c"
+    }
+}

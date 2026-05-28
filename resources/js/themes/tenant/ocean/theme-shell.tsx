@@ -132,10 +132,11 @@ export default function ThemeShell({
 }) {
     const [menuOpen, setMenuOpen] = React.useState(false);
     const { language, setLanguage } = useWebsiteLanguage();
+    const pageNav = Array.isArray(page?.nav) ? page.nav : [];
     const contactHref =
-        page.nav.find((item) => item.key === 'Contact')?.href ?? links.login;
+        pageNav.find((item) => item.key === 'Contact')?.href ?? links.login;
     const admissionsHref =
-        page.nav.find((item) => item.key === 'Admissions')?.href ?? links.login;
+        pageNav.find((item) => item.key === 'Admissions')?.href ?? links.login;
     const officeHours =
         Object.entries(schoolContactHours(sections, language)).find(
             ([, value]) => value,
@@ -213,7 +214,7 @@ export default function ThemeShell({
                 <div className="w-full px-3 py-3 sm:px-5">
                     <div className="flex items-center gap-3 sm:gap-5">
                         <Link
-                            href={page.nav[0]?.href ?? '/'}
+                            href={pageNav[0]?.href ?? '/'}
                             className="flex min-w-0 flex-shrink-0 items-center gap-2 sm:gap-2.5"
                         >
                             <span
@@ -1058,7 +1059,7 @@ export default function ThemeShell({
                                 config?.footerLinksClassName,
                             )}
                         >
-                            {page.nav.slice(0, 4).map((item) => (
+                            {pageNav.slice(0, 4).map((item) => (
                                 <Link
                                     key={item.key}
                                     href={item.href}

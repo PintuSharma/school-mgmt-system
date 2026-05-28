@@ -44,11 +44,12 @@ export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
 function TenantWebsiteHomeContent(props: SchoolWebsiteProps) {
     const { school, sections } = props;
     const { language } = useWebsiteLanguage();
+    const pageNav = Array.isArray(props.page?.nav) ? props.page.nav : [];
     const contactHref =
-        props.page.nav.find((item) => item.key === 'Contact')?.href ??
+        pageNav.find((item) => item.key === 'Contact')?.href ??
         props.links.login;
     const galleryHref =
-        props.page.nav.find((item) => item.key === 'Gallery')?.href ??
+        pageNav.find((item) => item.key === 'Gallery')?.href ??
         '/gallery';
     const theme = resolveTenantTheme(school.theme.key);
     const HomeHero = theme.HomeHero;
