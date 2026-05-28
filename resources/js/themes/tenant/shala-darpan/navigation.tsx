@@ -1,5 +1,4 @@
 import { Link } from '@inertiajs/react';
-import * as React from 'react';
 import homeIcon from './assets/img/home-icon.png';
 import {
     translateLoginLabel,
@@ -22,6 +21,18 @@ export default function ShalaDarpanThemeNavigation({
     mode = 'full',
 }: TenantThemeNavigationProps) {
     const pageNav = getNavItems(page?.nav);
+    const homeHref = pageNav.find((item) => translateWebsiteNavLabel(language, item.key) === 'Home')?.href ?? links.dashboard;
+    const desiredLabels = [
+        'Shala Darpan',
+        'Download Formats',
+        'Schools in Rajasthan',
+        'Contact Us',
+    ];
+    const visibleNavItems = desiredLabels
+        .map((label) => pageNav.find((item) => translateWebsiteNavLabel(language, item.key) === label))
+        .filter((item): item is NonNullable<typeof item> => Boolean(item));
+    const fallbackNavItems = pageNav.filter((item) => item.key !== 'Home').slice(0, 4);
+    const renderNavItems = visibleNavItems.length > 0 ? visibleNavItems : fallbackNavItems;
 
     const navigation = (
         <ul
@@ -38,12 +49,12 @@ export default function ShalaDarpanThemeNavigation({
             <li>
                 <Link
                     className={cn('nav-link scrollto', page?.name === 'Home' && 'active')}
-                    href={pageNav[0]?.href ?? links.dashboard}
+                    href={homeHref}
                 >
                     <img src={homeIcon} alt="" className="img-fluid" />
                 </Link>
             </li>
-            {pageNav.map((item) => (
+            {renderNavItems.map((item) => (
                 <li key={item.key} style={{ margin: 0 }}>
                     <Link
                         className={cn(

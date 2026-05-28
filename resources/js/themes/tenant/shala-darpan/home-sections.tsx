@@ -59,6 +59,17 @@ const portalCards = [
     { href: 'https://dashboards.rajasthanvsk.org/', image: rte, title: 'Vidya Samiksha Kendra', tone: 'bg-orange' },
 ];
 
+const portalToneMap: Record<string, string> = {
+    'bg-brown': '#7b2e00',
+    'bg-sky': '#00aeef',
+    'bg-tealgreen': '#2f4f4f',
+    'bg-orange': '#cb5632',
+    'bg-pink': '#9e0039',
+    'bg-yellow': '#e4c100',
+    'bg-purple': '#673fb1',
+    'bg-lightBlue': '#227f87',
+};
+
 const portalSliderItems = [
     { href: 'https://rajshaladarpan.rajasthan.gov.in/SSPMS/HomePage.aspx', image: portalSp },
     { href: '/public2/missionbuniyaad/index.html', image: missionBuniyaad },
@@ -111,8 +122,28 @@ export default function ShalaDarpanThemeHomeSections({
                     <div className="row">
                         {portalCards.map((portal) => (
                             <div className="col-6 col-md-4 col-lg mb-3" key={portal.title}>
-                                <div className={`portal-card p-3 text-center text-white ${portal.tone}`}>
-                                    <a href={portal.href} target="_blank" rel="noreferrer">
+                                <div
+                                    className={`portal-card p-3 text-center text-white ${portal.tone}`}
+                                    style={{
+                                        backgroundColor: portalToneMap[portal.tone] ?? '#7b2e00',
+                                        minHeight: 175,
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                    }}
+                                >
+                                    <a
+                                        href={portal.href}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        style={{
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            width: '100%',
+                                        }}
+                                    >
                                         <img src={portal.image} className="mb-2" alt={portal.title} />
                                         <h3 className="text-white mb-0">{portal.title}</h3>
                                     </a>
@@ -126,8 +157,8 @@ export default function ShalaDarpanThemeHomeSections({
                             <div className="col-sm-12 col-md-11 col-lg-10">
                                 <div className="clients-slider swiper-container overflow-hidden">
                                     <div className="swiper-wrapper align-items-center">
-                                        {portalSliderItems.map((item) => (
-                                            <div key={String(item.href)} className="swiper-slide shadow-md">
+                                        {portalSliderItems.map((item, index) => (
+                                            <div key={`${String(item.href)}-${index}`} className="swiper-slide shadow-md">
                                                 <a href={item.href} target="_blank" rel="noreferrer">
                                                     <img src={item.image} className="border-primary img-fluid" alt="" />
                                                 </a>
@@ -223,8 +254,8 @@ export default function ShalaDarpanThemeHomeSections({
                         <div className="col-sm-12 col-md-8 col-lg-9">
                             <div className="clients-slider swiper-container overflow-hidden">
                                 <div className="swiper-wrapper align-items-center">
-                                    {clientLinks.map((client) => (
-                                        <div className="swiper-slide shadow-md" key={String(client.href)}>
+                                    {clientLinks.map((client, index) => (
+                                        <div className="swiper-slide shadow-md" key={`${String(client.href)}-${index}`}>
                                             <a href={client.href} target="_blank" rel="noreferrer">
                                                 <img src={client.image} className="img-fluid" alt="" />
                                             </a>

@@ -55,9 +55,10 @@ export default function ShalaDarpanThemeShell(
             <Head title="Integrated ShalaDarpan, Rajasthan" />
 
             <style>{`
-                #header { top: 110px; }
-                .logoHeader { margin-top: 46px; }
-                .fixed-top-home { position: fixed !important; top: 0; right: 0; left: 0; z-index: 1030; }
+                #topbar.topbarDefault { position: relative !important; }
+                #header { top: 0 !important; position: relative; }
+                .logoHeader { margin-top: 0 !important; }
+                .fixed-top-home { position: relative !important; top: auto !important; right: auto !important; left: auto !important; z-index: 1030; }
                 .topbarDefault { background: linear-gradient(90deg, #34286f 0%, #362f78 55%, #36306c 100%); color: #fff; }
                 .topbarDefault .container { position: relative; }
                 .topbarDefault .bell-wrap { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
@@ -68,15 +69,42 @@ export default function ShalaDarpanThemeShell(
                 .topbarDefault .controls button { width: 30px; height: 30px; border-radius: 50%; padding: 0; background: #ffd200; border: 0; color: #30185d; font-weight: 800; }
                 .topbarDefault .toggle-pill { width: 64px; height: 28px; border-radius: 999px; background: #ff8f5f; display:inline-flex; align-items:center; padding: 3px; }
                 .topbarDefault .toggle-dot { width: 22px; height: 22px; border-radius: 50%; background: #fff; display:block; }
-                .logoHeader { background-position: center; background-size: 100% 100%; background-repeat: no-repeat; }
+                .logoHeader { background-position: center; background-size: cover; background-repeat: no-repeat; }
+                .logoHeader .container {
+                    min-height: 62px;
+                }
                 .logoHeader img { max-height: 60px; }
                 #header {
                     background: linear-gradient(90deg, #4a006b 0%, #2d2b79 34%, #2a68a0 100%);
                     height: 52px;
+                    overflow: hidden;
                 }
-                #header .logo { font-size: 26px; letter-spacing: 0; }
+                #header .container {
+                    height: 52px;
+                    gap: 18px;
+                }
+                #header .logo { font-size: 26px; letter-spacing: 0; line-height: 1; margin: 0; flex-shrink: 0; }
                 #header .logo a { color: #fff; }
                 #header .logo a span { color: #ffd200; }
+                #header .header-nav {
+                    min-width: 0;
+                    flex: 1 1 auto;
+                    gap: 18px;
+                }
+                #header .navbar {
+                    flex: 1 1 auto;
+                    display: flex;
+                    align-items: center;
+                    justify-content: flex-start;
+                    min-width: 0;
+                }
+                #header .navbar ul {
+                    flex-wrap: nowrap;
+                    gap: 0;
+                }
+                #header .navbar > ul > li {
+                    padding: 5px 0 5px 18px;
+                }
                 #header .navbar ul > li > a { color: #fff; font-size: 14px; font-weight: 600; }
                 #header .navbar ul > li > a.active { color: #ffd200; }
                 #header .langSelect { width: 110px; border-radius: 16px; border: 0; background: #e96484; color: #fff; font-weight: 700; }
@@ -84,9 +112,27 @@ export default function ShalaDarpanThemeShell(
                 .main-heading h2 { margin-top: 0; }
                 .PortalsSection { padding-top: 10px; }
                 .hero-wrap { background: #f3f5fa; }
-                .hero-banner { min-height: 330px; background: #111d68; }
-                .hero-banner img { object-fit: cover; width: 100%; height: 100%; }
-                .hero-minister { background: #06578f; color: #fff; min-height: 330px; }
+                .hero-wrap .container-fluid { padding-left: 0; padding-right: 0; }
+                .hero-banner { height: 332px; background: #101d67; }
+                .hero-banner img { object-fit: cover; width: 100%; height: 100%; display: block; }
+                .hero-minister { background: #05578d; color: #fff; height: 332px; }
+                .hero-minister-photo {
+                    width: 120px;
+                    height: 120px;
+                    object-fit: cover;
+                    object-position: center top;
+                    display: block;
+                }
+                .hero-minister-title {
+                    font-size: 1.1rem;
+                    line-height: 1.1;
+                }
+                .hero-minister-subtitle,
+                .hero-minister-meta {
+                    font-size: 1rem;
+                    line-height: 1.45;
+                    max-width: 330px;
+                }
                 .hero-minister .mini-dots { display:flex; gap: 6px; justify-content:center; margin-top: 6px; }
                 .hero-minister .mini-dots span { width: 12px; height: 12px; background: #f5a45c; display:inline-block; }
                 .hero-minister .mini-dots span:last-child { background: #8c9aa4; }
@@ -94,13 +140,25 @@ export default function ShalaDarpanThemeShell(
                 .newsSection .newsIcon { width: 90px; height: 90px; background: #bd004f; border-radius: 10px; display:flex; align-items:center; justify-content:center; }
                 .newsSection .newsIcon img { width: 64px; }
                 .newsSection .icon-box { border-radius: 10px; overflow: hidden; }
+                main#main { margin-top: 0 !important; }
                 @media (max-width: 991px) {
-                    .logoHeader { margin-top: 76px; }
-                    #header { top: 140px; }
+                    #header .container {
+                        height: auto;
+                    }
+                    #header .header-nav {
+                        display: none !important;
+                    }
+                    .logoHeader .container {
+                        min-height: 56px;
+                    }
+                    .hero-banner,
+                    .hero-minister {
+                        height: auto;
+                        min-height: 0;
+                    }
                 }
                 @media (max-width: 767px) {
-                    .logoHeader { margin-top: 72px; }
-                    #header { top: 130px; }
+                    .logoHeader img { max-height: 42px; }
                 }
             `}</style>
 
@@ -142,17 +200,17 @@ export default function ShalaDarpanThemeShell(
                 </div>
             </div>
 
-            <section className="logo-container py-2 logoHeader position-realtive">
+            <section className="logo-container py-2 logoHeader position-relative">
                 <div
-                    className="container d-flex align-items-center justify-content-center justify-content-md-between"
+                    className="container d-flex align-items-center justify-content-between"
                     style={{ backgroundImage: `url(${headerBg})` }}
                 >
-                    <div className="col-sm-12 col-md-6">
+                    <div className="d-flex align-items-center">
                         <a href="#">
                             <img src={govtLogo} alt="" className="img-fluid" />
                         </a>
                     </div>
-                    <div className="col-sm-12 col-md-6 text-end">
+                    <div className="d-flex align-items-center justify-content-end">
                         <a href="#">
                             <img src={shalaLogo} alt="" className="img-fluid" />
                         </a>
@@ -168,7 +226,7 @@ export default function ShalaDarpanThemeShell(
                         </a>
                     </h1>
 
-                    <div className="d-none d-lg-flex align-items-center gap-3">
+                    <div className="header-nav d-none d-lg-flex align-items-center">
                         <Navigation
                             page={props.page}
                             authenticated={props.authenticated}
@@ -176,6 +234,16 @@ export default function ShalaDarpanThemeShell(
                             school={props.school}
                             language={language}
                             setLanguage={setLanguage}
+                            mode="nav-only"
+                        />
+                        <Navigation
+                            page={props.page}
+                            authenticated={props.authenticated}
+                            links={props.links}
+                            school={props.school}
+                            language={language}
+                            setLanguage={setLanguage}
+                            mode="actions-only"
                         />
                     </div>
 
