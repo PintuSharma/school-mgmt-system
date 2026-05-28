@@ -13,6 +13,7 @@ import press from './assets/img/press.png';
 import newsIcon from './assets/img/news-icon.png';
 import calendar from './assets/img/calendar.png';
 import resultImage from './assets/images/5-8class-result-2026.jpg';
+import portalBg from './img/portal-bg.jpg';
 import portalSp from './assets/images/portalslider/portal-sp.png';
 import missionBuniyaad from './assets/images/portalslider/mission-buniyaad-icon.jpg';
 import bspPortal from './assets/images/portalslider/BSP-portal.jpg';
@@ -114,19 +115,119 @@ export default function ShalaDarpanThemeHomeSections({
     return (
         <>
             <section className="PortalsSection py-5">
-                <div className="container">
+                <style>{`
+                    .portals-stage {
+                        border-radius: 0;
+                    }
+                    .portal-grid {
+                        display: grid;
+                        grid-template-columns: repeat(9, minmax(0, 1fr));
+                        gap: 18px;
+                    }
+                    .portal-card {
+                        min-height: 175px;
+                        border-radius: 12px;
+                        box-shadow: 0 12px 26px rgba(56, 68, 110, 0.25);
+                    }
+                    .portal-card h3 {
+                        font-size: 19px;
+                        line-height: 1.15;
+                        letter-spacing: 0.2px;
+                    }
+                    .portal-card img {
+                        max-width: 72px;
+                    }
+                    .portal-strip {
+                        display: flex;
+                        align-items: center;
+                        gap: 18px;
+                        flex-wrap: nowrap;
+                    }
+                    .portal-strip-track {
+                        flex: 1 1 auto;
+                        display: grid;
+                        grid-template-columns: repeat(6, minmax(0, 1fr));
+                        gap: 18px;
+                    }
+                    .portal-strip-item {
+                        border: 1px solid #ff7387;
+                        background: rgba(255, 255, 255, 0.92);
+                        border-radius: 12px;
+                        padding: 8px;
+                        min-height: 118px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        box-shadow: 0 6px 18px rgba(55, 75, 111, 0.12);
+                    }
+                    .portal-strip-item img {
+                        max-height: 96px;
+                        width: 100%;
+                        object-fit: contain;
+                    }
+                    .portal-dots {
+                        display: flex;
+                        justify-content: center;
+                        gap: 8px;
+                        margin-top: 12px;
+                    }
+                    .portal-dots span {
+                        width: 11px;
+                        height: 11px;
+                        border-radius: 50%;
+                        border: 1px solid #0b7ee5;
+                        display: inline-block;
+                        background: #fff;
+                    }
+                    .portal-dots span.active {
+                        background: #0b7ee5;
+                    }
+                    .viewMore {
+                        background: linear-gradient(90deg, #2c003e 0%, #7a006e 100%);
+                        color: #fff;
+                        border: 0;
+                        border-radius: 12px;
+                        padding: 13px 22px;
+                        box-shadow: 0 12px 18px rgba(40, 0, 48, 0.25);
+                        white-space: nowrap;
+                    }
+                    .viewMore:hover {
+                        color: #fff;
+                    }
+                    @media (max-width: 1399px) {
+                        .portal-grid {
+                            grid-template-columns: repeat(3, minmax(0, 1fr));
+                        }
+                        .portal-strip-track {
+                            grid-template-columns: repeat(3, minmax(0, 1fr));
+                        }
+                    }
+                    @media (max-width: 991px) {
+                        .portal-grid,
+                        .portal-strip-track {
+                            grid-template-columns: repeat(2, minmax(0, 1fr));
+                        }
+                        .portal-strip {
+                            flex-direction: column;
+                            align-items: stretch;
+                        }
+                    }
+                `}</style>
+                <div
+                    className="container-fluid portals-stage py-4 py-lg-5 px-3 px-lg-5"
+                    style={{ background: `url(${portalBg}) center top / cover no-repeat` }}
+                >
                     <div className="main-heading">
                         <h2 className="mb-4">School Management Portals</h2>
                     </div>
 
-                    <div className="row">
+                    <div className="portal-grid">
                         {portalCards.map((portal) => (
-                            <div className="col-6 col-md-4 col-lg mb-3" key={portal.title}>
+                            <div key={portal.title}>
                                 <div
                                     className={`portal-card p-3 text-center text-white ${portal.tone}`}
                                     style={{
                                         backgroundColor: portalToneMap[portal.tone] ?? '#7b2e00',
-                                        minHeight: 175,
                                         display: 'flex',
                                         alignItems: 'center',
                                         justifyContent: 'center',
@@ -152,27 +253,25 @@ export default function ShalaDarpanThemeHomeSections({
                         ))}
                     </div>
 
-                    <section id="clients1" className="clients mt-4">
-                        <div className="row align-items-center">
-                            <div className="col-sm-12 col-md-11 col-lg-10">
-                                <div className="clients-slider swiper-container overflow-hidden">
-                                    <div className="swiper-wrapper align-items-center">
-                                        {portalSliderItems.map((item, index) => (
-                                            <div key={`${String(item.href)}-${index}`} className="swiper-slide shadow-md">
-                                                <a href={item.href} target="_blank" rel="noreferrer">
-                                                    <img src={item.image} className="border-primary img-fluid" alt="" />
-                                                </a>
-                                            </div>
-                                        ))}
+                    <section id="clients1" className="clients mt-5">
+                        <div className="portal-strip">
+                            <div className="portal-strip-track">
+                                {portalSliderItems.slice(0, 6).map((item, index) => (
+                                    <div key={`${String(item.href)}-${index}`} className="portal-strip-item">
+                                        <a href={item.href} target="_blank" rel="noreferrer">
+                                            <img src={item.image} className="img-fluid" alt="" />
+                                        </a>
                                     </div>
-                                    <div className="swiper-pagination" />
-                                </div>
+                                ))}
                             </div>
-                            <div className="col-sm-12 col-md-1 col-lg-2 mt-3 mt-md-0" style={{ marginTop: 75 }}>
-                                <a href="portals.aspx" className="btn viewMore btn-sm">
-                                    View More <i className="bi bi-arrow-right" />
-                                </a>
-                            </div>
+                            <a href="portals.aspx" className="btn viewMore">
+                                View More <i className="bi bi-arrow-right" />
+                            </a>
+                        </div>
+                        <div className="portal-dots" aria-hidden="true">
+                            {Array.from({ length: 18 }).map((_, index) => (
+                                <span key={index} className={index === 2 ? 'active' : ''} />
+                            ))}
                         </div>
                     </section>
                 </div>
