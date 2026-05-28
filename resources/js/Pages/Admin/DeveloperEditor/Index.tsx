@@ -1021,6 +1021,19 @@ export default function DeveloperEditorIndex({
                                     saveForm.patch('/admin/developer-editor/file', {
                                         preserveState: false,
                                         preserveScroll: true,
+                                        onSuccess: () => {
+                                            const savedContent =
+                                                saveForm.data.content;
+
+                                            setHistoryState({
+                                                entries: [savedContent],
+                                                index: 0,
+                                            });
+
+                                            router.reload({
+                                                preserveScroll: true,
+                                            });
+                                        },
                                     });
                                 }}
                             >
