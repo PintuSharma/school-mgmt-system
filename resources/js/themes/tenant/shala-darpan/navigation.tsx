@@ -1,15 +1,17 @@
 import { Link } from '@inertiajs/react';
+import * as React from 'react';
+import homeIcon from './assets/img/home-icon.png';
 import {
     translateLoginLabel,
     translatePortalLabel,
     translateWebsiteNavLabel,
 } from '@/components/school/tenant-website-copy';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { TenantThemeNavigationProps } from '../types';
-import manifest from './theme.json';
 
-const palette = manifest.palette;
+function getNavItems(pageNav: TenantThemeNavigationProps['page']['nav']) {
+    return Array.isArray(pageNav) ? pageNav : [];
+}
 
 export default function ShalaDarpanThemeNavigation({
     page,
@@ -20,55 +22,122 @@ export default function ShalaDarpanThemeNavigation({
     mobile = false,
     mode = 'full',
 }: TenantThemeNavigationProps) {
-    const pageNav = Array.isArray(page?.nav) ? page.nav : [];
+    const [loginOpen, setLoginOpen] = React.useState(false);
+    const pageNav = getNavItems(page?.nav);
 
-    if (mobile) {
-        return (
-            <div className="mt-4 grid gap-2 rounded-[1.5rem] border border-[#c7d8e6] bg-white/98 p-4 shadow-lg md:hidden">
-                <div className="inline-flex overflow-hidden rounded-full border border-[#d7e5f1] bg-[#f6fbff] p-0.5">
-                    {(['en', 'hi'] as const).map((option) => (
-                        <button
-                            key={option}
-                            type="button"
-                            className={cn(
-                                'rounded-full px-3 py-1.5 text-xs font-semibold tracking-[0.18em] uppercase transition',
-                                option === 'hi' && 'text-sm tracking-normal normal-case',
-                                language === option
-                                    ? 'bg-[#024d84] text-white'
-                                    : 'text-[#024d84]',
-                            )}
-                            onClick={() => setLanguage(option)}
-                        >
-                            {option === 'en' ? 'Eng' : 'हिंदी'}
-                        </button>
-                    ))}
-                </div>
-
-                {pageNav.map((item) => (
+    const navigation = (
+        <ul>
+            <li>
+                <Link
+                    className={cn('nav-link scrollto', page?.name === 'Home' && 'active')}
+                    href={pageNav[0]?.href ?? links.dashboard}
+                >
+                    <img src={homeIcon} alt="" className="img-fluid" />
+                </Link>
+            </li>
+            {pageNav.map((item) => (
+                <li key={item.key}>
                     <Link
-                        key={item.key}
-                        href={item.href}
                         className={cn(
-                            'rounded-2xl px-3 py-2 text-sm font-medium transition',
-                            language === 'hi' && 'px-4 py-2.5 text-base',
-                            item.key === page.name
-                                ? 'bg-[#024d84] text-white'
-                                : 'text-[#24445f] hover:bg-[#eef5fb]',
+                            'nav-link scrollto',
+                            page?.name === item.key && 'active',
                         )}
+                        href={item.href}
                     >
                         {translateWebsiteNavLabel(language, item.key)}
                     </Link>
-                ))}
+                </li>
+            ))}
+        </ul>
+    );
 
-                <Link
-                    href={authenticated ? links.dashboard : links.login}
-                    className="rounded-2xl px-3 py-2 text-sm font-semibold text-white"
-                    style={{
-                        background: `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
-                    }}
-                >
-                    {translatePortalLabel(language, authenticated)}
-                </Link>
+    const languageSelect = (
+        <select
+            name="ctl00$ddlLanguage"
+            className="form-select langSelect float-end order-end"
+            value={language === 'hi' ? '1' : '0'}
+            onChange={(event) => setLanguage(event.target.value === '1' ? 'hi' : 'en')}
+            aria-label="Select language"
+        >
+            <option value="1">Hindi</option>
+            <option value="0">English</option>
+        </select>
+    );
+
+    const loginMenu = (
+        <div className="nav-item dropdown float-end">
+            <button
+                type="button"
+                className="btn nav-link dropdown-toggle btn--animation-from-bottom login-btn"
+                onClick={() => setLoginOpen((value) => !value)}
+                aria-expanded={loginOpen}
+            >
+                <span className="btn__text-static">
+                    <i className="bi bi-person-bounding-box" />
+                    {translateLoginLabel(language)}
+                </span>
+                <div className="btn__text-dynamic">
+                    <span className="btn__text-dynamic-inner">
+                        <i className="bi bi-person-bounding-box" />
+                        {translateLoginLabel(language)}
+                    </span>
+                </div>
+            </button>
+            {loginOpen && (
+                <ul className="dropdown-menu loginMenu show" aria-label="Login options">
+                    <li>
+                        <Link
+                            className="dropdown-item"
+                            href={links.login}
+                            onClick={() => setLoginOpen(false)}
+                        >
+                            School/Office Login
+                        </Link>
+                    </li>
+                    <li>
+                        <Link
+                            className="dropdown-item"
+                            href={authenticated ? links.dashboard : links.login}
+                            onClick={() => setLoginOpen(false)}
+                        >
+                            Staff Login
+                        </Link>
+                    </li>
+                </ul>
+            )}
+        </div>
+    );
+
+    if (mobile) {
+        return (
+            <div className="mobile-nav-panel">
+                {navigation}
+                <div className="d-grid gap-3 mt-3">
+                    {languageSelect}
+                    <button
+                        type="button"
+                        className="btn loginBtn text-white"
+                        onClick={() => setLoginOpen((value) => !value)}
+                    >
+                        {translatePortalLabel(language, authenticated)}
+                    </button>
+                    {loginOpen && (
+                        <div className="loginMenu show">
+                            <Link
+                                className="dropdown-item"
+                                href={links.login}
+                            >
+                                School/Office Login
+                            </Link>
+                            <Link
+                                className="dropdown-item"
+                                href={authenticated ? links.dashboard : links.login}
+                            >
+                                Staff Login
+                            </Link>
+                        </div>
+                    )}
+                </div>
             </div>
         );
     }
@@ -79,69 +148,17 @@ export default function ShalaDarpanThemeNavigation({
     return (
         <>
             {showNav && (
-                <nav className="hidden min-w-0 items-center justify-center gap-1 md:flex lg:gap-2">
-                    {pageNav.map((item) => (
-                        <Link
-                            key={item.key}
-                            href={item.href}
-                            className={cn(
-                                'rounded-full px-3 py-1.5 text-[12px] font-semibold tracking-[0.12em] whitespace-nowrap uppercase transition lg:px-3.5',
-                                language === 'hi' && 'px-3.5 py-2 text-[13px] tracking-normal normal-case',
-                                item.key === page.name
-                                    ? 'bg-[#024d84] text-white'
-                                    : 'text-[#24445f] hover:bg-[#eef5fb] hover:text-[#024d84]',
-                            )}
-                        >
-                            {translateWebsiteNavLabel(language, item.key)}
-                        </Link>
-                    ))}
+                <nav id="navbar" className="navbar">
+                    {navigation}
+                    <i className="bi bi-list mobile-nav-toggle" />
                 </nav>
             )}
 
             {showActions && (
-                <div className="hidden items-center gap-2 md:flex">
-                    <div className="inline-flex overflow-hidden rounded-full border border-[#c7d8e6] bg-white p-0.5 shadow-sm">
-                        {(['en', 'hi'] as const).map((option) => (
-                            <button
-                                key={option}
-                                type="button"
-                                className={cn(
-                                    'rounded-full px-3 py-1.5 text-[11px] font-semibold tracking-[0.16em] uppercase transition',
-                                    option === 'hi' && 'text-sm tracking-normal normal-case',
-                                    language === option
-                                        ? 'bg-[#024d84] text-white'
-                                        : 'text-[#24445f]',
-                                )}
-                                onClick={() => setLanguage(option)}
-                            >
-                                {option === 'en' ? 'Eng' : 'हिंदी'}
-                            </button>
-                        ))}
-                    </div>
-
-                    {!authenticated && (
-                        <Button asChild variant="ghost">
-                            <Link
-                                className="px-3 py-1.5 text-[12px] font-semibold tracking-[0.12em] uppercase text-[#024d84]"
-                                href={links.login}
-                            >
-                                {translateLoginLabel(language)}
-                            </Link>
-                        </Button>
-                    )}
-
-                    <Button
-                        asChild
-                        className="h-auto rounded-full border-0 px-4 py-2.5 text-[12px] font-semibold tracking-[0.12em] uppercase text-white"
-                        style={{
-                            background: `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
-                        }}
-                    >
-                        <Link href={authenticated ? links.dashboard : links.login}>
-                            {translatePortalLabel(language, authenticated)}
-                        </Link>
-                    </Button>
-                </div>
+                <>
+                    {languageSelect}
+                    {loginMenu}
+                </>
             )}
         </>
     );
