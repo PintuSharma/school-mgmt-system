@@ -1,5 +1,3 @@
-import { Button } from '@/components/ui/button';
-import { useWebsiteLanguage } from '@/components/school/website-language';
 import { Head, Link } from '@inertiajs/react';
 import {
     Facebook,
@@ -12,6 +10,8 @@ import {
     Twitter,
 } from 'lucide-react';
 import * as React from 'react';
+import { useWebsiteLanguage } from '@/components/school/website-language';
+import { Button } from '@/components/ui/button';
 import type { TenantThemeLayoutProps } from '../types';
 import Navigation from './navigation';
 import manifest from './theme.json';
@@ -389,44 +389,6 @@ function resolveFooterStory(
     );
 }
 
-function buildFooterNotes(
-    announcements: string[],
-    highlights: string[],
-    programs: TenantThemeLayoutProps['sections']['programs'],
-    schoolName: string,
-) {
-    const notes = [
-        ...announcements,
-        ...highlights,
-        ...programs
-            .slice(0, 2)
-            .map((program) => `Explore ${program.title} from the homepage.`),
-    ]
-        .map((item) => item.trim())
-        .filter(Boolean)
-        .slice(0, 3);
-
-    if (notes.length > 0) {
-        return notes.map((item) => shorten(item, 86));
-    }
-
-    return [
-        `${schoolName} keeps admissions, updates, and school identity together in one place.`,
-        'Quick links help parents move from discovery to enquiry without confusion.',
-        'Contact details and school profile stay visible even when content is still being filled in.',
-    ];
-}
-
 function firstFilled(...values: Array<string | null | undefined>) {
     return values.find((value) => value && value.trim())?.trim() || '';
-}
-
-function shorten(value: string, limit: number) {
-    const normalized = value.trim().replace(/\s+/g, ' ');
-
-    if (normalized.length <= limit) {
-        return normalized;
-    }
-
-    return `${normalized.slice(0, limit - 1).trim()}...`;
 }

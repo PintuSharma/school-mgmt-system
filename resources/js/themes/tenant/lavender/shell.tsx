@@ -1,12 +1,7 @@
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { useWebsiteLanguage } from '@/components/school/website-language';
-import { cn } from '@/lib/utils';
 import { Head, Link } from '@inertiajs/react';
 import {
     ArrowRight,
     BookOpen,
-    Mail,
     MapPin,
     Menu,
     MessageCircle,
@@ -14,6 +9,10 @@ import {
     Sparkles,
 } from 'lucide-react';
 import * as React from 'react';
+import { useWebsiteLanguage } from '@/components/school/website-language';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 import type { TenantThemeLayoutProps } from '../types';
 import HomeShowcase from './home-showcase';
 import Navigation from './navigation';

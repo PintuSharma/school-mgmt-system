@@ -1,5 +1,5 @@
-import ThemePreviewCard from '../shared/theme-preview-card';
 import type { TenantThemePreviewProps } from '../types';
+import ThemePreviewCard from './theme-preview-card';
 
 export default function RoseThemePreview(props: TenantThemePreviewProps) {
     return (

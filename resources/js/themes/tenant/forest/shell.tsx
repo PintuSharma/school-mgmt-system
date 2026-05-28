@@ -1,6 +1,6 @@
-import ThemeShell from '../shared/theme-shell';
 import type { TenantThemeLayoutProps } from '../types';
 import Navigation from './navigation';
+import ThemeShell from './theme-shell';
 import manifest from './theme.json';
 
 const palette = manifest.palette;

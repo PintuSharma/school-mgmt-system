@@ -1,4 +1,3 @@
-import { cn } from '@/lib/utils';
 import { Head, Link } from '@inertiajs/react';
 import {
     ArrowRight,
@@ -18,14 +17,12 @@ import {
     translateWebsiteNavLabel,
     translateWebsiteText,
 } from '@/components/school/tenant-website-copy';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { useWebsiteLanguage } from '@/components/school/website-language';
 import {
     schoolAdmissionNote,
     schoolBoard,
     schoolHeroDescription,
     schoolHeroTitle,
-    schoolName,
     schoolLocation,
     schoolOverview,
     schoolPrincipal,
@@ -38,7 +35,9 @@ import {
     programTitle,
     statLabel,
 } from '@/components/school/website-localized';
-import { useWebsiteLanguage } from '@/components/school/website-language';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 import type {
     TenantThemeLayoutProps,
     TenantThemeNavigationProps,
@@ -225,10 +224,10 @@ export default function ThemeShell({
                                 {school.logo_url ? (
                                     <img
                                         src={school.logo_url}
-                                                alt={schoolShortName(
-                                                    school,
-                                                    language,
-                                                )}
+                                        alt={schoolShortName(
+                                            school,
+                                            language,
+                                        )}
                                         className="h-full w-full bg-white object-contain p-1.5"
                                     />
                                 ) : (
@@ -333,10 +332,10 @@ export default function ThemeShell({
                                                 style={
                                                     {
                                                         animationDelay: `${
-                                                        sections.stats.findIndex(
-                                                            (stat) =>
-                                                                stat.label_en ===
-                                                                item.label_en,
+                                                            sections.stats.findIndex(
+                                                                (stat) =>
+                                                                    stat.label_en ===
+                                                                    item.label_en,
                                                             ) * 90
                                                         }ms`,
                                                     } as React.CSSProperties
@@ -413,8 +412,7 @@ export default function ThemeShell({
                                                     </div>
                                                 </div>
 
-                                                {sections.programs.length >
-                                                    0 && (
+                                                {sections.programs.length > 0 && (
                                                     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
                                                         {sections.programs
                                                             .slice(0, 2)
@@ -548,37 +546,35 @@ export default function ThemeShell({
                                                 {schoolAnnouncements(
                                                     sections,
                                                     language,
-                                                ).map(
-                                                    (item) => (
-                                                        <div
-                                                            key={item}
+                                                ).map((item) => (
+                                                    <div
+                                                        key={item}
+                                                        className={cn(
+                                                            'school-home-announcement-item flex items-start gap-3 text-sm text-slate-700',
+                                                            config?.announcementItemClassName,
+                                                        )}
+                                                    >
+                                                        <span
                                                             className={cn(
-                                                                'school-home-announcement-item flex items-start gap-3 text-sm text-slate-700',
-                                                                config?.announcementItemClassName,
+                                                                'mt-1 inline-flex size-6 flex-shrink-0 items-center justify-center rounded-full text-white',
+                                                                config?.announcementIconClassName,
                                                             )}
-                                                        >
-                                                            <span
-                                                                className={cn(
-                                                                    'mt-1 inline-flex size-6 flex-shrink-0 items-center justify-center rounded-full text-white',
-                                                                    config?.announcementIconClassName,
-                                                                )}
-                                                                style={
-                                                                    config?.announcementIconStyle ?? {
-                                                                        backgroundColor:
-                                                                            school
-                                                                                .theme
-                                                                                .primary,
-                                                                    }
+                                                            style={
+                                                                config?.announcementIconStyle ?? {
+                                                                    backgroundColor:
+                                                                        school
+                                                                            .theme
+                                                                            .primary,
                                                                 }
-                                                            >
-                                                                <ArrowRight className="size-3.5" />
-                                                            </span>
-                                                            <span className="break-words">
-                                                                {item}
-                                                            </span>
-                                                        </div>
-                                                    ),
-                                                )}
+                                                            }
+                                                        >
+                                                            <ArrowRight className="size-3.5" />
+                                                        </span>
+                                                        <span className="break-words">
+                                                            {item}
+                                                        </span>
+                                                    </div>
+                                                ))}
                                             </div>
                                         </div>
                                     </div>
@@ -671,8 +667,8 @@ export default function ThemeShell({
                                 </div>
 
                                 <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                                        {sections.stats.map((item) => (
-                                            <Card
+                                    {sections.stats.map((item) => (
+                                        <Card
                                             key={item.label_en}
                                             className={cn(
                                                 'rounded-[28px] border-white/70 bg-white/90 px-4 py-4 shadow-sm sm:px-5 sm:py-5',
@@ -723,7 +719,7 @@ export default function ThemeShell({
                                             config?.heroInfoTaglineClassName,
                                         )}
                                     >
-                                                {schoolSlogan(school, language)}
+                                        {schoolSlogan(school, language)}
                                     </div>
                                     <div
                                         className={cn(
@@ -861,51 +857,43 @@ export default function ThemeShell({
                             >
                                 <div
                                     className={cn(
-                                        'text-sm font-semibold tracking-[0.22em] uppercase',
+                                        'text-xs font-semibold tracking-[0.24em] text-slate-500 uppercase',
                                         config?.ctaLabelClassName,
                                     )}
-                                    style={
-                                        config?.ctaLabelStyle ?? {
-                                            color: school.theme.primary,
-                                        }
-                                    }
+                                    style={config?.ctaLabelStyle}
                                 >
-                                    {translateWebsiteText(
-                                        language,
-                                        'Admissions & Portal',
-                                        'प्रवेश और पोर्टल',
-                                    )}
+                                    {translatePortalLabel(language)}
                                 </div>
-                                <h2
+                                <h3
                                     className={cn(
-                                        'mt-4 text-2xl font-semibold sm:text-3xl',
+                                        'mt-3 max-w-xl text-2xl font-semibold tracking-tight text-slate-950 sm:text-[2rem]',
                                         config?.ctaTitleClassName,
                                     )}
-                                    style={{ color: school.theme.ink }}
                                 >
-                                    {translateWebsiteText(
-                                        language,
-                                        `Join ${schoolShortName(
-                                            school,
+                                    {schoolAdmissionNote(school, language) ||
+                                        translateWebsiteText(
                                             language,
-                                        )} and stay connected from the first enquiry.`,
-                                        `${schoolShortName(
-                                            school,
-                                            language,
-                                        )} से जुड़ें और पहली पूछताछ से ही संपर्क में रहें।`,
-                                    )}
-                                </h2>
+                                            'Admissions and updates live together on the same school website.',
+                                            'प्रवेश और अपडेट्स एक ही स्कूल वेबसाइट पर साथ रहते हैं।',
+                                        )}
+                                </h3>
                                 <p
                                     className={cn(
-                                        'mt-4 text-sm leading-7 text-slate-600',
+                                        'mt-4 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base',
                                         config?.ctaBodyClassName,
                                     )}
                                 >
-                                    {schoolAdmissionNote(school, language)}
+                                    {translateWebsiteText(
+                                        language,
+                                        'Give families a cleaner path to find forms, news, and important contact information.',
+                                        'परिवारों को फॉर्म, समाचार और महत्वपूर्ण संपर्क जानकारी ढूंढने का एक साफ़ रास्ता दें।',
+                                    )}
                                 </p>
-                                <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+
+                                <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                                     <Button
                                         asChild
+                                        size="lg"
                                         className={cn(
                                             'border-0 text-sm text-white sm:text-base',
                                             config?.ctaPrimaryButtonClassName,
@@ -916,240 +904,143 @@ export default function ThemeShell({
                                             }
                                         }
                                     >
-                                        <Link href={admissionsHref}>
-                                            {translateWebsiteText(
-                                                language,
-                                                'View Admissions',
-                                                'प्रवेश देखें',
-                                            )}
-                                        </Link>
-                                    </Button>
-                                    <Button
-                                        asChild
-                                        variant="outline"
-                                        className={cn(
-                                            'text-sm sm:text-base',
-                                            config?.ctaSecondaryButtonClassName,
-                                        )}
-                                    >
                                         <Link
                                             href={
                                                 authenticated
                                                     ? links.dashboard
-                                                    : links.login
+                                                    : admissionsHref
                                             }
                                         >
                                             {authenticated
                                                 ? translateOpenDashboardLabel(
                                                       language,
                                                   )
-                                                : translateWebsiteText(
+                                                : translateEnterPortalLabel(
                                                       language,
-                                                      'Portal Login',
-                                                      'पोर्टल लॉगिन',
                                                   )}
+                                        </Link>
+                                    </Button>
+                                    <Button
+                                        asChild
+                                        variant="outline"
+                                        size="lg"
+                                        className={cn(
+                                            'bg-white text-sm sm:text-base',
+                                            config?.ctaSecondaryButtonClassName,
+                                        )}
+                                    >
+                                        <Link href={contactHref}>
+                                            {translateLoginLabel(language)}
                                         </Link>
                                     </Button>
                                 </div>
                             </div>
+
                             <div
                                 className={cn(
-                                    'px-5 py-8 text-white sm:px-8 sm:py-10',
+                                    'flex items-center justify-center bg-slate-950 px-5 py-8 text-white sm:px-8 sm:py-10',
                                     config?.ctaRightClassName,
                                 )}
                                 style={{
                                     background: `linear-gradient(135deg, ${school.theme.primary}, ${school.theme.secondary})`,
+                                    color: school.theme.surface,
                                 }}
                             >
-                                <div
-                                    className={cn(
-                                        'inline-flex items-center gap-2 text-sm tracking-[0.22em] text-white/75 uppercase',
-                                        config?.contactEyebrowClassName,
-                                    )}
-                                >
-                                    <Phone className="size-4 flex-shrink-0" />
-                                    {translateWebsiteText(
-                                        language,
-                                        'Reach The School',
-                                        'स्कूल से जुड़ें',
-                                    )}
-                                </div>
-                                <div className="mt-6 space-y-4">
-                                    <InfoRow
-                                        inverted={
-                                            config?.contactInfoInverted ?? true
-                                        }
-                                        label="Phone"
-                                        value={school.phone}
-                                    />
-                                    <InfoRow
-                                        inverted={
-                                            config?.contactInfoInverted ?? true
-                                        }
-                                        label="Email"
-                                        value={school.email}
-                                    />
-                                    <InfoRow
-                                        inverted={
-                                            config?.contactInfoInverted ?? true
-                                        }
-                                        label="Office Hours"
-                                        value={officeHours}
-                                    />
-                                    <InfoRow
-                                        inverted={
-                                            config?.contactInfoInverted ?? true
-                                        }
-                                        label="Location"
-                                        value={schoolLocation(school, language)}
-                                    />
+                                <div className="max-w-sm text-center md:text-left">
+                                    <div className="text-xs font-semibold tracking-[0.24em] uppercase opacity-80">
+                                        {translateWebsiteNavLabel(language)}
+                                    </div>
+                                    <div className="mt-3 text-xl font-semibold sm:text-2xl">
+                                        {schoolShortName(school, language)}
+                                    </div>
+                                    <div className="mt-4 text-sm leading-7 opacity-90">
+                                        {footerSummary}
+                                    </div>
+
+                                    <div className="mt-6 flex flex-wrap justify-center gap-2 md:justify-start">
+                                        {footerPills.map((item) => (
+                                            <span
+                                                key={item}
+                                                className="rounded-full bg-white/12 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.2em]"
+                                            >
+                                                {item}
+                                            </span>
+                                        ))}
+                                    </div>
+
+                                    <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                                        {footerReachItems.map((item) => {
+                                            const Icon = item.icon;
+
+                                            return (
+                                                <div
+                                                    key={item.label}
+                                                    className="rounded-2xl border border-white/12 bg-white/10 px-4 py-3 text-left"
+                                                >
+                                                    <div className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.18em] uppercase opacity-75">
+                                                        <Icon className="size-3.5" />
+                                                        {item.label}
+                                                    </div>
+                                                    <div className="mt-2 text-sm leading-6">
+                                                        {item.value}
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </Card>
                 </section>
-            </main>
 
-            <footer
-                className={cn(
-                    'overflow-x-hidden border-t border-black/5 bg-white/85',
-                    config?.footerClassName,
-                )}
-            >
-                <div className="mx-auto w-full max-w-7xl px-3 py-8 sm:px-5 sm:py-10">
-                    <div className="relative overflow-hidden rounded-[2rem] border border-current/10 bg-white/70 px-4 py-5 shadow-[0_24px_70px_-42px_rgba(15,23,42,0.35)] backdrop-blur-xl sm:px-6">
-                        <div
-                            className="absolute inset-x-10 top-[-3.5rem] h-24 rounded-full opacity-70 blur-3xl motion-safe:animate-pulse"
-                            style={{
-                                background: `linear-gradient(90deg, ${school.theme.primary}, ${school.theme.secondary}, ${school.theme.accent})`,
-                            }}
-                        />
-                        <div className="absolute right-0 bottom-0 h-20 w-20 rounded-full bg-white/30 blur-2xl" />
-
-                        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-                            <div className="min-w-0">
-                                <div className="flex items-center gap-3">
-                                    <span
-                                        className="inline-flex size-11 flex-shrink-0 items-center justify-center overflow-hidden rounded-2xl text-white shadow-lg ring-1 ring-white/40"
-                                        style={{
-                                            background: `linear-gradient(135deg, ${school.theme.primary}, ${school.theme.secondary})`,
-                                        }}
-                                    >
-                                        {school.logo_url ? (
-                                            <img
-                                                src={school.logo_url}
-                                                alt={schoolShortName(
-                                                    school,
-                                                    language,
-                                                )}
-                                                className="h-full w-full bg-white object-contain p-1.5"
-                                            />
-                                        ) : (
-                                            <GraduationCap className="size-5" />
-                                        )}
-                                    </span>
-                                    <div className="min-w-0">
-                                        <div
-                                            className={cn(
-                                                'truncate text-base font-semibold text-slate-900 sm:text-lg',
-                                                config?.footerNameClassName,
-                                            )}
-                                        >
-                                            {schoolName(school, language)}
-                                        </div>
-                                        <div
-                                            className={cn(
-                                                'truncate text-xs text-slate-600 sm:text-sm',
-                                                config?.footerMetaClassName,
-                                            )}
-                                        >
-                                            {footerPills[0] ||
-                                                schoolBoard(school, language)}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <p
-                                    className={cn(
-                                        'mt-3 max-w-xl text-sm text-slate-600',
-                                        config?.footerMetaClassName,
-                                    )}
-                                >
-                                    {footerSummary}
-                                </p>
-                            </div>
-
+                <footer
+                    className={cn(
+                        'border-t border-black/5 bg-white/90',
+                        config?.footerClassName,
+                    )}
+                >
+                    <div className="mx-auto flex max-w-7xl flex-col gap-6 px-3 py-8 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
+                        <div>
                             <div
                                 className={cn(
-                                    'flex flex-wrap gap-2.5',
-                                    config?.footerLinksClassName,
+                                    'text-sm font-semibold text-slate-950',
+                                    config?.footerNameClassName,
                                 )}
                             >
-                                {page.nav.slice(0, 5).map((item) => (
-                                    <Link
-                                        key={item.key}
-                                        href={item.href}
-                                        className={cn(
-                                            'rounded-full border border-current/10 bg-white/72 px-3 py-2 text-xs font-medium text-slate-700 transition hover:-translate-y-0.5 hover:bg-white hover:text-slate-950 sm:text-sm',
-                                            config?.footerLinkClassName,
-                                        )}
-                                    >
-                                        {translateWebsiteNavLabel(
-                                            language,
-                                            item.key,
-                                        )}
-                                    </Link>
-                                ))}
+                                {schoolShortName(school, language)}
+                            </div>
+                            <div
+                                className={cn(
+                                    'mt-2 max-w-2xl text-sm leading-7 text-slate-600',
+                                    config?.footerMetaClassName,
+                                )}
+                            >
+                                {schoolOverview(school, language)}
                             </div>
                         </div>
-
-                        <div className="relative mt-5 flex flex-col gap-3 border-t border-current/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
-                            <div className="flex flex-wrap gap-2.5">
-                                {footerReachItems.slice(0, 2).map((item) => {
-                                    const Icon = item.icon;
-
-                                    return (
-                                        <span
-                                            key={item.label}
-                                            className="inline-flex items-center gap-2 rounded-full border border-current/10 bg-black/5 px-3 py-2 text-xs text-slate-700 sm:text-sm"
-                                        >
-                                            <Icon className="size-3.5" />
-                                            {item.value}
-                                        </span>
-                                    );
-                                })}
-                            </div>
-
-                            <div className="flex flex-wrap gap-2.5">
+                        <div
+                            className={cn(
+                                'flex flex-wrap gap-3 text-sm text-slate-600',
+                                config?.footerLinksClassName,
+                            )}
+                        >
+                            {page.nav.slice(0, 4).map((item) => (
                                 <Link
-                                    href={contactHref}
-                                    className="inline-flex items-center gap-2 rounded-full border border-current/10 bg-black/5 px-4 py-2 text-xs font-medium text-slate-700 transition hover:bg-black/10 sm:text-sm"
-                                >
-                                    {translateWebsiteText(
-                                        language,
-                                        'Contact',
-                                        'संपर्क',
+                                    key={item.key}
+                                    href={item.href}
+                                    className={cn(
+                                        'transition hover:text-slate-950',
+                                        config?.footerLinkClassName,
                                     )}
-                                </Link>
-                                <Link
-                                    href={admissionsHref}
-                                    className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-white shadow-lg sm:text-sm"
-                                    style={{
-                                        background: `linear-gradient(135deg, ${school.theme.primary}, ${school.theme.secondary})`,
-                                    }}
                                 >
-                                    {translateWebsiteText(
-                                        language,
-                                        'Admissions',
-                                        'प्रवेश',
-                                    )}
-                                    <ArrowRight className="size-4" />
+                                    {item.label}
                                 </Link>
-                            </div>
+                            ))}
                         </div>
                     </div>
-                </div>
-            </footer>
+                </footer>
+            </main>
         </div>
     );
 }
@@ -1160,146 +1051,43 @@ function getFooterSummary(
     highlights: string[],
     language: 'en' | 'hi',
 ) {
-    const summary = overview || slogan || highlights[0];
+    const intro = [overview, slogan].filter(Boolean).join(' ');
+    const highlightText = highlights.slice(0, 3).join(' · ');
 
-    if (summary) {
-        return summary;
+    if (highlightText) {
+        return translateWebsiteText(
+            language,
+            `${intro} ${highlightText}`.trim(),
+            `${intro} ${highlightText}`.trim(),
+        );
     }
 
-    return translateWebsiteText(
-        language,
-        'A welcoming school website designed to help families explore academics, admissions, and campus life with ease.',
-        'एक आकर्षक स्कूल वेबसाइट जो परिवारों को शैक्षणिक जानकारी, प्रवेश और परिसर जीवन को आसानी से समझने में मदद करती है।',
-    );
+    return intro;
 }
 
 function InfoRow({
     label,
     value,
-    inverted = false,
 }: {
     label: string;
-    value: string;
-    inverted?: boolean;
+    value?: string | null;
 }) {
+    if (!value) {
+        return null;
+    }
+
     return (
-        <div
-            className={`flex items-center justify-between gap-4 border-b pb-3 text-sm ${inverted ? 'border-white/20' : 'border-slate-200'}`}
-        >
-            <span className={inverted ? 'text-white/70' : 'text-slate-500'}>
+        <div className="flex items-start justify-between gap-4 border-b border-black/5 pb-3 last:border-b-0 last:pb-0">
+            <div className="text-xs font-semibold tracking-[0.2em] text-slate-500 uppercase">
                 {label}
-            </span>
-            <span
-                className={cn(
-                    'font-medium',
-                    inverted ? 'text-white' : 'text-slate-900',
-                )}
-            >
+            </div>
+            <div className="max-w-[65%] text-right text-sm font-medium text-slate-900">
                 {value}
-            </span>
+            </div>
         </div>
     );
 }
 
-function DefaultThemeNavigation({
-    page,
-    authenticated,
-    links,
-    language,
-    setLanguage,
-    mobile = false,
-}: TenantThemeNavigationProps) {
-    if (mobile) {
-        return (
-            <div className="mt-4 grid gap-1 overflow-x-hidden rounded-2xl border border-slate-200 bg-white p-3">
-                <button
-                    type="button"
-                    className={cn(
-                        'inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-900 uppercase shadow-sm transition hover:bg-white hover:text-slate-950',
-                        language === 'hi' && 'text-sm normal-case',
-                        language === 'en'
-                            ? 'bg-slate-950 text-white hover:bg-slate-900'
-                            : 'bg-slate-100 text-slate-900',
-                    )}
-                    onClick={() => setLanguage(language === 'en' ? 'hi' : 'en')}
-                >
-                    {language === 'en' ? 'Eng' : 'हिंदी'}
-                </button>
-                {page.nav.map((item: any) => (
-                    <Link
-                        key={item.key}
-                        href={item.href}
-                        className={cn(
-                            'rounded-xl px-2.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50',
-                            language === 'hi' && 'px-3 py-2.5 text-base',
-                        )}
-                    >
-                        {translateWebsiteNavLabel(language, item.key)}
-                    </Link>
-                ))}
-                <Link
-                    href={authenticated ? links.dashboard : links.login}
-                    className="rounded-xl px-3 py-2 text-sm font-semibold text-slate-950 hover:bg-slate-50"
-                >
-                    {translatePortalLabel(language, authenticated)}
-                </Link>
-            </div>
-        );
-    }
-
-    return (
-        <>
-            <nav className="hidden items-center gap-0 text-sm font-medium text-slate-600 md:flex md:flex-1 md:flex-wrap md:justify-center">
-                {page.nav.map((item: any) => {
-                    const isActive = item.key === page.name;
-
-                    return (
-                        <Link
-                            key={item.key}
-                            href={item.href}
-                            className={cn(
-                                'rounded-full px-2 py-1.5 text-xs whitespace-nowrap transition sm:text-sm',
-                                language === 'hi' &&
-                                    'px-3 py-2 text-sm sm:text-base',
-                                isActive
-                                    ? 'bg-slate-100 font-semibold text-slate-950'
-                                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950',
-                            )}
-                        >
-                            {translateWebsiteNavLabel(language, item.key)}
-                        </Link>
-                    );
-                })}
-            </nav>
-
-            <div className="hidden items-center gap-2 md:flex">
-                <button
-                    type="button"
-                    className={cn(
-                        'inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-900 uppercase shadow-sm transition hover:bg-white hover:text-slate-950',
-                        language === 'hi' && 'text-sm normal-case',
-                        language === 'en'
-                            ? 'bg-slate-950 text-white hover:bg-slate-900'
-                            : 'bg-slate-100 text-slate-900',
-                    )}
-                    onClick={() => setLanguage(language === 'en' ? 'hi' : 'en')}
-                >
-                    {language === 'en' ? 'Eng' : 'हिंदी'}
-                </button>
-                <Button
-                    asChild
-                    className="h-auto border-0 px-3 py-1.5 text-xs text-white sm:px-4 sm:py-2 sm:text-sm"
-                    style={{
-                        background: 'linear-gradient(135deg, #0f766e, #f59e0b)',
-                    }}
-                >
-                    <Link href={authenticated ? links.dashboard : links.login}>
-                        {authenticated
-                            ? translatePortalLabel(language, true)
-                            : translateLoginLabel(language)}
-                    </Link>
-                </Button>
-            </div>
-        </>
-    );
+function DefaultThemeNavigation() {
+    return null;
 }
