@@ -11,6 +11,11 @@ export default function SunriseThemeShell(props: TenantThemeLayoutProps) {
             {...props}
             Navigation={Navigation}
             config={{
+                themeClassName: `theme-${manifest.key}`,
+                sectionClassName: `theme-${manifest.key}__section`,
+                headingClassName: `theme-${manifest.key}__heading`,
+                paragraphClassName: `theme-${manifest.key}__paragraph`,
+                cardClassName: `theme-${manifest.key}__card`,
                 pageClassName: 'text-[#431407]',
                 pageStyle: {
                     backgroundImage: `linear-gradient(180deg, #fff9f2 0%, ${palette.surface} 48%, #fff3e7 100%)`,

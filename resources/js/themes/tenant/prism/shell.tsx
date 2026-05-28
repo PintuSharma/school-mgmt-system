@@ -16,6 +16,13 @@ import {
 import { useWebsiteLanguage } from '@/components/school/website-language';
 import type { TenantThemeLayoutProps } from '../types';
 import Navigation from './navigation';
+import manifest from './theme.json';
+
+const themeClassName = `theme-${manifest.key}`;
+const sectionClassName = `${themeClassName}__section`;
+const headingClassName = `${themeClassName}__heading`;
+const paragraphClassName = `${themeClassName}__paragraph`;
+const cardClassName = `${themeClassName}__card`;
 
 export default function PrismThemeShell({
     children,
@@ -75,7 +82,7 @@ export default function PrismThemeShell({
 
     return (
         <div
-            className="theme-prism-3d min-h-screen overflow-x-hidden bg-[#1b0740] text-slate-900"
+            className={`${themeClassName} theme-prism-3d min-h-screen overflow-x-hidden bg-[#1b0740] text-slate-900`}
             style={{
                 backgroundImage:
                     'linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px), radial-gradient(circle at 50% -8%, rgba(173,110,255,0.28), transparent 26%), radial-gradient(circle at 80% 18%, rgba(245,158,11,0.16), transparent 18%), linear-gradient(180deg, #2b0b68 0%, #3a1182 24%, #2b0b68 50%, #f7f1ff 100%)',
@@ -210,7 +217,9 @@ export default function PrismThemeShell({
             <main>
                 {heroContent ? (
                     <>
-                        <section className="relative overflow-hidden">
+                        <section
+                            className={`${sectionClassName} relative overflow-hidden`}
+                        >
                             {heroContent}
                         </section>
                         <div className="mx-auto max-w-[96rem] px-3 pb-12 sm:px-4 lg:px-5">
@@ -223,15 +232,23 @@ export default function PrismThemeShell({
                     </div>
                 ) : (
                     <>
-                        <section className="relative overflow-hidden px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+                        <section
+                            className={`${sectionClassName} relative overflow-hidden px-4 py-14 sm:px-6 lg:px-8 lg:py-20`}
+                        >
                             <div className="mx-auto max-w-5xl text-center">
-                                <div className="theme-prism-brand text-[11px] tracking-[0.3em] text-white/48">
+                                <div
+                                    className={`${paragraphClassName} theme-prism-brand text-[11px] tracking-[0.3em] text-white/48`}
+                                >
                                     {eyebrow ?? school.board}
                                 </div>
-                                <h1 className="theme-prism-title mt-6 text-4xl leading-[0.95] font-semibold tracking-[-0.06em] text-white sm:text-6xl lg:text-7xl">
+                                <h1
+                                    className={`${headingClassName} theme-prism-title mt-6 text-4xl leading-[0.95] font-semibold tracking-[-0.06em] text-white sm:text-6xl lg:text-7xl`}
+                                >
                                     {title}
                                 </h1>
-                                <p className="mx-auto mt-6 max-w-3xl text-base leading-8 text-white/70 sm:text-xl">
+                                <p
+                                    className={`${paragraphClassName} mx-auto mt-6 max-w-3xl text-base leading-8 text-white/70 sm:text-xl`}
+                                >
                                     {intro}
                                 </p>
                             </div>
@@ -243,9 +260,13 @@ export default function PrismThemeShell({
                 )}
             </main>
 
-            <footer className="border-t border-white/10 bg-[linear-gradient(180deg,rgba(4,4,6,0.98),rgba(12,12,16,1))]">
+            <footer
+                className={`${sectionClassName} border-t border-white/10 bg-[linear-gradient(180deg,rgba(4,4,6,0.98),rgba(12,12,16,1))]`}
+            >
                 <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-                    <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[linear-gradient(135deg,rgba(12,12,16,0.98),rgba(24,24,30,0.96))] px-5 py-5 shadow-[0_30px_90px_-56px_rgba(0,0,0,0.72)] sm:px-6">
+                    <div
+                        className={`${cardClassName} relative overflow-hidden rounded-[2rem] border border-white/10 bg-[linear-gradient(135deg,rgba(12,12,16,0.98),rgba(24,24,30,0.96))] px-5 py-5 shadow-[0_30px_90px_-56px_rgba(0,0,0,0.72)] sm:px-6`}
+                    >
                         <div className="absolute inset-x-8 top-[-3.5rem] h-24 rounded-full bg-[linear-gradient(90deg,rgba(168,85,247,0.5),rgba(192,132,252,0.42),rgba(245,158,11,0.34))] blur-3xl motion-safe:animate-pulse" />
 
                         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
@@ -255,16 +276,22 @@ export default function PrismThemeShell({
                                         <GraduationCap className="size-5" />
                                     </span>
                                     <div>
-                                        <div className="theme-prism-title text-lg font-semibold text-white sm:text-xl">
+                                        <div
+                                            className={`${headingClassName} theme-prism-title text-lg font-semibold text-white sm:text-xl`}
+                                        >
                                             {school.name}
                                         </div>
-                                        <div className="theme-prism-brand text-[10px] tracking-[0.26em] text-violet-100/52 uppercase">
+                                        <div
+                                            className={`${paragraphClassName} theme-prism-brand text-[10px] tracking-[0.26em] text-violet-100/52 uppercase`}
+                                        >
                                             {school.board || 'School Website'}
                                         </div>
                                     </div>
                                 </div>
 
-                                <p className="mt-3 max-w-xl text-sm text-white/60">
+                                <p
+                                    className={`${paragraphClassName} mt-3 max-w-xl text-sm text-white/60`}
+                                >
                                     {school.overview ||
                                         translateWebsiteText(
                                             language,

@@ -17,6 +17,11 @@ import Navigation from './navigation';
 import manifest from './theme.json';
 
 const palette = manifest.palette;
+const themeClassName = `theme-${manifest.key}`;
+const sectionClassName = `${themeClassName}__section`;
+const headingClassName = `${themeClassName}__heading`;
+const paragraphClassName = `${themeClassName}__paragraph`;
+const cardClassName = `${themeClassName}__card`;
 
 export default function EduraThemeShell({
     children,
@@ -69,7 +74,9 @@ export default function EduraThemeShell({
     ];
 
     return (
-        <div className="min-h-screen overflow-x-hidden bg-[linear-gradient(180deg,#f7fbff_0%,#eef5ff_38%,#f9fcff_100%)] text-[#10213a]">
+        <div
+            className={`${themeClassName} min-h-screen overflow-x-hidden bg-[linear-gradient(180deg,#f7fbff_0%,#eef5ff_38%,#f9fcff_100%)] text-[#10213a]`}
+        >
             <Head title={`${page.name} | ${school.short_name}`} />
 
             <div className="bg-[linear-gradient(135deg,#0f2747_0%,#165dff_62%,#0e8cff_100%)] text-white">
@@ -209,17 +216,25 @@ export default function EduraThemeShell({
                 {heroContent ? (
                     heroContent
                 ) : hidePageHero ? null : (
-                    <section className="mx-auto max-w-7xl px-4 pt-8 pb-4 sm:px-6 lg:px-8">
+                    <section
+                        className={`${sectionClassName} mx-auto max-w-7xl px-4 pt-8 pb-4 sm:px-6 lg:px-8`}
+                    >
                         <div className="overflow-hidden rounded-[2rem] border border-[#dce9ff] bg-[linear-gradient(135deg,#ffffff_0%,#eef5ff_100%)] px-6 py-8 shadow-[0_30px_76px_-48px_rgba(13,63,145,0.28)] sm:px-8 sm:py-10 lg:px-10">
                             <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-center">
                                 <div>
-                                    <div className="text-[11px] font-semibold tracking-[0.22em] text-[#165dff] uppercase">
+                                    <div
+                                        className={`${paragraphClassName} text-[11px] font-semibold tracking-[0.22em] text-[#165dff] uppercase`}
+                                    >
                                         {eyebrow ?? school.board}
                                     </div>
-                                    <h1 className="mt-4 max-w-3xl text-4xl font-black tracking-[-0.05em] text-[#10213a] sm:text-5xl">
+                                    <h1
+                                        className={`${headingClassName} mt-4 max-w-3xl text-4xl font-black tracking-[-0.05em] text-[#10213a] sm:text-5xl`}
+                                    >
                                         {title}
                                     </h1>
-                                    <p className="mt-4 max-w-2xl text-base leading-8 text-[#5d718c]">
+                                    <p
+                                        className={`${paragraphClassName} mt-4 max-w-2xl text-base leading-8 text-[#5d718c]`}
+                                    >
                                         {intro}
                                     </p>
 
@@ -255,8 +270,12 @@ export default function EduraThemeShell({
                                     </div>
                                 </div>
 
-                                <div className="rounded-[1.8rem] border border-[#dce9ff] bg-white p-6 shadow-sm">
-                                    <div className="text-[11px] font-semibold tracking-[0.22em] text-[#165dff] uppercase">
+                                <div
+                                    className={`${cardClassName} rounded-[1.8rem] border border-[#dce9ff] bg-white p-6 shadow-sm`}
+                                >
+                                    <div
+                                        className={`${paragraphClassName} text-[11px] font-semibold tracking-[0.22em] text-[#165dff] uppercase`}
+                                    >
                                         School Snapshot
                                     </div>
                                     <div className="mt-4 space-y-4">
@@ -286,7 +305,9 @@ export default function EduraThemeShell({
                 {page.name === 'Home' ? (
                     children
                 ) : (
-                    <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
+                    <section
+                        className={`${sectionClassName} mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8`}
+                    >
                         <div className="overflow-hidden rounded-[2rem] border border-[#dce9ff] bg-white px-4 py-5 shadow-[0_28px_64px_-44px_rgba(13,63,145,0.22)] sm:px-6 sm:py-6">
                             {children}
                         </div>
@@ -294,7 +315,9 @@ export default function EduraThemeShell({
                 )}
             </main>
 
-            <footer className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
+            <footer
+                className={`${sectionClassName} mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8`}
+            >
                 <div className="relative overflow-hidden rounded-[2.1rem] bg-[linear-gradient(135deg,#0a2342_0%,#165dff_52%,#38bdf8_100%)] px-5 py-5 text-white shadow-[0_30px_80px_-44px_rgba(13,63,145,0.48)] sm:px-6">
                     <div className="absolute inset-x-8 top-[-3.25rem] h-24 rounded-full bg-[linear-gradient(90deg,rgba(255,255,255,0.2),rgba(125,211,252,0.24),rgba(191,219,254,0.2))] blur-3xl motion-safe:animate-pulse" />
 
@@ -305,16 +328,22 @@ export default function EduraThemeShell({
                                     <GraduationCap className="size-5" />
                                 </span>
                                 <div>
-                                    <div className="text-base font-black tracking-[-0.03em] uppercase sm:text-lg">
+                                    <div
+                                        className={`${headingClassName} text-base font-black tracking-[-0.03em] uppercase sm:text-lg`}
+                                    >
                                         {school.short_name}
                                     </div>
-                                    <div className="text-[11px] font-semibold tracking-[0.22em] text-white/68 uppercase">
+                                    <div
+                                        className={`${paragraphClassName} text-[11px] font-semibold tracking-[0.22em] text-white/68 uppercase`}
+                                    >
                                         {school.board || 'School Website'}
                                     </div>
                                 </div>
                             </div>
 
-                            <p className="mt-3 max-w-xl text-sm text-white/82">
+                            <p
+                                className={`${paragraphClassName} mt-3 max-w-xl text-sm text-white/82`}
+                            >
                                 {footerStory}
                             </p>
                         </div>

@@ -32,6 +32,12 @@ import type {
 } from '@/types/school';
 import type { TenantThemeHomeSectionsProps } from '../types';
 
+const themeClassName = 'theme-prism';
+const sectionClassName = `${themeClassName}__section`;
+const headingClassName = `${themeClassName}__heading`;
+const paragraphClassName = `${themeClassName}__paragraph`;
+const cardClassName = `${themeClassName}__card`;
+
 export default function PrismThemeHomeSections({
     sections,
     page,
@@ -83,7 +89,7 @@ export default function PrismThemeHomeSections({
             `}</style>
 
             <section
-                className="relative overflow-hidden rounded-[2.8rem] border border-white/55 bg-[linear-gradient(135deg,rgba(255,255,255,0.97),rgba(247,244,255,0.94)_48%,rgba(240,249,255,0.88)_100%)] px-6 py-10 shadow-[0_40px_120px_-62px_rgba(62,16,132,0.34)] ring-1 ring-white/35 sm:px-10 sm:py-14"
+                className={`${sectionClassName} relative overflow-hidden rounded-[2.8rem] border border-white/55 bg-[linear-gradient(135deg,rgba(255,255,255,0.97),rgba(247,244,255,0.94)_48%,rgba(240,249,255,0.88)_100%)] px-6 py-10 shadow-[0_40px_120px_-62px_rgba(62,16,132,0.34)] ring-1 ring-white/35 sm:px-10 sm:py-14`}
                 style={{ animation: 'prismSectionFade 0.8s ease-out both' }}
             >
                 <div className="absolute top-0 -right-12 h-40 w-40 rounded-full bg-[radial-gradient(circle,rgba(139,92,246,0.22),transparent_70%)]" />
@@ -94,17 +100,23 @@ export default function PrismThemeHomeSections({
                 <div className="absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.9),transparent)]" />
                 <div className="relative grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
                     <div>
-                        <div className="theme-prism-brand text-[11px] tracking-[0.32em] text-violet-500">
+                        <div
+                            className={`${paragraphClassName} theme-prism-brand text-[11px] tracking-[0.32em] text-violet-500`}
+                        >
                             {language === 'hi'
                                 ? 'करीब से देखें'
                                 : 'Take a closer look'}
                         </div>
-                        <h2 className="theme-prism-title mt-5 max-w-4xl text-4xl leading-[0.92] font-semibold tracking-[-0.06em] text-slate-950 sm:text-5xl lg:text-7xl">
+                        <h2
+                            className={`${headingClassName} theme-prism-title mt-5 max-w-4xl text-4xl leading-[0.92] font-semibold tracking-[-0.06em] text-slate-950 sm:text-5xl lg:text-7xl`}
+                        >
                             {language === 'hi'
                                 ? 'प्रीमियम दृश्य लय वाला एक स्कूल वेबसाइट।'
                                 : 'A school website with premium visual rhythm.'}
                         </h2>
-                        <p className="mt-6 max-w-2xl text-base leading-8 text-slate-600 sm:text-xl">
+                        <p
+                            className={`${paragraphClassName} mt-6 max-w-2xl text-base leading-8 text-slate-600 sm:text-xl`}
+                        >
                             {language === 'hi'
                                 ? 'अब हर सेक्शन कहानी का अलग हिस्सा बताता है, बजाय इसके कि वही रंग-खंड बार-बार दोहराया जाए।'
                                 : 'Each section now tells a different part of the story, instead of repeating the same color block from top to bottom.'}
@@ -114,7 +126,7 @@ export default function PrismThemeHomeSections({
                             {featureCards.map((card, index) => (
                                 <div
                                     key={`${card.title}-${index}`}
-                                    className={`group relative overflow-hidden rounded-[1.7rem] border px-4 py-4 transition duration-300 hover:-translate-y-1 ${
+                                    className={`${cardClassName} group relative overflow-hidden rounded-[1.7rem] border px-4 py-4 transition duration-300 hover:-translate-y-1 ${
                                         index % 2 === 0
                                             ? 'border-white/70 bg-[linear-gradient(145deg,#ffffff_0%,#faf5ff_54%,#f7fbff_100%)] text-slate-950 shadow-[0_26px_70px_-48px_rgba(91,33,182,0.24)]'
                                             : 'border-white/12 bg-[linear-gradient(145deg,#2a0a63_0%,#462096_62%,#6d28d9_100%)] text-white shadow-[0_26px_70px_-46px_rgba(62,16,132,0.48)]'
@@ -134,7 +146,7 @@ export default function PrismThemeHomeSections({
                                         <card.icon className="size-5" />
                                     </div>
                                     <div
-                                        className={`theme-prism-brand mt-4 text-[10px] tracking-[0.22em] ${
+                                        className={`${paragraphClassName} theme-prism-brand mt-4 text-[10px] tracking-[0.22em] ${
                                             index % 2 === 0
                                                 ? 'text-slate-400'
                                                 : 'text-white/52'
@@ -144,11 +156,13 @@ export default function PrismThemeHomeSections({
                                             ? `विशेषता ${String(index + 1).padStart(2, '0')}`
                                             : `Feature ${String(index + 1).padStart(2, '0')}`}
                                     </div>
-                                    <h3 className="theme-prism-title mt-2 text-lg leading-tight font-semibold sm:text-xl">
+                                    <h3
+                                        className={`${headingClassName} theme-prism-title mt-2 text-lg leading-tight font-semibold sm:text-xl`}
+                                    >
                                         {card.title}
                                     </h3>
                                     <p
-                                        className={`mt-2 text-xs leading-6 sm:text-sm ${
+                                        className={`${paragraphClassName} mt-2 text-xs leading-6 sm:text-sm ${
                                             index % 2 === 0
                                                 ? 'text-slate-600'
                                                 : 'text-white/72'
@@ -165,12 +179,16 @@ export default function PrismThemeHomeSections({
                         {overviewCards.map((item) => (
                             <div
                                 key={item.label}
-                                className={`flex min-h-[8rem] flex-col justify-center rounded-[1.8rem] border px-5 py-4 shadow-[0_20px_50px_-38px_rgba(15,23,42,0.24)] transition duration-300 hover:-translate-y-1 lg:min-h-[7.5rem] ${item.style}`}
+                                className={`${cardClassName} flex min-h-[8rem] flex-col justify-center rounded-[1.8rem] border px-5 py-4 shadow-[0_20px_50px_-38px_rgba(15,23,42,0.24)] transition duration-300 hover:-translate-y-1 lg:min-h-[7.5rem] ${item.style}`}
                             >
-                                <div className="theme-prism-brand text-[10px] tracking-[0.24em] opacity-60">
+                                <div
+                                    className={`${paragraphClassName} theme-prism-brand text-[10px] tracking-[0.24em] opacity-60`}
+                                >
                                     {item.label}
                                 </div>
-                                <div className="theme-prism-title mt-2 text-2xl font-semibold">
+                                <div
+                                    className={`${headingClassName} theme-prism-title mt-2 text-2xl font-semibold`}
+                                >
                                     {item.value}
                                 </div>
                             </div>
@@ -180,14 +198,20 @@ export default function PrismThemeHomeSections({
             </section>
 
             <section
-                className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]"
+                className={`${sectionClassName} grid gap-6 lg:grid-cols-[1.05fr_0.95fr]`}
                 style={{ animation: 'prismSectionFade 1.08s ease-out both' }}
             >
-                <div className="rounded-[2.6rem] border border-white/70 bg-[linear-gradient(180deg,#ffffff_0%,#faf5ff_62%,#f3f8ff_100%)] px-6 py-10 shadow-[0_34px_100px_-62px_rgba(91,33,182,0.26)] ring-1 ring-white/35 sm:px-10 sm:py-14 lg:min-h-[37rem]">
-                    <div className="theme-prism-brand text-[11px] tracking-[0.28em] text-violet-500">
+                <div
+                    className={`${cardClassName} rounded-[2.6rem] border border-white/70 bg-[linear-gradient(180deg,#ffffff_0%,#faf5ff_62%,#f3f8ff_100%)] px-6 py-10 shadow-[0_34px_100px_-62px_rgba(91,33,182,0.26)] ring-1 ring-white/35 sm:px-10 sm:py-14 lg:min-h-[37rem]`}
+                >
+                    <div
+                        className={`${paragraphClassName} theme-prism-brand text-[11px] tracking-[0.28em] text-violet-500`}
+                    >
                         {language === 'hi' ? 'संचार' : 'Communication'}
                     </div>
-                    <h3 className="theme-prism-title mt-5 text-4xl leading-[0.96] font-semibold tracking-[-0.06em] text-slate-950 sm:text-5xl">
+                    <h3
+                        className={`${headingClassName} theme-prism-title mt-5 text-4xl leading-[0.96] font-semibold tracking-[-0.06em] text-slate-950 sm:text-5xl`}
+                    >
                         {language === 'hi'
                             ? 'ऐसे अपडेट जो पहली नज़र में ही महत्वपूर्ण लगें।'
                             : 'Updates that feel important at first glance.'}
@@ -196,7 +220,7 @@ export default function PrismThemeHomeSections({
                         {communicationCards.map((item, index) => (
                             <div
                                 key={item.title}
-                                className={`rounded-[1.8rem] border px-5 py-5 shadow-[0_18px_50px_-38px_rgba(15,23,42,0.14)] transition duration-300 hover:-translate-y-1 lg:min-h-[11.75rem] ${
+                                className={`${cardClassName} rounded-[1.8rem] border px-5 py-5 shadow-[0_18px_50px_-38px_rgba(15,23,42,0.14)] transition duration-300 hover:-translate-y-1 lg:min-h-[11.75rem] ${
                                     index === 0
                                         ? 'border-amber-200 bg-[linear-gradient(135deg,#fff7ed_0%,#ffffff_100%)]'
                                         : 'border-violet-100 bg-[linear-gradient(135deg,#f7f2ff_0%,#eef5ff_100%)]'
@@ -211,10 +235,14 @@ export default function PrismThemeHomeSections({
                                 >
                                     <item.icon className="size-5" />
                                 </div>
-                                <div className="theme-prism-title mt-4 text-2xl font-semibold text-slate-950">
+                                <div
+                                    className={`${headingClassName} theme-prism-title mt-4 text-2xl font-semibold text-slate-950`}
+                                >
                                     {item.title}
                                 </div>
-                                <p className="mt-3 text-sm leading-7 text-slate-600">
+                                <p
+                                    className={`${paragraphClassName} mt-3 text-sm leading-7 text-slate-600`}
+                                >
                                     {item.body}
                                 </p>
                             </div>
@@ -222,7 +250,9 @@ export default function PrismThemeHomeSections({
                     </div>
                 </div>
 
-                <div className="relative overflow-hidden rounded-[2.6rem] border border-white/12 bg-[linear-gradient(180deg,#1c0a39_0%,#32106a_58%,#4c1d95_100%)] px-6 py-10 text-white shadow-[0_38px_110px_-58px_rgba(39,8,90,0.9)] sm:px-10 sm:py-14 lg:min-h-[37rem]">
+                <div
+                    className={`${cardClassName} relative overflow-hidden rounded-[2.6rem] border border-white/12 bg-[linear-gradient(180deg,#1c0a39_0%,#32106a_58%,#4c1d95_100%)] px-6 py-10 text-white shadow-[0_38px_110px_-58px_rgba(39,8,90,0.9)] sm:px-10 sm:py-14 lg:min-h-[37rem]`}
+                >
                     <div className="absolute top-0 right-0 h-40 w-40 rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.18),transparent_72%)]" />
                     <div
                         className="absolute bottom-[-1rem] left-[-2rem] h-36 w-36 rounded-full bg-[radial-gradient(circle,rgba(125,211,252,0.16),transparent_72%)]"
@@ -231,17 +261,23 @@ export default function PrismThemeHomeSections({
                         }}
                     />
                     <div className="absolute inset-x-12 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent)]" />
-                    <div className="theme-prism-brand relative text-[11px] tracking-[0.28em] text-white/42">
+                    <div
+                        className={`${paragraphClassName} theme-prism-brand relative text-[11px] tracking-[0.28em] text-white/42`}
+                    >
                         {language === 'hi' ? 'कार्रवाई' : 'Action'}
                     </div>
-                    <h3 className="theme-prism-title relative mt-5 text-4xl leading-[0.96] font-semibold tracking-[-0.06em] sm:text-5xl">
+                    <h3
+                        className={`${headingClassName} theme-prism-title relative mt-5 text-4xl leading-[0.96] font-semibold tracking-[-0.06em] sm:text-5xl`}
+                    >
                         {language === 'hi'
                             ? 'प्रवेश के लिए तैयार,'
                             : 'Ready for admissions,'}
                         <br className="hidden sm:block" /> gallery, and school
                         {language === 'hi' ? 'अपडेट के लिए भी।' : 'updates.'}
                     </h3>
-                    <p className="relative mt-5 max-w-xl text-base leading-8 text-white/66">
+                    <p
+                        className={`${paragraphClassName} relative mt-5 max-w-xl text-base leading-8 text-white/66`}
+                    >
                         {language === 'hi'
                             ? 'होमपेज परिवारों को स्वाभाविक रूप से आगे बढ़ाए। यह लेआउट हर अगले कदम को अधिक स्पष्ट बनाता है।'
                             : 'A homepage should guide families naturally. This layout gives each next action more presence.'}

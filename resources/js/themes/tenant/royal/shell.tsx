@@ -11,6 +11,11 @@ export default function RoyalThemeShell(props: TenantThemeLayoutProps) {
             {...props}
             Navigation={Navigation}
             config={{
+                themeClassName: `theme-${manifest.key}`,
+                sectionClassName: `theme-${manifest.key}__section`,
+                headingClassName: `theme-${manifest.key}__heading`,
+                paragraphClassName: `theme-${manifest.key}__paragraph`,
+                cardClassName: `theme-${manifest.key}__card`,
                 pageStyle: {
                     backgroundImage: `radial-gradient(circle at 20% 12%, rgba(29,78,216,0.2), transparent 20%), radial-gradient(circle at 82% 10%, rgba(124,58,237,0.2), transparent 20%), linear-gradient(180deg, #f8fbff 0%, ${palette.surface} 52%, #eef4ff 100%)`,
                 },

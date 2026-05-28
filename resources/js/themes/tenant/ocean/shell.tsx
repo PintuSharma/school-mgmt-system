@@ -11,6 +11,11 @@ export default function OceanThemeShell(props: TenantThemeLayoutProps) {
             {...props}
             Navigation={Navigation}
             config={{
+                themeClassName: `theme-${manifest.key}`,
+                sectionClassName: `theme-${manifest.key}__section`,
+                headingClassName: `theme-${manifest.key}__heading`,
+                paragraphClassName: `theme-${manifest.key}__paragraph`,
+                cardClassName: `theme-${manifest.key}__card`,
                 pageStyle: {
                     backgroundImage: `radial-gradient(circle at top left, ${palette.accent}, transparent 22%), linear-gradient(180deg, #ffffff 0%, ${palette.surface} 58%, #ffffff 100%)`,
                 },

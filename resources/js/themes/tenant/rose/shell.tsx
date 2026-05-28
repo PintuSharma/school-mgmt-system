@@ -11,6 +11,11 @@ export default function RoseThemeShell(props: TenantThemeLayoutProps) {
             {...props}
             Navigation={Navigation}
             config={{
+                themeClassName: `theme-${manifest.key}`,
+                sectionClassName: `theme-${manifest.key}__section`,
+                headingClassName: `theme-${manifest.key}__heading`,
+                paragraphClassName: `theme-${manifest.key}__paragraph`,
+                cardClassName: `theme-${manifest.key}__card`,
                 pageStyle: {
                     backgroundImage: `radial-gradient(circle at 14% 12%, rgba(190,24,93,0.18), transparent 18%), radial-gradient(circle at 82% 10%, rgba(251,113,133,0.18), transparent 18%), linear-gradient(180deg, #fff9fb 0%, ${palette.surface} 55%, #fff5f8 100%)`,
                 },

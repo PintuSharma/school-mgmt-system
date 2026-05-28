@@ -11,6 +11,11 @@ export default function ForestThemeShell(props: TenantThemeLayoutProps) {
             {...props}
             Navigation={Navigation}
             config={{
+                themeClassName: `theme-${manifest.key}`,
+                sectionClassName: `theme-${manifest.key}__section`,
+                headingClassName: `theme-${manifest.key}__heading`,
+                paragraphClassName: `theme-${manifest.key}__paragraph`,
+                cardClassName: `theme-${manifest.key}__card`,
                 pageStyle: {
                     backgroundImage: `radial-gradient(circle at 12% 12%, rgba(22,101,52,0.18), transparent 20%), radial-gradient(circle at 88% 8%, rgba(14,165,233,0.18), transparent 22%), linear-gradient(180deg, #f7fff8 0%, ${palette.surface} 48%, #effaf4 100%)`,
                 },

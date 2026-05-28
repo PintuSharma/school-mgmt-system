@@ -44,6 +44,11 @@ import type {
 } from '../types';
 
 export type ThemeShellConfig = {
+    themeClassName?: string;
+    sectionClassName?: string;
+    headingClassName?: string;
+    paragraphClassName?: string;
+    cardClassName?: string;
     pageClassName?: string;
     pageStyle?: React.CSSProperties;
     headerClassName?: string;
@@ -188,6 +193,7 @@ export default function ThemeShell({
         <div
             className={cn(
                 'min-h-screen overflow-x-hidden text-slate-900',
+                config?.themeClassName,
                 config?.pageClassName,
             )}
             style={
@@ -301,10 +307,20 @@ export default function ThemeShell({
             <main>
                 {heroContent ? (
                     <>
-                        <section className="relative overflow-hidden">
+                        <section
+                            className={cn(
+                                'relative overflow-hidden',
+                                config?.sectionClassName,
+                            )}
+                        >
                             {heroContent}
                         </section>
-                        <section className="relative overflow-hidden">
+                        <section
+                            className={cn(
+                                'relative overflow-hidden',
+                                config?.sectionClassName,
+                            )}
+                        >
                             <div
                                 className="school-home-spotlight mx-auto w-full max-w-7xl gap-7 px-3 py-10 sm:px-5 sm:py-12 md:grid md:grid-cols-[1.1fr_0.9fr] md:items-stretch"
                                 style={
@@ -603,6 +619,7 @@ export default function ThemeShell({
                                 <h1
                                     className={cn(
                                         'mt-6 max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl',
+                                        config?.headingClassName,
                                         config?.titleClassName,
                                     )}
                                 >
@@ -611,6 +628,7 @@ export default function ThemeShell({
                                 <p
                                     className={cn(
                                         'mt-5 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg',
+                                        config?.paragraphClassName,
                                         config?.introClassName,
                                     )}
                                 >
@@ -672,6 +690,7 @@ export default function ThemeShell({
                                             key={item.label_en}
                                             className={cn(
                                                 'rounded-[28px] border-white/70 bg-white/90 px-4 py-4 shadow-sm sm:px-5 sm:py-5',
+                                                config?.cardClassName,
                                                 config?.statCardClassName,
                                             )}
                                         >
@@ -699,6 +718,7 @@ export default function ThemeShell({
                             <Card
                                 className={cn(
                                     'mt-6 overflow-hidden rounded-[32px] border-white/70 bg-white/92 p-0 shadow-xl md:mt-0',
+                                    config?.cardClassName,
                                     config?.heroInfoCardClassName,
                                 )}
                             >
@@ -716,6 +736,7 @@ export default function ThemeShell({
                                     <div
                                         className={cn(
                                             'text-xs tracking-[0.22em] text-white/75 uppercase',
+                                            config?.paragraphClassName,
                                             config?.heroInfoTaglineClassName,
                                         )}
                                     >
@@ -724,6 +745,7 @@ export default function ThemeShell({
                                     <div
                                         className={cn(
                                             'mt-2 text-lg font-semibold sm:text-xl',
+                                            config?.headingClassName,
                                             config?.heroInfoTitleClassName,
                                         )}
                                     >
@@ -835,16 +857,23 @@ export default function ThemeShell({
                 <section
                     className={cn(
                         'mx-auto w-full max-w-7xl px-3 pb-12 sm:px-5 sm:pb-14',
+                        config?.sectionClassName,
                         config?.contentSectionClassName,
                     )}
                 >
                     {children}
                 </section>
 
-                <section className="mx-auto w-full max-w-7xl px-3 pb-12 sm:px-5 sm:pb-16">
+                <section
+                    className={cn(
+                        'mx-auto w-full max-w-7xl px-3 pb-12 sm:px-5 sm:pb-16',
+                        config?.sectionClassName,
+                    )}
+                >
                     <Card
                         className={cn(
                             'overflow-hidden rounded-[34px] border-0 p-0 shadow-xl',
+                            config?.cardClassName,
                             config?.ctaCardClassName,
                         )}
                     >
@@ -852,12 +881,14 @@ export default function ThemeShell({
                             <div
                                 className={cn(
                                     'bg-white px-5 py-8 sm:px-8 sm:py-10',
+                                    config?.cardClassName,
                                     config?.ctaLeftClassName,
                                 )}
                             >
                                 <div
                                     className={cn(
                                         'text-xs font-semibold tracking-[0.24em] text-slate-500 uppercase',
+                                        config?.paragraphClassName,
                                         config?.ctaLabelClassName,
                                     )}
                                     style={config?.ctaLabelStyle}
@@ -867,6 +898,7 @@ export default function ThemeShell({
                                 <h3
                                     className={cn(
                                         'mt-3 max-w-xl text-2xl font-semibold tracking-tight text-slate-950 sm:text-[2rem]',
+                                        config?.headingClassName,
                                         config?.ctaTitleClassName,
                                     )}
                                 >
@@ -880,6 +912,7 @@ export default function ThemeShell({
                                 <p
                                     className={cn(
                                         'mt-4 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base',
+                                        config?.paragraphClassName,
                                         config?.ctaBodyClassName,
                                     )}
                                 >

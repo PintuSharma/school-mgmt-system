@@ -14,6 +14,12 @@ import {
 import { Button } from '@/components/ui/button';
 import type { TenantThemeHomeHeroProps } from '../types';
 
+const themeClassName = 'theme-prism';
+const sectionClassName = `${themeClassName}__section`;
+const headingClassName = `${themeClassName}__heading`;
+const paragraphClassName = `${themeClassName}__paragraph`;
+const cardClassName = `${themeClassName}__card`;
+
 const PARTICLES = [
     {
         left: '12%',
@@ -183,7 +189,9 @@ export default function PrismThemeHomeHero({
     };
 
     return (
-        <section className="relative min-h-[78vh] overflow-hidden lg:min-h-[82vh]">
+        <section
+            className={`${sectionClassName} relative min-h-[78vh] overflow-hidden lg:min-h-[82vh]`}
+        >
             <style>{`
                 @keyframes prismHeroFadeUp {
                     0% { opacity: 0; transform: translate3d(0, 28px, 0); }
@@ -291,7 +299,9 @@ export default function PrismThemeHomeHero({
                         </span>
                     </div>
 
-                    <div className="relative mt-5 w-full max-w-4xl rounded-[2rem] bg-[linear-gradient(135deg,rgba(245,247,255,0.16),rgba(255,255,255,0.11)_34%,rgba(164,180,252,0.09)_65%,rgba(255,255,255,0.04)_100%)] px-5 py-6 shadow-[0_30px_120px_-48px_rgba(3,7,18,0.82)] ring-1 ring-white/12 backdrop-blur-2xl sm:px-8 sm:py-8 lg:px-10 lg:py-9">
+                    <div
+                        className={`${cardClassName} relative mt-5 w-full max-w-4xl rounded-[2rem] bg-[linear-gradient(135deg,rgba(245,247,255,0.16),rgba(255,255,255,0.11)_34%,rgba(164,180,252,0.09)_65%,rgba(255,255,255,0.04)_100%)] px-5 py-6 shadow-[0_30px_120px_-48px_rgba(3,7,18,0.82)] ring-1 ring-white/12 backdrop-blur-2xl sm:px-8 sm:py-8 lg:px-10 lg:py-9`}
+                    >
                         <div className="absolute inset-x-12 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.7),transparent)]" />
                         <div className="absolute -top-10 left-1/2 h-24 w-56 -translate-x-1/2 rounded-full bg-violet-200/24 blur-3xl" />
                         <div className="absolute right-8 bottom-8 h-24 w-24 rounded-full bg-amber-200/14 blur-2xl" />
@@ -306,7 +316,7 @@ export default function PrismThemeHomeHero({
                             </span>
                         </div>
                         <h1
-                            className="theme-prism-title mx-auto max-w-4xl text-4xl leading-[0.88] font-semibold tracking-[-0.085em] text-white sm:text-5xl md:text-6xl lg:text-[4.35rem] xl:text-[4.9rem]"
+                            className={`${headingClassName} theme-prism-title mx-auto max-w-4xl text-4xl leading-[0.88] font-semibold tracking-[-0.085em] text-white sm:text-5xl md:text-6xl lg:text-[4.35rem] xl:text-[4.9rem]`}
                             style={{
                                 animation:
                                     'prismHeroFadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) both',
@@ -316,7 +326,7 @@ export default function PrismThemeHomeHero({
                         </h1>
 
                         <p
-                            className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-white/82 sm:text-base sm:leading-8 md:text-[1.05rem]"
+                            className={`${paragraphClassName} mx-auto mt-4 max-w-2xl text-sm leading-7 text-white/82 sm:text-base sm:leading-8 md:text-[1.05rem]`}
                             style={{
                                 animation:
                                     'prismHeroFadeUp 1s cubic-bezier(0.22, 1, 0.36, 1) both',

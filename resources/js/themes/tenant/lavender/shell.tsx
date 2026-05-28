@@ -19,6 +19,11 @@ import Navigation from './navigation';
 import manifest from './theme.json';
 
 const palette = manifest.palette;
+const themeClassName = `theme-${manifest.key}`;
+const sectionClassName = `${themeClassName}__section`;
+const headingClassName = `${themeClassName}__heading`;
+const paragraphClassName = `${themeClassName}__paragraph`;
+const cardClassName = `${themeClassName}__card`;
 
 export default function LavenderThemeShell({
     children,
@@ -55,7 +60,7 @@ export default function LavenderThemeShell({
 
     return (
         <div
-            className="min-h-screen overflow-x-hidden text-[#2c2945]"
+            className={`${themeClassName} min-h-screen overflow-x-hidden text-[#2c2945]`}
             style={{
                 background: `linear-gradient(180deg, ${palette.secondary} 0%, ${palette.primary} 52%, #6159dc 100%)`,
             }}
@@ -166,21 +171,29 @@ export default function LavenderThemeShell({
                     </header>
 
                     {heroContent ? (
-                        <section className="relative z-10 px-3 pt-2 pb-5 sm:px-6 sm:pb-8 lg:px-8">
+                        <section
+                            className={`${sectionClassName} relative z-10 px-3 pt-2 pb-5 sm:px-6 sm:pb-8 lg:px-8`}
+                        >
                             {heroContent}
                         </section>
                     ) : hidePageHero ? null : (
-                        <section className="relative z-10 px-5 pt-6 pb-8 sm:px-8 sm:pb-10 lg:px-10">
+                        <section
+                            className={`${sectionClassName} relative z-10 px-5 pt-6 pb-8 sm:px-8 sm:pb-10 lg:px-10`}
+                        >
                             <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-center">
                                 <div className="max-w-3xl">
                                     <div className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold tracking-[0.22em] text-[#726ca6] uppercase shadow-sm">
                                         <Sparkles className="size-4 text-[#6f67f6]" />
                                         {eyebrow ?? school.board}
                                     </div>
-                                    <h1 className="mt-6 max-w-3xl font-serif text-4xl tracking-[-0.04em] text-[#2d2a46] sm:text-5xl lg:text-[4.1rem]">
+                                    <h1
+                                        className={`${headingClassName} mt-6 max-w-3xl font-serif text-4xl tracking-[-0.04em] text-[#2d2a46] sm:text-5xl lg:text-[4.1rem]`}
+                                    >
                                         {title}
                                     </h1>
-                                    <p className="mt-5 max-w-2xl text-base leading-8 text-[#686487] sm:text-lg">
+                                    <p
+                                        className={`${paragraphClassName} mt-5 max-w-2xl text-base leading-8 text-[#686487] sm:text-lg`}
+                                    >
                                         {intro}
                                     </p>
 
@@ -218,11 +231,15 @@ export default function LavenderThemeShell({
                                     </div>
                                 </div>
 
-                                <Card className="rounded-[2rem] border border-white/70 bg-white/82 p-6 shadow-[0_22px_60px_-42px_rgba(22,18,70,0.65)] backdrop-blur-xl">
+                                <Card
+                                    className={`${cardClassName} rounded-[2rem] border border-white/70 bg-white/82 p-6 shadow-[0_22px_60px_-42px_rgba(22,18,70,0.65)] backdrop-blur-xl`}
+                                >
                                     <div className="text-xs font-semibold tracking-[0.22em] text-[#7b76a6] uppercase">
                                         School Snapshot
                                     </div>
-                                    <h2 className="mt-3 text-2xl font-semibold text-[#2d2a46]">
+                                    <h2
+                                        className={`${headingClassName} mt-3 text-2xl font-semibold text-[#2d2a46]`}
+                                    >
                                         {school.hero_description}
                                     </h2>
                                     <div className="mt-6 space-y-4">
@@ -250,7 +267,9 @@ export default function LavenderThemeShell({
                 </div>
             </div>
 
-            <section className="relative mx-auto max-w-7xl px-4 pt-6 pb-8 sm:px-6 lg:px-8">
+            <section
+                className={`${sectionClassName} relative mx-auto max-w-7xl px-4 pt-6 pb-8 sm:px-6 lg:px-8`}
+            >
                 <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
                     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                         {statItems.map((item, index) => (
@@ -268,15 +287,21 @@ export default function LavenderThemeShell({
                         ))}
                     </div>
 
-                    <Card className="rounded-[2rem] border border-white/36 bg-[linear-gradient(135deg,rgba(255,255,255,0.92),rgba(247,250,255,0.78))] p-6 shadow-[0_24px_46px_-34px_rgba(24,19,79,0.66)] backdrop-blur-xl">
+                            <Card
+                                className={`${cardClassName} rounded-[2rem] border border-white/36 bg-[linear-gradient(135deg,rgba(255,255,255,0.92),rgba(247,250,255,0.78))] p-6 shadow-[0_24px_46px_-34px_rgba(24,19,79,0.66)] backdrop-blur-xl`}
+                            >
                         <div className="text-xs font-semibold tracking-[0.22em] text-[#7b76a6] uppercase">
                             Hero Notes
                         </div>
-                        <h2 className="mt-3 text-2xl font-semibold text-[#2d2a46]">
+                        <h2
+                            className={`${headingClassName} mt-3 text-2xl font-semibold text-[#2d2a46]`}
+                        >
                             Soft gradients, clean course storytelling, and a
                             homepage that feels more premium than templated.
                         </h2>
-                        <p className="mt-4 text-sm leading-7 text-[#676384]">
+                        <p
+                            className={`${paragraphClassName} mt-4 text-sm leading-7 text-[#676384]`}
+                        >
                             {school.overview}
                         </p>
 
@@ -315,7 +340,9 @@ export default function LavenderThemeShell({
                 </div>
             </section>
 
-            <section className="relative mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8">
+            <section
+                className={`${sectionClassName} relative mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8`}
+            >
                 <div className="relative overflow-hidden rounded-[2.6rem] border border-white/36 bg-white/78 px-4 py-4 shadow-[0_28px_70px_-42px_rgba(24,19,79,0.68)] backdrop-blur-xl sm:px-6 sm:py-6 [&_[data-slot=card]]:rounded-[2rem] [&_[data-slot=card]]:border-white/64 [&_[data-slot=card]]:bg-white/90 [&_[data-slot=card]]:shadow-[0_24px_50px_-36px_rgba(24,19,79,0.4)] [&_[data-slot=card]]:backdrop-blur-xl">
                     <div className="absolute inset-x-0 top-0 h-24 bg-[radial-gradient(circle_at_20%_10%,rgba(111,103,246,0.08),transparent_30%),radial-gradient(circle_at_82%_10%,rgba(231,255,244,0.6),transparent_24%)]" />
                     <div className="relative z-10">{children}</div>
@@ -330,18 +357,26 @@ export default function LavenderThemeShell({
                 />
             )}
 
-            <section className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8">
-                <Card className="overflow-hidden rounded-[2.5rem] border border-white/34 bg-white/16 p-0 shadow-[0_32px_78px_-42px_rgba(18,15,66,0.78)] backdrop-blur-xl">
+            <section
+                className={`${sectionClassName} mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8`}
+            >
+                <Card
+                    className={`${cardClassName} overflow-hidden rounded-[2.5rem] border border-white/34 bg-white/16 p-0 shadow-[0_32px_78px_-42px_rgba(18,15,66,0.78)] backdrop-blur-xl`}
+                >
                     <div className="grid lg:grid-cols-[1.04fr_0.96fr]">
                         <div className="bg-[linear-gradient(135deg,rgba(255,255,255,0.98),rgba(245,248,255,0.9))] px-6 py-8 sm:px-8 sm:py-10">
                             <div className="text-xs font-semibold tracking-[0.24em] text-[#7b76a6] uppercase">
                                 Admissions & Portal
                             </div>
-                            <h2 className="mt-4 text-3xl font-semibold tracking-tight text-[#2d2a46]">
+                            <h2
+                                className={`${headingClassName} mt-4 text-3xl font-semibold tracking-tight text-[#2d2a46]`}
+                            >
                                 Keep the landing page feeling consistent all the
                                 way into admissions and contact.
                             </h2>
-                            <p className="mt-4 text-sm leading-7 text-[#676384]">
+                            <p
+                                className={`${paragraphClassName} mt-4 text-sm leading-7 text-[#676384]`}
+                            >
                                 {school.admission_note}
                             </p>
 
@@ -426,7 +461,9 @@ export default function LavenderThemeShell({
                 </Card>
             </section>
 
-            <footer className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
+            <footer
+                className={`${sectionClassName} mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8`}
+            >
                 <div className="relative overflow-hidden rounded-[2.4rem] border border-white/38 bg-[linear-gradient(135deg,rgba(243,232,255,0.9),rgba(224,231,255,0.88),rgba(255,228,230,0.82))] px-5 py-5 shadow-[0_32px_78px_-46px_rgba(18,15,66,0.72)] backdrop-blur-xl sm:px-6">
                     <div className="absolute inset-x-8 top-[-3.25rem] h-24 rounded-full bg-[linear-gradient(90deg,rgba(111,103,246,0.38),rgba(154,150,255,0.34),rgba(255,179,214,0.34))] blur-3xl motion-safe:animate-pulse" />
 
@@ -451,7 +488,9 @@ export default function LavenderThemeShell({
                                 </div>
                             </div>
 
-                            <p className="mt-3 max-w-xl text-sm text-[#686487]">
+                            <p
+                                className={`${paragraphClassName} mt-3 max-w-xl text-sm text-[#686487]`}
+                            >
                                 {school.overview}
                             </p>
                         </div>
