@@ -1,7 +1,8 @@
 import { Head, Link } from '@inertiajs/react';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, Bell } from 'lucide-react';
 import * as React from 'react';
 import govtLogo from './assets/img/Govt_of_Rajasthan_logo.png';
+import headerBg from './images/headerBg.png';
 import nicLogo from './assets/img/nic.png';
 import shalaLogo from './assets/img/shaladarpanLogo.png';
 import {
@@ -40,167 +41,112 @@ export default function ShalaDarpanThemeShell(
     const contactHref = getNavHref(pageNav, 'Contact', props.links.login);
     const downloadHref = getNavHref(pageNav, ['Downloads', 'Download Formats'], props.links.login);
     const schoolName = schoolShortName(props.school, language);
+    const tickerItems = [
+        ...(Array.isArray(props.sections?.announcements)
+            ? props.sections.announcements.map((item) => item.title_en).filter(Boolean)
+            : []),
+        ...(Array.isArray(props.sections?.blog_posts)
+            ? props.sections.blog_posts.map((item) => item.title_en).filter(Boolean)
+            : []),
+    ].slice(0, 8);
 
     return (
         <div className="d-flex flex-column h-100 homePage shala-darpan-shell">
             <Head title="Integrated ShalaDarpan, Rajasthan" />
 
             <style>{`
+                #header { top: 110px; }
+                .logoHeader { margin-top: 46px; }
+                .fixed-top-home { position: fixed !important; top: 0; right: 0; left: 0; z-index: 1030; }
+                .topbarDefault { background: linear-gradient(90deg, #34286f 0%, #362f78 55%, #36306c 100%); color: #fff; }
+                .topbarDefault .container { position: relative; }
+                .topbarDefault .bell-wrap { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+                .topbarDefault .bell-circle { width: 112px; height: 42px; border-radius: 999px; background: linear-gradient(90deg, #24529c, #0d6fb5); display:flex; align-items:center; justify-content:center; box-shadow: inset 0 0 0 6px rgba(29, 67, 131, .55); }
+                .topbarDefault .ticker-marquee { display:flex; align-items:center; gap: 18px; white-space: nowrap; overflow:hidden; }
+                .topbarDefault .ticker-marquee a { color: #fff; font-weight: 700; }
+                .topbarDefault .ticker-marquee .new-label { color: #ffd200; font-weight: 800; margin-right: 8px; }
+                .topbarDefault .controls button { width: 30px; height: 30px; border-radius: 50%; padding: 0; background: #ffd200; border: 0; color: #30185d; font-weight: 800; }
+                .topbarDefault .toggle-pill { width: 64px; height: 28px; border-radius: 999px; background: #ff8f5f; display:inline-flex; align-items:center; padding: 3px; }
+                .topbarDefault .toggle-dot { width: 22px; height: 22px; border-radius: 50%; background: #fff; display:block; }
+                .logoHeader { background-position: center; background-size: 100% 100%; background-repeat: no-repeat; }
+                .logoHeader img { max-height: 60px; }
                 #header {
-                    top: 110px;
+                    background: linear-gradient(90deg, #4a006b 0%, #2d2b79 34%, #2a68a0 100%);
+                    height: 52px;
                 }
-
-                #chcp_font_size button {
-                    padding: 2px 5px !important;
-                    width: 26px !important;
+                #header .logo { font-size: 26px; letter-spacing: 0; }
+                #header .logo a { color: #fff; }
+                #header .logo a span { color: #ffd200; }
+                #header .navbar ul > li > a { color: #fff; font-size: 14px; font-weight: 600; }
+                #header .navbar ul > li > a.active { color: #ffd200; }
+                #header .langSelect { width: 110px; border-radius: 16px; border: 0; background: #e96484; color: #fff; font-weight: 700; }
+                #header .loginBtn { border-radius: 18px; background: #3c0062; border: 2px solid #ffcc00; font-weight: 700; padding: 6px 14px; }
+                .main-heading h2 { margin-top: 0; }
+                .PortalsSection { padding-top: 10px; }
+                .hero-wrap { background: #f3f5fa; }
+                .hero-banner { min-height: 330px; background: #111d68; }
+                .hero-banner img { object-fit: cover; width: 100%; height: 100%; }
+                .hero-minister { background: #06578f; color: #fff; min-height: 330px; }
+                .hero-minister .mini-dots { display:flex; gap: 6px; justify-content:center; margin-top: 6px; }
+                .hero-minister .mini-dots span { width: 12px; height: 12px; background: #f5a45c; display:inline-block; }
+                .hero-minister .mini-dots span:last-child { background: #8c9aa4; }
+                .newsSection .box { min-height: 175px; display:flex; align-items:center; justify-content:center; }
+                .newsSection .newsIcon { width: 90px; height: 90px; background: #bd004f; border-radius: 10px; display:flex; align-items:center; justify-content:center; }
+                .newsSection .newsIcon img { width: 64px; }
+                .newsSection .icon-box { border-radius: 10px; overflow: hidden; }
+                @media (max-width: 991px) {
+                    .logoHeader { margin-top: 76px; }
+                    #header { top: 140px; }
                 }
-
-                .leftBannercolor {
-                    height: 324px;
-                }
-
-                .leftBannerbgcolor {
-                    background-color: #024d84;
-                }
-
-                .logoHeader {
-                    margin-top: 46px;
-                }
-
-                .fixed-top-home {
-                    position: fixed !important;
-                    top: 0;
-                    right: 0;
-                    left: 0;
-                    z-index: 1030;
-                }
-
-                .footerLogo {
-                    display: none;
-                }
-
-                #ministerSlider img#bodyContent_imgcm,
-                #ministerSlider img#bodyContent_imgem {
-                    width: 120px;
-                }
-
-                .topbarmaster {
-                    display: none !important;
-                }
-
-                .ticker__list marquee a {
-                    color: #fff;
-                }
-
-                input:checked + .slider:before {
-                    -webkit-transform: translateX(35px) !important;
-                    transform: translateX(35px) !important;
-                }
-
-                .portal-card {
-                    height: 175px;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                }
-
-                @media (max-width:991px) {
-                    .logoHeader {
-                        margin-top: 76px;
-                    }
-
-                    #header {
-                        top: 140px;
-                    }
-                }
-
                 @media (max-width: 767px) {
-                    .logoHeader {
-                        margin-top: 72px;
-                    }
-
-                    #header {
-                        top: 130px;
-                    }
-
-                    .parent {
-                        margin-right: 20px;
-                    }
-
-                    .parent:after {
-                        top: -10px !important;
-                        left: -10px !important;
-                        width: 50px !important;
-                        height: 50px !important;
-                    }
-
-                    .parent:before {
-                        top: -5px !important;
-                        left: -5px !important;
-                        width: 40px !important;
-                        height: 40px !important;
-                    }
-
-                    #topbar label.switch {
-                        width: 45px;
-                    }
-
-                    #topbar .container {
-                        max-width: 100%;
-                    }
-
-                    #topbar #hrefOnlineUsers + strong.text-warning {
-                        font-size: 12px;
-                    }
-
-                    .leftBannercolor .carousel-item .yellowTxt,
-                    .leftBannercolor .carousel-item .white-text {
-                        font-size: 16px;
-                        letter-spacing: normal;
-                    }
-
-                    #ministerSlider img#bodyContent_imgcm,
-                    #ministerSlider img#bodyContent_imgem {
-                        width: 80px;
-                    }
-
-                    .leftBannerbgcolor {
-                        flex-wrap: wrap;
-                        justify-content: center;
-                    }
-
-                    #heroCarousel .carousel-indicators {
-                        bottom: 6px !important;
-                        margin: 0;
-                    }
-
-                    #heroCarousel .carousel-indicators [data-bs-target] {
-                        background-color: #ddd;
-                        height: 5px;
-                        width: 30px;
-                    }
-
-                    .leftBannerbgcolor .leftBannercolor {
-                        height: auto;
-                    }
-
-                    input:checked + .slider:before {
-                        -webkit-transform: translateX(21px) !important;
-                        transform: translateX(21px) !important;
-                    }
-                }
-
-                .carousel-indicators [data-bs-target] {
-                    background-color: #ef9956 !important;
-                }
-
-                #heroCarousel .carousel-indicators {
-                    bottom: 10px !important;
+                    .logoHeader { margin-top: 72px; }
+                    #header { top: 130px; }
                 }
             `}</style>
 
+            <div id="topbar" className="d-flex align-items-center topbar py-2 topbarDefault">
+                <div className="container">
+                    <div className="row align-items-center">
+                        <div className="col-sm-12 col-md-12 col-lg-4 d-flex align-items-center gap-2 flex-wrap">
+                            <span className="toggle-pill">
+                                <span className="toggle-dot" />
+                            </span>
+                            <div className="controls d-inline-flex gap-2">
+                                <button type="button">A-</button>
+                                <button type="button">A</button>
+                                <button type="button">A+</button>
+                            </div>
+                            <a href="#home-sections" className="text-info text-decoration-underline">
+                                Click Here To See
+                            </a>
+                            <strong className="text-warning">Online Users :</strong>
+                        </div>
+
+                        <div className="col-sm-12 col-md-12 col-lg-8 d-flex align-items-center justify-content-end">
+                            <div className="bell-wrap">
+                                <span className="bell-circle">
+                                    <Bell className="size-5 text-yellow-300" />
+                                </span>
+                            </div>
+                            <div className="ticker-marquee w-100 justify-content-end">
+                                {(tickerItems.length > 0 ? tickerItems : ['New Hindi Medium Section creation in MGGS Schools', 'Detail Advert']).map((item, index) => (
+                                    <React.Fragment key={`${item}-${index}`}>
+                                        <span className="new-label">NEW</span>
+                                        <a href="#home-sections">{item}</a>
+                                        {index < 1 ? <span className="text-warning">|</span> : null}
+                                    </React.Fragment>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <section className="logo-container py-2 logoHeader position-realtive">
-                <div className="container d-flex align-items-center justify-content-center justify-content-md-between">
+                <div
+                    className="container d-flex align-items-center justify-content-center justify-content-md-between"
+                    style={{ backgroundImage: `url(${headerBg})` }}
+                >
                     <div className="col-sm-12 col-md-6">
                         <a href="#">
                             <img src={govtLogo} alt="" className="img-fluid" />
