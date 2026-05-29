@@ -6,6 +6,7 @@ import {
     Sparkles,
 } from 'lucide-react';
 import React from 'react';
+import '../../../css/vendor/leaflet.css';
 
 export type ActiveSchoolMapEntry = {
     id: string;

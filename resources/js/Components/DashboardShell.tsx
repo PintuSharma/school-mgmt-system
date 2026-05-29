@@ -39,7 +39,6 @@ import {
 import { useAppearance } from '@/hooks/use-appearance';
 import { useInitials } from '@/hooks/use-initials';
 import { toUrl } from '@/lib/utils';
-import { edit as editProfile } from '@/routes/profile';
 
 type NavLink = {
     href: NonNullable<InertiaLinkProps['href']>;
@@ -599,7 +598,7 @@ export default function DashboardShell({
                                                 <DropdownMenuSeparator />
                                                 <DropdownMenuItem asChild>
                                                     <Link
-                                                        href={editProfile()}
+                                                        href="/settings/profile"
                                                         className="cursor-pointer rounded-[12px] px-3 py-2 text-[var(--dashboard-heading)]"
                                                         prefetch
                                                     >
@@ -609,7 +608,7 @@ export default function DashboardShell({
                                                 </DropdownMenuItem>
                                                 <DropdownMenuItem asChild>
                                                     <Link
-                                                        href={editProfile()}
+                                                        href="/settings/profile"
                                                         className="cursor-pointer rounded-[12px] px-3 py-2 text-[var(--dashboard-heading)]"
                                                     >
                                                         <PencilLine className="mr-2 size-4" />

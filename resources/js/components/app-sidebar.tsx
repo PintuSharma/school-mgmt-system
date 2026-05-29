@@ -20,13 +20,12 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import admin from '@/routes/admin';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
     {
         title: 'Dashboard',
-        href: admin.dashboard(),
+        href: '/admin',
         icon: LayoutGrid,
     },
     {
@@ -36,7 +35,7 @@ const mainNavItems: NavItem[] = [
     },
     {
         title: 'Plans',
-        href: admin.plans.index(),
+        href: '/admin/plans',
         icon: ClipboardList,
     },
     {
@@ -67,7 +66,7 @@ export function AppSidebar() {
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
                             <Link
-                                href={admin.dashboard()}
+                                href="/admin"
                                 prefetch
                                 className="no-underline"
                             >

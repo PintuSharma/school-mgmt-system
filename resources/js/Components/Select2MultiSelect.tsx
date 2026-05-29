@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef } from 'react';
 import $ from 'jquery';
 import select2 from 'select2';
+import 'select2/dist/css/select2.min.css';
 
 type Select2MultiSelectProps = {
     className?: string;

@@ -16,13 +16,13 @@ import {
     ScrollText,
 } from 'lucide-react';
 import React from 'react';
+import 'bootstrap/dist/css/bootstrap.min.css';
 import '../../css/custom/superadmin-backend.css';
 import DashboardShell from '@/Components/DashboardShell';
-import admin from '@/routes/admin';
 
 const navLinks = [
     {
-        href: admin.dashboard(),
+        href: '/admin',
         label: 'Dashboard',
         icon: LayoutDashboard,
         exact: true,
@@ -36,7 +36,7 @@ const navLinks = [
         permissions: ['admin.school-website-requests.manage'],
     },
     {
-        href: admin.tenants.index(),
+        href: '/admin/tenants',
         label: 'Tenants',
         icon: Users,
         permissions: ['admin.tenants.view'],
@@ -78,13 +78,13 @@ const navLinks = [
         permissions: ['admin.developer-editor.manage'],
     },
     {
-        href: admin.features.index(),
+        href: '/admin/features',
         label: 'Features',
         icon: Tags,
         permissions: ['admin.features.manage'],
     },
     {
-        href: admin.plans.index(),
+        href: '/admin/plans',
         label: 'Plans',
         icon: ClipboardList,
         permissions: ['admin.plans.manage'],
