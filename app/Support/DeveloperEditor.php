@@ -93,9 +93,7 @@ class DeveloperEditor
                 if (is_file($absoluteRoot)) {
                     $relativePath = str_replace('\\', '/', Str::after($absoluteRoot, base_path().DIRECTORY_SEPARATOR));
 
-                    return $this->isVisibleFile($relativePath)
-                        ? [$this->fileMetadata($relativePath, File::size($absoluteRoot), File::lastModified($absoluteRoot))]
-                        : [];
+                    return [$this->fileMetadata($relativePath, File::size($absoluteRoot), File::lastModified($absoluteRoot))];
                 }
 
                 if (! is_dir($absoluteRoot)) {
@@ -106,13 +104,8 @@ class DeveloperEditor
                     ->map(function (\SplFileInfo $file): ?array {
                         $relativePath = str_replace('\\', '/', Str::after($file->getPathname(), base_path().DIRECTORY_SEPARATOR));
 
-                        if (! $this->isVisibleFile($relativePath)) {
-                            return null;
-                        }
-
                         return $this->fileMetadata($relativePath, $file->getSize(), $file->getMTime());
                     })
-                    ->filter()
                     ->values()
                     ->all();
             })
