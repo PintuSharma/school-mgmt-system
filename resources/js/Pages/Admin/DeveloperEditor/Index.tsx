@@ -747,8 +747,8 @@ export default function DeveloperEditorIndex({
             </div>
 
             <div className="flex min-h-[calc(100vh-33px)] gap-3 p-3">
-                <aside className="sticky top-3 h-[calc(100vh-57px)] w-[320px] shrink-0">
-                    <section className={`${panelClassName} h-full`}>
+                <aside className="sticky top-3 h-[calc(100vh-57px)] w-[320px] shrink-0 min-h-0">
+                    <section className={`${panelClassName} flex h-full min-h-0 flex-col`}>
                     <div className="border-b border-slate-800 px-4 py-3">
                         <div className="text-[11px] font-semibold tracking-[0.22em] text-slate-500 uppercase">
                             Explorer
@@ -864,7 +864,7 @@ export default function DeveloperEditorIndex({
                         </button>
                     </form>
 
-                    <div className="max-h-[calc(100vh-220px)] overflow-y-auto px-2 py-2">
+                    <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
                         {visibleFileTree.length > 0 ? (
                             <div className="space-y-0.5">{renderTree(visibleFileTree)}</div>
                         ) : (

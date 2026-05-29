@@ -25,15 +25,6 @@
     }
 }
 
-@keyframes shalaDarpanTicker {
-    0% {
-        transform: translateX(0);
-    }
-    100% {
-        transform: translateX(-50%);
-    }
-}
-
 .school-home-spotlight {
     position: relative;
 }
@@ -208,43 +199,6 @@
     transform: translateX(4px);
 }
 
-.shala-darpan-home-hero,
-.shala-darpan-home-sections {
-    position: relative;
-}
-
-.shala-darpan-home-portal-card {
-    transition:
-        transform 200ms ease,
-        box-shadow 200ms ease;
-}
-
-.shala-darpan-home-portal-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 20px 44px -32px rgba(2, 77, 132, 0.34);
-}
-
-.shala-darpan-home-news-card {
-    box-shadow: 0 24px 54px -42px rgba(2, 77, 132, 0.34);
-}
-
-.shala-darpan-home-topbar,
-.logoHeader,
-.leftBannerbgcolor,
-.leftBannercolor,
-.portal-card,
-.ticker__viewport {
-    position: relative;
-}
-
-.portal-card {
-    min-height: 100%;
-}
-
-.ticker__list {
-    will-change: transform;
-}
-
 @media (max-width: 767px) {
     .school-home-spotlight::before,
     .school-home-spotlight::after {
@@ -253,9 +207,5 @@
 
     .school-home-feature-grid {
         grid-template-columns: 1fr;
-    }
-
-    .ticker__list {
-        animation-duration: 18s;
     }
 }

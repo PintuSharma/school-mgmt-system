@@ -3,6 +3,8 @@ import Shell from './shell';
 import Navigation from './navigation';
 import HomeHero from './home-hero';
 import PreviewCard from './preview';
+import './assets/css/custom.css';
+import './assets/js/custom.js';
 import type { TenantThemeManifest, TenantThemeModule } from '../types';
 
 const themeManifest = manifest as TenantThemeManifest;
