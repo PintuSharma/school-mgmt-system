@@ -301,6 +301,14 @@ function fileIcon(file?: EditorFile): React.ReactNode {
     return <FileText className="h-4 w-4 text-slate-400" />;
 }
 
+function isHotReloadablePath(path?: string | null): boolean {
+    if (!path) {
+        return false;
+    }
+
+    return path.startsWith('resources/js/') || path.startsWith('resources/css/');
+}
+
 export default function DeveloperEditorIndex({
     allowedRoots,
     directories,
@@ -459,6 +467,9 @@ export default function DeveloperEditorIndex({
     const canRedo = historyState.index < historyState.entries.length - 1;
     const hasUnsavedChanges =
         (selectedFile?.content ?? '') !== saveForm.data.content;
+    const canUseHotReload = isHotReloadablePath(selectedFile?.path);
+    const selectedTextFile =
+        selectedFile?.type === 'text' ? selectedFile : null;
 
     const applyHistoryContent = React.useCallback(
         (content: string) => {
@@ -1014,7 +1025,7 @@ export default function DeveloperEditorIndex({
                                     Create new files or folders inside this selected folder from the explorer panel.
                                 </div>
                             </div>
-                        ) : selectedFile.type === 'text' ? (
+                        ) : selectedTextFile ? (
                             <form
                                 onSubmit={(event) => {
                                     event.preventDefault();
@@ -1030,16 +1041,28 @@ export default function DeveloperEditorIndex({
                                                 index: 0,
                                             });
 
-                                            router.reload({
-                                                preserveScroll: true,
-                                            });
+                                            if (!canUseHotReload) {
+                                                router.reload({
+                                                    only: [
+                                                        'allowedRoots',
+                                                        'directories',
+                                                        'files',
+                                                        'git',
+                                                        'search',
+                                                        'selectionError',
+                                                        'selectedDirectory',
+                                                        'selectedFile',
+                                                        'suggestedUploadDirectory',
+                                                    ],
+                                                });
+                                            }
                                         },
                                     });
                                 }}
                             >
                                 <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                                     <div className="space-y-1 text-xs text-slate-500">
-                                        <div>{selectedFile.path}</div>
+                                        <div>{selectedTextFile.path}</div>
                                         {saveForm.errors.path ? (
                                             <div className="text-rose-300">
                                                 {saveForm.errors.path}
@@ -1097,9 +1120,9 @@ export default function DeveloperEditorIndex({
                                             <Save className="h-4 w-4" />
                                             Save
                                         </button>
-                                        {selectedFile.public_url ? (
+                                        {selectedTextFile.public_url ? (
                                             <a
-                                                href={selectedFile.public_url}
+                                                href={selectedTextFile.public_url}
                                                 target="_blank"
                                                 rel="noreferrer"
                                                 className={subtleButtonClassName}
@@ -1113,7 +1136,7 @@ export default function DeveloperEditorIndex({
                                 <div className="overflow-hidden rounded-[14px] border border-slate-800 bg-[#0f172a]">
                                     <div className="flex items-center justify-between border-b border-slate-800 bg-[#111827] px-4 py-3 text-xs text-slate-500">
                                         <span>Syntax editor</span>
-                                        <span>{selectedFile.language}</span>
+                                        <span>{selectedTextFile.language}</span>
                                     </div>
 
                                     <Editor
@@ -1159,11 +1182,11 @@ export default function DeveloperEditorIndex({
                                 <div className="rounded-[14px] border border-slate-800 bg-slate-950/70 px-4 py-3 text-sm text-slate-400">
                                     This file is preview-only here.
                                 </div>
-                                {selectedFile.public_url ? (
+                                {selectedTextFile!.public_url ? (
                                     <div className="overflow-hidden rounded-[14px] border border-slate-800 bg-white">
                                         <img
-                                            src={selectedFile.public_url}
-                                            alt={selectedFile.name}
+                                            src={selectedTextFile!.public_url}
+                                            alt={selectedTextFile!.name}
                                             className="max-h-[62vh] w-full object-contain"
                                         />
                                     </div>
@@ -1333,3 +1356,7 @@ export default function DeveloperEditorIndex({
 }
 
 DeveloperEditorIndex.layout = (page: React.ReactNode) => page;
+
+if (import.meta.hot) {
+    import.meta.hot.accept();
+}
