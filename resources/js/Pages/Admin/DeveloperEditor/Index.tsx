@@ -301,14 +301,6 @@ function fileIcon(file?: EditorFile): React.ReactNode {
     return <FileText className="h-4 w-4 text-slate-400" />;
 }
 
-function isHotReloadablePath(path?: string | null): boolean {
-    if (!path) {
-        return false;
-    }
-
-    return path.startsWith('resources/js/') || path.startsWith('resources/css/');
-}
-
 export default function DeveloperEditorIndex({
     allowedRoots,
     directories,
@@ -467,7 +459,6 @@ export default function DeveloperEditorIndex({
     const canRedo = historyState.index < historyState.entries.length - 1;
     const hasUnsavedChanges =
         (selectedFile?.content ?? '') !== saveForm.data.content;
-    const canUseHotReload = isHotReloadablePath(selectedFile?.path);
     const selectedTextFile =
         selectedFile?.type === 'text' ? selectedFile : null;
 
@@ -1041,21 +1032,21 @@ export default function DeveloperEditorIndex({
                                                 index: 0,
                                             });
 
-                                            if (!canUseHotReload) {
-                                                router.reload({
-                                                    only: [
-                                                        'allowedRoots',
-                                                        'directories',
-                                                        'files',
-                                                        'git',
-                                                        'search',
-                                                        'selectionError',
-                                                        'selectedDirectory',
-                                                        'selectedFile',
-                                                        'suggestedUploadDirectory',
-                                                    ],
-                                                });
-                                            }
+                                            router.reload({
+                                                preserveScroll: true,
+                                                preserveState: true,
+                                                only: [
+                                                    'allowedRoots',
+                                                    'directories',
+                                                    'files',
+                                                    'git',
+                                                    'search',
+                                                    'selectionError',
+                                                    'selectedDirectory',
+                                                    'selectedFile',
+                                                    'suggestedUploadDirectory',
+                                                ],
+                                            });
                                         },
                                     });
                                 }}
@@ -1182,11 +1173,11 @@ export default function DeveloperEditorIndex({
                                 <div className="rounded-[14px] border border-slate-800 bg-slate-950/70 px-4 py-3 text-sm text-slate-400">
                                     This file is preview-only here.
                                 </div>
-                                {selectedTextFile!.public_url ? (
+                                {selectedFile?.public_url ? (
                                     <div className="overflow-hidden rounded-[14px] border border-slate-800 bg-white">
                                         <img
-                                            src={selectedTextFile!.public_url}
-                                            alt={selectedTextFile!.name}
+                                            src={selectedFile.public_url}
+                                            alt={selectedFile.name}
                                             className="max-h-[62vh] w-full object-contain"
                                         />
                                     </div>
