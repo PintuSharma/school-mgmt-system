@@ -17,6 +17,8 @@ export default defineConfig({
                 'resources/views/**/*.blade.php',
                 'resources/js/**/*.tsx',
                 'resources/js/**/*.ts',
+                'resources/js/**/*.js',
+                'resources/js/**/*.css',
                 'resources/css/**/*.css',
                 'routes/**/*.php',
             ],

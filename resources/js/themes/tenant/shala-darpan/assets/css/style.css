@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Alice&display=swap');
+@import url("https://fonts.googleapis.com/css?family=IBM+Plex+Mono:400,400i|IBM+Plex+Sans+Condensed:400,400i|IBM+Plex+Sans:100,100i,400,400i,700,700i|IBM+Plex+Serif:400,400i");
 /*--------------------------------------------------------------
 # General
 --------------------------------------------------------------*/
@@ -4122,7 +4123,6 @@ table.dataTable.table-striped>tbody>tr.odd {
     width: 80%;
 }
 .news-icon-nav{max-width:30px;}
-@import url("https://fonts.googleapis.com/css?family=IBM+Plex+Mono:400,400i|IBM+Plex+Sans+Condensed:400,400i|IBM+Plex+Sans:100,100i,400,400i,700,700i|IBM+Plex+Serif:400,400i");
 .about {
   position: fixed;
   z-index: 10;

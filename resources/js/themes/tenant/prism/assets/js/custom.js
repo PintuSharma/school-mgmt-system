@@ -1,1 +1,5 @@
-// Prism theme custom behavior lives here.
+import '../css/custom.css';
+
+if (import.meta.hot) {
+    import.meta.hot.accept();
+}

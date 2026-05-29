@@ -15,3 +15,7 @@ export function initShalaDarpanThemeBehavior() {
 }
 
 initShalaDarpanThemeBehavior();
+
+if (import.meta.hot) {
+    import.meta.hot.accept();
+}
