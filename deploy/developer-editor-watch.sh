@@ -9,19 +9,29 @@ NPM_BIN="${NPM_BIN:-npm}"
 cd "${PROJECT_DIR}"
 
 run_backend_refresh() {
-    "${PHP_BIN}" artisan optimize:clear --no-interaction >/dev/null 2>&1 || true
+    echo "[developer-editor-watch] backend refresh: $(date -Is)" >&2
+
+    if ! "${PHP_BIN}" artisan optimize:clear --no-interaction; then
+        echo "[developer-editor-watch] backend refresh failed" >&2
+    fi
 }
 
 run_frontend_refresh() {
     if [ -f public/hot ]; then
+        echo "[developer-editor-watch] skipping build because Vite hot file exists" >&2
         return 0
     fi
 
-    "${NPM_BIN}" run build >/dev/null 2>&1 || true
+    echo "[developer-editor-watch] frontend rebuild: $(date -Is)" >&2
+
+    if ! "${NPM_BIN}" run build; then
+        echo "[developer-editor-watch] frontend rebuild failed" >&2
+    fi
 }
 
 handle_change() {
     local path="$1"
+    echo "[developer-editor-watch] change detected: ${path}" >&2
 
     case "${path}" in
         */resources/js/*|*/resources/css/*|*/resources/views/*|*/package.json|*/package-lock.json|*/vite.config.ts|*/tsconfig.json|*/tailwind.config.js|*/tailwind.config.ts|*/postcss.config.js|*/postcss.config.cjs|*/postcss.config.mjs)

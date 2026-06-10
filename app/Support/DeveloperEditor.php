@@ -4,6 +4,7 @@ namespace App\Support;
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use RecursiveDirectoryIterator;
@@ -408,6 +409,12 @@ class DeveloperEditor
             'frontend' => null,
         ];
 
+        Log::info('DeveloperEditor refresh started.', [
+            'path' => $relativePath,
+            'environment' => app()->environment(),
+            'frontend_hot' => File::exists(public_path('hot')),
+        ]);
+
         $artisan = new Process(['php', 'artisan', 'optimize:clear', '--no-interaction'], base_path());
         $artisan->setTimeout(120);
         $artisan->run();
@@ -418,6 +425,19 @@ class DeveloperEditor
             'error' => trim($artisan->getErrorOutput()),
             'exit_code' => $artisan->getExitCode() ?? 1,
         ];
+
+        if (! $results['artisan']['successful']) {
+            Log::warning('DeveloperEditor backend refresh failed.', [
+                'path' => $relativePath,
+                'exit_code' => $results['artisan']['exit_code'],
+                'error' => $results['artisan']['error'],
+                'output' => $results['artisan']['output'],
+            ]);
+        } else {
+            Log::info('DeveloperEditor backend refresh completed.', [
+                'path' => $relativePath,
+            ]);
+        }
 
         if ($relativePath !== null) {
             $normalizedPath = $this->normalizeRelativePath($relativePath);
@@ -436,8 +456,27 @@ class DeveloperEditor
                     'error' => trim($frontend->getErrorOutput()),
                     'exit_code' => $frontend->getExitCode() ?? 1,
                 ];
+
+                if (! $results['frontend']['successful']) {
+                    Log::error('DeveloperEditor frontend rebuild failed.', [
+                        'path' => $normalizedPath,
+                        'exit_code' => $results['frontend']['exit_code'],
+                        'error' => $results['frontend']['error'],
+                        'output' => $results['frontend']['output'],
+                    ]);
+                } else {
+                    Log::info('DeveloperEditor frontend rebuild completed.', [
+                        'path' => $normalizedPath,
+                    ]);
+                }
             }
         }
+
+        Log::info('DeveloperEditor refresh finished.', [
+            'path' => $relativePath,
+            'backend_successful' => (bool) $results['artisan']['successful'],
+            'frontend_successful' => $results['frontend'] === null ? null : (bool) $results['frontend']['successful'],
+        ]);
 
         return $results;
     }
