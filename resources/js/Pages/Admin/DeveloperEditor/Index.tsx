@@ -102,6 +102,7 @@ type DeveloperEditorPageProps = {
         environment: string;
         refreshMode: string;
         productionWatcherConfigured: boolean;
+        liveDevModeEnabled: boolean;
         frontendHot: boolean;
         backendRefresh: boolean;
     };
@@ -1021,10 +1022,12 @@ export default function DeveloperEditorIndex({
                                         File saves clear the runtime cache immediately. Frontend files follow the active sync path, so the editor stays honest about what the server is doing.
                                     </p>
                                 </div>
-                                <div className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${statusChipClassName(runtimeStatus.productionWatcherConfigured ? 'emerald' : runtimeStatus.frontendHot ? 'sky' : 'amber')}`}>
+                                <div className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${statusChipClassName(runtimeStatus.productionWatcherConfigured ? 'emerald' : runtimeStatus.liveDevModeEnabled || runtimeStatus.frontendHot ? 'sky' : 'amber')}`}>
                                     {runtimeStatus.productionWatcherConfigured
                                         ? 'Production watcher active'
-                                        : runtimeStatus.frontendHot
+                                        : runtimeStatus.liveDevModeEnabled
+                                            ? 'Live dev mode active'
+                                            : runtimeStatus.frontendHot
                                             ? 'Vite HMR active'
                                             : 'Build fallback active'}
                                 </div>
@@ -1050,21 +1053,25 @@ export default function DeveloperEditorIndex({
                                         <div className="text-[10px] font-semibold tracking-[0.18em] text-slate-500 uppercase">
                                             Frontend
                                         </div>
-                                        <span className={`rounded-full border px-2 py-1 text-[10px] font-semibold ${statusChipClassName(runtimeStatus.productionWatcherConfigured ? 'emerald' : runtimeStatus.frontendHot ? 'sky' : 'amber')}`}>
+                                        <span className={`rounded-full border px-2 py-1 text-[10px] font-semibold ${statusChipClassName(runtimeStatus.productionWatcherConfigured ? 'emerald' : runtimeStatus.liveDevModeEnabled || runtimeStatus.frontendHot ? 'sky' : 'amber')}`}>
                                             {runtimeStatus.productionWatcherConfigured
                                                 ? 'Watcher'
-                                                : runtimeStatus.frontendHot
+                                                : runtimeStatus.liveDevModeEnabled
+                                                    ? 'Live dev'
+                                                    : runtimeStatus.frontendHot
                                                     ? 'Hot reload'
                                                     : 'Build on save'}
-                                        </span>
-                                    </div>
-                                    <div className="mt-2 text-sm text-slate-300">
-                                        {runtimeStatus.productionWatcherConfigured
-                                            ? 'Production listens for disk changes and rebuilds assets automatically.'
-                                            : runtimeStatus.frontendHot
-                                                ? 'Vite is serving live updates directly to the browser.'
-                                                : 'When Vite is offline, the editor rebuilds frontend assets after edits.'}
-                                    </div>
+                                    </span>
+                                </div>
+                                <div className="mt-2 text-sm text-slate-300">
+                                    {runtimeStatus.productionWatcherConfigured
+                                        ? 'Production listens for disk changes and rebuilds assets automatically.'
+                                        : runtimeStatus.liveDevModeEnabled
+                                            ? 'Vite is serving live updates directly to the browser from the production server.'
+                                        : runtimeStatus.frontendHot
+                                            ? 'Vite is serving live updates directly to the browser.'
+                                            : 'When Vite is offline, the editor rebuilds frontend assets after edits.'}
+                                </div>
                                 </div>
 
                                 <div className="rounded-[14px] border border-slate-800 bg-slate-950/70 px-4 py-3">

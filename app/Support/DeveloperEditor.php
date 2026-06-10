@@ -413,6 +413,7 @@ class DeveloperEditor
             'path' => $relativePath,
             'environment' => app()->environment(),
             'frontend_hot' => File::exists(public_path('hot')),
+            'live_dev_mode' => config('live-dev.enabled', false),
         ]);
 
         $artisan = new Process(['php', 'artisan', 'optimize:clear', '--no-interaction'], base_path());
@@ -444,6 +445,7 @@ class DeveloperEditor
 
             if (
                 $this->shouldRebuildFrontendAssets($normalizedPath)
+                && ! $this->isLiveDevModeEnabled()
                 && ! File::exists(public_path('hot'))
             ) {
                 $frontend = new Process(['npm', 'run', 'build'], base_path());
@@ -742,5 +744,10 @@ class DeveloperEditor
                 'postcss.config.cjs',
                 'postcss.config.mjs',
             ], true);
+    }
+
+    protected function isLiveDevModeEnabled(): bool
+    {
+        return (bool) config('live-dev.enabled', false);
     }
 }

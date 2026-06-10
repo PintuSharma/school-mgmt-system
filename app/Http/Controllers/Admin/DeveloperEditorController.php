@@ -57,9 +57,10 @@ class DeveloperEditorController extends Controller
             'runtimeStatus' => [
                 'environment' => config('app.env'),
                 'refreshMode' => app()->environment('production')
-                    ? 'production watcher'
+                    ? (config('live-dev.enabled', false) ? 'production live dev mode' : 'production watcher')
                     : (File::exists(public_path('hot')) ? 'vite hmr' : 'local build fallback'),
-                'productionWatcherConfigured' => app()->environment('production'),
+                'productionWatcherConfigured' => app()->environment('production') && ! config('live-dev.enabled', false),
+                'liveDevModeEnabled' => config('live-dev.enabled', false),
                 'frontendHot' => File::exists(public_path('hot')),
                 'backendRefresh' => true,
             ],

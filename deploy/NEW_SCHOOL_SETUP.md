@@ -51,6 +51,17 @@ npm install
 npm run build
 ```
 
+For production live dev mode on the server, keep the local build flow unchanged and set these env vars only on the server:
+
+```bash
+ENABLE_LIVE_DEV_MODE=true
+LIVE_DEV_VITE_URL=http://44.209.101.43:5173
+LIVE_DEV_VITE_HOST=0.0.0.0
+LIVE_DEV_VITE_PORT=5173
+```
+
+Then run `npm run dev` on the server so Vite serves live assets with HMR.
+
 Seeded central admin user:
 
 - email: `admin@example.com`

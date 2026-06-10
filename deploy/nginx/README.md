@@ -42,3 +42,24 @@ sudo systemctl reload nginx || sudo service nginx reload
 
 - The vhosts use `root /var/www/html/school-mgmt-system/public`.
 - PHP-FPM socket is set to `unix:/run/php/php8.4-fpm.sock`. Adjust if your system uses a different version/path.
+
+## Production Live Dev Mode
+
+If you need instant frontend updates on a deployed server without running `npm run build`, enable live dev mode on the server only:
+
+```bash
+ENABLE_LIVE_DEV_MODE=true
+LIVE_DEV_VITE_URL=http://44.209.101.43:5173
+LIVE_DEV_VITE_HOST=0.0.0.0
+LIVE_DEV_VITE_PORT=5173
+```
+
+Then start Vite with:
+
+```bash
+npm run dev
+```
+
+When the flag is on, Laravel will use the `public/hot` dev-server path instead of `public/build`, and the backend refresh jobs will skip frontend rebuilds.
+
+If you want same-origin HTTPS access, proxy port `5173` through Nginx and point `LIVE_DEV_VITE_URL` at that proxy origin.

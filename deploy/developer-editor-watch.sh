@@ -5,8 +5,17 @@ set -euo pipefail
 PROJECT_DIR="${PROJECT_DIR:-/var/www/buildmyschool}"
 PHP_BIN="${PHP_BIN:-php}"
 NPM_BIN="${NPM_BIN:-npm}"
+ENABLE_LIVE_DEV_MODE="${ENABLE_LIVE_DEV_MODE:-false}"
 
 cd "${PROJECT_DIR}"
+
+if [ "${ENABLE_LIVE_DEV_MODE}" != "true" ] && [ -f .env ]; then
+    LIVE_DEV_ENV_FLAG="$(grep -E '^ENABLE_LIVE_DEV_MODE=' .env | tail -n 1 | cut -d= -f2- | tr -d '\r' | tr -d '"')"
+
+    if [ -n "${LIVE_DEV_ENV_FLAG}" ]; then
+        ENABLE_LIVE_DEV_MODE="${LIVE_DEV_ENV_FLAG}"
+    fi
+fi
 
 run_backend_refresh() {
     echo "[developer-editor-watch] backend refresh: $(date -Is)" >&2
@@ -17,6 +26,11 @@ run_backend_refresh() {
 }
 
 run_frontend_refresh() {
+    if [ "${ENABLE_LIVE_DEV_MODE}" = "true" ]; then
+        echo "[developer-editor-watch] skipping build because live dev mode is enabled" >&2
+        return 0
+    fi
+
     if [ -f public/hot ]; then
         echo "[developer-editor-watch] skipping build because Vite hot file exists" >&2
         return 0
