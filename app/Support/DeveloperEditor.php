@@ -424,7 +424,6 @@ class DeveloperEditor
 
             if (
                 $this->shouldRebuildFrontendAssets($normalizedPath)
-                && config('app.env') !== 'production'
                 && ! File::exists(public_path('hot'))
             ) {
                 $frontend = new Process(['npm', 'run', 'build'], base_path());
