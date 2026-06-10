@@ -1,0 +1,48 @@
+#!/bin/bash
+
+set -euo pipefail
+
+PROJECT_DIR="${PROJECT_DIR:-/var/www/buildmyschool}"
+PHP_BIN="${PHP_BIN:-php}"
+NPM_BIN="${NPM_BIN:-npm}"
+
+cd "${PROJECT_DIR}"
+
+run_backend_refresh() {
+    "${PHP_BIN}" artisan optimize:clear --no-interaction >/dev/null 2>&1 || true
+}
+
+run_frontend_refresh() {
+    if [ -f public/hot ]; then
+        return 0
+    fi
+
+    "${NPM_BIN}" run build >/dev/null 2>&1 || true
+}
+
+handle_change() {
+    local path="$1"
+
+    case "${path}" in
+        */resources/js/*|*/resources/css/*|*/resources/views/*|*/package.json|*/package-lock.json|*/vite.config.ts|*/tsconfig.json|*/tailwind.config.js|*/tailwind.config.ts|*/postcss.config.js|*/postcss.config.cjs|*/postcss.config.mjs)
+            run_backend_refresh
+            run_frontend_refresh
+            ;;
+        */app/*|*/bootstrap/*|*/config/*|*/database/*|*/routes/*|*/tests/*|*/artisan|*/composer.json|*/composer.lock)
+            run_backend_refresh
+            ;;
+    esac
+}
+
+inotifywait \
+    --monitor \
+    --recursive \
+    --quiet \
+    --event close_write,create,move,delete \
+    --exclude '(^|/)(node_modules|vendor|storage|bootstrap/cache|public/build)(/|$)' \
+    --format '%w%f' \
+    app bootstrap config database resources routes tests artisan composer.json composer.lock package.json package-lock.json vite.config.ts tsconfig.json \
+| while IFS= read -r changed_path; do
+    [ -n "${changed_path}" ] || continue
+    handle_change "${changed_path}"
+done

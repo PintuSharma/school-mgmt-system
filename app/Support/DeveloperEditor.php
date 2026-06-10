@@ -401,6 +401,48 @@ class DeveloperEditor
         ];
     }
 
+    public function refreshRuntimeCaches(?string $relativePath = null): array
+    {
+        $results = [
+            'artisan' => null,
+            'frontend' => null,
+        ];
+
+        $artisan = new Process(['php', 'artisan', 'optimize:clear', '--no-interaction'], base_path());
+        $artisan->setTimeout(120);
+        $artisan->run();
+
+        $results['artisan'] = [
+            'successful' => $artisan->isSuccessful(),
+            'output' => trim($artisan->getOutput()),
+            'error' => trim($artisan->getErrorOutput()),
+            'exit_code' => $artisan->getExitCode() ?? 1,
+        ];
+
+        if ($relativePath !== null) {
+            $normalizedPath = $this->normalizeRelativePath($relativePath);
+
+            if (
+                $this->shouldRebuildFrontendAssets($normalizedPath)
+                && config('app.env') !== 'production'
+                && ! File::exists(public_path('hot'))
+            ) {
+                $frontend = new Process(['npm', 'run', 'build'], base_path());
+                $frontend->setTimeout(300);
+                $frontend->run();
+
+                $results['frontend'] = [
+                    'successful' => $frontend->isSuccessful(),
+                    'output' => trim($frontend->getOutput()),
+                    'error' => trim($frontend->getErrorOutput()),
+                    'exit_code' => $frontend->getExitCode() ?? 1,
+                ];
+            }
+        }
+
+        return $results;
+    }
+
     protected function fileMetadata(string $relativePath, int $size, int $modifiedAt): array
     {
         $type = $this->fileType($relativePath);
@@ -644,5 +686,23 @@ class DeveloperEditor
         $error = trim($result['error'] ?: $result['output']);
 
         throw new RuntimeException($error !== '' ? $error : $fallbackMessage);
+    }
+
+    protected function shouldRebuildFrontendAssets(string $relativePath): bool
+    {
+        return str_starts_with($relativePath, 'resources/js/')
+            || str_starts_with($relativePath, 'resources/css/')
+            || str_starts_with($relativePath, 'resources/views/')
+            || in_array($relativePath, [
+                'package.json',
+                'package-lock.json',
+                'vite.config.ts',
+                'tsconfig.json',
+                'tailwind.config.js',
+                'tailwind.config.ts',
+                'postcss.config.js',
+                'postcss.config.cjs',
+                'postcss.config.mjs',
+            ], true);
     }
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Support\DeveloperEditor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Inertia\Inertia;
 use Inertia\Response;
 use Throwable;
@@ -53,6 +54,15 @@ class DeveloperEditorController extends Controller
                 : ($selectedDirectory && str_starts_with($selectedDirectory['path'], 'public/')
                     ? $selectedDirectory['path']
                     : 'public/demo/developer-assets'),
+            'runtimeStatus' => [
+                'environment' => config('app.env'),
+                'refreshMode' => app()->environment('production')
+                    ? 'production watcher'
+                    : (File::exists(public_path('hot')) ? 'vite hmr' : 'local build fallback'),
+                'productionWatcherConfigured' => app()->environment('production'),
+                'frontendHot' => File::exists(public_path('hot')),
+                'backendRefresh' => true,
+            ],
         ]);
     }
 
@@ -65,6 +75,7 @@ class DeveloperEditorController extends Controller
 
         try {
             $file = $editor->saveFile($data['path'], $data['content']);
+            $editor->refreshRuntimeCaches($file['path']);
         } catch (Throwable $exception) {
             return redirect()
                 ->route('admin.developer-editor.index', ['path' => $data['path']])
@@ -73,7 +84,7 @@ class DeveloperEditorController extends Controller
 
         return redirect()
             ->route('admin.developer-editor.index', ['path' => $file['path']])
-            ->with('success', 'File saved. If Vite is running, frontend changes should sync automatically.');
+            ->with('success', 'File saved. Backend caches were refreshed, and the production watcher will rebuild frontend assets when needed.');
     }
 
     public function storeEntry(Request $request, DeveloperEditor $editor): RedirectResponse
@@ -88,6 +99,7 @@ class DeveloperEditorController extends Controller
         try {
             if ($data['type'] === 'folder') {
                 $directory = $editor->createDirectory($data['directory'] ?? null, $data['name']);
+                $editor->refreshRuntimeCaches($directory['path']);
 
                 return redirect()
                     ->route('admin.developer-editor.index', ['path' => $directory['path']])
@@ -99,6 +111,7 @@ class DeveloperEditorController extends Controller
                 $data['name'],
                 $data['content'] ?? '',
             );
+            $editor->refreshRuntimeCaches($file['path']);
         } catch (Throwable $exception) {
             return redirect()
                 ->route('admin.developer-editor.index', [
@@ -121,6 +134,7 @@ class DeveloperEditorController extends Controller
 
         try {
             $entry = $editor->renameEntry($data['path'], $data['name']);
+            $editor->refreshRuntimeCaches($entry['path']);
         } catch (Throwable $exception) {
             return redirect()
                 ->route('admin.developer-editor.index', ['path' => $data['path']])
@@ -140,6 +154,7 @@ class DeveloperEditorController extends Controller
 
         try {
             $editor->deleteEntry($data['path']);
+            $editor->refreshRuntimeCaches($data['path']);
         } catch (Throwable $exception) {
             return redirect()
                 ->route('admin.developer-editor.index', ['path' => $data['path']])
@@ -160,6 +175,7 @@ class DeveloperEditorController extends Controller
 
         try {
             $file = $editor->uploadPublicAsset($data['asset'], $data['directory'] ?? null);
+            $editor->refreshRuntimeCaches($file['path']);
         } catch (Throwable $exception) {
             return redirect()
                 ->route('admin.developer-editor.index')

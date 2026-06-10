@@ -98,6 +98,13 @@ type DeveloperEditorPageProps = {
     selectionError: string | null;
     suggestedUploadDirectory: string;
     search: SearchState;
+    runtimeStatus: {
+        environment: string;
+        refreshMode: string;
+        productionWatcherConfigured: boolean;
+        frontendHot: boolean;
+        backendRefresh: boolean;
+    };
 };
 
 type FlashProps = {
@@ -301,6 +308,19 @@ function fileIcon(file?: EditorFile): React.ReactNode {
     return <FileText className="h-4 w-4 text-slate-400" />;
 }
 
+function statusChipClassName(tone: 'emerald' | 'sky' | 'amber' | 'slate'): string {
+    switch (tone) {
+        case 'emerald':
+            return 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200';
+        case 'sky':
+            return 'border-sky-500/30 bg-sky-500/10 text-sky-200';
+        case 'amber':
+            return 'border-amber-500/30 bg-amber-500/10 text-amber-200';
+        default:
+            return 'border-slate-700 bg-slate-900 text-slate-300';
+    }
+}
+
 export default function DeveloperEditorIndex({
     allowedRoots,
     directories,
@@ -311,6 +331,7 @@ export default function DeveloperEditorIndex({
     selectionError,
     suggestedUploadDirectory,
     search,
+    runtimeStatus,
 }: DeveloperEditorPageProps) {
     const { flash } = usePage<FlashProps>().props;
     const previousSelectedPathRef = React.useRef<string | null>(null);
@@ -984,6 +1005,96 @@ export default function DeveloperEditorIndex({
                         ) : null}
                     </div>
 
+                    <div className="border-b border-slate-800 px-4 py-3">
+                        <div className="relative overflow-hidden rounded-[16px] border border-slate-700 bg-[linear-gradient(135deg,rgba(15,23,42,0.95),rgba(17,24,39,0.92))] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+                            <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sky-400/50 to-transparent" />
+                            <div className="flex flex-wrap items-start justify-between gap-3">
+                                <div>
+                                    <div className="inline-flex items-center gap-2 rounded-full border border-sky-500/20 bg-sky-500/10 px-3 py-1 text-[10px] font-semibold tracking-[0.22em] text-sky-200 uppercase">
+                                        Live sync
+                                        <span className="h-1.5 w-1.5 rounded-full bg-sky-300 shadow-[0_0_0_4px_rgba(56,189,248,0.12)]" />
+                                    </div>
+                                    <div className="mt-3 text-lg font-semibold text-slate-50">
+                                        {runtimeStatus.refreshMode}
+                                    </div>
+                                    <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-400">
+                                        File saves clear the runtime cache immediately. Frontend files follow the active sync path, so the editor stays honest about what the server is doing.
+                                    </p>
+                                </div>
+                                <div className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${statusChipClassName(runtimeStatus.productionWatcherConfigured ? 'emerald' : runtimeStatus.frontendHot ? 'sky' : 'amber')}`}>
+                                    {runtimeStatus.productionWatcherConfigured
+                                        ? 'Production watcher active'
+                                        : runtimeStatus.frontendHot
+                                            ? 'Vite HMR active'
+                                            : 'Build fallback active'}
+                                </div>
+                            </div>
+
+                            <div className="mt-4 grid gap-3 md:grid-cols-3">
+                                <div className="rounded-[14px] border border-slate-800 bg-slate-950/70 px-4 py-3">
+                                    <div className="flex items-center justify-between gap-3">
+                                        <div className="text-[10px] font-semibold tracking-[0.18em] text-slate-500 uppercase">
+                                            Environment
+                                        </div>
+                                        <span className={`rounded-full border px-2 py-1 text-[10px] font-semibold ${statusChipClassName('slate')}`}>
+                                            {runtimeStatus.environment}
+                                        </span>
+                                    </div>
+                                    <div className="mt-2 text-sm text-slate-300">
+                                        Confirms which runtime rules are active right now.
+                                    </div>
+                                </div>
+
+                                <div className="rounded-[14px] border border-slate-800 bg-slate-950/70 px-4 py-3">
+                                    <div className="flex items-center justify-between gap-3">
+                                        <div className="text-[10px] font-semibold tracking-[0.18em] text-slate-500 uppercase">
+                                            Frontend
+                                        </div>
+                                        <span className={`rounded-full border px-2 py-1 text-[10px] font-semibold ${statusChipClassName(runtimeStatus.productionWatcherConfigured ? 'emerald' : runtimeStatus.frontendHot ? 'sky' : 'amber')}`}>
+                                            {runtimeStatus.productionWatcherConfigured
+                                                ? 'Watcher'
+                                                : runtimeStatus.frontendHot
+                                                    ? 'Hot reload'
+                                                    : 'Build on save'}
+                                        </span>
+                                    </div>
+                                    <div className="mt-2 text-sm text-slate-300">
+                                        {runtimeStatus.productionWatcherConfigured
+                                            ? 'Production listens for disk changes and rebuilds assets automatically.'
+                                            : runtimeStatus.frontendHot
+                                                ? 'Vite is serving live updates directly to the browser.'
+                                                : 'When Vite is offline, the editor rebuilds frontend assets after edits.'}
+                                    </div>
+                                </div>
+
+                                <div className="rounded-[14px] border border-slate-800 bg-slate-950/70 px-4 py-3">
+                                    <div className="flex items-center justify-between gap-3">
+                                        <div className="text-[10px] font-semibold tracking-[0.18em] text-slate-500 uppercase">
+                                            Backend
+                                        </div>
+                                        <span className={`rounded-full border px-2 py-1 text-[10px] font-semibold ${statusChipClassName(runtimeStatus.backendRefresh ? 'emerald' : 'amber')}`}>
+                                            {runtimeStatus.backendRefresh ? 'Refresh on save' : 'Manual refresh'}
+                                        </span>
+                                    </div>
+                                    <div className="mt-2 text-sm text-slate-300">
+                                        {runtimeStatus.backendRefresh
+                                            ? 'Laravel caches are cleared immediately after save so controllers, routes, and config stay in sync.'
+                                            : 'Backend refresh is currently disabled, so changes may require a manual cache clear.'}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                                <span className="rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1">
+                                    Production = Supervisor + inotify
+                                </span>
+                                <span className="rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1">
+                                    Local = cache clear + HMR/build fallback
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
                     <div className="p-4">
                         {flash?.success ? (
                             <div className="mb-4 rounded-[12px] border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
@@ -1033,7 +1144,6 @@ export default function DeveloperEditorIndex({
                                             });
 
                                             router.reload({
-                                                preserveScroll: true,
                                                 preserveState: true,
                                                 only: [
                                                     'allowedRoots',

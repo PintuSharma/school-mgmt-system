@@ -193,6 +193,7 @@ ensure_service_running redis-server
 # -------------------------------
 ensure_apt_package supervisor
 ensure_service_running supervisor
+ensure_apt_package inotify-tools
 
 # -------------------------------
 # GIT
@@ -350,6 +351,27 @@ sudo certbot --nginx -d "${DOMAIN}" -d "www.${DOMAIN}" \
 # -------------------------------
 sudo systemctl restart nginx
 sudo systemctl restart "php${PHP_VERSION}-fpm"
+
+# -------------------------------
+# DEVELOPER EDITOR WATCHER
+# -------------------------------
+DEVELOPER_EDITOR_WATCH_CONF="/etc/supervisor/conf.d/developer-editor-watch.conf"
+
+sudo bash -c "cat > ${DEVELOPER_EDITOR_WATCH_CONF}" <<EOL
+[program:developer-editor-watch]
+directory=${PROJECT_DIR}
+command=/bin/bash ${PROJECT_DIR}/deploy/developer-editor-watch.sh
+autostart=true
+autorestart=true
+startsecs=5
+user=www-data
+environment=PROJECT_DIR="${PROJECT_DIR}",PHP_BIN="$(command -v php)",NPM_BIN="$(command -v npm)",PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+stdout_logfile=/var/log/supervisor/developer-editor-watch.out.log
+stderr_logfile=/var/log/supervisor/developer-editor-watch.err.log
+EOL
+
+sudo supervisorctl reread
+sudo supervisorctl update
 
 # -------------------------------
 # DONE
