@@ -141,7 +141,9 @@ Route::middleware([
         Route::post('classes', [ClassController::class, 'store'])->middleware('role_or_permission:admin|tenant.classes.manage,tenant')->name('tenant.classes.store');
         Route::delete('classes/{schoolClass}', [ClassController::class, 'destroy'])->middleware('role_or_permission:admin|tenant.classes.manage,tenant')->name('tenant.classes.destroy');
         Route::get('subjects', [SubjectController::class, 'index'])->middleware('permission:tenant.subjects.view,tenant')->name('tenant.subjects.index');
+        Route::get('subjects/create', [SubjectController::class, 'index'])->middleware('role_or_permission:admin|tenant.subjects.manage,tenant')->name('tenant.subjects.create');
         Route::post('subjects', [SubjectController::class, 'store'])->middleware('role_or_permission:admin|tenant.subjects.manage,tenant')->name('tenant.subjects.store');
+        Route::post('subjects/assign-classes', [SubjectController::class, 'assignClasses'])->middleware('role_or_permission:admin|tenant.subjects.manage,tenant')->name('tenant.subjects.assign-classes');
         Route::get('attendance', [AttendanceController::class, 'index'])->middleware('permission:tenant.attendance.view,tenant')->name('tenant.attendance.index');
         Route::get('reports/attendance', [AttendanceController::class, 'reports'])->middleware('permission:tenant.attendance.view,tenant')->name('tenant.attendance.reports');
         Route::get('attendance/logs', [AttendanceController::class, 'reports'])->middleware('permission:tenant.attendance.view,tenant')->name('tenant.attendance.logs');

@@ -1,0 +1,119 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Tenant\SchoolClass;
+use App\Models\Tenant\Subject;
+use Illuminate\Database\Seeder;
+
+class TenantSubjectSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $classes = SchoolClass::query()
+            ->get()
+            ->groupBy(fn (SchoolClass $class): string => (string) ($class->name_en ?? $class->name));
+
+        foreach ($this->subjectCatalog() as $subjectData) {
+            $subject = Subject::query()->updateOrCreate(
+                [
+                    'class_id' => null,
+                    'name_en' => $subjectData['name_en'],
+                    'stream' => $subjectData['stream'],
+                ],
+                [
+                    'name' => $subjectData['name_en'],
+                    'name_hi' => $subjectData['name_hi'],
+                    'code' => $subjectData['code'],
+                    'code_en' => $subjectData['code'],
+                    'code_hi' => $subjectData['code_hi'],
+                    'credits' => 3,
+                    'stream' => $subjectData['stream'],
+                    'pattern_name' => $subjectData['pattern_name_en'],
+                    'pattern_name_en' => $subjectData['pattern_name_en'],
+                    'pattern_name_hi' => $subjectData['pattern_name_hi'],
+                    'subject_type' => $subjectData['subject_type'],
+                    'max_marks' => 100,
+                    'pass_marks' => 33,
+                    'sort_order' => $subjectData['sort_order'],
+                    'is_active' => true,
+                ],
+            );
+
+            $classIds = collect($subjectData['classes'])
+                ->flatMap(fn (string $className): array => $classes->get($className, collect())->pluck('id')->all())
+                ->values()
+                ->all();
+
+            $subject->classes()->syncWithoutDetaching($classIds);
+        }
+    }
+
+    /**
+     * @return array<int, array{name_en: string, name_hi: string, code: string, code_hi: string, stream: ?string, pattern_name_en: ?string, pattern_name_hi: ?string, subject_type: string, sort_order: int, classes: array<int, string> }>
+     */
+    protected function subjectCatalog(): array
+    {
+        return [
+            $this->subject('Hindi', 'हिंदी', 'HIN', 'हिं', 10, range(1, 10)),
+            $this->subject('English', 'अंग्रेजी', 'ENG', 'अं', 20, range(1, 10)),
+            $this->subject('Mathematics', 'गणित', 'MAT', 'गणि', 30, range(1, 10)),
+            $this->subject('Environmental Studies', 'पर्यावरण अध्ययन', 'EVS', 'पर्या', 40, range(1, 5)),
+            $this->subject('Science', 'विज्ञान', 'SCI', 'विज्ञा', 50, range(6, 10)),
+            $this->subject('Social Science', 'सामाजिक विज्ञान', 'SST', 'सास', 60, range(6, 10)),
+            $this->subject('Sanskrit', 'संस्कृत', 'SAN', 'सं', 70, range(6, 10), null, null, 'optional'),
+            $this->subject('Sindhi', 'सिंधी', 'SIN', 'सिं', 71, range(6, 10), null, null, 'optional'),
+            $this->subject('Gujarati', 'गुजराती', 'GUJ', 'गुज', 72, range(6, 10), null, null, 'optional'),
+            $this->subject('Punjabi', 'पंजाबी', 'PUN', 'पं', 73, range(6, 10), null, null, 'optional'),
+
+            $this->subject('Compulsory Hindi', 'हिंदी अनिवार्य', 'HIN-C', 'हिं-अ', 10, [11, 12], 'all', 'Compulsory', 'compulsory'),
+            $this->subject('Compulsory English', 'अंग्रेजी अनिवार्य', 'ENG-C', 'अं-अ', 20, [11, 12], 'all', 'Compulsory', 'compulsory'),
+
+            $this->subject('Physics', 'भौतिक विज्ञान', 'PHY', 'भौति', 30, [11, 12], 'science', 'Science', 'compulsory'),
+            $this->subject('Chemistry', 'रसायन विज्ञान', 'CHE', 'रसा', 40, [11, 12], 'science', 'Science', 'compulsory'),
+            $this->subject('Biology', 'जीव विज्ञान', 'BIO', 'जीव', 50, [11, 12], 'science', 'Science', 'optional'),
+            $this->subject('Mathematics', 'गणित', 'MAT-S', 'गणि', 60, [11, 12], 'science', 'Science', 'optional'),
+
+            $this->subject('History', 'इतिहास', 'HIS', 'इति', 30, [11, 12], 'arts', 'Arts', 'compulsory'),
+            $this->subject('Geography', 'भूगोल', 'GEO', 'भूगो', 40, [11, 12], 'arts', 'Arts', 'compulsory'),
+            $this->subject('Political Science', 'राजनीति विज्ञान', 'POL', 'राज', 50, [11, 12], 'arts', 'Arts', 'compulsory'),
+            $this->subject('Economics', 'अर्थशास्त्र', 'ECO-A', 'अर्थ', 60, [11, 12], 'arts', 'Arts', 'optional'),
+            $this->subject('Sociology', 'समाजशास्त्र', 'SOC', 'समाज', 70, [11, 12], 'arts', 'Arts', 'optional'),
+            $this->subject('Hindi Literature', 'हिंदी साहित्य', 'HL', 'हिसा', 80, [11, 12], 'arts', 'Arts', 'optional'),
+
+            $this->subject('Accountancy', 'लेखाशास्त्र', 'ACC', 'लेखा', 30, [11, 12], 'commerce', 'Commerce', 'compulsory'),
+            $this->subject('Business Studies', 'व्यावसायिक अध्ययन', 'BST', 'व्यव', 40, [11, 12], 'commerce', 'Commerce', 'compulsory'),
+            $this->subject('Economics', 'अर्थशास्त्र', 'ECO-C', 'अर्थ', 50, [11, 12], 'commerce', 'Commerce', 'optional'),
+        ];
+    }
+
+    /**
+     * @param array<int, int> $classes
+     * @return array{name_en: string, name_hi: string, code: string, code_hi: string, stream: ?string, pattern_name_en: ?string, pattern_name_hi: ?string, subject_type: string, sort_order: int, classes: array<int, string>}
+     */
+    protected function subject(
+        string $name,
+        string $nameHi,
+        string $code,
+        string $codeHi,
+        int $sortOrder,
+        array $classes,
+        ?string $stream = null,
+        ?string $patternName = null,
+        string $subjectType = 'compulsory',
+    ): array
+    {
+        return [
+            'name_en' => $name,
+            'name_hi' => $nameHi,
+            'code' => $code,
+            'code_hi' => $codeHi,
+            'stream' => $stream,
+            'pattern_name_en' => $patternName,
+            'pattern_name_hi' => $patternName === 'Science' ? 'विज्ञान' : ($patternName === 'Arts' ? 'कला' : ($patternName === 'Commerce' ? 'वाणिज्य' : null)),
+            'subject_type' => $subjectType,
+            'sort_order' => $sortOrder,
+            'classes' => array_map(static fn (int $class): string => (string) $class, $classes),
+        ];
+    }
+}

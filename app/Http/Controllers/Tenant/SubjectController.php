@@ -16,7 +16,7 @@ class SubjectController extends Controller
 {
     public function index(Request $request): Response
     {
-        $subjects = Subject::with('schoolClass')
+        $subjects = Subject::with(['classes', 'schoolClass'])
             ->orderBy('class_id')
             ->orderBy('stream')
             ->orderBy('pattern_name_en')
@@ -24,6 +24,7 @@ class SubjectController extends Controller
             ->orderBy('name_en')
             ->paginate(20);
         $canManage = $this->canManageSubjects($request);
+        $isCreatePage = $request->routeIs('tenant.subjects.create');
 
         return Inertia::render('Tenant/Subjects/Index', [
             'subjects' => $subjects->through(fn (Subject $subject) => [
@@ -42,15 +43,16 @@ class SubjectController extends Controller
                 'max_marks' => $subject->max_marks !== null ? (string) $subject->max_marks : null,
                 'pass_marks' => $subject->pass_marks !== null ? (string) $subject->pass_marks : null,
                 'sort_order' => $subject->sort_order,
-                'school_class' => $subject->schoolClass ? [
-                    'name' => $subject->schoolClass->name_en ?? $subject->schoolClass->name,
-                    'name_en' => $subject->schoolClass->name_en ?? $subject->schoolClass->name,
-                    'name_hi' => $subject->schoolClass->name_hi,
-                    'section_en' => $subject->schoolClass->section_en ?? $subject->schoolClass->section,
-                    'section_hi' => $subject->schoolClass->section_hi,
-                ] : null,
+                'classes' => ($subject->classes->isNotEmpty()
+                    ? $subject->classes
+                    : collect([$subject->schoolClass])->filter())
+                    ->map(fn (SchoolClass $class) => $this->classPayload($class))
+                    ->values()
+                    ->all(),
             ]),
             'can_manage' => $canManage,
+            'show_listing' => ! $isCreatePage,
+            'show_create' => $isCreatePage,
             'class_options' => SchoolClass::query()
                 ->orderByRaw(SchoolClassCatalog::numericOrderCase())
                 ->orderByRaw(SchoolClassCatalog::displayOrderColumn())
@@ -67,6 +69,7 @@ class SubjectController extends Controller
                 ->all(),
             'routes' => [
                 'store' => $canManage ? route('tenant.subjects.store') : null,
+                'assign_classes' => $canManage ? route('tenant.subjects.assign-classes') : null,
             ],
         ]);
     }
@@ -74,29 +77,30 @@ class SubjectController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'class_id' => ['required', 'integer', 'exists:tenant.classes,id'],
             'name_en' => ['required', 'string', 'max:255'],
             'name_hi' => ['nullable', 'string', 'max:255'],
-            'code_en' => ['nullable', 'string', 'max:100'],
-            'code_hi' => ['nullable', 'string', 'max:100'],
+            'code_en' => ['nullable', 'string', 'max:255'],
+            'code_hi' => ['nullable', 'string', 'max:255'],
+            'credits' => ['nullable', 'integer', 'min:0', 'max:255'],
             'stream' => ['nullable', 'in:arts,commerce,science,all'],
             'pattern_name_en' => ['nullable', 'string', 'max:255'],
             'pattern_name_hi' => ['nullable', 'string', 'max:255'],
             'subject_type' => ['required', 'in:compulsory,optional,practical,additional'],
             'max_marks' => ['nullable', 'numeric', 'min:0', 'max:9999.99'],
             'pass_marks' => ['nullable', 'numeric', 'min:0', 'max:9999.99'],
-            'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
+            'is_active' => ['nullable', 'boolean'],
         ]);
 
-        Subject::create([
-            'class_id' => (int) $validated['class_id'],
+        $subject = Subject::create([
+            'class_id' => null,
             'name' => $this->cleanString($validated['name_en']),
             'name_en' => $this->cleanString($validated['name_en']),
             'name_hi' => $this->cleanString($validated['name_hi'] ?? null),
             'code' => $this->cleanString($validated['code_en'] ?? null),
             'code_en' => $this->cleanString($validated['code_en'] ?? null),
             'code_hi' => $this->cleanString($validated['code_hi'] ?? null),
-            'credits' => 3,
+            'credits' => $validated['credits'] ?? 3,
             'stream' => $this->normalizeStream($validated['stream'] ?? null),
             'pattern_name' => $this->cleanString($validated['pattern_name_en'] ?? null),
             'pattern_name_en' => $this->cleanString($validated['pattern_name_en'] ?? null),
@@ -105,10 +109,27 @@ class SubjectController extends Controller
             'max_marks' => $validated['max_marks'] ?? null,
             'pass_marks' => $validated['pass_marks'] ?? null,
             'sort_order' => $validated['sort_order'] ?? 0,
-            'is_active' => true,
+            'is_active' => $validated['is_active'] ?? true,
         ]);
 
         return Redirect::route('tenant.subjects.index')->with('success', 'Subject created successfully.');
+    }
+
+    public function assignClasses(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'subject_id' => ['required', 'integer', 'exists:tenant.subjects,id'],
+            'class_ids' => ['required', 'array', 'min:1'],
+            'class_ids.*' => ['required', 'integer', 'distinct', 'exists:tenant.classes,id'],
+        ]);
+
+        $subject = Subject::findOrFail((int) $validated['subject_id']);
+        $classIds = array_map('intval', $validated['class_ids']);
+
+        $subject->classes()->sync($classIds);
+        $subject->update(['class_id' => $classIds[0]]);
+
+        return Redirect::route('tenant.subjects.index')->with('success', 'Subject classes assigned successfully.');
     }
 
     protected function canManageSubjects(Request $request): bool
@@ -121,6 +142,17 @@ class SubjectController extends Controller
 
         return $user->can('tenant.subjects.manage')
             || (method_exists($user, 'hasRole') && $user->hasRole('admin'));
+    }
+
+    protected function classPayload(?SchoolClass $class): ?array
+    {
+        return $class ? [
+            'name' => $class->name_en ?? $class->name,
+            'name_en' => $class->name_en ?? $class->name,
+            'name_hi' => $class->name_hi,
+            'section_en' => $class->section_en ?? $class->section,
+            'section_hi' => $class->section_hi,
+        ] : null;
     }
 
     protected function cleanString(mixed $value): ?string

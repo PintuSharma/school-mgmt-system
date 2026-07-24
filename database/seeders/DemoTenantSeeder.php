@@ -62,6 +62,7 @@ class DemoTenantSeeder extends Seeder
             $this->call([
                 TenantRoleAndPermissionSeeder::class,
                 TenantClassSeeder::class,
+                TenantSubjectSeeder::class,
             ]);
 
             CommunicationSetting::query()->updateOrCreate(

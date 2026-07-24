@@ -10,6 +10,7 @@ use App\Models\Tenant\User as TenantUser;
 use App\Support\SchoolThemeCatalog;
 use Database\Seeders\TenantClassSeeder;
 use Database\Seeders\TenantRoleAndPermissionSeeder;
+use Database\Seeders\TenantSubjectSeeder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -92,6 +93,7 @@ class TenantProvisioner
             $tenant->run(function () use ($adminEmail, $adminPassword, $adminName) {
                 app(TenantRoleAndPermissionSeeder::class)->run();
                 app(TenantClassSeeder::class)->run();
+                app(TenantSubjectSeeder::class)->run();
 
                 TenantUser::updateOrCreate([
                     'email' => $adminEmail,

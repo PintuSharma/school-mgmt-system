@@ -5,6 +5,7 @@ namespace App\Models\Tenant;
 use App\Models\Tenant\BaseModel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 use App\Models\Tenant\SchoolClass;
 
@@ -42,5 +43,14 @@ class Subject extends BaseModel
     public function schoolClass(): BelongsTo
     {
         return $this->belongsTo(SchoolClass::class, 'class_id');
+    }
+
+    public function classes(): BelongsToMany
+    {
+        return $this->belongsToMany(SchoolClass::class, 'class_subject', 'subject_id', 'class_id')
+            ->orderByRaw('CAST(COALESCE(NULLIF(classes.name_en, ""), NULLIF(classes.name, ""), classes.id) AS UNSIGNED)')
+            ->orderBy('classes.name_en')
+            ->orderBy('classes.section_en')
+            ->withTimestamps();
     }
 }

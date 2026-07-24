@@ -1,99 +1,62 @@
-import DataTable from '@/Components/DataTable';
-import { DashboardSection } from '@/Components/DashboardPrimitives';
-import TenantLayout from '@/Layouts/TenantLayout';
-import InputError from '@/components/input-error';
 import { useForm } from '@inertiajs/react';
 import React from 'react';
+import { DashboardSection } from '@/Components/DashboardPrimitives';
+import DataTable from '@/Components/DataTable';
+import InputError from '@/components/input-error';
+import TenantLayout from '@/Layouts/TenantLayout';
+
+type AssignedClass = {
+    name: string;
+    name_en: string;
+    name_hi: string | null;
+    section_en: string | null;
+    section_hi: string | null;
+};
 
 type SubjectRow = {
     id: number;
     name: string;
     name_en: string;
     name_hi: string | null;
-    code: string | null;
-    code_en: string | null;
-    code_hi: string | null;
-    stream: string | null;
-    pattern_name: string | null;
-    pattern_name_en: string | null;
-    pattern_name_hi: string | null;
-    subject_type: string;
-    max_marks: string | null;
-    pass_marks: string | null;
-    sort_order: number;
-    school_class?: {
-        name: string;
-        name_en: string;
-        name_hi: string | null;
-        section_en: string | null;
-        section_hi: string | null;
-    } | null;
+    classes: AssignedClass[];
 };
 
 type ClassOption = {
     id: number;
-    name: string;
-    section: string;
     label_en: string;
     label_hi: string;
 };
 
 type SubjectsProps = {
-    subjects: {
-        data: SubjectRow[];
-    };
+    subjects: { data: SubjectRow[] };
     can_manage: boolean;
+    show_listing: boolean;
+    show_create: boolean;
     class_options: ClassOption[];
     routes: {
         store: string | null;
+        assign_classes: string | null;
     };
 };
 
 const inputClassName =
     'block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/85 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-violet-400';
 
-function streamLabel(value: string | null, language: 'en' | 'hi') {
-    if (!value || value === 'all') {
-        return language === 'hi' ? 'सभी' : 'All';
-    }
-
-    if (value === 'arts') {
-        return language === 'hi' ? 'कला' : 'Arts';
-    }
-
-    if (value === 'commerce') {
-        return language === 'hi' ? 'वाणिज्य' : 'Commerce';
-    }
-
-    if (value === 'science') {
-        return language === 'hi' ? 'विज्ञान' : 'Science';
-    }
-
-    return value;
-}
-
 export default function SubjectsIndex({
     subjects,
     can_manage,
+    show_listing,
+    show_create,
     class_options,
     routes,
 }: SubjectsProps) {
     const [language, setLanguage] = React.useState<'en' | 'hi'>('en');
-    const classNames = React.useMemo(
-        () =>
-            Array.from(new Set(class_options.map((option) => option.name))).filter(
-                Boolean,
-            ),
-        [class_options],
-    );
-    const form = useForm({
-        class_id: '',
-        class_name: '',
-        section: '',
+    const createForm = useForm({
         name_en: '',
         name_hi: '',
         code_en: '',
         code_hi: '',
+        credits: '3',
         stream: 'all',
         pattern_name_en: '',
         pattern_name_hi: '',
@@ -101,61 +64,57 @@ export default function SubjectsIndex({
         max_marks: '',
         pass_marks: '',
         sort_order: '0',
+        is_active: true,
     });
-    const availableSections = React.useMemo(
-        () =>
-            class_options.filter(
-                (option) => option.name === form.data.class_name,
-            ),
-        [class_options, form.data.class_name],
-    );
-
-    const rows = subjects.data.map((row) => {
-        const className = row.school_class
-            ? language === 'hi'
-                ? row.school_class.name_hi || row.school_class.name_en
-                : row.school_class.name_en ||
-                  row.school_class.name_hi ||
-                  row.school_class.name
-            : '-';
-        const section = row.school_class
-            ? language === 'hi'
-                ? row.school_class.section_hi || row.school_class.section_en
-                : row.school_class.section_en || row.school_class.section_hi
-            : null;
-
-        return {
-            ...row,
-            display_name:
-                language === 'hi'
-                    ? row.name_hi || row.name_en
-                    : row.name_en || row.name_hi || row.name,
-            display_code:
-                language === 'hi'
-                    ? row.code_hi || row.code_en
-                    : row.code_en || row.code_hi || row.code,
-            display_class: [className, section].filter(Boolean).join(' - '),
-            display_pattern:
-                language === 'hi'
-                    ? row.pattern_name_hi ||
-                      row.pattern_name_en ||
-                      row.pattern_name
-                    : row.pattern_name_en ||
-                      row.pattern_name_hi ||
-                      row.pattern_name ||
-                      '-',
-            display_stream: streamLabel(row.stream, language),
-        };
+    const assignForm = useForm({
+        subject_id: '',
+        class_ids: [] as string[],
     });
+
+    const rows = subjects.data.map((row) => ({
+        ...row,
+        display_name:
+            language === 'hi'
+                ? row.name_hi || row.name_en
+                : row.name_en || row.name_hi || row.name,
+        display_class:
+            row.classes
+                .map((schoolClass) => {
+                    const name =
+                        language === 'hi'
+                            ? schoolClass.name_hi || schoolClass.name_en
+                            : schoolClass.name_en ||
+                              schoolClass.name_hi ||
+                              schoolClass.name;
+                    const section =
+                        language === 'hi'
+                            ? schoolClass.section_hi || schoolClass.section_en
+                            : schoolClass.section_en || schoolClass.section_hi;
+
+                    return [name, section].filter(Boolean).join(' - ');
+                })
+                .join(', ') || '-',
+    }));
+
+    const toggleClass = (classId: string) => {
+        const selected = assignForm.data.class_ids.includes(classId);
+
+        assignForm.setData(
+            'class_ids',
+            selected
+                ? assignForm.data.class_ids.filter((id) => id !== classId)
+                : [...assignForm.data.class_ids, classId],
+        );
+    };
 
     return (
         <div className="space-y-6">
-            <DashboardSection
+            {show_listing ? <DashboardSection
                 title="Subject Setup"
-                subtitle="Configure class-wise subjects with stream, pattern, and bilingual labels so marks entry can use the same subject table."
+                subtitle="Create subjects first, then assign them to one or more classes or sections."
             >
                 <div className="mb-4 flex items-center gap-3">
-                    <div className="inline-flex rounded-full border border-[var(--dashboard-line)] bg-white ">
+                    <div className="inline-flex rounded-full border border-[var(--dashboard-line)] bg-white">
                         {(['en', 'hi'] as const).map((option) => (
                             <button
                                 key={option}
@@ -171,32 +130,26 @@ export default function SubjectsIndex({
 
                 <DataTable
                     columns={[
-                        { label: 'Subject', key: 'display_name' },
-                        { label: 'Code', key: 'display_code' },
-                        { label: 'Class', key: 'display_class' },
-                        { label: 'Stream', key: 'display_stream' },
-                        { label: 'Pattern', key: 'display_pattern' },
-                        { label: 'Type', key: 'subject_type' },
-                        { label: 'Max', key: 'max_marks' },
-                        { label: 'Pass', key: 'pass_marks' },
+                        { label: 'Subject Name', key: 'display_name' },
+                        { label: 'Class Assigned', key: 'display_class' },
                     ]}
                     rows={rows}
                 />
-            </DashboardSection>
+            </DashboardSection> : null}
 
-            {can_manage && routes.store ? (
+            {can_manage && show_create && routes.store ? (
                 <DashboardSection
                     title="Add Subject"
-                    subtitle="Add subjects for each class and stream. Use pattern for combinations such as optional subject groups."
+                    subtitle="Create a reusable subject name. Class assignment is handled separately below."
                 >
                     <form
-                        className="grid gap-4 lg:grid-cols-3"
+                        className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"
                         onSubmit={(event) => {
                             event.preventDefault();
-                            form.post(routes.store!, {
+                            createForm.post(routes.store!, {
                                 preserveScroll: true,
                                 onSuccess: () =>
-                                    form.reset(
+                                    createForm.reset(
                                         'name_en',
                                         'name_hi',
                                         'code_en',
@@ -205,151 +158,110 @@ export default function SubjectsIndex({
                                         'pattern_name_hi',
                                         'max_marks',
                                         'pass_marks',
-                                        'sort_order',
                                     ),
                             });
                         }}
                     >
-                        <div>
+                        <div className="w-full sm:max-w-xl">
                             <label className="mb-2 block text-sm font-semibold">
-                                Class
-                            </label>
-                            <select
-                                className={inputClassName}
-                                value={form.data.class_name}
-                                onChange={(event) =>
-                                    form.setData({
-                                        ...form.data,
-                                        class_name: event.target.value,
-                                        section: '',
-                                        class_id: '',
-                                    })
-                                }
-                            >
-                                <option value="">Select class</option>
-                                {classNames.map((name) => (
-                                    <option key={name} value={name}>
-                                        {name}
-                                    </option>
-                                ))}
-                            </select>
-                            <InputError
-                                className="mt-2"
-                                message={form.errors.class_id}
-                            />
-                        </div>
-
-                        <div>
-                            <label className="mb-2 block text-sm font-semibold">
-                                Section
-                            </label>
-                            <select
-                                className={inputClassName}
-                                value={form.data.section}
-                                onChange={(event) => {
-                                    const nextSection = event.target.value;
-                                    const matchedClass = class_options.find(
-                                        (option) =>
-                                            option.name ===
-                                                form.data.class_name &&
-                                            option.section === nextSection,
-                                    );
-
-                                    form.setData({
-                                        ...form.data,
-                                        section: nextSection,
-                                        class_id: matchedClass
-                                            ? String(matchedClass.id)
-                                            : '',
-                                    });
-                                }}
-                                disabled={!form.data.class_name}
-                            >
-                                <option value="">Select section</option>
-                                {availableSections.map((option) => (
-                                    <option
-                                        key={`${option.name}-${option.section}-${option.id}`}
-                                        value={option.section}
-                                    >
-                                        {option.section}
-                                    </option>
-                                ))}
-                            </select>
-                            <InputError
-                                className="mt-2"
-                                message={form.errors.class_id}
-                            />
-                        </div>
-
-                        <div>
-                            <label className="mb-2 block text-sm font-semibold">
-                                Subject name (English)
+                                Subject Name
                             </label>
                             <input
                                 className={inputClassName}
-                                value={form.data.name_en}
+                                value={createForm.data.name_en}
                                 onChange={(event) =>
-                                    form.setData('name_en', event.target.value)
+                                    createForm.setData(
+                                        'name_en',
+                                        event.target.value,
+                                    )
                                 }
+                                placeholder="e.g. Hindi, English, Mathematics, EVS"
                             />
                             <InputError
                                 className="mt-2"
-                                message={form.errors.name_en}
+                                message={createForm.errors.name_en}
                             />
                         </div>
-
-                        <div>
+                        <div className="w-full sm:max-w-xl">
                             <label className="mb-2 block text-sm font-semibold">
-                                Subject name (Hindi)
+                                Subject Name (Hindi)
                             </label>
                             <input
                                 className={inputClassName}
-                                value={form.data.name_hi}
+                                value={createForm.data.name_hi}
                                 onChange={(event) =>
-                                    form.setData('name_hi', event.target.value)
+                                    createForm.setData(
+                                        'name_hi',
+                                        event.target.value,
+                                    )
                                 }
+                                placeholder="जैसे हिंदी, अंग्रेजी, गणित, ईवीएस"
                             />
                             <InputError
                                 className="mt-2"
-                                message={form.errors.name_hi}
+                                message={createForm.errors.name_hi}
                             />
                         </div>
-
-                        <div>
+                        <div className="w-full sm:max-w-xl">
                             <label className="mb-2 block text-sm font-semibold">
                                 Code (English)
                             </label>
                             <input
                                 className={inputClassName}
-                                value={form.data.code_en}
+                                value={createForm.data.code_en}
                                 onChange={(event) =>
-                                    form.setData('code_en', event.target.value)
+                                    createForm.setData(
+                                        'code_en',
+                                        event.target.value,
+                                    )
                                 }
                             />
                         </div>
-
-                        <div>
+                        <div className="w-full sm:max-w-xl">
                             <label className="mb-2 block text-sm font-semibold">
                                 Code (Hindi)
                             </label>
                             <input
                                 className={inputClassName}
-                                value={form.data.code_hi}
+                                value={createForm.data.code_hi}
                                 onChange={(event) =>
-                                    form.setData('code_hi', event.target.value)
+                                    createForm.setData(
+                                        'code_hi',
+                                        event.target.value,
+                                    )
                                 }
                             />
                         </div>
-
-                        <div>
+                        <div className="w-full sm:max-w-xl">
+                            <label className="mb-2 block text-sm font-semibold">
+                                Credits
+                            </label>
+                            <input
+                                className={inputClassName}
+                                type="number"
+                                min="0"
+                                max="255"
+                                value={createForm.data.credits}
+                                onChange={(event) =>
+                                    createForm.setData(
+                                        'credits',
+                                        event.target.value,
+                                    )
+                                }
+                            />
+                        </div>
+                        <div className="w-full sm:max-w-xl">
                             <label className="mb-2 block text-sm font-semibold">
                                 Stream
                             </label>
                             <select
                                 className={inputClassName}
-                                value={form.data.stream}
+                                value={createForm.data.stream}
                                 onChange={(event) =>
-                                    form.setData('stream', event.target.value)
+                                    createForm.setData(
+                                        'stream',
+                                        event.target.value,
+                                    )
                                 }
                             >
                                 <option value="all">All</option>
@@ -358,49 +270,45 @@ export default function SubjectsIndex({
                                 <option value="science">Science</option>
                             </select>
                         </div>
-
-                        <div>
+                        <div className="w-full sm:max-w-xl">
                             <label className="mb-2 block text-sm font-semibold">
                                 Pattern (English)
                             </label>
                             <input
                                 className={inputClassName}
-                                placeholder="Optional Group A"
-                                value={form.data.pattern_name_en}
+                                value={createForm.data.pattern_name_en}
                                 onChange={(event) =>
-                                    form.setData(
+                                    createForm.setData(
                                         'pattern_name_en',
                                         event.target.value,
                                     )
                                 }
                             />
                         </div>
-
-                        <div>
+                        <div className="w-full sm:max-w-xl">
                             <label className="mb-2 block text-sm font-semibold">
                                 Pattern (Hindi)
                             </label>
                             <input
                                 className={inputClassName}
-                                value={form.data.pattern_name_hi}
+                                value={createForm.data.pattern_name_hi}
                                 onChange={(event) =>
-                                    form.setData(
+                                    createForm.setData(
                                         'pattern_name_hi',
                                         event.target.value,
                                     )
                                 }
                             />
                         </div>
-
-                        <div>
+                        <div className="w-full sm:max-w-xl">
                             <label className="mb-2 block text-sm font-semibold">
-                                Subject type
+                                Subject Type
                             </label>
                             <select
                                 className={inputClassName}
-                                value={form.data.subject_type}
+                                value={createForm.data.subject_type}
                                 onChange={(event) =>
-                                    form.setData(
+                                    createForm.setData(
                                         'subject_type',
                                         event.target.value,
                                     )
@@ -412,69 +320,166 @@ export default function SubjectsIndex({
                                 <option value="additional">Additional</option>
                             </select>
                         </div>
-
-                        <div>
+                        <div className="w-full sm:max-w-xl">
                             <label className="mb-2 block text-sm font-semibold">
-                                Max marks
+                                Max Marks
                             </label>
                             <input
                                 className={inputClassName}
                                 type="number"
+                                min="0"
                                 step="0.01"
-                                value={form.data.max_marks}
+                                value={createForm.data.max_marks}
                                 onChange={(event) =>
-                                    form.setData(
+                                    createForm.setData(
                                         'max_marks',
                                         event.target.value,
                                     )
                                 }
                             />
                         </div>
-
-                        <div>
+                        <div className="w-full sm:max-w-xl">
                             <label className="mb-2 block text-sm font-semibold">
-                                Pass marks
+                                Pass Marks
                             </label>
                             <input
                                 className={inputClassName}
                                 type="number"
+                                min="0"
                                 step="0.01"
-                                value={form.data.pass_marks}
+                                value={createForm.data.pass_marks}
                                 onChange={(event) =>
-                                    form.setData(
+                                    createForm.setData(
                                         'pass_marks',
                                         event.target.value,
                                     )
                                 }
                             />
                         </div>
-
-                        <div>
+                        <div className="w-full sm:max-w-xl">
                             <label className="mb-2 block text-sm font-semibold">
-                                Sort order
+                                Sort Order
                             </label>
                             <input
                                 className={inputClassName}
                                 type="number"
-                                value={form.data.sort_order}
+                                min="0"
+                                value={createForm.data.sort_order}
                                 onChange={(event) =>
-                                    form.setData(
+                                    createForm.setData(
                                         'sort_order',
                                         event.target.value,
                                     )
                                 }
                             />
                         </div>
+                        <label className="flex items-center gap-2 text-sm font-semibold">
+                            <input
+                                type="checkbox"
+                                checked={createForm.data.is_active}
+                                onChange={(event) =>
+                                    createForm.setData(
+                                        'is_active',
+                                        event.target.checked,
+                                    )
+                                }
+                            />
+                            Active
+                        </label>
+                        <button
+                            type="submit"
+                            className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg disabled:opacity-60 md:col-span-2 lg:col-span-3"
+                            disabled={createForm.processing}
+                        >
+                            Add Subject
+                        </button>
+                    </form>
+                </DashboardSection>
+            ) : null}
 
-                        <div className="lg:col-span-3">
-                            <button
-                                type="submit"
-                                className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg disabled:opacity-60"
-                                disabled={form.processing}
+            {can_manage && show_listing && routes.assign_classes ? (
+                <DashboardSection
+                    title="Assign Subject to Classes"
+                    subtitle="Choose an existing subject, then select all classes or sections where it should be available."
+                >
+                    <form
+                        className="space-y-4"
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            assignForm.post(routes.assign_classes!, {
+                                preserveScroll: true,
+                                onSuccess: () => assignForm.reset('class_ids'),
+                            });
+                        }}
+                    >
+                        <div className="max-w-xl">
+                            <label className="mb-2 block text-sm font-semibold">
+                                Subject
+                            </label>
+                            <select
+                                className={inputClassName}
+                                value={assignForm.data.subject_id}
+                                onChange={(event) =>
+                                    assignForm.setData({
+                                        ...assignForm.data,
+                                        subject_id: event.target.value,
+                                        class_ids: [],
+                                    })
+                                }
                             >
-                                Save subject
-                            </button>
+                                <option value="">Select subject</option>
+                                {subjects.data.map((subject) => (
+                                    <option key={subject.id} value={subject.id}>
+                                        {subject.name_en || subject.name}
+                                    </option>
+                                ))}
+                            </select>
+                            <InputError
+                                className="mt-2"
+                                message={assignForm.errors.subject_id}
+                            />
                         </div>
+
+                        <div>
+                            <label className="mb-2 block text-sm font-semibold">
+                                Classes / Sections
+                            </label>
+                            <div className="grid max-h-52 gap-2 overflow-y-auto rounded-[16px] border border-[var(--dashboard-line)] bg-white/85 p-3 sm:grid-cols-2 lg:grid-cols-4">
+                                {class_options.map((option) => (
+                                    <label
+                                        key={option.id}
+                                        className="flex cursor-pointer items-center gap-2 rounded-[10px] px-2 py-2 text-sm hover:bg-violet-50"
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            checked={assignForm.data.class_ids.includes(
+                                                String(option.id),
+                                            )}
+                                            onChange={() =>
+                                                toggleClass(String(option.id))
+                                            }
+                                        />
+                                        <span>
+                                            {language === 'hi'
+                                                ? option.label_hi
+                                                : option.label_en}
+                                        </span>
+                                    </label>
+                                ))}
+                            </div>
+                            <InputError
+                                className="mt-2"
+                                message={assignForm.errors.class_ids}
+                            />
+                        </div>
+
+                        <button
+                            type="submit"
+                            className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg disabled:opacity-60"
+                            disabled={assignForm.processing}
+                        >
+                            Assign to Classes
+                        </button>
                     </form>
                 </DashboardSection>
             ) : null}

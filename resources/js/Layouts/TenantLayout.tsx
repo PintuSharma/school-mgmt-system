@@ -102,6 +102,27 @@ const navLinks = [
         permissions: ['tenant.classes.view'],
     },
     {
+        href: '/subjects',
+        label: 'Subjects',
+        icon: BookOpenCheck,
+        permissions: ['tenant.subjects.view'],
+        children: [
+            {
+                href: '/subjects',
+                label: 'Subjects Index',
+                icon: BookOpenCheck,
+                permissions: ['tenant.subjects.view'],
+                exact: true,
+            },
+            {
+                href: '/subjects/create',
+                label: 'Create Subject',
+                icon: BookOpenCheck,
+                permissions: ['tenant.subjects.manage'],
+            },
+        ],
+    },
+    {
         href: '/attendance',
         label: 'Attendance',
         icon: CalendarCheck2,

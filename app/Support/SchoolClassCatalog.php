@@ -114,7 +114,7 @@ class SchoolClassCatalog
     public static function numericOrderCase(?string $table = null): string
     {
         $prefix = $table ? $table.'.' : '';
-        $column = "COALESCE(NULLIF({$prefix}grade_en, ''), NULLIF({$prefix}name_en, ''), NULLIF({$prefix}grade, ''), {$prefix}name)";
+        $column = "COALESCE(NULLIF({$prefix}name_en, ''), NULLIF({$prefix}name, ''), NULLIF({$prefix}grade_en, ''), NULLIF({$prefix}grade, ''))";
 
         return "CASE
             WHEN {$column} REGEXP '^[0-9]+'
@@ -127,7 +127,7 @@ class SchoolClassCatalog
     {
         $prefix = $table ? $table.'.' : '';
 
-        return "COALESCE(NULLIF({$prefix}grade_en, ''), NULLIF({$prefix}name_en, ''), NULLIF({$prefix}grade, ''), {$prefix}name)";
+        return "COALESCE(NULLIF({$prefix}name_en, ''), NULLIF({$prefix}name, ''), NULLIF({$prefix}grade_en, ''), NULLIF({$prefix}grade, ''))";
     }
 
     public static function sectionOrderColumn(?string $table = null): string
