@@ -132,7 +132,6 @@ class TimetableController extends Controller
                 'label_hi' => $this->nullableTrim($day['label_hi'] ?? null),
             ])
             ->values();
-
         $periods = collect($validated['periods'])
             ->map(fn (array $period) => [
                 'number' => (int) $period['number'],
@@ -232,6 +231,10 @@ class TimetableController extends Controller
                 $teacher = ($entry['teacher_id'] ?? null) ? $teachers->get((int) $entry['teacher_id']) : null;
                 $day = $dayMap->get($entry['day_key']);
                 $period = $periodMap->get((int) $entry['period_number']);
+                $subjectLabelEn = $this->nullableTrim($entry['subject_label_en'] ?? null) ?? $subject?->name_en ?? $subject?->name;
+                $subjectLabelHi = $this->nullableTrim($entry['subject_label_hi'] ?? null) ?? $subject?->name_hi;
+                $teacherLabelEn = $this->nullableTrim($entry['teacher_label_en'] ?? null) ?? $teacher?->name;
+                $teacherLabelHi = $this->nullableTrim($entry['teacher_label_hi'] ?? null);
 
                 $timetable->entries()->create([
                     'class_id' => $class?->id,
@@ -247,13 +250,13 @@ class TimetableController extends Controller
                     'start_time' => $period['start_time'],
                     'end_time' => $period['end_time'],
                     'subject_id' => $subject?->id,
-                    'subject_label' => $this->primaryCopy($entry['subject_label_en'] ?? $subject?->name_en ?? $subject?->name, $entry['subject_label_hi'] ?? $subject?->name_hi, $languageMode),
-                    'subject_label_en' => $this->nullableTrim($entry['subject_label_en'] ?? $subject?->name_en ?? $subject?->name),
-                    'subject_label_hi' => $this->nullableTrim($entry['subject_label_hi'] ?? $subject?->name_hi),
+                    'subject_label' => $this->primaryCopy($subjectLabelEn, $subjectLabelHi, $languageMode),
+                    'subject_label_en' => $subjectLabelEn,
+                    'subject_label_hi' => $subjectLabelHi,
                     'teacher_id' => $teacher?->id,
-                    'teacher_label' => $this->primaryCopy($entry['teacher_label_en'] ?? $teacher?->name, $entry['teacher_label_hi'] ?? null, $languageMode),
-                    'teacher_label_en' => $this->nullableTrim($entry['teacher_label_en'] ?? $teacher?->name),
-                    'teacher_label_hi' => $this->nullableTrim($entry['teacher_label_hi'] ?? null),
+                    'teacher_label' => $this->primaryCopy($teacherLabelEn, $teacherLabelHi, $languageMode),
+                    'teacher_label_en' => $teacherLabelEn,
+                    'teacher_label_hi' => $teacherLabelHi,
                     'notes_en' => $this->nullableTrim($entry['notes_en'] ?? null),
                     'notes_hi' => $this->nullableTrim($entry['notes_hi'] ?? null),
                     'sort_order' => $index + 1,
@@ -277,9 +280,20 @@ class TimetableController extends Controller
         ]);
     }
 
-    public function pdf(Timetable $timetable): HttpResponse
+    public function pdf(Request $request, Timetable $timetable): HttpResponse
     {
         $payload = $this->timetablePayload($timetable);
+        $printLanguage = in_array($request->query('language'), ['english', 'hindi', 'bilingual'], true)
+            ? $request->query('language')
+            : $timetable->language_mode;
+        $printType = in_array($request->query('type'), ['class', 'teacher'], true)
+            ? $request->query('type')
+            : 'class';
+        $payload['print_language'] = $printLanguage;
+        $payload['print_type'] = $printType;
+        $payload['print_rows'] = $printType === 'teacher'
+            ? $payload['teacher_rows']
+            : $payload['class_rows'];
         $fileName = str($payload['title'] ?: 'school-timetable')->slug('-')->append('.pdf')->toString();
         $html = view('tenant.timetables.pdf', [
             'timetable' => $payload,
@@ -475,6 +489,27 @@ class TimetableController extends Controller
                 $entry->period_number
             ))
             ->values();
+        $subjectLabels = Subject::query()
+            ->whereIn('id', $entries->pluck('subject_id')->filter()->unique())
+            ->get()
+            ->keyBy('id');
+        $teacherLabels = Staff::query()
+            ->whereIn('id', $entries->pluck('teacher_id')->filter()->unique())
+            ->get()
+            ->keyBy('id');
+        $entries->each(function (TimetableEntry $entry) use ($subjectLabels, $teacherLabels): void {
+            $subject = $entry->subject_id ? $subjectLabels->get($entry->subject_id) : null;
+            $teacher = $entry->teacher_id ? $teacherLabels->get($entry->teacher_id) : null;
+
+            if ($subject) {
+                $entry->subject_label_en = $entry->subject_label_en ?: ($subject->name_en ?? $subject->name);
+                $entry->subject_label_hi = $entry->subject_label_hi ?: $subject->name_hi;
+            }
+
+            if ($teacher) {
+                $entry->teacher_label_en = $entry->teacher_label_en ?: $teacher->name;
+            }
+        });
         $days = collect($timetable->days ?? []);
         $periods = collect($timetable->periods ?? [])->sortBy('number')->values();
         $dayTables = $days->map(function (array $day) use ($entries, $periods) {
@@ -545,6 +580,44 @@ class TimetableController extends Controller
             ->values()
             ->all();
 
+        $teacherRows = $entries
+            ->groupBy(fn (TimetableEntry $entry) => $entry->teacher_id ?: $entry->teacher_label_en ?: $entry->teacher_label ?: 'teacher-'.$entry->id)
+            ->map(function (Collection $teacherEntries) use ($periods, $days) {
+                /** @var TimetableEntry $first */
+                $first = $teacherEntries->first();
+                $cells = $periods->map(function (array $period) use ($teacherEntries, $days) {
+                    $periodEntries = $teacherEntries
+                        ->where('period_number', (int) $period['number'])
+                        ->sortBy(fn (TimetableEntry $entry) => $days->search(fn (array $day) => $day['key'] === $entry->day_key))
+                        ->map(fn (TimetableEntry $entry) => [
+                            'day_en' => $entry->day_label_en,
+                            'day_hi' => $entry->day_label_hi,
+                            'class_en' => $entry->class_label_en ?: $entry->class_label,
+                            'class_hi' => $entry->class_label_hi,
+                            'subject_en' => $entry->subject_label_en,
+                            'subject_hi' => $entry->subject_label_hi,
+                            'teacher_en' => $entry->teacher_label_en,
+                            'teacher_hi' => $entry->teacher_label_hi,
+                        ])
+                        ->values()
+                        ->all();
+
+                    return [
+                        'period_number' => (int) $period['number'],
+                        'entries' => $periodEntries,
+                    ];
+                })->values()->all();
+
+                return [
+                    'class_en' => $first->teacher_label_en ?: $first->teacher_label,
+                    'class_hi' => $first->teacher_label_hi,
+                    'cells' => $cells,
+                ];
+            })
+            ->sortBy('class_en')
+            ->values()
+            ->all();
+
         $tenant = tenant();
         $tenantData = is_object($tenant) && property_exists($tenant, 'data') && is_array($tenant->data)
             ? $tenant->data
@@ -566,6 +639,7 @@ class TimetableController extends Controller
             ])->all(),
             'day_tables' => $dayTables,
             'class_rows' => $classRows,
+            'teacher_rows' => $teacherRows,
             'entries' => $entries->map(fn (TimetableEntry $entry) => [
                 'class_en' => $entry->class_label_en,
                 'class_hi' => $entry->class_label_hi,

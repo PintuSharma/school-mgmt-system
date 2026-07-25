@@ -840,9 +840,9 @@ export default function TimetableCreate({
                                                                                             option.id
                                                                                         }
                                                                                     >
-                                                                                        {
-                                                                                            option.label_en
-                                                                                        }
+                                                                                        {option.label_en}
+                                                                                        {option.label_hi &&
+                                                                                            ` (${option.label_hi})`}
                                                                                     </option>
                                                                                 ),
                                                                             )}

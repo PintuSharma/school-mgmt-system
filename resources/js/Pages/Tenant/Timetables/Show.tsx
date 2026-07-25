@@ -78,6 +78,19 @@ export default function TimetableShow({
     edit_url,
     pdf_url,
 }: Props) {
+    const [printLanguage, setPrintLanguage] = React.useState(
+        timetable.language_mode,
+    );
+    const [printType, setPrintType] = React.useState('class');
+    const printUrl = React.useMemo(() => {
+        const params = new URLSearchParams({
+            language: printLanguage,
+            type: printType,
+        });
+
+        return `${pdf_url}?${params.toString()}`;
+    }, [pdf_url, printLanguage, printType]);
+
     return (
         <div className="space-y-6">
             <div className="flex flex-wrap justify-between gap-3">
@@ -97,15 +110,38 @@ export default function TimetableShow({
                         Edit timetable
                     </Link>
                 ) : null}
-                <a
-                    href={pdf_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-lg"
-                >
-                    <Printer className="mr-2 size-4" />
-                    Print timetable
-                </a>
+                <div className="flex flex-wrap items-center gap-2 rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] p-2">
+                    <select
+                        value={printLanguage}
+                        onChange={(event) =>
+                            setPrintLanguage(event.target.value)
+                        }
+                        className="rounded-[10px] border border-[var(--dashboard-line)] bg-white px-2 py-2 text-xs font-semibold text-[var(--dashboard-heading)]"
+                        aria-label="Print language"
+                    >
+                        <option value="bilingual">Hindi + English</option>
+                        <option value="hindi">Hindi</option>
+                        <option value="english">English</option>
+                    </select>
+                    <select
+                        value={printType}
+                        onChange={(event) => setPrintType(event.target.value)}
+                        className="rounded-[10px] border border-[var(--dashboard-line)] bg-white px-2 py-2 text-xs font-semibold text-[var(--dashboard-heading)]"
+                        aria-label="Print timetable type"
+                    >
+                        <option value="class">Class-wise</option>
+                        <option value="teacher">Teacher-wise</option>
+                    </select>
+                    <a
+                        href={printUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center rounded-[12px] bg-[var(--dashboard-button)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-lg"
+                    >
+                        <Printer className="mr-1 size-3.5" />
+                        Print
+                    </a>
+                </div>
             </div>
 
             <section className="rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.98),rgba(245,247,255,0.94))] p-6 shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(19,31,51,0.94))]">

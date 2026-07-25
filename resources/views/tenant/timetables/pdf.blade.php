@@ -125,11 +125,16 @@
     </style>
 </head>
 <body>
+    @php
+        $printLanguage = $timetable['print_language'] ?? $timetable['language_mode'] ?? 'bilingual';
+        $printType = $timetable['print_type'] ?? 'class';
+        $printRows = $timetable['print_rows'] ?? $timetable['class_rows'];
+    @endphp
     <div class="page">
         <div class="header">
             <div class="school">{{ $timetable['school_name'] }}</div>
-            <div class="title">{{ $timetable['title_hi'] ?: $timetable['title_en'] ?: $timetable['title'] }}</div>
-            @if (($timetable['language_mode'] ?? 'bilingual') === 'bilingual' && ! empty($timetable['title_hi']) && ! empty($timetable['title_en']))
+            <div class="title">{{ $printLanguage === 'english' ? ($timetable['title_en'] ?: $timetable['title_hi'] ?: $timetable['title']) : ($timetable['title_hi'] ?: $timetable['title_en'] ?: $timetable['title']) }}</div>
+            @if ($printLanguage === 'bilingual' && ! empty($timetable['title_hi']) && ! empty($timetable['title_en']))
                 <div class="subtitle">{{ $timetable['title_en'] }}</div>
             @endif
             <div class="meta">
@@ -145,11 +150,11 @@
         <table>
             <thead>
                 <tr>
-                    <th class="class-col">Class</th>
+            <th class="class-col">{{ $printType === 'teacher' ? 'Teacher' : 'Class' }}</th>
                     @foreach ($timetable['periods'] as $period)
                         <th>
-                            <div>{{ $period['label_hi'] ?: $period['label_en'] }}</div>
-                            @if (($timetable['language_mode'] ?? 'bilingual') === 'bilingual' && ! empty($period['label_hi']))
+                            <div>{{ $printLanguage === 'english' ? ($period['label_en'] ?: $period['label_hi']) : ($period['label_hi'] ?: $period['label_en']) }}</div>
+                            @if ($printLanguage === 'bilingual' && ! empty($period['label_hi']))
                                 <div class="muted">{{ $period['label_en'] }}</div>
                             @endif
                             @if (! empty($period['time_range']))
@@ -160,11 +165,11 @@
                 </tr>
             </thead>
             <tbody>
-                @forelse ($timetable['class_rows'] as $row)
+                @forelse ($printRows as $row)
                     <tr>
                         <td class="class-col">
-                            <div>{{ $row['class_hi'] ?: $row['class_en'] }}</div>
-                            @if (($timetable['language_mode'] ?? 'bilingual') === 'bilingual' && ! empty($row['class_hi']))
+                            <div>{{ $printLanguage === 'english' ? ($row['class_en'] ?: $row['class_hi']) : ($row['class_hi'] ?: $row['class_en']) }}</div>
+                            @if ($printLanguage === 'bilingual' && ! empty($row['class_hi']))
                                 <div class="muted">{{ $row['class_en'] }}</div>
                             @endif
                         </td>
@@ -174,14 +179,22 @@
                                     <div class="entry">
                                         <div class="muted day-label">
                                             {{ $entry['day_hi'] ?: $entry['day_en'] }}
-                                            @if (($timetable['language_mode'] ?? 'bilingual') === 'bilingual' && ! empty($entry['day_hi']))
+                                            @if ($printLanguage === 'bilingual' && ! empty($entry['day_hi']))
                                                 ({{ $entry['day_en'] }})
                                             @endif
                                         </div>
+                                        @if ($printType === 'teacher')
+                                            <div class="muted">
+                                                {{ $printLanguage === 'english' ? ($entry['class_en'] ?? '') : ($entry['class_hi'] ?? $entry['class_en'] ?? '') }}
+                                                @if ($printLanguage === 'bilingual' && ! empty($entry['class_hi']) && ! empty($entry['class_en']))
+                                                    ({{ $entry['class_en'] }})
+                                                @endif
+                                            </div>
+                                        @endif
                                         <div>
-                                            @if (($timetable['language_mode'] ?? 'bilingual') === 'english')
+                                            @if ($printLanguage === 'english')
                                                 {{ $entry['subject_en'] }}
-                                            @elseif (($timetable['language_mode'] ?? 'bilingual') === 'hindi')
+                                            @elseif ($printLanguage === 'hindi')
                                                 {{ $entry['subject_hi'] ?: $entry['subject_en'] }}
                                             @else
                                                 {{ $entry['subject_hi'] ?: $entry['subject_en'] }}
@@ -190,11 +203,11 @@
                                                 @endif
                                             @endif
                                         </div>
-                                        @if (! empty($entry['teacher_en']) || ! empty($entry['teacher_hi']))
+                                        @if ($printType !== 'teacher' && (! empty($entry['teacher_en']) || ! empty($entry['teacher_hi'])))
                                             <div class="teacher">
-                                                @if (($timetable['language_mode'] ?? 'bilingual') === 'english')
+                                                @if ($printLanguage === 'english')
                                                     {{ $entry['teacher_en'] }}
-                                                @elseif (($timetable['language_mode'] ?? 'bilingual') === 'hindi')
+                                                @elseif ($printLanguage === 'hindi')
                                                     {{ $entry['teacher_hi'] ?: $entry['teacher_en'] }}
                                                 @else
                                                     {{ $entry['teacher_hi'] ?: $entry['teacher_en'] }}
