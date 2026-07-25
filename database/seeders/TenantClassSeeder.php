@@ -11,6 +11,10 @@ class TenantClassSeeder extends Seeder
     public function run(): void
     {
         foreach (SchoolClassCatalog::classes() as $class) {
+            if ($class['section_en'] !== 'A' && $class['name_en'] !== '9') {
+                continue;
+            }
+
             SchoolClass::query()->firstOrCreate(
                 [
                     'name_en' => $class['name_en'],

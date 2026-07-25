@@ -1,9 +1,10 @@
-import FormCard from '@/Components/FormCard';
-import TenantLayout from '@/Layouts/TenantLayout';
-import InputError from '@/components/input-error';
 import { Link, useForm } from '@inertiajs/react';
 import { Plus, Trash2 } from 'lucide-react';
 import React from 'react';
+import FormCard from '@/Components/FormCard';
+import InputError from '@/components/input-error';
+import Select2MultiSelect from '@/Components/Select2MultiSelect';
+import TenantLayout from '@/Layouts/TenantLayout';
 
 type Option = {
     id: number;
@@ -32,7 +33,7 @@ type EntryDraft = {
     class_id: string;
     class_name: string;
     section: string;
-    day_key: string;
+    day_keys: string[];
     period_number: string;
     subject_id: string;
     teacher_id: string;
@@ -66,14 +67,16 @@ type Props = {
 const inputClassName =
     'block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-violet-400 dark:bg-white/5';
 
-const textareaClassName = `${inputClassName} min-h-[90px]`;
-
-function blankEntry(dayKey = 'monday', periodNumber = '1'): EntryDraft {
+function blankEntry(
+    classId = '',
+    periodNumber = '1',
+    dayKeys: string[] = [],
+): EntryDraft {
     return {
-        class_id: '',
+        class_id: classId,
         class_name: '',
         section: '',
-        day_key: dayKey,
+        day_keys: dayKeys,
         period_number: periodNumber,
         subject_id: '',
         teacher_id: '',
@@ -94,7 +97,52 @@ export default function TimetableCreate({
     submit_url,
     index_url,
 }: Props) {
-    const form = useForm<TimetableForm>(initialForm);
+    const gridEntries = React.useMemo(
+        () =>
+            class_options.flatMap((classOption) =>
+                initialForm.periods.map((period) => ({
+                    ...blankEntry(
+                        String(classOption.id),
+                        period.number,
+                        initialForm.days.map((day) => day.key),
+                    ),
+                    class_name: classOption.name ?? '',
+                    section: classOption.section ?? '',
+                })),
+            ),
+        [class_options, initialForm.days, initialForm.periods],
+    );
+    const form = useForm<TimetableForm>({
+        ...initialForm,
+        entries: gridEntries,
+    });
+
+    React.useEffect(() => {
+        const nextEntries = class_options.flatMap((classOption) =>
+            form.data.periods.map((period) =>
+                form.data.entries.find(
+                    (entry) =>
+                        entry.class_id === String(classOption.id) &&
+                        entry.period_number === period.number,
+                ) ?? {
+                    ...blankEntry(
+                        String(classOption.id),
+                        period.number,
+                        form.data.days.map((day) => day.key),
+                    ),
+                    class_name: classOption.name ?? '',
+                    section: classOption.section ?? '',
+                },
+            ),
+        );
+
+        if (nextEntries.length !== form.data.entries.length) {
+            form.setData('entries', nextEntries);
+        }
+    }, [class_options, form, form.data.days, form.data.periods]);
+
+    const cellIndex = (classIndex: number, periodIndex: number) =>
+        classIndex * form.data.periods.length + periodIndex;
 
     const updateDay = (
         dayIndex: number,
@@ -145,12 +193,62 @@ export default function TimetableCreate({
 
             <FormCard
                 title="Generate school timetable"
-                description="Enter timetable title, session, weekdays, periods, then add rows for class, day, period, subject, and teacher. After saving, the timetable is stored and ready to print."
+                description="Enter timetable details and period setup, then fill the class-by-period grid. After saving, the timetable is stored and ready to print."
             >
                 <form
                     className="space-y-6"
                     onSubmit={(event) => {
                         event.preventDefault();
+
+                        const teacherConflicts = new Set<string>();
+                        form.data.entries.forEach((entry, entryIndex) => {
+                            if (!entry.teacher_id || !entry.day_keys.length) {
+                                return;
+                            }
+
+                            form.data.entries.slice(entryIndex + 1).forEach((otherEntry) => {
+                                if (
+                                    otherEntry.teacher_id &&
+                                    otherEntry.teacher_id === entry.teacher_id &&
+                                    otherEntry.period_number === entry.period_number
+                                ) {
+                                    const overlappingDays = entry.day_keys.filter((day) =>
+                                        otherEntry.day_keys.includes(day),
+                                    );
+
+                                    overlappingDays.forEach((day) =>
+                                        teacherConflicts.add(
+                                            `${entry.teacher_id}|${entry.period_number}|${day}`,
+                                        ),
+                                    );
+                                }
+                            });
+                        });
+
+                        if (teacherConflicts.size > 0) {
+                            const shouldProceed = window.confirm(
+                                'Warning: The same teacher is assigned to more than one class during the same period on one or more days. Do you want to continue?',
+                            );
+
+                            if (!shouldProceed) {
+                                return;
+                            }
+                        }
+
+                        form.transform((data) => ({
+                            ...data,
+                            entries: data.entries.flatMap((entry) =>
+                                entry.day_keys.map((day_key) => {
+                                    const entryData = Object.fromEntries(
+                                        Object.entries(entry).filter(
+                                            ([key]) => key !== 'day_keys',
+                                        ),
+                                    );
+
+                                    return { ...entryData, day_key };
+                                }),
+                            ),
+                        }));
                         form.post(submit_url);
                     }}
                 >
@@ -556,513 +654,85 @@ export default function TimetableCreate({
                                     Timetable entries
                                 </div>
                                 <div className="text-sm text-[var(--dashboard-muted)]">
-                                    Each row defines one class-period slot.
+                                    Classes are shown as rows and periods as columns. Select one or more days, a subject, and a teacher in each cell.
                                 </div>
                             </div>
-                            <button
-                                type="button"
-                                className="inline-flex items-center rounded-[14px] border border-[var(--dashboard-line)] bg-white px-4 py-2 text-sm font-semibold text-[var(--dashboard-heading)]"
-                                onClick={() =>
-                                    form.setData('entries', [
-                                        ...form.data.entries,
-                                        blankEntry(
-                                            form.data.days[0]?.key || 'monday',
-                                            form.data.periods[0]?.number || '1',
-                                        ),
-                                    ])
-                                }
-                            >
-                                <Plus className="mr-2 size-4" />
-                                Add row
-                            </button>
                         </div>
 
-                        <div className="space-y-4">
-                            {form.data.entries.map((entry, entryIndex) => {
-                                const selectedClassId = entry.class_id
-                                    ? Number(entry.class_id)
-                                    : null;
-                                const filteredSubjects = subject_options.filter(
-                                    (subject) =>
-                                        !selectedClassId ||
-                                        subject.class_id === selectedClassId,
-                                );
-
-                                return (
-                                    <div
-                                        key={`entry-${entryIndex}`}
-                                        className="rounded-[18px] border border-[var(--dashboard-line)] bg-white/85 p-4 dark:bg-white/5"
-                                    >
-                                        <div className="mb-4 flex items-center justify-between">
-                                            <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
-                                                Entry {entryIndex + 1}
-                                            </div>
-                                            {form.data.entries.length > 1 ? (
-                                                <button
-                                                    type="button"
-                                                    className="inline-flex items-center text-xs font-semibold text-rose-600"
-                                                    onClick={() =>
-                                                        form.setData(
-                                                            'entries',
-                                                            form.data.entries.filter(
-                                                                (_, index) =>
-                                                                    index !==
-                                                                    entryIndex,
-                                                            ),
-                                                        )
-                                                    }
-                                                >
-                                                    <Trash2 className="mr-1 size-3.5" />
-                                                    Remove
-                                                </button>
-                                            ) : null}
-                                        </div>
-
-                                        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-6">
-                                            <Field
-                                                label="Class"
-                                                error={
-                                                    form.errors[
-                                                        `entries.${entryIndex}.class_id`
-                                                    ]
-                                                }
-                                            >
-                                                <select
-                                                    className={inputClassName}
-                                                    value={entry.class_name}
-                                                    onChange={(event) =>
-                                                        updateEntry(
-                                                            entryIndex,
-                                                            (item) => ({
-                                                                ...item,
-                                                                class_id: '',
-                                                                class_name:
-                                                                    event.target
-                                                                        .value,
-                                                                section: '',
-                                                                subject_id: '',
-                                                            }),
-                                                        )
-                                                    }
-                                                >
-                                                    <option value="">
-                                                        Select class
-                                                    </option>
-                                                    {Array.from(
-                                                        new Set(
-                                                            class_options.map(
-                                                                (option) =>
-                                                                    option.name,
-                                                            ),
+                        <div className="overflow-x-auto rounded-[18px] border border-[var(--dashboard-line)] bg-white/85 dark:bg-white/5">
+                            <table className="min-w-[1100px] w-full border-collapse text-left">
+                                <thead>
+                                    <tr className="bg-[var(--dashboard-chip)]/70">
+                                        <th className="sticky left-0 z-10 min-w-[190px] border-b border-r border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-xs font-bold uppercase tracking-wide text-[var(--dashboard-muted)]">
+                                            Class
+                                        </th>
+                                        {form.data.periods.map((period) => (
+                                            <th key={period.number} className="min-w-[240px] border-b border-[var(--dashboard-line)] px-3 py-3 text-xs font-bold uppercase tracking-wide text-[var(--dashboard-muted)]">
+                                                {period.label_en || `Period ${period.number}`}
+                                                {(period.start_time || period.end_time) && <div className="mt-1 text-[10px] font-normal normal-case">{period.start_time} - {period.end_time}</div>}
+                                            </th>
+                                        ))}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {class_options.map((classOption, classIndex) => (
+                                        <tr key={classOption.id} className="align-top">
+                                            <th className="sticky left-0 z-10 border-b border-r border-[var(--dashboard-line)] bg-white px-4 py-4 text-sm font-semibold text-[var(--dashboard-heading)] dark:bg-[#17151f]">
+                                                {classOption.label_en}
+                                                {classOption.label_hi && <div className="mt-1 text-xs font-normal text-[var(--dashboard-muted)]">{classOption.label_hi}</div>}
+                                            </th>
+                                            {form.data.periods.map((period, periodIndex) => {
+                                                const entryIndex = cellIndex(classIndex, periodIndex);
+                                                const entry =
+                                                    form.data.entries[
+                                                        entryIndex
+                                                    ] ??
+                                                    blankEntry(
+                                                        String(classOption.id),
+                                                        period.number,
+                                                        form.data.days.map(
+                                                            (day) => day.key,
                                                         ),
-                                                    )
-                                                        .filter(Boolean)
-                                                        .map((name) => (
-                                                            <option
-                                                                key={name}
-                                                                value={name}
-                                                            >
-                                                                {name}
-                                                            </option>
-                                                        ))}
-                                                </select>
-                                            </Field>
-                                            <Field
-                                                label="Section"
-                                                error={
-                                                    form.errors[
-                                                        `entries.${entryIndex}.class_id`
-                                                    ]
-                                                }
-                                            >
-                                                <select
-                                                    className={inputClassName}
-                                                    value={entry.section}
-                                                    onChange={(event) =>
-                                                        updateEntry(
-                                                            entryIndex,
-                                                            (item) => {
-                                                                const matchedClass =
-                                                                    class_options.find(
-                                                                        (
-                                                                            option,
-                                                                        ) =>
-                                                                            option.name ===
-                                                                                item.class_name &&
-                                                                            option.section ===
-                                                                                event
-                                                                                    .target
-                                                                                    .value,
-                                                                    );
+                                                    );
+                                                const filteredSubjects = subject_options.filter((subject) => !subject.class_id || subject.class_id === Number(classOption.id));
 
-                                                                return {
-                                                                    ...item,
-                                                                    section:
-                                                                        event
-                                                                            .target
-                                                                            .value,
-                                                                    class_id:
-                                                                        matchedClass
-                                                                            ? String(
-                                                                                  matchedClass.id,
-                                                                              )
-                                                                            : '',
-                                                                    subject_id:
-                                                                        '',
-                                                                };
-                                                            },
-                                                        )
-                                                    }
-                                                    disabled={!entry.class_name}
-                                                >
-                                                    <option value="">
-                                                        Select section
-                                                    </option>
-                                                    {class_options
-                                                        .filter(
-                                                            (option) =>
-                                                                option.name ===
-                                                                entry.class_name,
-                                                        )
-                                                        .map((option) => (
-                                                            <option
-                                                                key={`${option.name}-${option.section}-${option.id}`}
-                                                                value={
-                                                                    option.section
+                                                return (
+                                                    <td key={`${classOption.id}-${period.number}`} className="border-b border-[var(--dashboard-line)] p-3">
+                                                        <div className="space-y-2">
+                                                            <Select2MultiSelect
+                                                                id={`timetable-days-${classOption.id}-${period.number}`}
+                                                                className="block min-h-[88px] w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-sm text-[var(--dashboard-heading)] dark:bg-white/5"
+                                                                options={form.data.days.map((day) => ({
+                                                                    label: day.label_en,
+                                                                    value: day.key,
+                                                                }))}
+                                                                placeholder="Search and select days"
+                                                                value={entry.day_keys}
+                                                                onChange={(day_keys) =>
+                                                                    updateEntry(entryIndex, (item) => ({
+                                                                        ...item,
+                                                                        day_keys,
+                                                                    }))
                                                                 }
-                                                            >
-                                                                {
-                                                                    option.section
-                                                                }
-                                                            </option>
-                                                        ))}
-                                                </select>
-                                            </Field>
-                                            <Field
-                                                label="Day"
-                                                error={
-                                                    form.errors[
-                                                        `entries.${entryIndex}.day_key`
-                                                    ]
-                                                }
-                                            >
-                                                <select
-                                                    className={inputClassName}
-                                                    value={entry.day_key}
-                                                    onChange={(event) =>
-                                                        updateEntry(
-                                                            entryIndex,
-                                                            (item) => ({
-                                                                ...item,
-                                                                day_key:
-                                                                    event.target
-                                                                        .value,
-                                                            }),
-                                                        )
-                                                    }
-                                                >
-                                                    {form.data.days.map(
-                                                        (day) => (
-                                                            <option
-                                                                key={day.key}
-                                                                value={day.key}
-                                                            >
-                                                                {day.label_en}
-                                                            </option>
-                                                        ),
-                                                    )}
-                                                </select>
-                                            </Field>
-                                            <Field
-                                                label="Period"
-                                                error={
-                                                    form.errors[
-                                                        `entries.${entryIndex}.period_number`
-                                                    ]
-                                                }
-                                            >
-                                                <select
-                                                    className={inputClassName}
-                                                    value={entry.period_number}
-                                                    onChange={(event) =>
-                                                        updateEntry(
-                                                            entryIndex,
-                                                            (item) => ({
-                                                                ...item,
-                                                                period_number:
-                                                                    event.target
-                                                                        .value,
-                                                            }),
-                                                        )
-                                                    }
-                                                >
-                                                    {form.data.periods.map(
-                                                        (period) => (
-                                                            <option
-                                                                key={
-                                                                    period.number
-                                                                }
-                                                                value={
-                                                                    period.number
-                                                                }
-                                                            >
-                                                                {period.label_en ||
-                                                                    `Period ${period.number}`}
-                                                            </option>
-                                                        ),
-                                                    )}
-                                                </select>
-                                            </Field>
-                                            <Field
-                                                label="Subject"
-                                                error={
-                                                    form.errors[
-                                                        `entries.${entryIndex}.subject_id`
-                                                    ]
-                                                }
-                                            >
-                                                <select
-                                                    className={inputClassName}
-                                                    value={entry.subject_id}
-                                                    onChange={(event) =>
-                                                        updateEntry(
-                                                            entryIndex,
-                                                            (item) => ({
-                                                                ...item,
-                                                                subject_id:
-                                                                    event.target
-                                                                        .value,
-                                                            }),
-                                                        )
-                                                    }
-                                                >
-                                                    <option value="">
-                                                        Select subject
-                                                    </option>
-                                                    {filteredSubjects.map(
-                                                        (option) => (
-                                                            <option
-                                                                key={option.id}
-                                                                value={
-                                                                    option.id
-                                                                }
-                                                            >
-                                                                {
-                                                                    option.label_en
-                                                                }
-                                                            </option>
-                                                        ),
-                                                    )}
-                                                </select>
-                                            </Field>
-                                            <Field
-                                                label="Teacher"
-                                                error={
-                                                    form.errors[
-                                                        `entries.${entryIndex}.teacher_id`
-                                                    ]
-                                                }
-                                            >
-                                                <select
-                                                    className={inputClassName}
-                                                    value={entry.teacher_id}
-                                                    onChange={(event) =>
-                                                        updateEntry(
-                                                            entryIndex,
-                                                            (item) => ({
-                                                                ...item,
-                                                                teacher_id:
-                                                                    event.target
-                                                                        .value,
-                                                            }),
-                                                        )
-                                                    }
-                                                >
-                                                    <option value="">
-                                                        Select teacher
-                                                    </option>
-                                                    {teacher_options.map(
-                                                        (option) => (
-                                                            <option
-                                                                key={option.id}
-                                                                value={
-                                                                    option.id
-                                                                }
-                                                            >
-                                                                {
-                                                                    option.label_en
-                                                                }
-                                                            </option>
-                                                        ),
-                                                    )}
-                                                </select>
-                                            </Field>
-                                        </div>
-
-                                        <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                                            <Field
-                                                label="Subject label (English)"
-                                                error={
-                                                    form.errors[
-                                                        `entries.${entryIndex}.subject_label_en`
-                                                    ]
-                                                }
-                                            >
-                                                <input
-                                                    className={inputClassName}
-                                                    value={
-                                                        entry.subject_label_en
-                                                    }
-                                                    onChange={(event) =>
-                                                        updateEntry(
-                                                            entryIndex,
-                                                            (item) => ({
-                                                                ...item,
-                                                                subject_label_en:
-                                                                    event.target
-                                                                        .value,
-                                                            }),
-                                                        )
-                                                    }
-                                                />
-                                            </Field>
-                                            <Field
-                                                label="Subject label (Hindi)"
-                                                error={
-                                                    form.errors[
-                                                        `entries.${entryIndex}.subject_label_hi`
-                                                    ]
-                                                }
-                                            >
-                                                <input
-                                                    className={inputClassName}
-                                                    value={
-                                                        entry.subject_label_hi
-                                                    }
-                                                    onChange={(event) =>
-                                                        updateEntry(
-                                                            entryIndex,
-                                                            (item) => ({
-                                                                ...item,
-                                                                subject_label_hi:
-                                                                    event.target
-                                                                        .value,
-                                                            }),
-                                                        )
-                                                    }
-                                                />
-                                            </Field>
-                                            <Field
-                                                label="Teacher label (English)"
-                                                error={
-                                                    form.errors[
-                                                        `entries.${entryIndex}.teacher_label_en`
-                                                    ]
-                                                }
-                                            >
-                                                <input
-                                                    className={inputClassName}
-                                                    value={
-                                                        entry.teacher_label_en
-                                                    }
-                                                    onChange={(event) =>
-                                                        updateEntry(
-                                                            entryIndex,
-                                                            (item) => ({
-                                                                ...item,
-                                                                teacher_label_en:
-                                                                    event.target
-                                                                        .value,
-                                                            }),
-                                                        )
-                                                    }
-                                                />
-                                            </Field>
-                                            <Field
-                                                label="Teacher label (Hindi)"
-                                                error={
-                                                    form.errors[
-                                                        `entries.${entryIndex}.teacher_label_hi`
-                                                    ]
-                                                }
-                                            >
-                                                <input
-                                                    className={inputClassName}
-                                                    value={
-                                                        entry.teacher_label_hi
-                                                    }
-                                                    onChange={(event) =>
-                                                        updateEntry(
-                                                            entryIndex,
-                                                            (item) => ({
-                                                                ...item,
-                                                                teacher_label_hi:
-                                                                    event.target
-                                                                        .value,
-                                                            }),
-                                                        )
-                                                    }
-                                                />
-                                            </Field>
-                                        </div>
-
-                                        <div className="mt-4 grid gap-4 xl:grid-cols-2">
-                                            <Field
-                                                label="Notes (English)"
-                                                error={
-                                                    form.errors[
-                                                        `entries.${entryIndex}.notes_en`
-                                                    ]
-                                                }
-                                            >
-                                                <textarea
-                                                    className={
-                                                        textareaClassName
-                                                    }
-                                                    value={entry.notes_en}
-                                                    onChange={(event) =>
-                                                        updateEntry(
-                                                            entryIndex,
-                                                            (item) => ({
-                                                                ...item,
-                                                                notes_en:
-                                                                    event.target
-                                                                        .value,
-                                                            }),
-                                                        )
-                                                    }
-                                                />
-                                            </Field>
-                                            <Field
-                                                label="Notes (Hindi)"
-                                                error={
-                                                    form.errors[
-                                                        `entries.${entryIndex}.notes_hi`
-                                                    ]
-                                                }
-                                            >
-                                                <textarea
-                                                    className={
-                                                        textareaClassName
-                                                    }
-                                                    value={entry.notes_hi}
-                                                    onChange={(event) =>
-                                                        updateEntry(
-                                                            entryIndex,
-                                                            (item) => ({
-                                                                ...item,
-                                                                notes_hi:
-                                                                    event.target
-                                                                        .value,
-                                                            }),
-                                                        )
-                                                    }
-                                                />
-                                            </Field>
-                                        </div>
-                                    </div>
-                                );
-                            })}
+                                                            />
+                                                            <select className={inputClassName} value={entry.subject_id} aria-label={`Subject for ${classOption.label_en}, ${period.label_en}`} onChange={(event) => updateEntry(entryIndex, (item) => ({ ...item, subject_id: event.target.value }))}>
+                                                                <option value="">Select subject</option>
+                                                                {filteredSubjects.map((option) => <option key={option.id} value={option.id}>{option.label_en}</option>)}
+                                                            </select>
+                                                            <select className={inputClassName} value={entry.teacher_id} aria-label={`Teacher for ${classOption.label_en}, ${period.label_en}`} onChange={(event) => updateEntry(entryIndex, (item) => ({ ...item, teacher_id: event.target.value }))}>
+                                                                <option value="">Select teacher</option>
+                                                                {teacher_options.map((option) => <option key={option.id} value={option.id}>{option.label_en}</option>)}
+                                                            </select>
+                                                            <InputError message={form.errors[`entries.${entryIndex}.subject_id`] || form.errors[`entries.${entryIndex}.teacher_id`]} />
+                                                        </div>
+                                                    </td>
+                                                );
+                                            })}
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                            {!class_options.length && <div className="p-6 text-sm text-[var(--dashboard-muted)]">No classes are available for timetable entry creation.</div>}
                         </div>
                     </section>
 

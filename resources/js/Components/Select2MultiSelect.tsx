@@ -1,5 +1,5 @@
-import React, { useEffect, useId, useRef } from 'react';
 import $ from 'jquery';
+import React, { useEffect, useId, useRef } from 'react';
 import select2 from 'select2';
 
 type Select2MultiSelectProps = {
@@ -26,10 +26,12 @@ export default function Select2MultiSelect({
     const selectId = id ?? generatedId;
     const selectRef = useRef<HTMLSelectElement | null>(null);
     const onChangeRef = useRef(onChange);
+    const valueRef = useRef(value);
 
     useEffect(() => {
         onChangeRef.current = onChange;
-    }, [onChange]);
+        valueRef.current = value;
+    }, [onChange, value]);
 
     useEffect(() => {
         const globalWindow = window as Window & {
@@ -45,6 +47,7 @@ export default function Select2MultiSelect({
         if (!element) {
             return;
         }
+
         let isActive = true;
         let select = $(element);
         let handleChange: (() => void) | null = null;
@@ -74,7 +77,7 @@ export default function Select2MultiSelect({
                 minimumResultsForSearch: 0,
             });
 
-            select.val(value).trigger('change.select2');
+            select.val(valueRef.current).trigger('change.select2');
 
             handleChange = () => {
                 const selected = select.val();

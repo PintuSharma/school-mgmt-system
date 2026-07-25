@@ -435,6 +435,42 @@ class TimetableController extends Controller
             ];
         })->values()->all();
 
+        $classRows = $entries
+            ->groupBy(fn (TimetableEntry $entry) => $entry->class_id ?: $entry->class_label_en ?: $entry->class_label ?: 'class-'.$entry->id)
+            ->map(function (Collection $classEntries) use ($periods, $days) {
+                /** @var TimetableEntry $first */
+                $first = $classEntries->first();
+                $cells = $periods->map(function (array $period) use ($classEntries, $days) {
+                    $periodEntries = $classEntries
+                        ->where('period_number', (int) $period['number'])
+                        ->sortBy(fn (TimetableEntry $entry) => $days->search(fn (array $day) => $day['key'] === $entry->day_key))
+                        ->map(fn (TimetableEntry $entry) => [
+                            'day_en' => $entry->day_label_en,
+                            'day_hi' => $entry->day_label_hi,
+                            'subject_en' => $entry->subject_label_en,
+                            'subject_hi' => $entry->subject_label_hi,
+                            'teacher_en' => $entry->teacher_label_en,
+                            'teacher_hi' => $entry->teacher_label_hi,
+                        ])
+                        ->values()
+                        ->all();
+
+                    return [
+                        'period_number' => (int) $period['number'],
+                        'entries' => $periodEntries,
+                    ];
+                })->values()->all();
+
+                return [
+                    'class_en' => $first->class_label_en ?: $first->class_label,
+                    'class_hi' => $first->class_label_hi,
+                    'cells' => $cells,
+                ];
+            })
+            ->sortBy('class_en')
+            ->values()
+            ->all();
+
         $tenant = tenant();
         $tenantData = is_object($tenant) && property_exists($tenant, 'data') && is_array($tenant->data)
             ? $tenant->data
@@ -455,6 +491,7 @@ class TimetableController extends Controller
                 'time_range' => trim(implode(' - ', array_filter([$period['start_time'] ?? null, $period['end_time'] ?? null]))) ?: null,
             ])->all(),
             'day_tables' => $dayTables,
+            'class_rows' => $classRows,
             'entries' => $entries->map(fn (TimetableEntry $entry) => [
                 'class_en' => $entry->class_label_en,
                 'class_hi' => $entry->class_label_hi,

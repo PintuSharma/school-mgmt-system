@@ -57,15 +57,6 @@
             margin-top: 5px;
         }
 
-        .day-title {
-            border: 1px solid #111827;
-            font-size: 14px;
-            font-weight: 700;
-            margin-bottom: 4mm;
-            padding: 5px 6px;
-            text-align: center;
-        }
-
         table {
             border-collapse: collapse;
             width: 100%;
@@ -97,6 +88,16 @@
             text-align: center;
         }
 
+        .entry + .entry {
+            border-top: 1px dotted #9ca3af;
+            margin-top: 4px;
+            padding-top: 4px;
+        }
+
+        .day-label {
+            font-weight: 700;
+        }
+
         .muted {
             color: #4b5563;
             font-size: 9px;
@@ -124,7 +125,6 @@
     </style>
 </head>
 <body>
-@foreach ($timetable['day_tables'] as $dayTable)
     <div class="page">
         <div class="header">
             <div class="school">{{ $timetable['school_name'] }}</div>
@@ -140,13 +140,6 @@
                     | Generated: {{ $timetable['created_at'] }}
                 @endif
             </div>
-        </div>
-
-        <div class="day-title">
-            {{ $dayTable['label_hi'] ?: $dayTable['label_en'] }}
-            @if (($timetable['language_mode'] ?? 'bilingual') === 'bilingual' && ! empty($dayTable['label_hi']))
-                <span class="muted">({{ $dayTable['label_en'] }})</span>
-            @endif
         </div>
 
         <table>
@@ -167,7 +160,7 @@
                 </tr>
             </thead>
             <tbody>
-                @forelse ($dayTable['rows'] as $row)
+                @forelse ($timetable['class_rows'] as $row)
                     <tr>
                         <td class="class-col">
                             <div>{{ $row['class_hi'] ?: $row['class_en'] }}</div>
@@ -177,56 +170,50 @@
                         </td>
                         @foreach ($row['cells'] as $cell)
                             <td class="cell">
-                                @if ($cell['has_entry'])
-                                    <div>
-                                        @if (($timetable['language_mode'] ?? 'bilingual') === 'english')
-                                            {{ $cell['subject_en'] }}
-                                        @elseif (($timetable['language_mode'] ?? 'bilingual') === 'hindi')
-                                            {{ $cell['subject_hi'] ?: $cell['subject_en'] }}
-                                        @else
-                                            {{ $cell['subject_hi'] ?: $cell['subject_en'] }}
-                                            @if (! empty($cell['subject_hi']) && ! empty($cell['subject_en']))
-                                                <div class="muted">{{ $cell['subject_en'] }}</div>
+                                @forelse ($cell['entries'] as $entry)
+                                    <div class="entry">
+                                        <div class="muted day-label">
+                                            {{ $entry['day_hi'] ?: $entry['day_en'] }}
+                                            @if (($timetable['language_mode'] ?? 'bilingual') === 'bilingual' && ! empty($entry['day_hi']))
+                                                ({{ $entry['day_en'] }})
                                             @endif
+                                        </div>
+                                        <div>
+                                            @if (($timetable['language_mode'] ?? 'bilingual') === 'english')
+                                                {{ $entry['subject_en'] }}
+                                            @elseif (($timetable['language_mode'] ?? 'bilingual') === 'hindi')
+                                                {{ $entry['subject_hi'] ?: $entry['subject_en'] }}
+                                            @else
+                                                {{ $entry['subject_hi'] ?: $entry['subject_en'] }}
+                                                @if (! empty($entry['subject_hi']) && ! empty($entry['subject_en']))
+                                                    <div class="muted">{{ $entry['subject_en'] }}</div>
+                                                @endif
+                                            @endif
+                                        </div>
+                                        @if (! empty($entry['teacher_en']) || ! empty($entry['teacher_hi']))
+                                            <div class="teacher">
+                                                @if (($timetable['language_mode'] ?? 'bilingual') === 'english')
+                                                    {{ $entry['teacher_en'] }}
+                                                @elseif (($timetable['language_mode'] ?? 'bilingual') === 'hindi')
+                                                    {{ $entry['teacher_hi'] ?: $entry['teacher_en'] }}
+                                                @else
+                                                    {{ $entry['teacher_hi'] ?: $entry['teacher_en'] }}
+                                                    @if (! empty($entry['teacher_hi']) && ! empty($entry['teacher_en']))
+                                                        <div class="muted">{{ $entry['teacher_en'] }}</div>
+                                                    @endif
+                                                @endif
+                                            </div>
                                         @endif
                                     </div>
-                                    @if (! empty($cell['teacher_en']) || ! empty($cell['teacher_hi']))
-                                        <div class="teacher">
-                                            @if (($timetable['language_mode'] ?? 'bilingual') === 'english')
-                                                {{ $cell['teacher_en'] }}
-                                            @elseif (($timetable['language_mode'] ?? 'bilingual') === 'hindi')
-                                                {{ $cell['teacher_hi'] ?: $cell['teacher_en'] }}
-                                            @else
-                                                {{ $cell['teacher_hi'] ?: $cell['teacher_en'] }}
-                                                @if (! empty($cell['teacher_hi']) && ! empty($cell['teacher_en']))
-                                                    <div class="muted">{{ $cell['teacher_en'] }}</div>
-                                                @endif
-                                            @endif
-                                        </div>
-                                    @endif
-                                    @if (! empty($cell['notes_en']) || ! empty($cell['notes_hi']))
-                                        <div class="note">
-                                            @if (($timetable['language_mode'] ?? 'bilingual') === 'english')
-                                                {{ $cell['notes_en'] }}
-                                            @elseif (($timetable['language_mode'] ?? 'bilingual') === 'hindi')
-                                                {{ $cell['notes_hi'] ?: $cell['notes_en'] }}
-                                            @else
-                                                {{ $cell['notes_hi'] ?: $cell['notes_en'] }}
-                                                @if (! empty($cell['notes_hi']) && ! empty($cell['notes_en']))
-                                                    <div class="muted">{{ $cell['notes_en'] }}</div>
-                                                @endif
-                                            @endif
-                                        </div>
-                                    @endif
-                                @else
+                                @empty
                                     <span class="empty">-</span>
-                                @endif
+                                @endforelse
                             </td>
                         @endforeach
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="{{ count($timetable['periods']) + 1 }}" style="text-align: center;">No entries saved for this day.</td>
+                        <td colspan="{{ count($timetable['periods']) + 1 }}" style="text-align: center;">No entries saved.</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -234,6 +221,5 @@
 
         <div class="footer">Print-ready timetable</div>
     </div>
-@endforeach
 </body>
 </html>

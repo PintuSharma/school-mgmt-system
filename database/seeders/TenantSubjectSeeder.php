@@ -66,6 +66,15 @@ class TenantSubjectSeeder extends Seeder
             $this->subject('Gujarati', 'गुजराती', 'GUJ', 'गुज', 72, range(6, 10), null, null, 'optional'),
             $this->subject('Punjabi', 'पंजाबी', 'PUN', 'पं', 73, range(6, 10), null, null, 'optional'),
 
+            $this->subject('Vocational Education', 'व्यावसायिक शिक्षा', 'VOC', 'व्याव', 80, range(1, 5)),
+            $this->subject('Life Skills', 'जीवन कौशल', 'LIFE', 'जीवन', 81, range(1, 5)),
+            $this->subject('Computer', 'कंप्यूटर', 'COM', 'कंप्यू', 82, range(1, 5)),
+            $this->subject('Oral Reading Fluency', 'मौखिक पठन प्रवाह', 'ORF', 'मौपप्र', 83, range(1, 5)),
+            $this->subject('Reading / Homework', 'वाचन / गृह कार्य', 'RH', 'वागृका', 84, range(1, 5)),
+            $this->subject('Work Experience', 'कार्यानुभव', 'WE', 'कार्या', 85, range(1, 5)),
+            $this->subject('Art Education', 'कला शिक्षा', 'ART', 'कलाशि', 86, range(1, 5)),
+            $this->subject('Physical Education', 'शारीरिक शिक्षा', 'PE', 'शाशि', 87, range(1, 5)),
+
             $this->subject('Compulsory Hindi', 'हिंदी अनिवार्य', 'HIN-C', 'हिं-अ', 10, [11, 12], 'all', 'Compulsory', 'compulsory'),
             $this->subject('Compulsory English', 'अंग्रेजी अनिवार्य', 'ENG-C', 'अं-अ', 20, [11, 12], 'all', 'Compulsory', 'compulsory'),
 
