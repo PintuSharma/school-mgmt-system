@@ -194,6 +194,8 @@ Route::middleware([
             Route::get('timetables', [TimetableController::class, 'index'])->middleware('permission:tenant.timetables.view,tenant')->name('tenant.timetables.index');
             Route::get('timetables/create', [TimetableController::class, 'create'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.timetables.create');
             Route::post('timetables', [TimetableController::class, 'store'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.timetables.store');
+            Route::get('timetables/{timetable}/edit', [TimetableController::class, 'edit'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.timetables.edit');
+            Route::patch('timetables/{timetable}', [TimetableController::class, 'update'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.timetables.update');
             Route::get('timetables/{timetable}/pdf', [TimetableController::class, 'pdf'])->middleware('permission:tenant.timetables.view,tenant')->name('tenant.timetables.pdf');
             Route::get('timetables/{timetable}', [TimetableController::class, 'show'])->middleware('permission:tenant.timetables.view,tenant')->name('tenant.timetables.show');
         });

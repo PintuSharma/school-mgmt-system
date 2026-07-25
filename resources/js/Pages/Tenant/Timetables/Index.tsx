@@ -1,9 +1,9 @@
-import DataTable from '@/Components/DataTable';
-import { DashboardSection, MetricCard } from '@/Components/DashboardPrimitives';
-import TenantLayout from '@/Layouts/TenantLayout';
 import { Link } from '@inertiajs/react';
-import { CalendarRange, Download, Eye, Plus } from 'lucide-react';
+import { CalendarRange, Download, Edit3, Eye, Plus } from 'lucide-react';
 import React from 'react';
+import { DashboardSection, MetricCard } from '@/Components/DashboardPrimitives';
+import DataTable from '@/Components/DataTable';
+import TenantLayout from '@/Layouts/TenantLayout';
 
 type TimetableRow = {
     id: number;
@@ -15,6 +15,7 @@ type TimetableRow = {
     entries_count: number;
     updated_at: string | null;
     show_url: string;
+    edit_url: string | null;
     pdf_url: string;
 };
 
@@ -123,6 +124,15 @@ export default function TimetableIndex({
                                         <Eye className="mr-1 size-3.5" />
                                         Open
                                     </Link>
+                                    {can_manage && row.edit_url ? (
+                                        <Link
+                                            href={row.edit_url}
+                                            className="inline-flex items-center rounded-[12px] border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-semibold text-violet-700 no-underline"
+                                        >
+                                            <Edit3 className="mr-1 size-3.5" />
+                                            Edit
+                                        </Link>
+                                    ) : null}
                                     <a
                                         href={row.pdf_url}
                                         target="_blank"

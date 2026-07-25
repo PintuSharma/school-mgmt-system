@@ -61,7 +61,9 @@ type Props = {
     subject_options: Option[];
     teacher_options: Option[];
     submit_url: string;
+    submit_method?: 'post' | 'patch';
     index_url: string;
+    is_editing?: boolean;
 };
 
 const inputClassName =
@@ -95,23 +97,32 @@ export default function TimetableCreate({
     subject_options,
     teacher_options,
     submit_url,
+    submit_method = 'post',
     index_url,
+    is_editing = false,
 }: Props) {
-    const gridEntries = React.useMemo(
-        () =>
-            class_options.flatMap((classOption) =>
-                initialForm.periods.map((period) => ({
-                    ...blankEntry(
-                        String(classOption.id),
-                        period.number,
-                        initialForm.days.map((day) => day.key),
-                    ),
-                    class_name: classOption.name ?? '',
-                    section: classOption.section ?? '',
-                })),
-            ),
-        [class_options, initialForm.days, initialForm.periods],
-    );
+    const gridEntries = React.useMemo(() => {
+        if (initialForm.entries.length > 0) {
+            return initialForm.entries;
+        }
+
+        return class_options.flatMap((classOption) =>
+            initialForm.periods.map((period) => ({
+                ...blankEntry(
+                    String(classOption.id),
+                    period.number,
+                    initialForm.days.map((day) => day.key),
+                ),
+                class_name: classOption.name ?? '',
+                section: classOption.section ?? '',
+            })),
+        );
+    }, [
+        class_options,
+        initialForm.days,
+        initialForm.entries,
+        initialForm.periods,
+    ]);
     const form = useForm<TimetableForm>({
         ...initialForm,
         entries: gridEntries,
@@ -119,30 +130,33 @@ export default function TimetableCreate({
 
     React.useEffect(() => {
         const nextEntries = class_options.flatMap((classOption) =>
-            form.data.periods.map((period) =>
-                form.data.entries.find(
+            form.data.periods.flatMap((period) => {
+                const cellEntries = form.data.entries.filter(
                     (entry) =>
                         entry.class_id === String(classOption.id) &&
                         entry.period_number === period.number,
-                ) ?? {
-                    ...blankEntry(
-                        String(classOption.id),
-                        period.number,
-                        form.data.days.map((day) => day.key),
-                    ),
-                    class_name: classOption.name ?? '',
-                    section: classOption.section ?? '',
-                },
-            ),
+                );
+
+                return cellEntries.length > 0
+                    ? cellEntries
+                    : [
+                          {
+                              ...blankEntry(
+                                  String(classOption.id),
+                                  period.number,
+                                  form.data.days.map((day) => day.key),
+                              ),
+                              class_name: classOption.name ?? '',
+                              section: classOption.section ?? '',
+                          },
+                      ];
+            }),
         );
 
         if (nextEntries.length !== form.data.entries.length) {
             form.setData('entries', nextEntries);
         }
     }, [class_options, form, form.data.days, form.data.periods]);
-
-    const cellIndex = (classIndex: number, periodIndex: number) =>
-        classIndex * form.data.periods.length + periodIndex;
 
     const updateDay = (
         dayIndex: number,
@@ -192,7 +206,11 @@ export default function TimetableCreate({
             </div>
 
             <FormCard
-                title="Generate school timetable"
+                title={
+                    is_editing
+                        ? 'Edit school timetable'
+                        : 'Generate school timetable'
+                }
                 description="Enter timetable details and period setup, then fill the class-by-period grid. After saving, the timetable is stored and ready to print."
             >
                 <form
@@ -200,56 +218,29 @@ export default function TimetableCreate({
                     onSubmit={(event) => {
                         event.preventDefault();
 
-                        const teacherConflicts = new Set<string>();
-                        form.data.entries.forEach((entry, entryIndex) => {
-                            if (!entry.teacher_id || !entry.day_keys.length) {
-                                return;
-                            }
-
-                            form.data.entries.slice(entryIndex + 1).forEach((otherEntry) => {
-                                if (
-                                    otherEntry.teacher_id &&
-                                    otherEntry.teacher_id === entry.teacher_id &&
-                                    otherEntry.period_number === entry.period_number
-                                ) {
-                                    const overlappingDays = entry.day_keys.filter((day) =>
-                                        otherEntry.day_keys.includes(day),
-                                    );
-
-                                    overlappingDays.forEach((day) =>
-                                        teacherConflicts.add(
-                                            `${entry.teacher_id}|${entry.period_number}|${day}`,
-                                        ),
-                                    );
-                                }
-                            });
-                        });
-
-                        if (teacherConflicts.size > 0) {
-                            const shouldProceed = window.confirm(
-                                'Warning: The same teacher is assigned to more than one class during the same period on one or more days. Do you want to continue?',
-                            );
-
-                            if (!shouldProceed) {
-                                return;
-                            }
-                        }
-
                         form.transform((data) => ({
                             ...data,
                             entries: data.entries.flatMap((entry) =>
-                                entry.day_keys.map((day_key) => {
-                                    const entryData = Object.fromEntries(
-                                        Object.entries(entry).filter(
-                                            ([key]) => key !== 'day_keys',
-                                        ),
-                                    );
+                                !entry.day_keys.length ||
+                                (!entry.subject_id && !entry.teacher_id)
+                                    ? []
+                                    : entry.day_keys.map((day_key) => {
+                                          const entryData = Object.fromEntries(
+                                              Object.entries(entry).filter(
+                                                  ([key]) => key !== 'day_keys',
+                                              ),
+                                          );
 
-                                    return { ...entryData, day_key };
-                                }),
+                                          return { ...entryData, day_key };
+                                      }),
                             ),
                         }));
-                        form.post(submit_url);
+
+                        if (submit_method === 'patch') {
+                            form.patch(submit_url);
+                        } else {
+                            form.post(submit_url);
+                        }
                     }}
                 >
                     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -654,76 +645,318 @@ export default function TimetableCreate({
                                     Timetable entries
                                 </div>
                                 <div className="text-sm text-[var(--dashboard-muted)]">
-                                    Classes are shown as rows and periods as columns. Select one or more days, a subject, and a teacher in each cell.
+                                    Classes are shown as rows and periods as
+                                    columns. Add one or more teacher/subject
+                                    assignments in each period and split them
+                                    across different days.
                                 </div>
                             </div>
                         </div>
 
                         <div className="overflow-x-auto rounded-[18px] border border-[var(--dashboard-line)] bg-white/85 dark:bg-white/5">
-                            <table className="min-w-[1100px] w-full border-collapse text-left">
+                            <table className="w-full min-w-[1100px] border-collapse text-left">
                                 <thead>
                                     <tr className="bg-[var(--dashboard-chip)]/70">
-                                        <th className="sticky left-0 z-10 min-w-[190px] border-b border-r border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-xs font-bold uppercase tracking-wide text-[var(--dashboard-muted)]">
+                                        <th className="sticky left-0 z-10 min-w-[190px] border-r border-b border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-xs font-bold tracking-wide text-[var(--dashboard-muted)] uppercase">
                                             Class
                                         </th>
                                         {form.data.periods.map((period) => (
-                                            <th key={period.number} className="min-w-[240px] border-b border-[var(--dashboard-line)] px-3 py-3 text-xs font-bold uppercase tracking-wide text-[var(--dashboard-muted)]">
-                                                {period.label_en || `Period ${period.number}`}
-                                                {(period.start_time || period.end_time) && <div className="mt-1 text-[10px] font-normal normal-case">{period.start_time} - {period.end_time}</div>}
+                                            <th
+                                                key={period.number}
+                                                className="min-w-[240px] border-b border-[var(--dashboard-line)] px-3 py-3 text-xs font-bold tracking-wide text-[var(--dashboard-muted)] uppercase"
+                                            >
+                                                {period.label_en ||
+                                                    `Period ${period.number}`}
+                                                {(period.start_time ||
+                                                    period.end_time) && (
+                                                    <div className="mt-1 text-[10px] font-normal normal-case">
+                                                        {period.start_time} -{' '}
+                                                        {period.end_time}
+                                                    </div>
+                                                )}
                                             </th>
                                         ))}
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {class_options.map((classOption, classIndex) => (
-                                        <tr key={classOption.id} className="align-top">
-                                            <th className="sticky left-0 z-10 border-b border-r border-[var(--dashboard-line)] bg-white px-4 py-4 text-sm font-semibold text-[var(--dashboard-heading)] dark:bg-[#17151f]">
+                                    {class_options.map((classOption) => (
+                                        <tr
+                                            key={classOption.id}
+                                            className="align-top"
+                                        >
+                                            <th className="sticky left-0 z-10 border-r border-b border-[var(--dashboard-line)] bg-white px-4 py-4 text-sm font-semibold text-[var(--dashboard-heading)] dark:bg-[#17151f]">
                                                 {classOption.label_en}
-                                                {classOption.label_hi && <div className="mt-1 text-xs font-normal text-[var(--dashboard-muted)]">{classOption.label_hi}</div>}
+                                                {classOption.label_hi && (
+                                                    <div className="mt-1 text-xs font-normal text-[var(--dashboard-muted)]">
+                                                        {classOption.label_hi}
+                                                    </div>
+                                                )}
                                             </th>
-                                            {form.data.periods.map((period, periodIndex) => {
-                                                const entryIndex = cellIndex(classIndex, periodIndex);
-                                                const entry =
-                                                    form.data.entries[
-                                                        entryIndex
-                                                    ] ??
-                                                    blankEntry(
-                                                        String(classOption.id),
-                                                        period.number,
-                                                        form.data.days.map(
-                                                            (day) => day.key,
-                                                        ),
+                                            {form.data.periods.map((period) => {
+                                                const cellEntries =
+                                                    form.data.entries
+                                                        .map(
+                                                            (
+                                                                entry,
+                                                                entryIndex,
+                                                            ) => ({
+                                                                entry,
+                                                                entryIndex,
+                                                            }),
+                                                        )
+                                                        .filter(
+                                                            ({ entry }) =>
+                                                                entry.class_id ===
+                                                                    String(
+                                                                        classOption.id,
+                                                                    ) &&
+                                                                entry.period_number ===
+                                                                    period.number,
+                                                        );
+                                                const filteredSubjects =
+                                                    subject_options.filter(
+                                                        (subject) =>
+                                                            !subject.class_id ||
+                                                            subject.class_id ===
+                                                                Number(
+                                                                    classOption.id,
+                                                                ),
                                                     );
-                                                const filteredSubjects = subject_options.filter((subject) => !subject.class_id || subject.class_id === Number(classOption.id));
 
                                                 return (
-                                                    <td key={`${classOption.id}-${period.number}`} className="border-b border-[var(--dashboard-line)] p-3">
-                                                        <div className="space-y-2">
-                                                            <Select2MultiSelect
-                                                                id={`timetable-days-${classOption.id}-${period.number}`}
-                                                                className="block min-h-[88px] w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-sm text-[var(--dashboard-heading)] dark:bg-white/5"
-                                                                options={form.data.days.map((day) => ({
-                                                                    label: day.label_en,
-                                                                    value: day.key,
-                                                                }))}
-                                                                placeholder="Search and select days"
-                                                                value={entry.day_keys}
-                                                                onChange={(day_keys) =>
-                                                                    updateEntry(entryIndex, (item) => ({
-                                                                        ...item,
-                                                                        day_keys,
-                                                                    }))
+                                                    <td
+                                                        key={`${classOption.id}-${period.number}`}
+                                                        className="border-b border-[var(--dashboard-line)] p-3"
+                                                    >
+                                                        <div className="space-y-3">
+                                                            {cellEntries.map(
+                                                                (
+                                                                    {
+                                                                        entry,
+                                                                        entryIndex,
+                                                                    },
+                                                                    assignmentIndex,
+                                                                ) => (
+                                                                    <div
+                                                                        key={`assignment-${entryIndex}`}
+                                                                        className="space-y-2 rounded-[14px] border border-[var(--dashboard-line)] p-2"
+                                                                    >
+                                                                        <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--dashboard-muted)]">
+                                                                            <span>
+                                                                                Assignment{' '}
+                                                                                {assignmentIndex +
+                                                                                    1}
+                                                                            </span>
+                                                                            {cellEntries.length >
+                                                                            1 ? (
+                                                                                <button
+                                                                                    type="button"
+                                                                                    className="text-rose-600"
+                                                                                    onClick={() =>
+                                                                                        form.setData(
+                                                                                            'entries',
+                                                                                            form.data.entries.filter(
+                                                                                                (
+                                                                                                    _,
+                                                                                                    index,
+                                                                                                ) =>
+                                                                                                    index !==
+                                                                                                    entryIndex,
+                                                                                            ),
+                                                                                        )
+                                                                                    }
+                                                                                >
+                                                                                    Remove
+                                                                                </button>
+                                                                            ) : null}
+                                                                        </div>
+                                                                        <Select2MultiSelect
+                                                                            id={`timetable-days-${classOption.id}-${period.number}-${entryIndex}`}
+                                                                            className="block min-h-[72px] w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-sm text-[var(--dashboard-heading)] dark:bg-white/5"
+                                                                            options={form.data.days.map(
+                                                                                (
+                                                                                    day,
+                                                                                ) => ({
+                                                                                    label: day.label_en,
+                                                                                    value: day.key,
+                                                                                }),
+                                                                            )}
+                                                                            placeholder="Search and select days"
+                                                                            value={
+                                                                                entry.day_keys
+                                                                            }
+                                                                            onChange={(
+                                                                                day_keys,
+                                                                            ) =>
+                                                                                updateEntry(
+                                                                                    entryIndex,
+                                                                                    (
+                                                                                        item,
+                                                                                    ) => ({
+                                                                                        ...item,
+                                                                                        day_keys,
+                                                                                    }),
+                                                                                )
+                                                                            }
+                                                                        />
+                                                                        <select
+                                                                            className={
+                                                                                inputClassName
+                                                                            }
+                                                                            value={
+                                                                                entry.subject_id
+                                                                            }
+                                                                            aria-label={`Subject for ${classOption.label_en}, ${period.label_en}, assignment ${assignmentIndex + 1}`}
+                                                                            onChange={(
+                                                                                event,
+                                                                            ) =>
+                                                                                updateEntry(
+                                                                                    entryIndex,
+                                                                                    (
+                                                                                        item,
+                                                                                    ) => ({
+                                                                                        ...item,
+                                                                                        subject_id:
+                                                                                            event
+                                                                                                .target
+                                                                                                .value,
+                                                                                    }),
+                                                                                )
+                                                                            }
+                                                                        >
+                                                                            <option value="">
+                                                                                Select
+                                                                                subject
+                                                                            </option>
+                                                                            {filteredSubjects.map(
+                                                                                (
+                                                                                    option,
+                                                                                ) => (
+                                                                                    <option
+                                                                                        key={
+                                                                                            option.id
+                                                                                        }
+                                                                                        value={
+                                                                                            option.id
+                                                                                        }
+                                                                                    >
+                                                                                        {
+                                                                                            option.label_en
+                                                                                        }
+                                                                                    </option>
+                                                                                ),
+                                                                            )}
+                                                                        </select>
+                                                                        <select
+                                                                            className={
+                                                                                inputClassName
+                                                                            }
+                                                                            value={
+                                                                                entry.teacher_id
+                                                                            }
+                                                                            aria-label={`Teacher for ${classOption.label_en}, ${period.label_en}, assignment ${assignmentIndex + 1}`}
+                                                                            onChange={(
+                                                                                event,
+                                                                            ) =>
+                                                                                updateEntry(
+                                                                                    entryIndex,
+                                                                                    (
+                                                                                        item,
+                                                                                    ) => ({
+                                                                                        ...item,
+                                                                                        teacher_id:
+                                                                                            event
+                                                                                                .target
+                                                                                                .value,
+                                                                                    }),
+                                                                                )
+                                                                            }
+                                                                        >
+                                                                            <option value="">
+                                                                                Select
+                                                                                teacher
+                                                                            </option>
+                                                                            {teacher_options.map(
+                                                                                (
+                                                                                    option,
+                                                                                ) => (
+                                                                                    <option
+                                                                                        key={
+                                                                                            option.id
+                                                                                        }
+                                                                                        value={
+                                                                                            option.id
+                                                                                        }
+                                                                                    >
+                                                                                        {
+                                                                                            option.label_en
+                                                                                        }
+                                                                                    </option>
+                                                                                ),
+                                                                            )}
+                                                                        </select>
+                                                                        <InputError
+                                                                            message={
+                                                                                form
+                                                                                    .errors[
+                                                                                    `entries.${entryIndex}.subject_id`
+                                                                                ] ||
+                                                                                form
+                                                                                    .errors[
+                                                                                    `entries.${entryIndex}.subject_label_en`
+                                                                                ] ||
+                                                                                form
+                                                                                    .errors[
+                                                                                    `entries.${entryIndex}.teacher_id`
+                                                                                ] ||
+                                                                                form
+                                                                                    .errors[
+                                                                                    `entries.${entryIndex}.teacher_label_en`
+                                                                                ] ||
+                                                                                form
+                                                                                    .errors[
+                                                                                    `entries.${entryIndex}.day_key`
+                                                                                ] ||
+                                                                                form
+                                                                                    .errors[
+                                                                                    `entries.${entryIndex}.period_number`
+                                                                                ]
+                                                                            }
+                                                                        />
+                                                                    </div>
+                                                                ),
+                                                            )}
+                                                            <button
+                                                                type="button"
+                                                                className="w-full rounded-[12px] border border-dashed border-violet-300 px-3 py-2 text-xs font-semibold text-violet-700"
+                                                                onClick={() =>
+                                                                    form.setData(
+                                                                        'entries',
+                                                                        [
+                                                                            ...form
+                                                                                .data
+                                                                                .entries,
+                                                                            {
+                                                                                ...blankEntry(
+                                                                                    String(
+                                                                                        classOption.id,
+                                                                                    ),
+                                                                                    period.number,
+                                                                                ),
+                                                                                class_name:
+                                                                                    classOption.name ??
+                                                                                    '',
+                                                                                section:
+                                                                                    classOption.section ??
+                                                                                    '',
+                                                                            },
+                                                                        ],
+                                                                    )
                                                                 }
-                                                            />
-                                                            <select className={inputClassName} value={entry.subject_id} aria-label={`Subject for ${classOption.label_en}, ${period.label_en}`} onChange={(event) => updateEntry(entryIndex, (item) => ({ ...item, subject_id: event.target.value }))}>
-                                                                <option value="">Select subject</option>
-                                                                {filteredSubjects.map((option) => <option key={option.id} value={option.id}>{option.label_en}</option>)}
-                                                            </select>
-                                                            <select className={inputClassName} value={entry.teacher_id} aria-label={`Teacher for ${classOption.label_en}, ${period.label_en}`} onChange={(event) => updateEntry(entryIndex, (item) => ({ ...item, teacher_id: event.target.value }))}>
-                                                                <option value="">Select teacher</option>
-                                                                {teacher_options.map((option) => <option key={option.id} value={option.id}>{option.label_en}</option>)}
-                                                            </select>
-                                                            <InputError message={form.errors[`entries.${entryIndex}.subject_id`] || form.errors[`entries.${entryIndex}.teacher_id`]} />
+                                                            >
+                                                                + Add another
+                                                                teacher/subject
+                                                            </button>
                                                         </div>
                                                     </td>
                                                 );
@@ -732,7 +965,12 @@ export default function TimetableCreate({
                                     ))}
                                 </tbody>
                             </table>
-                            {!class_options.length && <div className="p-6 text-sm text-[var(--dashboard-muted)]">No classes are available for timetable entry creation.</div>}
+                            {!class_options.length && (
+                                <div className="p-6 text-sm text-[var(--dashboard-muted)]">
+                                    No classes are available for timetable entry
+                                    creation.
+                                </div>
+                            )}
                         </div>
                     </section>
 
@@ -742,7 +980,9 @@ export default function TimetableCreate({
                             disabled={form.processing}
                             className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                            Generate timetable
+                            {is_editing
+                                ? 'Update timetable'
+                                : 'Generate timetable'}
                         </button>
                         <Link
                             href={index_url}

@@ -1,7 +1,7 @@
-import TenantLayout from '@/Layouts/TenantLayout';
 import { Link } from '@inertiajs/react';
-import { ArrowLeft, Printer } from 'lucide-react';
+import { ArrowLeft, Edit3, Printer } from 'lucide-react';
 import React from 'react';
+import TenantLayout from '@/Layouts/TenantLayout';
 
 type Period = {
     number: number;
@@ -48,6 +48,7 @@ type Timetable = {
 type Props = {
     timetable: Timetable;
     index_url: string;
+    edit_url: string | null;
     pdf_url: string;
 };
 
@@ -74,6 +75,7 @@ function displayText(
 export default function TimetableShow({
     timetable,
     index_url,
+    edit_url,
     pdf_url,
 }: Props) {
     return (
@@ -86,6 +88,15 @@ export default function TimetableShow({
                     <ArrowLeft className="mr-2 size-4" />
                     Back to timetables
                 </Link>
+                {edit_url ? (
+                    <Link
+                        href={edit_url}
+                        className="inline-flex items-center rounded-[16px] border border-violet-200 bg-violet-50 px-4 py-3 text-sm font-semibold text-violet-700 no-underline"
+                    >
+                        <Edit3 className="mr-2 size-4" />
+                        Edit timetable
+                    </Link>
+                ) : null}
                 <a
                     href={pdf_url}
                     target="_blank"
