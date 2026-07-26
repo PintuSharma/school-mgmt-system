@@ -47,7 +47,14 @@ export default function TeacherTimetableEntriesCreate({ form: initialForm, timet
             return;
         }
         form.setData('entries', [...form.data.entries, draft]);
-        setDraft(blankEntry(allDayKeys));
+        // Keep the period, days, and classes selected so consecutive entries
+        // can be added for the same slot/class group. Only subject and teacher
+        // need to be selected again for the next assignment.
+        setDraft({
+            ...draft,
+            teacher_id: '',
+            subject_ids: [],
+        });
     };
 
     return (
