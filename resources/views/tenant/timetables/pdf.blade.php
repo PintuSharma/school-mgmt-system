@@ -132,7 +132,10 @@
     @endphp
     <div class="page">
         <div class="header">
-            <div class="school">{{ $timetable['school_name'] }}</div>
+            <div class="school">{{ $printLanguage === 'hindi' ? ($timetable['school_name_hi'] ?: $timetable['school_name_en'] ?: $timetable['school_name']) : ($timetable['school_name_en'] ?: $timetable['school_name_hi'] ?: $timetable['school_name']) }}</div>
+            @if ($printLanguage === 'bilingual' && ! empty($timetable['school_name_hi']) && ! empty($timetable['school_name_en']))
+                <div class="school">{{ $timetable['school_name_hi'] }}</div>
+            @endif
             <div class="title">{{ $printLanguage === 'english' ? ($timetable['title_en'] ?: $timetable['title_hi'] ?: $timetable['title']) : ($timetable['title_hi'] ?: $timetable['title_en'] ?: $timetable['title']) }}</div>
             @if ($printLanguage === 'bilingual' && ! empty($timetable['title_hi']) && ! empty($timetable['title_en']))
                 <div class="subtitle">{{ $timetable['title_en'] }}</div>
@@ -161,6 +164,16 @@
                                 <div class="muted">{{ $period['time_range'] }}</div>
                             @endif
                         </th>
+                        @foreach ($timetable['intervals'] ?? [] as $interval)
+                            @if ((int) ($interval['after_period'] ?? 0) === (int) ($period['number'] ?? 0))
+                                <th style="background: #fef3c7; color: #92400e;">
+                                    <div>{{ $interval['label_en'] ?? $interval['label_hi'] ?? 'Lunch Break' }}</div>
+                                    @if (! empty($interval['start_time']) || ! empty($interval['end_time']))
+                                        <div class="muted">{{ $interval['start_time'] ?? '--:--' }} - {{ $interval['end_time'] ?? '--:--' }}</div>
+                                    @endif
+                                </th>
+                            @endif
+                        @endforeach
                     @endforeach
                 </tr>
             </thead>
@@ -222,15 +235,37 @@
                                     <span class="empty">-</span>
                                 @endforelse
                             </td>
+                            @foreach ($timetable['intervals'] ?? [] as $interval)
+                                @if ((int) ($interval['after_period'] ?? 0) === (int) ($cell['period_number'] ?? 0))
+                                    <td class="cell" style="background: #fffbeb; color: #92400e; font-weight: 700;">
+                                        {{ $interval['label_en'] ?? $interval['label_hi'] ?? 'Lunch Break' }}
+                                    </td>
+                                @endif
+                            @endforeach
                         @endforeach
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="{{ count($timetable['periods']) + 1 }}" style="text-align: center;">No entries saved.</td>
+                        <td colspan="{{ count($timetable['periods']) + count($timetable['intervals'] ?? []) + 1 }}" style="text-align: center;">No entries saved.</td>
                     </tr>
                 @endforelse
             </tbody>
         </table>
+
+        @if (! empty($timetable['intervals']))
+            <div style="margin-top: 6mm;">
+                <strong>Lunch break:</strong>
+                @foreach ($timetable['intervals'] as $interval)
+                    <span style="margin-left: 8px;">
+                        {{ $interval['label_en'] ?? $interval['label_hi'] ?? 'Interval' }}
+                        (after period {{ $interval['after_period'] ?? '' }})
+                        @if (! empty($interval['start_time']) || ! empty($interval['end_time']))
+                            {{ $interval['start_time'] ?? '--:--' }} - {{ $interval['end_time'] ?? '--:--' }}
+                        @endif
+                    </span>
+                @endforeach
+            </div>
+        @endif
 
         <div class="footer">Print-ready timetable</div>
     </div>

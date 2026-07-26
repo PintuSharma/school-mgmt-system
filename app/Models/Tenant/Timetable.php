@@ -13,10 +13,13 @@ class Timetable extends BaseModel
         'title',
         'title_en',
         'title_hi',
+        'school_name_en',
+        'school_name_hi',
         'language_mode',
         'academic_session',
         'days',
         'periods',
+        'intervals',
         'created_by',
         'updated_by',
     ];
@@ -24,6 +27,7 @@ class Timetable extends BaseModel
     protected $casts = [
         'days' => 'array',
         'periods' => 'array',
+        'intervals' => 'array',
     ];
 
     public function entries(): HasMany

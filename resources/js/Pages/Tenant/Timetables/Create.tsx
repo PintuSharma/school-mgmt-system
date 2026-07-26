@@ -29,6 +29,14 @@ type PeriodDraft = {
     end_time: string;
 };
 
+type IntervalDraft = {
+    after_period: string;
+    label_en: string;
+    label_hi: string;
+    start_time: string;
+    end_time: string;
+};
+
 type EntryDraft = {
     class_id: string;
     class_name: string;
@@ -46,12 +54,16 @@ type EntryDraft = {
 };
 
 type TimetableForm = {
+    timetable_id?: string;
     title_en: string;
     title_hi: string;
+    school_name_en: string;
+    school_name_hi: string;
     language_mode: string;
     academic_session: string;
     days: DayDraft[];
     periods: PeriodDraft[];
+    intervals: IntervalDraft[];
     entries: EntryDraft[];
 };
 
@@ -64,6 +76,16 @@ type Props = {
     submit_method?: 'post' | 'patch';
     index_url: string;
     is_editing?: boolean;
+    show_entries?: boolean;
+    classwise_mode?: boolean;
+    timetable_options?: {
+        id: number;
+        title: string;
+        academic_session: string | null;
+        days: DayDraft[];
+        periods: PeriodDraft[];
+        intervals?: IntervalDraft[];
+    }[];
 };
 
 const inputClassName =
@@ -100,12 +122,16 @@ export default function TimetableCreate({
     submit_method = 'post',
     index_url,
     is_editing = false,
+    show_entries = is_editing,
+    classwise_mode = false,
+    timetable_options = [],
 }: Props) {
     const gridEntries = React.useMemo(() => {
         if (initialForm.entries.length > 0) {
             return initialForm.entries;
         }
 
+        if (!show_entries) return [];
         return class_options.flatMap((classOption) =>
             initialForm.periods.map((period) => ({
                 ...blankEntry(
@@ -122,13 +148,27 @@ export default function TimetableCreate({
         initialForm.days,
         initialForm.entries,
         initialForm.periods,
+        show_entries,
     ]);
     const form = useForm<TimetableForm>({
         ...initialForm,
         entries: gridEntries,
     });
 
+    const selectTimetable = (id: string) => {
+        const selected = timetable_options.find((item) => String(item.id) === id);
+        form.setData((data) => ({
+            ...data,
+            timetable_id: id,
+            days: selected?.days ?? data.days,
+            periods: selected?.periods ?? data.periods,
+            intervals: selected?.intervals ?? data.intervals,
+            entries: [],
+        }));
+    };
+
     React.useEffect(() => {
+        if (!show_entries) return;
         const nextEntries = class_options.flatMap((classOption) =>
             form.data.periods.flatMap((period) => {
                 const cellEntries = form.data.entries.filter(
@@ -156,7 +196,7 @@ export default function TimetableCreate({
         if (nextEntries.length !== form.data.entries.length) {
             form.setData('entries', nextEntries);
         }
-    }, [class_options, form, form.data.days, form.data.periods]);
+    }, [class_options, form, form.data.days, form.data.periods, show_entries]);
 
     const updateDay = (
         dayIndex: number,
@@ -178,6 +218,18 @@ export default function TimetableCreate({
             'periods',
             form.data.periods.map((period, index) =>
                 index === periodIndex ? updater(period) : period,
+            ),
+        );
+    };
+
+    const updateInterval = (
+        intervalIndex: number,
+        updater: (interval: IntervalDraft) => IntervalDraft,
+    ) => {
+        form.setData(
+            'intervals',
+            form.data.intervals.map((interval, index) =>
+                index === intervalIndex ? updater(interval) : interval,
             ),
         );
     };
@@ -207,11 +259,13 @@ export default function TimetableCreate({
 
             <FormCard
                 title={
-                    is_editing
+                    classwise_mode
+                        ? 'Class-wise timetable entries'
+                        : is_editing
                         ? 'Edit school timetable'
                         : 'Generate school timetable'
                 }
-                description="Enter timetable details and period setup, then fill the class-by-period grid. After saving, the timetable is stored and ready to print."
+                description={classwise_mode ? 'Use the saved timetable grid. Classes are rows and periods are columns; assign weekdays, subjects, and teachers in each cell.' : 'Enter timetable details and period setup, then fill the class-by-period grid. After saving, the timetable is stored and ready to print.'}
             >
                 <form
                     className="space-y-6"
@@ -220,6 +274,16 @@ export default function TimetableCreate({
 
                         form.transform((data) => ({
                             ...data,
+                            ...(classwise_mode
+                                ? {
+                                      class_entries: data.entries.filter(
+                                          (entry) =>
+                                              entry.day_keys.length > 0 &&
+                                              !!entry.subject_id &&
+                                                  !!entry.teacher_id,
+                                      ),
+                                  }
+                                : {}),
                             entries: data.entries.flatMap((entry) =>
                                 !entry.day_keys.length ||
                                 (!entry.subject_id && !entry.teacher_id)
@@ -243,7 +307,28 @@ export default function TimetableCreate({
                         }
                     }}
                 >
-                    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                    {classwise_mode ? (
+                        <Field label="Select timetable" error={form.errors.timetable_id}>
+                            <select className={inputClassName} value={form.data.timetable_id ?? ''} onChange={(event) => selectTimetable(event.target.value)}>
+                                <option value="">Select the timetable to update</option>
+                                {timetable_options.map((option) => <option key={option.id} value={option.id}>{option.title}{option.academic_session ? ` (${option.academic_session})` : ''}</option>)}
+                            </select>
+                        </Field>
+                    ) : null}
+
+                    {!classwise_mode ? <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                        <Field
+                            label="School name (English)"
+                            error={form.errors.school_name_en}
+                        >
+                            <input className={inputClassName} value={form.data.school_name_en} onChange={(event) => form.setData('school_name_en', event.target.value)} />
+                        </Field>
+                        <Field
+                            label="School name (Hindi)"
+                            error={form.errors.school_name_hi}
+                        >
+                            <input className={inputClassName} value={form.data.school_name_hi} onChange={(event) => form.setData('school_name_hi', event.target.value)} />
+                        </Field>
                         <Field
                             label="Title (English)"
                             error={form.errors.title_en}
@@ -304,9 +389,9 @@ export default function TimetableCreate({
                                 }
                             />
                         </Field>
-                    </div>
+                    </div> : null}
 
-                    <section className="space-y-4 rounded-[24px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/35 p-5">
+                    {!classwise_mode ? <section className="space-y-4 rounded-[24px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/35 p-5">
                         <div className="flex items-center justify-between">
                             <div>
                                 <div className="text-lg font-semibold text-[var(--dashboard-heading)]">
@@ -442,9 +527,9 @@ export default function TimetableCreate({
                                 </div>
                             ))}
                         </div>
-                    </section>
+                    </section> : null}
 
-                    <section className="space-y-4 rounded-[24px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/35 p-5">
+                    {!classwise_mode ? <section className="space-y-4 rounded-[24px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/35 p-5">
                         <div className="flex items-center justify-between">
                             <div>
                                 <div className="text-lg font-semibold text-[var(--dashboard-heading)]">
@@ -636,9 +721,64 @@ export default function TimetableCreate({
                                 </div>
                             ))}
                         </div>
-                    </section>
+                    </section> : null}
 
-                    <section className="space-y-4 rounded-[24px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/35 p-5">
+                    {!classwise_mode ? <section className="space-y-4 rounded-[24px] border border-amber-200 bg-amber-50/60 p-5 dark:bg-amber-950/20">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <div className="text-lg font-semibold text-[var(--dashboard-heading)]">
+                                    Lunch break
+                                </div>
+                                <div className="text-sm text-[var(--dashboard-muted)]">
+                                    The lunch break is shown between period 4 and period 5 by default.
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                className="inline-flex items-center rounded-[14px] border border-amber-300 bg-white px-4 py-2 text-sm font-semibold text-amber-800"
+                                onClick={() =>
+                                    form.setData('intervals', [
+                                        ...form.data.intervals,
+                                        {
+                                            after_period: '4',
+                                            label_en: 'Lunch Break',
+                                            label_hi: 'दोपहर का भोजन',
+                                            start_time: '',
+                                            end_time: '',
+                                        },
+                                    ])
+                                }
+                            >
+                                <Plus className="mr-2 size-4" />
+                                Add lunch break
+                            </button>
+                        </div>
+                        <div className="grid gap-4 xl:grid-cols-2">
+                            {form.data.intervals.map((interval, intervalIndex) => (
+                                <div key={`interval-${intervalIndex}`} className="rounded-[18px] border border-amber-200 bg-white/80 p-4 dark:bg-white/5">
+                                    <div className="mb-3 flex items-center justify-between">
+                                        <div className="text-sm font-semibold text-[var(--dashboard-heading)]">Interval {intervalIndex + 1}</div>
+                                        <button type="button" className="inline-flex items-center text-xs font-semibold text-rose-600" onClick={() => form.setData('intervals', form.data.intervals.filter((_, index) => index !== intervalIndex))}>
+                                            <Trash2 className="mr-1 size-3.5" /> Remove
+                                        </button>
+                                    </div>
+                                    <div className="grid gap-3 md:grid-cols-2">
+                                        <Field label="After period">
+                                            <select className={inputClassName} value={interval.after_period} onChange={(event) => updateInterval(intervalIndex, (item) => ({ ...item, after_period: event.target.value }))}>
+                                                {form.data.periods.map((period) => <option key={period.number} value={period.number}>{period.label_en || `Period ${period.number}`}</option>)}
+                                            </select>
+                                        </Field>
+                                        <Field label="English label"><input className={inputClassName} value={interval.label_en} onChange={(event) => updateInterval(intervalIndex, (item) => ({ ...item, label_en: event.target.value }))} /></Field>
+                                        <Field label="Hindi label"><input className={inputClassName} value={interval.label_hi} onChange={(event) => updateInterval(intervalIndex, (item) => ({ ...item, label_hi: event.target.value }))} /></Field>
+                                        <Field label="Start time"><input className={inputClassName} type="time" value={interval.start_time} onChange={(event) => updateInterval(intervalIndex, (item) => ({ ...item, start_time: event.target.value }))} /></Field>
+                                        <Field label="End time"><input className={inputClassName} type="time" value={interval.end_time} onChange={(event) => updateInterval(intervalIndex, (item) => ({ ...item, end_time: event.target.value }))} /></Field>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </section> : null}
+
+                    {show_entries && (!classwise_mode || form.data.timetable_id) ? <section className="space-y-4 rounded-[24px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/35 p-5">
                         <div className="flex items-center justify-between">
                             <div>
                                 <div className="text-lg font-semibold text-[var(--dashboard-heading)]">
@@ -972,7 +1112,7 @@ export default function TimetableCreate({
                                 </div>
                             )}
                         </div>
-                    </section>
+                    </section> : null}
 
                     <div className="flex flex-wrap gap-3">
                         <button
@@ -980,9 +1120,11 @@ export default function TimetableCreate({
                             disabled={form.processing}
                             className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                            {is_editing
-                                ? 'Update timetable'
-                                : 'Generate timetable'}
+                            {classwise_mode
+                                ? 'Save classwise entries'
+                                : is_editing
+                                ? 'Update timetable card'
+                                : 'Generate school timetable card'}
                         </button>
                         <Link
                             href={index_url}
@@ -1018,5 +1160,5 @@ function Field({
 }
 
 TimetableCreate.layout = (page: React.ReactNode) => (
-    <TenantLayout title="Generate Timetable">{page}</TenantLayout>
+    <TenantLayout title="Generate School Timetable Card">{page}</TenantLayout>
 );

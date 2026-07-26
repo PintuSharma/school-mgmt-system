@@ -40,10 +40,12 @@ class TimetableController extends Controller
                 'language_mode' => $timetable->language_mode,
                 'days_count' => count($timetable->days ?? []),
                 'periods_count' => count($timetable->periods ?? []),
+                'intervals' => $timetable->intervals ?? [],
                 'entries_count' => $timetable->entries_count,
                 'updated_at' => $timetable->updated_at?->format('d M Y'),
                 'show_url' => route('tenant.timetables.show', $timetable),
                 'edit_url' => $canManage ? route('tenant.timetables.edit', $timetable) : null,
+                'delete_url' => $canManage ? route('tenant.timetables.destroy', $timetable) : null,
                 'pdf_url' => route('tenant.timetables.pdf', $timetable),
             ]);
 
@@ -65,7 +67,46 @@ class TimetableController extends Controller
             'teacher_options' => $this->teacherOptions(),
             'submit_url' => route('tenant.timetables.store'),
             'index_url' => route('tenant.timetables.index'),
+            'show_entries' => false,
         ]);
+    }
+
+    public function classwiseIndex(Request $request): Response
+    {
+        $timetables = Timetable::query()->whereHas('entries', fn ($query) => $query->whereNotNull('class_id'))
+            ->withCount(['entries' => fn ($query) => $query->whereNotNull('class_id')])->latest('updated_at')->paginate(12)
+            ->through(fn (Timetable $timetable) => [
+                'id' => $timetable->id, 'title' => $this->displayText($timetable->title_en, $timetable->title_hi, $timetable->title),
+                'academic_session' => $timetable->academic_session, 'entries_count' => $timetable->entries_count,
+                'updated_at' => $timetable->updated_at?->format('d M Y'), 'show_url' => route('tenant.timetables.show', $timetable),
+                'pdf_url' => route('tenant.timetables.pdf', ['timetable' => $timetable, 'type' => 'class']),
+            ]);
+        return Inertia::render('Tenant/ClasswiseTimetableEntries/Index', ['timetables' => $timetables, 'can_manage' => $this->canManage($request), 'routes' => [
+            'create' => $this->canManage($request) ? route('tenant.classwise-timetable-entries.create') : null,
+            'timetables' => route('tenant.timetables.index'), 'teacher' => route('tenant.teacher-timetable-entries.index'),
+        ]]);
+    }
+
+    public function classwiseCreate(): Response
+    {
+        $timetableOptions = Timetable::query()->latest('updated_at')->get()->map(fn (Timetable $timetable) => [
+            'id' => $timetable->id, 'title' => $this->displayText($timetable->title_en, $timetable->title_hi, $timetable->title),
+            'academic_session' => $timetable->academic_session, 'days' => $timetable->days ?? [], 'periods' => $timetable->periods ?? [], 'intervals' => $timetable->intervals ?: $this->defaultIntervals(),
+        ])->values()->all();
+        return Inertia::render('Tenant/ClasswiseTimetableEntries/Create', [
+            'form' => [...$this->blankForm(), 'timetable_id' => '', 'entries' => []], 'timetable_options' => $timetableOptions,
+            'class_options' => $this->classOptions(), 'subject_options' => $this->subjectOptions(), 'teacher_options' => $this->teacherOptions(),
+            'submit_url' => route('tenant.classwise-timetable-entries.store'), 'index_url' => route('tenant.classwise-timetable-entries.index'),
+        ]);
+    }
+
+    public function classwiseStore(Request $request): RedirectResponse
+    {
+        $timetableId = $request->validate(['timetable_id' => ['required', 'integer', 'exists:tenant.timetables,id']])['timetable_id'];
+        $timetable = Timetable::query()->findOrFail($timetableId);
+        $entries = collect($request->input('class_entries', []))->flatMap(fn (array $entry) => collect($entry['day_keys'] ?? [])->map(fn (string $dayKey) => [...$entry, 'day_key' => $dayKey]))->values()->all();
+        $request->merge(['title_en' => $timetable->title_en ?: $timetable->title ?: 'School Time Table', 'title_hi' => $timetable->title_hi, 'school_name_en' => $timetable->school_name_en ?: $this->tenantName(), 'school_name_hi' => $timetable->school_name_hi, 'language_mode' => $timetable->language_mode ?: 'bilingual', 'academic_session' => $timetable->academic_session, 'days' => $timetable->days, 'periods' => $timetable->periods, 'intervals' => $timetable->intervals ?? [], 'entries' => $entries]);
+        return $this->saveTimetable($request, $timetable, false);
     }
 
     public function teacherIndex(Request $request): Response
@@ -156,10 +197,13 @@ class TimetableController extends Controller
         $request->merge([
             'title_en' => $timetable->title_en ?: $timetable->title ?: 'School Time Table',
             'title_hi' => $timetable->title_hi,
+            'school_name_en' => $timetable->school_name_en ?: $this->tenantName(),
+            'school_name_hi' => $timetable->school_name_hi,
             'language_mode' => $timetable->language_mode ?: 'bilingual',
             'academic_session' => $timetable->academic_session,
             'days' => $timetable->days,
             'periods' => $timetable->periods,
+            'intervals' => $timetable->intervals ?? [],
             'entries' => $entries,
         ]);
 
@@ -179,6 +223,7 @@ class TimetableController extends Controller
             'submit_method' => 'patch',
             'index_url' => route('tenant.timetables.show', $timetable),
             'is_editing' => true,
+            'show_entries' => false,
         ]);
     }
 
@@ -192,11 +237,21 @@ class TimetableController extends Controller
         return $this->saveTimetable($request, $timetable);
     }
 
+    public function destroy(Timetable $timetable): RedirectResponse
+    {
+        $timetable->delete();
+
+        return Redirect::route('tenant.timetables.index')
+            ->with('success', 'Timetable deleted successfully.');
+    }
+
     private function saveTimetable(Request $request, ?Timetable $existing = null, bool $replaceEntries = true): RedirectResponse
     {
         $validated = $request->validate([
             'title_en' => ['required', 'string', 'max:255'],
             'title_hi' => ['nullable', 'string', 'max:255'],
+            'school_name_en' => ['required', 'string', 'max:255'],
+            'school_name_hi' => ['nullable', 'string', 'max:255'],
             'language_mode' => ['required', Rule::in(['english', 'hindi', 'bilingual'])],
             'academic_session' => ['nullable', 'string', 'max:100'],
             'days' => ['required', 'array', 'min:1'],
@@ -209,7 +264,13 @@ class TimetableController extends Controller
             'periods.*.label_hi' => ['nullable', 'string', 'max:100'],
             'periods.*.start_time' => ['nullable', 'date_format:H:i'],
             'periods.*.end_time' => ['nullable', 'date_format:H:i'],
-            'entries' => ['required', 'array', 'min:1'],
+            'intervals' => ['nullable', 'array'],
+            'intervals.*.after_period' => ['required', 'integer', 'min:1', 'max:20'],
+            'intervals.*.label_en' => ['required', 'string', 'max:100'],
+            'intervals.*.label_hi' => ['nullable', 'string', 'max:100'],
+            'intervals.*.start_time' => ['nullable', 'date_format:H:i'],
+            'intervals.*.end_time' => ['nullable', 'date_format:H:i'],
+            'entries' => ['sometimes', 'array'],
             'entries.*.class_id' => ['required', 'integer', 'exists:tenant.classes,id'],
             'entries.*.day_key' => ['required', 'string', 'max:50'],
             'entries.*.period_number' => ['required', 'integer', 'min:1', 'max:20'],
@@ -222,6 +283,11 @@ class TimetableController extends Controller
             'entries.*.notes_en' => ['nullable', 'string'],
             'entries.*.notes_hi' => ['nullable', 'string'],
         ]);
+
+        // The create form may intentionally submit no entries yet. When the
+        // request is encoded as form data, an empty array can be omitted
+        // entirely, so normalize the validated payload before processing it.
+        $validated['entries'] ??= [];
 
         $days = collect($validated['days'])
             ->map(fn (array $day) => [
@@ -239,6 +305,16 @@ class TimetableController extends Controller
                 'end_time' => $this->nullableTrim($period['end_time'] ?? null),
             ])
             ->sortBy('number')
+            ->values();
+        $intervals = collect($validated['intervals'] ?? [])
+            ->map(fn (array $interval) => [
+                'after_period' => (int) $interval['after_period'],
+                'label_en' => trim($interval['label_en']),
+                'label_hi' => $this->nullableTrim($interval['label_hi'] ?? null),
+                'start_time' => $this->nullableTrim($interval['start_time'] ?? null),
+                'end_time' => $this->nullableTrim($interval['end_time'] ?? null),
+            ])
+            ->sortBy('after_period')
             ->values();
 
         $dayMap = $days->keyBy('key');
@@ -300,7 +376,7 @@ class TimetableController extends Controller
             $combinations[] = $combinationKey;
         }
 
-        $timetable = DB::transaction(function () use ($validated, $request, $days, $periods, $dayMap, $periodMap, $classes, $subjects, $teachers, $existing, $replaceEntries): Timetable {
+        $timetable = DB::transaction(function () use ($validated, $request, $days, $periods, $intervals, $dayMap, $periodMap, $classes, $subjects, $teachers, $existing, $replaceEntries): Timetable {
             $userId = $request->user('tenant')?->id;
             $languageMode = $validated['language_mode'];
 
@@ -308,10 +384,13 @@ class TimetableController extends Controller
                 'title' => $this->primaryCopy($validated['title_en'], $validated['title_hi'] ?? null, $languageMode),
                 'title_en' => trim($validated['title_en']),
                 'title_hi' => $this->nullableTrim($validated['title_hi'] ?? null),
+                'school_name_en' => trim($validated['school_name_en']),
+                'school_name_hi' => $this->nullableTrim($validated['school_name_hi'] ?? null),
                 'language_mode' => $languageMode,
                 'academic_session' => $this->nullableTrim($validated['academic_session'] ?? null),
                 'days' => $days->all(),
                 'periods' => $periods->all(),
+                'intervals' => $intervals->all(),
                 'updated_by' => $userId,
             ];
 
@@ -488,6 +567,8 @@ class TimetableController extends Controller
         return [
             'title_en' => (string) ($timetable->title_en ?? ''),
             'title_hi' => (string) ($timetable->title_hi ?? ''),
+            'school_name_en' => (string) ($timetable->school_name_en ?? $this->tenantName()),
+            'school_name_hi' => (string) ($timetable->school_name_hi ?? ''),
             'language_mode' => $timetable->language_mode,
             'academic_session' => (string) ($timetable->academic_session ?? ''),
             'days' => $days->map(fn (array $day) => [
@@ -502,6 +583,13 @@ class TimetableController extends Controller
                 'start_time' => (string) ($period['start_time'] ?? ''),
                 'end_time' => (string) ($period['end_time'] ?? ''),
             ])->values()->all(),
+            'intervals' => collect($timetable->intervals ?: $this->defaultIntervals())->map(fn (array $interval) => [
+                'after_period' => (string) ($interval['after_period'] ?? ''),
+                'label_en' => (string) ($interval['label_en'] ?? ''),
+                'label_hi' => (string) ($interval['label_hi'] ?? ''),
+                'start_time' => (string) ($interval['start_time'] ?? ''),
+                'end_time' => (string) ($interval['end_time'] ?? ''),
+            ])->values()->all(),
             'entries' => $entries,
         ];
     }
@@ -511,6 +599,8 @@ class TimetableController extends Controller
         return [
             'title_en' => 'School Time Table',
             'title_hi' => 'विद्यालय समय सारणी',
+            'school_name_en' => $this->tenantName(),
+            'school_name_hi' => '',
             'language_mode' => 'bilingual',
             'academic_session' => now()->format('Y').'-'.now()->addYear()->format('y'),
             'days' => [
@@ -528,6 +618,13 @@ class TimetableController extends Controller
                 'start_time' => '',
                 'end_time' => '',
             ])->all(),
+            'intervals' => [[
+                'after_period' => '4',
+                'label_en' => 'Lunch Break',
+                'label_hi' => 'दोपहर का भोजन',
+                'start_time' => '',
+                'end_time' => '',
+            ]],
             'entries' => [],
         ];
     }
@@ -730,15 +827,26 @@ class TimetableController extends Controller
             'title' => $this->displayText($timetable->title_en, $timetable->title_hi, $timetable->title),
             'title_en' => $timetable->title_en,
             'title_hi' => $timetable->title_hi,
+            'school_name_en' => $timetable->school_name_en ?: $this->tenantName(),
+            'school_name_hi' => $timetable->school_name_hi,
             'language_mode' => $timetable->language_mode,
             'academic_session' => $timetable->academic_session,
-            'school_name' => $tenantData['name'] ?? (is_object($tenant) ? ($tenant->id ?? null) : null) ?? config('app.name'),
+            'school_name' => $timetable->school_name_en ?: ($tenantData['name'] ?? (is_object($tenant) ? ($tenant->id ?? null) : null) ?? config('app.name')),
+            'school_name_en' => $timetable->school_name_en ?: ($tenantData['name'] ?? config('app.name')),
+            'school_name_hi' => $timetable->school_name_hi,
             'periods' => $periods->map(fn (array $period) => [
                 'number' => (int) $period['number'],
                 'label_en' => $period['label_en'],
                 'label_hi' => $period['label_hi'] ?? null,
                 'time_range' => trim(implode(' - ', array_filter([$period['start_time'] ?? null, $period['end_time'] ?? null]))) ?: null,
             ])->all(),
+            'intervals' => collect($timetable->intervals ?: $this->defaultIntervals())->map(fn (array $interval) => [
+                'after_period' => (int) ($interval['after_period'] ?? 0),
+                'label_en' => $interval['label_en'] ?? null,
+                'label_hi' => $interval['label_hi'] ?? null,
+                'start_time' => $interval['start_time'] ?? null,
+                'end_time' => $interval['end_time'] ?? null,
+            ])->values()->all(),
             'day_tables' => $dayTables,
             'class_rows' => $classRows,
             'teacher_rows' => $teacherRows,
@@ -861,5 +969,21 @@ class TimetableController extends Controller
 
         return $user->can('tenant.timetables.manage')
             || (method_exists($user, 'hasRole') && $user->hasRole('admin'));
+    }
+
+    protected function tenantName(): string
+    {
+        return (string) (tenant()?->displayName() ?? config('app.name'));
+    }
+
+    protected function defaultIntervals(): array
+    {
+        return [[
+            'after_period' => '4',
+            'label_en' => 'Lunch Break',
+            'label_hi' => 'दोपहर का भोजन',
+            'start_time' => '',
+            'end_time' => '',
+        ]];
     }
 }

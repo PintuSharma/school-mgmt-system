@@ -190,10 +190,17 @@ const navLinks = [
         children: [
             {
                 href: '/timetables',
-                label: 'Class-wise Timetables',
+                label: 'Timetables Listing',
                 icon: CalendarRange,
                 permissions: ['tenant.timetables.view'],
                 exact: true,
+            },
+            {
+                href: '/classwise-timetable-entries',
+                label: 'Class-wise Entries',
+                icon: BookOpenCheck,
+                permissions: ['tenant.timetables.view'],
+                feature: 'timetable-generator',
             },
             {
                 href: '/teacher-timetable-entries',

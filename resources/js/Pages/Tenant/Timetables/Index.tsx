@@ -1,5 +1,5 @@
-import { Link } from '@inertiajs/react';
-import { CalendarRange, Download, Edit3, Eye, Plus } from 'lucide-react';
+import { Link, router } from '@inertiajs/react';
+import { CalendarRange, Download, Edit3, Eye, Plus, Trash2 } from 'lucide-react';
 import React from 'react';
 import { DashboardSection, MetricCard } from '@/Components/DashboardPrimitives';
 import DataTable from '@/Components/DataTable';
@@ -16,6 +16,7 @@ type TimetableRow = {
     updated_at: string | null;
     show_url: string;
     edit_url: string | null;
+    delete_url: string | null;
     pdf_url: string;
 };
 
@@ -44,8 +45,8 @@ export default function TimetableIndex({
     return (
         <div className="space-y-6">
             <DashboardSection
-                title="Timetable Generator"
-                subtitle="Build class-wise school timetables with periods, subjects, teachers, weekdays, academic session, and a printable multilingual layout."
+                title="Timetables Listing"
+                subtitle="View saved school timetable cards and open printable class-wise or teacher-wise layouts."
                 action={
                     can_manage && routes.create ? (
                         <Link
@@ -132,6 +133,20 @@ export default function TimetableIndex({
                                             <Edit3 className="mr-1 size-3.5" />
                                             Edit
                                         </Link>
+                                    ) : null}
+                                    {can_manage && row.delete_url ? (
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                if (window.confirm('Delete this timetable and all its entries?')) {
+                                                    router.delete(row.delete_url!);
+                                                }
+                                            }}
+                                            className="inline-flex items-center rounded-[12px] border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700"
+                                        >
+                                            <Trash2 className="mr-1 size-3.5" />
+                                            Delete
+                                        </button>
                                     ) : null}
                                     <a
                                         href={row.pdf_url}

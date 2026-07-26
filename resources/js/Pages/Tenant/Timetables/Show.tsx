@@ -9,6 +9,13 @@ type Period = {
     label_hi: string | null;
     time_range: string | null;
 };
+type Interval = {
+    after_period: number;
+    label_en: string;
+    label_hi: string | null;
+    start_time: string | null;
+    end_time: string | null;
+};
 
 type Cell = {
     period_number: number;
@@ -38,9 +45,12 @@ type Timetable = {
     title_en: string | null;
     title_hi: string | null;
     school_name: string | null;
+    school_name_en: string | null;
+    school_name_hi: string | null;
     academic_session: string | null;
     language_mode: string;
     periods: Period[];
+    intervals: Interval[];
     day_tables: DayTable[];
     created_at: string | null;
 };
@@ -162,7 +172,10 @@ export default function TimetableShow({
                         </div>
                     ) : null}
                     <div className="mt-3 flex flex-wrap items-center justify-center gap-3 text-sm text-[var(--dashboard-muted)]">
-                        <span>{timetable.school_name}</span>
+                        <span>{timetable.school_name_en || timetable.school_name}</span>
+                        {timetable.language_mode === 'bilingual' && timetable.school_name_hi ? (
+                            <span>{timetable.school_name_hi}</span>
+                        ) : null}
                         {timetable.academic_session ? (
                             <span>Session {timetable.academic_session}</span>
                         ) : null}
@@ -172,6 +185,22 @@ export default function TimetableShow({
                     </div>
                 </div>
             </section>
+
+            {timetable.intervals?.length ? (
+                <section className="rounded-[24px] border border-amber-200 bg-amber-50/70 p-5 dark:bg-amber-950/20">
+                    <div className="text-sm font-bold text-amber-900 dark:text-amber-100">Lunch break</div>
+                    <div className="mt-3 flex flex-wrap gap-3">
+                        {timetable.intervals.map((interval, index) => (
+                            <div key={`interval-${index}`} className="rounded-[14px] border border-amber-200 bg-white/80 px-4 py-3 text-sm dark:bg-white/5">
+                                <span className="font-semibold">{interval.label_hi || interval.label_en}</span>
+                                {timetable.language_mode === 'bilingual' && interval.label_hi ? <span className="ml-2 text-[var(--dashboard-muted)]">({interval.label_en})</span> : null}
+                                <span className="ml-3 text-amber-700">After period {interval.after_period}</span>
+                                {interval.start_time || interval.end_time ? <span className="ml-3 font-semibold text-sky-700">{interval.start_time || '--:--'} - {interval.end_time || '--:--'}</span> : null}
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            ) : null}
 
             <div className="space-y-6">
                 {timetable.day_tables.map((day) => (
@@ -199,27 +228,19 @@ export default function TimetableShow({
                                             Class
                                         </th>
                                         {timetable.periods.map((period) => (
-                                            <th
-                                                key={`${day.key}-period-${period.number}`}
-                                                className="min-w-[150px] border-r border-b border-[var(--dashboard-line)] px-3 py-3 text-center text-xs font-bold tracking-[0.16em] text-[var(--dashboard-muted)] uppercase last:border-r-0"
-                                            >
-                                                <div>
-                                                    {period.label_hi ||
-                                                        period.label_en}
-                                                </div>
-                                                {timetable.language_mode ===
-                                                    'bilingual' &&
-                                                period.label_hi ? (
-                                                    <div className="mt-1 text-[10px] font-medium tracking-normal text-[var(--dashboard-muted)] normal-case">
-                                                        {period.label_en}
-                                                    </div>
-                                                ) : null}
-                                                {period.time_range ? (
-                                                    <div className="mt-1 text-[10px] font-medium tracking-normal text-sky-700 normal-case">
-                                                        {period.time_range}
-                                                    </div>
-                                                ) : null}
-                                            </th>
+                                            <React.Fragment key={`${day.key}-period-${period.number}`}>
+                                                <th className="min-w-[150px] border-r border-b border-[var(--dashboard-line)] px-3 py-3 text-center text-xs font-bold tracking-[0.16em] text-[var(--dashboard-muted)] uppercase">
+                                                    <div>{period.label_hi || period.label_en}</div>
+                                                    {timetable.language_mode === 'bilingual' && period.label_hi ? <div className="mt-1 text-[10px] font-medium tracking-normal text-[var(--dashboard-muted)] normal-case">{period.label_en}</div> : null}
+                                                    {period.time_range ? <div className="mt-1 text-[10px] font-medium tracking-normal text-sky-700 normal-case">{period.time_range}</div> : null}
+                                                </th>
+                                                {timetable.intervals.filter((interval) => interval.after_period === period.number).map((interval, index) => (
+                                                    <th key={`${day.key}-lunch-${period.number}-${index}`} className="min-w-[90px] border-r border-b border-amber-300 bg-amber-100 px-2 py-3 text-center text-[10px] font-bold text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+                                                        <div>{interval.label_hi || interval.label_en}</div>
+                                                        {interval.start_time || interval.end_time ? <div className="mt-1 font-medium">{interval.start_time || '--:--'} - {interval.end_time || '--:--'}</div> : null}
+                                                    </th>
+                                                ))}
+                                            </React.Fragment>
                                         ))}
                                     </tr>
                                 </thead>
@@ -228,7 +249,7 @@ export default function TimetableShow({
                                         <tr>
                                             <td
                                                 colSpan={
-                                                    timetable.periods.length + 1
+                                                    timetable.periods.length + timetable.intervals.length + 1
                                                 }
                                                 className="px-4 py-10 text-center text-sm text-[var(--dashboard-muted)]"
                                             >
@@ -254,12 +275,9 @@ export default function TimetableShow({
                                                         </div>
                                                     ) : null}
                                                 </td>
-                                                {row.cells.map(
-                                                    (cell, cellIndex) => (
-                                                        <td
-                                                            key={`${day.key}-row-${rowIndex}-cell-${cellIndex}`}
-                                                            className="border-r border-b border-[var(--dashboard-line)] px-3 py-3 text-center last:border-r-0"
-                                                        >
+                                                {row.cells.map((cell, cellIndex) => (
+                                                    <React.Fragment key={`${day.key}-row-${rowIndex}-cell-${cellIndex}`}>
+                                                        <td className="border-r border-b border-[var(--dashboard-line)] px-3 py-3 text-center">
                                                             {cell.has_entry ? (
                                                                 <div className="space-y-2">
                                                                     <div className="text-sm font-semibold whitespace-pre-line text-[var(--dashboard-heading)]">
@@ -296,8 +314,13 @@ export default function TimetableShow({
                                                                 </span>
                                                             )}
                                                         </td>
-                                                    ),
-                                                )}
+                                                        {timetable.intervals.filter((interval) => interval.after_period === cell.period_number).map((interval, index) => (
+                                                            <td key={`${day.key}-row-${rowIndex}-lunch-${cellIndex}-${index}`} className="border-r border-b border-amber-200 bg-amber-50 px-2 py-3 text-center text-[10px] font-semibold text-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
+                                                                {interval.label_hi || interval.label_en}
+                                                            </td>
+                                                        ))}
+                                                    </React.Fragment>
+                                                ))}
                                             </tr>
                                         ))
                                     )}
