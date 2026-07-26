@@ -127,12 +127,12 @@ class DemoTenantSeeder extends Seeder
                 TenantBlogSeeder::class,
                 TenantFacilitySeeder::class,
                 TenantDemoGallerySeeder::class,
-                TenantDemoExamDatesheetSeeder::class,
+                // TenantDemoExamDatesheetSeeder::class, // creates class-specific subjects
                 TenantDemoEContentSeeder::class,
                 // TenantDemoMarksEntrySeeder::class,
                 // TenantDemoStudentAccountSeeder::class,
-                TenantDemoQuestionPaperSeeder::class,
-                TenantDemoTimetableSeeder::class,
+                // TenantDemoQuestionPaperSeeder::class, // creates a class-specific subject
+                // TenantDemoTimetableSeeder::class,
                 TenantDemoOfficialLetterSeeder::class,
             ]);
         });

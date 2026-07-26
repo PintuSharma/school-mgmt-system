@@ -5,48 +5,63 @@ namespace Database\Seeders;
 use App\Models\Tenant\SchoolClass;
 use App\Models\Tenant\Subject;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class TenantSubjectSeeder extends Seeder
 {
     public function run(): void
     {
-        $classes = SchoolClass::query()
-            ->get()
-            ->groupBy(fn (SchoolClass $class): string => (string) ($class->name_en ?? $class->name));
+        DB::transaction(function (): void {
+            $classIdsByName = SchoolClass::query()
+                ->get()
+                ->groupBy(fn (SchoolClass $class): string => (string) ($class->name_en ?: $class->name))
+                ->map(fn ($classes) => $classes->pluck('id')->all());
 
-        foreach ($this->subjectCatalog() as $subjectData) {
-            $subject = Subject::query()->updateOrCreate(
-                [
-                    'class_id' => null,
-                    'name_en' => $subjectData['name_en'],
-                    'stream' => $subjectData['stream'],
-                ],
-                [
-                    'name' => $subjectData['name_en'],
-                    'name_hi' => $subjectData['name_hi'],
-                    'code' => $subjectData['code'],
-                    'code_en' => $subjectData['code'],
-                    'code_hi' => $subjectData['code_hi'],
-                    'credits' => 3,
-                    'stream' => $subjectData['stream'],
-                    'pattern_name' => $subjectData['pattern_name_en'],
-                    'pattern_name_en' => $subjectData['pattern_name_en'],
-                    'pattern_name_hi' => $subjectData['pattern_name_hi'],
-                    'subject_type' => $subjectData['subject_type'],
-                    'max_marks' => 100,
-                    'pass_marks' => 33,
-                    'sort_order' => $subjectData['sort_order'],
-                    'is_active' => true,
-                ],
-            );
+            foreach ($this->subjectCatalog() as $subjectData) {
+                $subject = Subject::query()->updateOrCreate(
+                    [
+                        'name_en' => $subjectData['name_en'],
+                        'stream' => $subjectData['stream'],
+                    ],
+                    [
+                        'name' => $subjectData['name_en'],
+                        'name_hi' => $subjectData['name_hi'],
+                        'code' => $subjectData['code'],
+                        'code_en' => $subjectData['code'],
+                        'code_hi' => $subjectData['code_hi'],
+                        'credits' => 3,
+                        'class_id' => null,
+                        'stream' => $subjectData['stream'],
+                        'pattern_name' => $subjectData['pattern_name_en'],
+                        'pattern_name_en' => $subjectData['pattern_name_en'],
+                        'pattern_name_hi' => $subjectData['pattern_name_hi'],
+                        'subject_type' => $subjectData['subject_type'],
+                        'max_marks' => 100,
+                        'pass_marks' => 33,
+                        'sort_order' => $subjectData['sort_order'],
+                        'is_active' => true,
+                    ],
+                );
 
-            $classIds = collect($subjectData['classes'])
-                ->flatMap(fn (string $className): array => $classes->get($className, collect())->pluck('id')->all())
-                ->values()
-                ->all();
+                // Keep one catalog subject per name/stream. Old class-specific
+                // subject rows are replaced by class_subject assignments below.
+                Subject::query()
+                    ->where('name_en', $subjectData['name_en'])
+                    ->where('stream', $subjectData['stream'])
+                    ->whereKeyNot($subject->id)
+                    ->delete();
 
-            $subject->classes()->syncWithoutDetaching($classIds);
-        }
+                $classIds = collect($subjectData['classes'])
+                    ->flatMap(fn (string $className): array => $classIdsByName->get($className, []))
+                    ->unique()
+                    ->values()
+                    ->all();
+
+                // sync() writes the actual class_subject pivot and removes
+                // stale assignments, while remaining safe to run repeatedly.
+                $subject->classes()->sync($classIds);
+            }
+        });
     }
 
     /**
@@ -62,21 +77,28 @@ class TenantSubjectSeeder extends Seeder
             $this->subject('Science', 'विज्ञान', 'SCI', 'विज्ञा', 50, range(6, 10)),
             $this->subject('Social Science', 'सामाजिक विज्ञान', 'SST', 'सास', 60, range(6, 10)),
             $this->subject('Sanskrit', 'संस्कृत', 'SAN', 'सं', 70, range(6, 10), null, null, 'optional'),
-            $this->subject('Sindhi', 'सिंधी', 'SIN', 'सिं', 71, range(6, 10), null, null, 'optional'),
-            $this->subject('Gujarati', 'गुजराती', 'GUJ', 'गुज', 72, range(6, 10), null, null, 'optional'),
-            $this->subject('Punjabi', 'पंजाबी', 'PUN', 'पं', 73, range(6, 10), null, null, 'optional'),
+            $this->subject('Urdu', 'उर्दू', 'URD', 'उर्दू', 71, range(6, 10), null, null, 'optional'),
+            $this->subject('Sindhi', 'सिंधी', 'SIN', 'सिं', 72, range(6, 10), null, null, 'optional'),
+            $this->subject('Gujarati', 'गुजराती', 'GUJ', 'गुज', 73, range(6, 10), null, null, 'optional'),
+            $this->subject('Punjabi', 'पंजाबी', 'PUN', 'पं', 74, range(6, 10), null, null, 'optional'),
 
-            $this->subject('Vocational Education', 'व्यावसायिक शिक्षा', 'VOC', 'व्याव', 80, range(1, 5)),
-            $this->subject('Life Skills', 'जीवन कौशल', 'LIFE', 'जीवन', 81, range(1, 5)),
-            $this->subject('Computer', 'कंप्यूटर', 'COM', 'कंप्यू', 82, range(1, 5)),
-            $this->subject('Oral Reading Fluency', 'मौखिक पठन प्रवाह', 'ORF', 'मौपप्र', 83, range(1, 5)),
-            $this->subject('Reading / Homework', 'वाचन / गृह कार्य', 'RH', 'वागृका', 84, range(1, 5)),
-            $this->subject('Work Experience', 'कार्यानुभव', 'WE', 'कार्या', 85, range(1, 5)),
-            $this->subject('Art Education', 'कला शिक्षा', 'ART', 'कलाशि', 86, range(1, 5)),
-            $this->subject('Physical Education', 'शारीरिक शिक्षा', 'PE', 'शाशि', 87, range(1, 5)),
+            // These remain available in the catalog but are not assigned by
+            // this curriculum unless they appear in the class mapping below.
+            $this->subject('Vocational Education', 'व्यावसायिक शिक्षा', 'VOC', 'व्याव', 80, []),
+            $this->subject('Life Skills', 'जीवन कौशल', 'LIFE', 'जीवन', 81, []),
+            $this->subject('Computer', 'कंप्यूटर', 'COM', 'कंप्यू', 82, []),
+            $this->subject('Oral Reading Fluency', 'मौखिक पठन प्रवाह', 'ORF', 'मौपप्र', 83, []),
+            $this->subject('Reading / Homework', 'वाचन / गृह कार्य', 'RH', 'वागृका', 84, []),
+            $this->subject('Work Experience', 'कार्यानुभव', 'WE', 'कार्या', 85, [1, 2, 3, 4, 5, 9, 10]),
+            $this->subject('Art Education', 'कला शिक्षा', 'ART', 'कलाशि', 86, range(1, 8)),
+            $this->subject('Physical Education', 'शारीरिक शिक्षा', 'PE', 'शाशि', 87, range(6, 8)),
+            $this->subject('Health and Physical Education', 'स्वास्थ्य एवं शारीरिक शिक्षा', 'HPE', 'स्वाशाशि', 88, [9, 10]),
+            $this->subject('Information Technology', 'सूचना प्रौद्योगिकी', 'IT', 'सू.प्रौ.', 89, [9, 10], null, null, 'optional'),
+            $this->subject('Rajasthan Studies', 'राजस्थान अध्ययन', 'RAJ', 'राजस्था', 90, []),
 
             $this->subject('Compulsory Hindi', 'हिंदी अनिवार्य', 'HIN-C', 'हिं-अ', 10, [11, 12], 'all', 'Compulsory', 'compulsory'),
             $this->subject('Compulsory English', 'अंग्रेजी अनिवार्य', 'ENG-C', 'अं-अ', 20, [11, 12], 'all', 'Compulsory', 'compulsory'),
+            $this->subject('Golden India After Independence', 'आजादी के बाद स्वर्णिम भारत', 'GIAI', 'स्वभा', 91, [], 'all', 'Compulsory', 'compulsory'),
 
             $this->subject('Physics', 'भौतिक विज्ञान', 'PHY', 'भौति', 30, [11, 12], 'science', 'Science', 'compulsory'),
             $this->subject('Chemistry', 'रसायन विज्ञान', 'CHE', 'रसा', 40, [11, 12], 'science', 'Science', 'compulsory'),

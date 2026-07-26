@@ -658,6 +658,10 @@ class TimetableController extends Controller
                 'label_en' => $subject->name_en ?? $subject->name,
                 'label_hi' => $subject->name_hi,
             ])
+            ->unique(fn (array $subject): string => implode('|', [
+                mb_strtolower(trim((string) $subject['label_en'])),
+                (string) ($subject['class_id'] ?? ''),
+            ]))
             ->values()
             ->all();
     }
