@@ -744,7 +744,7 @@ class TimetableController extends Controller
                         'cells' => $cells,
                     ];
                 })
-                ->sortBy('class_en')
+                ->sortBy(fn (array $row): string => $this->classRowSortKey($row['class_en'] ?? null))
                 ->values()
                 ->all();
 
@@ -779,7 +779,7 @@ class TimetableController extends Controller
                     'cells' => $cells,
                 ];
             })
-            ->sortBy('class_en')
+            ->sortBy(fn (array $row): string => $this->classRowSortKey($row['class_en'] ?? null))
             ->values()
             ->all();
 
@@ -936,6 +936,15 @@ class TimetableController extends Controller
             : ($class->section_en ?: $class->section_hi ?: $class->section);
 
         return collect([$name, $section])->filter()->join(' - ');
+    }
+
+    protected function classRowSortKey(?string $label): string
+    {
+        $label = trim((string) $label);
+        preg_match('/\d+/', $label, $matches);
+
+        return str_pad((string) ((int) ($matches[0] ?? 999)), 4, '0', STR_PAD_LEFT)
+            .'|'.mb_strtolower($label);
     }
 
     protected function primaryCopy(?string $english, ?string $hindi, string $languageMode): ?string
