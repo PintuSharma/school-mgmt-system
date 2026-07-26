@@ -187,6 +187,22 @@ const navLinks = [
         icon: CalendarRange,
         permissions: ['tenant.timetables.view'],
         feature: 'timetable-generator',
+        children: [
+            {
+                href: '/timetables',
+                label: 'Class-wise Timetables',
+                icon: CalendarRange,
+                permissions: ['tenant.timetables.view'],
+                exact: true,
+            },
+            {
+                href: '/teacher-timetable-entries',
+                label: 'Teacher-wise Entries',
+                icon: BriefcaseBusiness,
+                permissions: ['tenant.timetables.view'],
+                feature: 'timetable-generator',
+            },
+        ],
     },
     {
         href: '/posters',

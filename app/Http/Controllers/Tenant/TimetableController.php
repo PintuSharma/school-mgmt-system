@@ -68,6 +68,104 @@ class TimetableController extends Controller
         ]);
     }
 
+    public function teacherIndex(Request $request): Response
+    {
+        $canManage = $this->canManage($request);
+        $timetables = Timetable::query()
+            ->whereHas('entries', fn ($query) => $query->whereNotNull('teacher_id'))
+            ->withCount(['entries' => fn ($query) => $query->whereNotNull('teacher_id')])
+            ->latest('updated_at')
+            ->paginate(12)
+            ->through(fn (Timetable $timetable) => [
+                'id' => $timetable->id,
+                'title' => $this->displayText($timetable->title_en, $timetable->title_hi, $timetable->title),
+                'academic_session' => $timetable->academic_session,
+                'entries_count' => $timetable->entries_count,
+                'updated_at' => $timetable->updated_at?->format('d M Y'),
+                'show_url' => route('tenant.timetables.show', $timetable),
+                'pdf_url' => route('tenant.timetables.pdf', ['timetable' => $timetable, 'type' => 'teacher']),
+            ]);
+
+        return Inertia::render('Tenant/TeacherTimetableEntries/Index', [
+            'timetables' => $timetables,
+            'can_manage' => $canManage,
+            'routes' => [
+                'create' => $canManage ? route('tenant.teacher-timetable-entries.create') : null,
+                'timetables' => route('tenant.timetables.index'),
+            ],
+        ]);
+    }
+
+    public function teacherCreate(): Response
+    {
+        $timetableOptions = Timetable::query()
+            ->latest('updated_at')
+            ->get()
+            ->map(fn (Timetable $timetable) => [
+                'id' => $timetable->id,
+                'title' => $this->displayText($timetable->title_en, $timetable->title_hi, $timetable->title),
+                'academic_session' => $timetable->academic_session,
+                'days' => $timetable->days ?? [],
+                'periods' => $timetable->periods ?? [],
+            ])
+            ->values()
+            ->all();
+
+        return Inertia::render('Tenant/TeacherTimetableEntries/Create', [
+            'form' => [...$this->blankForm(), 'timetable_id' => ''],
+            'timetable_options' => $timetableOptions,
+            'class_options' => $this->classOptions(),
+            'subject_options' => $this->subjectOptions(),
+            'teacher_options' => $this->teacherOptions(),
+            'submit_url' => route('tenant.teacher-timetable-entries.store'),
+            'index_url' => route('tenant.teacher-timetable-entries.index'),
+        ]);
+    }
+
+    public function teacherStore(Request $request): RedirectResponse
+    {
+        $validatedTimetable = $request->validate([
+            'timetable_id' => ['required', 'integer', 'exists:tenant.timetables,id'],
+        ]);
+        $timetable = Timetable::query()->findOrFail($validatedTimetable['timetable_id']);
+        $teacherEntries = $request->input('teacher_entries', []);
+        $entries = collect(is_array($teacherEntries) ? $teacherEntries : [])
+            ->flatMap(function (array $entry) {
+                $classIds = collect($entry['class_ids'] ?? [])->filter()->values();
+                $subjectIds = collect($entry['subject_ids'] ?? [])->filter()->values();
+                $pairs = $subjectIds->count() === 1
+                    ? $classIds->map(fn ($classId) => [$classId, $subjectIds->first()])
+                    : ($classIds->count() === $subjectIds->count()
+                        ? $classIds->map(fn ($classId, $index) => [$classId, $subjectIds->get($index)])
+                        : $classIds->crossJoin($subjectIds));
+
+                return collect($entry['day_keys'] ?? [])->flatMap(function (string $dayKey) use ($entry, $pairs) {
+                    return $pairs->map(function (array $pair) use ($entry, $dayKey) {
+                        return [
+                            ...$entry,
+                            'day_key' => $dayKey,
+                            'class_id' => $pair[0] ?? null,
+                            'subject_id' => $pair[1] ?? null,
+                        ];
+                    });
+                });
+            })
+            ->values()
+            ->all();
+
+        $request->merge([
+            'title_en' => $timetable->title_en ?: $timetable->title ?: 'School Time Table',
+            'title_hi' => $timetable->title_hi,
+            'language_mode' => $timetable->language_mode ?: 'bilingual',
+            'academic_session' => $timetable->academic_session,
+            'days' => $timetable->days,
+            'periods' => $timetable->periods,
+            'entries' => $entries,
+        ]);
+
+        return $this->saveTimetable($request, $timetable, false);
+    }
+
     public function edit(Timetable $timetable): Response
     {
         $timetable->loadMissing('entries');
@@ -94,7 +192,7 @@ class TimetableController extends Controller
         return $this->saveTimetable($request, $timetable);
     }
 
-    private function saveTimetable(Request $request, ?Timetable $existing = null): RedirectResponse
+    private function saveTimetable(Request $request, ?Timetable $existing = null, bool $replaceEntries = true): RedirectResponse
     {
         $validated = $request->validate([
             'title_en' => ['required', 'string', 'max:255'],
@@ -202,7 +300,7 @@ class TimetableController extends Controller
             $combinations[] = $combinationKey;
         }
 
-        $timetable = DB::transaction(function () use ($validated, $request, $days, $periods, $dayMap, $periodMap, $classes, $subjects, $teachers, $existing): Timetable {
+        $timetable = DB::transaction(function () use ($validated, $request, $days, $periods, $dayMap, $periodMap, $classes, $subjects, $teachers, $existing, $replaceEntries): Timetable {
             $userId = $request->user('tenant')?->id;
             $languageMode = $validated['language_mode'];
 
@@ -223,7 +321,11 @@ class TimetableController extends Controller
             }
             $timetable->fill($attributes);
             $timetable->save();
-            $timetable->entries()->delete();
+            if ($replaceEntries) {
+                $timetable->entries()->delete();
+            }
+
+            $sortOrder = $replaceEntries ? 0 : ((int) $timetable->entries()->max('sort_order'));
 
             foreach ($validated['entries'] as $index => $entry) {
                 $class = ($entry['class_id'] ?? null) ? $classes->get((int) $entry['class_id']) : null;
@@ -259,7 +361,7 @@ class TimetableController extends Controller
                     'teacher_label_hi' => $teacherLabelHi,
                     'notes_en' => $this->nullableTrim($entry['notes_en'] ?? null),
                     'notes_hi' => $this->nullableTrim($entry['notes_hi'] ?? null),
-                    'sort_order' => $index + 1,
+                    'sort_order' => $sortOrder + $index + 1,
                 ]);
             }
 

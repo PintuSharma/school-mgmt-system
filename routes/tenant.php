@@ -191,6 +191,9 @@ Route::middleware([
         });
         Route::post('previous-year-papers/{previousYearPaper:slug}/answer', [PreviousYearPaperController::class, 'generateAnswer'])->middleware('permission:tenant.previous-year-papers.view,tenant')->name('tenant.previous-year-papers.answer');
         Route::middleware(['tenant.feature:timetable-generator'])->group(function () {
+            Route::get('teacher-timetable-entries', [TimetableController::class, 'teacherIndex'])->middleware('permission:tenant.timetables.view,tenant')->name('tenant.teacher-timetable-entries.index');
+            Route::get('teacher-timetable-entries/create', [TimetableController::class, 'teacherCreate'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.teacher-timetable-entries.create');
+            Route::post('teacher-timetable-entries', [TimetableController::class, 'teacherStore'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.teacher-timetable-entries.store');
             Route::get('timetables', [TimetableController::class, 'index'])->middleware('permission:tenant.timetables.view,tenant')->name('tenant.timetables.index');
             Route::get('timetables/create', [TimetableController::class, 'create'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.timetables.create');
             Route::post('timetables', [TimetableController::class, 'store'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.timetables.store');
