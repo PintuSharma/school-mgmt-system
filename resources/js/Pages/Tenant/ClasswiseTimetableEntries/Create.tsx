@@ -45,6 +45,7 @@ type TimetableOption = {
     days: Day[];
     periods: Period[];
     intervals: Interval[];
+    entries: Entry[];
 };
 type Form = {
     timetable_id: string;
@@ -90,7 +91,10 @@ export default function ClasswiseCreate({
     submit_url,
     index_url,
 }: Props) {
-    const form = useForm<Form>({ ...initialForm, entries: [] });
+    const form = useForm<Form>({
+        ...initialForm,
+        entries: initialForm.entries ?? [],
+    });
     const selected = timetable_options.find(
         (item) => String(item.id) === form.data.timetable_id,
     );
@@ -105,7 +109,7 @@ export default function ClasswiseCreate({
             days: timetable?.days ?? [],
             periods: timetable?.periods ?? [],
             intervals: timetable?.intervals ?? [],
-            entries: [],
+            entries: timetable?.entries ?? [],
         }));
     };
 

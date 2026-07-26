@@ -44,7 +44,7 @@ class TimetableController extends Controller
                 'entries_count' => $timetable->entries_count,
                 'updated_at' => $timetable->updated_at?->format('d M Y'),
                 'show_url' => route('tenant.timetables.show', $timetable),
-                'edit_url' => $canManage ? route('tenant.timetables.edit', $timetable) : null,
+                'edit_url' => $canManage ? route('tenant.timetables.full-edit', $timetable) : null,
                 'delete_url' => $canManage ? route('tenant.timetables.destroy', $timetable) : null,
                 'pdf_url' => route('tenant.timetables.pdf', $timetable),
             ]);
@@ -89,9 +89,10 @@ class TimetableController extends Controller
 
     public function classwiseCreate(): Response
     {
-        $timetableOptions = Timetable::query()->latest('updated_at')->get()->map(fn (Timetable $timetable) => [
+        $timetableOptions = Timetable::query()->with('entries')->latest('updated_at')->get()->map(fn (Timetable $timetable) => [
             'id' => $timetable->id, 'title' => $this->displayText($timetable->title_en, $timetable->title_hi, $timetable->title),
             'academic_session' => $timetable->academic_session, 'days' => $timetable->days ?? [], 'periods' => $timetable->periods ?? [], 'intervals' => $timetable->intervals ?: $this->defaultIntervals(),
+            'entries' => $this->classwiseFormEntries($timetable),
         ])->values()->all();
         return Inertia::render('Tenant/ClasswiseTimetableEntries/Create', [
             'form' => [...$this->blankForm(), 'timetable_id' => '', 'entries' => []], 'timetable_options' => $timetableOptions,
@@ -224,6 +225,24 @@ class TimetableController extends Controller
             'index_url' => route('tenant.timetables.show', $timetable),
             'is_editing' => true,
             'show_entries' => false,
+        ]);
+    }
+
+    public function fullEdit(Timetable $timetable): Response
+    {
+        $timetable->loadMissing('entries');
+
+        return Inertia::render('Tenant/Timetables/FullEdit', [
+            'form' => $this->editForm($timetable),
+            'class_options' => $this->classOptions(),
+            'subject_options' => $this->subjectOptions(),
+            'teacher_options' => $this->teacherOptions(),
+            'submit_url' => route('tenant.timetables.update', $timetable),
+            'submit_method' => 'patch',
+            'index_url' => route('tenant.timetables.show', $timetable),
+            'is_editing' => true,
+            'show_entries' => true,
+            'full_edit' => true,
         ]);
     }
 
@@ -456,7 +475,7 @@ class TimetableController extends Controller
         return Inertia::render('Tenant/Timetables/Show', [
             'timetable' => $this->timetablePayload($timetable),
             'index_url' => route('tenant.timetables.index'),
-            'edit_url' => $this->canManage($request) ? route('tenant.timetables.edit', $timetable) : null,
+            'edit_url' => $this->canManage($request) ? route('tenant.timetables.full-edit', $timetable) : null,
             'pdf_url' => route('tenant.timetables.pdf', $timetable),
         ]);
     }
@@ -627,6 +646,42 @@ class TimetableController extends Controller
             ]],
             'entries' => [],
         ];
+    }
+
+    protected function classwiseFormEntries(Timetable $timetable): array
+    {
+        $days = collect($timetable->days ?? []);
+
+        return $timetable->entries
+            ->filter(fn (TimetableEntry $entry): bool => $entry->class_id !== null)
+            ->groupBy(fn (TimetableEntry $entry): string => implode('|', [
+                $entry->class_id,
+                $entry->period_number,
+                $entry->subject_id ?? '',
+                $entry->teacher_id ?? '',
+            ]))
+            ->map(function (Collection $group) use ($days): array {
+                /** @var TimetableEntry $first */
+                $first = $group->first();
+
+                return [
+                    'class_id' => (string) $first->class_id,
+                    'class_name' => (string) ($first->class_label_en ?? $first->class_label ?? ''),
+                    'section' => '',
+                    'period_number' => (string) $first->period_number,
+                    'day_keys' => $group
+                        ->sortBy(fn (TimetableEntry $entry) => $days->search(fn (array $day): bool => $day['key'] === $entry->day_key))
+                        ->pluck('day_key')
+                        ->filter()
+                        ->unique()
+                        ->values()
+                        ->all(),
+                    'subject_id' => (string) ($first->subject_id ?? ''),
+                    'teacher_id' => (string) ($first->teacher_id ?? ''),
+                ];
+            })
+            ->values()
+            ->all();
     }
 
     protected function classOptions(): array
