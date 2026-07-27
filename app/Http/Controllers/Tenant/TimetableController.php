@@ -844,21 +844,10 @@ class TimetableController extends Controller
                 /** @var TimetableEntry $first */
                 $first = $teacherEntries->first();
                 $cells = $periods->map(function (array $period) use ($teacherEntries, $days) {
-                    $periodEntries = $teacherEntries
-                        ->where('period_number', (int) $period['number'])
-                        ->sortBy(fn (TimetableEntry $entry) => $days->search(fn (array $day) => $day['key'] === $entry->day_key))
-                        ->map(fn (TimetableEntry $entry) => [
-                            'day_en' => $entry->day_label_en,
-                            'day_hi' => $entry->day_label_hi,
-                            'class_en' => $entry->class_label_en ?: $entry->class_label,
-                            'class_hi' => $entry->class_label_hi,
-                            'subject_en' => $entry->subject_label_en,
-                            'subject_hi' => $entry->subject_label_hi,
-                            'teacher_en' => $entry->teacher_label_en,
-                            'teacher_hi' => $entry->teacher_label_hi,
-                        ])
-                        ->values()
-                        ->all();
+                    $periodEntries = $this->groupedTeacherPeriodEntries(
+                        $teacherEntries->where('period_number', (int) $period['number']),
+                        $days,
+                    );
 
                     return [
                         'period_number' => (int) $period['number'],
@@ -975,6 +964,59 @@ class TimetableController extends Controller
             ])->all())
             ->values()
             ->all();
+    }
+
+    protected function groupedTeacherPeriodEntries(Collection $entries, Collection $days): array
+    {
+        return $entries
+            ->map(fn (TimetableEntry $entry) => [
+                '_day_index' => $days->search(fn (array $day) => $day['key'] === $entry->day_key),
+                'day_en' => $entry->day_label_en,
+                'class_en' => $entry->class_label_en ?: $entry->class_label,
+                'class_hi' => $entry->class_label_hi,
+                'subject_en' => $entry->subject_label_en,
+                'subject_hi' => $entry->subject_label_hi,
+                'teacher_en' => $entry->teacher_label_en,
+                'teacher_hi' => $entry->teacher_label_hi,
+            ])
+            ->groupBy(fn (array $entry): string => implode('|', [
+                $entry['class_en'],
+                $entry['class_hi'],
+                $entry['subject_en'],
+                $entry['subject_hi'],
+            ]))
+            ->map(function (Collection $group): array {
+                $orderedGroup = $group->sortBy('_day_index')->values();
+                $first = $orderedGroup->first();
+                $last = $orderedGroup->last();
+                $startDay = $this->shortDay($first['day_en']);
+                $endDay = $this->shortDay($last['day_en']);
+                $first['day_en'] = $startDay === $endDay ? $startDay : $startDay.' - '.$endDay;
+                $first['day_hi'] = null;
+
+                return collect($first)->except('_day_index')->all();
+            })
+            ->sortBy([
+                ['day_en', 'asc'],
+                ['class_en', 'asc'],
+                ['subject_en', 'asc'],
+            ])
+            ->values()
+            ->all();
+    }
+
+    protected function shortDay(?string $day): string
+    {
+        return match (mb_strtolower((string) $day)) {
+            'monday' => 'Mon',
+            'tuesday' => 'Tue',
+            'wednesday' => 'Wed',
+            'thursday' => 'Thu',
+            'friday' => 'Fri',
+            'saturday' => 'Sat',
+            'sunday' => 'Sun',
+            default => mb_substr((string) $day, 0, 3),
+        };
     }
 
     protected function classLabel(?SchoolClass $class, string $language = 'primary'): ?string

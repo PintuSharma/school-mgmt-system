@@ -32,7 +32,7 @@
         }
 
         .header {
-            margin-bottom: 8mm;
+            margin-bottom: 5mm;
             text-align: center;
         }
 
@@ -48,7 +48,7 @@
         }
 
         .subtitle {
-            font-size: 12px;
+            font-size: 10px;
             margin-top: 2px;
         }
 
@@ -65,12 +65,12 @@
         th,
         td {
             border: 1px solid #111827;
-            padding: 6px 5px;
+            padding: 3px 3px;
             vertical-align: top;
         }
 
         th {
-            font-size: 11px;
+            font-size: 9px;
             font-weight: 700;
             text-align: center;
         }
@@ -78,20 +78,20 @@
         .class-col {
             font-weight: 700;
             text-align: center;
-            width: 90px;
+            width: 105px;
         }
 
         .cell {
-            font-size: 10px;
-            line-height: 1.4;
-            min-height: 42px;
+            font-size: 8px;
+            line-height: 1.15;
+            min-height: 25px;
             text-align: center;
         }
 
         .entry + .entry {
             border-top: 1px dotted #9ca3af;
-            margin-top: 4px;
-            padding-top: 4px;
+            margin-top: 2px;
+            padding-top: 2px;
         }
 
         .day-label {
@@ -100,7 +100,7 @@
 
         .muted {
             color: #4b5563;
-            font-size: 9px;
+            font-size: 8px;
         }
 
         .teacher {
@@ -196,14 +196,6 @@
                                                 ({{ $entry['day_en'] }})
                                             @endif
                                         </div>
-                                        @if ($printType === 'teacher')
-                                            <div class="muted">
-                                                {{ $printLanguage === 'english' ? ($entry['class_en'] ?? '') : ($entry['class_hi'] ?? $entry['class_en'] ?? '') }}
-                                                @if ($printLanguage === 'bilingual' && ! empty($entry['class_hi']) && ! empty($entry['class_en']))
-                                                    ({{ $entry['class_en'] }})
-                                                @endif
-                                            </div>
-                                        @endif
                                         <div>
                                             @if ($printLanguage === 'english')
                                                 {{ $entry['subject_en'] }}
@@ -216,6 +208,14 @@
                                                 @endif
                                             @endif
                                         </div>
+                                        @if ($printType === 'teacher')
+                                            <div class="muted">
+                                                {{ $printLanguage === 'english' ? ($entry['class_en'] ?? '') : ($entry['class_hi'] ?? $entry['class_en'] ?? '') }}
+                                                @if ($printLanguage === 'bilingual' && ! empty($entry['class_hi']) && ! empty($entry['class_en']))
+                                                    ({{ $entry['class_en'] }})
+                                                @endif
+                                            </div>
+                                        @endif
                                         @if ($printType !== 'teacher' && (! empty($entry['teacher_en']) || ! empty($entry['teacher_hi'])))
                                             <div class="teacher">
                                                 @if ($printLanguage === 'english')
