@@ -94,13 +94,39 @@ class TimetableController extends Controller
 
     public function automaticDraftStore(Request $request): RedirectResponse
     {
-        $payload = $request->except(['_token']);
-        $draft = Timetable::query()->whereNotNull('automatic_draft_payload')->latest('updated_at')->first();
+        $payload = $request->except(['_token', '_method']);
+
+        // The select sends an empty string for “Create new timetable”. Keep
+        // that value as null so the saved draft can be submitted unchanged.
+        $payload['timetable_id'] = filled($payload['timetable_id'] ?? null)
+            ? (int) $payload['timetable_id']
+            : null;
+
+        $request->merge(['timetable_id' => $payload['timetable_id']]);
+        $request->validate([
+            'timetable_id' => ['nullable', 'integer', 'exists:tenant.timetables,id'],
+        ]);
+
+        // Update the selected timetable; otherwise continue the existing draft
+        // or create a new draft timetable.
+        $draft = $request->timetable_id
+            ? Timetable::query()->findOrFail($request->timetable_id)
+            : Timetable::query()
+                ->whereNotNull('automatic_draft_payload')
+                ->latest('updated_at')
+                ->first();
+
         if ($draft === null) {
-            $draft = new Timetable(['days' => [], 'periods' => [], 'title' => 'Automatic timetable draft']);
+            $draft = new Timetable([
+                'days' => [],
+                'periods' => [],
+                'title' => 'Automatic timetable draft',
+            ]);
         }
+
         $draft->automatic_draft_payload = $payload;
         $draft->save();
+
         return Redirect::back()->with('success', 'Auto-generation details saved.');
     }
 
