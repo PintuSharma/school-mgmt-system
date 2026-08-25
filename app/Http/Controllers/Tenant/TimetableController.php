@@ -10,6 +10,7 @@ use App\Models\Tenant\Timetable;
 use App\Models\Tenant\TimetableEntry;
 use App\Support\MpdfHtmlWriter;
 use App\Support\SchoolClassCatalog;
+use App\Services\Tenant\AutomaticTimetableGenerator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -69,6 +70,64 @@ class TimetableController extends Controller
             'index_url' => route('tenant.timetables.index'),
             'show_entries' => false,
         ]);
+    }
+
+    public function automaticCreate(): Response
+    {
+        $draft = Timetable::query()->whereNotNull('automatic_draft_payload')->latest('updated_at')->first();
+        $timetableOptions = Timetable::query()
+            ->whereNull('automatic_draft_payload')
+            ->latest('updated_at')
+            ->get(['id', 'title', 'title_en', 'title_hi', 'academic_session'])
+            ->map(fn (Timetable $timetable) => [
+                'id' => $timetable->id,
+                'title' => $this->displayText($timetable->title_en, $timetable->title_hi, $timetable->title),
+                'academic_session' => $timetable->academic_session,
+            ])->values()->all();
+        return Inertia::render('Tenant/Timetables/AutomaticCreate', [
+            'form' => array_merge($this->blankForm(), $draft?->automatic_draft_payload ?? []), 'draft_saved_at' => $draft?->updated_at?->format('d M Y h:i A'), 'class_options' => $this->classOptions(),
+            'subject_options' => $this->subjectOptions(), 'teacher_options' => $this->teacherOptions(),
+            'timetable_options' => $timetableOptions,
+            'submit_url' => route('tenant.timetables.automatic.store'), 'draft_url' => route('tenant.timetables.automatic.draft'), 'index_url' => route('tenant.timetables.index'),
+        ]);
+    }
+
+    public function automaticDraftStore(Request $request): RedirectResponse
+    {
+        $payload = $request->except(['_token']);
+        $draft = Timetable::query()->whereNotNull('automatic_draft_payload')->latest('updated_at')->first();
+        if ($draft === null) {
+            $draft = new Timetable(['days' => [], 'periods' => [], 'title' => 'Automatic timetable draft']);
+        }
+        $draft->automatic_draft_payload = $payload;
+        $draft->save();
+        return Redirect::back()->with('success', 'Auto-generation details saved.');
+    }
+
+    public function automaticStore(Request $request, AutomaticTimetableGenerator $generator): RedirectResponse
+    {
+        $data = $request->validate([
+            'timetable_id' => ['nullable', 'integer', 'exists:tenant.timetables,id'],
+            'title_en' => ['required','string','max:255'], 'title_hi' => ['nullable','string','max:255'],
+            'school_name_en' => ['required','string','max:255'], 'school_name_hi' => ['nullable','string','max:255'],
+            'language_mode' => ['required', Rule::in(['english','hindi','bilingual'])], 'academic_session' => ['nullable','string','max:100'],
+            'force_class_teacher_period_one' => ['nullable','boolean'],
+            'days' => ['required','array','min:1'], 'days.*.key' => ['required','string'], 'days.*.label_en' => ['required','string'], 'days.*.label_hi' => ['nullable','string'],
+            'periods' => ['required','array','min:1'], 'periods.*.number' => ['required','integer'], 'periods.*.label_en' => ['required','string'], 'periods.*.label_hi' => ['nullable','string'], 'periods.*.start_time' => ['nullable','string'], 'periods.*.end_time' => ['nullable','string'],
+            'intervals' => ['nullable','array'], 'classes' => ['required','array','min:1'], 'classes.*.class_ids' => ['required','array','min:1'], 'classes.*.class_ids.*' => ['integer','exists:tenant.classes,id'], 'classes.*.class_teacher_id' => ['required','integer','exists:tenant.staff,id'], 'classes.*.sitting_together' => ['nullable','boolean'],
+            'subjects' => ['required','array','min:1'], 'subjects.*.subject_id' => ['nullable','integer','exists:tenant.subjects,id'], 'subjects.*.subject_label_en' => ['nullable','string'], 'subjects.*.class_ids' => ['required','array','min:1'], 'subjects.*.teacher_id' => ['required','integer','exists:tenant.staff,id'], 'subjects.*.periods_per_week' => ['required','integer','min:1'], 'subjects.*.together_group' => ['nullable','string','max:100'],
+            'vacant_teacher_periods' => ['nullable','array'], 'vacant_teacher_periods.*.teacher_id' => ['required','integer','exists:tenant.staff,id'], 'vacant_teacher_periods.*.day_key' => ['nullable','string'], 'vacant_teacher_periods.*.period_number' => ['nullable','integer'], 'vacant_teacher_periods.*.day_keys' => ['nullable','array'], 'vacant_teacher_periods.*.day_keys.*' => ['string'], 'vacant_teacher_periods.*.period_numbers' => ['nullable','array'], 'vacant_teacher_periods.*.period_numbers.*' => ['integer'], 'vacant_teacher_periods.*.period_count' => ['nullable','integer','min:1','max:100'],
+        ]);
+        $data['classes'] = collect($data['classes'])->values()->flatMap(function (array $row, int $index) {
+            return collect($row['class_ids'])->map(fn ($classId) => ['class_id' => (int) $classId, 'class_teacher_id' => (int) $row['class_teacher_id'], 'sitting_group' => !empty($row['sitting_together']) ? 'group-'.$index : null]);
+        })->values()->all();
+        try { $data['entries'] = $generator->generate($data); } catch (\RuntimeException $e) { return Redirect::back()->withErrors(['subjects' => $e->getMessage()])->withInput(); }
+        $request->merge($data);
+        $existing = null;
+        if (filled($data['timetable_id'] ?? null)) {
+            $existing = Timetable::query()->findOrFail((int) $data['timetable_id']);
+        }
+        return $this->saveTimetable($request, $existing);
     }
 
     public function classwiseIndex(Request $request): Response
@@ -622,6 +681,7 @@ class TimetableController extends Controller
             'school_name_hi' => '',
             'language_mode' => 'bilingual',
             'academic_session' => now()->format('Y').'-'.now()->addYear()->format('y'),
+            'timetable_id' => '',
             'days' => [
                 ['key' => 'monday', 'label_en' => 'Monday', 'label_hi' => 'सोमवार'],
                 ['key' => 'tuesday', 'label_en' => 'Tuesday', 'label_hi' => 'मंगलवार'],

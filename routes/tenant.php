@@ -143,6 +143,7 @@ Route::middleware([
         Route::get('subjects', [SubjectController::class, 'index'])->middleware('permission:tenant.subjects.view,tenant')->name('tenant.subjects.index');
         Route::get('subjects/create', [SubjectController::class, 'index'])->middleware('role_or_permission:admin|tenant.subjects.manage,tenant')->name('tenant.subjects.create');
         Route::post('subjects', [SubjectController::class, 'store'])->middleware('role_or_permission:admin|tenant.subjects.manage,tenant')->name('tenant.subjects.store');
+        Route::put('subjects/{subject}', [SubjectController::class, 'update'])->middleware('role_or_permission:admin|tenant.subjects.manage,tenant')->name('tenant.subjects.update');
         Route::post('subjects/assign-classes', [SubjectController::class, 'assignClasses'])->middleware('role_or_permission:admin|tenant.subjects.manage,tenant')->name('tenant.subjects.assign-classes');
         Route::get('attendance', [AttendanceController::class, 'index'])->middleware('permission:tenant.attendance.view,tenant')->name('tenant.attendance.index');
         Route::get('reports/attendance', [AttendanceController::class, 'reports'])->middleware('permission:tenant.attendance.view,tenant')->name('tenant.attendance.reports');
@@ -199,6 +200,9 @@ Route::middleware([
             Route::post('teacher-timetable-entries', [TimetableController::class, 'teacherStore'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.teacher-timetable-entries.store');
             Route::get('timetables', [TimetableController::class, 'index'])->middleware('permission:tenant.timetables.view,tenant')->name('tenant.timetables.index');
             Route::get('timetables/create', [TimetableController::class, 'create'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.timetables.create');
+            Route::get('timetables/automatic-create', [TimetableController::class, 'automaticCreate'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.timetables.automatic.create');
+            Route::post('timetables/automatic-draft', [TimetableController::class, 'automaticDraftStore'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.timetables.automatic.draft');
+            Route::post('timetables/automatic-create', [TimetableController::class, 'automaticStore'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.timetables.automatic.store');
         Route::post('timetables', [TimetableController::class, 'store'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.timetables.store');
             Route::get('timetables/{timetable}/edit', [TimetableController::class, 'edit'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.timetables.edit');
             Route::get('timetables/{timetable}/full-edit', [TimetableController::class, 'fullEdit'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.timetables.full-edit');

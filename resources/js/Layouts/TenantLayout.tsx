@@ -195,6 +195,7 @@ const navLinks = [
                 permissions: ['tenant.timetables.view'],
                 exact: true,
             },
+            { href: '/timetables/automatic-create', label: 'Auto Generate', icon: CalendarCheck2, permissions: ['tenant.timetables.manage'], feature: 'timetable-generator' },
             {
                 href: '/classwise-timetable-entries',
                 label: 'Class-wise Entries',

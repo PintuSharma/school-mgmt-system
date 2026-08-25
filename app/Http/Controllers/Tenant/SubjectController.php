@@ -22,12 +22,12 @@ class SubjectController extends Controller
             ->orderBy('pattern_name_en')
             ->orderBy('sort_order')
             ->orderBy('name_en')
-            ->paginate(20);
+            ->get();
         $canManage = $this->canManageSubjects($request);
         $isCreatePage = $request->routeIs('tenant.subjects.create');
 
         return Inertia::render('Tenant/Subjects/Index', [
-            'subjects' => $subjects->through(fn (Subject $subject) => [
+            'subjects' => $subjects->map(fn (Subject $subject) => [
                 'id' => $subject->id,
                 'name' => $subject->name_en ?? $subject->name,
                 'name_en' => $subject->name_en ?? $subject->name,
@@ -130,6 +130,46 @@ class SubjectController extends Controller
         $subject->update(['class_id' => $classIds[0]]);
 
         return Redirect::route('tenant.subjects.index')->with('success', 'Subject classes assigned successfully.');
+    }
+
+    public function update(Request $request, Subject $subject): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name_en' => ['required', 'string', 'max:255'],
+            'name_hi' => ['nullable', 'string', 'max:255'],
+            'code_en' => ['nullable', 'string', 'max:255'],
+            'code_hi' => ['nullable', 'string', 'max:255'],
+            'credits' => ['nullable', 'integer', 'min:0', 'max:255'],
+            'stream' => ['nullable', 'in:arts,commerce,science,all'],
+            'pattern_name_en' => ['nullable', 'string', 'max:255'],
+            'pattern_name_hi' => ['nullable', 'string', 'max:255'],
+            'subject_type' => ['required', 'in:compulsory,optional,practical,additional'],
+            'max_marks' => ['nullable', 'numeric', 'min:0', 'max:9999.99'],
+            'pass_marks' => ['nullable', 'numeric', 'min:0', 'max:9999.99'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        $subject->update([
+            'name' => $this->cleanString($validated['name_en']),
+            'name_en' => $this->cleanString($validated['name_en']),
+            'name_hi' => $this->cleanString($validated['name_hi'] ?? null),
+            'code' => $this->cleanString($validated['code_en'] ?? null),
+            'code_en' => $this->cleanString($validated['code_en'] ?? null),
+            'code_hi' => $this->cleanString($validated['code_hi'] ?? null),
+            'credits' => $validated['credits'] ?? 3,
+            'stream' => $this->normalizeStream($validated['stream'] ?? null),
+            'pattern_name' => $this->cleanString($validated['pattern_name_en'] ?? null),
+            'pattern_name_en' => $this->cleanString($validated['pattern_name_en'] ?? null),
+            'pattern_name_hi' => $this->cleanString($validated['pattern_name_hi'] ?? null),
+            'subject_type' => $validated['subject_type'],
+            'max_marks' => $validated['max_marks'] ?? null,
+            'pass_marks' => $validated['pass_marks'] ?? null,
+            'sort_order' => $validated['sort_order'] ?? 0,
+            'is_active' => $validated['is_active'] ?? true,
+        ]);
+
+        return Redirect::route('tenant.subjects.index')->with('success', 'Subject updated successfully.');
     }
 
     protected function canManageSubjects(Request $request): bool

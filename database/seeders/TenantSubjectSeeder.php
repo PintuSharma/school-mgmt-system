@@ -92,7 +92,8 @@ class TenantSubjectSeeder extends Seeder
             $this->subject('Work Experience', 'कार्यानुभव', 'WE', 'कार्या', 85, [1, 2, 3, 4, 5, 9, 10]),
             $this->subject('Art Education', 'कला शिक्षा', 'ART', 'कलाशि', 86, range(1, 8)),
             $this->subject('Physical Education', 'शारीरिक शिक्षा', 'PE', 'शाशि', 87, range(6, 8)),
-            $this->subject('Health and Physical Education', 'स्वास्थ्य एवं शारीरिक शिक्षा', 'HPE', 'स्वाशाशि', 88, [9, 10]),
+            $this->subject('Health and Physical Education', 'शारीरिक एवं स्वास्थ्य शिक्षा', 'HPE', 'शाशास्वाशि', 88, [9, 10]),
+            $this->subject('S.U.P.W & C.S', 'S.U.P.W & C.S', 'SUPW-CS', 'SUPW-CS', 89, []),
             $this->subject('Information Technology', 'सूचना प्रौद्योगिकी', 'IT', 'सू.प्रौ.', 89, [9, 10], null, null, 'optional'),
             $this->subject('Rajasthan Studies', 'राजस्थान अध्ययन', 'RAJ', 'राजस्था', 90, []),
 

@@ -22,12 +22,14 @@ class Timetable extends BaseModel
         'intervals',
         'created_by',
         'updated_by',
+        'automatic_draft_payload',
     ];
 
     protected $casts = [
         'days' => 'array',
         'periods' => 'array',
         'intervals' => 'array',
+        'automatic_draft_payload' => 'array',
     ];
 
     public function entries(): HasMany

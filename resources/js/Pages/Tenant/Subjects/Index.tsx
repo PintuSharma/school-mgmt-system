@@ -18,6 +18,17 @@ type SubjectRow = {
     name: string;
     name_en: string;
     name_hi: string | null;
+    code_en?: string | null;
+    code_hi?: string | null;
+    credits?: number;
+    stream?: string | null;
+    pattern_name_en?: string | null;
+    pattern_name_hi?: string | null;
+    subject_type?: string;
+    max_marks?: string | null;
+    pass_marks?: string | null;
+    sort_order?: number;
+    is_active?: boolean;
     classes: AssignedClass[];
 };
 
@@ -28,7 +39,7 @@ type ClassOption = {
 };
 
 type SubjectsProps = {
-    subjects: { data: SubjectRow[] };
+    subjects: SubjectRow[];
     can_manage: boolean;
     show_listing: boolean;
     show_create: boolean;
@@ -51,6 +62,9 @@ export default function SubjectsIndex({
     routes,
 }: SubjectsProps) {
     const [language, setLanguage] = React.useState<'en' | 'hi'>('en');
+    const [editingSubject, setEditingSubject] = React.useState<number | null>(
+        null,
+    );
     const createForm = useForm({
         name_en: '',
         name_hi: '',
@@ -71,7 +85,30 @@ export default function SubjectsIndex({
         class_ids: [] as string[],
     });
 
-    const rows = subjects.data.map((row) => ({
+    const startEditing = (subject: SubjectRow) => {
+        setEditingSubject(subject.id);
+        createForm.setData({
+            name_en: subject.name_en || '',
+            name_hi: subject.name_hi || '',
+            code_en: subject.code_en || '',
+            code_hi: subject.code_hi || '',
+            credits: String(subject.credits ?? 3),
+            stream: subject.stream || 'all',
+            pattern_name_en: subject.pattern_name_en || '',
+            pattern_name_hi: subject.pattern_name_hi || '',
+            subject_type: subject.subject_type || 'compulsory',
+            max_marks: subject.max_marks || '',
+            pass_marks: subject.pass_marks || '',
+            sort_order: String(subject.sort_order ?? 0),
+            is_active: subject.is_active ?? true,
+        });
+        window.scrollTo({
+            top: document.body.scrollHeight,
+            behavior: 'smooth',
+        });
+    };
+
+    const rows = subjects.map((row) => ({
         ...row,
         display_name:
             language === 'hi'
@@ -109,57 +146,80 @@ export default function SubjectsIndex({
 
     return (
         <div className="space-y-6">
-            {show_listing ? <DashboardSection
-                title="Subject Setup"
-                subtitle="Create subjects first, then assign them to one or more classes or sections."
-            >
-                <div className="mb-4 flex items-center gap-3">
-                    <div className="inline-flex rounded-full border border-[var(--dashboard-line)] bg-white">
-                        {(['en', 'hi'] as const).map((option) => (
-                            <button
-                                key={option}
-                                type="button"
-                                className={`rounded-full px-3 py-1 text-xs font-semibold ${language === option ? 'bg-[var(--dashboard-button)] text-[var(--dashboard-button-foreground)]' : 'text-[var(--dashboard-heading)]'}`}
-                                onClick={() => setLanguage(option)}
-                            >
-                                {option === 'en' ? 'English' : 'Hindi'}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-
-                <DataTable
-                    columns={[
-                        { label: 'Subject Name', key: 'display_name' },
-                        { label: 'Class Assigned', key: 'display_class' },
-                    ]}
-                    rows={rows}
-                />
-            </DashboardSection> : null}
-
-            {can_manage && show_create && routes.store ? (
+            {show_listing ? (
                 <DashboardSection
-                    title="Add Subject"
+                    title="Subject Setup"
+                    subtitle="Create subjects first, then assign them to one or more classes or sections."
+                >
+                    <div className="mb-4 flex items-center gap-3">
+                        <div className="inline-flex rounded-full border border-[var(--dashboard-line)] bg-white">
+                            {(['en', 'hi'] as const).map((option) => (
+                                <button
+                                    key={option}
+                                    type="button"
+                                    className={`rounded-full px-3 py-1 text-xs font-semibold ${language === option ? 'bg-[var(--dashboard-button)] text-[var(--dashboard-button-foreground)]' : 'text-[var(--dashboard-heading)]'}`}
+                                    onClick={() => setLanguage(option)}
+                                >
+                                    {option === 'en' ? 'English' : 'Hindi'}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    <DataTable
+                        columns={[
+                            { label: 'Subject Name', key: 'display_name' },
+                            { label: 'Class Assigned', key: 'display_class' },
+                            {
+                                label: 'Actions',
+                                key: 'id',
+                                render: (row: SubjectRow) => (
+                                    <button
+                                        type="button"
+                                        className="rounded-[12px] border px-3 py-2 text-xs font-semibold"
+                                        onClick={() => startEditing(row)}
+                                    >
+                                        Edit
+                                    </button>
+                                ),
+                            },
+                        ]}
+                        rows={rows}
+                    />
+                </DashboardSection>
+            ) : null}
+
+            {can_manage &&
+            (show_create || editingSubject !== null) &&
+            routes.store ? (
+                <DashboardSection
+                    title={
+                        editingSubject !== null ? 'Edit Subject' : 'Add Subject'
+                    }
                     subtitle="Create a reusable subject name. Class assignment is handled separately below."
                 >
                     <form
                         className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"
                         onSubmit={(event) => {
                             event.preventDefault();
-                            createForm.post(routes.store!, {
-                                preserveScroll: true,
-                                onSuccess: () =>
-                                    createForm.reset(
-                                        'name_en',
-                                        'name_hi',
-                                        'code_en',
-                                        'code_hi',
-                                        'pattern_name_en',
-                                        'pattern_name_hi',
-                                        'max_marks',
-                                        'pass_marks',
-                                    ),
-                            });
+                            if (editingSubject !== null) {
+                                createForm.put(`/subjects/${editingSubject}`);
+                            } else {
+                                createForm.post(routes.store!, {
+                                    preserveScroll: true,
+                                    onSuccess: () =>
+                                        createForm.reset(
+                                            'name_en',
+                                            'name_hi',
+                                            'code_en',
+                                            'code_hi',
+                                            'pattern_name_en',
+                                            'pattern_name_hi',
+                                            'max_marks',
+                                            'pass_marks',
+                                        ),
+                                });
+                            }
                         }}
                     >
                         <div className="w-full sm:max-w-xl">
@@ -391,7 +451,9 @@ export default function SubjectsIndex({
                             className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg disabled:opacity-60 md:col-span-2 lg:col-span-3"
                             disabled={createForm.processing}
                         >
-                            Add Subject
+                            {editingSubject !== null
+                                ? 'Update Subject'
+                                : 'Add Subject'}
                         </button>
                     </form>
                 </DashboardSection>
@@ -428,9 +490,12 @@ export default function SubjectsIndex({
                                 }
                             >
                                 <option value="">Select subject</option>
-                                {subjects.data.map((subject) => (
+                                {subjects.map((subject) => (
                                     <option key={subject.id} value={subject.id}>
                                         {subject.name_en || subject.name}
+                                        {subject.name_hi
+                                            ? ` / ${subject.name_hi}`
+                                            : ''}
                                     </option>
                                 ))}
                             </select>
