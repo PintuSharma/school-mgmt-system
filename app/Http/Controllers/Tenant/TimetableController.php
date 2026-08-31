@@ -926,9 +926,10 @@ class TimetableController extends Controller
 
         $teacherRows = $entries
             ->groupBy(fn (TimetableEntry $entry) => $entry->teacher_id ?: $entry->teacher_label_en ?: $entry->teacher_label ?: 'teacher-'.$entry->id)
-            ->map(function (Collection $teacherEntries) use ($periods, $days) {
+            ->map(function (Collection $teacherEntries) use ($periods, $days, $teacherLabels) {
                 /** @var TimetableEntry $first */
                 $first = $teacherEntries->first();
+                $teacher = $first->teacher_id ? $teacherLabels->get($first->teacher_id) : null;
                 $cells = $periods->map(function (array $period) use ($teacherEntries, $days) {
                     $periodEntries = $this->groupedTeacherPeriodEntries(
                         $teacherEntries->where('period_number', (int) $period['number']),
@@ -944,10 +945,11 @@ class TimetableController extends Controller
                 return [
                     'class_en' => $first->teacher_label_en ?: $first->teacher_label,
                     'class_hi' => $first->teacher_label_hi,
+                    'post_order' => $this->teacherPostOrder($teacher?->post),
                     'cells' => $cells,
                 ];
             })
-            ->sortBy('class_en')
+            ->sortBy(fn (array $row): string => str_pad((string) $row['post_order'], 3, '0', STR_PAD_LEFT).'|'.mb_strtolower(trim((string) ($row['class_en'] ?? ''))))
             ->values()
             ->all();
 
@@ -1155,6 +1157,20 @@ class TimetableController extends Controller
 
         return str_pad((string) ((int) ($matches[0] ?? 999)), 4, '0', STR_PAD_LEFT)
             .'|'.mb_strtolower($label);
+    }
+
+    protected function teacherPostOrder(?string $post): int
+    {
+        $post = mb_strtolower(trim((string) $post));
+
+        return match (true) {
+            str_contains($post, 'principal') && ! str_contains($post, 'vice') => 10,
+            str_contains($post, 'vice principal') => 20,
+            str_contains($post, 'lecturer') => 30,
+            str_contains($post, 'senior teacher') => 40,
+            str_contains($post, 'l2 teacher'), str_contains($post, 'l-2 teacher') => 50,
+            default => 999,
+        };
     }
 
     protected function primaryCopy(?string $english, ?string $hindi, string $languageMode): ?string

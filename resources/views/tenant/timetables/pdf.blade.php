@@ -215,7 +215,7 @@
                                         @if ($printType === 'teacher')
                                             <div class="muted">
                                                 {{ $printLanguage === 'english' ? ($entry['class_en'] ?? '') : ($entry['class_hi'] ?? $entry['class_en'] ?? '') }}
-                                                @if ($printLanguage === 'bilingual' && ! empty($entry['class_hi']) && ! empty($entry['class_en']))
+                                                @if ($printLanguage === 'bilingual' && ! empty($entry['class_hi']) && ! empty($entry['class_en']) && trim($entry['class_hi']) !== trim($entry['class_en']))
                                                     ({{ $entry['class_en'] }})
                                                 @endif
                                             </div>
