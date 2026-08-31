@@ -1058,6 +1058,7 @@ class TimetableController extends Controller
             ->map(fn (TimetableEntry $entry) => [
                 '_day_index' => $days->search(fn (array $day) => $day['key'] === $entry->day_key),
                 'day_en' => $entry->day_label_en,
+                'day_hi' => $entry->day_label_hi,
                 'class_en' => $entry->class_label_en ?: $entry->class_label,
                 'class_hi' => $entry->class_label_hi,
                 'subject_en' => $entry->subject_label_en,
@@ -1066,19 +1067,45 @@ class TimetableController extends Controller
                 'teacher_hi' => $entry->teacher_label_hi,
             ])
             ->groupBy(fn (array $entry): string => implode('|', [
-                $entry['class_en'],
-                $entry['class_hi'],
                 $entry['subject_en'],
                 $entry['subject_hi'],
+                $entry['teacher_en'],
+                $entry['teacher_hi'],
             ]))
             ->map(function (Collection $group): array {
                 $orderedGroup = $group->sortBy('_day_index')->values();
                 $first = $orderedGroup->first();
-                $last = $orderedGroup->last();
-                $startDay = $this->shortDay($first['day_en']);
-                $endDay = $this->shortDay($last['day_en']);
-                $first['day_en'] = $startDay === $endDay ? $startDay : $startDay.' - '.$endDay;
-                $first['day_hi'] = null;
+                $dayGroups = [];
+
+                foreach ($orderedGroup->unique('_day_index') as $day) {
+                    $lastGroupIndex = count($dayGroups) - 1;
+                    if ($lastGroupIndex >= 0 && $day['_day_index'] === $dayGroups[$lastGroupIndex]['end_index'] + 1) {
+                        $dayGroups[$lastGroupIndex]['end_en'] = $day['day_en'];
+                        $dayGroups[$lastGroupIndex]['end_hi'] = $day['day_hi'];
+                        $dayGroups[$lastGroupIndex]['end_index'] = $day['_day_index'];
+                    } else {
+                        $dayGroups[] = [
+                            'start_en' => $day['day_en'],
+                            'start_hi' => $day['day_hi'],
+                            'end_en' => $day['day_en'],
+                            'end_hi' => $day['day_hi'],
+                            'end_index' => $day['_day_index'],
+                        ];
+                    }
+                }
+
+                $first['day_en'] = collect($dayGroups)
+                    ->map(fn (array $range): string => $this->shortDay($range['start_en']) === $this->shortDay($range['end_en'])
+                        ? $this->shortDay($range['start_en'])
+                        : $this->shortDay($range['start_en']).' - '.$this->shortDay($range['end_en']))
+                    ->implode(', ');
+                $first['day_hi'] = collect($dayGroups)
+                    ->map(fn (array $range): string => $range['start_hi'] === $range['end_hi']
+                        ? (string) $range['start_hi']
+                        : $range['start_hi'].' - '.$range['end_hi'])
+                    ->implode(', ');
+                $first['class_en'] = $orderedGroup->pluck('class_en')->filter()->unique()->implode(', ');
+                $first['class_hi'] = $orderedGroup->pluck('class_hi')->filter()->unique()->implode(', ');
 
                 return collect($first)->except('_day_index')->all();
             })
