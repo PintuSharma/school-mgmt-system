@@ -159,6 +159,7 @@ export default function TimetableShow({
                         aria-label="Print timetable type"
                     >
                         <option value="class">Class-wise</option>
+                        <option value="class_per_page">One page per class</option>
                         <option value="teacher">Teacher-wise</option>
                     </select>
                     <a

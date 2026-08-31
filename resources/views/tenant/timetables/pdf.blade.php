@@ -129,7 +129,11 @@
         $printLanguage = $timetable['print_language'] ?? $timetable['language_mode'] ?? 'bilingual';
         $printType = $timetable['print_type'] ?? 'class';
         $printRows = $timetable['print_rows'] ?? $timetable['class_rows'];
+        $printPages = $printType === 'class_per_page'
+            ? collect($printRows)->map(fn ($row) => [$row])->all()
+            : [$printRows];
     @endphp
+    @foreach ($printPages as $pageRows)
     <div class="page">
         <div class="header">
             <div class="school">{{ $printLanguage === 'hindi' ? ($timetable['school_name_hi'] ?: $timetable['school_name_en'] ?: $timetable['school_name']) : ($timetable['school_name_en'] ?: $timetable['school_name_hi'] ?: $timetable['school_name']) }}</div>
@@ -178,7 +182,7 @@
                 </tr>
             </thead>
             <tbody>
-                @forelse ($printRows as $row)
+                @forelse ($pageRows as $row)
                     <tr>
                         <td class="class-col">
                             <div>{{ $printLanguage === 'english' ? ($row['class_en'] ?: $row['class_hi']) : ($row['class_hi'] ?: $row['class_en']) }}</div>
@@ -269,5 +273,6 @@
 
         <div class="footer">Print-ready timetable</div>
     </div>
+    @endforeach
 </body>
 </html>

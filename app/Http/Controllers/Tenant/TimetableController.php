@@ -571,7 +571,7 @@ class TimetableController extends Controller
         $printLanguage = in_array($request->query('language'), ['english', 'hindi', 'bilingual'], true)
             ? $request->query('language')
             : $timetable->language_mode;
-        $printType = in_array($request->query('type'), ['class', 'teacher'], true)
+        $printType = in_array($request->query('type'), ['class', 'class_per_page', 'teacher'], true)
             ? $request->query('type')
             : 'class';
         $payload['print_language'] = $printLanguage;
