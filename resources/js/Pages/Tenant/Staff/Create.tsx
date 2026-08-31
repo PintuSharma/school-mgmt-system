@@ -9,6 +9,7 @@ export default function StaffCreate(props: any) {
             staff={props.staff}
             submitUrl={props.submit_url}
             indexUrl={props.index_url}
+            posts={props.posts}
         />
     );
 }

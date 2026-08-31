@@ -32,6 +32,7 @@ type Props = {
     submitUrl: string;
     indexUrl: string;
     method?: 'post' | 'patch';
+    posts: string[];
 };
 
 const inputClassName =
@@ -44,6 +45,7 @@ export default function StaffForm({
     submitUrl,
     indexUrl,
     method = 'post',
+    posts,
 }: Props) {
     const form = useForm(staff);
     const photoInputRef = React.useRef<HTMLInputElement | null>(null);
@@ -234,12 +236,22 @@ export default function StaffForm({
                         onChange={(value) => form.setData('dob', value)}
                         error={form.errors.dob}
                     />
-                    <Field
-                        label="Post"
-                        value={form.data.post}
-                        onChange={(value) => form.setData('post', value)}
-                        error={form.errors.post}
-                    />
+                    <div>
+                        <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                            Post
+                        </label>
+                        <select
+                            className={inputClassName}
+                            value={form.data.post}
+                            onChange={(event) => form.setData('post', event.target.value)}
+                        >
+                            <option value="">Select post</option>
+                            {posts.map((post) => (
+                                <option key={post} value={post}>{post}</option>
+                            ))}
+                        </select>
+                        <InputError className="mt-2" message={form.errors.post} />
+                    </div>
                     <Field
                         label="Subject"
                         value={form.data.subject}

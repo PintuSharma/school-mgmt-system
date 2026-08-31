@@ -25,6 +25,21 @@ use RuntimeException;
 
 class StaffController extends Controller
 {
+    private const POSTS = [
+        'Principal and Equivalent',
+        'Lecturer (I Gr.)',
+        'Senior Teacher',
+        'Teacher Level-2',
+        'Teacher Level-1',
+        'Physical Education Teacher',
+        'Librarian (III Gr.)',
+        'Senior Assistant',
+        'Junior Assistant',
+        'Class IV',
+        'Vice Principal (School)',
+        'Basic Computer Instructor',
+    ];
+
     public function __construct(
         protected StaffSpreadsheetImporter $importer,
     ) {
@@ -55,6 +70,7 @@ class StaffController extends Controller
                 'create' => route('tenant.staff.create'),
                 'import' => route('tenant.staff.import'),
             ],
+            'posts' => self::POSTS,
             'class_options' => SchoolClass::query()
                 ->orderByRaw(SchoolClassCatalog::numericOrderCase())
                 ->orderByRaw(SchoolClassCatalog::displayOrderColumn())
@@ -92,6 +108,7 @@ class StaffController extends Controller
             'staff' => $this->blankStaff(),
             'submit_url' => route('tenant.staff.store'),
             'index_url' => route('tenant.staff.index'),
+            'posts' => self::POSTS,
         ]);
     }
 
@@ -119,6 +136,7 @@ class StaffController extends Controller
             'staff' => $this->staffFormPayload($staff),
             'submit_url' => route('tenant.staff.update', $staff),
             'index_url' => route('tenant.staff.index'),
+            'posts' => self::POSTS,
         ]);
     }
 
@@ -137,6 +155,15 @@ class StaffController extends Controller
         });
 
         return Redirect::route('tenant.staff.index')->with('success', 'Staff member updated successfully.');
+    }
+
+    public function updatePost(Request $request, Staff $staff): RedirectResponse
+    {
+        $staff->update($request->validate([
+            'post' => ['nullable', 'string', Rule::in(self::POSTS)],
+        ]));
+
+        return Redirect::back()->with('success', 'Staff post updated successfully.');
     }
 
     public function destroy(Staff $staff): RedirectResponse
@@ -403,6 +430,7 @@ class StaffController extends Controller
             'edit_url' => route('tenant.staff.edit', $staff),
             'delete_url' => route('tenant.staff.destroy', $staff),
             'assign_classes_url' => route('tenant.staff.class-teacher-assignments.update', $staff),
+            'update_post_url' => route('tenant.staff.post.update', $staff),
         ];
     }
 

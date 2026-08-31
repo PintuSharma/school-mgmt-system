@@ -1168,7 +1168,14 @@ class TimetableController extends Controller
             str_contains($post, 'vice principal') => 20,
             str_contains($post, 'lecturer') => 30,
             str_contains($post, 'senior teacher') => 40,
-            str_contains($post, 'l2 teacher'), str_contains($post, 'l-2 teacher') => 50,
+            str_contains($post, 'teacher level-2'), str_contains($post, 'teacher level 2') => 50,
+            str_contains($post, 'teacher level-1'), str_contains($post, 'teacher level 1') => 60,
+            str_contains($post, 'physical education') => 70,
+            str_contains($post, 'librarian') => 80,
+            str_contains($post, 'senior assistant') => 90,
+            str_contains($post, 'junior assistant') => 100,
+            str_contains($post, 'class iv') => 110,
+            str_contains($post, 'basic computer') => 120,
             default => 999,
         };
     }

@@ -32,6 +32,7 @@ type StaffMember = {
     edit_url: string;
     delete_url: string;
     assign_classes_url: string;
+    update_post_url: string;
 };
 
 type ClassOption = {
@@ -61,6 +62,7 @@ type Props = {
     };
     class_options: ClassOption[];
     expected_headers: string[];
+    posts: string[];
 };
 
 const inputClassName =
@@ -72,6 +74,7 @@ export default function StaffIndex({
     routes,
     class_options,
     expected_headers,
+    posts,
 }: Props) {
     const importForm = useForm<{ staff_file: File | null }>({
         staff_file: null,
@@ -207,7 +210,24 @@ export default function StaffIndex({
                                     </div>
                                 ),
                             },
-                            { label: 'Post', key: 'post' },
+                            {
+                                label: 'Post',
+                                key: 'post',
+                                render: (member: StaffMember) => (
+                                    <select
+                                        className={inputClassName}
+                                        value={member.post ?? ''}
+                                        onChange={(event) => router.patch(
+                                            member.update_post_url,
+                                            { post: event.target.value },
+                                            { preserveScroll: true, preserveState: true },
+                                        )}
+                                    >
+                                        <option value="">Select post</option>
+                                        {posts.map((post) => <option key={post} value={post}>{post}</option>)}
+                                    </select>
+                                ),
+                            },
                             { label: 'Subject', key: 'subject' },
                             { label: 'Mobile', key: 'mobile_no' },
                             {
