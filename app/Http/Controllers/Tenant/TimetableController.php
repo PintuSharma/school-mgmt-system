@@ -574,8 +574,16 @@ class TimetableController extends Controller
         $printType = in_array($request->query('type'), ['class', 'class_per_page', 'teacher'], true)
             ? $request->query('type')
             : 'class';
+        $printOrientation = in_array($request->query('orientation'), ['portrait', 'landscape'], true)
+            ? $request->query('orientation')
+            : 'landscape';
+        $printPaper = in_array($request->query('paper'), ['A4', 'Legal'], true)
+            ? $request->query('paper')
+            : 'A4';
         $payload['print_language'] = $printLanguage;
         $payload['print_type'] = $printType;
+        $payload['print_orientation'] = $printOrientation;
+        $payload['print_paper'] = $printPaper;
         $payload['print_rows'] = $printType === 'teacher'
             ? $payload['teacher_rows']
             : $payload['class_rows'];
@@ -598,7 +606,7 @@ class TimetableController extends Controller
 
         $mpdf = new Mpdf([
             'mode' => 'utf-8',
-            'format' => 'A4-L',
+            'format' => $printPaper.'-'.($printOrientation === 'landscape' ? 'L' : 'P'),
             'margin_left' => 10,
             'margin_right' => 10,
             'margin_top' => 10,

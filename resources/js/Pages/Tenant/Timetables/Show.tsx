@@ -111,14 +111,18 @@ export default function TimetableShow({
         timetable.language_mode,
     );
     const [printType, setPrintType] = React.useState('class');
+    const [printOrientation, setPrintOrientation] = React.useState('landscape');
+    const [printPaper, setPrintPaper] = React.useState('A4');
     const printUrl = React.useMemo(() => {
         const params = new URLSearchParams({
             language: printLanguage,
             type: printType,
+            orientation: printOrientation,
+            paper: printPaper,
         });
 
         return `${pdf_url}?${params.toString()}`;
-    }, [pdf_url, printLanguage, printType]);
+    }, [pdf_url, printLanguage, printType, printOrientation, printPaper]);
 
     return (
         <div className="space-y-6">
@@ -161,6 +165,14 @@ export default function TimetableShow({
                         <option value="class">Class-wise</option>
                         <option value="class_per_page">One page per class</option>
                         <option value="teacher">Teacher-wise</option>
+                    </select>
+                    <select value={printOrientation} onChange={(event) => setPrintOrientation(event.target.value)} className="rounded-[10px] border border-[var(--dashboard-line)] bg-white px-2 py-2 text-xs font-semibold text-[var(--dashboard-heading)]" aria-label="Print orientation">
+                        <option value="landscape">Landscape</option>
+                        <option value="portrait">Portrait</option>
+                    </select>
+                    <select value={printPaper} onChange={(event) => setPrintPaper(event.target.value)} className="rounded-[10px] border border-[var(--dashboard-line)] bg-white px-2 py-2 text-xs font-semibold text-[var(--dashboard-heading)]" aria-label="Print paper size">
+                        <option value="A4">A4</option>
+                        <option value="Legal">Legal</option>
                     </select>
                     <a
                         href={printUrl}
