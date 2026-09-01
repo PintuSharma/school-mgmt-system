@@ -293,7 +293,7 @@ class TimetableController extends Controller
             'entries' => $entries,
         ]);
 
-        return $this->saveTimetable($request, $timetable, false);
+        return $this->saveTimetable($request, $timetable, false, true);
     }
 
     public function edit(Timetable $timetable): Response
@@ -349,7 +349,7 @@ class TimetableController extends Controller
             ->with('success', 'Timetable deleted successfully.');
     }
 
-    private function saveTimetable(Request $request, ?Timetable $existing = null, bool $replaceEntries = true): RedirectResponse
+    private function saveTimetable(Request $request, ?Timetable $existing = null, bool $replaceEntries = true, bool $replaceMatchingEntries = false): RedirectResponse
     {
         $validated = $request->validate([
             'title_en' => ['required', 'string', 'max:255'],
@@ -480,7 +480,7 @@ class TimetableController extends Controller
             $combinations[] = $combinationKey;
         }
 
-        $timetable = DB::transaction(function () use ($validated, $request, $days, $periods, $intervals, $dayMap, $periodMap, $classes, $subjects, $teachers, $existing, $replaceEntries): Timetable {
+        $timetable = DB::transaction(function () use ($validated, $request, $days, $periods, $intervals, $dayMap, $periodMap, $classes, $subjects, $teachers, $existing, $replaceEntries, $replaceMatchingEntries): Timetable {
             $userId = $request->user('tenant')?->id;
             $languageMode = $validated['language_mode'];
 
@@ -508,6 +508,16 @@ class TimetableController extends Controller
                 $timetable->entries()->delete();
             }
 
+            if ($replaceMatchingEntries && $existing) {
+                foreach ($validated['entries'] as $entry) {
+                    $timetable->entries()
+                        ->where('class_id', (int) $entry['class_id'])
+                        ->where('day_key', $entry['day_key'])
+                        ->where('period_number', (int) $entry['period_number'])
+                        ->delete();
+                }
+            }
+
             $sortOrder = $replaceEntries ? 0 : ((int) $timetable->entries()->max('sort_order'));
 
             foreach ($validated['entries'] as $index => $entry) {
@@ -516,10 +526,21 @@ class TimetableController extends Controller
                 $teacher = ($entry['teacher_id'] ?? null) ? $teachers->get((int) $entry['teacher_id']) : null;
                 $day = $dayMap->get($entry['day_key']);
                 $period = $periodMap->get((int) $entry['period_number']);
-                $subjectLabelEn = $this->nullableTrim($entry['subject_label_en'] ?? null) ?? $subject?->name_en ?? $subject?->name;
-                $subjectLabelHi = $this->nullableTrim($entry['subject_label_hi'] ?? null) ?? $subject?->name_hi;
-                $teacherLabelEn = $this->nullableTrim($entry['teacher_label_en'] ?? null) ?? $teacher?->name;
-                $teacherLabelHi = $this->nullableTrim($entry['teacher_label_hi'] ?? null);
+                // When an existing assignment is edited, its old labels are
+                // still posted by the form. Prefer the newly selected record
+                // so the preview reflects the changed subject/teacher.
+                $subjectLabelEn = $subject
+                    ? ($subject->name_en ?? $subject->name)
+                    : $this->nullableTrim($entry['subject_label_en'] ?? null);
+                $subjectLabelHi = $subject
+                    ? $subject->name_hi
+                    : $this->nullableTrim($entry['subject_label_hi'] ?? null);
+                $teacherLabelEn = $teacher
+                    ? $teacher->name
+                    : $this->nullableTrim($entry['teacher_label_en'] ?? null);
+                $teacherLabelHi = $teacher
+                    ? null
+                    : $this->nullableTrim($entry['teacher_label_hi'] ?? null);
 
                 $timetable->entries()->create([
                     'class_id' => $class?->id,

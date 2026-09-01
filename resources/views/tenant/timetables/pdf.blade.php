@@ -88,6 +88,11 @@
             text-align: center;
         }
 
+        .subject {
+            font-size: 10px;
+            font-weight: 700;
+        }
+
         .entry + .entry {
             border-top: 1px dotted #9ca3af;
             margin-top: 2px;
@@ -202,11 +207,11 @@
                                         </div>
                                         <div>
                                             @if ($printLanguage === 'english')
-                                                {{ $entry['subject_en'] }}
+                                                <span class="subject">{{ $entry['subject_en'] }}</span>
                                             @elseif ($printLanguage === 'hindi')
-                                                {{ $entry['subject_hi'] ?: $entry['subject_en'] }}
+                                                <span class="subject">{{ $entry['subject_hi'] ?: $entry['subject_en'] }}</span>
                                             @else
-                                                {{ $entry['subject_hi'] ?: $entry['subject_en'] }}
+                                                <span class="subject">{{ $entry['subject_hi'] ?: $entry['subject_en'] }}</span>
                                                 @if (! empty($entry['subject_hi']) && ! empty($entry['subject_en']))
                                                     <div class="muted">{{ $entry['subject_en'] }}</div>
                                                 @endif

@@ -862,6 +862,29 @@ export default function TimetableCreate({
                                                                     classOption.id,
                                                                 ),
                                                     );
+                                                // Keep an already-saved subject visible even when its
+                                                // class association has since changed (or the entry was
+                                                // saved with a manual label such as SUPW).
+                                                cellEntries.forEach(({ entry }) => {
+                                                    if (
+                                                        entry.subject_id &&
+                                                        !filteredSubjects.some(
+                                                            (subject) =>
+                                                                String(subject.id) ===
+                                                                entry.subject_id,
+                                                        )
+                                                    ) {
+                                                        const savedSubject =
+                                                            subject_options.find(
+                                                                (subject) =>
+                                                                    String(subject.id) ===
+                                                                    entry.subject_id,
+                                                            );
+                                                        if (savedSubject) {
+                                                            filteredSubjects.push(savedSubject);
+                                                        }
+                                                    }
+                                                });
 
                                                 return (
                                                     <td
