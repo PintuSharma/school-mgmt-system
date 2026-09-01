@@ -127,6 +127,55 @@
             margin-top: 4mm;
             text-align: right;
         }
+
+        .single-class-page {
+            padding: 4mm 3mm;
+        }
+
+        .single-class-page .header {
+            margin-bottom: 8mm;
+        }
+
+        .single-class-page table {
+            margin: 0 auto;
+            width: 96%;
+            border: 2px solid #1e293b;
+        }
+
+        .single-class-page th,
+        .single-class-page td {
+            border: 1.5px solid #475569;
+            padding: 6px 5px;
+        }
+
+        .single-class-page th {
+            background: #e0e7ff;
+            color: #1e1b4b;
+            font-size: 11px;
+        }
+
+        .single-class-page .class-col {
+            background: #eef2ff;
+            font-size: 14px;
+        }
+
+        .single-class-page .cell {
+            font-size: 10px;
+            line-height: 1.3;
+            min-height: 38px;
+        }
+
+        .single-class-page .subject {
+            font-size: 12px;
+        }
+
+        .single-class-page .teacher {
+            font-size: 10px;
+        }
+
+        .single-class-page .day-label {
+            font-size: 10px;
+        }
     </style>
 </head>
 <body>
@@ -139,7 +188,7 @@
             : [$printRows];
     @endphp
     @foreach ($printPages as $pageRows)
-    <div class="page">
+    <div class="page {{ $printType === 'class_per_page' ? 'single-class-page' : '' }}">
         <div class="header">
             <div class="school">{{ $printLanguage === 'hindi' ? ($timetable['school_name_hi'] ?: $timetable['school_name_en'] ?: $timetable['school_name']) : ($timetable['school_name_en'] ?: $timetable['school_name_hi'] ?: $timetable['school_name']) }}</div>
             @if ($printLanguage === 'bilingual' && ! empty($timetable['school_name_hi']) && ! empty($timetable['school_name_en']))
