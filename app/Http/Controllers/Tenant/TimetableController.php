@@ -891,11 +891,14 @@ class TimetableController extends Controller
         $periods = collect($timetable->periods ?? [])->sortBy('number')->values();
         $classLabels = $entries->map(fn (TimetableEntry $entry): string => trim((string) ($entry->class_label_en ?: $entry->class_label)))->filter()->unique();
         $sectionCounts = $classLabels->groupBy(fn (string $label): string => $this->classBaseLabel($label))->map->count()->all();
-        $dayTables = $days->map(function (array $day) use ($entries, $periods, $sectionCounts) {
+        $classTeachers = SchoolClass::query()->with('classTeacher.staff')
+            ->whereIn('id', $entries->pluck('class_id')->filter()->unique())
+            ->get()->keyBy('id');
+        $dayTables = $days->map(function (array $day) use ($entries, $periods, $sectionCounts, $classTeachers) {
             $dayEntries = $entries->where('day_key', $day['key'])->values();
             $classes = $dayEntries
                 ->groupBy(fn (TimetableEntry $entry) => $entry->class_id ?: $entry->class_label_en ?: $entry->class_label ?: 'class-'.$entry->id)
-                ->map(function (Collection $classEntries) use ($periods, $sectionCounts) {
+                ->map(function (Collection $classEntries) use ($periods, $sectionCounts, $classTeachers) {
                     /** @var TimetableEntry $first */
                     $first = $classEntries->first();
                     $cells = $periods->map(function (array $period) use ($classEntries) {
@@ -915,9 +918,12 @@ class TimetableController extends Controller
                     })->values()->all();
 
                     $classLabelEn = $first->class_label_en ?: $first->class_label;
+                    $classTeacher = $classTeachers->get($first->class_id)?->classTeacher?->staff;
                     return [
                         'class_en' => $this->classDisplayLabel($classLabelEn, $sectionCounts),
                         'class_hi' => ($sectionCounts[$this->classBaseLabel($classLabelEn)] ?? 1) === 1 ? $this->classBaseLabel($first->class_label_hi) : $first->class_label_hi,
+                        'class_teacher_en' => $classTeacher?->name,
+                        'class_teacher_hi' => $classTeacher?->name,
                         'cells' => $cells,
                     ];
                 })
@@ -935,7 +941,7 @@ class TimetableController extends Controller
 
         $classRows = $entries
             ->groupBy(fn (TimetableEntry $entry) => $entry->class_id ?: $entry->class_label_en ?: $entry->class_label ?: 'class-'.$entry->id)
-            ->map(function (Collection $classEntries) use ($periods, $days, $sectionCounts) {
+            ->map(function (Collection $classEntries) use ($periods, $days, $sectionCounts, $classTeachers) {
                 /** @var TimetableEntry $first */
                 $first = $classEntries->first();
                 $cells = $periods->map(function (array $period) use ($classEntries, $days) {
@@ -951,9 +957,12 @@ class TimetableController extends Controller
                 })->values()->all();
 
                 $classLabelEn = $first->class_label_en ?: $first->class_label;
+                $classTeacher = $classTeachers->get($first->class_id)?->classTeacher?->staff;
                 return [
                     'class_en' => $this->classDisplayLabel($classLabelEn, $sectionCounts),
                     'class_hi' => ($sectionCounts[$this->classBaseLabel($classLabelEn)] ?? 1) === 1 ? $this->classBaseLabel($first->class_label_hi) : $first->class_label_hi,
+                    'class_teacher_en' => $classTeacher?->name,
+                    'class_teacher_hi' => $classTeacher?->name,
                     'cells' => $cells,
                 ];
             })

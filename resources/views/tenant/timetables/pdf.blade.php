@@ -78,7 +78,7 @@
         .class-col {
             font-weight: 700;
             text-align: center;
-            width: 105px;
+            width: 75px;
         }
 
         .cell {
@@ -111,6 +111,23 @@
         .teacher {
             font-size: 9px;
             margin-top: 3px;
+        }
+
+        .class-teacher-heading {
+            font-size: 13px;
+            font-weight: 700;
+            margin: 8px 0 7px;
+            text-align: center;
+        }
+
+        .single-class-page td.cell {
+            min-height: 42px;
+            padding: 7px 5px;
+        }
+
+        .single-class-page th,
+        .single-class-page td {
+            height: 48px;
         }
 
         .note {
@@ -216,7 +233,9 @@
         .single-class-page th {
             background: #e0e7ff;
             color: #1e1b4b;
-            font-size: 11px;
+            font-size: 12px;
+            font-weight: 800;
+            line-height: 1.25;
         }
 
         .single-class-page .class-col {
@@ -225,21 +244,36 @@
         }
 
         .single-class-page .cell {
-            font-size: 10px;
+            font-size: 11px;
+            font-weight: 600;
             line-height: 1.3;
             min-height: 38px;
         }
 
         .single-class-page .subject {
-            font-size: 12px;
+            font-size: 13px;
+            font-weight: 800;
         }
 
         .single-class-page .teacher {
-            font-size: 10px;
+            font-size: 12px;
+            font-weight: 700;
         }
 
         .single-class-page .day-label {
+            font-size: 13px;
+            font-weight: 800;
+            line-height: 1.35;
+        }
+
+        .single-class-page .muted {
             font-size: 10px;
+            font-weight: 600;
+        }
+
+        .single-class-page .class-teacher-heading {
+            font-size: 15px;
+            font-weight: 800;
         }
     </style>
 </head>
@@ -271,6 +305,9 @@
                     | प्रभावित तिथि: {{ $timetable['effective_date'] }} / Effective Date: {{ $timetable['effective_date'] }}
                 @endif
             </div>
+            @if ($printType === 'class_per_page' && ! empty($pageRows[0]['class_teacher_en']))
+                <div class="class-teacher-heading">Class Teacher: {{ $pageRows[0]['class_teacher_en'] }}</div>
+            @endif
         </div>
 
         <table>
@@ -390,7 +427,6 @@
             </div>
         @endif
 
-        <div class="footer">Print-ready timetable</div>
     </div>
     @endforeach
 </body>
