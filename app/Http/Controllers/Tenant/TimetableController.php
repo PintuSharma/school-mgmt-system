@@ -885,11 +885,13 @@ class TimetableController extends Controller
         });
         $days = collect($timetable->days ?? []);
         $periods = collect($timetable->periods ?? [])->sortBy('number')->values();
-        $dayTables = $days->map(function (array $day) use ($entries, $periods) {
+        $classLabels = $entries->map(fn (TimetableEntry $entry): string => trim((string) ($entry->class_label_en ?: $entry->class_label)))->filter()->unique();
+        $sectionCounts = $classLabels->groupBy(fn (string $label): string => $this->classBaseLabel($label))->map->count()->all();
+        $dayTables = $days->map(function (array $day) use ($entries, $periods, $sectionCounts) {
             $dayEntries = $entries->where('day_key', $day['key'])->values();
             $classes = $dayEntries
                 ->groupBy(fn (TimetableEntry $entry) => $entry->class_id ?: $entry->class_label_en ?: $entry->class_label ?: 'class-'.$entry->id)
-                ->map(function (Collection $classEntries) use ($periods) {
+                ->map(function (Collection $classEntries) use ($periods, $sectionCounts) {
                     /** @var TimetableEntry $first */
                     $first = $classEntries->first();
                     $cells = $periods->map(function (array $period) use ($classEntries) {
@@ -908,9 +910,10 @@ class TimetableController extends Controller
                         ];
                     })->values()->all();
 
+                    $classLabelEn = $first->class_label_en ?: $first->class_label;
                     return [
-                        'class_en' => $first->class_label_en ?: $first->class_label,
-                        'class_hi' => $first->class_label_hi,
+                        'class_en' => $this->classDisplayLabel($classLabelEn, $sectionCounts),
+                        'class_hi' => ($sectionCounts[$this->classBaseLabel($classLabelEn)] ?? 1) === 1 ? $this->classBaseLabel($first->class_label_hi) : $first->class_label_hi,
                         'cells' => $cells,
                     ];
                 })
@@ -928,7 +931,7 @@ class TimetableController extends Controller
 
         $classRows = $entries
             ->groupBy(fn (TimetableEntry $entry) => $entry->class_id ?: $entry->class_label_en ?: $entry->class_label ?: 'class-'.$entry->id)
-            ->map(function (Collection $classEntries) use ($periods, $days) {
+            ->map(function (Collection $classEntries) use ($periods, $days, $sectionCounts) {
                 /** @var TimetableEntry $first */
                 $first = $classEntries->first();
                 $cells = $periods->map(function (array $period) use ($classEntries, $days) {
@@ -943,9 +946,10 @@ class TimetableController extends Controller
                     ];
                 })->values()->all();
 
+                $classLabelEn = $first->class_label_en ?: $first->class_label;
                 return [
-                    'class_en' => $first->class_label_en ?: $first->class_label,
-                    'class_hi' => $first->class_label_hi,
+                    'class_en' => $this->classDisplayLabel($classLabelEn, $sectionCounts),
+                    'class_hi' => ($sectionCounts[$this->classBaseLabel($classLabelEn)] ?? 1) === 1 ? $this->classBaseLabel($first->class_label_hi) : $first->class_label_hi,
                     'cells' => $cells,
                 ];
             })
@@ -1179,12 +1183,26 @@ class TimetableController extends Controller
         return collect([$name, $section])->filter()->join(' - ');
     }
 
+    protected function classBaseLabel(?string $label): string
+    {
+        return trim((string) preg_replace('/\s*[-–—]\s*[^-–—]+$/u', '', trim((string) $label)));
+    }
+
+    protected function classDisplayLabel(?string $label, array $sectionCounts): string
+    {
+        $label = trim((string) $label);
+        $baseLabel = $this->classBaseLabel($label);
+        return ($sectionCounts[$baseLabel] ?? 1) === 1 ? $baseLabel : $label;
+    }
+
     protected function classRowSortKey(?string $label): string
     {
         $label = trim((string) $label);
         preg_match('/\d+/', $label, $matches);
 
-        return str_pad((string) ((int) ($matches[0] ?? 999)), 4, '0', STR_PAD_LEFT)
+        $grade = $matches[0] ?? null;
+        $gradeSort = $grade === null ? 99999 : 99999 - (int) $grade;
+        return str_pad((string) $gradeSort, 5, '0', STR_PAD_LEFT)
             .'|'.mb_strtolower($label);
     }
 

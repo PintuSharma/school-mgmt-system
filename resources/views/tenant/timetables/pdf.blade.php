@@ -128,6 +128,55 @@
             text-align: right;
         }
 
+        /* Keep the normal class-wise landscape print compact enough to span
+           at most two sheets. Single-class pages keep their larger layout. */
+        .landscape-layout:not(.single-class-page) .header {
+            margin-bottom: 2mm;
+        }
+
+        .landscape-layout:not(.single-class-page) .school {
+            font-size: 13px;
+        }
+
+        .landscape-layout:not(.single-class-page) .title {
+            font-size: 16px;
+            margin-top: 2px;
+        }
+
+        .landscape-layout:not(.single-class-page) .meta {
+            font-size: 9px;
+            margin-top: 2px;
+        }
+
+        .landscape-layout:not(.single-class-page) th,
+        .landscape-layout:not(.single-class-page) td {
+            padding: 2px;
+        }
+
+        .landscape-layout:not(.single-class-page) .cell {
+            font-size: 7px;
+            line-height: 1.05;
+        }
+
+        .landscape-layout:not(.single-class-page) .subject {
+            font-size: 8px;
+        }
+
+        .landscape-layout:not(.single-class-page) .teacher,
+        .landscape-layout:not(.single-class-page) .note {
+            font-size: 7px;
+            margin-top: 1px;
+        }
+
+        .landscape-layout:not(.single-class-page) .muted {
+            font-size: 6px;
+        }
+
+        .landscape-layout:not(.single-class-page) .footer {
+            font-size: 8px;
+            margin-top: 2mm;
+        }
+
         .single-class-page {
             padding: 4mm 3mm;
         }
@@ -188,7 +237,7 @@
             : [$printRows];
     @endphp
     @foreach ($printPages as $pageRows)
-    <div class="page {{ $printType === 'class_per_page' ? 'single-class-page' : '' }}">
+    <div class="page {{ $printType === 'class_per_page' ? 'single-class-page' : '' }} {{ ($timetable['print_orientation'] ?? 'landscape') === 'landscape' ? 'landscape-layout' : '' }}">
         <div class="header">
             <div class="school">{{ $printLanguage === 'hindi' ? ($timetable['school_name_hi'] ?: $timetable['school_name_en'] ?: $timetable['school_name']) : ($timetable['school_name_en'] ?: $timetable['school_name_hi'] ?: $timetable['school_name']) }}</div>
             @if ($printLanguage === 'bilingual' && ! empty($timetable['school_name_hi']) && ! empty($timetable['school_name_en']))
