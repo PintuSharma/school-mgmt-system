@@ -191,7 +191,7 @@ class TimetableController extends Controller
         $timetableId = $request->validate(['timetable_id' => ['required', 'integer', 'exists:tenant.timetables,id']])['timetable_id'];
         $timetable = Timetable::query()->findOrFail($timetableId);
         $entries = collect($request->input('class_entries', []))->flatMap(fn (array $entry) => collect($entry['day_keys'] ?? [])->map(fn (string $dayKey) => [...$entry, 'day_key' => $dayKey]))->values()->all();
-        $request->merge(['title_en' => $timetable->title_en ?: $timetable->title ?: 'School Time Table', 'title_hi' => $timetable->title_hi, 'school_name_en' => $timetable->school_name_en ?: $this->tenantName(), 'school_name_hi' => $timetable->school_name_hi, 'language_mode' => $timetable->language_mode ?: 'bilingual', 'academic_session' => $timetable->academic_session, 'days' => $timetable->days, 'periods' => $timetable->periods, 'intervals' => $timetable->intervals ?? [], 'entries' => $entries]);
+        $request->merge(['title_en' => $timetable->title_en ?: $timetable->title ?: 'School Time Table', 'title_hi' => $timetable->title_hi, 'school_name_en' => $timetable->school_name_en ?: $this->tenantName(), 'school_name_hi' => $timetable->school_name_hi, 'language_mode' => $timetable->language_mode ?: 'bilingual', 'academic_session' => $timetable->academic_session, 'effective_date' => $timetable->effective_date?->format('Y-m-d'), 'days' => $timetable->days, 'periods' => $timetable->periods, 'intervals' => $timetable->intervals ?? [], 'entries' => $entries]);
         return $this->saveTimetable($request, $timetable, false);
     }
 
@@ -358,6 +358,7 @@ class TimetableController extends Controller
             'school_name_hi' => ['nullable', 'string', 'max:255'],
             'language_mode' => ['required', Rule::in(['english', 'hindi', 'bilingual'])],
             'academic_session' => ['nullable', 'string', 'max:100'],
+            'effective_date' => ['nullable', 'date_format:Y-m-d'],
             'days' => ['required', 'array', 'min:1'],
             'days.*.key' => ['required', 'string', 'max:50'],
             'days.*.label_en' => ['required', 'string', 'max:100'],
@@ -492,6 +493,7 @@ class TimetableController extends Controller
                 'school_name_hi' => $this->nullableTrim($validated['school_name_hi'] ?? null),
                 'language_mode' => $languageMode,
                 'academic_session' => $this->nullableTrim($validated['academic_session'] ?? null),
+                'effective_date' => $validated['effective_date'] ?? null,
                 'days' => $days->all(),
                 'periods' => $periods->all(),
                 'intervals' => $intervals->all(),
@@ -704,6 +706,7 @@ class TimetableController extends Controller
             'school_name_hi' => (string) ($timetable->school_name_hi ?? ''),
             'language_mode' => $timetable->language_mode,
             'academic_session' => (string) ($timetable->academic_session ?? ''),
+            'effective_date' => $timetable->effective_date?->format('Y-m-d') ?? '2026-04-01',
             'days' => $days->map(fn (array $day) => [
                 'key' => (string) ($day['key'] ?? ''),
                 'label_en' => (string) ($day['label_en'] ?? ''),
@@ -736,6 +739,7 @@ class TimetableController extends Controller
             'school_name_hi' => '',
             'language_mode' => 'bilingual',
             'academic_session' => now()->format('Y').'-'.now()->addYear()->format('y'),
+            'effective_date' => '2026-04-01',
             'timetable_id' => '',
             'days' => [
                 ['key' => 'monday', 'label_en' => 'Monday', 'label_hi' => 'सोमवार'],
@@ -1028,6 +1032,7 @@ class TimetableController extends Controller
                 'teacher_hi' => $entry->teacher_label_hi,
             ])->values()->all(),
             'created_at' => $timetable->created_at?->format('d M Y h:i A'),
+            'effective_date' => $timetable->effective_date?->format('d-m-Y'),
         ];
     }
 

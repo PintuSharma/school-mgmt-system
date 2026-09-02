@@ -17,6 +17,7 @@ class Timetable extends BaseModel
         'school_name_hi',
         'language_mode',
         'academic_session',
+        'effective_date',
         'days',
         'periods',
         'intervals',
@@ -30,6 +31,7 @@ class Timetable extends BaseModel
         'periods' => 'array',
         'intervals' => 'array',
         'automatic_draft_payload' => 'array',
+        'effective_date' => 'date',
     ];
 
     public function entries(): HasMany

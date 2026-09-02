@@ -177,6 +177,22 @@
             margin-top: 2mm;
         }
 
+        /* Legal landscape is intended for the complete timetable on one sheet. */
+        .legal-layout:not(.single-class-page) th,
+        .legal-layout:not(.single-class-page) td {
+            padding: 1px;
+        }
+
+        .legal-layout:not(.single-class-page) .cell {
+            font-size: 6px;
+            line-height: 1;
+        }
+
+        .legal-layout:not(.single-class-page) .subject,
+        .legal-layout:not(.single-class-page) .teacher {
+            font-size: 7px;
+        }
+
         .single-class-page {
             padding: 4mm 3mm;
         }
@@ -237,7 +253,7 @@
             : [$printRows];
     @endphp
     @foreach ($printPages as $pageRows)
-    <div class="page {{ $printType === 'class_per_page' ? 'single-class-page' : '' }} {{ ($timetable['print_orientation'] ?? 'landscape') === 'landscape' ? 'landscape-layout' : '' }}">
+    <div class="page {{ $printType === 'class_per_page' ? 'single-class-page' : '' }} {{ ($timetable['print_orientation'] ?? 'landscape') === 'landscape' ? 'landscape-layout' : '' }} {{ ($timetable['print_paper'] ?? 'A4') === 'Legal' ? 'legal-layout' : '' }}">
         <div class="header">
             <div class="school">{{ $printLanguage === 'hindi' ? ($timetable['school_name_hi'] ?: $timetable['school_name_en'] ?: $timetable['school_name']) : ($timetable['school_name_en'] ?: $timetable['school_name_hi'] ?: $timetable['school_name']) }}</div>
             @if ($printLanguage === 'bilingual' && ! empty($timetable['school_name_hi']) && ! empty($timetable['school_name_en']))
@@ -251,8 +267,8 @@
                 @if (! empty($timetable['academic_session']))
                     Session: {{ $timetable['academic_session'] }}
                 @endif
-                @if (! empty($timetable['created_at']))
-                    | Generated: {{ $timetable['created_at'] }}
+                @if (! empty($timetable['effective_date']))
+                    | प्रभावित तिथि: {{ $timetable['effective_date'] }} / Effective Date: {{ $timetable['effective_date'] }}
                 @endif
             </div>
         </div>

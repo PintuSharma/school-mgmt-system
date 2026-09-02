@@ -66,6 +66,7 @@ type Timetable = {
     school_name_en: string | null;
     school_name_hi: string | null;
     academic_session: string | null;
+    effective_date: string | null;
     language_mode: string;
     periods: Period[];
     intervals: Interval[];
@@ -116,9 +117,9 @@ export default function TimetableShow({
     const printUrl = React.useMemo(() => {
         const params = new URLSearchParams({
             language: printLanguage,
-            type: printType,
+            type: printType === 'class_legal' ? 'class' : printType,
             orientation: printOrientation,
-            paper: printPaper,
+            paper: printType === 'class_legal' ? 'Legal' : printPaper,
         });
 
         return `${pdf_url}?${params.toString()}`;
@@ -163,6 +164,7 @@ export default function TimetableShow({
                         aria-label="Print timetable type"
                     >
                         <option value="class">Class-wise</option>
+                        <option value="class_legal">One-page Legal timetable</option>
                         <option value="class_per_page">One page per class</option>
                         <option value="teacher">Teacher-wise</option>
                     </select>
@@ -211,8 +213,8 @@ export default function TimetableShow({
                         {timetable.academic_session ? (
                             <span>Session {timetable.academic_session}</span>
                         ) : null}
-                        {timetable.created_at ? (
-                            <span>Saved {timetable.created_at}</span>
+                        {timetable.effective_date ? (
+                            <span>प्रभावित तिथि: {timetable.effective_date} / Effective Date: {timetable.effective_date}</span>
                         ) : null}
                     </div>
                 </div>

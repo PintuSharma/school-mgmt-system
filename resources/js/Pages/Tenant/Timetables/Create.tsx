@@ -61,6 +61,7 @@ type TimetableForm = {
     school_name_hi: string;
     language_mode: string;
     academic_session: string;
+    effective_date: string;
     days: DayDraft[];
     periods: PeriodDraft[];
     intervals: IntervalDraft[];
@@ -387,6 +388,14 @@ export default function TimetableCreate({
                                         event.target.value,
                                     )
                                 }
+                            />
+                        </Field>
+                        <Field label="Effective Date / प्रभावित तिथि" error={form.errors.effective_date}>
+                            <input
+                                type="date"
+                                className={inputClassName}
+                                value={form.data.effective_date}
+                                onChange={(event) => form.setData('effective_date', event.target.value)}
                             />
                         </Field>
                     </div> : null}
