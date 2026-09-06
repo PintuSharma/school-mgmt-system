@@ -1155,14 +1155,18 @@ class TimetableController extends Controller
                     ->implode(', ');
                 $first['class_en'] = $orderedGroup->pluck('class_en')->filter()->unique()->implode(', ');
                 $first['class_hi'] = $orderedGroup->pluck('class_hi')->filter()->unique()->implode(', ');
+                // Keep the first weekday index for chronological sorting. Sorting
+                // the rendered labels would put Thu before Wed alphabetically.
+                $first['_first_day_index'] = $orderedGroup->min('_day_index');
 
                 return collect($first)->except('_day_index')->all();
             })
             ->sortBy([
-                ['day_en', 'asc'],
+                ['_first_day_index', 'asc'],
                 ['class_en', 'asc'],
                 ['subject_en', 'asc'],
             ])
+            ->map(fn (array $entry) => collect($entry)->except('_first_day_index')->all())
             ->values()
             ->all();
     }
