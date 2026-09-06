@@ -240,23 +240,28 @@
 
         .legal-layout:not(.single-class-page) .class-col {
             width: 28px;
-            font-size: 6px;
+            font-size: 7px;
+            font-weight: 800;
+        }
+
+        .legal-layout:not(.single-class-page) thead th:first-child {
+            font-weight: 800;
         }
 
         .legal-layout:not(.single-class-page) .cell {
-            font-size: 5px;
+            font-size: 6px;
             line-height: 0.95;
             min-height: 0;
         }
 
         .legal-layout:not(.single-class-page) .subject {
-            font-size: 5.5px;
+            font-size: 6.5px;
         }
 
         .legal-layout:not(.single-class-page) .teacher,
         .legal-layout:not(.single-class-page) .day-label,
         .legal-layout:not(.single-class-page) .muted {
-            font-size: 4.5px;
+            font-size: 5.5px;
             margin-top: 0;
         }
 
