@@ -272,7 +272,10 @@
         }
 
         .legal-layout:not(.single-class-page) .legal-break-note {
-            display: none;
+            display: block;
+            font-size: 5px;
+            margin-top: 1mm !important;
+            white-space: nowrap;
         }
 
         .single-class-page {
@@ -419,18 +422,12 @@
                                     @if ($onePageLegal)
                                         @php
                                             $legalSubject = $entry['subject_en'] ?: $entry['subject_hi'] ?: '';
-                                            $legalSubjectShort = [
-                                                'Political Science' => 'Pol Sci',
-                                                'Physical Education' => 'PE',
-                                                'Health and Physical Education' => 'Health & PE',
-                                                'Environmental Studies' => 'EVS',
-                                                'Computer Science' => 'Comp Sci',
-                                                'Hindi Literature' => 'Hindi Lit',
-                                                'English Literature' => 'English Lit',
-                                            ][$legalSubject] ?? $legalSubject;
+                                            if ($printLanguage !== 'english' && ! empty($entry['subject_hi'])) {
+                                                $legalSubject = $entry['subject_hi'];
+                                            }
                                         @endphp
                                         <div class="legal-one-line">
-                                            <span class="subject">{{ $legalSubjectShort }}</span>
+                                            <span class="subject">{{ $legalSubject }}</span>
                                             <span class="day-label">{{ $entry['day_number'] ?? '' }}</span>
                                             @if (! empty($entry['teacher_short']))
                                                 <span class="teacher">({{ $entry['teacher_short'] }})</span>
@@ -514,6 +511,17 @@
                         @endif
                     </span>
                 @endforeach
+                @if ($onePageLegal)
+                    @php
+                        $teacherLegend = $timetable['teacher_legend'] ?? [];
+                    @endphp
+                    @if (! empty($teacherLegend))
+                        <div style="margin-top: 1mm;">
+                            Teachers:
+                            {{ collect($teacherLegend)->map(fn ($teacher) => $teacher['short'].' - '.$teacher['name'])->implode(', ') }}
+                        </div>
+                    @endif
+                @endif
             </div>
         @endif
 

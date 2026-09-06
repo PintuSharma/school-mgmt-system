@@ -885,6 +885,7 @@ class TimetableController extends Controller
 
             if ($teacher) {
                 $entry->teacher_label_en = $entry->teacher_label_en ?: $teacher->name;
+                $entry->teacher_post = $teacher->post;
             }
         });
         $days = collect($timetable->days ?? []);
@@ -1008,6 +1009,18 @@ class TimetableController extends Controller
             ->values()
             ->all();
 
+        $teacherLegend = $entries
+            ->filter(fn (TimetableEntry $entry): bool => filled($entry->teacher_label_en))
+            ->map(fn (TimetableEntry $entry): array => [
+                'short' => $this->teacherShortName($entry->teacher_label_en),
+                'name' => $entry->teacher_label_en,
+                'post_order' => $this->teacherPostOrder($entry->teacher_post ?? null),
+            ])
+            ->unique('short')
+            ->sortBy(['post_order', 'name'])
+            ->values()
+            ->all();
+
         $tenant = tenant();
         $tenantData = is_object($tenant) && property_exists($tenant, 'data') && is_array($tenant->data)
             ? $tenant->data
@@ -1041,6 +1054,7 @@ class TimetableController extends Controller
             'day_tables' => $dayTables,
             'class_rows' => $classRows,
             'teacher_rows' => $teacherRows,
+            'teacher_legend' => $teacherLegend,
             'entries' => $entries->map(fn (TimetableEntry $entry) => [
                 'class_en' => $entry->class_label_en,
                 'class_hi' => $entry->class_label_hi,
@@ -1075,6 +1089,7 @@ class TimetableController extends Controller
                 'teacher_en' => $entry->teacher_label_en,
                 'teacher_hi' => $entry->teacher_label_hi,
                 'teacher_short' => $this->teacherShortName($entry->teacher_label_en ?: $entry->teacher_label),
+                'teacher_post_order' => $this->teacherPostOrder($entry->teacher_post ?? null),
             ])
             ->values();
 
@@ -1136,6 +1151,7 @@ class TimetableController extends Controller
                 'teacher_en' => $entry->teacher_label_en,
                 'teacher_hi' => $entry->teacher_label_hi,
                 'teacher_short' => $this->teacherShortName($entry->teacher_label_en ?: $entry->teacher_label),
+                'teacher_post_order' => $this->teacherPostOrder($entry->teacher_post ?? null),
             ])
             ->groupBy(fn (array $entry): string => implode('|', [
                 $classGroups->get($entries->firstWhere('class_label_en', $entry['class_en'])?->class_id) ?: $entry['class_en'],
@@ -1236,6 +1252,16 @@ class TimetableController extends Controller
 
     protected function teacherShortName(?string $name): string
     {
+        $normalizedName = mb_strtolower(trim((string) $name));
+
+        if ($normalizedName === 'radha kumari') {
+            return 'RDK';
+        }
+
+        if ($normalizedName === 'rajesh kumar') {
+            return 'RK';
+        }
+
         $words = preg_split('/\s+/u', trim((string) $name), -1, PREG_SPLIT_NO_EMPTY);
 
         if (! $words) {
