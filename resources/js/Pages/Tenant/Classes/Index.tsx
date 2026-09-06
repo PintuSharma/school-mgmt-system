@@ -1,7 +1,7 @@
 import DataTable from '@/Components/DataTable';
 import TenantLayout from '@/Layouts/TenantLayout';
 import { Link, router } from '@inertiajs/react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Merge, Plus, Trash2, Unplug } from 'lucide-react';
 import React from 'react';
 
 type ClassRow = {
@@ -17,6 +17,8 @@ type ClassRow = {
     grade_hi: string | null;
     students_count: number;
     destroy_url: string | null;
+    merge_group_id: string | null;
+    unmerge_url: string | null;
 };
 
 type ClassesProps = {
@@ -26,6 +28,7 @@ type ClassesProps = {
     can_manage: boolean;
     routes: {
         create: string | null;
+        merge: string | null;
     };
 };
 
@@ -35,6 +38,7 @@ export default function ClassesIndex({
     routes,
 }: ClassesProps) {
     const [language, setLanguage] = React.useState<'en' | 'hi'>('en');
+    const [selectedIds, setSelectedIds] = React.useState<number[]>([]);
 
     const localizedRows = classes.data.map((row) => ({
         ...row,
@@ -51,6 +55,11 @@ export default function ClassesIndex({
                 ? row.grade_hi || row.grade_en
                 : row.grade_en || row.grade_hi || row.grade,
     }));
+
+    const toggleSelected = (id: number) =>
+        setSelectedIds((current) =>
+            current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
+        );
 
     return (
         <section className="space-y-4">
@@ -71,22 +80,40 @@ export default function ClassesIndex({
                     </div>
                 </div>
                 {can_manage && routes.create ? (
-                    <Link
-                        href={routes.create}
-                        className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-lg"
-                    >
-                        <Plus className="mr-2 size-4" />
-                        Create class
-                    </Link>
+                    <div className="flex flex-wrap gap-2">
+                        <button type="button" disabled={selectedIds.length < 2}
+                            onClick={() => router.post(routes.merge!, { class_ids: selectedIds }, { preserveScroll: true, onSuccess: () => setSelectedIds([]) })}
+                            className="inline-flex items-center justify-center rounded-[16px] bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-lg disabled:cursor-not-allowed disabled:opacity-50">
+                            <Merge className="mr-2 size-4" /> Merge selected
+                        </button>
+                        <Link href={routes.create} className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-lg">
+                            <Plus className="mr-2 size-4" /> Create class
+                        </Link>
+                    </div>
                 ) : null}
             </div>
 
             <DataTable
                 columns={[
+                    ...(can_manage ? [{
+                        label: 'Select',
+                        key: 'id',
+                        render: (row: ClassRow) => <input type="checkbox" checked={selectedIds.includes(row.id)} onChange={() => toggleSelected(row.id)} aria-label="Select class for merging" />,
+                    }] : []),
                     { label: 'Name', key: 'display_name' },
                     { label: 'Section', key: 'display_section' },
                     { label: 'Grade', key: 'display_grade' },
                     { label: 'Students', key: 'students_count' },
+                    {
+                        label: 'Sitting',
+                        key: 'merge_group_id',
+                        render: (row: ClassRow) => row.merge_group_id ? (
+                            <div className="flex items-center gap-2">
+                                <span className="rounded-full bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-700">Merged</span>
+                                {can_manage && row.unmerge_url ? <button type="button" onClick={() => router.post(row.unmerge_url!, {}, { preserveScroll: true })} className="text-xs font-semibold text-rose-600"><Unplug className="mr-1 inline size-3.5" />Unmerge</button> : null}
+                            </div>
+                        ) : 'Separate',
+                    },
                     {
                         label: 'Action',
                         key: 'destroy_url',

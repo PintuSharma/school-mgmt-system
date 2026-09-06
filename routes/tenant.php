@@ -140,6 +140,8 @@ Route::middleware([
         Route::get('classes', [ClassController::class, 'index'])->middleware('permission:tenant.classes.view,tenant')->name('tenant.classes.index');
         Route::get('classes/create', [ClassController::class, 'create'])->middleware('role_or_permission:admin|tenant.classes.manage,tenant')->name('tenant.classes.create');
         Route::post('classes', [ClassController::class, 'store'])->middleware('role_or_permission:admin|tenant.classes.manage,tenant')->name('tenant.classes.store');
+        Route::post('classes/merge', [ClassController::class, 'merge'])->middleware('role_or_permission:admin|tenant.classes.manage,tenant')->name('tenant.classes.merge');
+        Route::post('classes/{schoolClass}/unmerge', [ClassController::class, 'unmerge'])->middleware('role_or_permission:admin|tenant.classes.manage,tenant')->name('tenant.classes.unmerge');
         Route::delete('classes/{schoolClass}', [ClassController::class, 'destroy'])->middleware('role_or_permission:admin|tenant.classes.manage,tenant')->name('tenant.classes.destroy');
         Route::get('subjects', [SubjectController::class, 'index'])->middleware('permission:tenant.subjects.view,tenant')->name('tenant.subjects.index');
         Route::get('subjects/create', [SubjectController::class, 'index'])->middleware('role_or_permission:admin|tenant.subjects.manage,tenant')->name('tenant.subjects.create');

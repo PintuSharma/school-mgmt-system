@@ -28,6 +28,7 @@ class SchoolClass extends BaseModel
         'grade_en',
         'grade_hi',
         'teacher_id',
+        'merge_group_id',
     ];
 
     public function students(): HasMany

@@ -8,6 +8,7 @@ use App\Support\SchoolClassCatalog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -35,11 +36,14 @@ class ClassController extends Controller
                 'grade_en' => $class->grade_en ?? $class->grade,
                 'grade_hi' => $class->grade_hi,
                 'students_count' => $class->students_count,
+                'merge_group_id' => $class->merge_group_id,
+                'unmerge_url' => $canManage && $class->merge_group_id ? route('tenant.classes.unmerge', $class) : null,
                 'destroy_url' => $canManage ? route('tenant.classes.destroy', $class) : null,
             ]),
             'can_manage' => $canManage,
             'routes' => [
                 'create' => $canManage ? route('tenant.classes.create') : null,
+                'merge' => $canManage ? route('tenant.classes.merge') : null,
             ],
         ]);
     }
@@ -56,6 +60,34 @@ class ClassController extends Controller
             'submit_url' => route('tenant.classes.store'),
             'index_url' => route('tenant.classes.index'),
         ]);
+    }
+
+    public function merge(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'class_ids' => ['required', 'array', 'min:2'],
+            'class_ids.*' => ['integer', 'distinct'],
+        ]);
+
+        $classes = SchoolClass::query()->whereKey($validated['class_ids'])->get();
+
+        if ($classes->count() !== count($validated['class_ids'])) {
+            return Redirect::back()->withErrors(['class_ids' => 'One or more selected classes could not be found.']);
+        }
+
+        $groupId = (string) Str::uuid();
+        SchoolClass::query()->whereKey($classes->modelKeys())->update(['merge_group_id' => $groupId]);
+
+        return Redirect::route('tenant.classes.index')->with('success', 'Classes merged. Students will sit together.');
+    }
+
+    public function unmerge(SchoolClass $schoolClass): RedirectResponse
+    {
+        if ($schoolClass->merge_group_id) {
+            SchoolClass::query()->where('merge_group_id', $schoolClass->merge_group_id)->update(['merge_group_id' => null]);
+        }
+
+        return Redirect::route('tenant.classes.index')->with('success', 'Classes unmerged.');
     }
 
     public function store(Request $request): RedirectResponse

@@ -894,10 +894,16 @@ class TimetableController extends Controller
         $classTeachers = SchoolClass::query()->with('classTeacher.staff')
             ->whereIn('id', $entries->pluck('class_id')->filter()->unique())
             ->get()->keyBy('id');
-        $dayTables = $days->map(function (array $day) use ($entries, $periods, $sectionCounts, $classTeachers) {
+        $classGroups = SchoolClass::query()
+            ->whereIn('id', $entries->pluck('class_id')->filter()->unique())
+            ->get(['id', 'merge_group_id'])
+            ->mapWithKeys(fn (SchoolClass $class): array => [
+                $class->id => $class->merge_group_id ?: 'class-'.$class->id,
+            ]);
+        $dayTables = $days->map(function (array $day) use ($entries, $periods, $sectionCounts, $classTeachers, $classGroups) {
             $dayEntries = $entries->where('day_key', $day['key'])->values();
             $classes = $dayEntries
-                ->groupBy(fn (TimetableEntry $entry) => $entry->class_id ?: $entry->class_label_en ?: $entry->class_label ?: 'class-'.$entry->id)
+                ->groupBy(fn (TimetableEntry $entry) => $classGroups->get($entry->class_id) ?: $entry->class_label_en ?: $entry->class_label ?: 'class-'.$entry->id)
                 ->map(function (Collection $classEntries) use ($periods, $sectionCounts, $classTeachers) {
                     /** @var TimetableEntry $first */
                     $first = $classEntries->first();
@@ -917,11 +923,12 @@ class TimetableController extends Controller
                         ];
                     })->values()->all();
 
-                    $classLabelEn = $first->class_label_en ?: $first->class_label;
+                    $classLabelEn = $classEntries->pluck('class_label_en')->filter()->map(fn (string $label): string => $this->compactClassLabel($label))->unique()->implode(',');
+                    $classLabelHi = $classEntries->pluck('class_label_hi')->filter()->map(fn (string $label): string => $this->compactClassLabel($label))->unique()->implode(',');
                     $classTeacher = $classTeachers->get($first->class_id)?->classTeacher?->staff;
                     return [
-                        'class_en' => $this->classDisplayLabel($classLabelEn, $sectionCounts),
-                        'class_hi' => ($sectionCounts[$this->classBaseLabel($classLabelEn)] ?? 1) === 1 ? $this->classBaseLabel($first->class_label_hi) : $first->class_label_hi,
+                        'class_en' => $classLabelEn,
+                        'class_hi' => $classLabelHi ?: null,
                         'class_teacher_en' => $classTeacher?->name,
                         'class_teacher_hi' => $classTeacher?->name,
                         'cells' => $cells,
@@ -940,7 +947,7 @@ class TimetableController extends Controller
         })->values()->all();
 
         $classRows = $entries
-            ->groupBy(fn (TimetableEntry $entry) => $entry->class_id ?: $entry->class_label_en ?: $entry->class_label ?: 'class-'.$entry->id)
+            ->groupBy(fn (TimetableEntry $entry) => $classGroups->get($entry->class_id) ?: $entry->class_label_en ?: $entry->class_label ?: 'class-'.$entry->id)
             ->map(function (Collection $classEntries) use ($periods, $days, $sectionCounts, $classTeachers) {
                 /** @var TimetableEntry $first */
                 $first = $classEntries->first();
@@ -956,11 +963,12 @@ class TimetableController extends Controller
                     ];
                 })->values()->all();
 
-                $classLabelEn = $first->class_label_en ?: $first->class_label;
+                $classLabelEn = $classEntries->pluck('class_label_en')->filter()->map(fn (string $label): string => $this->compactClassLabel($label))->unique()->implode(',');
+                $classLabelHi = $classEntries->pluck('class_label_hi')->filter()->map(fn (string $label): string => $this->compactClassLabel($label))->unique()->implode(',');
                 $classTeacher = $classTeachers->get($first->class_id)?->classTeacher?->staff;
                 return [
-                    'class_en' => $this->classDisplayLabel($classLabelEn, $sectionCounts),
-                    'class_hi' => ($sectionCounts[$this->classBaseLabel($classLabelEn)] ?? 1) === 1 ? $this->classBaseLabel($first->class_label_hi) : $first->class_label_hi,
+                    'class_en' => $classLabelEn,
+                    'class_hi' => $classLabelHi ?: null,
                     'class_teacher_en' => $classTeacher?->name,
                     'class_teacher_hi' => $classTeacher?->name,
                     'cells' => $cells,
@@ -972,14 +980,15 @@ class TimetableController extends Controller
 
         $teacherRows = $entries
             ->groupBy(fn (TimetableEntry $entry) => $entry->teacher_id ?: $entry->teacher_label_en ?: $entry->teacher_label ?: 'teacher-'.$entry->id)
-            ->map(function (Collection $teacherEntries) use ($periods, $days, $teacherLabels) {
+            ->map(function (Collection $teacherEntries) use ($periods, $days, $teacherLabels, $classGroups) {
                 /** @var TimetableEntry $first */
                 $first = $teacherEntries->first();
                 $teacher = $first->teacher_id ? $teacherLabels->get($first->teacher_id) : null;
-                $cells = $periods->map(function (array $period) use ($teacherEntries, $days) {
+                $cells = $periods->map(function (array $period) use ($teacherEntries, $days, $classGroups) {
                     $periodEntries = $this->groupedTeacherPeriodEntries(
                         $teacherEntries->where('period_number', (int) $period['number']),
                         $days,
+                        $classGroups,
                     );
 
                     return [
@@ -1048,6 +1057,13 @@ class TimetableController extends Controller
     protected function groupedPeriodEntries(Collection $entries, Collection $days): array
     {
         $orderedEntries = $entries
+            ->unique(fn (TimetableEntry $entry): string => implode('|', [
+                $entry->day_key,
+                $entry->subject_label_en,
+                $entry->subject_label_hi,
+                $entry->teacher_label_en,
+                $entry->teacher_label_hi,
+            ]))
             ->sortBy(fn (TimetableEntry $entry) => $days->search(fn (array $day) => $day['key'] === $entry->day_key))
             ->map(fn (TimetableEntry $entry) => [
                 '_day_index' => $days->search(fn (array $day) => $day['key'] === $entry->day_key),
@@ -1101,7 +1117,7 @@ class TimetableController extends Controller
             ->all();
     }
 
-    protected function groupedTeacherPeriodEntries(Collection $entries, Collection $days): array
+    protected function groupedTeacherPeriodEntries(Collection $entries, Collection $days, Collection $classGroups): array
     {
         return $entries
             ->map(fn (TimetableEntry $entry) => [
@@ -1116,8 +1132,7 @@ class TimetableController extends Controller
                 'teacher_hi' => $entry->teacher_label_hi,
             ])
             ->groupBy(fn (array $entry): string => implode('|', [
-                $entry['class_en'],
-                $entry['class_hi'],
+                $classGroups->get($entries->firstWhere('class_label_en', $entry['class_en'])?->class_id) ?: $entry['class_en'],
                 $entry['subject_en'],
                 $entry['subject_hi'],
                 $entry['teacher_en'],
@@ -1155,8 +1170,8 @@ class TimetableController extends Controller
                         ? (string) $range['start_hi']
                         : $range['start_hi'].' - '.$range['end_hi'])
                     ->implode(', ');
-                $first['class_en'] = $orderedGroup->pluck('class_en')->filter()->unique()->implode(', ');
-                $first['class_hi'] = $orderedGroup->pluck('class_hi')->filter()->unique()->implode(', ');
+                $first['class_en'] = $orderedGroup->pluck('class_en')->filter()->map(fn (string $label): string => $this->compactClassLabel($label))->unique()->implode(',');
+                $first['class_hi'] = $orderedGroup->pluck('class_hi')->filter()->map(fn (string $label): string => $this->compactClassLabel($label))->unique()->implode(',');
                 // Keep the first weekday index for chronological sorting. Sorting
                 // the rendered labels would put Thu before Wed alphabetically.
                 $first['_first_day_index'] = $orderedGroup->min('_day_index');
@@ -1206,6 +1221,11 @@ class TimetableController extends Controller
     protected function classBaseLabel(?string $label): string
     {
         return trim((string) preg_replace('/\s*[-–—]\s*[^-–—]+$/u', '', trim((string) $label)));
+    }
+
+    protected function compactClassLabel(?string $label): string
+    {
+        return (string) preg_replace('/\s*[-–—]\s*/u', '-', trim((string) $label));
     }
 
     protected function classDisplayLabel(?string $label, array $sectionCounts): string
