@@ -395,16 +395,7 @@ export default function ClasswiseCreate({
                                                                                 Select
                                                                                 subject
                                                                             </option>
-                                                                            {subject_options
-                                                                                .filter(
-                                                                                    (
-                                                                                        subject,
-                                                                                    ) =>
-                                                                                        !subject.class_id ||
-                                                                                        subject.class_id ===
-                                                                                            classOption.id,
-                                                                                )
-                                                                                .map(
+                                                                            {subject_options.map(
                                                                                     (
                                                                                         subject,
                                                                                     ) => (

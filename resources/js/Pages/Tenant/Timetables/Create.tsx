@@ -862,15 +862,12 @@ export default function TimetableCreate({
                                                                 entry.period_number ===
                                                                     period.number,
                                                         );
-                                                const filteredSubjects =
-                                                    subject_options.filter(
-                                                        (subject) =>
-                                                            !subject.class_id ||
-                                                            subject.class_id ===
-                                                                Number(
-                                                                    classOption.id,
-                                                                ),
-                                                    );
+                                                // Subjects may be linked through the
+                                                // class_subject pivot, so do not hide
+                                                // subjects based only on Subject.class_id.
+                                                const filteredSubjects = [
+                                                    ...subject_options,
+                                                ];
                                                 // Keep an already-saved subject visible even when its
                                                 // class association has since changed (or the entry was
                                                 // saved with a manual label such as SUPW).
