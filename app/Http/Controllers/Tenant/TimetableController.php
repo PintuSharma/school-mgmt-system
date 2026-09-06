@@ -630,10 +630,10 @@ class TimetableController extends Controller
         $mpdf = new Mpdf([
             'mode' => 'utf-8',
             'format' => $printPaper.'-'.($printOrientation === 'landscape' ? 'L' : 'P'),
-            'margin_left' => 10,
-            'margin_right' => 10,
-            'margin_top' => 10,
-            'margin_bottom' => 10,
+            'margin_left' => $printType === 'class' && $printPaper === 'Legal' ? 4 : 10,
+            'margin_right' => $printType === 'class' && $printPaper === 'Legal' ? 4 : 10,
+            'margin_top' => $printType === 'class' && $printPaper === 'Legal' ? 4 : 10,
+            'margin_bottom' => $printType === 'class' && $printPaper === 'Legal' ? 4 : 10,
             'tempDir' => storage_path('app/mpdf'),
             'fontDir' => array_merge($fontDirs, $customFontDirs),
             'fontdata' => $fontData + [
@@ -1067,12 +1067,14 @@ class TimetableController extends Controller
             ->sortBy(fn (TimetableEntry $entry) => $days->search(fn (array $day) => $day['key'] === $entry->day_key))
             ->map(fn (TimetableEntry $entry) => [
                 '_day_index' => $days->search(fn (array $day) => $day['key'] === $entry->day_key),
+                'day_number' => $days->search(fn (array $day) => $day['key'] === $entry->day_key) + 1,
                 'day_en' => $entry->day_label_en,
                 'day_hi' => $entry->day_label_hi,
                 'subject_en' => $entry->subject_label_en,
                 'subject_hi' => $entry->subject_label_hi,
                 'teacher_en' => $entry->teacher_label_en,
                 'teacher_hi' => $entry->teacher_label_hi,
+                'teacher_short' => $this->teacherShortName($entry->teacher_label_en ?: $entry->teacher_label),
             ])
             ->values();
 
@@ -1090,6 +1092,7 @@ class TimetableController extends Controller
 
             if ($sameAssignment) {
                 $last['day_en'] = $last['_day_start_en'].' - '.$entry['day_en'];
+                $last['day_number'] = $last['_day_start_number'].'-'.$entry['day_number'];
                 $last['day_hi'] = $last['_day_start_hi'] && $entry['day_hi']
                     ? $last['_day_start_hi'].' - '.$entry['day_hi']
                     : null;
@@ -1102,6 +1105,7 @@ class TimetableController extends Controller
                 ...$entry,
                 '_day_start_en' => $entry['day_en'],
                 '_day_start_hi' => $entry['day_hi'],
+                '_day_start_number' => $entry['day_number'],
                 '_day_end_index' => $entry['_day_index'],
             ];
         }
@@ -1111,6 +1115,7 @@ class TimetableController extends Controller
                 '_day_index',
                 '_day_start_en',
                 '_day_start_hi',
+                '_day_start_number',
                 '_day_end_index',
             ])->all())
             ->values()
@@ -1130,6 +1135,7 @@ class TimetableController extends Controller
                 'subject_hi' => $entry->subject_label_hi,
                 'teacher_en' => $entry->teacher_label_en,
                 'teacher_hi' => $entry->teacher_label_hi,
+                'teacher_short' => $this->teacherShortName($entry->teacher_label_en ?: $entry->teacher_label),
             ])
             ->groupBy(fn (array $entry): string => implode('|', [
                 $classGroups->get($entries->firstWhere('class_label_en', $entry['class_en'])?->class_id) ?: $entry['class_en'],
@@ -1226,6 +1232,17 @@ class TimetableController extends Controller
     protected function compactClassLabel(?string $label): string
     {
         return (string) preg_replace('/\s*[-–—]\s*/u', '-', trim((string) $label));
+    }
+
+    protected function teacherShortName(?string $name): string
+    {
+        $words = preg_split('/\s+/u', trim((string) $name), -1, PREG_SPLIT_NO_EMPTY);
+
+        if (! $words) {
+            return '';
+        }
+
+        return mb_strtoupper(collect($words)->map(fn (string $word): string => mb_substr($word, 0, 1))->implode(''));
     }
 
     protected function classDisplayLabel(?string $label, array $sectionCounts): string

@@ -210,6 +210,65 @@
             font-size: 7px;
         }
 
+        .legal-layout:not(.single-class-page) {
+            padding: 0;
+        }
+
+        .legal-layout:not(.single-class-page) .header {
+            margin-bottom: 1mm;
+        }
+
+        .legal-layout:not(.single-class-page) .school {
+            font-size: 10px;
+        }
+
+        .legal-layout:not(.single-class-page) .title {
+            font-size: 12px;
+            margin-top: 0;
+        }
+
+        .legal-layout:not(.single-class-page) .subtitle,
+        .legal-layout:not(.single-class-page) .meta {
+            font-size: 6px;
+            margin-top: 0;
+        }
+
+        .legal-layout:not(.single-class-page) th,
+        .legal-layout:not(.single-class-page) td {
+            padding: 0.5px;
+        }
+
+        .legal-layout:not(.single-class-page) .class-col {
+            width: 28px;
+            font-size: 6px;
+        }
+
+        .legal-layout:not(.single-class-page) .cell {
+            font-size: 5px;
+            line-height: 0.95;
+            min-height: 0;
+        }
+
+        .legal-layout:not(.single-class-page) .subject {
+            font-size: 5.5px;
+        }
+
+        .legal-layout:not(.single-class-page) .teacher,
+        .legal-layout:not(.single-class-page) .day-label,
+        .legal-layout:not(.single-class-page) .muted {
+            font-size: 4.5px;
+            margin-top: 0;
+        }
+
+        .legal-layout:not(.single-class-page) .entry + .entry {
+            margin-top: 0;
+            padding-top: 0;
+        }
+
+        .legal-layout:not(.single-class-page) .legal-break-note {
+            display: none;
+        }
+
         .single-class-page {
             padding: 4mm 3mm;
         }
@@ -282,12 +341,13 @@
         $printLanguage = $timetable['print_language'] ?? $timetable['language_mode'] ?? 'bilingual';
         $printType = $timetable['print_type'] ?? 'class';
         $printRows = $timetable['print_rows'] ?? $timetable['class_rows'];
+        $onePageLegal = $printType === 'class' && ($timetable['print_paper'] ?? 'A4') === 'Legal';
         $printPages = $printType === 'class_per_page'
             ? collect($printRows)->map(fn ($row) => [$row])->all()
             : [$printRows];
     @endphp
     @foreach ($printPages as $pageRows)
-    <div class="page {{ $printType === 'class_per_page' ? 'single-class-page' : '' }} {{ ($timetable['print_orientation'] ?? 'landscape') === 'landscape' ? 'landscape-layout' : '' }} {{ ($timetable['print_paper'] ?? 'A4') === 'Legal' ? 'legal-layout' : '' }}">
+    <div class="page {{ $printType === 'class_per_page' ? 'single-class-page' : '' }} {{ ($timetable['print_orientation'] ?? 'landscape') === 'landscape' ? 'landscape-layout' : '' }} {{ $onePageLegal ? 'legal-layout' : '' }}">
         <div class="header">
             <div class="school">{{ $printLanguage === 'hindi' ? ($timetable['school_name_hi'] ?: $timetable['school_name_en'] ?: $timetable['school_name']) : ($timetable['school_name_en'] ?: $timetable['school_name_hi'] ?: $timetable['school_name']) }}</div>
             @if ($printLanguage === 'bilingual' && ! empty($timetable['school_name_hi']) && ! empty($timetable['school_name_en']))
@@ -327,7 +387,7 @@
                         @foreach ($timetable['intervals'] ?? [] as $interval)
                             @if ((int) ($interval['after_period'] ?? 0) === (int) ($period['number'] ?? 0))
                                 <th style="background: #fef3c7; color: #92400e;">
-                                    <div>{{ $interval['label_en'] ?? $interval['label_hi'] ?? 'Lunch Break' }}</div>
+                                    <div>{{ $printLanguage === 'english' ? ($interval['label_en'] ?? $interval['label_hi'] ?? 'Lunch Break') : ($interval['label_hi'] ?? $interval['label_en'] ?? 'Lunch Break') }}</div>
                                     @if (! empty($interval['start_time']) || ! empty($interval['end_time']))
                                         <div class="muted">{{ $interval['start_time'] ?? '--:--' }} - {{ $interval['end_time'] ?? '--:--' }}</div>
                                     @endif
@@ -351,14 +411,20 @@
                                 @forelse ($cell['entries'] as $entry)
                                     <div class="entry">
                                         <div class="muted day-label">
-                                            {{ $entry['day_hi'] ?: $entry['day_en'] }}
-                                            @if ($printLanguage === 'bilingual' && ! empty($entry['day_hi']))
-                                                ({{ $entry['day_en'] }})
+                                            @if ($onePageLegal)
+                                                {{ $entry['day_number'] ?? $entry['day_en'] }}
+                                            @else
+                                                {{ $printLanguage === 'english' ? ($entry['day_en'] ?: $entry['day_hi']) : ($entry['day_hi'] ?: $entry['day_en']) }}
+                                                @if ($printLanguage === 'bilingual' && ! empty($entry['day_hi']))
+                                                    ({{ $entry['day_en'] }})
+                                                @endif
                                             @endif
                                         </div>
                                         <div>
-                                            @if ($printLanguage === 'english')
-                                                <span class="subject">{{ $entry['subject_en'] }}</span>
+                                            @if ($onePageLegal)
+                                                <span class="subject">{{ $printLanguage === 'english' ? ($entry['subject_en'] ?: $entry['subject_hi']) : ($entry['subject_hi'] ?: $entry['subject_en']) }}</span>
+                                            @elseif ($printLanguage === 'english')
+                                                <span class="subject">{{ $entry['subject_en'] ?: $entry['subject_hi'] }}</span>
                                             @elseif ($printLanguage === 'hindi')
                                                 <span class="subject">{{ $entry['subject_hi'] ?: $entry['subject_en'] }}</span>
                                             @else
@@ -378,8 +444,10 @@
                                         @endif
                                         @if ($printType !== 'teacher' && (! empty($entry['teacher_en']) || ! empty($entry['teacher_hi'])))
                                             <div class="teacher">
-                                                @if ($printLanguage === 'english')
-                                                    {{ $entry['teacher_en'] }}
+                                                @if (($timetable['print_paper'] ?? 'A4') === 'Legal')
+                                                {{ $entry['teacher_short'] ?? '' }}
+                                                @elseif ($printLanguage === 'english')
+                                                    {{ $entry['teacher_en'] ?: $entry['teacher_hi'] }}
                                                 @elseif ($printLanguage === 'hindi')
                                                     {{ $entry['teacher_hi'] ?: $entry['teacher_en'] }}
                                                 @else
@@ -398,7 +466,7 @@
                             @foreach ($timetable['intervals'] ?? [] as $interval)
                                 @if ((int) ($interval['after_period'] ?? 0) === (int) ($cell['period_number'] ?? 0))
                                     <td class="cell" style="background: #fffbeb; color: #92400e; font-weight: 700;">
-                                        {{ $interval['label_en'] ?? $interval['label_hi'] ?? 'Lunch Break' }}
+                                        {{ $printLanguage === 'english' ? ($interval['label_en'] ?? $interval['label_hi'] ?? 'Lunch Break') : ($interval['label_hi'] ?? $interval['label_en'] ?? 'Lunch Break') }}
                                     </td>
                                 @endif
                             @endforeach
@@ -413,7 +481,7 @@
         </table>
 
         @if (! empty($timetable['intervals']))
-            <div style="margin-top: 6mm;">
+            <div class="{{ ($timetable['print_paper'] ?? 'A4') === 'Legal' ? 'legal-break-note' : '' }}" style="margin-top: 6mm;">
                 <strong>Lunch break:</strong>
                 @foreach ($timetable['intervals'] as $interval)
                     <span style="margin-left: 8px;">
