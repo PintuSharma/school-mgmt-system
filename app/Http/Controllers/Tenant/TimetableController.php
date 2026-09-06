@@ -1116,6 +1116,8 @@ class TimetableController extends Controller
                 'teacher_hi' => $entry->teacher_label_hi,
             ])
             ->groupBy(fn (array $entry): string => implode('|', [
+                $entry['class_en'],
+                $entry['class_hi'],
                 $entry['subject_en'],
                 $entry['subject_hi'],
                 $entry['teacher_en'],
