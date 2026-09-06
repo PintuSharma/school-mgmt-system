@@ -265,6 +265,12 @@
             padding-top: 0;
         }
 
+        .legal-layout:not(.single-class-page) .legal-one-line {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: clip;
+        }
+
         .legal-layout:not(.single-class-page) .legal-break-note {
             display: none;
         }
@@ -410,20 +416,35 @@
                             <td class="cell">
                                 @forelse ($cell['entries'] as $entry)
                                     <div class="entry">
+                                    @if ($onePageLegal)
+                                        @php
+                                            $legalSubject = $entry['subject_en'] ?: $entry['subject_hi'] ?: '';
+                                            $legalSubjectShort = [
+                                                'Political Science' => 'Pol Sci',
+                                                'Physical Education' => 'PE',
+                                                'Health and Physical Education' => 'Health & PE',
+                                                'Environmental Studies' => 'EVS',
+                                                'Computer Science' => 'Comp Sci',
+                                                'Hindi Literature' => 'Hindi Lit',
+                                                'English Literature' => 'English Lit',
+                                            ][$legalSubject] ?? $legalSubject;
+                                        @endphp
+                                        <div class="legal-one-line">
+                                            <span class="subject">{{ $legalSubjectShort }}</span>
+                                            <span class="day-label">{{ $entry['day_number'] ?? '' }}</span>
+                                            @if (! empty($entry['teacher_short']))
+                                                <span class="teacher">({{ $entry['teacher_short'] }})</span>
+                                            @endif
+                                        </div>
+                                    @else
                                         <div class="muted day-label">
-                                            @if ($onePageLegal)
-                                                {{ $entry['day_number'] ?? $entry['day_en'] }}
-                                            @else
-                                                {{ $printLanguage === 'english' ? ($entry['day_en'] ?: $entry['day_hi']) : ($entry['day_hi'] ?: $entry['day_en']) }}
-                                                @if ($printLanguage === 'bilingual' && ! empty($entry['day_hi']))
-                                                    ({{ $entry['day_en'] }})
-                                                @endif
+                                            {{ $printLanguage === 'english' ? ($entry['day_en'] ?: $entry['day_hi']) : ($entry['day_hi'] ?: $entry['day_en']) }}
+                                            @if ($printLanguage === 'bilingual' && ! empty($entry['day_hi']))
+                                                ({{ $entry['day_en'] }})
                                             @endif
                                         </div>
                                         <div>
-                                            @if ($onePageLegal)
-                                                <span class="subject">{{ $printLanguage === 'english' ? ($entry['subject_en'] ?: $entry['subject_hi']) : ($entry['subject_hi'] ?: $entry['subject_en']) }}</span>
-                                            @elseif ($printLanguage === 'english')
+                                            @if ($printLanguage === 'english')
                                                 <span class="subject">{{ $entry['subject_en'] ?: $entry['subject_hi'] }}</span>
                                             @elseif ($printLanguage === 'hindi')
                                                 <span class="subject">{{ $entry['subject_hi'] ?: $entry['subject_en'] }}</span>
@@ -433,8 +454,9 @@
                                                     <div class="muted">{{ $entry['subject_en'] }}</div>
                                                 @endif
                                             @endif
-                                        </div>
-                                        @if ($printType === 'teacher')
+                                    @endif
+                                    </div>
+                                        @if (! $onePageLegal && $printType === 'teacher')
                                             <div class="muted">
                                                 {{ $printLanguage === 'english' ? ($entry['class_en'] ?? '') : ($entry['class_hi'] ?? $entry['class_en'] ?? '') }}
                                                 @if ($printLanguage === 'bilingual' && ! empty($entry['class_hi']) && ! empty($entry['class_en']) && trim($entry['class_hi']) !== trim($entry['class_en']))
@@ -442,9 +464,9 @@
                                                 @endif
                                             </div>
                                         @endif
-                                        @if ($printType !== 'teacher' && (! empty($entry['teacher_en']) || ! empty($entry['teacher_hi'])))
+                                        @if (! $onePageLegal && $printType !== 'teacher' && (! empty($entry['teacher_en']) || ! empty($entry['teacher_hi'])))
                                             <div class="teacher">
-                                                @if (($timetable['print_paper'] ?? 'A4') === 'Legal')
+                                                @if ($onePageLegal)
                                                 {{ $entry['teacher_short'] ?? '' }}
                                                 @elseif ($printLanguage === 'english')
                                                     {{ $entry['teacher_en'] ?: $entry['teacher_hi'] }}
