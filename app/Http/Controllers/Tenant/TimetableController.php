@@ -630,10 +630,10 @@ class TimetableController extends Controller
         $mpdf = new Mpdf([
             'mode' => 'utf-8',
             'format' => $printPaper.'-'.($printOrientation === 'landscape' ? 'L' : 'P'),
-            'margin_left' => $printType === 'class' && $printPaper === 'Legal' ? 4 : 10,
-            'margin_right' => $printType === 'class' && $printPaper === 'Legal' ? 4 : 10,
-            'margin_top' => $printType === 'class' && $printPaper === 'Legal' ? 4 : 10,
-            'margin_bottom' => $printType === 'class' && $printPaper === 'Legal' ? 4 : 10,
+            'margin_left' => in_array($printType, ['class', 'teacher'], true) && $printPaper === 'Legal' ? 4 : 10,
+            'margin_right' => in_array($printType, ['class', 'teacher'], true) && $printPaper === 'Legal' ? 4 : 10,
+            'margin_top' => in_array($printType, ['class', 'teacher'], true) && $printPaper === 'Legal' ? 4 : 10,
+            'margin_bottom' => in_array($printType, ['class', 'teacher'], true) && $printPaper === 'Legal' ? 4 : 10,
             'tempDir' => storage_path('app/mpdf'),
             'fontDir' => array_merge($fontDirs, $customFontDirs),
             'fontdata' => $fontData + [
@@ -1082,6 +1082,7 @@ class TimetableController extends Controller
             ->map(fn (TimetableEntry $entry) => [
                 '_day_index' => $days->search(fn (array $day) => $day['key'] === $entry->day_key),
                 'day_number' => $days->search(fn (array $day) => $day['key'] === $entry->day_key) + 1,
+                'day_number' => $days->search(fn (array $day) => $day['key'] === $entry->day_key) + 1,
                 'day_en' => $entry->day_label_en,
                 'day_hi' => $entry->day_label_hi,
                 'subject_en' => $entry->subject_label_en,
@@ -1166,10 +1167,12 @@ class TimetableController extends Controller
                 $dayGroups = [];
 
                 foreach ($orderedGroup->unique('_day_index') as $day) {
+                    $dayNumber = ((int) $day['_day_index']) + 1;
                     $lastGroupIndex = count($dayGroups) - 1;
                     if ($lastGroupIndex >= 0 && $day['_day_index'] === $dayGroups[$lastGroupIndex]['end_index'] + 1) {
                         $dayGroups[$lastGroupIndex]['end_en'] = $day['day_en'];
                         $dayGroups[$lastGroupIndex]['end_hi'] = $day['day_hi'];
+                        $dayGroups[$lastGroupIndex]['end_number'] = $dayNumber;
                         $dayGroups[$lastGroupIndex]['end_index'] = $day['_day_index'];
                     } else {
                         $dayGroups[] = [
@@ -1177,6 +1180,8 @@ class TimetableController extends Controller
                             'start_hi' => $day['day_hi'],
                             'end_en' => $day['day_en'],
                             'end_hi' => $day['day_hi'],
+                            'start_number' => $dayNumber,
+                            'end_number' => $dayNumber,
                             'end_index' => $day['_day_index'],
                         ];
                     }
@@ -1191,6 +1196,11 @@ class TimetableController extends Controller
                     ->map(fn (array $range): string => $range['start_hi'] === $range['end_hi']
                         ? (string) $range['start_hi']
                         : $range['start_hi'].' - '.$range['end_hi'])
+                    ->implode(', ');
+                $first['day_number'] = collect($dayGroups)
+                    ->map(fn (array $range): string => $range['start_number'] === $range['end_number']
+                        ? (string) $range['start_number']
+                        : $range['start_number'].'-'.$range['end_number'])
                     ->implode(', ');
                 $first['class_en'] = $orderedGroup->pluck('class_en')->filter()->map(fn (string $label): string => $this->compactClassLabel($label))->unique()->implode(',');
                 $first['class_hi'] = $orderedGroup->pluck('class_hi')->filter()->map(fn (string $label): string => $this->compactClassLabel($label))->unique()->implode(',');

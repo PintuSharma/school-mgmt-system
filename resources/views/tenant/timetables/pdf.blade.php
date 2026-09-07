@@ -355,7 +355,8 @@
         $printLanguage = $timetable['print_language'] ?? $timetable['language_mode'] ?? 'bilingual';
         $printType = $timetable['print_type'] ?? 'class';
         $printRows = $timetable['print_rows'] ?? $timetable['class_rows'];
-        $onePageLegal = $printType === 'class' && ($timetable['print_paper'] ?? 'A4') === 'Legal';
+        $onePageLegal = in_array($printType, ['class', 'teacher'], true)
+            && ($timetable['print_paper'] ?? 'A4') === 'Legal';
         $printPages = $printType === 'class_per_page'
             ? collect($printRows)->map(fn ($row) => [$row])->all()
             : [$printRows];
@@ -434,7 +435,9 @@
                                         <div class="legal-one-line">
                                             <span class="subject">{{ $legalSubject }}</span>
                                             <span class="day-label">{{ $entry['day_number'] ?? '' }}</span>
-                                            @if (! empty($entry['teacher_short']))
+                                            @if ($printType === 'teacher' && ! empty($entry['class_en']))
+                                                <span class="teacher">({{ $entry['class_en'] }})</span>
+                                            @elseif (! empty($entry['teacher_short']))
                                                 <span class="teacher">({{ $entry['teacher_short'] }})</span>
                                             @endif
                                         </div>
