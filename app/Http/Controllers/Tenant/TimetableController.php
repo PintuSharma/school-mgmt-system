@@ -594,9 +594,13 @@ class TimetableController extends Controller
         $printLanguage = in_array($request->query('language'), ['english', 'hindi', 'bilingual'], true)
             ? $request->query('language')
             : $timetable->language_mode;
-        $printType = in_array($request->query('type'), ['class', 'class_per_page', 'teacher'], true)
-            ? $request->query('type')
-            : 'class';
+        $requestedType = (string) $request->query('type', 'class');
+        $printType = match ($requestedType) {
+            'class_legal' => 'class',
+            'teacher_legal' => 'teacher',
+            'class_per_page', 'teacher' => $requestedType,
+            default => 'class',
+        };
         $printOrientation = in_array($request->query('orientation'), ['portrait', 'landscape'], true)
             ? $request->query('orientation')
             : 'landscape';
@@ -606,7 +610,9 @@ class TimetableController extends Controller
         $payload['print_language'] = $printLanguage;
         $payload['print_type'] = $printType;
         $payload['print_orientation'] = $printOrientation;
-        $payload['print_paper'] = $printPaper;
+        $payload['print_paper'] = in_array($requestedType, ['class_legal', 'teacher_legal'], true)
+            ? 'Legal'
+            : $printPaper;
         $payload['print_rows'] = $printType === 'teacher'
             ? $payload['teacher_rows']
             : $payload['class_rows'];

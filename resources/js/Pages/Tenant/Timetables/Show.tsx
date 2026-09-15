@@ -117,9 +117,17 @@ export default function TimetableShow({
     const printUrl = React.useMemo(() => {
         const params = new URLSearchParams({
             language: printLanguage,
-            type: printType === 'class_legal' ? 'class' : printType,
+            type:
+                printType === 'class_legal'
+                    ? 'class_legal'
+                    : printType === 'teacher_legal'
+                      ? 'teacher_legal'
+                      : printType,
             orientation: printOrientation,
-            paper: printType === 'class_legal' ? 'Legal' : printPaper,
+            paper:
+                printType === 'class_legal' || printType === 'teacher_legal'
+                    ? 'Legal'
+                    : printPaper,
         });
 
         return `${pdf_url}?${params.toString()}`;
@@ -164,7 +172,8 @@ export default function TimetableShow({
                         aria-label="Print timetable type"
                     >
                         <option value="class">Class-wise</option>
-                        <option value="class_legal">One-page Legal timetable</option>
+                        <option value="class_legal">One-page Legal — Class-wise</option>
+                        <option value="teacher_legal">One-page Legal — Teacher-wise</option>
                         <option value="class_per_page">One page per class</option>
                         <option value="teacher">Teacher-wise</option>
                     </select>
