@@ -1,3 +1,9 @@
+<style>
+    /* Classic Wave design */
+    .card.classic-wave { border: none; border-radius: 0; background: linear-gradient(180deg, #ffffff 0%, #f5faff 100%); }
+    .classic-wave .top-band { background: linear-gradient(140deg, #1187da 0%, #1f66d6 55%, #ffffff 56%, #ffffff 100%); }
+    .classic-wave .identity-title, .classic-wave .signature-label { color: #1559bd; }
+</style>
 <div class="cw-front-shell">
     <div class="cw-front-card">
         <div class="cw-front-header">
