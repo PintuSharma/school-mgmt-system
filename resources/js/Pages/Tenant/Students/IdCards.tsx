@@ -1132,7 +1132,7 @@ function StudentPhotoUploader({
     const [cropSource, setCropSource] = React.useState<string | null>(null);
     const [selectedFile, setSelectedFile] = React.useState<File | null>(null);
     const [crop, setCrop] = React.useState({ x: 0, y: 0 });
-    const [zoom, setZoom] = React.useState(1.1);
+    const [zoom, setZoom] = React.useState(1);
     const [croppedAreaPixels, setCroppedAreaPixels] =
         React.useState<Area | null>(null);
     const [isCropping, setIsCropping] = React.useState(false);
@@ -1177,7 +1177,7 @@ function StudentPhotoUploader({
         setCropSource(null);
         setSelectedFile(null);
         setCrop({ x: 0, y: 0 });
-        setZoom(1.1);
+        setZoom(1);
         setCroppedAreaPixels(null);
         setIsCropping(false);
     }, [cropSource]);
@@ -1193,7 +1193,7 @@ function StudentPhotoUploader({
 
         setSelectedFile(file);
         setCrop({ x: 0, y: 0 });
-        setZoom(1.1);
+        setZoom(1);
         setCroppedAreaPixels(null);
         setCropSource(URL.createObjectURL(file));
     };
@@ -1289,7 +1289,9 @@ function StudentPhotoUploader({
                                         crop={crop}
                                         zoom={zoom}
                                         aspect={3 / 4}
-                                        objectFit="cover"
+                                        // Keep the source at its natural fit so the zoom control
+                                        // controls the actual crop instead of a pre-cropped preview.
+                                        objectFit="vertical-cover"
                                         cropShape="rect"
                                         showGrid
                                         onCropChange={setCrop}
@@ -1309,7 +1311,7 @@ function StudentPhotoUploader({
                                     <input
                                         type="range"
                                         min="1"
-                                        max="3"
+                                        max="4"
                                         step="0.01"
                                         value={zoom}
                                         onChange={(event) =>
@@ -1317,7 +1319,7 @@ function StudentPhotoUploader({
                                                 clamp(
                                                     Number(event.target.value),
                                                     1,
-                                                    3,
+                                                    4,
                                                 ),
                                             )
                                         }
