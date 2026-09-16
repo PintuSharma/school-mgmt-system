@@ -157,6 +157,19 @@ class StaffController extends Controller
         return Redirect::route('tenant.staff.index')->with('success', 'Staff member updated successfully.');
     }
 
+    public function updatePhoto(Request $request, Staff $staff): RedirectResponse
+    {
+        $validated = $request->validate([
+            'photo' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ]);
+
+        $staff->update([
+            'photo_url' => $this->syncStaffPhoto(null, $validated['photo'], $staff->photo_url),
+        ]);
+
+        return Redirect::back()->with('success', 'Staff photo updated successfully.');
+    }
+
     public function updatePost(Request $request, Staff $staff): RedirectResponse
     {
         $staff->update($request->validate([
@@ -431,6 +444,7 @@ class StaffController extends Controller
             'delete_url' => route('tenant.staff.destroy', $staff),
             'assign_classes_url' => route('tenant.staff.class-teacher-assignments.update', $staff),
             'update_post_url' => route('tenant.staff.post.update', $staff),
+            'photo_update_url' => route('tenant.staff.photo.update', $staff),
         ];
     }
 

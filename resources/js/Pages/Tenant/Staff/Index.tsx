@@ -11,9 +11,13 @@ import {
     Pencil,
     Plus,
     Trash2,
+    Upload,
     Users,
 } from 'lucide-react';
 import React from 'react';
+import Cropper from 'react-easy-crop';
+import type { Area } from 'react-easy-crop';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 type StaffMember = {
     id: number;
@@ -33,6 +37,7 @@ type StaffMember = {
     delete_url: string;
     assign_classes_url: string;
     update_post_url: string;
+    photo_update_url: string;
 };
 
 type ClassOption = {
@@ -68,6 +73,24 @@ type Props = {
 const inputClassName =
     'block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-violet-400 dark:bg-white/5';
 
+async function cropImage(source: string, area: Area): Promise<File> {
+    const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const value = new Image();
+        value.onload = () => resolve(value);
+        value.onerror = reject;
+        value.src = source;
+    });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(area.width);
+    canvas.height = Math.round(area.height);
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Canvas is not supported.');
+    context.drawImage(image, area.x, area.y, area.width, area.height, 0, 0, area.width, area.height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+    if (!blob) throw new Error('Unable to crop image.');
+    return new File([blob], 'staff-photo.jpg', { type: 'image/jpeg' });
+}
+
 export default function StaffIndex({
     staff,
     stats,
@@ -79,6 +102,17 @@ export default function StaffIndex({
     const importForm = useForm<{ staff_file: File | null }>({
         staff_file: null,
     });
+    const [cropSource, setCropSource] = React.useState<string | null>(null);
+    const [cropMember, setCropMember] = React.useState<StaffMember | null>(null);
+    const [crop, setCrop] = React.useState({ x: 0, y: 0 });
+    const [zoom, setZoom] = React.useState(1);
+    const [cropArea, setCropArea] = React.useState<Area | null>(null);
+    const [savingPhoto, setSavingPhoto] = React.useState(false);
+
+    const closeCropper = () => {
+        if (cropSource) URL.revokeObjectURL(cropSource);
+        setCropSource(null); setCropMember(null); setCropArea(null);
+    };
 
     return (
         <div className="space-y-6">
@@ -187,7 +221,7 @@ export default function StaffIndex({
                                 key: 'name',
                                 render: (member: StaffMember) => (
                                     <div className="flex items-center gap-3">
-                                        <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-[var(--dashboard-chip)] text-xs font-semibold text-[var(--dashboard-heading)]">
+                                        <label className="group relative flex h-12 w-12 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-[var(--dashboard-chip)] text-xs font-semibold text-[var(--dashboard-heading)]" title="Upload staff photo">
                                             {member.photo_url ? (
                                                 <img
                                                     src={member.photo_url}
@@ -197,7 +231,23 @@ export default function StaffIndex({
                                             ) : (
                                                 initialsOf(member.name)
                                             )}
-                                        </div>
+                                            <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-white opacity-0 transition group-hover:opacity-100">
+                                                <Upload className="size-4" />
+                                            </span>
+                                            <input
+                                                type="file"
+                                                accept="image/jpeg,image/png,image/webp"
+                                                className="hidden"
+                                                onChange={(event) => {
+                                                    const file = event.target.files?.[0];
+                                                    if (!file) return;
+                                                    setCropMember(member);
+                                                    setCropSource(URL.createObjectURL(file));
+                                                    setCrop({ x: 0, y: 0 }); setZoom(1);
+                                                    event.target.value = '';
+                                                }}
+                                            />
+                                        </label>
                                         <div>
                                             <div className="font-semibold text-[var(--dashboard-heading)]">
                                                 {member.name}
@@ -332,6 +382,20 @@ export default function StaffIndex({
                     ) : null}
                 </div>
             </DashboardSection>
+
+            <Dialog open={Boolean(cropSource)} onOpenChange={(open) => !open && closeCropper()}>
+                <DialogContent className="max-w-lg">
+                    <DialogHeader><DialogTitle>Edit and crop profile photo</DialogTitle><DialogDescription>Drag the image and adjust zoom before saving.</DialogDescription></DialogHeader>
+                    <div className="relative h-80 overflow-hidden rounded-xl bg-black">
+                        {cropSource ? <Cropper image={cropSource} crop={crop} zoom={zoom} aspect={4 / 5} cropShape="rect" onCropChange={setCrop} onZoomChange={setZoom} onCropComplete={(_, area) => setCropArea(area)} /> : null}
+                    </div>
+                    <input type="range" min={1} max={3} step={0.1} value={zoom} onChange={(event) => setZoom(Number(event.target.value))} className="w-full" />
+                    <DialogFooter>
+                        <button type="button" className="rounded-[12px] border px-4 py-2 text-sm" onClick={closeCropper}>Cancel</button>
+                        <button type="button" className="rounded-[12px] bg-[var(--dashboard-button)] px-4 py-2 text-sm font-semibold text-[var(--dashboard-button-foreground)] disabled:opacity-60" disabled={savingPhoto || !cropArea} onClick={async () => { if (!cropSource || !cropArea || !cropMember) return; setSavingPhoto(true); try { const file = await cropImage(cropSource, cropArea); router.post(cropMember.photo_update_url, { photo: file }, { forceFormData: true, preserveScroll: true, onFinish: () => { setSavingPhoto(false); closeCropper(); } }); } catch { setSavingPhoto(false); } }}>{savingPhoto ? 'Saving...' : 'Save photo'}</button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
