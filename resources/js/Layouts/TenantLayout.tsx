@@ -94,6 +94,21 @@ const navLinks = [
         label: 'Staff',
         icon: BriefcaseBusiness,
         permissions: ['tenant.staff.view'],
+        children: [
+            {
+                href: '/staff',
+                label: 'Staff Index',
+                icon: BriefcaseBusiness,
+                permissions: ['tenant.staff.view'],
+                exact: true,
+            },
+            {
+                href: '/work-charges',
+                label: 'Work Charges',
+                icon: BriefcaseBusiness,
+                permissions: ['tenant.staff.view'],
+            },
+        ],
     },
     {
         href: '/classes',

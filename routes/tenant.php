@@ -25,6 +25,7 @@ use App\Http\Controllers\Tenant\QuestionPaperController;
 use App\Http\Controllers\Tenant\SchoolChatController;
 use App\Http\Controllers\Tenant\SchoolTestimonialController;
 use App\Http\Controllers\Tenant\StaffController;
+use App\Http\Controllers\Tenant\WorkChargeController;
 use App\Http\Controllers\Tenant\StudentController;
 use App\Http\Controllers\Tenant\StudentIdCardController;
 use App\Http\Controllers\Tenant\StudentStudyAssistantController;
@@ -138,6 +139,10 @@ Route::middleware([
         Route::post('staff/{staff}/class-teacher-assignments', [StaffController::class, 'updateClassTeacherAssignments'])->middleware('permission:tenant.staff.manage,tenant')->name('tenant.staff.class-teacher-assignments.update');
         Route::delete('staff/{staff}', [StaffController::class, 'destroy'])->middleware('permission:tenant.staff.manage,tenant')->name('tenant.staff.destroy');
         Route::post('staff/import', [StaffController::class, 'import'])->middleware('permission:tenant.staff.manage,tenant')->name('tenant.staff.import');
+        Route::get('work-charges', [WorkChargeController::class, 'index'])->middleware('permission:tenant.staff.view,tenant')->name('tenant.work-charges.index');
+        Route::post('work-charges', [WorkChargeController::class, 'store'])->middleware('permission:tenant.staff.manage,tenant')->name('tenant.work-charges.store');
+        Route::post('work-charges/assign', [WorkChargeController::class, 'assign'])->middleware('permission:tenant.staff.manage,tenant')->name('tenant.work-charges.assign');
+        Route::delete('work-charges/{workCharge}', [WorkChargeController::class, 'destroy'])->middleware('permission:tenant.staff.manage,tenant')->name('tenant.work-charges.destroy');
         Route::get('classes', [ClassController::class, 'index'])->middleware('permission:tenant.classes.view,tenant')->name('tenant.classes.index');
         Route::get('classes/create', [ClassController::class, 'create'])->middleware('role_or_permission:admin|tenant.classes.manage,tenant')->name('tenant.classes.create');
         Route::post('classes', [ClassController::class, 'store'])->middleware('role_or_permission:admin|tenant.classes.manage,tenant')->name('tenant.classes.store');

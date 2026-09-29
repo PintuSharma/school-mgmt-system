@@ -59,4 +59,10 @@ class Staff extends BaseModel
             ->orderBy('name_en')
             ->orderBy('section_en');
     }
+
+    public function workCharges(): BelongsToMany
+    {
+        return $this->belongsToMany(WorkCharge::class, 'staff_work_charge', 'staff_id', 'work_charge_id')
+            ->withTimestamps();
+    }
 }
