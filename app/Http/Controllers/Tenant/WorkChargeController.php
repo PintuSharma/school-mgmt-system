@@ -24,6 +24,10 @@ class WorkChargeController extends Controller
                 'charges' => $items->values(),
             ])->values(),
             'staff' => Staff::query()->orderBy('name')->get(['id', 'name', 'employee_id']),
+            'all_charges' => $charges->flatten()->values()->map(fn (WorkCharge $charge) => [
+                'id' => $charge->id, 'name_en' => $charge->name_en, 'name_hi' => $charge->name_hi,
+                'group_name_en' => $charge->group_name_en, 'group_name_hi' => $charge->group_name_hi,
+            ]),
             'routes' => ['store' => route('tenant.work-charges.store'), 'assign' => route('tenant.work-charges.assign')],
         ]);
     }
@@ -49,10 +53,17 @@ class WorkChargeController extends Controller
 
     public function assign(Request $request): RedirectResponse
     {
-        $data = $request->validate(['work_charge_id' => ['required', 'exists:tenant.work_charges,id'], 'staff_ids' => ['array'], 'staff_ids.*' => ['integer', 'exists:tenant.staff,id']]);
-        DB::table('staff_work_charge')->where('work_charge_id', $data['work_charge_id'])->delete();
-        foreach (array_unique($data['staff_ids'] ?? []) as $staffId) {
-            DB::table('staff_work_charge')->insert(['staff_id' => $staffId, 'work_charge_id' => $data['work_charge_id'], 'created_at' => now(), 'updated_at' => now()]);
+        $data = $request->validate([
+            'staff_id' => ['required', 'exists:tenant.staff,id'],
+            'work_charge_ids' => ['required', 'array', 'min:1'],
+            'work_charge_ids.*' => ['integer', 'exists:tenant.work_charges,id'],
+            'assignment_type' => ['required', 'in:in_charge,co_in_charge'],
+        ]);
+        foreach (array_unique($data['work_charge_ids']) as $chargeId) {
+            DB::table('staff_work_charge')->updateOrInsert(
+                ['staff_id' => $data['staff_id'], 'work_charge_id' => $chargeId],
+                ['assignment_type' => $data['assignment_type'], 'updated_at' => now(), 'created_at' => now()],
+            );
         }
         return Redirect::back()->with('success', 'Staff assignment updated.');
     }
