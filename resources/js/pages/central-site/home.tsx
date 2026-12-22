@@ -137,15 +137,15 @@ export default function CentralHomePage(props: CentralHomePageProps) {
             title="Launch your school anywhere on the web"
             description="Request a custom school website with its own domain, isolated tenant database, admissions flow, and modern campus portal on SchoolMS."
         >
-            {/* Hero — Signature Uber Split + Connected Route Form + Curtain Reveal */}
-            <section className="ub-hero-canvas pt-8 pb-12 md:pt-10 md:pb-14">
+            {/* Hero — Framed Split + Connected Route Form + Layered Campus Visual */}
+            <section className="ub-hero-canvas pt-10 pb-12 md:pt-14 md:pb-14">
                 <div className="ub-container">
-                    <div className="grid items-center gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
+                    <div className="grid items-center gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14">
                         <div>
                             <div className="ub-fade-enter ub-kicker mb-5">
                                 Multi-School Website Platform
                             </div>
-                            <h1 className="ub-display text-[2.65rem] sm:text-[3.45rem] lg:text-[4rem]">
+                            <h1 className="ub-hero-title">
                                 <span className="ub-line-mask">
                                     <span className="ub-line-inner">
                                         Launch your
@@ -166,12 +166,13 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                                 </span>
                             </h1>
 
-                            <p className="ub-fade-enter ub-fade-delay-1 mt-5 max-w-md text-[16px] leading-relaxed text-[#545454]">
+                            <p className="ub-fade-enter ub-fade-delay-1 ub-body-lead mt-6 max-w-lg">
                                 One platform for your custom domain, admissions
-                                portal, notices, and separate campus database.
+                                portal, digital notices, and isolated campus
+                                database — ready for parents on every device.
                             </p>
 
-                            {/* Uber-inspired Connected Route Form */}
+                            {/* Connected Route Form */}
                             <form
                                 onSubmit={handleRouteSubmit}
                                 className="ub-fade-enter ub-fade-delay-2 mt-8 max-w-md"
@@ -248,7 +249,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                                     />
                                 ) : null}
 
-                                <div className="mt-5 flex flex-wrap items-center gap-5">
+                                <div className="mt-6 flex flex-wrap items-center gap-5">
                                     <button
                                         id="hero-domain-submit-btn"
                                         type="submit"
@@ -263,7 +264,10 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                                           !hasCurrentResult ? (
                                             'Check domain'
                                         ) : (
-                                            'Request website'
+                                            <>
+                                                Request website
+                                                <ArrowRight className="size-4" />
+                                            </>
                                         )}
                                     </button>
                                     <Link
@@ -274,18 +278,38 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                                         See plans &amp; pricing
                                     </Link>
                                 </div>
+
+                                <div className="ub-fade-enter ub-fade-delay-3 mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+                                    {[
+                                        'CBSE · ICSE · RBSE',
+                                        '3–5 day launch',
+                                        'Isolated tenant DB',
+                                    ].map((label) => (
+                                        <span
+                                            key={label}
+                                            className="ub-trust-chip"
+                                        >
+                                            <CheckCircle2
+                                                className="size-3.5 text-[#6e00b3]"
+                                                aria-hidden="true"
+                                            />
+                                            {label}
+                                        </span>
+                                    ))}
+                                </div>
                             </form>
                         </div>
 
-                        {/* Curtain-reveal architectural campus stage */}
+                        {/* Layered Curtain-Reveal Campus Stage */}
                         <div className="ub-hero-stage">
+                            <div className="ub-hero-plate" aria-hidden="true" />
                             <div className="ub-hero-curtain">
                                 <OptimizedPicture
                                     baseName="campus-hero"
                                     alt="Modern senior secondary school campus courtyard"
                                     width={1152}
                                     height={864}
-                                    sizes="(max-width: 1024px) 100vw, 52vw"
+                                    sizes="(max-width: 1024px) 100vw, 48vw"
                                     priority
                                     className="size-full object-cover"
                                 />
@@ -307,19 +331,19 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                                             Ready to provision
                                         </span>
                                     </div>
-                                    <span className="text-[12px] text-[#afafaf]">
+                                    <span className="text-[12px] font-medium text-[#b8b3c4]">
                                         3–5 days
                                     </span>
                                 </div>
-                                <div className="mt-3 flex items-center gap-2 text-[13.5px] font-medium text-white">
+                                <div className="mt-3 flex items-center gap-2.5 text-[13.5px] font-medium text-white">
                                     <span>Domain</span>
                                     <span
-                                        className="h-px flex-1 bg-[#444444]"
+                                        className="h-[2px] flex-1 rounded-full bg-gradient-to-r from-[#6e00b3] to-[#b14dff]"
                                         aria-hidden="true"
                                     />
                                     <span>Database</span>
                                     <span
-                                        className="h-px flex-1 bg-[#444444]"
+                                        className="h-[2px] flex-1 rounded-full bg-gradient-to-r from-[#b14dff] to-[#05a357]"
                                         aria-hidden="true"
                                     />
                                     <span className="font-semibold text-[#3fd284]">
@@ -332,32 +356,43 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                 </div>
             </section>
 
-            {/* Kinetic Capability Marquee */}
-            <div className="ub-marquee" aria-label="Platform capabilities">
-                <div className="ub-marquee-track">
-                    {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, index) => (
-                        <span
-                            key={`${item}-${index}`}
-                            className="inline-flex items-center gap-6 px-6 font-[DM_Sans] text-[13px] font-semibold tracking-[0.14em] text-white/90 uppercase"
-                        >
-                            <span>{item}</span>
-                            <span
-                                className="size-1.5 rounded-full bg-white/70"
-                                aria-hidden="true"
-                            />
-                        </span>
-                    ))}
+            {/* Framed Inset Royal Violet Kinetic Marquee */}
+            <div className="ub-marquee-wrap" aria-label="Platform capabilities">
+                <div className="ub-container">
+                    <div className="ub-marquee">
+                        <div className="ub-marquee-track">
+                            {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map(
+                                (item, index) => (
+                                    <span
+                                        key={`${item}-${index}`}
+                                        className="inline-flex items-center gap-6 px-6 text-[13px] font-semibold tracking-[0.14em] text-white/95 uppercase"
+                                    >
+                                        <span>{item}</span>
+                                        <span
+                                            className="size-1.5 rounded-full bg-white/70"
+                                            aria-hidden="true"
+                                        />
+                                    </span>
+                                ),
+                            )}
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            {/* Uber-style Suggestions Grid */}
+            {/* Suggestions Grid */}
             <section id="capabilities" className="bg-white py-16 md:py-24">
                 <div className="ub-container">
                     <Reveal>
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                            <h2 className="ub-display text-3xl sm:text-[2.35rem]">
-                                Everything your campus needs
-                            </h2>
+                            <div>
+                                <div className="ub-kicker mb-3">
+                                    Platform Capabilities
+                                </div>
+                                <h2 className="ub-section-title">
+                                    Everything your campus needs
+                                </h2>
+                            </div>
                             <Link
                                 href="/modules"
                                 className="ub-underline-link w-fit"
@@ -379,10 +414,10 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                                     <article className="ub-tile h-full">
                                         <div className="flex flex-1 flex-col justify-between gap-4">
                                             <div>
-                                                <h3 className="font-[DM_Sans] text-[1.12rem] font-bold tracking-[-0.02em] text-black">
+                                                <h3 className="ub-card-title">
                                                     {tile.title}
                                                 </h3>
-                                                <p className="mt-2 text-[13.5px] leading-relaxed text-[#545454]">
+                                                <p className="mt-2.5 text-[14px] leading-relaxed text-[#555261]">
                                                     {tile.description}
                                                 </p>
                                             </div>
@@ -410,26 +445,51 @@ export default function CentralHomePage(props: CentralHomePageProps) {
             {/* Editorial Split 50/50 Band */}
             <section className="bg-white py-12 md:py-20">
                 <div className="ub-container">
-                    <div className="grid items-center gap-12 lg:grid-cols-[0.92fr_1.08fr] lg:gap-20">
+                    <div className="grid items-center gap-12 lg:grid-cols-[0.94fr_1.06fr] lg:gap-16">
                         <Reveal>
                             <div className="ub-kicker">
                                 Centralized control, local identity
                             </div>
-                            <h2 className="ub-display mt-4 text-3xl sm:text-[2.6rem]">
+                            <h2 className="ub-section-title mt-4">
                                 Run every school from one quiet command center.
                             </h2>
-                            <p className="mt-5 max-w-md text-[15.5px] leading-[1.7] text-[#545454]">
+                            <p className="ub-body-lead mt-5 max-w-lg">
                                 Give every school a distinctive public website
                                 on its own domain while your operations team
                                 governs plans, content, approvals, and tenant
                                 databases cleanly behind the scenes.
                             </p>
+
+                            <div className="mt-7 grid grid-cols-3 gap-3">
+                                <div className="ub-mini-stat">
+                                    <div className="ub-card-title text-[#6e00b3]">
+                                        &lt; 5 days
+                                    </div>
+                                    <div className="mt-1 text-[12px] font-medium text-[#555261]">
+                                        Avg. launch
+                                    </div>
+                                </div>
+                                <div className="ub-mini-stat">
+                                    <div className="ub-card-title">100%</div>
+                                    <div className="mt-1 text-[12px] font-medium text-[#555261]">
+                                        Isolated DB
+                                    </div>
+                                </div>
+                                <div className="ub-mini-stat">
+                                    <div className="ub-card-title">SSL</div>
+                                    <div className="mt-1 text-[12px] font-medium text-[#555261]">
+                                        Custom domain
+                                    </div>
+                                </div>
+                            </div>
+
                             <div className="mt-8 flex flex-wrap items-center gap-5">
                                 <Link
                                     href="/school-website-request"
                                     className="ub-btn ub-btn-black ub-btn-lg"
                                 >
                                     Get started
+                                    <ArrowRight className="size-4" />
                                 </Link>
                                 <Link
                                     href="/about"
@@ -447,7 +507,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                                     alt="Modern school library and study hall"
                                     width={1120}
                                     height={630}
-                                    sizes="(max-width: 1024px) 100vw, 52vw"
+                                    sizes="(max-width: 1024px) 100vw, 48vw"
                                     className="size-full object-cover"
                                 />
                             </div>
@@ -456,19 +516,19 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                 </div>
             </section>
 
-            {/* Creative Dark Interactive Launch Simulator */}
-            <section id="showcase" className="ub-dark-band py-20 md:py-28">
+            {/* Selective Dark Band — Interactive Launch Simulator */}
+            <section id="showcase" className="ub-dark-band py-20 md:py-24">
                 <div className="ub-container">
                     <Reveal>
                         <div className="mb-10 max-w-2xl">
                             <div className="ub-kicker ub-kicker-dark">
                                 Interactive Launch Simulator
                             </div>
-                            <h2 className="ub-display ub-display-light mt-4 text-3xl sm:text-[2.65rem]">
+                            <h2 className="ub-section-title ub-section-title-light mt-4">
                                 Preview your school website before you request
                                 it.
                             </h2>
-                            <p className="mt-4 text-[15.5px] leading-relaxed text-[#afafaf]">
+                            <p className="mt-4 text-[16px] leading-relaxed text-[#b8b3c4]">
                                 Switch pages and accent styles to experience how
                                 your school appears to parents, students, and
                                 prospective families.
@@ -489,10 +549,10 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                         <div className="ub-stats-grid">
                             {props.stats.map((item) => (
                                 <div key={item.label} className="ub-stat-cell">
-                                    <div className="font-[DM_Sans] text-[2.4rem] leading-none font-bold tracking-[-0.04em] text-black sm:text-[3rem]">
+                                    <div className="ub-stat-value">
                                         {item.value}
                                     </div>
-                                    <div className="mt-2.5 text-[13.5px] font-medium text-[#545454]">
+                                    <div className="mt-2.5 text-[13.5px] font-medium text-[#555261]">
                                         {item.label}
                                     </div>
                                 </div>
@@ -509,7 +569,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                             <div className="max-w-xl">
                                 <div className="ub-kicker">Pricing</div>
-                                <h2 className="ub-display mt-3 text-3xl sm:text-[2.5rem]">
+                                <h2 className="ub-section-title mt-3">
                                     Simple plans built to grow with your school.
                                 </h2>
                             </div>
@@ -546,7 +606,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                 </div>
             </section>
 
-            {/* Approved Verified Testimonials — Airy Light Band */}
+            {/* Airy Light Verified Testimonials */}
             {props.testimonials.length > 0 ? (
                 <section className="ub-soft-band py-20 md:py-24">
                     <div className="ub-container">
@@ -568,7 +628,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                                 <div className="max-w-xl">
                                     <div className="ub-kicker">Journal</div>
-                                    <h2 className="ub-display mt-3 text-3xl sm:text-[2.5rem]">
+                                    <h2 className="ub-section-title mt-3">
                                         Latest platform stories.
                                     </h2>
                                 </div>
@@ -606,7 +666,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
             ) : null}
 
             {/* Dual High-Impact Split Action Cards (#6E00B3 + #0A0A0D) */}
-            <section className="bg-white py-16 md:py-24">
+            <section className="bg-white pt-4 pb-20 md:pb-24">
                 <div className="ub-container">
                     <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
                         <Link
@@ -615,10 +675,10 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                             className="ub-mega-card ub-mega-card-brand"
                         >
                             <div>
-                                <div className="text-[12px] font-semibold tracking-[0.1em] text-white/75 uppercase">
+                                <div className="text-[12px] font-semibold tracking-[0.1em] text-white/78 uppercase">
                                     For schools &amp; trusts
                                 </div>
-                                <div className="ub-display mt-2 text-2xl text-white sm:text-[2rem]">
+                                <div className="ub-mega-title mt-2">
                                     Request your school website
                                 </div>
                             </div>
@@ -636,7 +696,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                                 <div className="text-[12px] font-semibold tracking-[0.1em] text-white/65 uppercase">
                                     For platform operators
                                 </div>
-                                <div className="ub-display mt-2 text-2xl text-white sm:text-[2rem]">
+                                <div className="ub-mega-title mt-2">
                                     Open admin console
                                 </div>
                             </div>
@@ -670,7 +730,7 @@ function DomainInlineFeedback({
                     ? 'bg-[#e6f5ed] text-[#055a30]'
                     : isWarning
                       ? 'bg-[#fef3c7] text-[#92400e]'
-                      : 'bg-[#f3f3f3] text-[#111111]',
+                      : 'bg-[#f4f3f7] text-[#111111]',
             )}
             role="status"
             aria-live="polite"
@@ -720,8 +780,8 @@ function PlanCard({
             <div className="flex items-center justify-between gap-3">
                 <h3
                     className={cn(
-                        'font-[DM_Sans] text-xl font-bold tracking-[-0.02em]',
-                        featured ? 'text-white' : 'text-black',
+                        'ub-card-title',
+                        featured && 'ub-card-title-light',
                     )}
                 >
                     {plan.name}
@@ -735,8 +795,8 @@ function PlanCard({
 
             <div
                 className={cn(
-                    'mt-5 font-[DM_Sans] text-[2.2rem] leading-none font-bold tracking-[-0.035em]',
-                    featured ? 'text-white' : 'text-black',
+                    'ub-plan-price mt-5',
+                    featured && 'ub-plan-price-light',
                 )}
             >
                 {plan.price}
@@ -745,7 +805,7 @@ function PlanCard({
             <p
                 className={cn(
                     'mt-3.5 text-[14.5px] leading-relaxed',
-                    featured ? 'text-[#c2c2c2]' : 'text-[#545454]',
+                    featured ? 'text-[#c2c2c2]' : 'text-[#555261]',
                 )}
             >
                 {plan.description}
@@ -758,7 +818,7 @@ function PlanCard({
                 )}
             />
 
-            <ul className="flex list-none flex-col gap-3 p-0 text-[14px]">
+            <ul className="flex flex-col gap-3 text-[14px]">
                 {displayFeatures.map((feature) => (
                     <li
                         key={feature}
@@ -840,13 +900,11 @@ function BlogCard({
                 )}
             </div>
             <div className="mt-5 flex flex-1 flex-col">
-                <div className="text-[12px] font-semibold tracking-[0.06em] text-[#545454] uppercase">
+                <div className="text-[12px] font-semibold tracking-[0.06em] text-[#555261] uppercase">
                     {post.category} · {post.date}
                 </div>
-                <h3 className="mt-2.5 font-[DM_Sans] text-[1.22rem] leading-[1.28] font-bold tracking-[-0.02em] text-black">
-                    {post.title}
-                </h3>
-                <p className="mt-2.5 text-[14.5px] leading-relaxed text-[#545454]">
+                <h3 className="ub-blog-title mt-2.5">{post.title}</h3>
+                <p className="mt-2.5 text-[14.5px] leading-relaxed text-[#555261]">
                     {post.excerpt}
                 </p>
                 <div className="mt-auto pt-5">

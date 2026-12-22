@@ -63,7 +63,7 @@ export default function TestimonialCarousel({
         >
             <div>
                 <div className="ub-kicker">Verified school voices</div>
-                <h2 className="ub-display mt-4 text-3xl sm:text-4xl lg:text-[2.65rem]">
+                <h2 className="ub-section-title mt-4">
                     Trusted by principals and directors.
                 </h2>
                 <p className="mt-4 max-w-md text-[15px] leading-relaxed text-[#555261]">
@@ -74,7 +74,7 @@ export default function TestimonialCarousel({
                 <div className="mt-9 flex flex-wrap items-center gap-10 border-t border-[#e5e2ec] pt-8">
                     <div>
                         <div className="flex items-baseline gap-1.5">
-                            <span className="font-[DM_Sans] text-4xl font-bold tracking-[-0.03em] text-[#0a0a0d]">
+                            <span className="ub-stat-value">
                                 {summary.averageRating}
                             </span>
                             <span className="text-sm text-[#767282]">
@@ -105,7 +105,7 @@ export default function TestimonialCarousel({
                     />
 
                     <div>
-                        <div className="font-[DM_Sans] text-4xl font-bold tracking-[-0.03em] text-[#0a0a0d]">
+                        <div className="ub-stat-value">
                             {summary.totalApproved}
                         </div>
                         <div className="mt-2 text-[13px] text-[#555261]">
@@ -173,12 +173,12 @@ export default function TestimonialCarousel({
                     </div>
 
                     {activeTestimonial.title ? (
-                        <h3 className="mt-6 font-[DM_Sans] text-lg font-bold tracking-[-0.02em] text-[#0a0a0d] sm:text-xl">
+                        <h3 className="ub-card-title mt-6">
                             {activeTestimonial.title}
                         </h3>
                     ) : null}
 
-                    <blockquote className="mt-4 font-[DM_Sans] text-[1.28rem] leading-[1.48] font-medium tracking-[-0.02em] text-[#0a0a0d] sm:text-[1.48rem]">
+                    <blockquote className="ub-quote-text mt-4">
                         “{activeTestimonial.review}”
                     </blockquote>
 

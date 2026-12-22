@@ -296,7 +296,7 @@ export default function WebsitePreviewShowcase() {
                                     >
                                         Admissions open 2026–27
                                     </span>
-                                    <h3 className="mt-4 font-[DM_Sans] text-[1.8rem] leading-[1.08] font-bold tracking-[-0.03em] text-black sm:text-[2.2rem]">
+                                    <h3 className="ub-sim-title mt-4">
                                         Built for focused learning and confident
                                         futures.
                                     </h3>
@@ -382,7 +382,7 @@ export default function WebsitePreviewShowcase() {
                                     >
                                         Session 2026–27
                                     </span>
-                                    <h3 className="mt-4 font-[DM_Sans] text-2xl font-bold tracking-[-0.03em] text-black">
+                                    <h3 className="ub-sim-title mt-4">
                                         Direct online admissions without
                                         paperwork bottlenecks.
                                     </h3>
@@ -438,7 +438,7 @@ export default function WebsitePreviewShowcase() {
                             <div className="px-5 py-8 sm:px-8 sm:py-10">
                                 <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#e2e2e2] pb-5">
                                     <div>
-                                        <h3 className="font-[DM_Sans] text-xl font-bold tracking-[-0.025em] text-black">
+                                        <h3 className="ub-card-title">
                                             Official Notice Board
                                         </h3>
                                         <p className="mt-1 text-[13px] text-[#545454]">
