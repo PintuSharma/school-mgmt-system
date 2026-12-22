@@ -38,7 +38,7 @@
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=dm-sans:400,500,600,700|inter:400,500,600,700|instrument-sans:400,500,600|sora:400,500,600,700" rel="stylesheet" />
 
         @php
             $component = $page['component'];
@@ -48,6 +48,18 @@
                 ? "resources/js/Pages/{$component}.tsx"
                 : "resources/js/pages/{$component}.tsx";
         @endphp
+
+        @if ($component === 'central-site/home')
+            <link
+                rel="preload"
+                as="image"
+                type="image/webp"
+                href="/images/central-home/campus-hero.webp"
+                imagesrcset="/images/central-home/campus-hero-sm.webp 680w, /images/central-home/campus-hero.webp 1152w"
+                imagesizes="(max-width: 1024px) 100vw, 48vw"
+                fetchpriority="high"
+            >
+        @endif
 
         @viteReactRefresh
         @vite(['resources/js/app.tsx', $vitePage])

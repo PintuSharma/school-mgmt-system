@@ -1,8 +1,6 @@
-import CentralCard from '@/components/central-site/card';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-import { ArrowLeft, ArrowRight, Sparkles, Star } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Star } from 'lucide-react';
 import * as React from 'react';
+import { cn } from '@/lib/utils';
 import type { TestimonialPreview, TestimonialSummary } from './site-types';
 
 type TestimonialCarouselProps = {
@@ -15,10 +13,11 @@ export default function TestimonialCarousel({
     summary,
 }: TestimonialCarouselProps) {
     const [activeIndex, setActiveIndex] = React.useState(0);
+    const [isPaused, setIsPaused] = React.useState(false);
     const averageRating = Number.parseFloat(summary.averageRating) || 0;
 
     React.useEffect(() => {
-        if (testimonials.length <= 1) {
+        if (testimonials.length <= 1 || isPaused) {
             return;
         }
 
@@ -27,7 +26,7 @@ export default function TestimonialCarousel({
         }, 6500);
 
         return () => window.clearInterval(intervalId);
-    }, [testimonials.length]);
+    }, [testimonials.length, isPaused]);
 
     React.useEffect(() => {
         if (activeIndex < testimonials.length) {
@@ -42,6 +41,7 @@ export default function TestimonialCarousel({
     }
 
     const activeTestimonial = testimonials[activeIndex];
+    const progressPercent = ((activeIndex + 1) / testimonials.length) * 100;
 
     const moveSlide = (direction: 'previous' | 'next') => {
         setActiveIndex((current) => {
@@ -56,174 +56,177 @@ export default function TestimonialCarousel({
     };
 
     return (
-        <div className="grid gap-6 lg:grid-cols-[0.82fr_1.18fr]">
-            <CentralCard className="central-panel overflow-hidden !border-white/12 !bg-[linear-gradient(165deg,rgba(15,23,42,0.98)_0%,rgba(30,41,59,0.98)_52%,rgba(29,78,216,0.94)_100%)] text-white shadow-[0_32px_70px_rgba(15,23,42,0.22)]">
-                <div className="central-section-kicker text-orange-300">
-                    Trusted by schools
-                </div>
-                <h2 className="mt-4 font-[Sora] text-2xl font-semibold tracking-tight sm:text-3xl">
-                    What schools say after using School MS.
+        <div
+            className="grid gap-10 lg:grid-cols-[0.78fr_1.22fr] lg:items-center lg:gap-16"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+        >
+            <div>
+                <div className="ub-kicker">Verified school voices</div>
+                <h2 className="ub-display mt-4 text-3xl sm:text-4xl lg:text-[2.65rem]">
+                    Trusted by principals and directors.
                 </h2>
-                <p className="mt-4 text-sm leading-7 text-white/78">
-                    This carousel shows only superadmin-approved school reviews,
-                    so the homepage stays credible and current.
+                <p className="mt-4 max-w-md text-[15px] leading-relaxed text-[#555261]">
+                    Only approved reviews from active schools appear here, so
+                    every quote reflects real campus operations.
                 </p>
 
-                <div className="mt-8 grid gap-4 sm:grid-cols-2">
-                    <div className="rounded-[24px] border border-white/12 bg-white/10 px-5 py-5 backdrop-blur">
-                        <div className="text-[11px] font-bold tracking-[0.22em] text-white/58 uppercase">
-                            Average rating
-                        </div>
-                        <div className="mt-3 flex items-end gap-3">
-                            <span className="font-[Sora] text-4xl font-semibold">
+                <div className="mt-9 flex flex-wrap items-center gap-10 border-t border-[#e5e2ec] pt-8">
+                    <div>
+                        <div className="flex items-baseline gap-1.5">
+                            <span className="font-[DM_Sans] text-4xl font-bold tracking-[-0.03em] text-[#0a0a0d]">
                                 {summary.averageRating}
                             </span>
-                            <span className="pb-1 text-sm font-medium text-white/68">
+                            <span className="text-sm text-[#767282]">
                                 / 5.0
                             </span>
                         </div>
-                        <div className="mt-3 flex items-center gap-1 text-amber-300">
+                        <div
+                            className="mt-2 flex items-center gap-1 text-[#6e00b3]"
+                            aria-label={`Average rating ${summary.averageRating} out of 5`}
+                        >
                             {Array.from({ length: 5 }).map((_, index) => (
                                 <Star
                                     key={index}
                                     className={cn(
-                                        'size-4',
+                                        'size-3.5',
                                         index < Math.round(averageRating)
-                                            ? 'fill-current'
-                                            : 'text-white/22',
+                                            ? 'fill-current text-[#6e00b3]'
+                                            : 'text-[#d9d4e3]',
                                     )}
                                 />
                             ))}
                         </div>
                     </div>
-                    <div className="rounded-[24px] border border-white/12 bg-white/10 px-5 py-5 backdrop-blur">
-                        <div className="text-[11px] font-bold tracking-[0.22em] text-white/58 uppercase">
-                            Approved voices
-                        </div>
-                        <div className="mt-3 font-[Sora] text-4xl font-semibold">
+
+                    <div
+                        className="h-12 w-px bg-[#e5e2ec]"
+                        aria-hidden="true"
+                    />
+
+                    <div>
+                        <div className="font-[DM_Sans] text-4xl font-bold tracking-[-0.03em] text-[#0a0a0d]">
                             {summary.totalApproved}
                         </div>
-                        <div className="mt-2 text-sm text-white/68">
-                            schools currently featured
+                        <div className="mt-2 text-[13px] text-[#555261]">
+                            Approved reviews
                         </div>
                     </div>
                 </div>
 
                 {testimonials.length > 1 ? (
-                    <div className="mt-8 flex items-center gap-3">
-                        <Button
+                    <div className="mt-9 flex items-center gap-3">
+                        <button
+                            id="testimonial-prev-btn"
                             type="button"
-                            variant="outline"
-                            className="rounded-full border-white/18 bg-white/8 text-white hover:bg-white/12 hover:text-white"
+                            aria-label="Previous testimonial"
                             onClick={() => moveSlide('previous')}
+                            className="inline-flex size-11 items-center justify-center rounded-full border border-[#e5e2ec] bg-white text-[#0a0a0d] shadow-sm transition hover:border-[#6e00b3] hover:bg-[#6e00b3] hover:text-white"
                         >
                             <ArrowLeft className="size-4" />
-                        </Button>
-                        <Button
+                        </button>
+                        <button
+                            id="testimonial-next-btn"
                             type="button"
-                            variant="outline"
-                            className="rounded-full border-white/18 bg-white/8 text-white hover:bg-white/12 hover:text-white"
+                            aria-label="Next testimonial"
                             onClick={() => moveSlide('next')}
+                            className="inline-flex size-11 items-center justify-center rounded-full border border-[#e5e2ec] bg-white text-[#0a0a0d] shadow-sm transition hover:border-[#6e00b3] hover:bg-[#6e00b3] hover:text-white"
                         >
                             <ArrowRight className="size-4" />
-                        </Button>
+                        </button>
+                        <div className="ml-3 flex max-w-[140px] flex-1 items-center gap-3">
+                            <div className="h-[3px] flex-1 rounded-full bg-[#e5e2ec]">
+                                <div
+                                    className="h-full rounded-full bg-[#6e00b3] transition-all duration-300"
+                                    style={{ width: `${progressPercent}%` }}
+                                />
+                            </div>
+                            <span className="text-[12px] font-semibold text-[#555261] tabular-nums">
+                                {String(activeIndex + 1).padStart(2, '0')}/
+                                {String(testimonials.length).padStart(2, '0')}
+                            </span>
+                        </div>
                     </div>
                 ) : null}
-            </CentralCard>
+            </div>
 
-            <CentralCard className="central-panel overflow-hidden border border-white/70 bg-white/88 shadow-[0_26px_64px_rgba(15,23,42,0.12)]">
-                <div className="flex flex-wrap items-start justify-between gap-5">
-                    <div className="flex min-w-0 items-center gap-4">
-                        {activeTestimonial.schoolLogoUrl ? (
-                            <img
-                                src={activeTestimonial.schoolLogoUrl}
-                                alt={activeTestimonial.schoolName}
-                                className="size-16 rounded-[20px] border border-slate-200 bg-white object-contain p-2 shadow-sm"
-                            />
-                        ) : (
-                            <div className="flex size-16 items-center justify-center rounded-[20px] bg-[linear-gradient(135deg,#1d4ed8_0%,#0f766e_100%)] text-lg font-semibold text-white shadow-sm">
-                                {initials(activeTestimonial.schoolName)}
-                            </div>
-                        )}
-
-                        <div className="min-w-0">
-                            <div className="font-[Sora] text-lg font-semibold text-slate-950 sm:text-xl">
-                                {activeTestimonial.schoolName}
-                            </div>
-                            <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-500">
-                                {activeTestimonial.schoolDomain ? (
-                                    <span className="central-chip">
-                                        {activeTestimonial.schoolDomain}
-                                    </span>
-                                ) : null}
-                                {activeTestimonial.board ? (
-                                    <span>{activeTestimonial.board}</span>
-                                ) : null}
-                            </div>
+            <div className="rounded-[18px] border border-[#e5e2ec] bg-white p-7 shadow-[0_24px_56px_-28px_rgba(110,0,179,0.16)] sm:p-10">
+                <div key={activeTestimonial.id} className="ub-view-fade">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f5ebfc] px-3 py-1 text-[11px] font-semibold text-[#6e00b3]">
+                            <CheckCircle2 className="size-3.5" />
+                            Verified School
+                        </span>
+                        <div className="flex items-center gap-1">
+                            {Array.from({ length: 5 }).map((_, index) => (
+                                <Star
+                                    key={index}
+                                    className={cn(
+                                        'size-4',
+                                        index < activeTestimonial.rating
+                                            ? 'fill-[#6e00b3] text-[#6e00b3]'
+                                            : 'text-[#e2dde9]',
+                                    )}
+                                />
+                            ))}
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-1 rounded-full bg-amber-50 px-4 py-2 text-amber-500">
-                        {Array.from({ length: 5 }).map((_, index) => (
-                            <Star
-                                key={index}
-                                className={cn(
-                                    'size-4',
-                                    index < activeTestimonial.rating
-                                        ? 'fill-current'
-                                        : 'text-amber-200',
-                                )}
-                            />
-                        ))}
+                    {activeTestimonial.title ? (
+                        <h3 className="mt-6 font-[DM_Sans] text-lg font-bold tracking-[-0.02em] text-[#0a0a0d] sm:text-xl">
+                            {activeTestimonial.title}
+                        </h3>
+                    ) : null}
+
+                    <blockquote className="mt-4 font-[DM_Sans] text-[1.28rem] leading-[1.48] font-medium tracking-[-0.02em] text-[#0a0a0d] sm:text-[1.48rem]">
+                        “{activeTestimonial.review}”
+                    </blockquote>
+
+                    <div className="mt-9 flex flex-wrap items-center justify-between gap-5 border-t border-[#e5e2ec] pt-6">
+                        <div className="flex min-w-0 items-center gap-4">
+                            {activeTestimonial.schoolLogoUrl ? (
+                                <img
+                                    src={activeTestimonial.schoolLogoUrl}
+                                    alt={activeTestimonial.schoolName}
+                                    width={48}
+                                    height={48}
+                                    loading="lazy"
+                                    decoding="async"
+                                    className="size-12 shrink-0 rounded-xl border border-[#e5e2ec] bg-white object-contain p-1.5"
+                                />
+                            ) : (
+                                <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#6e00b3] text-sm font-bold text-white">
+                                    {initials(activeTestimonial.schoolName)}
+                                </div>
+                            )}
+                            <div className="min-w-0">
+                                <div className="truncate text-[15px] font-semibold text-[#0a0a0d]">
+                                    {activeTestimonial.reviewerName}
+                                </div>
+                                <div className="mt-0.5 truncate text-[13px] text-[#555261]">
+                                    {activeTestimonial.reviewerRole ||
+                                        'School Leadership'}
+                                    {' · '}
+                                    {activeTestimonial.schoolName}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold tracking-[0.06em] uppercase">
+                            {activeTestimonial.board ? (
+                                <span className="rounded-full bg-[#f4f3f7] px-3 py-1 text-[#0a0a0d]">
+                                    {activeTestimonial.board}
+                                </span>
+                            ) : null}
+                            {activeTestimonial.schoolDomain ? (
+                                <span className="rounded-full border border-[#6e00b3]/20 bg-[#f5ebfc] px-3 py-1 text-[#6e00b3]">
+                                    {activeTestimonial.schoolDomain}
+                                </span>
+                            ) : null}
+                        </div>
                     </div>
                 </div>
-
-                {activeTestimonial.title ? (
-                    <h3 className="mt-8 font-[Sora] text-xl font-semibold text-slate-950 sm:text-2xl">
-                        {activeTestimonial.title}
-                    </h3>
-                ) : null}
-
-                <p className="mt-5 text-sm leading-7 text-slate-600 sm:text-base md:text-lg md:leading-8">
-                    {activeTestimonial.review}
-                </p>
-
-                <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200/80 pt-6">
-                    <div>
-                        <div className="font-semibold text-slate-950">
-                            {activeTestimonial.reviewerName}
-                        </div>
-                        <div className="mt-1 text-sm text-slate-500">
-                            {activeTestimonial.reviewerRole ||
-                                'School leadership team'}
-                        </div>
-                    </div>
-
-                    <div className="inline-flex items-center gap-2 rounded-full bg-orange-50 px-4 py-2 text-xs font-semibold tracking-[0.18em] text-orange-600 uppercase">
-                        <Sparkles className="size-3.5" />
-                        Approved Review
-                    </div>
-                </div>
-
-                {testimonials.length > 1 ? (
-                    <div className="mt-8 flex flex-wrap items-center gap-2">
-                        {testimonials.map((testimonial, index) => (
-                            <button
-                                key={testimonial.id}
-                                type="button"
-                                aria-label={`Show testimonial from ${testimonial.schoolName}`}
-                                className={cn(
-                                    'size-3 rounded-full transition',
-                                    index === activeIndex
-                                        ? 'bg-slate-950 shadow-sm'
-                                        : 'bg-slate-300 hover:bg-slate-400',
-                                )}
-                                onClick={() => setActiveIndex(index)}
-                            />
-                        ))}
-                    </div>
-                ) : null}
-            </CentralCard>
+            </div>
         </div>
     );
 }

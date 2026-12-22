@@ -1,6 +1,1043 @@
 /*
- * Add custom styles for the public superadmin-facing website here.
- * This file is loaded only by the superadmin frontend layout.
+ * Uber-inspired clean high-contrast SaaS design system with #6E00B3 royal violet accents.
+ * Selective dark surfaces (header, footer, primary buttons, Launch Simulator band) paired with airy white/soft-neutral bands.
  */
 
- .central-fade-up h1 { color: red; }
+.ub-shell {
+    --ub-black: #0a0a0d;
+    --ub-charcoal: #131118;
+    --ub-charcoal-2: #1c1922;
+    --ub-charcoal-3: #2a2533;
+    --ub-white: #ffffff;
+    --ub-gray-50: #faf9fc;
+    --ub-gray-100: #f4f3f7;
+    --ub-gray-200: #e5e2ec;
+    --ub-gray-300: #cfcad8;
+    --ub-gray-500: #555261;
+    --ub-gray-400: #767282;
+    --ub-dark-muted: #b8b3c4;
+    --ub-brand: #6e00b3;
+    --ub-brand-hover: #56008c;
+    --ub-brand-deep: #3d0063;
+    --ub-brand-soft: #f5ebfc;
+    --ub-brand-border: rgba(110, 0, 179, 0.2);
+    --ub-brand-light: #d7a6ff;
+    --ub-emerald: #05a357;
+    --ub-emerald-soft: #e6f5ed;
+    --ub-blue: #276ef1;
+    --ub-font-display: 'DM Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --ub-font-body:
+        'Inter', 'DM Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --ub-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    color-scheme: light;
+    min-height: 100vh;
+    background-color: var(--ub-white);
+    color: var(--ub-black);
+    font-family: var(--ub-font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    position: relative;
+    overflow-x: clip;
+}
+
+.ub-shell *,
+.ub-shell *::before,
+.ub-shell *::after {
+    box-sizing: border-box;
+}
+
+.ub-shell a {
+    text-decoration: none;
+}
+
+.ub-shell h1,
+.ub-shell h2,
+.ub-shell h3,
+.ub-shell h4,
+.ub-shell p {
+    margin-bottom: 0;
+}
+
+.ub-container {
+    width: 100%;
+    max-width: 1280px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+}
+
+@media (min-width: 640px) {
+    .ub-container {
+        padding-left: 2rem;
+        padding-right: 2rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .ub-container {
+        padding-left: 3rem;
+        padding-right: 3rem;
+    }
+}
+
+.ub-display {
+    font-family: var(--ub-font-display);
+    font-weight: 700;
+    letter-spacing: -0.036em;
+    line-height: 1.05;
+    color: var(--ub-black);
+}
+
+.ub-display-light {
+    color: var(--ub-white);
+}
+
+.ub-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ub-brand);
+}
+
+.ub-kicker::before {
+    content: '';
+    display: inline-block;
+    width: 1.25rem;
+    height: 2px;
+    border-radius: 9999px;
+    background-color: var(--ub-brand);
+    flex-shrink: 0;
+}
+
+.ub-kicker-dark {
+    color: var(--ub-brand-light);
+}
+
+.ub-kicker-dark::before {
+    background-color: var(--ub-brand-light);
+}
+
+/* Signature Dark Header */
+.ub-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background-color: var(--ub-black);
+    color: var(--ub-white);
+    transition:
+        background-color 220ms ease,
+        box-shadow 220ms ease;
+    animation: ub-header-drop 550ms var(--ub-ease) both;
+}
+
+.ub-header.is-scrolled {
+    background-color: rgba(10, 10, 13, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+@keyframes ub-header-drop {
+    from {
+        opacity: 0;
+        transform: translate3d(0, -100%, 0);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.ub-scroll-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2.5px;
+    transform-origin: 0 50%;
+    background: linear-gradient(90deg, #6e00b3 0%, #b14dff 60%, #ffffff 100%);
+    pointer-events: none;
+    will-change: transform;
+}
+
+.ub-wordmark {
+    font-family: var(--ub-font-display);
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.055em;
+    line-height: 1;
+    color: var(--ub-white);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.ub-wordmark-dot {
+    display: inline-block;
+    width: 0.48rem;
+    height: 0.48rem;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #c074ff 0%, var(--ub-brand) 100%);
+    box-shadow: 0 0 10px rgba(177, 77, 255, 0.65);
+}
+
+.ub-nav-link {
+    padding: 0.5rem 0.85rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.84);
+    transition:
+        background-color 180ms ease,
+        color 180ms ease;
+    white-space: nowrap;
+}
+
+.ub-nav-link:hover {
+    color: var(--ub-white);
+    background-color: #24202c;
+}
+
+.ub-nav-link.is-active {
+    color: var(--ub-white);
+    background-color: #24202c;
+    font-weight: 600;
+}
+
+/* Signature Buttons (Uber Geometry + #6E00B3 Brand Accent) */
+.ub-btn {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-family: var(--ub-font-display);
+    font-size: 0.94rem;
+    font-weight: 600;
+    line-height: 1;
+    padding: 0.92rem 1.45rem;
+    border-radius: 8px;
+    border: 0;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+        background-color 200ms ease,
+        color 180ms ease,
+        transform 180ms var(--ub-ease),
+        box-shadow 200ms ease;
+}
+
+.ub-btn:active {
+    transform: scale(0.975);
+}
+
+.ub-btn-pill {
+    border-radius: 9999px;
+    padding: 0.68rem 1.2rem;
+    font-size: 0.86rem;
+}
+
+.ub-btn-brand {
+    background: linear-gradient(135deg, #7c0bc6 0%, var(--ub-brand) 100%);
+    color: var(--ub-white);
+    box-shadow: 0 10px 24px -10px rgba(110, 0, 179, 0.55);
+}
+
+.ub-btn-brand:hover {
+    background: linear-gradient(
+        135deg,
+        var(--ub-brand) 0%,
+        var(--ub-brand-hover) 100%
+    );
+    color: var(--ub-white);
+    transform: translateY(-1px);
+    box-shadow: 0 14px 28px -10px rgba(110, 0, 179, 0.65);
+}
+
+.ub-btn-black {
+    background-color: var(--ub-black);
+    color: var(--ub-white);
+}
+
+.ub-btn-black:hover {
+    background-color: var(--ub-brand);
+    color: var(--ub-white);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px -10px rgba(110, 0, 179, 0.45);
+}
+
+.ub-btn-white {
+    background-color: var(--ub-white);
+    color: var(--ub-black);
+}
+
+.ub-btn-white:hover {
+    background-color: var(--ub-brand-soft);
+    color: var(--ub-brand);
+    transform: translateY(-1px);
+}
+
+.ub-btn-dark {
+    background-color: #221f29;
+    color: var(--ub-white);
+}
+
+.ub-btn-dark:hover {
+    background-color: var(--ub-brand);
+    color: var(--ub-white);
+}
+
+.ub-btn-lg {
+    padding: 1.02rem 1.65rem;
+    font-size: 0.98rem;
+}
+
+.ub-underline-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--ub-font-body);
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--ub-black);
+    padding-bottom: 4px;
+    border-bottom: 1.5px solid var(--ub-gray-300);
+    transition:
+        border-color 220ms ease,
+        color 200ms ease;
+}
+
+.ub-underline-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1.5px;
+    height: 2px;
+    background-color: var(--ub-brand);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 280ms var(--ub-ease);
+}
+
+.ub-underline-link:hover {
+    color: var(--ub-brand);
+}
+
+.ub-underline-link:hover::after {
+    transform: scaleX(1);
+}
+
+.ub-underline-link-light {
+    color: var(--ub-white);
+    border-bottom-color: rgba(255, 255, 255, 0.35);
+}
+
+.ub-underline-link-light:hover {
+    color: var(--ub-brand-light);
+}
+
+/* Hero Light Editorial Canvas with Subtle #6E00B3 Atmospheric Depth */
+.ub-hero-canvas {
+    position: relative;
+    background:
+        radial-gradient(
+            ellipse 55% 60% at 90% 10%,
+            rgba(110, 0, 179, 0.085),
+            transparent 62%
+        ),
+        radial-gradient(
+            ellipse 45% 45% at 8% 85%,
+            rgba(110, 0, 179, 0.05),
+            transparent 62%
+        ),
+        var(--ub-white);
+    overflow: hidden;
+}
+
+/* Signature Masked Headline Load Animation */
+.ub-line-mask {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.06em;
+}
+
+.ub-line-inner {
+    display: block;
+    transform: translate3d(0, 112%, 0);
+    animation: ub-line-up 820ms var(--ub-ease) forwards;
+}
+
+.ub-line-delay-1 {
+    animation-delay: 110ms;
+}
+
+.ub-line-delay-2 {
+    animation-delay: 210ms;
+}
+
+@keyframes ub-line-up {
+    from {
+        transform: translate3d(0, 112%, 0);
+    }
+
+    to {
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.ub-fade-enter {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+    animation: ub-fade-in 760ms var(--ub-ease) forwards;
+}
+
+.ub-fade-delay-1 {
+    animation-delay: 220ms;
+}
+
+.ub-fade-delay-2 {
+    animation-delay: 360ms;
+}
+
+@keyframes ub-fade-in {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 20px, 0);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+/* Iconic Connected Route Form with #6E00B3 Accent */
+.ub-route-form {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.ub-route-track {
+    position: absolute;
+    left: 1.38rem;
+    top: 2rem;
+    bottom: 2rem;
+    width: 2px;
+    background: linear-gradient(
+        180deg,
+        var(--ub-black) 0%,
+        var(--ub-brand) 100%
+    );
+    transform-origin: 50% 0;
+    transform: scaleY(0);
+    animation: ub-draw-line 700ms var(--ub-ease) 460ms forwards;
+    z-index: 2;
+    pointer-events: none;
+}
+
+@keyframes ub-draw-line {
+    from {
+        transform: scaleY(0);
+    }
+
+    to {
+        transform: scaleY(1);
+    }
+}
+
+.ub-route-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background-color: var(--ub-gray-100);
+    border-radius: 10px;
+    border: 2px solid transparent;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.ub-route-field:focus-within {
+    background-color: var(--ub-white);
+    border-color: var(--ub-brand);
+    box-shadow: 0 0 0 4px rgba(110, 0, 179, 0.1);
+}
+
+.ub-route-marker {
+    position: relative;
+    z-index: 3;
+    width: 2.8rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.ub-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 9999px;
+    background-color: var(--ub-black);
+}
+
+.ub-square {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    background-color: var(--ub-brand);
+}
+
+.ub-route-input {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--ub-black);
+    font-family: var(--ub-font-body);
+    font-size: 0.96rem;
+    font-weight: 500;
+    padding: 0.95rem 1rem 0.95rem 0;
+    outline: none;
+    min-width: 0;
+}
+
+.ub-route-input::placeholder {
+    color: var(--ub-gray-500);
+    font-weight: 400;
+}
+
+/* Curtain Reveal Hero Stage */
+.ub-hero-stage {
+    position: relative;
+}
+
+.ub-hero-curtain {
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+    background-color: #16111c;
+    aspect-ratio: 4 / 3.45;
+    box-shadow: 0 32px 68px -28px rgba(10, 10, 13, 0.3);
+    clip-path: inset(100% 0 0 0 round 16px);
+    animation: ub-curtain-open 1000ms cubic-bezier(0.16, 1, 0.3, 1) 180ms
+        forwards;
+}
+
+@keyframes ub-curtain-open {
+    from {
+        clip-path: inset(100% 0 0 0 round 16px);
+    }
+
+    to {
+        clip-path: inset(0 0 0 0 round 16px);
+    }
+}
+
+.ub-hero-curtain img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transform: scale(1.1);
+    animation: ub-img-settle 1300ms cubic-bezier(0.16, 1, 0.3, 1) 180ms forwards;
+    transition: transform 700ms var(--ub-ease);
+}
+
+.ub-hero-stage:hover .ub-hero-curtain img {
+    transform: scale(1.03);
+}
+
+@keyframes ub-img-settle {
+    from {
+        transform: scale(1.1);
+    }
+
+    to {
+        transform: scale(1);
+    }
+}
+
+/* Floating Telemetry Card on Hero */
+.ub-hero-trip-card {
+    position: absolute;
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    background-color: rgba(10, 10, 13, 0.9);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: var(--ub-white);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    padding: 0.95rem 1.15rem;
+    box-shadow: 0 22px 44px -18px rgba(10, 10, 13, 0.52);
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    animation: ub-fade-in 760ms var(--ub-ease) 780ms forwards;
+}
+
+@media (min-width: 640px) {
+    .ub-hero-trip-card {
+        left: 1.25rem;
+        right: auto;
+        min-width: 20rem;
+    }
+}
+
+.ub-hero-top-badge {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background-color: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(12px);
+    color: var(--ub-black);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 9999px;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    box-shadow: 0 14px 28px -12px rgba(10, 10, 13, 0.25);
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+    animation: ub-fade-in 700ms var(--ub-ease) 680ms forwards;
+}
+
+.ub-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background-color: var(--ub-emerald);
+    flex-shrink: 0;
+    position: relative;
+}
+
+.ub-live-dot::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 9999px;
+    border: 1.5px solid var(--ub-emerald);
+    animation: ub-ping 2.2s ease-out infinite;
+}
+
+@keyframes ub-ping {
+    0% {
+        transform: scale(0.75);
+        opacity: 0.9;
+    }
+
+    100% {
+        transform: scale(1.9);
+        opacity: 0;
+    }
+}
+
+/* Royal Brand Violet Kinetic Marquee */
+.ub-marquee {
+    background: linear-gradient(
+        90deg,
+        #4b007d 0%,
+        var(--ub-brand) 50%,
+        #4b007d 100%
+    );
+    color: var(--ub-white);
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 1.05rem 0;
+    user-select: none;
+}
+
+.ub-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: ub-marquee-scroll 34s linear infinite;
+    will-change: transform;
+}
+
+.ub-marquee:hover .ub-marquee-track {
+    animation-play-state: paused;
+}
+
+@keyframes ub-marquee-scroll {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+
+    to {
+        transform: translate3d(-50%, 0, 0);
+    }
+}
+
+/* Suggestions Tiles */
+.ub-tile {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 1rem;
+    background-color: var(--ub-gray-100);
+    border: 1px solid transparent;
+    border-radius: 14px;
+    padding: 1.4rem 1.45rem;
+    transition:
+        background-color 220ms ease,
+        border-color 220ms ease,
+        box-shadow 240ms ease,
+        transform 240ms var(--ub-ease);
+    overflow: hidden;
+}
+
+.ub-tile:hover {
+    background-color: var(--ub-white);
+    border-color: var(--ub-brand-border);
+    box-shadow: 0 20px 44px -24px rgba(110, 0, 179, 0.22);
+    transform: translateY(-4px);
+}
+
+.ub-tile-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 4.4rem;
+    height: 4.4rem;
+    border-radius: 14px;
+    background-color: var(--ub-white);
+    color: var(--ub-black);
+    flex-shrink: 0;
+    align-self: center;
+    box-shadow: 0 6px 16px -8px rgba(10, 10, 13, 0.14);
+    transition:
+        transform 280ms var(--ub-ease),
+        background-color 220ms ease,
+        color 220ms ease;
+}
+
+.ub-tile:hover .ub-tile-icon {
+    background-color: var(--ub-brand);
+    color: var(--ub-white);
+    transform: scale(1.06) rotate(-3deg);
+}
+
+/* Selective Dark Section (Only Launch Simulator Band) */
+.ub-dark-band {
+    background:
+        radial-gradient(
+            ellipse 65% 55% at 88% 8%,
+            rgba(110, 0, 179, 0.28),
+            transparent 62%
+        ),
+        radial-gradient(
+            ellipse 45% 45% at 10% 90%,
+            rgba(110, 0, 179, 0.16),
+            transparent 64%
+        ),
+        var(--ub-black);
+    color: var(--ub-white);
+    position: relative;
+    overflow: hidden;
+}
+
+.ub-soft-band {
+    background-color: var(--ub-gray-50);
+    border-top: 1px solid var(--ub-gray-200);
+    border-bottom: 1px solid var(--ub-gray-200);
+}
+
+.ub-gray-band {
+    background-color: var(--ub-gray-100);
+    color: var(--ub-black);
+}
+
+/* Interactive Dark Showcase */
+.ub-pill-tab {
+    padding: 0.56rem 1.15rem;
+    border-radius: 9999px;
+    font-family: var(--ub-font-display);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ub-dark-muted);
+    background-color: transparent;
+    border: 1px solid #353040;
+    cursor: pointer;
+    transition:
+        background-color 180ms ease,
+        color 180ms ease,
+        border-color 180ms ease;
+}
+
+.ub-pill-tab:hover {
+    color: var(--ub-white);
+    border-color: #776c8a;
+}
+
+.ub-pill-tab.is-active {
+    background-color: var(--ub-brand);
+    color: var(--ub-white);
+    border-color: var(--ub-brand);
+}
+
+.ub-swatch {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    padding: 2px;
+    cursor: pointer;
+    background-color: transparent;
+    transition:
+        transform 180ms ease,
+        border-color 180ms ease;
+}
+
+.ub-swatch:hover {
+    transform: scale(1.1);
+}
+
+.ub-swatch.is-active {
+    border-color: var(--ub-white);
+}
+
+.ub-browser-frame {
+    border-radius: 14px;
+    overflow: hidden;
+    background-color: var(--ub-white);
+    border: 1px solid #2c2735;
+    box-shadow: 0 38px 84px -28px rgba(0, 0, 0, 0.78);
+    transition: transform 380ms var(--ub-ease);
+}
+
+.ub-view-fade {
+    animation: ub-view-in 360ms var(--ub-ease) forwards;
+}
+
+@keyframes ub-view-in {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+/* Editorial Image Card */
+.ub-media-frame {
+    overflow: hidden;
+    border-radius: 14px;
+    background-color: var(--ub-gray-100);
+}
+
+.ub-media-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 650ms var(--ub-ease);
+}
+
+.ub-media-hover:hover .ub-media-frame img {
+    transform: scale(1.045);
+}
+
+/* Metrics Hairline Deck */
+.ub-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 768px) {
+    .ub-stats-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.ub-stat-cell {
+    padding: 2.1rem 1.25rem;
+    border-bottom: 1px solid var(--ub-gray-200);
+}
+
+.ub-stat-cell:nth-child(odd) {
+    border-right: 1px solid var(--ub-gray-200);
+}
+
+.ub-stat-cell:nth-last-child(-n + 2) {
+    border-bottom: 0;
+}
+
+@media (min-width: 768px) {
+    .ub-stat-cell {
+        padding: 2.6rem 2rem;
+        border-bottom: 0;
+        border-right: 1px solid var(--ub-gray-200);
+    }
+
+    .ub-stat-cell:first-child {
+        padding-left: 0;
+    }
+
+    .ub-stat-cell:last-child {
+        border-right: 0;
+        padding-right: 0;
+    }
+}
+
+/* Pricing Cards */
+.ub-plan-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 2.2rem;
+    border-radius: 16px;
+    background-color: var(--ub-gray-100);
+    color: var(--ub-black);
+    border: 1px solid transparent;
+    transition:
+        transform 260ms var(--ub-ease),
+        box-shadow 240ms ease,
+        border-color 220ms ease;
+}
+
+.ub-plan-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 22px 46px -26px rgba(10, 10, 13, 0.22);
+    border-color: var(--ub-gray-200);
+}
+
+.ub-plan-card.is-featured {
+    background:
+        radial-gradient(
+            ellipse 90% 60% at 100% 0%,
+            rgba(110, 0, 179, 0.48),
+            transparent 65%
+        ),
+        linear-gradient(165deg, #161020 0%, #0a0a0d 65%);
+    color: var(--ub-white);
+    border-color: rgba(215, 166, 255, 0.28);
+    box-shadow: 0 30px 64px -24px rgba(110, 0, 179, 0.35);
+}
+
+.ub-plan-card.is-featured:hover {
+    box-shadow: 0 38px 74px -24px rgba(110, 0, 179, 0.45);
+}
+
+/* Dual Split Bottom Mega Action Cards (Royal Violet + Obsidian Black) */
+.ub-mega-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 2.2rem 2.25rem;
+    border-radius: 16px;
+    transition:
+        transform 260ms var(--ub-ease),
+        box-shadow 260ms ease;
+}
+
+.ub-mega-card:hover {
+    transform: translateY(-4px);
+}
+
+.ub-mega-card-brand {
+    background: linear-gradient(
+        135deg,
+        #7e0cc9 0%,
+        var(--ub-brand) 55%,
+        #480078 100%
+    );
+    color: var(--ub-white);
+    box-shadow: 0 26px 56px -22px rgba(110, 0, 179, 0.5);
+}
+
+.ub-mega-card-dark {
+    background-color: var(--ub-black);
+    color: var(--ub-white);
+    box-shadow: 0 26px 56px -22px rgba(10, 10, 13, 0.42);
+}
+
+.ub-mega-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.14);
+    transition:
+        transform 280ms var(--ub-ease),
+        background-color 220ms ease;
+    flex-shrink: 0;
+}
+
+.ub-mega-card:hover .ub-mega-arrow {
+    transform: translate3d(6px, 0, 0);
+    background-color: rgba(255, 255, 255, 0.24);
+}
+
+/* Scroll Reveal */
+.pm-reveal {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+    transition:
+        opacity 680ms var(--ub-ease),
+        transform 680ms var(--ub-ease);
+    will-change: opacity, transform;
+}
+
+.pm-reveal.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+
+/* Dark Header + Footer */
+.ub-footer {
+    background-color: var(--ub-black);
+    color: var(--ub-white);
+}
+
+.ub-footer-link {
+    font-size: 0.9rem;
+    color: #c8c4d1;
+    transition: color 160ms ease;
+}
+
+.ub-footer-link:hover {
+    color: var(--ub-brand-light);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ub-line-inner,
+    .ub-fade-enter,
+    .ub-route-track,
+    .ub-hero-curtain,
+    .ub-hero-curtain img,
+    .ub-hero-trip-card,
+    .ub-hero-top-badge,
+    .ub-marquee-track,
+    .ub-live-dot::after,
+    .ub-view-fade,
+    .pm-reveal {
+        opacity: 1 !important;
+        clip-path: none !important;
+        transform: none !important;
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+html {
+    scroll-behavior: smooth;
+}
