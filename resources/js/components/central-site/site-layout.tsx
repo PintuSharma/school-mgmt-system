@@ -1,18 +1,10 @@
 import { Head, Link } from '@inertiajs/react';
-import { ArrowRight, GraduationCap, Menu, Orbit, Sparkles } from 'lucide-react';
+import { ArrowRight, GraduationCap, Orbit, Sparkles } from 'lucide-react';
 import type { PropsWithChildren, ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
-import {
-    Sheet,
-    SheetContent,
-    SheetDescription,
-    SheetHeader,
-    SheetTitle,
-    SheetTrigger,
-} from '@/components/ui/sheet';
 import '../../../css/custom/superadmin-frontend.css';
-import { cn } from '@/lib/utils';
-import { footerGroups, siteLinks } from './site-content';
+import CentralNavbar from './central-navbar';
+import { footerGroups } from './site-content';
 
 type SiteLayoutProps = PropsWithChildren<{
     title: string;
@@ -21,14 +13,6 @@ type SiteLayoutProps = PropsWithChildren<{
     eyebrow?: string;
     hero?: ReactNode;
 }>;
-
-function isActivePath(currentPath: string, href: string) {
-    if (href === '/') {
-        return currentPath === '/';
-    }
-
-    return currentPath === href;
-}
 
 export default function SiteLayout({
     title,
@@ -46,107 +30,10 @@ export default function SiteLayout({
             <div className="central-site-orb central-site-orb-b" />
             <div className="central-site-grid" />
 
-            <header className="sticky top-0 z-40 border-b border-white/50 bg-white/65 backdrop-blur-xl">
-                <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-5 sm:py-4 md:px-6">
-                    <Link href="/" className="flex min-w-0 items-center gap-3">
-                        <span className="central-site-logo">
-                            <GraduationCap className="size-5" />
-                        </span>
-                        <div className="min-w-0">
-                            <div className="truncate font-[Sora] text-[11px] font-semibold tracking-[0.22em] text-slate-500 uppercase sm:text-sm sm:tracking-[0.26em]">
-                                School MS
-                            </div>
-                            <div className="truncate font-[Sora] text-sm font-semibold text-slate-950 sm:text-base">
-                                Superadmin Frontend
-                            </div>
-                        </div>
-                    </Link>
-
-                    <nav className="hidden items-center gap-2 rounded-full border border-white/70 bg-white/70 p-1.5 shadow-[0_18px_50px_rgba(15,23,42,0.08)] lg:flex">
-                        {siteLinks.map((item) => {
-                            const active = isActivePath(currentPath, item.href);
-
-                            return (
-                                <Link
-                                    key={item.href}
-                                    href={item.href}
-                                    className={cn(
-                                        'rounded-full px-4 py-2 text-sm font-medium transition duration-300',
-                                        active
-                                            ? 'bg-slate-950 text-white shadow-lg'
-                                            : 'text-slate-600 hover:bg-white hover:text-slate-950',
-                                    )}
-                                >
-                                    {item.label}
-                                </Link>
-                            );
-                        })}
-                    </nav>
-
-                    <div className="hidden items-center gap-3 lg:flex">
-                        <Button variant="ghost" asChild>
-                            <Link href="/admin/login">Login</Link>
-                        </Button>
-                        <Button
-                            asChild
-                            className="rounded-full border-0 bg-[linear-gradient(135deg,#f97316_0%,#ea580c_35%,#1d4ed8_100%)] text-white shadow-[0_20px_40px_rgba(37,99,235,0.25)]"
-                        >
-                            <Link href="/school-website-request">
-                                Request Website
-                            </Link>
-                        </Button>
-                    </div>
-
-                    <Sheet>
-                        <SheetTrigger asChild className="lg:hidden">
-                            <Button
-                                variant="outline"
-                                size="icon"
-                                className="rounded-full border-white/70 bg-white/80"
-                            >
-                                <Menu className="size-5" />
-                            </Button>
-                        </SheetTrigger>
-                        <SheetContent
-                            side="right"
-                            className="w-[90vw] max-w-sm border-l-white/70 bg-white/95"
-                        >
-                            <SheetHeader>
-                                <SheetTitle className="font-[Sora] text-slate-950">
-                                    School MS
-                                </SheetTitle>
-                                <SheetDescription>
-                                    Browse the superadmin frontend pages.
-                                </SheetDescription>
-                            </SheetHeader>
-                            <div className="flex flex-col gap-2 px-4 pb-6">
-                                {siteLinks.map((item) => (
-                                    <Link
-                                        key={item.href}
-                                        href={item.href}
-                                        className={cn(
-                                            'rounded-2xl px-4 py-3 text-sm font-medium transition',
-                                            isActivePath(currentPath, item.href)
-                                                ? 'bg-slate-950 text-white'
-                                                : 'bg-slate-100 text-slate-700 hover:bg-slate-200',
-                                        )}
-                                    >
-                                        {item.label}
-                                    </Link>
-                                ))}
-                                <Button asChild className="mt-4 rounded-full">
-                                    <Link href="/school-website-request">
-                                        Request Website
-                                    </Link>
-                                </Button>
-                            </div>
-                        </SheetContent>
-                    </Sheet>
-                </div>
-            </header>
+            <CentralNavbar currentPath={currentPath} />
 
             <main className="relative z-10">
-                <section className="mx-auto max-w-7xl px-4 pt-8 pb-6 sm:px-5 sm:pt-10 md:px-6 md:pt-16 md:pb-10">
+                <section className="mx-auto w-full max-w-[1380px] px-5 pt-10 pb-6 sm:px-8 md:pt-16 md:pb-10 lg:px-10 xl:px-12">
                     <div className="central-fade-up">
                         <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-orange-200/70 bg-white/80 px-3 py-2 text-[11px] font-semibold tracking-[0.18em] text-orange-600 uppercase shadow-[0_10px_30px_rgba(249,115,22,0.12)] backdrop-blur sm:px-4 sm:text-xs sm:tracking-[0.28em]">
                             <Sparkles className="size-3.5" />
@@ -232,7 +119,7 @@ export default function SiteLayout({
             </main>
 
             <footer className="relative z-10 border-t border-white/60 bg-white/70 backdrop-blur-xl">
-                <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-5 md:px-6 lg:grid-cols-[1.1fr_0.9fr]">
+                <div className="mx-auto grid w-full max-w-[1380px] gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:px-10 xl:px-12">
                     <div>
                         <div className="flex items-center gap-3">
                             <span className="central-site-logo">
