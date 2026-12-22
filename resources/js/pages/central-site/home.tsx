@@ -7,16 +7,20 @@ import {
     Check,
     CheckCircle2,
     Database,
+    FileText,
     Globe,
+    Layers3,
     LayoutTemplate,
     Loader2,
     ShieldCheck,
+    Sparkles,
     Zap,
 } from 'lucide-react';
 import * as React from 'react';
 import {
     OptimizedPicture,
     Reveal,
+    TiltCard,
 } from '@/components/central-site/motion-primitives';
 import PremiumShell from '@/components/central-site/premium-shell';
 import type {
@@ -29,73 +33,113 @@ import WebsitePreviewShowcase from '@/components/central-site/website-preview-sh
 import { useDomainCheck } from '@/hooks/use-domain-check';
 import { cn } from '@/lib/utils';
 
-const MARQUEE_ITEMS = [
-    'Custom school domains',
-    'Isolated tenant databases',
-    'Admissions portals',
-    'Digital notice boards',
-    'CBSE · ICSE · State boards',
-    'Role-based dashboards',
-    'Fast mobile websites',
-    'Zero coding required',
-];
-
-const SUGGESTION_TILES = [
+const CAPABILITY_CARDS = [
     {
         icon: LayoutTemplate,
-        title: 'School Website',
+        badge: 'Public Site',
+        title: 'Custom School Website',
         description:
-            'A bold, mobile-ready homepage built to earn parents’ trust from the first visit.',
+            'Admissions pages, faculty profiles, galleries, and board results tailored to your school identity on mobile and desktop.',
         href: '/school-website-request',
-        cta: 'Request',
+        cta: 'Request website',
     },
     {
         icon: Globe,
-        title: 'Custom Domain',
+        badge: 'DNS + SSL',
+        title: 'Your Own Domain Name',
         description:
-            'Connect an existing domain or check a fresh school address in seconds.',
+            'Connect your existing .in or .edu.in address or reserve a new domain with automatic SSL certificates included.',
         href: '/school-website-request',
-        cta: 'Check',
+        cta: 'Check domain',
     },
     {
         icon: Database,
-        title: 'Separate Database',
+        badge: 'Security',
+        title: 'Isolated Tenant Database',
         description:
-            'Every campus receives its own isolated database for student, fee, and staff data.',
+            'Every school stores students, staff, attendance, marks, and fee records inside its own strictly separated database.',
         href: '/modules',
-        cta: 'Details',
+        cta: 'Explore modules',
     },
     {
         icon: Bell,
-        title: 'Notice Board',
+        badge: 'Daily Ops',
+        title: 'Live Notice Board',
         description:
-            'Publish circulars, exam dates, holidays, and achievements without developer help.',
+            'Publish exam dates, holiday circulars, PDF schedules, and student achievements in seconds without developer help.',
         href: '/modules',
-        cta: 'Details',
+        cta: 'See workflow',
     },
     {
         icon: ShieldCheck,
-        title: 'Role Portals',
+        badge: 'Access',
+        title: 'Role-Based Portals',
         description:
-            'Keep superadmin oversight separate from principals, office staff, and students.',
+            'Keep principals, office accountants, class teachers, and parents inside clean dashboards matched to their role.',
         href: '/modules',
-        cta: 'Details',
+        cta: 'View roles',
     },
     {
         icon: Building2,
-        title: 'Multi-Campus',
+        badge: 'Multi-Campus',
+        title: 'School Group Console',
         description:
-            'Onboard and oversee an entire group of schools from one central platform.',
+            'Oversee multiple branches, domain mappings, plans, and onboarding approvals from one central superadmin view.',
         href: '/pricing',
-        cta: 'Plans',
+        cta: 'Compare plans',
     },
 ];
 
 const BLOG_FALLBACK_BASES = [
     'campus-classroom',
-    'story-desk',
     'campus-library',
+    'story-desk',
+    'campus-hero',
 ];
+
+const STAT_META = [
+    { icon: Building2, badge: 'Live' },
+    { icon: Globe, badge: 'SSL Ready' },
+    { icon: FileText, badge: 'Published' },
+    { icon: Layers3, badge: 'Active' },
+];
+
+function formatPlanPrice(rawPrice: string): {
+    amount: string;
+    isCustom: boolean;
+} {
+    const trimmed = rawPrice.trim();
+
+    if (/^INR\s+/i.test(trimmed)) {
+        return {
+            amount: trimmed.replace(/^INR\s+/i, '₹'),
+            isCustom: false,
+        };
+    }
+
+    return {
+        amount: trimmed,
+        isCustom: /custom|quote/i.test(trimmed),
+    };
+}
+
+function parseNumericStat(value: string): {
+    target: number;
+    suffix: string;
+    isNumeric: boolean;
+} {
+    const match = value.trim().match(/^(\d[\d,]*)(.*)$/);
+
+    if (!match) {
+        return { target: 0, suffix: '', isNumeric: false };
+    }
+
+    return {
+        target: Number.parseInt(match[1].replace(/,/g, ''), 10),
+        suffix: match[2] ?? '',
+        isNumeric: true,
+    };
+}
 
 export default function CentralHomePage(props: CentralHomePageProps) {
     const [schoolName, setSchoolName] = React.useState('');
@@ -131,48 +175,55 @@ export default function CentralHomePage(props: CentralHomePageProps) {
         setDomainToCheck(normalizedDraft);
     };
 
+    const gridColsClass =
+        props.plans.length === 1
+            ? 'mx-auto max-w-md grid-cols-1'
+            : props.plans.length === 2
+              ? 'mx-auto max-w-4xl md:grid-cols-2'
+              : 'lg:grid-cols-3';
+
     return (
         <PremiumShell
             currentPath={props.currentPath}
-            title="Launch your school anywhere on the web"
-            description="Request a custom school website with its own domain, isolated tenant database, admissions flow, and modern campus portal on SchoolMS."
+            title="Launch your school website on your own domain"
+            description="SchoolMS gives Indian schools a custom domain website, online admissions, digital notices, and an isolated campus management database in days."
         >
-            {/* Hero — Framed Split + Connected Route Form + Layered Campus Visual */}
-            <section className="ub-hero-canvas pt-10 pb-12 md:pt-14 md:pb-14">
+            {/* Hero — Clean Split + Domain Checker + Campus Stage */}
+            <section className="ub-hero-canvas pt-10 pb-12 md:pt-14 md:pb-16">
                 <div className="ub-container">
                     <div className="grid items-center gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14">
                         <div>
                             <div className="ub-fade-enter ub-kicker mb-5">
-                                Multi-School Website Platform
+                                Built for Indian Schools &amp; Trusts
                             </div>
                             <h1 className="ub-hero-title">
                                 <span className="ub-line-mask">
                                     <span className="ub-line-inner">
-                                        Launch your
+                                        Your school,
                                     </span>
                                 </span>
                                 <span className="ub-line-mask">
                                     <span className="ub-line-inner ub-line-delay-1">
-                                        school website
+                                        live on its own
                                     </span>
                                 </span>
                                 <span className="ub-line-mask">
                                     <span className="ub-line-inner ub-line-delay-2">
-                                        with{' '}
                                         <span className="text-[#6e00b3]">
-                                            SchoolMS.
+                                            domain &amp; portal.
                                         </span>
                                     </span>
                                 </span>
                             </h1>
 
                             <p className="ub-fade-enter ub-fade-delay-1 ub-body-lead mt-6 max-w-lg">
-                                One platform for your custom domain, admissions
-                                portal, digital notices, and isolated campus
-                                database — ready for parents on every device.
+                                Launch a mobile-ready school website with
+                                admissions, notice boards, board results, and an
+                                isolated campus database — without hiring a
+                                developer.
                             </p>
 
-                            {/* Connected Route Form */}
+                            {/* Connected Domain Check Form */}
                             <form
                                 onSubmit={handleRouteSubmit}
                                 className="ub-fade-enter ub-fade-delay-2 mt-8 max-w-md"
@@ -203,7 +254,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                                                     event.target.value,
                                                 )
                                             }
-                                            placeholder="School name"
+                                            placeholder="School or trust name"
                                             className="ub-route-input"
                                             autoComplete="organization"
                                         />
@@ -262,7 +313,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                                             </>
                                         ) : normalizedDraft &&
                                           !hasCurrentResult ? (
-                                            'Check domain'
+                                            'Check availability'
                                         ) : (
                                             <>
                                                 Request website
@@ -275,7 +326,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                                         href="/pricing"
                                         className="ub-underline-link"
                                     >
-                                        See plans &amp; pricing
+                                        View pricing
                                     </Link>
                                 </div>
 
@@ -283,7 +334,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                                     {[
                                         'CBSE · ICSE · RBSE',
                                         '3–5 day launch',
-                                        'Isolated tenant DB',
+                                        'Separate database',
                                     ].map((label) => (
                                         <span
                                             key={label}
@@ -300,7 +351,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                             </form>
                         </div>
 
-                        {/* Layered Curtain-Reveal Campus Stage */}
+                        {/* Layered Campus Stage */}
                         <div className="ub-hero-stage">
                             <div className="ub-hero-plate" aria-hidden="true" />
                             <div className="ub-hero-curtain">
@@ -356,41 +407,20 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                 </div>
             </section>
 
-            {/* Framed Inset Royal Violet Kinetic Marquee */}
-            <div className="ub-marquee-wrap" aria-label="Platform capabilities">
-                <div className="ub-container">
-                    <div className="ub-marquee">
-                        <div className="ub-marquee-track">
-                            {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map(
-                                (item, index) => (
-                                    <span
-                                        key={`${item}-${index}`}
-                                        className="inline-flex items-center gap-6 px-6 text-[13px] font-semibold tracking-[0.14em] text-white/95 uppercase"
-                                    >
-                                        <span>{item}</span>
-                                        <span
-                                            className="size-1.5 rounded-full bg-white/70"
-                                            aria-hidden="true"
-                                        />
-                                    </span>
-                                ),
-                            )}
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Suggestions Grid */}
-            <section id="capabilities" className="bg-white py-16 md:py-24">
+            {/* 3D Animated Capabilities Grid */}
+            <section
+                id="capabilities"
+                className="border-t border-[#ece9f4] bg-white py-16 md:py-20"
+            >
                 <div className="ub-container">
                     <Reveal>
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                             <div>
                                 <div className="ub-kicker mb-3">
-                                    Platform Capabilities
+                                    Core Capabilities
                                 </div>
                                 <h2 className="ub-section-title">
-                                    Everything your campus needs
+                                    Everything a modern campus runs on.
                                 </h2>
                             </div>
                             <Link
@@ -403,38 +433,51 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                     </Reveal>
 
                     <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                        {SUGGESTION_TILES.map((tile, index) => {
-                            const Icon = tile.icon;
+                        {CAPABILITY_CARDS.map((card, index) => {
+                            const Icon = card.icon;
 
                             return (
                                 <Reveal
-                                    key={tile.title}
+                                    key={card.title}
                                     delayMs={(index % 3) * 70}
                                 >
-                                    <article className="ub-tile h-full">
-                                        <div className="flex flex-1 flex-col justify-between gap-4">
-                                            <div>
-                                                <h3 className="ub-card-title">
-                                                    {tile.title}
-                                                </h3>
-                                                <p className="mt-2.5 text-[14px] leading-relaxed text-[#555261]">
-                                                    {tile.description}
-                                                </p>
+                                    <TiltCard
+                                        maxTilt={7}
+                                        glareOpacity={0.9}
+                                        liftPx={-6}
+                                        className="h-full"
+                                    >
+                                        <article className="ub-cap-card">
+                                            <div className="flex items-start justify-between gap-4">
+                                                <span
+                                                    className="ub-cap-icon-3d"
+                                                    aria-hidden="true"
+                                                >
+                                                    <Icon className="size-6 stroke-[2]" />
+                                                </span>
+                                                <span className="ub-cap-badge ub-cap-depth-sm">
+                                                    {card.badge}
+                                                </span>
                                             </div>
-                                            <Link
-                                                href={tile.href}
-                                                className="ub-btn ub-btn-white ub-btn-pill w-fit"
-                                            >
-                                                {tile.cta}
-                                            </Link>
-                                        </div>
-                                        <span
-                                            className="ub-tile-icon"
-                                            aria-hidden="true"
-                                        >
-                                            <Icon className="size-7" />
-                                        </span>
-                                    </article>
+
+                                            <h3 className="ub-card-title ub-cap-depth-md mt-6">
+                                                {card.title}
+                                            </h3>
+                                            <p className="ub-cap-depth-sm mt-2.5 text-[14.5px] leading-relaxed text-[#52525b]">
+                                                {card.description}
+                                            </p>
+
+                                            <div className="ub-cap-depth-sm mt-auto pt-6">
+                                                <Link
+                                                    href={card.href}
+                                                    className="ub-cap-link"
+                                                >
+                                                    <span>{card.cta}</span>
+                                                    <ArrowRight className="size-4" />
+                                                </Link>
+                                            </div>
+                                        </article>
+                                    </TiltCard>
                                 </Reveal>
                             );
                         })}
@@ -442,173 +485,91 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                 </div>
             </section>
 
-            {/* Editorial Split 50/50 Band */}
-            <section className="bg-white py-12 md:py-20">
-                <div className="ub-container">
-                    <div className="grid items-center gap-12 lg:grid-cols-[0.94fr_1.06fr] lg:gap-16">
-                        <Reveal>
-                            <div className="ub-kicker">
-                                Centralized control, local identity
-                            </div>
-                            <h2 className="ub-section-title mt-4">
-                                Run every school from one quiet command center.
-                            </h2>
-                            <p className="ub-body-lead mt-5 max-w-lg">
-                                Give every school a distinctive public website
-                                on its own domain while your operations team
-                                governs plans, content, approvals, and tenant
-                                databases cleanly behind the scenes.
-                            </p>
-
-                            <div className="mt-7 grid grid-cols-3 gap-3">
-                                <div className="ub-mini-stat">
-                                    <div className="ub-card-title text-[#6e00b3]">
-                                        &lt; 5 days
-                                    </div>
-                                    <div className="mt-1 text-[12px] font-medium text-[#555261]">
-                                        Avg. launch
-                                    </div>
-                                </div>
-                                <div className="ub-mini-stat">
-                                    <div className="ub-card-title">100%</div>
-                                    <div className="mt-1 text-[12px] font-medium text-[#555261]">
-                                        Isolated DB
-                                    </div>
-                                </div>
-                                <div className="ub-mini-stat">
-                                    <div className="ub-card-title">SSL</div>
-                                    <div className="mt-1 text-[12px] font-medium text-[#555261]">
-                                        Custom domain
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="mt-8 flex flex-wrap items-center gap-5">
-                                <Link
-                                    href="/school-website-request"
-                                    className="ub-btn ub-btn-black ub-btn-lg"
-                                >
-                                    Get started
-                                    <ArrowRight className="size-4" />
-                                </Link>
-                                <Link
-                                    href="/about"
-                                    className="ub-underline-link"
-                                >
-                                    About the platform
-                                </Link>
-                            </div>
-                        </Reveal>
-
-                        <Reveal delayMs={100} className="ub-media-hover">
-                            <div className="ub-media-frame aspect-[16/10]">
-                                <OptimizedPicture
-                                    baseName="campus-library"
-                                    alt="Modern school library and study hall"
-                                    width={1120}
-                                    height={630}
-                                    sizes="(max-width: 1024px) 100vw, 48vw"
-                                    className="size-full object-cover"
-                                />
-                            </div>
-                        </Reveal>
-                    </div>
-                </div>
-            </section>
-
-            {/* Selective Dark Band — Interactive Launch Simulator */}
-            <section id="showcase" className="ub-dark-band py-20 md:py-24">
+            {/* Compact Animated Interactive Showcase */}
+            <section id="showcase" className="ub-dark-band py-14 md:py-16">
                 <div className="ub-container">
                     <Reveal>
-                        <div className="mb-10 max-w-2xl">
-                            <div className="ub-kicker ub-kicker-dark">
-                                Interactive Launch Simulator
-                            </div>
-                            <h2 className="ub-section-title ub-section-title-light mt-4">
-                                Preview your school website before you request
-                                it.
-                            </h2>
-                            <p className="mt-4 text-[16px] leading-relaxed text-[#b8b3c4]">
-                                Switch pages and accent styles to experience how
-                                your school appears to parents, students, and
-                                prospective families.
-                            </p>
-                        </div>
-                    </Reveal>
-
-                    <Reveal delayMs={90}>
                         <WebsitePreviewShowcase />
                     </Reveal>
                 </div>
             </section>
 
-            {/* Platform Numbers Strip */}
+            {/* Animated Stats Cards Band (ub-gray-band) */}
             {props.stats.length > 0 ? (
-                <section className="ub-gray-band">
+                <section className="ub-gray-band py-12 md:py-14">
                     <div className="ub-container">
-                        <div className="ub-stats-grid">
-                            {props.stats.map((item) => (
-                                <div key={item.label} className="ub-stat-cell">
-                                    <div className="ub-stat-value">
-                                        {item.value}
-                                    </div>
-                                    <div className="mt-2.5 text-[13.5px] font-medium text-[#555261]">
-                                        {item.label}
-                                    </div>
-                                </div>
+                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                            {props.stats.map((item, index) => (
+                                <Reveal key={item.label} delayMs={index * 65}>
+                                    <AnimatedStatCard
+                                        value={item.value}
+                                        label={item.label}
+                                        index={index}
+                                    />
+                                </Reveal>
                             ))}
                         </div>
                     </div>
                 </section>
             ) : null}
 
-            {/* Pricing Plans */}
-            <section id="pricing" className="bg-white py-20 md:py-24">
+            {/* Fixed Pricing Section */}
+            <section id="pricing" className="bg-white py-16 md:py-20">
                 <div className="ub-container">
                     <Reveal>
-                        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                            <div className="max-w-xl">
-                                <div className="ub-kicker">Pricing</div>
-                                <h2 className="ub-section-title mt-3">
-                                    Simple plans built to grow with your school.
-                                </h2>
+                        <div className="mx-auto max-w-2xl text-center">
+                            <div className="ub-kicker justify-center">
+                                Transparent Pricing
                             </div>
-                            <Link
-                                href="/pricing"
-                                className="ub-underline-link w-fit"
-                            >
-                                Compare all plans
-                            </Link>
+                            <h2 className="ub-section-title mt-3">
+                                Straightforward plans for every campus.
+                            </h2>
+                            <p className="ub-body-lead mx-auto mt-3.5 max-w-xl">
+                                Every plan includes your custom domain setup,
+                                SSL security, and an isolated database for your
+                                school records.
+                            </p>
                         </div>
                     </Reveal>
 
-                    <div
-                        className={cn(
-                            'mt-12 grid gap-6',
-                            props.plans.length === 1
-                                ? 'max-w-md grid-cols-1'
-                                : props.plans.length === 2
-                                  ? 'md:grid-cols-2'
-                                  : 'lg:grid-cols-3',
-                        )}
-                    >
-                        {props.plans.map((plan, index) => (
-                            <Reveal key={plan.slug} delayMs={index * 80}>
-                                <PlanCard
-                                    plan={plan}
-                                    featured={
-                                        props.plans.length >= 2 && index === 1
-                                    }
-                                />
-                            </Reveal>
-                        ))}
+                    <div className={cn('mt-12 grid gap-6', gridColsClass)}>
+                        {props.plans.map((plan, index) => {
+                            const featured =
+                                props.plans.length === 3
+                                    ? index === 1
+                                    : props.plans.length === 2 && index === 1;
+
+                            return (
+                                <Reveal key={plan.slug} delayMs={index * 80}>
+                                    <PlanCard plan={plan} featured={featured} />
+                                </Reveal>
+                            );
+                        })}
                     </div>
+
+                    <Reveal delayMs={140}>
+                        <div className="mx-auto mt-8 flex max-w-4xl flex-col items-start justify-between gap-4 rounded-2xl border border-[#e4e0ec] bg-[#f8f6fc] px-6 py-4 sm:flex-row sm:items-center">
+                            <div className="text-[14px] text-[#3f3b4c]">
+                                <strong className="font-semibold text-[#0a0a0d]">
+                                    Managing 3+ campuses under one trust?
+                                </strong>{' '}
+                                Get unified billing, priority rollout, and
+                                custom onboarding support.
+                            </div>
+                            <Link
+                                href="/pricing"
+                                className="ub-underline-link shrink-0 text-[14px]"
+                            >
+                                Compare full details
+                            </Link>
+                        </div>
+                    </Reveal>
                 </div>
             </section>
 
-            {/* Airy Light Verified Testimonials */}
+            {/* Verified School Voices */}
             {props.testimonials.length > 0 ? (
-                <section className="ub-soft-band py-20 md:py-24">
+                <section className="ub-soft-band py-16 md:py-20">
                     <div className="ub-container">
                         <Reveal>
                             <TestimonialCarousel
@@ -620,9 +581,9 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                 </section>
             ) : null}
 
-            {/* Latest Journal */}
+            {/* Latest Platform Stories (Guaranteed Default Campus Imagery) */}
             {props.recentBlogs.length > 0 ? (
-                <section id="blog" className="bg-white py-20 md:py-24">
+                <section id="blog" className="bg-white py-16 md:py-20">
                     <div className="ub-container">
                         <Reveal>
                             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -636,18 +597,18 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                                     href="/blog"
                                     className="ub-underline-link w-fit"
                                 >
-                                    View all posts
+                                    View all articles
                                 </Link>
                             </div>
                         </Reveal>
 
-                        <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+                        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                             {props.recentBlogs
                                 .slice(0, 3)
                                 .map((post, index) => (
                                     <Reveal
                                         key={`${post.slug}-${index}`}
-                                        delayMs={index * 80}
+                                        delayMs={index * 75}
                                     >
                                         <BlogCard
                                             post={post}
@@ -664,50 +625,106 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                     </div>
                 </section>
             ) : null}
-
-            {/* Dual High-Impact Split Action Cards (#6E00B3 + #0A0A0D) */}
-            <section className="bg-white pt-4 pb-20 md:pb-24">
-                <div className="ub-container">
-                    <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
-                        <Link
-                            id="mega-cta-request"
-                            href="/school-website-request"
-                            className="ub-mega-card ub-mega-card-brand"
-                        >
-                            <div>
-                                <div className="text-[12px] font-semibold tracking-[0.1em] text-white/78 uppercase">
-                                    For schools &amp; trusts
-                                </div>
-                                <div className="ub-mega-title mt-2">
-                                    Request your school website
-                                </div>
-                            </div>
-                            <span className="ub-mega-arrow">
-                                <ArrowRight className="size-6 text-white" />
-                            </span>
-                        </Link>
-
-                        <Link
-                            id="mega-cta-login"
-                            href="/admin/login"
-                            className="ub-mega-card ub-mega-card-dark"
-                        >
-                            <div>
-                                <div className="text-[12px] font-semibold tracking-[0.1em] text-white/65 uppercase">
-                                    For platform operators
-                                </div>
-                                <div className="ub-mega-title mt-2">
-                                    Open admin console
-                                </div>
-                            </div>
-                            <span className="ub-mega-arrow">
-                                <ArrowRight className="size-6 text-white" />
-                            </span>
-                        </Link>
-                    </div>
-                </div>
-            </section>
         </PremiumShell>
+    );
+}
+
+function AnimatedStatCard({
+    value,
+    label,
+    index,
+}: {
+    value: string;
+    label: string;
+    index: number;
+}) {
+    const meta = STAT_META[index % STAT_META.length];
+    const Icon = meta.icon;
+    const parsed = React.useMemo(() => parseNumericStat(value), [value]);
+    const ref = React.useRef<HTMLDivElement | null>(null);
+    const [displayCount, setDisplayCount] = React.useState(
+        parsed.isNumeric ? 0 : null,
+    );
+
+    React.useEffect(() => {
+        if (!parsed.isNumeric) {
+            return;
+        }
+
+        const node = ref.current;
+
+        if (!node) {
+            return;
+        }
+
+        if (
+            typeof IntersectionObserver === 'undefined' ||
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
+            setDisplayCount(parsed.target);
+
+            return;
+        }
+
+        let rafId = 0;
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (!entries.some((entry) => entry.isIntersecting)) {
+                    return;
+                }
+
+                observer.disconnect();
+                const duration = 900;
+                const start = performance.now();
+
+                const tick = (now: number) => {
+                    const progress = Math.min(1, (now - start) / duration);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    setDisplayCount(Math.round(parsed.target * eased));
+
+                    if (progress < 1) {
+                        rafId = window.requestAnimationFrame(tick);
+                    }
+                };
+
+                rafId = window.requestAnimationFrame(tick);
+            },
+            { threshold: 0.25 },
+        );
+
+        observer.observe(node);
+
+        return () => {
+            observer.disconnect();
+
+            if (rafId) {
+                window.cancelAnimationFrame(rafId);
+            }
+        };
+    }, [parsed]);
+
+    const renderedValue = parsed.isNumeric
+        ? `${(displayCount ?? parsed.target).toLocaleString('en-IN')}${parsed.suffix}`
+        : value;
+
+    return (
+        <div ref={ref} className="ub-stat-card">
+            <div className="flex items-center justify-between gap-3">
+                <span className="ub-stat-icon" aria-hidden="true">
+                    <Icon className="size-[19px] stroke-[2.1]" />
+                </span>
+                <span className="ub-stat-badge">
+                    <span className="ub-stat-badge-dot" aria-hidden="true" />
+                    {meta.badge}
+                </span>
+            </div>
+            <div className="ub-stat-value mt-5 tabular-nums">
+                {renderedValue}
+            </div>
+            <div className="mt-2 text-[13.5px] font-medium text-[#52525b]">
+                {label}
+            </div>
+        </div>
     );
 }
 
@@ -769,43 +786,70 @@ function PlanCard({
         plan.features.length > 0
             ? plan.features
             : [
-                  'Custom school domain setup',
-                  'Dedicated tenant database',
-                  'Admissions & notices portal',
-                  'Role-based admin dashboard',
+                  'Custom school domain & SSL setup',
+                  'Isolated tenant database',
+                  'Admissions & notice board portal',
+                  'Role-based school dashboard',
               ];
+
+    const formatted = formatPlanPrice(plan.price);
 
     return (
         <article className={cn('ub-plan-card', featured && 'is-featured')}>
-            <div className="flex items-center justify-between gap-3">
-                <h3
-                    className={cn(
-                        'ub-card-title',
-                        featured && 'ub-card-title-light',
-                    )}
-                >
-                    {plan.name}
-                </h3>
+            <div className="flex items-start justify-between gap-3">
+                <div>
+                    <h3
+                        className={cn(
+                            'ub-card-title',
+                            featured && 'ub-card-title-light',
+                        )}
+                    >
+                        {plan.name}
+                    </h3>
+                    <div
+                        className={cn(
+                            'mt-1 text-[12px] font-medium',
+                            featured ? 'text-[#b8b3c4]' : 'text-[#6c6778]',
+                        )}
+                    >
+                        {plan.autoProvision
+                            ? 'Automated setup ready'
+                            : 'Guided onboarding'}
+                    </div>
+                </div>
                 {featured ? (
-                    <span className="rounded-full bg-[#6e00b3] px-3 py-1 text-[11px] font-bold tracking-[0.06em] text-white uppercase">
+                    <span className="ub-plan-ribbon shrink-0">
+                        <Sparkles className="size-3" />
                         Popular
                     </span>
                 ) : null}
             </div>
 
-            <div
-                className={cn(
-                    'ub-plan-price mt-5',
-                    featured && 'ub-plan-price-light',
-                )}
-            >
-                {plan.price}
+            <div className="mt-6 flex items-baseline gap-2">
+                <span
+                    className={cn(
+                        'ub-plan-price tabular-nums',
+                        featured && 'ub-plan-price-light',
+                    )}
+                >
+                    {formatted.amount}
+                </span>
+                {!formatted.isCustom ? (
+                    <span
+                        className={cn(
+                            'text-[13px] font-medium',
+                            featured ? 'text-[#b8b3c4]' : 'text-[#6c6778]',
+                        )}
+                    >
+                        / plan
+                    </span>
+                ) : null}
             </div>
 
             <p
                 className={cn(
                     'mt-3.5 text-[14.5px] leading-relaxed',
-                    featured ? 'text-[#c2c2c2]' : 'text-[#555261]',
+                    featured ? 'text-[#c9c4d6]' : 'text-[#52525b]',
                 )}
             >
                 {plan.description}
@@ -814,26 +858,30 @@ function PlanCard({
             <div
                 className={cn(
                     'my-6 h-px',
-                    featured ? 'bg-white/14' : 'bg-[#e2dfea]',
+                    featured ? 'bg-white/14' : 'bg-[#e4e0ec]',
                 )}
             />
 
-            <ul className="flex flex-col gap-3 text-[14px]">
+            <ul className="flex flex-col gap-3.5 text-[14px]">
                 {displayFeatures.map((feature) => (
                     <li
                         key={feature}
                         className={cn(
                             'flex items-start gap-2.5 leading-snug',
-                            featured ? 'text-white/92' : 'text-[#111111]',
+                            featured ? 'text-white/92' : 'text-[#18181b]',
                         )}
                     >
-                        <Check
+                        <span
                             className={cn(
-                                'mt-0.5 size-4 shrink-0',
-                                featured ? 'text-[#d7a6ff]' : 'text-[#6e00b3]',
+                                'mt-0.5 inline-flex size-4.5 shrink-0 items-center justify-center rounded-full',
+                                featured
+                                    ? 'bg-[#6e00b3]/60 text-[#e9d5ff]'
+                                    : 'bg-[#f3eafa] text-[#6e00b3]',
                             )}
                             aria-hidden="true"
-                        />
+                        >
+                            <Check className="size-3 stroke-[2.6]" />
+                        </span>
                         <span>{feature}</span>
                     </li>
                 ))}
@@ -843,24 +891,24 @@ function PlanCard({
                 <div
                     className={cn(
                         'mb-4 flex items-center gap-2 text-[12.5px] font-medium',
-                        featured ? 'text-[#b8b3c4]' : 'text-[#555261]',
+                        featured ? 'text-[#c4b5fd]' : 'text-[#52525b]',
                     )}
                 >
                     <Zap className="size-3.5 shrink-0" aria-hidden="true" />
                     <span>
                         {plan.autoProvision
                             ? 'Auto-provisioning on payment'
-                            : 'Guided onboarding & setup'}
+                            : 'Dedicated rollout specialist'}
                     </span>
                 </div>
                 <Link
                     href="/school-website-request"
                     className={cn(
-                        'ub-btn w-full justify-center',
+                        'ub-btn w-full justify-center !rounded-full',
                         featured ? 'ub-btn-brand' : 'ub-btn-black',
                     )}
                 >
-                    Request {plan.name}
+                    Choose {plan.name}
                     <ArrowRight className="size-4" />
                 </Link>
             </div>
@@ -875,17 +923,22 @@ function BlogCard({
     post: BlogPreview;
     fallbackBase: string;
 }) {
+    const [imageFailed, setImageFailed] = React.useState(false);
+    const cleanedImage = post.image?.trim() ?? '';
+    const showRemoteImage = cleanedImage !== '' && !imageFailed;
+
     return (
-        <article className="ub-media-hover flex h-full flex-col">
-            <div className="ub-media-frame aspect-[16/10]">
-                {post.image ? (
+        <article className="ub-story-card ub-media-hover">
+            <div className="ub-media-frame aspect-[16/10] rounded-none shadow-none">
+                {showRemoteImage ? (
                     <img
-                        src={post.image}
+                        src={cleanedImage}
                         alt={post.title}
                         width={960}
-                        height={540}
+                        height={600}
                         loading="lazy"
                         decoding="async"
+                        onError={() => setImageFailed(true)}
                         className="size-full object-cover"
                     />
                 ) : (
@@ -893,23 +946,34 @@ function BlogCard({
                         baseName={fallbackBase}
                         alt={post.title}
                         width={960}
-                        height={540}
+                        height={600}
                         sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         className="size-full object-cover"
                     />
                 )}
+                <span className="absolute top-3.5 left-3.5 rounded-full bg-black/75 px-3 py-1 text-[11px] font-semibold tracking-[0.06em] text-white uppercase backdrop-blur-md">
+                    {post.category}
+                </span>
             </div>
-            <div className="mt-5 flex flex-1 flex-col">
-                <div className="text-[12px] font-semibold tracking-[0.06em] text-[#555261] uppercase">
-                    {post.category} · {post.date}
+
+            <div className="flex flex-1 flex-col p-5 sm:p-6">
+                <div className="text-[12px] font-medium text-[#6c6778]">
+                    {post.date}
+                    {post.author ? ` · ${post.author}` : ''}
                 </div>
-                <h3 className="ub-blog-title mt-2.5">{post.title}</h3>
-                <p className="mt-2.5 text-[14.5px] leading-relaxed text-[#555261]">
+                <h3 className="ub-blog-title mt-2.5 line-clamp-2">
+                    {post.title}
+                </h3>
+                <p className="mt-2.5 line-clamp-3 text-[14px] leading-relaxed text-[#52525b]">
                     {post.excerpt}
                 </p>
                 <div className="mt-auto pt-5">
-                    <Link href="/blog" className="ub-underline-link text-sm">
-                        Read article
+                    <Link
+                        href="/blog"
+                        className="ub-cap-link text-[13.5px] text-[#0a0a0d] hover:text-[#6e00b3]"
+                    >
+                        <span>Read story</span>
+                        <ArrowRight className="size-3.5" />
                     </Link>
                 </div>
             </div>
