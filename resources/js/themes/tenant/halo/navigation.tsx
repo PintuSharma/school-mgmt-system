@@ -45,10 +45,10 @@ export default function HaloThemeNavigation({
                             isActive
                                 ? isMobile
                                     ? 'bg-[var(--halo-btn-bg)] font-bold text-[var(--halo-btn-text)]'
-                                    : 'font-semibold text-[var(--halo-lime-text)]'
+                                    : 'halo-nav-link--active'
                                 : isMobile
                                   ? 'text-[var(--halo-ink)] hover:bg-[var(--halo-surface-elevated)]'
-                                  : 'text-[var(--halo-ink)]/85 hover:text-[var(--halo-lime-text)]',
+                                  : 'halo-nav-link',
                         )}
                     >
                         <span>

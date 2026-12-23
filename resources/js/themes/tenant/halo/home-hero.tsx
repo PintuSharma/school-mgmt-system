@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import * as React from 'react';
 import { translateWebsiteText } from '@/components/school/tenant-website-copy';
 import {
@@ -7,169 +7,6 @@ import {
     useWebsiteLanguage,
 } from '@/components/school/website-language';
 import type { TenantThemeHomeHeroProps } from '../types';
-import { useHaloColorMode } from './color-mode';
-
-function HaloOrbCanvas({ isLight }: { isLight: boolean }) {
-    const canvasRef = React.useRef<HTMLCanvasElement>(null);
-    const isLightRef = React.useRef(isLight);
-
-    React.useEffect(() => {
-        isLightRef.current = isLight;
-    }, [isLight]);
-
-    React.useEffect(() => {
-        const canvas = canvasRef.current;
-
-        if (!canvas) {
-            return;
-        }
-
-        const ctx = canvas.getContext('2d');
-
-        if (!ctx) {
-            return;
-        }
-
-        const prefersReduced = window.matchMedia(
-            '(prefers-reduced-motion: reduce)',
-        ).matches;
-
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        let width = 0;
-        let height = 0;
-        let pointerX = 0;
-        let pointerY = 0;
-        let targetPointerX = 0;
-        let targetPointerY = 0;
-        let angle = 0;
-        let rafId = 0;
-
-        const count = 2200;
-        const particles = Array.from({ length: count }, (_, i) => {
-            const phi = Math.acos(1 - (2 * (i + 0.5)) / count);
-            const theta = Math.PI * (1 + Math.sqrt(5)) * i;
-            const jitter = 0.94 + ((i * 37) % 100) / 800;
-
-            return {
-                x: Math.cos(theta) * Math.sin(phi) * jitter,
-                y: Math.sin(theta) * Math.sin(phi) * jitter,
-                z: Math.cos(phi) * jitter,
-                size: i % 5 === 0 ? 1.7 : 1.15,
-                bucket: i % 7 === 0 ? 0 : i % 3 === 0 ? 1 : 2,
-            };
-        });
-
-        const syncSize = () => {
-            const rect = canvas.getBoundingClientRect();
-            const w = Math.max(rect.width, 320);
-            const h = Math.max(rect.height, 320);
-
-            width = canvas.width = Math.round(w * dpr);
-            height = canvas.height = Math.round(h * dpr);
-        };
-
-        const observer = new ResizeObserver(syncSize);
-
-        observer.observe(canvas);
-        syncSize();
-
-        const onWindowMouseMove = (event: MouseEvent) => {
-            const rect = canvas.getBoundingClientRect();
-
-            if (rect.width === 0 || rect.height === 0) {
-                return;
-            }
-
-            targetPointerX =
-                ((event.clientX - (rect.left + rect.width / 2)) /
-                    window.innerWidth) *
-                1.4;
-            targetPointerY =
-                ((event.clientY - (rect.top + rect.height / 2)) /
-                    window.innerHeight) *
-                1.1;
-        };
-
-        const render = () => {
-            if (width === 0 || height === 0) {
-                syncSize();
-            }
-
-            ctx.clearRect(0, 0, width, height);
-            pointerX += (targetPointerX - pointerX) * 0.06;
-            pointerY += (targetPointerY - pointerY) * 0.06;
-
-            const cx = width / 2;
-            const cy = height / 2;
-            const radius = Math.min(width, height) * 0.42;
-
-            const rotY = angle + pointerX;
-            const rotX = pointerY * 0.7;
-            const cosY = Math.cos(rotY);
-            const sinY = Math.sin(rotY);
-            const cosX = Math.cos(rotX);
-            const sinX = Math.sin(rotX);
-            const lightMode = isLightRef.current;
-
-            for (const p of particles) {
-                const x1 = p.x * cosY - p.z * sinY;
-                const z1 = p.z * cosY + p.x * sinY;
-                const y1 = p.y * cosX - z1 * sinX;
-                const z2 = z1 * cosX + p.y * sinX;
-
-                const perspective = 2.4 / (3.1 - z2);
-                const px = cx + x1 * radius * perspective;
-                const py = cy + y1 * radius * perspective;
-                const alpha = Math.max(0.16, Math.min(0.95, (z2 + 1.15) / 2.1));
-
-                ctx.fillStyle = lightMode
-                    ? p.bucket === 0
-                        ? '#466c00'
-                        : p.bucket === 1
-                          ? '#6b7a52'
-                          : '#8c9678'
-                    : p.bucket === 0
-                      ? '#f7fee7'
-                      : p.bucket === 1
-                        ? '#d9ff66'
-                        : '#beff1a';
-                ctx.globalAlpha = alpha;
-                ctx.fillRect(
-                    px,
-                    py,
-                    p.size * perspective * dpr * 0.85,
-                    p.size * perspective * dpr * 0.85,
-                );
-            }
-
-            ctx.globalAlpha = 1;
-
-            if (!prefersReduced) {
-                angle += 0.0038;
-                rafId = window.requestAnimationFrame(render);
-            }
-        };
-
-        window.addEventListener('mousemove', onWindowMouseMove, {
-            passive: true,
-        });
-        render();
-
-        return () => {
-            observer.disconnect();
-            window.cancelAnimationFrame(rafId);
-            window.removeEventListener('mousemove', onWindowMouseMove);
-        };
-    }, []);
-
-    return (
-        <canvas
-            ref={canvasRef}
-            className="block h-[360px] w-full sm:h-[440px] lg:h-[500px]"
-            aria-label="Interactive 3D particle sphere"
-        />
-    );
-}
 
 export default function HaloThemeHomeHero({
     slides,
@@ -182,9 +19,32 @@ export default function HaloThemeHomeHero({
     stats = [],
 }: TenantThemeHomeHeroProps) {
     const { language } = useWebsiteLanguage();
-    const { mode: colorMode } = useHaloColorMode();
     const visibleSlides = slides.filter((slide) => slide.is_active);
-    const activeSlide = visibleSlides[0] ?? null;
+    const [activeIndex, setActiveIndex] = React.useState(0);
+
+    React.useEffect(() => {
+        if (visibleSlides.length <= 1) {
+            return;
+        }
+
+        const interval = window.setInterval(() => {
+            setActiveIndex((current) => (current + 1) % visibleSlides.length);
+        }, 5500);
+
+        return () => window.clearInterval(interval);
+    }, [visibleSlides.length]);
+
+    React.useEffect(() => {
+        if (activeIndex >= visibleSlides.length) {
+            setActiveIndex(0);
+        }
+    }, [activeIndex, visibleSlides.length]);
+
+    const activeSlide = visibleSlides[activeIndex] ?? null;
+    const heroImage =
+        activeSlide?.images?.[0]?.image_url ||
+        activeSlide?.image_url ||
+        '/images/central-home/campus-hero.webp';
 
     const slideBadge = pickLocalizedValue(
         language,
@@ -200,6 +60,16 @@ export default function HaloThemeHomeHero({
         language,
         activeSlide?.description_en,
         activeSlide?.description_hi,
+    );
+    const primaryLabel = pickLocalizedValue(
+        language,
+        activeSlide?.primary_label_en,
+        activeSlide?.primary_label_hi,
+    );
+    const secondaryLabel = pickLocalizedValue(
+        language,
+        activeSlide?.secondary_label_en,
+        activeSlide?.secondary_label_hi,
     );
 
     const headline =
@@ -242,9 +112,9 @@ export default function HaloThemeHomeHero({
 
     return (
         <section className="relative overflow-hidden border-b border-[var(--halo-border)] bg-[var(--halo-bg)]">
-            <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 pt-10 pb-14 sm:px-6 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:py-16">
+            <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pt-12 pb-16 sm:px-6 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:py-20">
                 <div className="space-y-6">
-                    <div className="flex items-center gap-3 text-[11px] font-bold tracking-[0.18em] text-[var(--halo-lime-text)] uppercase">
+                    <div className="flex items-center gap-3 text-[11px] font-semibold tracking-[0.16em] text-[var(--halo-lime-text)] uppercase">
                         <span className="h-px w-5 bg-[var(--halo-lime-text)]" />
                         <span>
                             {slideBadge ||
@@ -257,7 +127,7 @@ export default function HaloThemeHomeHero({
                         </span>
                     </div>
 
-                    <h1 className="halo-display text-4xl font-bold text-[var(--halo-ink)] sm:text-6xl lg:text-[4.5rem]">
+                    <h1 className="halo-display text-4xl font-bold tracking-[-0.04em] text-[var(--halo-ink)] sm:text-5xl lg:text-[4.25rem]">
                         {leadingText}{' '}
                         {accentWord ? (
                             <span className="text-[var(--halo-lime-text)]">
@@ -266,7 +136,7 @@ export default function HaloThemeHomeHero({
                         ) : null}
                     </h1>
 
-                    <p className="max-w-lg text-base leading-relaxed text-[var(--halo-muted)] sm:text-lg">
+                    <p className="max-w-[30rem] text-[15px] leading-[1.6] text-[var(--halo-muted)] sm:text-[17px]">
                         {slideDescription ||
                             schoolHeroDescription ||
                             translateWebsiteText(
@@ -282,14 +152,15 @@ export default function HaloThemeHomeHero({
                                 activeSlide?.primary_href || primaryFallbackHref
                             }
                             data-halo-magnetic=""
-                            className="inline-flex items-center gap-2 rounded-full bg-[var(--halo-btn-bg)] px-7 py-3.5 text-sm font-semibold text-[var(--halo-btn-text)] transition hover:bg-[var(--halo-btn-hover)]"
+                            className="inline-flex items-center gap-2 rounded-full bg-[var(--halo-btn-bg)] px-6 py-3 text-[13.5px] font-semibold text-[var(--halo-btn-text)] transition hover:bg-[var(--halo-btn-hover)]"
                         >
                             <span>
-                                {translateWebsiteText(
-                                    language,
-                                    'Start Admission',
-                                    'प्रवेश प्रारंभ करें',
-                                )}
+                                {primaryLabel ||
+                                    translateWebsiteText(
+                                        language,
+                                        'Start Admission',
+                                        'प्रवेश प्रारंभ करें',
+                                    )}
                             </span>
                             <ArrowRight className="size-4" />
                         </Link>
@@ -299,22 +170,70 @@ export default function HaloThemeHomeHero({
                                 secondaryFallbackHref
                             }
                             data-halo-magnetic=""
-                            className="inline-flex items-center gap-2 rounded-full border border-[var(--halo-border)] bg-[var(--halo-surface)] px-7 py-3.5 text-sm font-semibold text-[var(--halo-ink)] transition hover:border-[#c8ff29]"
+                            className="inline-flex items-center gap-2 rounded-full border border-[var(--halo-border)] bg-[var(--halo-surface)] px-6 py-3 text-[13.5px] font-semibold text-[var(--halo-ink)] transition hover:border-[var(--halo-lime-text)]"
                         >
                             <span>
-                                {translateWebsiteText(
-                                    language,
-                                    'See our campus',
-                                    'परिसर देखें',
-                                )}
+                                {secondaryLabel ||
+                                    translateWebsiteText(
+                                        language,
+                                        'See our campus',
+                                        'परिसर देखें',
+                                    )}
                             </span>
                         </Link>
                     </div>
                 </div>
 
-                {/* Borderless Floating Dense 3D Particle Sphere */}
-                <div data-halo-cursor="view" className="relative w-full">
-                    <HaloOrbCanvas isLight={colorMode === 'light'} />
+                {/* Hero Image Stage */}
+                <div className="relative">
+                    <div
+                        data-halo-cursor="view"
+                        className="halo-glass-card overflow-hidden rounded-[28px] p-2.5"
+                    >
+                        <div className="relative aspect-[4/3] overflow-hidden rounded-[20px]">
+                            <img
+                                src={heroImage}
+                                alt={slideTitle || schoolName}
+                                className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
+                            />
+                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
+                        </div>
+                    </div>
+
+                    {visibleSlides.length > 1 ? (
+                        <div className="mt-4 flex items-center justify-end gap-2">
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    setActiveIndex(
+                                        (current) =>
+                                            (current -
+                                                1 +
+                                                visibleSlides.length) %
+                                            visibleSlides.length,
+                                    )
+                                }
+                                aria-label="Previous slide"
+                                className="inline-flex size-9 items-center justify-center rounded-full border border-[var(--halo-border)] bg-[var(--halo-surface)] text-[var(--halo-ink)] transition hover:border-[var(--halo-lime-text)]"
+                            >
+                                <ArrowLeft className="size-4" />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    setActiveIndex(
+                                        (current) =>
+                                            (current + 1) %
+                                            visibleSlides.length,
+                                    )
+                                }
+                                aria-label="Next slide"
+                                className="inline-flex size-9 items-center justify-center rounded-full border border-[var(--halo-border)] bg-[var(--halo-surface)] text-[var(--halo-ink)] transition hover:border-[var(--halo-lime-text)]"
+                            >
+                                <ArrowRight className="size-4" />
+                            </button>
+                        </div>
+                    ) : null}
                 </div>
             </div>
 
