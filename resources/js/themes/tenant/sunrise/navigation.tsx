@@ -1,10 +1,10 @@
-import { cn } from '@/lib/utils';
+import { Link } from '@inertiajs/react';
 import {
     translateLoginLabel,
     translatePortalLabel,
     translateWebsiteNavLabel,
 } from '@/components/school/tenant-website-copy';
-import { Link } from '@inertiajs/react';
+import { cn } from '@/lib/utils';
 import type { TenantThemeNavigationProps } from '../types';
 import manifest from './theme.json';
 
@@ -21,17 +21,18 @@ export default function SunriseThemeNavigation({
 }: TenantThemeNavigationProps) {
     if (mobile) {
         return (
-            <div className="mt-4 grid gap-3 border border-[#f1d5bd] bg-[#fffaf3] p-4 shadow-xl md:hidden">
-                <div className="inline-flex border border-[#f1d5bd] bg-[#fff7ed] p-1">
+            <div className="mt-3 grid gap-2 rounded-2xl border border-[#ebd5be] bg-[#fffaf3] p-4 shadow-xl lg:hidden">
+                <div className="inline-flex w-fit rounded-full border border-[#ebd5be] bg-[#fff3e4] p-1">
                     {(['en', 'hi'] as const).map((option) => (
                         <button
                             key={option}
                             type="button"
                             className={cn(
-                                'px-3 py-1 text-xs font-semibold tracking-[0.18em] uppercase transition',
-                                option === 'hi' && 'text-sm tracking-normal normal-case',
+                                'rounded-full px-3.5 py-1 text-xs font-semibold tracking-[0.12em] uppercase transition',
+                                option === 'hi' &&
+                                    'text-sm tracking-normal normal-case',
                                 language === option
-                                    ? 'bg-[#431407] text-white'
+                                    ? 'bg-[#2c0f06] text-white shadow-sm'
                                     : 'text-[#7c2d12]',
                             )}
                             onClick={() => setLanguage(option)}
@@ -40,25 +41,30 @@ export default function SunriseThemeNavigation({
                         </button>
                     ))}
                 </div>
-                {page.nav.map((item) => (
-                    <Link
-                        key={item.key}
-                        href={item.href}
-                        className={cn(
-                            'border-b px-0 py-3 text-sm font-semibold tracking-[0.12em] uppercase transition',
-                            language === 'hi' && 'px-1 py-3.5 text-base tracking-normal normal-case',
-                            item.key === page.name
-                                ? 'border-[#d97706] text-[#431407]'
-                                : 'border-[#f4d9bf] text-[#7c2d12] hover:text-[#431407]',
-                        )}
-                    >
-                        {translateWebsiteNavLabel(language, item.key)}
-                    </Link>
-                ))}
+                <div className="mt-1 flex flex-col">
+                    {page.nav.map((item) => (
+                        <Link
+                            key={item.key}
+                            href={item.href}
+                            className={cn(
+                                'rounded-xl px-3 py-2.5 text-sm font-semibold tracking-[0.06em] uppercase transition',
+                                language === 'hi' &&
+                                    'py-3 text-base tracking-normal normal-case',
+                                item.key === page.name
+                                    ? 'bg-[#ffedd5] text-[#9a3412]'
+                                    : 'text-[#7c2d12] hover:bg-[#fff3e4] hover:text-[#2c0f06]',
+                            )}
+                        >
+                            {translateWebsiteNavLabel(language, item.key)}
+                        </Link>
+                    ))}
+                </div>
                 <Link
                     href={authenticated ? links.dashboard : links.login}
-                    className="px-3 py-3 text-center text-sm font-semibold tracking-[0.12em] text-white uppercase"
-                    style={{ backgroundColor: palette.primary }}
+                    className="mt-2 rounded-full px-4 py-3 text-center text-xs font-bold tracking-[0.12em] text-white uppercase shadow-md"
+                    style={{
+                        background: `linear-gradient(135deg, ${palette.primary}, #c2410c)`,
+                    }}
                 >
                     {translatePortalLabel(language, authenticated)}
                 </Link>
@@ -78,11 +84,12 @@ export default function SunriseThemeNavigation({
                             key={item.key}
                             href={item.href}
                             className={cn(
-                                'border-b-2 px-1 pb-1 text-[11px] font-semibold tracking-[0.09em] whitespace-nowrap uppercase transition xl:text-[12px] xl:tracking-[0.11em]',
-                                language === 'hi' && 'px-2 pb-1.5 text-[14px] tracking-normal normal-case xl:text-[14px] xl:tracking-normal',
+                                'border-b-2 px-1.5 py-1 text-[11.5px] font-semibold tracking-[0.08em] whitespace-nowrap uppercase transition xl:text-[12px]',
+                                language === 'hi' &&
+                                    'px-2 py-1.5 text-[14px] tracking-normal normal-case xl:text-[14px]',
                                 item.key === page.name
-                                    ? 'border-[#d97706] text-[#431407]'
-                                    : 'border-transparent text-[#7c2d12] hover:border-[#d97706] hover:text-[#431407]',
+                                    ? 'border-[#c2410c] text-[#2c0f06]'
+                                    : 'border-transparent text-[#7c2d12] hover:border-[#d97706] hover:text-[#2c0f06]',
                             )}
                         >
                             {translateWebsiteNavLabel(language, item.key)}
@@ -92,18 +99,19 @@ export default function SunriseThemeNavigation({
             )}
 
             {showActions && (
-                <div className="hidden items-center gap-2 lg:flex">
-                    <div className="inline-flex overflow-hidden rounded-full border border-[#f1d5bd] bg-[#fff7ed] p-0.5">
+                <div className="hidden items-center gap-2.5 lg:flex">
+                    <div className="inline-flex overflow-hidden rounded-full border border-[#ebd5be] bg-[#fff3e4] p-0.5">
                         {(['en', 'hi'] as const).map((option) => (
                             <button
                                 key={option}
                                 type="button"
                                 className={cn(
-                                    'rounded-full px-3 py-1.5 text-[11px] font-semibold tracking-[0.16em] uppercase transition',
-                                    option === 'hi' && 'text-sm tracking-normal normal-case',
+                                    'rounded-full px-3 py-1 text-[11px] font-semibold tracking-[0.12em] uppercase transition',
+                                    option === 'hi' &&
+                                        'text-sm tracking-normal normal-case',
                                     language === option
-                                        ? 'bg-[#431407] text-white'
-                                        : 'text-[#7c2d12]',
+                                        ? 'bg-[#2c0f06] text-white shadow-sm'
+                                        : 'text-[#7c2d12] hover:text-[#2c0f06]',
                                 )}
                                 onClick={() => setLanguage(option)}
                             >
@@ -114,15 +122,17 @@ export default function SunriseThemeNavigation({
                     {!authenticated && (
                         <Link
                             href={links.login}
-                            className="rounded-full px-2.5 py-1.5 text-[12px] font-semibold tracking-[0.11em] text-[#7c2d12] uppercase"
+                            className="rounded-full px-3 py-1.5 text-[12px] font-semibold tracking-[0.08em] text-[#7c2d12] uppercase transition hover:bg-[#ffedd5]/60 hover:text-[#2c0f06]"
                         >
                             {translateLoginLabel(language)}
                         </Link>
                     )}
                     <Link
                         href={authenticated ? links.dashboard : links.login}
-                        className="rounded-full px-4 py-2.5 text-[12px] font-semibold tracking-[0.11em] text-white uppercase"
-                        style={{ backgroundColor: palette.primary }}
+                        className="rounded-full px-5 py-2.5 text-[11.5px] font-bold tracking-[0.1em] text-white uppercase shadow-[0_10px_24px_-10px_rgba(154,52,18,0.55)] transition hover:-translate-y-0.5"
+                        style={{
+                            background: `linear-gradient(135deg, ${palette.primary}, #c2410c)`,
+                        }}
                     >
                         {translatePortalLabel(language, authenticated)}
                     </Link>

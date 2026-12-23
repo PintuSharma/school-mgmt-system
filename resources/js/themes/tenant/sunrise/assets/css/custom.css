@@ -1,1 +1,70 @@
-/* Sunrise theme custom overrides live here. */
+/* Sunrise Editorial Theme — Warm Terracotta, Amber & Ivory Design System */
+
+.theme-sunrise {
+    --sr-ink: #2c0f06;
+    --sr-primary: #9a3412;
+    --sr-accent: #d97706;
+    --sr-surface: #fffaf3;
+    --sr-border: #ebd5be;
+    --sr-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-sunrise .grid > * {
+    min-width: 0;
+}
+
+@keyframes sunrise-orb-drift {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    50% {
+        transform: translate3d(18px, -14px, 0) scale(1.06);
+    }
+}
+
+@keyframes sunrise-fade-up {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.sunrise-orb-animate {
+    animation: sunrise-orb-drift 12s ease-in-out infinite;
+}
+
+.sunrise-fade-up {
+    animation: sunrise-fade-up 560ms var(--sr-ease) both;
+}
+
+.theme-sunrise .school-home-stat-card,
+.theme-sunrise .school-home-program-card,
+.theme-sunrise .school-home-profile-card,
+.theme-sunrise .school-home-feature-card {
+    transition:
+        transform 240ms var(--sr-ease),
+        border-color 220ms ease,
+        box-shadow 240ms var(--sr-ease);
+}
+
+.theme-sunrise .school-home-stat-card:hover,
+.theme-sunrise .school-home-program-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(154, 52, 18, 0.35);
+    box-shadow: 0 20px 42px -26px rgba(154, 52, 18, 0.32);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sunrise-orb-animate,
+    .sunrise-fade-up {
+        animation: none !important;
+        transform: none !important;
+    }
+}

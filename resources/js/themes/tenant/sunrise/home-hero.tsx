@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, GraduationCap, Sparkles } from 'lucide-react';
 import * as React from 'react';
+import { translateWebsiteText } from '@/components/school/tenant-website-copy';
 import {
     pickLocalizedValue,
     useWebsiteLanguage,
@@ -31,7 +32,7 @@ export default function SunriseThemeHomeHero({
 
         const interval = window.setInterval(() => {
             setActiveIndex((current) => (current + 1) % visibleSlides.length);
-        }, 5000);
+        }, 5500);
 
         return () => window.clearInterval(interval);
     }, [visibleSlides.length]);
@@ -102,7 +103,7 @@ export default function SunriseThemeHomeHero({
             setActiveImageIndex(
                 (current) => (current + 1) % activeImages.length,
             );
-        }, 3200);
+        }, 3400);
 
         return () => window.clearInterval(interval);
     }, [activeImages.length]);
@@ -112,123 +113,83 @@ export default function SunriseThemeHomeHero({
     }
 
     return (
-        <section
-            className="sunrise-home-hero relative overflow-hidden rounded-[42px] border border-[#fed7aa]/70 shadow-[0_42px_100px_-60px_rgba(124,45,18,0.62)] ring-1 ring-black/5"
-            style={{
-                background: `linear-gradient(135deg, ${palette.primary} 0%, ${palette.secondary} 100%)`,
-            }}
-        >
-            <div
-                className="sunrise-home-hero__image-overlay absolute inset-0"
+        <div className="mx-auto w-full max-w-7xl px-3 pt-4 sm:px-5 sm:pt-6">
+            <section
+                className="sunrise-home-hero relative overflow-hidden rounded-[26px] border border-[#f59e0b]/25 shadow-[0_36px_80px_-42px_rgba(67,20,7,0.58)] sm:rounded-[36px]"
                 style={{
-                    background: heroArtwork
-                        ? `linear-gradient(90deg, rgba(24,10,3,0.55) 0%, rgba(24,10,3,0.28) 38%, rgba(24,10,3,0.16) 100%), url(${heroArtwork}) center/cover`
-                        : `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
-                    opacity: heroArtwork ? 0.24 : 1,
+                    background: `linear-gradient(135deg, #2c0f06 0%, ${palette.primary} 54%, #b45309 100%)`,
                 }}
-            />
-            <div
-                className="sunrise-home-hero__accent-overlay absolute inset-0"
-                style={{
-                    background:
-                        'linear-gradient(90deg, rgba(255,145,0,0.72) 0%, rgba(242,105,32,0.56) 45%, rgba(220,76,43,0.5) 100%)',
-                }}
-            />
-            <div
-                className="sunrise-home-hero__side-glow absolute inset-y-0 left-0 hidden w-[52%] lg:block"
-                style={
-                    heroArtwork
-                        ? {
-                              background: `linear-gradient(90deg, rgba(255,145,0,0.32), rgba(255,145,0,0.08)), url(${heroArtwork}) center/cover`,
-                              opacity: 0.4,
-                              mixBlendMode: 'screen',
-                              clipPath: 'ellipse(72% 86% at 34% 50%)',
-                          }
-                        : {
-                              background: 'none',
-                              opacity: 0,
-                          }
-                }
-            />
-            <div className="sunrise-home-hero__nav sunrise-home-hero__nav--prev absolute inset-y-0 left-6 z-20 hidden items-center lg:flex">
-                {visibleSlides.length > 1 && (
-                    <button
-                        type="button"
-                        className="sunrise-home-hero__nav-button inline-flex h-14 w-14 items-center justify-center rounded-full border border-white/30 bg-white/8 text-white backdrop-blur transition hover:bg-white/16"
-                        onClick={() =>
-                            setActiveIndex((current) =>
-                                current === 0
-                                    ? visibleSlides.length - 1
-                                    : current - 1,
-                            )
-                        }
-                        aria-label="Show previous slide"
-                    >
-                        <ArrowLeft className="h-6 w-6" />
-                    </button>
-                )}
-            </div>
-            <div className="sunrise-home-hero__nav sunrise-home-hero__nav--next absolute inset-y-0 right-6 z-20 hidden items-center lg:flex">
-                {visibleSlides.length > 1 && (
-                    <button
-                        type="button"
-                        className="sunrise-home-hero__nav-button inline-flex h-14 w-14 items-center justify-center rounded-full border border-white/30 bg-white/8 text-white backdrop-blur transition hover:bg-white/16"
-                        onClick={() =>
-                            setActiveIndex(
-                                (current) =>
-                                    (current + 1) % visibleSlides.length,
-                            )
-                        }
-                        aria-label="Show next slide"
-                    >
-                        <ArrowRight className="h-6 w-6" />
-                    </button>
-                )}
-            </div>
-            <div
-                className="sunrise-home-hero__center-glow absolute top-1/2 left-[52%] hidden h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/18 lg:block"
-                style={{}}
-            />
-            <div className="sunrise-home-hero__corner-glow absolute bottom-12 left-1/2 hidden h-28 w-28 -translate-x-[12rem] rounded-full border border-white/10 bg-white/8 lg:block" />
-            <div className="sunrise-home-hero__content relative z-10 mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 md:px-8 md:py-16 lg:min-h-[580px] lg:px-16">
-                <div className="sunrise-home-hero__stage flex min-h-[auto] items-center sm:min-h-[440px]">
-                    <div className="sunrise-home-hero__grid grid w-full gap-8 sm:gap-10 lg:grid-cols-[minmax(0,1.1fr)_360px] lg:items-center lg:gap-12">
-                        <div className="sunrise-home-hero__copy max-w-3xl">
-                            <div className="sunrise-home-hero__badge inline-flex max-w-full flex-wrap items-center gap-2 rounded-full bg-white px-3 py-2.5 text-[11px] font-semibold tracking-[0.14em] text-[#d9541e] uppercase shadow-lg sm:gap-3 sm:px-4 sm:py-3 sm:text-sm sm:tracking-[0.16em]">
-                                <span className="sunrise-home-hero__badge-mark inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#f59f7b] text-xs sm:h-8 sm:w-8 sm:text-sm">
-                                    PLAY
+            >
+                {/* Atmospheric Backdrop Image & Warm Editorial Vignette */}
+                {heroArtwork ? (
+                    <div
+                        className="sunrise-home-hero__image-overlay pointer-events-none absolute inset-0 opacity-20 transition-opacity duration-700"
+                        style={{
+                            background: `url(${heroArtwork}) center/cover`,
+                        }}
+                    />
+                ) : null}
+                <div
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                        background:
+                            'linear-gradient(105deg, rgba(44,15,6,0.92) 0%, rgba(124,45,18,0.78) 55%, rgba(180,83,9,0.52) 100%)',
+                    }}
+                />
+                <div
+                    className="sunrise-orb-animate pointer-events-none absolute -top-24 right-10 h-72 w-72 rounded-full bg-[#f59e0b]/25 blur-3xl"
+                    aria-hidden="true"
+                />
+                <div
+                    className="pointer-events-none absolute -bottom-24 left-12 h-64 w-64 rounded-full bg-[#ea580c]/20 blur-3xl"
+                    aria-hidden="true"
+                />
+
+                <div className="sunrise-home-hero__content relative z-10 px-5 py-8 sm:px-8 sm:py-12 lg:px-14 lg:py-14">
+                    <div className="grid items-center gap-8 lg:grid-cols-[1.12fr_0.88fr] lg:gap-12">
+                        {/* Left Editorial Copy */}
+                        <div className="sunrise-home-hero__copy min-w-0">
+                            <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#fed7aa]/30 bg-white/10 px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.12em] text-[#ffedd5] uppercase backdrop-blur-md sm:text-xs">
+                                <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-[#f59e0b] text-[#2c0f06]">
+                                    <Sparkles className="size-3" />
                                 </span>
-                                <span>{slideBadge || schoolName}</span>
+                                <span className="truncate">
+                                    {slideBadge || schoolName}
+                                </span>
                             </div>
-                            <h1 className="sunrise-home-hero__title mt-6 max-w-3xl text-[2rem] leading-[0.98] font-black tracking-tight text-white uppercase sm:mt-7 sm:text-5xl lg:text-[4.6rem]">
+
+                            <h1 className="sunrise-fade-up mt-5 font-serif text-[2rem] leading-[1.08] font-bold tracking-tight text-white sm:text-5xl lg:text-[3.65rem]">
                                 {slideTitle || schoolName}
                             </h1>
+
                             {renderAsList ? (
-                                <ul className="sunrise-home-hero__description-list mt-6 max-w-2xl space-y-3 text-base leading-7 text-white/92 sm:text-lg">
+                                <ul className="mt-5 max-w-2xl space-y-2.5 text-[15px] leading-relaxed text-[#ffedd5]/90 sm:text-base">
                                     {bulletItems.map((item, index) => (
                                         <li
                                             key={`${item}-${index}`}
-                                            className="sunrise-home-hero__description-item flex items-start gap-3"
+                                            className="flex items-start gap-2.5"
                                         >
-                                            <span className="sunrise-home-hero__description-dot mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-[#fff7ed]" />
-                                            <span className="leading-7">
-                                                {item}
-                                            </span>
+                                            <span className="mt-2 size-2 shrink-0 rounded-full bg-[#f59e0b]" />
+                                            <span>{item}</span>
                                         </li>
                                     ))}
                                 </ul>
                             ) : (
-                                <p className="sunrise-home-hero__description mt-5 max-w-2xl text-base leading-7 text-white/88 sm:text-[1.32rem] sm:leading-8">
+                                <p className="mt-4 max-w-xl text-[15.5px] leading-relaxed text-[#ffedd5]/90 sm:text-lg sm:leading-8">
                                     {slideDescription ||
-                                        'Keep homepage updates fresh with admissions ads and important school announcements.'}
+                                        translateWebsiteText(
+                                            language,
+                                            'Keep campus updates, admissions, and academic announcements clear and accessible for every family.',
+                                            'प्रवेश, शैक्षणिक कैलेंडर और विद्यालय की प्रमुख सूचनाएं हर परिवार तक सहजता से पहुंचाएं।',
+                                        )}
                                 </p>
                             )}
 
-                            <div className="sunrise-home-hero__actions mt-8 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:gap-4">
+                            <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:items-center sm:gap-4">
                                 <Button
                                     asChild
                                     size="lg"
-                                    className="sunrise-home-hero__primary-action h-12 w-full rounded-full border-0 bg-white px-6 text-sm font-semibold tracking-[0.18em] text-[#da5a23] uppercase shadow-xl hover:bg-white/95 sm:h-14 sm:w-auto sm:px-8 sm:tracking-[0.22em]"
+                                    className="h-12 w-full rounded-full border-0 bg-white px-7 text-xs font-bold tracking-[0.12em] text-[#9a3412] uppercase shadow-xl transition hover:-translate-y-0.5 hover:bg-[#fff7ed] sm:w-auto"
                                 >
                                     <Link
                                         href={
@@ -238,15 +199,23 @@ export default function SunriseThemeHomeHero({
                                     >
                                         {primaryLabel ||
                                             (authenticated
-                                                ? 'Open Dashboard'
-                                                : 'Enter Portal')}
+                                                ? translateWebsiteText(
+                                                      language,
+                                                      'Open Dashboard',
+                                                      'डैशबोर्ड खोलें',
+                                                  )
+                                                : translateWebsiteText(
+                                                      language,
+                                                      'Enter Portal',
+                                                      'पोर्टल खोलें',
+                                                  ))}
                                     </Link>
                                 </Button>
                                 <Button
                                     asChild
                                     variant="outline"
                                     size="lg"
-                                    className="sunrise-home-hero__secondary-action h-12 w-full rounded-full border-white/70 bg-transparent px-6 text-sm font-semibold tracking-[0.18em] text-white uppercase hover:bg-white/10 sm:h-14 sm:w-auto sm:px-8 sm:tracking-[0.22em]"
+                                    className="h-12 w-full rounded-full border-white/35 bg-white/10 px-7 text-xs font-semibold tracking-[0.12em] text-white uppercase backdrop-blur-sm transition hover:bg-white/20 sm:w-auto"
                                 >
                                     <Link
                                         href={
@@ -254,27 +223,84 @@ export default function SunriseThemeHomeHero({
                                             secondaryFallbackHref
                                         }
                                     >
-                                        {secondaryLabel || 'Contact School'}
+                                        {secondaryLabel ||
+                                            translateWebsiteText(
+                                                language,
+                                                'Contact School',
+                                                'संपर्क करें',
+                                            )}
                                     </Link>
                                 </Button>
                             </div>
 
-                            <div className="sunrise-home-hero__meta mt-8 flex flex-wrap items-center gap-3 text-white/75 sm:mt-10 sm:gap-4">
-                                <div className="sunrise-home-hero__meta-pill text-xs font-semibold tracking-[0.18em] uppercase sm:text-sm sm:tracking-[0.24em]">
-                                    IOS
+                            {/* Slide Controls + Trust Meta */}
+                            <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-5">
+                                <div className="flex flex-wrap items-center gap-2 text-[11.5px] font-medium text-[#fed7aa]">
+                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1">
+                                        <GraduationCap className="size-3.5 text-[#f59e0b]" />
+                                        {translateWebsiteText(
+                                            language,
+                                            'Admissions & Notices',
+                                            'प्रवेश एवं सूचनाएं',
+                                        )}
+                                    </span>
+                                    {visibleSlides.length > 1 ? (
+                                        <span className="px-2 font-semibold text-white/80 tabular-nums">
+                                            {String(activeIndex + 1).padStart(
+                                                2,
+                                                '0',
+                                            )}{' '}
+                                            /{' '}
+                                            {String(
+                                                visibleSlides.length,
+                                            ).padStart(2, '0')}
+                                        </span>
+                                    ) : null}
                                 </div>
-                                <div className="sunrise-home-hero__meta-pill text-xs font-semibold tracking-[0.18em] uppercase sm:text-sm sm:tracking-[0.24em]">
-                                    APK
-                                </div>
-                                <div className="sunrise-home-hero__meta-pill rounded-full border border-white/20 bg-white/10 px-3 py-2 text-[11px] font-semibold tracking-[0.18em] text-white/90 uppercase backdrop-blur sm:px-4 sm:text-xs sm:tracking-[0.24em]">
-                                    Smart layered slider
-                                </div>
+
+                                {visibleSlides.length > 1 ? (
+                                    <div className="flex items-center gap-2">
+                                        <button
+                                            type="button"
+                                            className="inline-flex size-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition hover:bg-white hover:text-[#2c0f06]"
+                                            onClick={() =>
+                                                setActiveIndex((current) =>
+                                                    current === 0
+                                                        ? visibleSlides.length -
+                                                          1
+                                                        : current - 1,
+                                                )
+                                            }
+                                            aria-label="Show previous slide"
+                                        >
+                                            <ArrowLeft className="size-4" />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="inline-flex size-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition hover:bg-white hover:text-[#2c0f06]"
+                                            onClick={() =>
+                                                setActiveIndex(
+                                                    (current) =>
+                                                        (current + 1) %
+                                                        visibleSlides.length,
+                                                )
+                                            }
+                                            aria-label="Show next slide"
+                                        >
+                                            <ArrowRight className="size-4" />
+                                        </button>
+                                    </div>
+                                ) : null}
                             </div>
                         </div>
 
-                        <div className="sunrise-home-hero__artwork relative mx-auto w-full max-w-[280px] sm:max-w-[320px] lg:max-w-[360px]">
-                            <div className="sunrise-home-hero__artwork-halo absolute top-1/2 left-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/16" />
-                            <div className="sunrise-home-hero__artwork-frame relative rounded-[10px] bg-[#2e1b16]/18 p-3 shadow-[0_28px_60px_rgba(40,14,5,0.25)]">
+                        {/* Right Layered Editorial Artwork */}
+                        <div className="relative mx-auto w-full max-w-[340px] lg:max-w-[400px]">
+                            <div
+                                className="absolute inset-3 -rotate-3 rounded-[24px] bg-gradient-to-br from-[#f59e0b]/40 to-[#9a3412]/30 blur-[1px]"
+                                aria-hidden="true"
+                            />
+                            <div className="relative overflow-hidden rounded-[22px] border border-white/25 bg-[#2c0f06]/40 p-2.5 shadow-[0_28px_60px_-20px_rgba(0,0,0,0.6)] backdrop-blur-md">
                                 {heroArtwork ? (
                                     <img
                                         src={heroArtwork}
@@ -287,83 +313,56 @@ export default function SunriseThemeHomeHero({
                                             slideTitle ||
                                             schoolName
                                         }
-                                        className="sunrise-home-hero__artwork-image aspect-square w-full rounded-[4px] object-cover shadow-2xl"
+                                        className="aspect-[4/3] w-full rounded-[16px] object-cover sm:aspect-square"
                                     />
                                 ) : (
-                                    <div className="sunrise-home-hero__artwork-fallback flex aspect-square w-full items-center justify-center rounded-[4px] border border-white/20 bg-black/20 text-center text-white/80">
+                                    <div className="flex aspect-[4/3] w-full items-center justify-center rounded-[16px] border border-white/15 bg-gradient-to-br from-[#431407] to-[#7c2d12] p-6 text-center text-white sm:aspect-square">
                                         <div>
-                                            <div className="text-xs tracking-[0.3em] text-white/60 uppercase">
-                                                Featured Slide
+                                            <div className="mx-auto mb-3 inline-flex size-12 items-center justify-center rounded-2xl bg-[#f59e0b]/20 text-[#fcd34d]">
+                                                <GraduationCap className="size-6" />
                                             </div>
-                                            <div className="mt-3 px-6 text-2xl font-bold">
+                                            <div className="text-[11px] font-semibold tracking-[0.22em] text-[#fed7aa] uppercase">
+                                                {schoolName}
+                                            </div>
+                                            <div className="mt-2 font-serif text-xl font-bold">
                                                 {slideTitle || schoolName}
                                             </div>
                                         </div>
                                     </div>
                                 )}
                             </div>
-                            {visibleSlides.length > 1 && (
-                                <div className="sunrise-home-hero__slide-indicators mt-8 flex items-center justify-center gap-5 text-sm font-semibold text-white/85">
-                                    {visibleSlides.map((slide, index) => {
-                                        const active = index === activeIndex;
+
+                            {activeImages.length > 1 ? (
+                                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                                    {activeImages.map((image, imageIndex) => {
+                                        const isActiveImage =
+                                            imageIndex === activeImageIndex;
 
                                         return (
                                             <button
-                                                key={slide.id}
+                                                key={`${image.image_url}-${imageIndex}`}
                                                 type="button"
-                                                className="sunrise-home-hero__slide-indicator relative min-w-5 text-center transition"
-                                                onClick={() =>
-                                                    setActiveIndex(index)
-                                                }
-                                                aria-label={`Show slide ${index + 1}`}
-                                            >
-                                                <span
-                                                    className={
-                                                        active
-                                                            ? 'text-white'
-                                                            : 'text-white/65'
-                                                    }
-                                                >
-                                                    {index + 1}
-                                                </span>
-                                                {active && (
-                                                    <span className="sunrise-home-hero__slide-indicator-ring absolute top-1/2 left-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/80" />
+                                                className={cn(
+                                                    'h-2 rounded-full border-0 transition-all',
+                                                    isActiveImage
+                                                        ? 'w-8 bg-white'
+                                                        : 'w-2.5 bg-white/40 hover:bg-white/65',
                                                 )}
-                                            </button>
+                                                onClick={() =>
+                                                    setActiveImageIndex(
+                                                        imageIndex,
+                                                    )
+                                                }
+                                                aria-label={`Show image ${imageIndex + 1}`}
+                                            />
                                         );
                                     })}
                                 </div>
-                            )}
+                            ) : null}
                         </div>
-
-                        {activeImages.length > 1 && (
-                            <div className="sunrise-home-hero__image-dots mt-2 flex flex-wrap justify-center gap-2 lg:justify-start">
-                                {activeImages.map((image, imageIndex) => {
-                                    const isActiveImage =
-                                        imageIndex === activeImageIndex;
-
-                                    return (
-                                        <button
-                                            key={`${image.image_url}-${imageIndex}`}
-                                            type="button"
-                                            className={cn(
-                                                'sunrise-home-hero__image-dot h-2.5 w-10 rounded-full border-0 transition',
-                                                isActiveImage
-                                                    ? 'bg-white'
-                                                    : 'bg-white/35',
-                                            )}
-                                            onClick={() =>
-                                                setActiveImageIndex(imageIndex)
-                                            }
-                                            aria-label={`Show image ${imageIndex + 1}`}
-                                        />
-                                    );
-                                })}
-                            </div>
-                        )}
                     </div>
                 </div>
-            </div>
-        </section>
+            </section>
+        </div>
     );
 }
