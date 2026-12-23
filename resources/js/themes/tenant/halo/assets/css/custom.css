@@ -62,10 +62,19 @@
     font-family:
         'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
     letter-spacing: -0.04em;
-    line-height: 0.98;
+    line-height: 0.96;
 }
 
-.halo-theme a {
+.halo-hero-title {
+    font-family:
+        'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
+    font-size: clamp(2.85rem, 5.4vw, 5.25rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 0.96;
+}
+
+:where(.halo-theme a) {
     color: inherit;
     text-decoration: none;
 }

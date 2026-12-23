@@ -27,7 +27,7 @@ export default function HaloThemeNavigation({
             className={cn(
                 isMobile
                     ? 'flex flex-col gap-1'
-                    : 'flex items-center justify-end gap-5 xl:gap-6',
+                    : 'flex items-center justify-center gap-3.5 xl:gap-5',
             )}
         >
             {page.nav.map((item) => {

@@ -114,7 +114,7 @@ function HaloThemeShellInner({
                         </span>
                     </Link>
 
-                    <div className="hidden min-w-0 justify-end overflow-x-auto [scrollbar-width:none] lg:flex [&::-webkit-scrollbar]:hidden">
+                    <div className="hidden min-w-0 justify-center overflow-x-auto [scrollbar-width:none] lg:flex [&::-webkit-scrollbar]:hidden">
                         <Navigation
                             page={page}
                             authenticated={authenticated}
