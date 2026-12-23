@@ -113,147 +113,161 @@ export default function HaloThemeHomeHero({
 
     return (
         <section className="relative overflow-hidden border-b border-[var(--halo-border)] bg-[var(--halo-bg)]">
-            {/* Full-Width 42/58 Edge-to-Edge Split Hero Banner */}
-            <div className="grid min-h-[480px] lg:min-h-[580px] lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)]">
-                {/* Left Solid Editorial Panel */}
-                <div className="flex flex-col justify-center px-6 py-14 sm:px-10 lg:px-14 xl:px-20">
-                    <div className="flex items-center gap-3 text-[11px] font-bold tracking-[0.18em] text-[var(--halo-lime-text)] uppercase">
-                        <span className="h-px w-5 bg-[var(--halo-lime-text)]" />
-                        <span>
-                            {slideBadge ||
-                                schoolBoard ||
-                                translateWebsiteText(
-                                    language,
-                                    schoolName.toUpperCase(),
-                                    'आधुनिक शिक्षा',
-                                )}
-                        </span>
-                    </div>
+            {/* Full-Width & Full-Viewport-Height Hero Image with Left-Side Gradient */}
+            <div
+                data-halo-cursor="view"
+                className="relative flex min-h-[calc(100svh-4.5rem)] w-full items-center overflow-hidden"
+            >
+                <img
+                    src={heroImage}
+                    alt={slideTitle || schoolName}
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700"
+                />
 
-                    <h1 className="halo-hero-title mt-5 text-[var(--halo-ink)]">
-                        {leadingText ? (
-                            <>
-                                {leadingText}{' '}
-                                {accentWord ? (
-                                    <span className="text-[var(--halo-lime-text)]">
-                                        {accentWord}
-                                    </span>
-                                ) : null}
-                            </>
-                        ) : (
-                            <span>{headline}</span>
-                        )}
-                    </h1>
-
-                    <p className="mt-5 max-w-md text-[15px] leading-[1.65] text-[var(--halo-muted)] sm:text-[17px]">
-                        {slideDescription ||
-                            schoolHeroDescription ||
-                            translateWebsiteText(
-                                language,
-                                `${schoolName} blends structured academics, smart classrooms, and personal mentorship for every student.`,
-                                `${schoolName} अनुशासित शिक्षा, स्मार्ट कक्षाओं और व्यक्तिगत मार्गदर्शन का संगम है।`,
-                            )}
-                    </p>
-
-                    <div className="mt-8 flex flex-wrap items-center gap-3.5">
-                        <Link
-                            href={
-                                activeSlide?.primary_href || primaryFallbackHref
-                            }
-                            data-halo-magnetic=""
-                            className="inline-flex items-center justify-center rounded-lg bg-[var(--halo-btn-bg)] px-6 py-3.5 text-sm font-semibold text-[var(--halo-btn-text)] transition hover:bg-[var(--halo-btn-hover)]"
-                        >
-                            {primaryLabel ||
-                                translateWebsiteText(
-                                    language,
-                                    'Start Admission',
-                                    'प्रवेश प्रारंभ करें',
-                                )}
-                        </Link>
-                        <Link
-                            href={
-                                activeSlide?.secondary_href ||
-                                secondaryFallbackHref
-                            }
-                            data-halo-magnetic=""
-                            className="inline-flex items-center justify-center rounded-lg border border-[var(--halo-border)] bg-transparent px-6 py-3.5 text-sm font-semibold text-[var(--halo-ink)] transition hover:border-[var(--halo-lime-text)]"
-                        >
-                            {secondaryLabel ||
-                                translateWebsiteText(
-                                    language,
-                                    'See our campus',
-                                    'परिसर देखें',
-                                )}
-                        </Link>
-                    </div>
-                </div>
-
-                {/* Right Edge-to-Edge Full-Bleed Image Panel */}
+                {/* Left-Side Directional Gradient Overlay for Crisp Text Contrast */}
                 <div
-                    data-halo-cursor="view"
-                    className="relative min-h-[320px] overflow-hidden bg-[var(--halo-surface-elevated)] lg:min-h-full"
-                >
-                    <img
-                        src={heroImage}
-                        alt={slideTitle || schoolName}
-                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700"
-                    />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                        background:
+                            'linear-gradient(90deg, var(--halo-bg) 0%, color-mix(in srgb, var(--halo-bg) 92%, transparent) 36%, color-mix(in srgb, var(--halo-bg) 62%, transparent) 60%, transparent 100%)',
+                    }}
+                />
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 lg:hidden"
+                    style={{
+                        background:
+                            'linear-gradient(180deg, color-mix(in srgb, var(--halo-bg) 82%, transparent) 0%, color-mix(in srgb, var(--halo-bg) 70%, transparent) 55%, var(--halo-bg) 100%)',
+                    }}
+                />
 
-                    {/* Bottom-Right Carousel Controls (< — — — >) */}
-                    {visibleSlides.length > 1 ? (
-                        <div className="absolute right-6 bottom-6 z-10 flex items-center gap-3">
-                            <button
-                                type="button"
-                                onClick={() =>
-                                    setActiveIndex(
-                                        (current) =>
-                                            (current -
-                                                1 +
-                                                visibleSlides.length) %
-                                            visibleSlides.length,
-                                    )
-                                }
-                                aria-label="Previous slide"
-                                className="inline-flex size-9 items-center justify-center rounded-full border border-white/35 bg-black/45 text-white backdrop-blur-md transition hover:border-[#beff1a] hover:bg-black/65"
-                            >
-                                <ChevronLeft className="size-4" />
-                            </button>
-
-                            <div className="flex items-center gap-1.5">
-                                {visibleSlides.map((slide, idx) => (
-                                    <button
-                                        key={slide.id ?? idx}
-                                        type="button"
-                                        onClick={() => setActiveIndex(idx)}
-                                        aria-label={`Slide ${idx + 1}`}
-                                        className={cn(
-                                            'h-0.5 rounded-full transition-all',
-                                            idx === activeIndex
-                                                ? 'w-5 bg-[#beff1a]'
-                                                : 'w-3.5 bg-white/55 hover:bg-white',
-                                        )}
-                                    />
-                                ))}
-                            </div>
-
-                            <button
-                                type="button"
-                                onClick={() =>
-                                    setActiveIndex(
-                                        (current) =>
-                                            (current + 1) %
-                                            visibleSlides.length,
-                                    )
-                                }
-                                aria-label="Next slide"
-                                className="inline-flex size-9 items-center justify-center rounded-full border border-white/35 bg-black/45 text-white backdrop-blur-md transition hover:border-[#beff1a] hover:bg-black/65"
-                            >
-                                <ChevronRight className="size-4" />
-                            </button>
+                {/* Left Editorial Text Content */}
+                <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:py-24">
+                    <div className="max-w-xl">
+                        <div className="flex items-center gap-3 text-[11px] font-bold tracking-[0.18em] text-[var(--halo-lime-text)] uppercase">
+                            <span className="h-px w-5 bg-[var(--halo-lime-text)]" />
+                            <span>
+                                {slideBadge ||
+                                    schoolBoard ||
+                                    translateWebsiteText(
+                                        language,
+                                        schoolName.toUpperCase(),
+                                        'आधुनिक शिक्षा',
+                                    )}
+                            </span>
                         </div>
-                    ) : null}
+
+                        <h1 className="halo-hero-title mt-5 text-[var(--halo-ink)]">
+                            {leadingText ? (
+                                <>
+                                    {leadingText}{' '}
+                                    {accentWord ? (
+                                        <span className="text-[var(--halo-lime-text)]">
+                                            {accentWord}
+                                        </span>
+                                    ) : null}
+                                </>
+                            ) : (
+                                <span>{headline}</span>
+                            )}
+                        </h1>
+
+                        <p className="mt-5 max-w-md text-[15px] leading-[1.65] text-[var(--halo-muted)] sm:text-[17px]">
+                            {slideDescription ||
+                                schoolHeroDescription ||
+                                translateWebsiteText(
+                                    language,
+                                    `${schoolName} blends structured academics, smart classrooms, and personal mentorship for every student.`,
+                                    `${schoolName} अनुशासित शिक्षा, स्मार्ट कक्षाओं और व्यक्तिगत मार्गदर्शन का संगम है।`,
+                                )}
+                        </p>
+
+                        <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                            <Link
+                                href={
+                                    activeSlide?.primary_href ||
+                                    primaryFallbackHref
+                                }
+                                data-halo-magnetic=""
+                                className="inline-flex items-center justify-center rounded-lg bg-[var(--halo-btn-bg)] px-6 py-3.5 text-sm font-semibold text-[var(--halo-btn-text)] shadow-lg transition hover:bg-[var(--halo-btn-hover)]"
+                            >
+                                {primaryLabel ||
+                                    translateWebsiteText(
+                                        language,
+                                        'Start Admission',
+                                        'प्रवेश प्रारंभ करें',
+                                    )}
+                            </Link>
+                            <Link
+                                href={
+                                    activeSlide?.secondary_href ||
+                                    secondaryFallbackHref
+                                }
+                                data-halo-magnetic=""
+                                className="inline-flex items-center justify-center rounded-lg border border-[var(--halo-border)] bg-[var(--halo-surface)]/75 px-6 py-3.5 text-sm font-semibold text-[var(--halo-ink)] backdrop-blur-md transition hover:border-[var(--halo-lime-text)]"
+                            >
+                                {secondaryLabel ||
+                                    translateWebsiteText(
+                                        language,
+                                        'See our campus',
+                                        'परिसर देखें',
+                                    )}
+                            </Link>
+                        </div>
+                    </div>
                 </div>
+
+                {/* Bottom-Right Carousel Controls (< — — — >) */}
+                {visibleSlides.length > 1 ? (
+                    <div className="absolute right-6 bottom-6 z-10 flex items-center gap-3">
+                        <button
+                            type="button"
+                            onClick={() =>
+                                setActiveIndex(
+                                    (current) =>
+                                        (current - 1 + visibleSlides.length) %
+                                        visibleSlides.length,
+                                )
+                            }
+                            aria-label="Previous slide"
+                            className="inline-flex size-9 items-center justify-center rounded-full border border-white/35 bg-black/45 text-white backdrop-blur-md transition hover:border-[#beff1a] hover:bg-black/65"
+                        >
+                            <ChevronLeft className="size-4" />
+                        </button>
+
+                        <div className="flex items-center gap-1.5">
+                            {visibleSlides.map((slide, idx) => (
+                                <button
+                                    key={slide.id ?? idx}
+                                    type="button"
+                                    onClick={() => setActiveIndex(idx)}
+                                    aria-label={`Slide ${idx + 1}`}
+                                    className={cn(
+                                        'h-0.5 rounded-full transition-all',
+                                        idx === activeIndex
+                                            ? 'w-5 bg-[#beff1a]'
+                                            : 'w-3.5 bg-white/55 hover:bg-white',
+                                    )}
+                                />
+                            ))}
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={() =>
+                                setActiveIndex(
+                                    (current) =>
+                                        (current + 1) % visibleSlides.length,
+                                )
+                            }
+                            aria-label="Next slide"
+                            className="inline-flex size-9 items-center justify-center rounded-full border border-white/35 bg-black/45 text-white backdrop-blur-md transition hover:border-[#beff1a] hover:bg-black/65"
+                        >
+                            <ChevronRight className="size-4" />
+                        </button>
+                    </div>
+                ) : null}
             </div>
 
             {/* Glass Stats Strip */}
