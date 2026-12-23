@@ -21,15 +21,15 @@ export default function SunriseThemeShell(props: TenantThemeLayoutProps) {
                     backgroundImage: `radial-gradient(ellipse 60% 40% at 10% 0%, rgba(245, 158, 11, 0.12), transparent 60%), radial-gradient(ellipse 50% 40% at 95% 15%, rgba(154, 52, 18, 0.08), transparent 60%), linear-gradient(180deg, #fffbf5 0%, ${palette.surface} 50%, #fff4e6 100%)`,
                 },
                 headerClassName:
-                    'sunrise-header-glow border-b border-[#f59e0b]/20 bg-[#1a0803]/95 text-white shadow-[0_14px_34px_-18px_rgba(0,0,0,0.65)] backdrop-blur-xl',
-                brandMarkClassName: 'rounded-xl ring-1 ring-[#fcd34d]/30',
+                    'border-b border-[#ebd5be] bg-[#fffdf9]/95 text-[#2c0f06] shadow-[0_8px_24px_-18px_rgba(67,20,7,0.22)] backdrop-blur-xl',
+                brandMarkClassName: 'rounded-xl ring-1 ring-[#f59e0b]/30',
                 brandMarkStyle: {
                     background: `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
                 },
-                brandKickerClassName: 'text-[#fcd34d]',
-                brandNameClassName: 'font-serif text-white',
+                brandKickerClassName: 'text-[#9a3412]',
+                brandNameClassName: 'font-serif text-[#2c0f06]',
                 mobileMenuButtonClassName:
-                    'border-white/20 bg-white/10 text-white hover:bg-white/20',
+                    'border-[#ebd5be] bg-[#fff5e8] text-[#9a3412] hover:bg-[#ffedd5]',
                 eyebrowClassName:
                     'rounded-full border-[#ebd5be] bg-[#fff3e4] text-[#9a3412]',
                 titleClassName: 'font-serif text-[#1f0a03]',

@@ -214,15 +214,19 @@ export default function ThemeShell({
 
             <header
                 className={cn(
-                    'sticky top-0 z-40 overflow-x-hidden border-b border-black/5 bg-white/85 backdrop-blur',
+                    'sticky top-0 z-40 m-0 overflow-x-hidden border-b border-[#ebd5be] bg-[#fffdf9]/95 backdrop-blur-xl',
                     config?.headerClassName,
                 )}
             >
-                <div className="w-full px-3 py-3 sm:px-5">
-                    <div className="flex items-center gap-3 sm:gap-5">
+                <div
+                    className="h-[3px] w-full bg-gradient-to-r from-[#9a3412] via-[#f59e0b] to-[#ea580c]"
+                    aria-hidden="true"
+                />
+                <div className="mx-auto w-full max-w-7xl px-4 py-2.5 sm:px-6">
+                    <div className="flex items-center justify-between gap-3 sm:gap-5">
                         <Link
                             href={page.nav[0]?.href ?? '/'}
-                            className="flex min-w-0 flex-shrink-0 items-center gap-2 sm:gap-2.5"
+                            className="flex min-w-0 items-center gap-2.5 sm:flex-shrink-0"
                         >
                             <span
                                 className={cn(
@@ -309,12 +313,12 @@ export default function ThemeShell({
                 </div>
             </header>
 
-            <main>
+            <main className="m-0 p-0">
                 {heroContent ? (
                     <>
                         <section
                             className={cn(
-                                'relative overflow-hidden',
+                                'relative m-0 overflow-hidden p-0',
                                 sectionClassName,
                             )}
                         >

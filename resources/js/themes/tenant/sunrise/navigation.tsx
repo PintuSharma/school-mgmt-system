@@ -19,50 +19,53 @@ export default function SunriseThemeNavigation({
 }: TenantThemeNavigationProps) {
     if (mobile) {
         return (
-            <div className="mt-3 grid gap-2 rounded-2xl border border-white/15 bg-[#1a0803] p-4 text-white shadow-2xl lg:hidden">
-                <div className="inline-flex w-fit rounded-full border border-white/15 bg-white/[0.06] p-1">
-                    {(['en', 'hi'] as const).map((option) => (
-                        <button
-                            key={option}
-                            type="button"
-                            className={cn(
-                                'rounded-full px-3.5 py-1 text-xs font-semibold tracking-[0.12em] uppercase transition',
-                                option === 'hi' &&
-                                    'text-sm tracking-normal normal-case',
-                                language === option
-                                    ? 'bg-gradient-to-r from-[#f59e0b] to-[#ea580c] text-white shadow-sm'
-                                    : 'text-[#fed7aa] hover:text-white',
-                            )}
-                            onClick={() => setLanguage(option)}
-                        >
-                            {option === 'en' ? 'Eng' : 'हिंदी'}
-                        </button>
-                    ))}
+            <div className="mt-3 grid gap-2.5 rounded-2xl border border-[#ebd5be] bg-[#fffaf3] p-4 text-[#2c0f06] shadow-xl lg:hidden">
+                <div className="flex items-center justify-between gap-3 border-b border-[#f1d5bd] pb-3">
+                    <span className="text-xs font-semibold tracking-[0.08em] text-[#9a3412] uppercase">
+                        Language
+                    </span>
+                    <div className="inline-flex rounded-lg border border-[#ebd5be] bg-white p-0.5">
+                        {(['en', 'hi'] as const).map((option) => (
+                            <button
+                                key={option}
+                                type="button"
+                                className={cn(
+                                    'rounded-md px-3 py-1 text-xs font-semibold transition',
+                                    language === option
+                                        ? 'bg-[#9a3412] text-white shadow-xs'
+                                        : 'text-[#7c2d12] hover:text-[#2c0f06]',
+                                )}
+                                onClick={() => setLanguage(option)}
+                            >
+                                {option === 'en' ? 'Eng' : 'हिंदी'}
+                            </button>
+                        ))}
+                    </div>
                 </div>
-                <div className="mt-1 flex flex-col gap-0.5">
+
+                <div className="grid grid-cols-2 gap-1.5">
                     {page.nav.map((item) => (
                         <Link
                             key={item.key}
                             href={item.href}
                             className={cn(
-                                'rounded-xl px-3.5 py-2.5 text-sm font-semibold tracking-[0.06em] uppercase transition',
-                                language === 'hi' &&
-                                    'py-3 text-base tracking-normal normal-case',
+                                'rounded-xl px-3 py-2 text-[13px] font-semibold transition',
                                 item.key === page.name
-                                    ? 'bg-gradient-to-r from-[#f59e0b] to-[#ea580c] text-white shadow-sm'
-                                    : 'text-[#ffedd5]/85 hover:bg-white/10 hover:text-white',
+                                    ? 'bg-[#ffedd5] text-[#9a3412]'
+                                    : 'text-[#5c220d] hover:bg-[#fff3e4] hover:text-[#2c0f06]',
                             )}
                         >
                             {translateWebsiteNavLabel(language, item.key)}
                         </Link>
                     ))}
                 </div>
+
                 <Link
                     href={authenticated ? links.dashboard : links.login}
-                    className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-white px-4 py-3 text-center text-xs font-bold tracking-[0.12em] text-[#2c0f06] uppercase shadow-md transition hover:bg-[#ffedd5]"
+                    className="mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#9a3412] to-[#d97706] px-4 py-3 text-center text-[13px] font-bold text-white shadow-md transition hover:brightness-105"
                 >
                     <span>{translatePortalLabel(language, authenticated)}</span>
-                    <ArrowRight className="size-3.5" />
+                    <ArrowRight className="size-4" />
                 </Link>
             </div>
         );
@@ -74,40 +77,41 @@ export default function SunriseThemeNavigation({
     return (
         <>
             {showNav && (
-                <nav className="hidden min-w-0 items-center justify-center gap-1 rounded-full border border-white/14 bg-white/[0.06] p-1 backdrop-blur-md lg:flex">
-                    {page.nav.map((item) => (
-                        <Link
-                            key={item.key}
-                            href={item.href}
-                            className={cn(
-                                'rounded-full px-3.5 py-1.5 text-[11.5px] font-semibold tracking-[0.06em] whitespace-nowrap uppercase transition xl:px-4 xl:text-[12px]',
-                                language === 'hi' &&
-                                    'px-3.5 py-1.5 text-[13.5px] tracking-normal normal-case xl:text-[14px]',
-                                item.key === page.name
-                                    ? 'bg-gradient-to-r from-[#f59e0b] to-[#ea580c] text-white shadow-[0_6px_16px_-6px_rgba(245,158,11,0.7)]'
-                                    : 'text-[#ffedd5]/85 hover:bg-white/10 hover:text-white',
-                            )}
-                        >
-                            {translateWebsiteNavLabel(language, item.key)}
-                        </Link>
-                    ))}
+                <nav className="hidden min-w-0 items-center justify-center gap-3.5 lg:flex xl:gap-5">
+                    {page.nav.map((item) => {
+                        const isActive = item.key === page.name;
+
+                        return (
+                            <Link
+                                key={item.key}
+                                href={item.href}
+                                className={cn(
+                                    'sunrise-nav-link py-1.5 text-[13px] font-semibold whitespace-nowrap transition',
+                                    language === 'hi' && 'text-[14px]',
+                                    isActive
+                                        ? 'is-active text-[#9a3412]'
+                                        : 'text-[#5c220d] hover:text-[#9a3412]',
+                                )}
+                            >
+                                {translateWebsiteNavLabel(language, item.key)}
+                            </Link>
+                        );
+                    })}
                 </nav>
             )}
 
             {showActions && (
                 <div className="hidden items-center gap-2.5 lg:flex">
-                    <div className="inline-flex overflow-hidden rounded-full border border-white/14 bg-white/[0.06] p-0.5">
+                    <div className="inline-flex overflow-hidden rounded-lg border border-[#ebd5be] bg-[#fff5e8] p-0.5">
                         {(['en', 'hi'] as const).map((option) => (
                             <button
                                 key={option}
                                 type="button"
                                 className={cn(
-                                    'rounded-full px-3 py-1 text-[11px] font-semibold tracking-[0.1em] uppercase transition',
-                                    option === 'hi' &&
-                                        'text-sm tracking-normal normal-case',
+                                    'rounded-md px-2.5 py-1 text-xs font-semibold transition',
                                     language === option
-                                        ? 'bg-white text-[#2c0f06] shadow-sm'
-                                        : 'text-[#fed7aa] hover:text-white',
+                                        ? 'bg-[#2c0f06] text-white shadow-xs'
+                                        : 'text-[#7c2d12] hover:text-[#2c0f06]',
                                 )}
                                 onClick={() => setLanguage(option)}
                             >
@@ -118,14 +122,14 @@ export default function SunriseThemeNavigation({
                     {!authenticated && (
                         <Link
                             href={links.login}
-                            className="rounded-full px-3 py-1.5 text-[12px] font-semibold tracking-[0.06em] text-[#fed7aa] uppercase transition hover:bg-white/10 hover:text-white"
+                            className="rounded-lg px-3 py-1.5 text-[13px] font-semibold text-[#7c2d12] transition hover:bg-[#ffedd5]/60 hover:text-[#2c0f06]"
                         >
                             {translateLoginLabel(language)}
                         </Link>
                     )}
                     <Link
                         href={authenticated ? links.dashboard : links.login}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#f59e0b] to-[#ea580c] px-5 py-2.5 text-[11.5px] font-bold tracking-[0.1em] text-white uppercase shadow-[0_10px_24px_-8px_rgba(245,158,11,0.6)] transition hover:-translate-y-0.5 hover:brightness-110"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#9a3412] to-[#d97706] px-4 py-2 text-[13px] font-bold text-white shadow-[0_8px_20px_-8px_rgba(154,52,18,0.55)] transition hover:-translate-y-0.5 hover:brightness-105"
                     >
                         <span>
                             {translatePortalLabel(language, authenticated)}

@@ -1,17 +1,38 @@
-/* Sunrise Editorial Theme — Full-Viewport Sunlit Luxury & Animated School Stationery */
+/* Sunrise Editorial Theme — Sunlit Ivory, Terracotta & Amber Design System */
 
 .theme-sunrise {
-    --sr-ink: #1f0a03;
+    --sr-ink: #2c0f06;
     --sr-primary: #9a3412;
     --sr-accent: #d97706;
     --sr-gold: #f59e0b;
     --sr-surface: #fffaf3;
     --sr-border: #ebd5be;
     --sr-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    font-family: 'DM Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+.theme-sunrise a {
+    text-decoration: none;
+}
+
+.theme-sunrise header nav a,
+.theme-sunrise header button,
+.theme-sunrise header a {
+    font-family: 'DM Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
 
 .theme-sunrise .grid > * {
     min-width: 0;
+}
+
+.theme-sunrise main,
+.theme-sunrise main > section:first-child,
+.theme-sunrise .sunrise-home-hero {
+    margin-top: 0 !important;
+}
+
+.theme-sunrise main > section:first-child {
+    padding-top: 0 !important;
 }
 
 @keyframes sunrise-orb-drift {
@@ -43,7 +64,7 @@
     }
 
     50% {
-        transform: scale(1.07) translate3d(-1%, -1%, 0);
+        transform: scale(1.06) translate3d(-1%, -1%, 0);
     }
 
     100% {
@@ -134,25 +155,28 @@
     animation: sunrise-scroll-bounce 2.2s ease-in-out infinite;
 }
 
-/* Header & Nav Micro-Interactions */
-.sunrise-header-glow {
+/* Editorial Nav Underline Animation */
+.sunrise-nav-link {
     position: relative;
 }
 
-.sunrise-header-glow::before {
+.sunrise-nav-link::after {
     content: '';
     position: absolute;
-    top: 0;
     left: 0;
     right: 0;
-    height: 2.5px;
-    background: linear-gradient(
-        90deg,
-        #9a3412 0%,
-        #f59e0b 35%,
-        #ea580c 65%,
-        #9a3412 100%
-    );
+    bottom: -2px;
+    height: 2px;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #9a3412 0%, #f59e0b 100%);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 240ms var(--sr-ease);
+}
+
+.sunrise-nav-link:hover::after,
+.sunrise-nav-link.is-active::after {
+    transform: scaleX(1);
 }
 
 .theme-sunrise .school-home-stat-card,
