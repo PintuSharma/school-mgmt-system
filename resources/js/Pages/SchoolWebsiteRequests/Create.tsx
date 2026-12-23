@@ -169,8 +169,8 @@ export default function SchoolWebsiteRequestCreate({
             {/* Animated Premium Hero Banner */}
             <section className="ub-hero-canvas pt-10 pb-10 md:pt-14 md:pb-12">
                 <div className="ub-container">
-                    <div className="grid items-center gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-12">
-                        <div className="min-w-0">
+                    <div className="grid items-center gap-7 lg:grid-cols-[1.08fr_0.92fr] lg:gap-x-12 lg:gap-y-5">
+                        <div className="order-1 min-w-0 lg:col-start-1 lg:row-start-1 lg:self-end">
                             <div className="ub-fade-enter ub-kicker mb-4">
                                 School Website Onboarding
                             </div>
@@ -188,7 +188,10 @@ export default function SchoolWebsiteRequestCreate({
                                     </span>
                                 </span>
                             </h1>
-                            <p className="ub-fade-enter ub-fade-delay-1 ub-body-lead mt-5 max-w-xl">
+                        </div>
+
+                        <div className="order-3 min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start">
+                            <p className="ub-fade-enter ub-fade-delay-1 ub-body-lead max-w-xl">
                                 Select a plan, pick your school theme, verify
                                 domain availability in real time, and proceed
                                 directly to checkout.
@@ -208,7 +211,7 @@ export default function SchoolWebsiteRequestCreate({
                         </div>
 
                         {/* Animated Dark Spotlight Banner Card */}
-                        <div className="ub-fade-enter ub-fade-delay-2 min-w-0">
+                        <div className="ub-fade-enter ub-fade-delay-2 order-2 min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
                             <div className="ub-dark-band relative overflow-hidden rounded-[24px] p-6 shadow-[0_30px_70px_-28px_rgba(110,0,179,0.45)] sm:p-8">
                                 <div
                                     className="ub-footer-aurora"

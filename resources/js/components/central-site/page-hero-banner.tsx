@@ -45,8 +45,9 @@ export default function PageHeroBanner({
     return (
         <section className="ub-hero-canvas pt-10 pb-12 md:pt-14 md:pb-16">
             <div className="ub-container">
-                <div className="grid items-center gap-10 lg:grid-cols-[1.04fr_0.96fr] lg:gap-14">
-                    <div className="min-w-0">
+                <div className="grid items-center gap-7 lg:grid-cols-[1.04fr_0.96fr] lg:gap-x-14 lg:gap-y-5">
+                    {/* 1. Kicker + Heading */}
+                    <div className="order-1 min-w-0 lg:col-start-1 lg:row-start-1 lg:self-end">
                         <div className="ub-fade-enter ub-kicker mb-4">
                             {kicker}
                         </div>
@@ -64,50 +65,10 @@ export default function PageHeroBanner({
                                 </span>
                             </span>
                         </h1>
-
-                        <p className="ub-fade-enter ub-fade-delay-1 ub-body-lead mt-5 max-w-xl">
-                            {description}
-                        </p>
-
-                        {primaryCta || secondaryCta ? (
-                            <div className="ub-fade-enter ub-fade-delay-2 mt-7 flex flex-wrap items-center gap-4">
-                                {primaryCta ? (
-                                    <Link
-                                        href={primaryCta.href}
-                                        className="ub-btn ub-btn-brand ub-btn-lg"
-                                    >
-                                        {primaryCta.label}
-                                        <ArrowRight className="size-4" />
-                                    </Link>
-                                ) : null}
-                                {secondaryCta ? (
-                                    <Link
-                                        href={secondaryCta.href}
-                                        className="ub-underline-link"
-                                    >
-                                        {secondaryCta.label}
-                                    </Link>
-                                ) : null}
-                            </div>
-                        ) : null}
-
-                        {trustChips && trustChips.length > 0 ? (
-                            <div className="ub-fade-enter ub-fade-delay-3 mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
-                                {trustChips.map((chip) => (
-                                    <span key={chip} className="ub-trust-chip">
-                                        <CheckCircle2
-                                            className="size-3.5 text-[#6e00b3]"
-                                            aria-hidden="true"
-                                        />
-                                        {chip}
-                                    </span>
-                                ))}
-                            </div>
-                        ) : null}
                     </div>
 
-                    {/* Layered Banner Image Stage */}
-                    <div className="ub-hero-stage min-w-0">
+                    {/* 2. Layered Banner Image Stage (below heading on mobile, right column on desktop) */}
+                    <div className="ub-hero-stage order-2 min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
                         <div className="ub-hero-plate" aria-hidden="true" />
                         <div className="ub-hero-curtain">
                             <OptimizedPicture
@@ -157,6 +118,49 @@ export default function PageHeroBanner({
                                 </span>
                             </div>
                         </div>
+                    </div>
+
+                    {/* 3. Description, CTAs, and Trust Chips */}
+                    <div className="order-3 min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start">
+                        <p className="ub-fade-enter ub-fade-delay-1 ub-body-lead max-w-xl">
+                            {description}
+                        </p>
+
+                        {primaryCta || secondaryCta ? (
+                            <div className="ub-fade-enter ub-fade-delay-2 mt-7 flex flex-wrap items-center gap-4">
+                                {primaryCta ? (
+                                    <Link
+                                        href={primaryCta.href}
+                                        className="ub-btn ub-btn-brand ub-btn-lg"
+                                    >
+                                        {primaryCta.label}
+                                        <ArrowRight className="size-4" />
+                                    </Link>
+                                ) : null}
+                                {secondaryCta ? (
+                                    <Link
+                                        href={secondaryCta.href}
+                                        className="ub-underline-link"
+                                    >
+                                        {secondaryCta.label}
+                                    </Link>
+                                ) : null}
+                            </div>
+                        ) : null}
+
+                        {trustChips && trustChips.length > 0 ? (
+                            <div className="ub-fade-enter ub-fade-delay-3 mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+                                {trustChips.map((chip) => (
+                                    <span key={chip} className="ub-trust-chip">
+                                        <CheckCircle2
+                                            className="size-3.5 text-[#6e00b3]"
+                                            aria-hidden="true"
+                                        />
+                                        {chip}
+                                    </span>
+                                ))}
+                            </div>
+                        ) : null}
                     </div>
                 </div>
             </div>
