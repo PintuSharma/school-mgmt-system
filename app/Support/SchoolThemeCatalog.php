@@ -292,6 +292,7 @@ class SchoolThemeCatalog
             'ocean',
             'shala-darpan',
             'sunrise',
+            'aura',
             'forest',
             'royal',
             'prism',

@@ -1,0 +1,14 @@
+{
+    "key": "aura",
+    "name": "Aura Central",
+    "description": "An executive school website theme modeled after the central platform: crisp black header & footer, royal violet accents, 3D cards, and editorial hero.",
+    "access": "free",
+    "unlock_mode": "free",
+    "palette": {
+        "primary": "#6e00b3",
+        "secondary": "#9a2cf5",
+        "accent": "#f5ebfc",
+        "surface": "#ffffff",
+        "ink": "#0a0a0d"
+    }
+}
