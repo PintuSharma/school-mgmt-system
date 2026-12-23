@@ -1,11 +1,13 @@
 import { Head, Link } from '@inertiajs/react';
 import {
     ArrowRight,
+    BookOpen,
     Clock3,
     GraduationCap,
     Mail,
     MapPin,
     Menu,
+    Pencil,
     Phone,
 } from 'lucide-react';
 import * as React from 'react';
@@ -1058,47 +1060,136 @@ export default function ThemeShell({
 
                 <footer
                     className={cn(
-                        'border-t border-[#ebd5be] bg-white/90',
+                        'relative overflow-hidden border-t border-white/10 bg-[#1a0803] text-white',
                         config?.footerClassName,
                     )}
                 >
-                    <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-7 sm:px-5 md:py-9 lg:flex-row lg:items-center lg:justify-between">
-                        <div>
-                            <div
-                                className={cn(
-                                    'text-base font-bold text-[#2c0f06]',
-                                    config?.footerNameClassName,
-                                )}
-                            >
-                                {schoolShortName(school, language)}
-                            </div>
-                            <div
-                                className={cn(
-                                    'mt-1.5 max-w-2xl text-[13.5px] leading-relaxed text-[#7c2d12]/85',
-                                    config?.footerMetaClassName,
-                                )}
-                            >
-                                {schoolOverview(school, language)}
-                            </div>
-                        </div>
-                        <div
-                            className={cn(
-                                'flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-[#7c2d12]',
-                                config?.footerLinksClassName,
-                            )}
-                        >
-                            {page.nav.slice(0, 4).map((item) => (
-                                <Link
-                                    key={item.key}
-                                    href={item.href}
+                    <div
+                        className="sunrise-orb-animate pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-[#f59e0b]/15 blur-3xl"
+                        aria-hidden="true"
+                    />
+                    <div
+                        className="pointer-events-none absolute right-8 bottom-8 hidden text-white/[0.06] lg:block"
+                        aria-hidden="true"
+                    >
+                        <BookOpen className="sunrise-float-a size-24 stroke-[1.2]" />
+                    </div>
+                    <div
+                        className="pointer-events-none absolute top-10 right-36 hidden text-[#fcd34d]/[0.08] lg:block"
+                        aria-hidden="true"
+                    >
+                        <Pencil className="sunrise-pencil-sketch size-12 stroke-[1.4]" />
+                    </div>
+
+                    <div className="relative z-10 mx-auto max-w-7xl px-4 py-9 sm:px-6 md:py-12">
+                        <div className="grid gap-8 lg:grid-cols-[1.2fr_0.9fr_1fr] lg:gap-10">
+                            <div>
+                                <div className="flex items-center gap-3">
+                                    <span
+                                        className={cn(
+                                            'inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-white shadow-md',
+                                            config?.brandMarkClassName,
+                                        )}
+                                        style={
+                                            config?.brandMarkStyle ?? {
+                                                background: `linear-gradient(135deg, ${school.theme.primary}, ${school.theme.secondary})`,
+                                            }
+                                        }
+                                    >
+                                        <GraduationCap className="size-5" />
+                                    </span>
+                                    <div
+                                        className={cn(
+                                            'text-lg font-bold text-white',
+                                            config?.footerNameClassName,
+                                        )}
+                                    >
+                                        {schoolShortName(school, language)}
+                                    </div>
+                                </div>
+                                <p
                                     className={cn(
-                                        'transition hover:text-[#2c0f06]',
-                                        config?.footerLinkClassName,
+                                        'mt-3.5 max-w-md text-[13.5px] leading-relaxed text-[#fed7aa]/80',
+                                        config?.footerMetaClassName,
                                     )}
                                 >
-                                    {item.label}
-                                </Link>
-                            ))}
+                                    {schoolOverview(school, language)}
+                                </p>
+                                {footerPills.length > 0 ? (
+                                    <div className="mt-4 flex flex-wrap gap-2">
+                                        {footerPills.map((pill) => (
+                                            <span
+                                                key={pill}
+                                                className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[11px] font-semibold tracking-[0.06em] text-[#fde68a]"
+                                            >
+                                                {pill}
+                                            </span>
+                                        ))}
+                                    </div>
+                                ) : null}
+                            </div>
+
+                            <div>
+                                <div className="text-[11px] font-bold tracking-[0.18em] text-[#fcd34d] uppercase">
+                                    {translateWebsiteNavLabel(language, 'Home')}{' '}
+                                    &amp; Links
+                                </div>
+                                <div className="mt-3.5 grid grid-cols-2 gap-x-6 gap-y-2.5 text-xs font-semibold">
+                                    {page.nav.map((item) => (
+                                        <Link
+                                            key={item.key}
+                                            href={item.href}
+                                            className={cn(
+                                                'text-[#fed7aa]/85 transition hover:text-white',
+                                                config?.footerLinkClassName,
+                                            )}
+                                        >
+                                            {translateWebsiteNavLabel(
+                                                language,
+                                                item.key,
+                                            )}
+                                        </Link>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
+                                {footerReachItems.slice(0, 3).map((item) => {
+                                    const Icon = item.icon;
+
+                                    return (
+                                        <div
+                                            key={item.label}
+                                            className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.05] px-3.5 py-2.5"
+                                        >
+                                            <Icon className="mt-0.5 size-4 shrink-0 text-[#f59e0b]" />
+                                            <div className="min-w-0">
+                                                <div className="text-[10px] font-bold tracking-[0.14em] text-[#fcd34d] uppercase">
+                                                    {item.label}
+                                                </div>
+                                                <div className="truncate text-[13px] text-white/90">
+                                                    {item.value}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-5 text-xs text-[#fed7aa]/70 sm:flex-row sm:items-center">
+                            <span>
+                                © {new Date().getFullYear()}{' '}
+                                {schoolShortName(school, language)}.
+                            </span>
+                            <span className="inline-flex items-center gap-2 text-[#fde68a]">
+                                <span className="size-2 rounded-full bg-[#34d399]" />
+                                {translateWebsiteText(
+                                    language,
+                                    'Admissions & parent portal active',
+                                    'प्रवेश एवं अभिभावक पोर्टल सक्रिय',
+                                )}
+                            </span>
                         </div>
                     </div>
                 </footer>
