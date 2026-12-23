@@ -11,10 +11,34 @@ class PlanSeeder extends Seeder
     {
         $plans = [
             [
+                'name' => 'Starter',
+                'slug' => 'starter',
+                'price' => 0,
+                'description' => 'Free plan for schools getting started.',
+                'features' => [
+                    'student-management',
+                    'basic-reporting',
+                    'single-admin',
+                ],
+            ],
+            [
+                'name' => 'Launch',
+                'slug' => 'launch',
+                'price' => 49,
+                'description' => 'Starter pack for growing schools.',
+                'features' => [
+                    'student-management',
+                    'basic-reporting',
+                    'attendance-fees-automation',
+                    'marks-entry-system',
+                    'board-result-live-fetch',
+                ],
+            ],
+            [
                 'name' => 'Growth',
                 'slug' => 'growth',
                 'price' => 99,
-                'description' => 'Full feature plan with unlimited students and staff.',
+                'description' => 'Full-feature plan with unlimited students and staff.',
                 'features' => [
                     'unlimited-students',
                     'attendance-fees-automation',
@@ -26,13 +50,6 @@ class PlanSeeder extends Seeder
                     'poster-studio',
                     'board-result-live-fetch',
                 ],
-            ],
-            [
-                'name' => 'Launch',
-                'slug' => 'launch',
-                'price' => 49,
-                'description' => 'Starter pack for new schools.',
-                'features' => ['student-management', 'basic-reporting', 'single-admin', 'marks-entry-system', 'board-result-live-fetch'],
             ],
         ];
 
