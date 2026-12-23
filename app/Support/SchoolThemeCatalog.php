@@ -294,6 +294,7 @@ class SchoolThemeCatalog
             'sunrise',
             'aura',
             'nova',
+            'halo',
             'forest',
             'royal',
             'prism',

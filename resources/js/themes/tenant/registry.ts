@@ -1,6 +1,7 @@
 import aura from './aura';
 import edura from './edura';
 import forest from './forest';
+import halo from './halo';
 import lavender from './lavender';
 import nova from './nova';
 import ocean from './ocean';
@@ -17,6 +18,7 @@ export const tenantThemes: TenantThemeModule[] = [
     sunrise,
     aura,
     nova,
+    halo,
     forest,
     royal,
     prism,
