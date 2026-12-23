@@ -605,9 +605,9 @@
     align-items: center;
     justify-content: space-between;
     border-radius: 12px;
-    padding: 0.82rem 1rem;
+    padding: 0.68rem 0.9rem;
     font-family: var(--ub-font-display);
-    font-size: 0.96rem;
+    font-size: 0.94rem;
     font-weight: 500;
     color: rgba(255, 255, 255, 0.84);
     transition:

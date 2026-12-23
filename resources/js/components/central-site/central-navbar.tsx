@@ -160,9 +160,9 @@ export default function CentralNavbar({
                         </SheetTrigger>
                         <SheetContent
                             side="right"
-                            className="ub-mobile-sheet w-[88vw] max-w-sm border-l border-white/10 bg-[#000000] p-0 text-white"
+                            className="ub-mobile-sheet w-[88vw] max-w-sm gap-0 overflow-y-auto border-l border-white/10 bg-[#000000] p-0 text-white"
                         >
-                            <SheetHeader className="border-b border-white/10 px-6 py-5 text-left">
+                            <SheetHeader className="gap-1 border-b border-white/10 px-5 py-4 text-left">
                                 <SheetTitle className="ub-brand-lockup text-white">
                                     <span
                                         className="ub-brand-mark size-9"
@@ -179,13 +179,13 @@ export default function CentralNavbar({
                                         </span>
                                     </span>
                                 </SheetTitle>
-                                <SheetDescription className="pt-1 text-[13px] text-[#a1a1aa]">
+                                <SheetDescription className="pt-0.5 text-[12.5px] leading-snug text-[#a1a1aa]">
                                     Custom school websites and multi-campus
                                     management portals.
                                 </SheetDescription>
                             </SheetHeader>
 
-                            <div className="flex flex-col gap-1.5 px-4 py-5">
+                            <div className="flex flex-col gap-1 px-3.5 py-3">
                                 {siteLinks.map((item) => {
                                     const active = isActivePath(
                                         currentPath,
@@ -216,7 +216,7 @@ export default function CentralNavbar({
                                     );
                                 })}
 
-                                <div className="mt-5 flex flex-col gap-2.5 border-t border-white/10 pt-5">
+                                <div className="mt-3 flex flex-col gap-2.5 border-t border-white/10 pt-4">
                                     <Link
                                         href="/school-website-request"
                                         onClick={() => setMobileOpen(false)}
