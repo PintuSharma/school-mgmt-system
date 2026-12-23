@@ -1,0 +1,230 @@
+/* Nova Editorial Tenant Theme Styles (inspired by Nova Astro) */
+.nova-theme {
+    --nova-page: #fffdf9;
+    --nova-cream: #f4f0e9;
+    --nova-surface-low: #f7f3ed;
+    --nova-surface-container: #eee8df;
+    --nova-border: #ddd4c9;
+    --nova-ink: #161616;
+    --nova-muted: #68635d;
+    --nova-accent: #b98b6e;
+    --nova-accent-soft: #ead9cc;
+    --nova-accent-dark: #4f3223;
+    --nova-elevation-soft: 0 14px 40px -24px rgba(22, 22, 22, 0.28);
+    background-color: var(--nova-page);
+    color: var(--nova-ink);
+    font-family:
+        'Plus Jakarta Sans',
+        'Outfit',
+        system-ui,
+        -apple-system,
+        sans-serif;
+}
+
+.nova-display {
+    font-family:
+        'Plus Jakarta Sans',
+        'Outfit',
+        system-ui,
+        -apple-system,
+        sans-serif;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+}
+
+.nova-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--nova-accent);
+}
+
+/* Sticky frosted ivory header */
+.nova-header-scrolled {
+    background-color: rgba(255, 253, 249, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(22, 22, 22, 0.08);
+    box-shadow: 0 10px 30px -20px rgba(22, 22, 22, 0.22);
+}
+
+/* Pill buttons with Nova Astro lift effect */
+.nova-btn-dark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    background-color: var(--nova-ink);
+    color: var(--nova-page);
+    padding: 0.72rem 1.45rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition:
+        transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+        background-color 0.2s ease;
+    box-shadow: 0 12px 28px -14px rgba(22, 22, 22, 0.5);
+}
+
+.nova-btn-dark:hover {
+    transform: translateY(-2px);
+    background-color: #272727;
+    box-shadow: 0 18px 32px -14px rgba(22, 22, 22, 0.58);
+}
+
+.nova-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(22, 22, 22, 0.14);
+    background-color: var(--nova-page);
+    color: var(--nova-ink);
+    padding: 0.72rem 1.45rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition:
+        transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.2s ease,
+        background-color 0.2s ease;
+}
+
+.nova-btn-outline:hover {
+    transform: translateY(-2px);
+    border-color: rgba(22, 22, 22, 0.32);
+    background-color: var(--nova-cream);
+}
+
+.nova-btn-accent {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    background-color: var(--nova-accent);
+    color: var(--nova-page);
+    padding: 0.78rem 1.55rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    box-shadow: 0 14px 32px -14px rgba(185, 139, 110, 0.55);
+    transition:
+        transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+        background-color 0.2s ease;
+}
+
+.nova-btn-accent:hover {
+    transform: translateY(-2px);
+    background-color: #c89a7d;
+}
+
+/* Organic asymmetric blob mask for hero image */
+.nova-hero-blob {
+    border-radius: 44% 56% 62% 38% / 42% 38% 62% 58%;
+    overflow: hidden;
+    box-shadow: 0 28px 60px -30px rgba(22, 22, 22, 0.32);
+    border: 1px solid rgba(22, 22, 22, 0.08);
+    background-color: var(--nova-cream);
+}
+
+/* Service / Program editorial card */
+.nova-service-card {
+    border-radius: 1.35rem;
+    border: 1px solid rgba(22, 22, 22, 0.1);
+    background-color: var(--nova-page);
+    box-shadow: var(--nova-elevation-soft);
+    transition:
+        transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.25s ease,
+        box-shadow 0.3s ease;
+}
+
+.nova-service-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(185, 139, 110, 0.55);
+    box-shadow: 0 22px 46px -24px rgba(22, 22, 22, 0.3);
+}
+
+/* Blur-fade reveal animation */
+@keyframes novaBlurFadeUp {
+    from {
+        opacity: 0;
+        filter: blur(3px);
+        transform: translateY(0.6rem);
+    }
+    to {
+        opacity: 1;
+        filter: blur(0);
+        transform: translateY(0);
+    }
+}
+
+.nova-reveal {
+    animation: novaBlurFadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* 3-Column Infinite Vertical Testimonial Wall */
+@keyframes novaScrollUp {
+    0% {
+        transform: translateY(0);
+    }
+    100% {
+        transform: translateY(-50%);
+    }
+}
+
+@keyframes novaScrollDown {
+    0% {
+        transform: translateY(-50%);
+    }
+    100% {
+        transform: translateY(0);
+    }
+}
+
+.nova-review-wall {
+    position: relative;
+    max-height: 640px;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent,
+        black 10%,
+        black 90%,
+        transparent
+    );
+    mask-image: linear-gradient(
+        to bottom,
+        transparent,
+        black 10%,
+        black 90%,
+        transparent
+    );
+}
+
+.nova-review-track {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    animation: novaScrollUp 32s linear infinite;
+}
+
+.nova-review-track--reverse {
+    animation: novaScrollDown 36s linear infinite;
+}
+
+.nova-review-wall:hover .nova-review-track {
+    animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nova-reveal {
+        animation: none;
+    }
+    .nova-review-track,
+    .nova-review-track--reverse {
+        animation: none;
+    }
+}

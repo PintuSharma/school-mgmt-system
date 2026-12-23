@@ -737,7 +737,7 @@ export default function ThemeShell({
                                                 page.name,
                                                 school,
                                             )}
-                                            alt={localizedTitle || school.name}
+                                            alt={title || school.name}
                                             className="h-full w-full object-cover"
                                         />
                                         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent" />

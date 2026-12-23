@@ -322,23 +322,14 @@ export default function ShalaDarpanThemeShell(
                                 <div className="col-lg-7">
                                     {props.eyebrow ? (
                                         <span className="badge text-bg-primary text-uppercase mb-2 px-3 py-2">
-                                            {translateWebsiteText(
-                                                props.eyebrow,
-                                                language,
-                                            )}
+                                            {props.eyebrow}
                                         </span>
                                     ) : null}
                                     <h1 className="h2 fw-bold text-dark mb-2">
-                                        {translateWebsiteText(
-                                            props.title,
-                                            language,
-                                        )}
+                                        {props.title}
                                     </h1>
                                     <p className="mb-0 text-secondary">
-                                        {translateWebsiteText(
-                                            props.intro,
-                                            language,
-                                        )}
+                                        {props.intro}
                                     </p>
                                 </div>
                                 <div className="col-lg-5">
@@ -348,10 +339,7 @@ export default function ShalaDarpanThemeShell(
                                                 props.page.name,
                                                 props.school,
                                             )}
-                                            alt={translateWebsiteText(
-                                                props.title,
-                                                language,
-                                            )}
+                                            alt={props.title}
                                             className="rounded-3 object-fit-cover w-100"
                                             style={{ maxHeight: '220px' }}
                                         />

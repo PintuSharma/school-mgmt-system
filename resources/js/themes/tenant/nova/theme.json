@@ -1,0 +1,14 @@
+{
+    "key": "nova",
+    "name": "Nova Editorial",
+    "description": "A warm editorial minimalist school theme inspired by Nova Astro: warm ivory surfaces, charcoal-black contrast bands, terracotta accents, organic hero framing, and vertical review wall.",
+    "access": "free",
+    "unlock_mode": "free",
+    "palette": {
+        "primary": "#161616",
+        "secondary": "#b98b6e",
+        "accent": "#f4f0e9",
+        "surface": "#fffdf9",
+        "ink": "#161616"
+    }
+}

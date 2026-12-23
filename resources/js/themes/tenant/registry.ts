@@ -2,6 +2,7 @@ import aura from './aura';
 import edura from './edura';
 import forest from './forest';
 import lavender from './lavender';
+import nova from './nova';
 import ocean from './ocean';
 import prism from './prism';
 import rose from './rose';
@@ -15,6 +16,7 @@ export const tenantThemes: TenantThemeModule[] = [
     shalaDarpan,
     sunrise,
     aura,
+    nova,
     forest,
     royal,
     prism,
