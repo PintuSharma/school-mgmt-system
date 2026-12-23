@@ -139,14 +139,17 @@ export default function HaloThemeHomeSections({
             <section>
                 <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
                     <div>
-                        <div className="text-xs font-bold tracking-[0.18em] text-cyan-300 uppercase">
-                            {translateWebsiteText(
-                                language,
-                                'CAMPUS SHOWREEL',
-                                'परिसर झलक',
-                            )}
+                        <div className="flex items-center gap-3 text-xs font-bold tracking-[0.18em] text-[#c8ff29] uppercase">
+                            <span className="h-px w-5 bg-[#c8ff29]" />
+                            <span>
+                                {translateWebsiteText(
+                                    language,
+                                    'CAMPUS SHOWREEL',
+                                    'परिसर झलक',
+                                )}
+                            </span>
                         </div>
-                        <h2 className="halo-display mt-2.5 text-3xl font-bold text-white sm:text-4xl">
+                        <h2 className="halo-display mt-3 text-3xl font-bold text-white sm:text-4xl">
                             {translateWebsiteText(
                                 language,
                                 'Spaces engineered for discovery',
@@ -157,7 +160,7 @@ export default function HaloThemeHomeSections({
                     <Link
                         href={facilitiesHref}
                         data-halo-magnetic=""
-                        className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white hover:border-cyan-400"
+                        className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white hover:border-[#c8ff29] hover:text-[#c8ff29]"
                     >
                         <span>
                             {translateWebsiteText(
@@ -184,17 +187,17 @@ export default function HaloThemeHomeSections({
                                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                                     />
                                 </div>
-                                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b0d14] via-[#0b0d14]/25 to-transparent" />
+                                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#101114] via-[#101114]/30 to-transparent" />
                                 <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6">
                                     <div>
-                                        <span className="text-[11px] font-bold tracking-[0.16em] text-cyan-300 uppercase">
+                                        <span className="text-[11px] font-bold tracking-[0.16em] text-[#c8ff29] uppercase">
                                             {card.tag}
                                         </span>
                                         <h3 className="halo-display mt-1 text-xl font-bold text-white sm:text-2xl">
                                             {card.title}
                                         </h3>
                                     </div>
-                                    <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-indigo-500 to-cyan-400 text-slate-950">
+                                    <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[#c8ff29] text-[#101114]">
                                         <ArrowUpRight className="size-5" />
                                     </span>
                                 </div>
@@ -207,14 +210,17 @@ export default function HaloThemeHomeSections({
             {/* 2. Academic Wings Grid */}
             {sections.programs.length > 0 ? (
                 <section>
-                    <div className="text-xs font-bold tracking-[0.18em] text-indigo-300 uppercase">
-                        {translateWebsiteText(
-                            language,
-                            'ACADEMIC ARCHITECTURE',
-                            'शैक्षणिक संरचना',
-                        )}
+                    <div className="flex items-center gap-3 text-xs font-bold tracking-[0.18em] text-[#c8ff29] uppercase">
+                        <span className="h-px w-5 bg-[#c8ff29]" />
+                        <span>
+                            {translateWebsiteText(
+                                language,
+                                'ACADEMIC ARCHITECTURE',
+                                'शैक्षणिक संरचना',
+                            )}
+                        </span>
                     </div>
-                    <h2 className="halo-display mt-2.5 text-3xl font-bold text-white sm:text-4xl">
+                    <h2 className="halo-display mt-3 text-3xl font-bold text-white sm:text-4xl">
                         {translateWebsiteText(
                             language,
                             'Structured tracks from foundation to board excellence',
@@ -232,10 +238,10 @@ export default function HaloThemeHomeSections({
                                     key={program.title_en}
                                     href={academicsHref}
                                     data-halo-cursor="view"
-                                    className="halo-glass-card group flex flex-col justify-between rounded-3xl p-6 transition hover:border-cyan-400/50"
+                                    className="halo-glass-card group flex flex-col justify-between rounded-3xl p-6 transition hover:border-[#c8ff29]/55"
                                 >
                                     <div className="flex items-center justify-between">
-                                        <span className="inline-flex size-10 items-center justify-center rounded-xl bg-indigo-500/20 text-cyan-300">
+                                        <span className="inline-flex size-10 items-center justify-center rounded-xl bg-[#c8ff29]/15 text-[#c8ff29]">
                                             <Icon className="size-5" />
                                         </span>
                                         <span className="text-xs font-bold tracking-[0.16em] text-slate-500">
@@ -246,7 +252,7 @@ export default function HaloThemeHomeSections({
                                         <h3 className="halo-display text-lg font-bold text-white">
                                             {programTitle(program, language)}
                                         </h3>
-                                        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-400">
+                                        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[#9ca3af]">
                                             {programDescription(
                                                 program,
                                                 language,
@@ -263,12 +269,15 @@ export default function HaloThemeHomeSections({
             {/* 3. Leadership & Highlights Split */}
             <section className="halo-glass-card grid items-center gap-10 rounded-[32px] p-6 sm:p-10 lg:grid-cols-2">
                 <div className="space-y-5">
-                    <div className="text-xs font-bold tracking-[0.18em] text-cyan-300 uppercase">
-                        {translateWebsiteText(
-                            language,
-                            'ATELIER LEADERSHIP',
-                            'विद्यालय नेतृत्व',
-                        )}
+                    <div className="flex items-center gap-3 text-xs font-bold tracking-[0.18em] text-[#c8ff29] uppercase">
+                        <span className="h-px w-5 bg-[#c8ff29]" />
+                        <span>
+                            {translateWebsiteText(
+                                language,
+                                'ATELIER LEADERSHIP',
+                                'विद्यालय नेतृत्व',
+                            )}
+                        </span>
                     </div>
                     <h2 className="halo-display text-3xl font-bold text-white sm:text-4xl">
                         {translateWebsiteText(
@@ -277,7 +286,7 @@ export default function HaloThemeHomeSections({
                             `${schoolPrincipal(school, language)} के नेतृत्व में`,
                         )}
                     </h2>
-                    <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
+                    <p className="text-sm leading-relaxed text-[#9ca3af] sm:text-base">
                         {schoolSlogan(school, language) ||
                             translateWebsiteText(
                                 language,
@@ -291,7 +300,7 @@ export default function HaloThemeHomeSections({
                                 key={item}
                                 className="flex items-center gap-3 text-sm text-slate-200"
                             >
-                                <span className="size-2 rounded-full bg-cyan-400" />
+                                <span className="size-2 rounded-full bg-[#c8ff29]" />
                                 <span>{item}</span>
                             </li>
                         ))}
@@ -300,7 +309,7 @@ export default function HaloThemeHomeSections({
                         <Link
                             href={aboutHref}
                             data-halo-magnetic=""
-                            className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-slate-950 hover:bg-cyan-300"
+                            className="inline-flex items-center gap-2 rounded-full bg-[#c8ff29] px-6 py-3 text-sm font-bold text-[#101114] hover:bg-[#d6ff59]"
                         >
                             <span>
                                 {translateWebsiteText(
@@ -353,7 +362,7 @@ export default function HaloThemeHomeSections({
                                     <span className="text-base font-semibold text-white">
                                         {item.q}
                                     </span>
-                                    <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-white/15 text-cyan-300">
+                                    <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-white/15 text-[#c8ff29]">
                                         {isOpen ? (
                                             <Minus className="size-4" />
                                         ) : (
@@ -362,7 +371,7 @@ export default function HaloThemeHomeSections({
                                     </span>
                                 </button>
                                 {isOpen ? (
-                                    <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                                    <p className="mt-3 text-sm leading-relaxed text-[#9ca3af]">
                                         {item.a}
                                     </p>
                                 ) : null}

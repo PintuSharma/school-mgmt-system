@@ -6,7 +6,6 @@ import {
     MapPin,
     Menu,
     Phone,
-    Sparkles,
     X,
 } from 'lucide-react';
 import * as React from 'react';
@@ -66,46 +65,45 @@ export default function HaloThemeShell({
     };
 
     return (
-        <div className="halo-theme halo-has-cursor flex min-h-screen flex-col">
+        <div className="halo-theme flex min-h-screen flex-col bg-[#101114] text-white">
             <Head title={`${title} · ${school.name}`} />
             <HaloCustomCursor />
 
-            {/* Glassmorphic Studio Header */}
+            {/* Studio Header */}
             <header
                 className={cn(
                     'sticky top-0 z-50 w-full transition-all duration-300',
                     scrolled
-                        ? 'border-b border-white/10 bg-[#0b0d14]/88 shadow-[0_12px_36px_-18px_rgba(0,0,0,0.8)] backdrop-blur-xl'
-                        : 'border-b border-white/5 bg-[#0b0d14]/75 backdrop-blur-md',
+                        ? 'border-b border-white/10 bg-[#101114]/92 backdrop-blur-xl'
+                        : 'bg-[#101114]/85 backdrop-blur-md',
                 )}
             >
-                <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-3.5 sm:px-6 lg:grid-cols-[auto_minmax(0,1fr)_auto]">
+                <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-4 sm:px-6 lg:grid-cols-[auto_minmax(0,1fr)_auto]">
                     <Link
                         href={page.nav[0]?.href ?? '/'}
-                        className="flex min-w-0 items-center gap-3"
+                        className="flex min-w-0 items-center gap-2.5"
                     >
                         {school.logo_url ? (
                             <img
                                 src={school.logo_url}
                                 alt={school.name}
-                                className="size-9 shrink-0 rounded-xl border border-white/15 bg-white/5 object-cover"
+                                className="size-8 shrink-0 rounded-lg border border-white/15 bg-white/5 object-cover"
                             />
                         ) : (
-                            <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-400 text-xs font-extrabold text-slate-950">
-                                {shortName.slice(0, 2).toUpperCase()}
+                            <span
+                                aria-hidden="true"
+                                className="inline-flex items-end gap-1"
+                            >
+                                <span className="h-5 w-2 rounded-xs bg-[#c8ff29]" />
+                                <span className="size-2 rounded-full bg-[#c8ff29]" />
                             </span>
                         )}
-                        <div className="min-w-0">
-                            <div className="halo-display truncate text-sm font-bold tracking-[0.06em] text-white uppercase">
-                                {shortName}
-                            </div>
-                            <div className="hidden truncate text-[11px] text-slate-400 sm:block">
-                                {school.board || school.name}
-                            </div>
-                        </div>
+                        <span className="halo-display truncate text-base font-bold tracking-tight text-white">
+                            {shortName}
+                        </span>
                     </Link>
 
-                    <div className="hidden min-w-0 justify-center overflow-x-auto [scrollbar-width:none] lg:flex [&::-webkit-scrollbar]:hidden">
+                    <div className="hidden min-w-0 justify-end overflow-x-auto [scrollbar-width:none] lg:flex [&::-webkit-scrollbar]:hidden">
                         <Navigation
                             page={page}
                             authenticated={authenticated}
@@ -145,7 +143,7 @@ export default function HaloThemeShell({
                 </div>
 
                 {mobileOpen ? (
-                    <div className="border-t border-white/10 bg-[#0b0d14] px-4 py-4 lg:hidden">
+                    <div className="border-t border-white/10 bg-[#101114] px-4 py-4 lg:hidden">
                         <Navigation
                             page={page}
                             authenticated={authenticated}
@@ -164,15 +162,11 @@ export default function HaloThemeShell({
                     heroContent
                 ) : !hidePageHero ? (
                     <section className="relative overflow-hidden border-b border-white/10 py-12 sm:py-16">
-                        <div
-                            aria-hidden="true"
-                            className="pointer-events-none absolute -top-24 right-0 size-96 rounded-full bg-indigo-500/20 blur-[120px]"
-                        />
                         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
                             <div className="space-y-5">
                                 {eyebrow ? (
-                                    <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-cyan-400/10 px-3 py-1 text-[11px] font-bold tracking-[0.16em] text-cyan-300 uppercase">
-                                        <Sparkles className="size-3.5" />
+                                    <div className="flex items-center gap-3 text-[11px] font-bold tracking-[0.18em] text-[#c8ff29] uppercase">
+                                        <span className="h-px w-5 bg-[#c8ff29]" />
                                         <span>{eyebrow}</span>
                                     </div>
                                 ) : null}
@@ -186,7 +180,7 @@ export default function HaloThemeShell({
                                     <Link
                                         href={admissionsHref}
                                         data-halo-magnetic=""
-                                        className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-500 to-cyan-400 px-6 py-3 text-sm font-bold text-slate-950 shadow-[0_12px_32px_-10px_rgba(34,211,238,0.55)]"
+                                        className="inline-flex items-center gap-2 rounded-full bg-[#c8ff29] px-6 py-3 text-sm font-bold text-[#101114]"
                                     >
                                         <span>
                                             {translateWebsiteText(
@@ -200,7 +194,7 @@ export default function HaloThemeShell({
                                     <Link
                                         href={contactHref}
                                         data-halo-magnetic=""
-                                        className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 py-3 text-sm font-semibold text-white hover:border-cyan-400/60"
+                                        className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-transparent px-6 py-3 text-sm font-semibold text-white hover:border-[#c8ff29]"
                                     >
                                         <span>
                                             {translateWebsiteText(
@@ -226,7 +220,7 @@ export default function HaloThemeShell({
                                         alt={title || school.name}
                                         className="h-full w-full object-cover"
                                     />
-                                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b0d14]/65 via-transparent to-transparent" />
+                                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#101114]/65 via-transparent to-transparent" />
                                 </div>
                             </div>
                         </div>
@@ -241,18 +235,20 @@ export default function HaloThemeShell({
             {/* Silk Ribbon CTA & Studio Footer */}
             <footer
                 id="contact"
-                className="relative mt-10 overflow-hidden border-t border-white/10 bg-[#07090f]"
+                className="relative mt-10 overflow-hidden border-t border-white/10 bg-[#0b0c0f]"
             >
-                {/* Silk Ribbon Band */}
                 <div className="halo-silk-ribbon border-b border-white/10 py-14 sm:py-16">
                     <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center">
                         <div className="max-w-2xl">
-                            <div className="text-xs font-bold tracking-[0.18em] text-cyan-300 uppercase">
-                                {translateWebsiteText(
-                                    language,
-                                    'ADMISSIONS & CAMPUS STUDIO',
-                                    'प्रवेश एवं परिसर संवाद',
-                                )}
+                            <div className="flex items-center gap-3 text-xs font-bold tracking-[0.18em] text-[#c8ff29] uppercase">
+                                <span className="h-px w-5 bg-[#c8ff29]" />
+                                <span>
+                                    {translateWebsiteText(
+                                        language,
+                                        'ADMISSIONS & CAMPUS STUDIO',
+                                        'प्रवेश एवं परिसर संवाद',
+                                    )}
+                                </span>
                             </div>
                             <h2 className="halo-display mt-3 text-3xl font-bold text-white sm:text-4xl">
                                 {translateWebsiteText(
@@ -274,7 +270,7 @@ export default function HaloThemeShell({
                             <Link
                                 href={contactHref}
                                 data-halo-magnetic=""
-                                className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-slate-950 transition hover:bg-cyan-300"
+                                className="inline-flex items-center gap-2 rounded-full bg-[#c8ff29] px-6 py-3 text-sm font-bold text-[#101114] transition hover:bg-[#d6ff59]"
                             >
                                 <span>
                                     {translateWebsiteText(
@@ -288,7 +284,7 @@ export default function HaloThemeShell({
                             <Link
                                 href={academicsHref}
                                 data-halo-magnetic=""
-                                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#0b0d14]/60 px-6 py-3 text-sm font-semibold text-white hover:border-cyan-400"
+                                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#101114]/70 px-6 py-3 text-sm font-semibold text-white hover:border-[#c8ff29]"
                             >
                                 <span>
                                     {translateWebsiteText(
@@ -302,31 +298,30 @@ export default function HaloThemeShell({
                     </div>
                 </div>
 
-                {/* Lower Studio Bar */}
                 <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
                     <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
                         <div className="flex flex-wrap items-center gap-5 text-xs text-slate-400">
                             {school.phone ? (
                                 <a
                                     href={`tel:${school.phone}`}
-                                    className="inline-flex items-center gap-1.5 hover:text-cyan-300"
+                                    className="inline-flex items-center gap-1.5 hover:text-[#c8ff29]"
                                 >
-                                    <Phone className="size-3.5 text-cyan-400" />
+                                    <Phone className="size-3.5 text-[#c8ff29]" />
                                     {school.phone}
                                 </a>
                             ) : null}
                             {school.email ? (
                                 <a
                                     href={`mailto:${school.email}`}
-                                    className="inline-flex items-center gap-1.5 hover:text-cyan-300"
+                                    className="inline-flex items-center gap-1.5 hover:text-[#c8ff29]"
                                 >
-                                    <Mail className="size-3.5 text-cyan-400" />
+                                    <Mail className="size-3.5 text-[#c8ff29]" />
                                     {school.email}
                                 </a>
                             ) : null}
                             {locationText ? (
                                 <span className="inline-flex items-center gap-1.5">
-                                    <MapPin className="size-3.5 text-indigo-400" />
+                                    <MapPin className="size-3.5 text-[#c8ff29]" />
                                     {locationText}
                                 </span>
                             ) : null}
@@ -337,7 +332,7 @@ export default function HaloThemeShell({
                                 <Link
                                     key={item.key}
                                     href={item.href}
-                                    className="transition-colors hover:text-cyan-300"
+                                    className="transition-colors hover:text-[#c8ff29]"
                                 >
                                     {translateWebsiteNavLabel(
                                         language,
@@ -362,14 +357,13 @@ export default function HaloThemeShell({
                 </div>
             </footer>
 
-            {/* Floating Back-to-Top */}
             {scrolled ? (
                 <button
                     type="button"
                     onClick={scrollToTop}
                     data-halo-magnetic=""
                     aria-label="Back to top"
-                    className="fixed right-5 bottom-5 z-40 inline-flex size-11 items-center justify-center rounded-full border border-white/20 bg-[#121624]/90 text-white shadow-xl backdrop-blur"
+                    className="fixed right-5 bottom-5 z-40 inline-flex size-11 items-center justify-center rounded-full border border-white/20 bg-[#16181d]/95 text-[#c8ff29] shadow-xl backdrop-blur"
                 >
                     <ArrowUp className="size-4" />
                 </button>

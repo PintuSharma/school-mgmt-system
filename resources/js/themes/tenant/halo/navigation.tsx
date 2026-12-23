@@ -25,7 +25,7 @@ export default function HaloThemeNavigation({
             className={cn(
                 isMobile
                     ? 'flex flex-col gap-1'
-                    : 'flex items-center justify-center gap-4 xl:gap-6',
+                    : 'flex items-center justify-center gap-5 xl:gap-7',
             )}
         >
             {page.nav.map((item) => {
@@ -39,14 +39,14 @@ export default function HaloThemeNavigation({
                             'whitespace-nowrap transition-colors duration-200',
                             isMobile
                                 ? 'flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium'
-                                : 'rounded-full px-3 py-1.5 text-[13px] font-medium',
+                                : 'text-[13px] font-medium',
                             isActive
                                 ? isMobile
-                                    ? 'bg-indigo-500 text-white'
-                                    : 'bg-white/12 font-semibold text-[#22d3ee]'
+                                    ? 'bg-[#c8ff29] font-bold text-[#101114]'
+                                    : 'font-semibold text-[#c8ff29]'
                                 : isMobile
                                   ? 'text-slate-200 hover:bg-white/8'
-                                  : 'text-slate-300 hover:bg-white/6 hover:text-white',
+                                  : 'text-slate-300 hover:text-white',
                         )}
                     >
                         <span>
@@ -68,45 +68,26 @@ export default function HaloThemeNavigation({
                     : '',
             )}
         >
-            <div
-                className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 p-1 text-xs font-semibold"
-                role="group"
-                aria-label="Language switcher"
-            >
-                <button
-                    type="button"
-                    onClick={() => setLanguage('en')}
-                    className={cn(
-                        'rounded-full px-2.5 py-1 transition-colors',
-                        language === 'en'
-                            ? 'bg-white text-slate-950'
-                            : 'text-slate-300 hover:text-white',
-                    )}
-                >
-                    EN
-                </button>
-                <button
-                    type="button"
-                    onClick={() => setLanguage('hi')}
-                    className={cn(
-                        'rounded-full px-2.5 py-1 transition-colors',
-                        language === 'hi'
-                            ? 'bg-white text-slate-950'
-                            : 'text-slate-300 hover:text-white',
-                    )}
-                >
-                    हिंदी
-                </button>
-            </div>
-
             <Link
                 href={portalHref}
                 data-halo-magnetic=""
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-500 to-cyan-400 px-4 py-2 text-xs font-bold text-slate-950 shadow-[0_10px_28px_-8px_rgba(34,211,238,0.55)] transition-transform duration-200 sm:text-sm"
+                className="inline-flex items-center gap-2 rounded-full bg-[#c8ff29] px-5 py-2.5 text-xs font-bold text-[#101114] shadow-[0_10px_28px_-8px_rgba(200,255,41,0.55)] transition-transform duration-200 hover:bg-[#d6ff59] sm:text-sm"
             >
                 <span>{portalText}</span>
                 <ArrowRight className="size-3.5" />
             </Link>
+
+            <button
+                type="button"
+                onClick={() => setLanguage(language === 'en' ? 'hi' : 'en')}
+                className="inline-flex size-10 items-center justify-center rounded-full border border-white/18 bg-[#16181d] text-xs font-bold text-white transition-colors hover:border-[#c8ff29] hover:text-[#c8ff29]"
+                aria-label="Toggle language"
+                title={
+                    language === 'en' ? 'Switch to Hindi' : 'Switch to English'
+                }
+            >
+                {language === 'en' ? 'हिं' : 'EN'}
+            </button>
         </div>
     );
 

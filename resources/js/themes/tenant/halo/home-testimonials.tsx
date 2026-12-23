@@ -67,14 +67,17 @@ export default function HaloThemeTestimonials({
             <div className="halo-glass-card rounded-[32px] p-8 sm:p-12">
                 <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
                     <div>
-                        <div className="text-xs font-bold tracking-[0.18em] text-cyan-300 uppercase">
-                            {translateWebsiteText(
-                                language,
-                                'COMMUNITY VOICES',
-                                'समुदाय के विचार',
-                            )}
+                        <div className="flex items-center gap-3 text-xs font-bold tracking-[0.18em] text-[#c8ff29] uppercase">
+                            <span className="h-px w-5 bg-[#c8ff29]" />
+                            <span>
+                                {translateWebsiteText(
+                                    language,
+                                    'COMMUNITY VOICES',
+                                    'समुदाय के विचार',
+                                )}
+                            </span>
                         </div>
-                        <h2 className="halo-display mt-2 text-2xl font-bold text-white sm:text-3xl">
+                        <h2 className="halo-display mt-3 text-2xl font-bold text-white sm:text-3xl">
                             {translateWebsiteText(
                                 language,
                                 `Voices from ${school.name}`,
@@ -95,7 +98,7 @@ export default function HaloThemeTestimonials({
                                     )
                                 }
                                 aria-label="Previous testimonial"
-                                className="inline-flex size-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white hover:border-cyan-400"
+                                className="inline-flex size-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white hover:border-[#c8ff29] hover:text-[#c8ff29]"
                             >
                                 <ArrowLeft className="size-4" />
                             </button>
@@ -107,7 +110,7 @@ export default function HaloThemeTestimonials({
                                     )
                                 }
                                 aria-label="Next testimonial"
-                                className="inline-flex size-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white hover:border-cyan-400"
+                                className="inline-flex size-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white hover:border-[#c8ff29] hover:text-[#c8ff29]"
                             >
                                 <ArrowRight className="size-4" />
                             </button>
@@ -117,7 +120,7 @@ export default function HaloThemeTestimonials({
 
                 {current ? (
                     <div className="mt-8 border-t border-white/10 pt-8">
-                        <Quote className="size-7 text-cyan-400" />
+                        <Quote className="size-7 text-[#c8ff29]" />
                         <p className="mt-4 max-w-3xl text-lg leading-relaxed text-slate-100 sm:text-2xl">
                             “{current.quote}”
                         </p>
@@ -129,7 +132,7 @@ export default function HaloThemeTestimonials({
                                     className="size-11 rounded-full object-cover"
                                 />
                             ) : (
-                                <span className="inline-flex size-11 items-center justify-center rounded-full bg-indigo-500/25 text-xs font-bold text-cyan-300">
+                                <span className="inline-flex size-11 items-center justify-center rounded-full bg-[#c8ff29]/15 text-xs font-bold text-[#c8ff29]">
                                     {current.initials}
                                 </span>
                             )}
@@ -137,7 +140,7 @@ export default function HaloThemeTestimonials({
                                 <div className="text-sm font-bold text-white">
                                     {current.name}
                                 </div>
-                                <div className="text-xs text-slate-400">
+                                <div className="text-xs text-[#9ca3af]">
                                     {current.role}
                                 </div>
                             </div>

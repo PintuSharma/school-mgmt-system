@@ -1,13 +1,12 @@
-/* Halo Atelier 3D Tenant Theme Styles */
+/* Halo Atelier 3D Tenant Theme Styles (Deep Charcoal + Acid Lime) */
 .halo-theme {
-    --halo-bg: #0b0d14;
-    --halo-surface: #121624;
-    --halo-surface-elevated: #181d30;
+    --halo-bg: #101114;
+    --halo-surface: #16181d;
+    --halo-surface-elevated: #1d1f26;
     --halo-border: rgba(255, 255, 255, 0.1);
-    --halo-ink: #f8fafc;
-    --halo-muted: #94a3b8;
-    --halo-primary: #6366f1;
-    --halo-cyan: #22d3ee;
+    --halo-ink: #ffffff;
+    --halo-muted: #9ca3af;
+    --halo-lime: #c8ff29;
     background-color: var(--halo-bg);
     color: var(--halo-ink);
     font-family:
@@ -21,16 +20,16 @@
 .halo-display {
     font-family:
         'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
-    letter-spacing: -0.035em;
-    line-height: 1.02;
+    letter-spacing: -0.04em;
+    line-height: 0.98;
 }
 
-/* Custom Mouse Cursor (Mouse-Only Fine Pointer) */
+/* Only hide native cursor once custom cursor has received mouse coordinates */
 @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .halo-theme.halo-has-cursor,
-    .halo-theme.halo-has-cursor a,
-    .halo-theme.halo-has-cursor button {
-        cursor: none;
+    body.halo-cursor-active .halo-theme,
+    body.halo-cursor-active .halo-theme a,
+    body.halo-cursor-active .halo-theme button {
+        cursor: none !important;
     }
 }
 
@@ -39,18 +38,17 @@
     top: 0;
     left: 0;
     z-index: 9999;
-    width: 8px;
-    height: 8px;
-    margin-left: -4px;
-    margin-top: -4px;
+    width: 10px;
+    height: 10px;
+    margin-left: -5px;
+    margin-top: -5px;
     border-radius: 9999px;
-    background-color: #22d3ee;
-    box-shadow: 0 0 14px rgba(34, 211, 238, 0.85);
+    background-color: rgba(200, 255, 41, 0.45);
     pointer-events: none;
     will-change: transform, opacity;
     transition:
-        opacity 0.2s ease,
-        transform 0.15s ease;
+        opacity 0.18s ease,
+        transform 0.08s ease;
 }
 
 .halo-cursor-ring {
@@ -58,18 +56,13 @@
     top: 0;
     left: 0;
     z-index: 9998;
-    width: 38px;
-    height: 38px;
-    margin-left: -19px;
-    margin-top: -19px;
+    width: 44px;
+    height: 44px;
+    margin-left: -22px;
+    margin-top: -22px;
     border-radius: 9999px;
-    border: 1.5px solid rgba(248, 250, 252, 0.55);
-    background: radial-gradient(
-        circle,
-        rgba(99, 102, 241, 0.12) 0%,
-        transparent 70%
-    );
-    backdrop-filter: blur(2px);
+    border: 1.5px solid rgba(200, 255, 41, 0.38);
+    background: transparent;
     pointer-events: none;
     display: flex;
     align-items: center;
@@ -77,31 +70,31 @@
     will-change:
         transform, width, height, margin, border-color, background-color;
     transition:
-        width 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-        height 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-        margin 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-        border-color 0.25s ease,
-        background-color 0.25s ease,
-        opacity 0.2s ease;
+        width 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+        height 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+        margin 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.2s ease,
+        background-color 0.2s ease,
+        opacity 0.18s ease;
 }
 
 .halo-cursor-ring[data-state='pointer'] {
-    width: 58px;
-    height: 58px;
-    margin-left: -29px;
-    margin-top: -29px;
-    border-color: rgba(34, 211, 238, 0.85);
-    background-color: rgba(99, 102, 241, 0.16);
+    width: 60px;
+    height: 60px;
+    margin-left: -30px;
+    margin-top: -30px;
+    border-color: #c8ff29;
+    background-color: rgba(200, 255, 41, 0.14);
 }
 
 .halo-cursor-ring[data-state='view'] {
-    width: 78px;
-    height: 78px;
-    margin-left: -39px;
-    margin-top: -39px;
-    border-color: rgba(34, 211, 238, 0.9);
-    background-color: rgba(11, 13, 20, 0.85);
-    box-shadow: 0 12px 30px -10px rgba(34, 211, 238, 0.45);
+    width: 80px;
+    height: 80px;
+    margin-left: -40px;
+    margin-top: -40px;
+    border-color: #c8ff29;
+    background-color: rgba(16, 17, 20, 0.88);
+    box-shadow: 0 12px 32px -10px rgba(200, 255, 41, 0.45);
 }
 
 .halo-cursor-ring[data-pressed='true'] {
@@ -109,15 +102,15 @@
     height: 30px;
     margin-left: -15px;
     margin-top: -15px;
-    border-color: #22d3ee;
+    border-color: #ffffff;
 }
 
 .halo-cursor-label {
     font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
+    font-weight: 800;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #f8fafc;
+    color: #c8ff29;
     opacity: 0;
     transform: scale(0.8);
     transition:
@@ -130,16 +123,16 @@
     transform: scale(1);
 }
 
-/* 3D Glass Card & Silk Ribbon */
+/* Studio Glass Card & Silk Ribbon */
 .halo-glass-card {
     background: linear-gradient(
         145deg,
-        rgba(24, 29, 48, 0.82),
-        rgba(12, 15, 25, 0.92)
+        rgba(25, 27, 34, 0.88),
+        rgba(16, 17, 20, 0.96)
     );
     border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 24px 56px -28px rgba(0, 0, 0, 0.75);
-    backdrop-filter: blur(16px);
+    box-shadow: 0 24px 56px -28px rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(14px);
 }
 
 @keyframes haloRibbonFlow {
@@ -157,10 +150,10 @@
 .halo-silk-ribbon {
     background: linear-gradient(
         120deg,
-        rgba(99, 102, 241, 0.28),
-        rgba(34, 211, 238, 0.2),
-        rgba(168, 85, 247, 0.26),
-        rgba(99, 102, 241, 0.28)
+        rgba(200, 255, 41, 0.16),
+        rgba(163, 230, 53, 0.08),
+        rgba(255, 255, 255, 0.05),
+        rgba(200, 255, 41, 0.16)
     );
     background-size: 240% 240%;
     animation: haloRibbonFlow 10s ease infinite;

@@ -17,11 +17,11 @@ export default function HaloCustomCursor() {
 
         setEnabled(true);
 
-        let mouseX = -100;
-        let mouseY = -100;
-        let ringX = -100;
-        let ringY = -100;
-        let visible = false;
+        let mouseX = window.innerWidth / 2;
+        let mouseY = window.innerHeight / 2;
+        let ringX = mouseX;
+        let ringY = mouseY;
+        let hasMoved = false;
         let rafId = 0;
         let activeMagneticEl: HTMLElement | null = null;
 
@@ -48,7 +48,13 @@ export default function HaloCustomCursor() {
         const onMouseMove = (event: MouseEvent) => {
             mouseX = event.clientX;
             mouseY = event.clientY;
-            visible = true;
+
+            if (!hasMoved) {
+                hasMoved = true;
+                ringX = mouseX;
+                ringY = mouseY;
+                document.body.classList.add('halo-cursor-active');
+            }
 
             if (dotRef.current) {
                 dotRef.current.style.opacity = '1';
@@ -61,7 +67,6 @@ export default function HaloCustomCursor() {
 
             updateState(event.target);
 
-            // Magnetic pull on [data-halo-magnetic] elements
             if (event.target instanceof Element) {
                 const magnetic = event.target.closest<HTMLElement>(
                     '[data-halo-magnetic]',
@@ -74,9 +79,9 @@ export default function HaloCustomCursor() {
                 if (magnetic) {
                     const rect = magnetic.getBoundingClientRect();
                     const offsetX =
-                        (event.clientX - (rect.left + rect.width / 2)) * 0.22;
+                        (event.clientX - (rect.left + rect.width / 2)) * 0.2;
                     const offsetY =
-                        (event.clientY - (rect.top + rect.height / 2)) * 0.22;
+                        (event.clientY - (rect.top + rect.height / 2)) * 0.2;
 
                     magnetic.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0)`;
                     activeMagneticEl = magnetic;
@@ -99,7 +104,8 @@ export default function HaloCustomCursor() {
         };
 
         const onMouseLeave = () => {
-            visible = false;
+            document.body.classList.remove('halo-cursor-active');
+            hasMoved = false;
 
             if (dotRef.current) {
                 dotRef.current.style.opacity = '0';
@@ -116,9 +122,9 @@ export default function HaloCustomCursor() {
         };
 
         const tick = () => {
-            if (visible && ringRef.current) {
-                ringX += (mouseX - ringX) * 0.16;
-                ringY += (mouseY - ringY) * 0.16;
+            if (hasMoved && ringRef.current) {
+                ringX += (mouseX - ringX) * 0.18;
+                ringY += (mouseY - ringY) * 0.18;
                 ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
             }
 
@@ -132,6 +138,7 @@ export default function HaloCustomCursor() {
         rafId = window.requestAnimationFrame(tick);
 
         return () => {
+            document.body.classList.remove('halo-cursor-active');
             window.cancelAnimationFrame(rafId);
             window.removeEventListener('mousemove', onMouseMove);
             window.removeEventListener('mousedown', onMouseDown);
@@ -153,14 +160,16 @@ export default function HaloCustomCursor() {
             <div
                 ref={dotRef}
                 aria-hidden="true"
-                className="halo-cursor-dot opacity-0"
+                className="halo-cursor-dot"
+                style={{ opacity: 0 }}
             />
             <div
                 ref={ringRef}
                 aria-hidden="true"
                 data-state="idle"
                 data-pressed="false"
-                className="halo-cursor-ring opacity-0"
+                className="halo-cursor-ring"
+                style={{ opacity: 0 }}
             >
                 <span className="halo-cursor-label">View</span>
             </div>
