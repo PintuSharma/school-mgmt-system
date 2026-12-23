@@ -9,6 +9,8 @@
     --sr-border: #ebd5be;
     --sr-ease: cubic-bezier(0.22, 1, 0.36, 1);
     font-family: 'DM Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
 }
 
 .theme-sunrise a {
@@ -179,21 +181,38 @@
     transform: scaleX(1);
 }
 
+.theme-sunrise .sunrise-3d-card,
 .theme-sunrise .school-home-stat-card,
 .theme-sunrise .school-home-program-card,
 .theme-sunrise .school-home-profile-card,
 .theme-sunrise .school-home-feature-card {
+    position: relative;
+    border-color: #e6cbb0;
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.95) inset,
+        0 7px 0 -3px #f4e1cb,
+        0 7px 0 -2px #e6cbb0,
+        0 20px 40px -22px rgba(67, 20, 7, 0.24);
     transition:
-        transform 260ms var(--sr-ease),
+        transform 280ms var(--sr-ease),
         border-color 220ms ease,
-        box-shadow 260ms var(--sr-ease);
+        box-shadow 280ms var(--sr-ease);
 }
 
-.theme-sunrise .school-home-stat-card:hover,
-.theme-sunrise .school-home-program-card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(154, 52, 18, 0.35);
-    box-shadow: 0 22px 46px -26px rgba(154, 52, 18, 0.35);
+@media (min-width: 768px) {
+    .theme-sunrise .sunrise-3d-card:hover,
+    .theme-sunrise .school-home-stat-card:hover,
+    .theme-sunrise .school-home-program-card:hover,
+    .theme-sunrise .school-home-feature-card:hover {
+        transform: perspective(900px) translateY(-6px) rotateX(2deg)
+            rotateY(-1.5deg);
+        border-color: rgba(154, 52, 18, 0.42);
+        box-shadow:
+            0 1px 0 rgba(255, 255, 255, 0.95) inset,
+            0 11px 0 -4px #f4e1cb,
+            0 11px 0 -3px rgba(154, 52, 18, 0.35),
+            0 30px 56px -24px rgba(154, 52, 18, 0.38);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -205,6 +224,13 @@
     .sunrise-pencil-sketch,
     .sunrise-scroll-cue {
         animation: none !important;
+        transform: none !important;
+    }
+
+    .theme-sunrise .sunrise-3d-card:hover,
+    .theme-sunrise .school-home-stat-card:hover,
+    .theme-sunrise .school-home-program-card:hover,
+    .theme-sunrise .school-home-feature-card:hover {
         transform: none !important;
     }
 }

@@ -1,11 +1,12 @@
-import manifest from './theme.json';
-import Shell from './shell';
-import Navigation from './navigation';
+import type { TenantThemeManifest, TenantThemeModule } from '../types';
 import HomeHero from './home-hero';
+import HomeTestimonials from './home-testimonials';
+import Navigation from './navigation';
 import PreviewCard from './preview';
+import Shell from './shell';
+import manifest from './theme.json';
 import './assets/css/custom.css';
 import './assets/js/custom.js';
-import type { TenantThemeManifest, TenantThemeModule } from '../types';
 
 const themeManifest = manifest as TenantThemeManifest;
 
@@ -15,6 +16,7 @@ const theme: TenantThemeModule = {
     Navigation,
     HomeHero,
     PreviewCard,
+    HomeTestimonials,
 };
 
 export default theme;

@@ -204,33 +204,33 @@ export default function SunriseThemeHomeHero({
                         key={`copy-${activeSlide.id}`}
                         className="sunrise-fade-up min-w-0"
                     >
-                        <div className="inline-flex max-w-full items-center gap-2.5 rounded-full border border-[#fcd34d]/30 bg-white/10 px-4 py-1.5 text-[11px] font-semibold tracking-[0.14em] text-[#ffedd5] uppercase shadow-sm backdrop-blur-md sm:text-xs">
+                        <div className="inline-flex max-w-full items-center gap-2.5 rounded-full border border-[#fcd34d]/35 bg-white/12 px-4 py-2 text-xs font-bold tracking-[0.12em] text-[#ffedd5] uppercase shadow-sm backdrop-blur-md sm:text-[13px]">
                             <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#f59e0b] to-[#ea580c] text-white">
-                                <Sparkles className="size-3" />
+                                <Sparkles className="size-3.5" />
                             </span>
                             <span className="truncate">
                                 {slideBadge || schoolName}
                             </span>
                         </div>
 
-                        <h1 className="mt-5 font-serif text-[2.2rem] leading-[1.06] font-bold tracking-tight text-white drop-shadow-sm sm:text-5xl lg:text-[3.9rem]">
+                        <h1 className="mt-5 font-serif text-[2.25rem] leading-[1.08] font-bold tracking-tight text-white drop-shadow-sm sm:text-5xl lg:text-[4rem]">
                             {slideTitle || schoolName}
                         </h1>
 
                         {renderAsList ? (
-                            <ul className="mt-5 max-w-2xl space-y-2.5 text-[15px] leading-relaxed text-[#ffedd5]/95 sm:text-base">
+                            <ul className="mt-5 max-w-2xl space-y-2.5 text-base leading-relaxed text-[#ffedd5] sm:text-lg">
                                 {bulletItems.map((item, index) => (
                                     <li
                                         key={`${item}-${index}`}
                                         className="flex items-start gap-2.5"
                                     >
-                                        <span className="mt-2 size-2 shrink-0 rounded-full bg-[#f59e0b]" />
+                                        <span className="mt-2.5 size-2 shrink-0 rounded-full bg-[#f59e0b]" />
                                         <span>{item}</span>
                                     </li>
                                 ))}
                             </ul>
                         ) : (
-                            <p className="mt-5 max-w-xl text-[15.5px] leading-relaxed text-[#ffedd5]/90 sm:text-lg sm:leading-8">
+                            <p className="mt-5 max-w-xl text-base leading-relaxed text-[#ffedd5] sm:text-xl sm:leading-8">
                                 {slideDescription ||
                                     translateWebsiteText(
                                         language,
@@ -245,7 +245,7 @@ export default function SunriseThemeHomeHero({
                             <Button
                                 asChild
                                 size="lg"
-                                className="h-12 w-full rounded-full border-0 bg-gradient-to-r from-[#f59e0b] to-[#ea580c] px-8 text-xs font-bold tracking-[0.12em] text-white uppercase shadow-[0_18px_38px_-12px_rgba(245,158,11,0.65)] transition hover:-translate-y-0.5 hover:brightness-110 sm:w-auto"
+                                className="h-12 w-full rounded-full border-0 bg-gradient-to-r from-[#f59e0b] to-[#ea580c] px-8 text-[13px] font-bold tracking-[0.1em] text-white uppercase shadow-[0_18px_38px_-12px_rgba(245,158,11,0.65)] transition hover:-translate-y-0.5 hover:brightness-110 sm:w-auto"
                             >
                                 <Link
                                     href={
@@ -271,7 +271,7 @@ export default function SunriseThemeHomeHero({
                                 asChild
                                 variant="outline"
                                 size="lg"
-                                className="h-12 w-full rounded-full border-white/35 bg-white/10 px-8 text-xs font-semibold tracking-[0.12em] text-white uppercase backdrop-blur-md transition hover:bg-white hover:text-[#2c0f06] sm:w-auto"
+                                className="h-12 w-full rounded-full border-white/40 bg-white/12 px-8 text-[13px] font-bold tracking-[0.1em] text-white uppercase backdrop-blur-md transition hover:bg-white hover:text-[#2c0f06] sm:w-auto"
                             >
                                 <Link
                                     href={
@@ -291,17 +291,17 @@ export default function SunriseThemeHomeHero({
 
                         {/* School Stationery & Slide Controls Bar */}
                         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-5">
-                            <div className="flex flex-wrap items-center gap-2 text-[11.5px] font-medium text-[#fed7aa]">
-                                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3 py-1 backdrop-blur-sm">
-                                    <Pencil className="size-3 text-[#f59e0b]" />
+                            <div className="flex flex-wrap items-center gap-2 text-[13px] font-semibold text-[#fed7aa]">
+                                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/18 bg-white/[0.1] px-3.5 py-1.5 backdrop-blur-sm">
+                                    <Pencil className="size-3.5 text-[#f59e0b]" />
                                     {translateWebsiteText(
                                         language,
                                         'Academics',
                                         'शैक्षणिक',
                                     )}
                                 </span>
-                                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3 py-1 backdrop-blur-sm">
-                                    <NotebookPen className="size-3 text-[#fcd34d]" />
+                                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/18 bg-white/[0.1] px-3.5 py-1.5 backdrop-blur-sm">
+                                    <NotebookPen className="size-3.5 text-[#fcd34d]" />
                                     {translateWebsiteText(
                                         language,
                                         'Admissions',
@@ -309,7 +309,7 @@ export default function SunriseThemeHomeHero({
                                     )}
                                 </span>
                                 {visibleSlides.length > 1 ? (
-                                    <span className="px-2 font-semibold text-white/85 tabular-nums">
+                                    <span className="px-2 font-bold text-white tabular-nums">
                                         {String(activeIndex + 1).padStart(
                                             2,
                                             '0',

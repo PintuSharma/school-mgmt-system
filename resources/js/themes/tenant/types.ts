@@ -78,4 +78,5 @@ export type TenantThemeModule = {
     HomeHero: React.ComponentType<TenantThemeHomeHeroProps>;
     PreviewCard: React.ComponentType<TenantThemePreviewProps>;
     HomeSections?: React.ComponentType<TenantThemeHomeSectionsProps>;
+    HomeTestimonials?: React.ComponentType<TenantThemeHomeSectionsProps>;
 };

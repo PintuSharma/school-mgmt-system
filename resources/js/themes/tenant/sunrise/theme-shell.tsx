@@ -39,6 +39,13 @@ import {
 } from '@/components/school/website-localized';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import {
+    Sheet,
+    SheetContent,
+    SheetDescription,
+    SheetHeader,
+    SheetTitle,
+} from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import type {
     TenantThemeLayoutProps,
@@ -289,29 +296,57 @@ export default function ThemeShell({
 
                         <button
                             type="button"
+                            aria-label="Open navigation sidebar"
                             className={cn(
                                 'rounded-lg border border-black/10 p-2 hover:bg-slate-50 lg:hidden',
                                 config?.mobileMenuButtonClassName,
                             )}
-                            onClick={() => setMenuOpen((value) => !value)}
+                            onClick={() => setMenuOpen(true)}
                         >
                             <Menu className="size-5" />
                         </button>
                     </div>
-
-                    {menuOpen && (
-                        <Navigation
-                            page={page}
-                            authenticated={authenticated}
-                            links={links}
-                            school={school}
-                            language={language}
-                            setLanguage={setLanguage}
-                            mobile
-                        />
-                    )}
                 </div>
             </header>
+
+            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+                <SheetContent
+                    side="right"
+                    className="flex w-[86vw] max-w-sm flex-col gap-0 overflow-y-auto border-l border-[#ebd5be] bg-[#fffdf9] p-0 text-[#2c0f06]"
+                >
+                    <SheetHeader className="border-b border-[#ebd5be] bg-[#fff5e8] px-5 py-4 text-left">
+                        <SheetTitle className="flex items-center gap-3 text-[#2c0f06]">
+                            <span
+                                className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl text-white shadow-sm"
+                                style={
+                                    config?.brandMarkStyle ?? {
+                                        background: `linear-gradient(135deg, ${school.theme.primary}, ${school.theme.secondary})`,
+                                    }
+                                }
+                            >
+                                <GraduationCap className="size-5" />
+                            </span>
+                            <span className="font-serif text-base font-bold">
+                                {schoolShortName(school, language)}
+                            </span>
+                        </SheetTitle>
+                        <SheetDescription className="text-[13px] text-[#7c2d12]">
+                            {schoolBoard(school, language) ||
+                                'School Campus Portal'}
+                        </SheetDescription>
+                    </SheetHeader>
+
+                    <Navigation
+                        page={page}
+                        authenticated={authenticated}
+                        links={links}
+                        school={school}
+                        language={language}
+                        setLanguage={setLanguage}
+                        mobile
+                    />
+                </SheetContent>
+            </Sheet>
 
             <main className="m-0 p-0">
                 {heroContent ? (
@@ -351,7 +386,7 @@ export default function ThemeShell({
                                             <Card
                                                 key={item.label_en}
                                                 className={cn(
-                                                    'school-home-stat-card rounded-[28px] border-white/70 bg-white/90 px-4 py-4 shadow-sm motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 sm:px-5 sm:py-5',
+                                                    'school-home-stat-card sunrise-3d-card rounded-[22px] border-[#ebd5be] bg-white px-4 py-4 shadow-sm motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 sm:px-5 sm:py-5',
                                                     config?.statCardClassName,
                                                 )}
                                                 style={
@@ -368,7 +403,7 @@ export default function ThemeShell({
                                             >
                                                 <div
                                                     className={cn(
-                                                        'text-xs tracking-[0.2em] text-slate-500 uppercase',
+                                                        'text-[13px] font-bold tracking-[0.12em] text-[#9a3412] uppercase',
                                                         paragraphClassName,
                                                         config?.statLabelClassName,
                                                     )}
@@ -377,7 +412,7 @@ export default function ThemeShell({
                                                 </div>
                                                 <div
                                                     className={cn(
-                                                        'mt-2 text-2xl font-semibold sm:text-3xl',
+                                                        'mt-2 text-3xl font-bold text-[#2c0f06] sm:text-4xl',
                                                         headingClassName,
                                                         config?.statValueClassName,
                                                     )}
@@ -1113,7 +1148,7 @@ export default function ThemeShell({
                                 </div>
                                 <p
                                     className={cn(
-                                        'mt-3.5 max-w-md text-[13.5px] leading-relaxed text-[#fed7aa]/80',
+                                        'mt-3.5 max-w-md text-[15px] leading-relaxed text-[#ffedd5]/90',
                                         config?.footerMetaClassName,
                                     )}
                                 >
@@ -1124,7 +1159,7 @@ export default function ThemeShell({
                                         {footerPills.map((pill) => (
                                             <span
                                                 key={pill}
-                                                className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-[11px] font-semibold tracking-[0.06em] text-[#fde68a]"
+                                                className="rounded-full border border-white/15 bg-white/[0.08] px-3 py-1 text-xs font-semibold tracking-[0.05em] text-[#fde68a]"
                                             >
                                                 {pill}
                                             </span>
@@ -1134,17 +1169,17 @@ export default function ThemeShell({
                             </div>
 
                             <div>
-                                <div className="text-[11px] font-bold tracking-[0.18em] text-[#fcd34d] uppercase">
+                                <div className="text-xs font-bold tracking-[0.16em] text-[#fcd34d] uppercase">
                                     {translateWebsiteNavLabel(language, 'Home')}{' '}
                                     &amp; Links
                                 </div>
-                                <div className="mt-3.5 grid grid-cols-2 gap-x-6 gap-y-2.5 text-xs font-semibold">
+                                <div className="mt-3.5 grid grid-cols-2 gap-x-6 gap-y-2.5 text-[14px] font-semibold">
                                     {page.nav.map((item) => (
                                         <Link
                                             key={item.key}
                                             href={item.href}
                                             className={cn(
-                                                'text-[#fed7aa]/85 transition hover:text-white',
+                                                'text-[#ffedd5]/90 transition hover:text-white',
                                                 config?.footerLinkClassName,
                                             )}
                                         >
@@ -1164,14 +1199,14 @@ export default function ThemeShell({
                                     return (
                                         <div
                                             key={item.label}
-                                            className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.05] px-3.5 py-2.5"
+                                            className="flex items-start gap-3 rounded-xl border border-white/12 bg-white/[0.06] px-3.5 py-3"
                                         >
                                             <Icon className="mt-0.5 size-4 shrink-0 text-[#f59e0b]" />
                                             <div className="min-w-0">
-                                                <div className="text-[10px] font-bold tracking-[0.14em] text-[#fcd34d] uppercase">
+                                                <div className="text-[11px] font-bold tracking-[0.12em] text-[#fcd34d] uppercase">
                                                     {item.label}
                                                 </div>
-                                                <div className="truncate text-[13px] text-white/90">
+                                                <div className="truncate text-[14px] text-white/95">
                                                     {item.value}
                                                 </div>
                                             </div>
@@ -1181,7 +1216,7 @@ export default function ThemeShell({
                             </div>
                         </div>
 
-                        <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-5 text-xs text-[#fed7aa]/70 sm:flex-row sm:items-center">
+                        <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-5 text-[13px] text-[#fed7aa]/80 sm:flex-row sm:items-center">
                             <span>
                                 © {new Date().getFullYear()}{' '}
                                 {schoolShortName(school, language)}.
@@ -1228,11 +1263,11 @@ function InfoRow({ label, value }: { label: string; value?: string | null }) {
     }
 
     return (
-        <div className="flex items-start justify-between gap-4 border-b border-black/5 pb-3 last:border-b-0 last:pb-0">
-            <div className="text-xs font-semibold tracking-[0.2em] text-slate-500 uppercase">
+        <div className="flex items-start justify-between gap-4 border-b border-[#ebd5be]/60 pb-3 last:border-b-0 last:pb-0">
+            <div className="text-[13px] font-bold tracking-[0.12em] text-[#9a3412] uppercase">
                 {label}
             </div>
-            <div className="max-w-[65%] text-right text-sm font-medium text-slate-900">
+            <div className="max-w-[65%] text-right text-[15px] font-semibold text-[#2c0f06]">
                 {value}
             </div>
         </div>

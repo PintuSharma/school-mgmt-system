@@ -1,26 +1,3 @@
-import {
-    translateWebsiteText,
-} from '@/components/school/tenant-website-copy';
-import {
-    schoolBoard,
-    schoolHeroDescription,
-    schoolHeroTitle,
-    schoolLocation,
-    schoolName,
-    schoolOverview,
-    schoolHighlights,
-    programDescription,
-    programTitle,
-} from '@/components/school/website-localized';
-import {
-    useWebsiteLanguage,
-    WebsiteLanguageProvider,
-} from '@/components/school/website-language';
-import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
-import { resolveTenantTheme } from '@/themes/tenant/registry';
-import type { SchoolWebsiteProps } from '@/types/school';
 import { Link } from '@inertiajs/react';
 import {
     CalendarDays,
@@ -32,6 +9,27 @@ import {
     Quote,
 } from 'lucide-react';
 import * as React from 'react';
+import { translateWebsiteText } from '@/components/school/tenant-website-copy';
+import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
+import {
+    useWebsiteLanguage,
+    WebsiteLanguageProvider,
+} from '@/components/school/website-language';
+import {
+    schoolBoard,
+    schoolHeroDescription,
+    schoolHeroTitle,
+    schoolLocation,
+    schoolName,
+    schoolOverview,
+    schoolHighlights,
+    programDescription,
+    programTitle,
+} from '@/components/school/website-localized';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { resolveTenantTheme } from '@/themes/tenant/registry';
+import type { SchoolWebsiteProps } from '@/types/school';
 
 export default function TenantWebsiteHome(props: SchoolWebsiteProps) {
     return (
@@ -49,11 +47,11 @@ function TenantWebsiteHomeContent(props: SchoolWebsiteProps) {
         pageNav.find((item) => item.key === 'Contact')?.href ??
         props.links.login;
     const galleryHref =
-        pageNav.find((item) => item.key === 'Gallery')?.href ??
-        '/gallery';
+        pageNav.find((item) => item.key === 'Gallery')?.href ?? '/gallery';
     const theme = resolveTenantTheme(school.theme.key);
     const HomeHero = theme.HomeHero;
     const HomeSections = theme.HomeSections;
+    const HomeTestimonials = theme.HomeTestimonials;
 
     if (HomeSections) {
         return (
@@ -98,7 +96,17 @@ function TenantWebsiteHomeContent(props: SchoolWebsiteProps) {
                     links={props.links}
                     authenticated={props.authenticated}
                 />
-                <StaffTestimonialsSection {...props} />
+                {HomeTestimonials ? (
+                    <HomeTestimonials
+                        school={school}
+                        sections={sections}
+                        page={props.page}
+                        links={props.links}
+                        authenticated={props.authenticated}
+                    />
+                ) : (
+                    <StaffTestimonialsSection {...props} />
+                )}
             </TenantWebsiteLayout>
         );
     }
@@ -331,7 +339,17 @@ function TenantWebsiteHomeContent(props: SchoolWebsiteProps) {
                 </div>
             </section>
 
-            <StaffTestimonialsSection {...props} />
+            {HomeTestimonials ? (
+                <HomeTestimonials
+                    school={school}
+                    sections={sections}
+                    page={props.page}
+                    links={props.links}
+                    authenticated={props.authenticated}
+                />
+            ) : (
+                <StaffTestimonialsSection {...props} />
+            )}
 
             {props.previous_year_papers &&
             props.previous_year_papers.items.length > 0 ? (
@@ -494,7 +512,7 @@ function StaffTestimonialsSection({ school, sections }: SchoolWebsiteProps) {
                         }}
                     />
                     <div
-                        className="absolute left-[12%] right-[12%] top-[28%] h-px"
+                        className="absolute top-[28%] right-[12%] left-[12%] h-px"
                         style={{
                             background: `linear-gradient(90deg, transparent, ${withAlpha(
                                 '#ffffff',
@@ -503,7 +521,7 @@ function StaffTestimonialsSection({ school, sections }: SchoolWebsiteProps) {
                         }}
                     />
                     <div
-                        className="absolute left-[18%] right-[18%] bottom-[22%] h-px"
+                        className="absolute right-[18%] bottom-[22%] left-[18%] h-px"
                         style={{
                             background: `linear-gradient(90deg, transparent, ${withAlpha(
                                 '#ffffff',
@@ -512,7 +530,7 @@ function StaffTestimonialsSection({ school, sections }: SchoolWebsiteProps) {
                         }}
                     />
                     <div
-                        className="absolute -left-8 top-[18%] h-40 w-40 rounded-[40px] border backdrop-blur-sm"
+                        className="absolute top-[18%] -left-8 h-40 w-40 rounded-[40px] border backdrop-blur-sm"
                         style={{
                             borderColor: withAlpha('#ffffff', 0.14),
                             background:
@@ -603,9 +621,7 @@ function StaffTestimonialsSection({ school, sections }: SchoolWebsiteProps) {
                             />
                             <div
                                 className={`pointer-events-none absolute inset-0 ${
-                                    testimonial.featured
-                                        ? 'animate-pulse'
-                                        : ''
+                                    testimonial.featured ? 'animate-pulse' : ''
                                 }`}
                                 style={{
                                     background: testimonial.featured
@@ -709,7 +725,9 @@ function StaffTestimonialsSection({ school, sections }: SchoolWebsiteProps) {
     );
 }
 
-function buildStaffTestimonials(testimonials: SchoolWebsiteProps['sections']['staff_testimonials']) {
+function buildStaffTestimonials(
+    testimonials: SchoolWebsiteProps['sections']['staff_testimonials'],
+) {
     const items = testimonials;
     const fallback = [
         {
@@ -733,9 +751,7 @@ function buildStaffTestimonials(testimonials: SchoolWebsiteProps['sections']['st
 }
 
 function arrangeTestimonials(
-    testimonials: Array<
-        ReturnType<typeof buildStaffTestimonials>[number]
-    >,
+    testimonials: Array<ReturnType<typeof buildStaffTestimonials>[number]>,
     activeIndex: number,
 ) {
     const positions = [
