@@ -67,7 +67,7 @@ export default function HaloThemeTestimonials({
             <div className="halo-glass-card rounded-[32px] p-8 sm:p-12">
                 <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
                     <div>
-                        <div className="flex items-center gap-3 text-xs font-bold tracking-[0.18em] text-[#c8ff29] uppercase">
+                        <div className="flex items-center gap-3 text-xs font-bold tracking-[0.18em] text-[var(--halo-lime-text)] uppercase">
                             <span className="h-px w-5 bg-[#c8ff29]" />
                             <span>
                                 {translateWebsiteText(
@@ -77,7 +77,7 @@ export default function HaloThemeTestimonials({
                                 )}
                             </span>
                         </div>
-                        <h2 className="halo-display mt-3 text-2xl font-bold text-white sm:text-3xl">
+                        <h2 className="halo-display mt-3 text-2xl font-bold text-[var(--halo-ink)] sm:text-3xl">
                             {translateWebsiteText(
                                 language,
                                 `Voices from ${school.name}`,
@@ -98,7 +98,7 @@ export default function HaloThemeTestimonials({
                                     )
                                 }
                                 aria-label="Previous testimonial"
-                                className="inline-flex size-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white hover:border-[#c8ff29] hover:text-[#c8ff29]"
+                                className="inline-flex size-10 items-center justify-center rounded-full border border-[var(--halo-border)] bg-[var(--halo-surface)] text-[var(--halo-ink)] hover:border-[#c8ff29]"
                             >
                                 <ArrowLeft className="size-4" />
                             </button>
@@ -110,7 +110,7 @@ export default function HaloThemeTestimonials({
                                     )
                                 }
                                 aria-label="Next testimonial"
-                                className="inline-flex size-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white hover:border-[#c8ff29] hover:text-[#c8ff29]"
+                                className="inline-flex size-10 items-center justify-center rounded-full border border-[var(--halo-border)] bg-[var(--halo-surface)] text-[var(--halo-ink)] hover:border-[#c8ff29]"
                             >
                                 <ArrowRight className="size-4" />
                             </button>
@@ -119,9 +119,9 @@ export default function HaloThemeTestimonials({
                 </div>
 
                 {current ? (
-                    <div className="mt-8 border-t border-white/10 pt-8">
-                        <Quote className="size-7 text-[#c8ff29]" />
-                        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-slate-100 sm:text-2xl">
+                    <div className="mt-8 border-t border-[var(--halo-border)] pt-8">
+                        <Quote className="size-7 text-[var(--halo-lime-text)]" />
+                        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[var(--halo-ink)] sm:text-2xl">
                             “{current.quote}”
                         </p>
                         <div className="mt-6 flex items-center gap-3">
@@ -132,15 +132,15 @@ export default function HaloThemeTestimonials({
                                     className="size-11 rounded-full object-cover"
                                 />
                             ) : (
-                                <span className="inline-flex size-11 items-center justify-center rounded-full bg-[#c8ff29]/15 text-xs font-bold text-[#c8ff29]">
+                                <span className="inline-flex size-11 items-center justify-center rounded-full bg-[#c8ff29] text-xs font-bold text-[#101114]">
                                     {current.initials}
                                 </span>
                             )}
                             <div>
-                                <div className="text-sm font-bold text-white">
+                                <div className="text-sm font-bold text-[var(--halo-ink)]">
                                     {current.name}
                                 </div>
-                                <div className="text-xs text-[#9ca3af]">
+                                <div className="text-xs text-[var(--halo-muted)]">
                                     {current.role}
                                 </div>
                             </div>

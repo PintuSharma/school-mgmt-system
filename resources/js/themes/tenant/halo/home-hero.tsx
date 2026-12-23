@@ -7,9 +7,15 @@ import {
     useWebsiteLanguage,
 } from '@/components/school/website-language';
 import type { TenantThemeHomeHeroProps } from '../types';
+import { useHaloColorMode } from './color-mode';
 
-function HaloOrbCanvas() {
+function HaloOrbCanvas({ isLight }: { isLight: boolean }) {
     const canvasRef = React.useRef<HTMLCanvasElement>(null);
+    const isLightRef = React.useRef(isLight);
+
+    React.useEffect(() => {
+        isLightRef.current = isLight;
+    }, [isLight]);
 
     React.useEffect(() => {
         const canvas = canvasRef.current;
@@ -38,7 +44,6 @@ function HaloOrbCanvas() {
         let angle = 0;
         let rafId = 0;
 
-        // Dense 2,200-particle Fibonacci sphere with subtle organic scatter
         const count = 2200;
         const particles = Array.from({ length: count }, (_, i) => {
             const phi = Math.acos(1 - (2 * (i + 0.5)) / count);
@@ -50,12 +55,7 @@ function HaloOrbCanvas() {
                 y: Math.sin(theta) * Math.sin(phi) * jitter,
                 z: Math.cos(phi) * jitter,
                 size: i % 5 === 0 ? 1.7 : 1.15,
-                color:
-                    i % 7 === 0
-                        ? '#f7fee7'
-                        : i % 3 === 0
-                          ? '#d9ff66'
-                          : '#c8ff29',
+                bucket: i % 7 === 0 ? 0 : i % 3 === 0 ? 1 : 2,
             };
         });
 
@@ -109,6 +109,7 @@ function HaloOrbCanvas() {
             const sinY = Math.sin(rotY);
             const cosX = Math.cos(rotX);
             const sinX = Math.sin(rotX);
+            const lightMode = isLightRef.current;
 
             for (const p of particles) {
                 const x1 = p.x * cosY - p.z * sinY;
@@ -119,9 +120,19 @@ function HaloOrbCanvas() {
                 const perspective = 2.4 / (3.1 - z2);
                 const px = cx + x1 * radius * perspective;
                 const py = cy + y1 * radius * perspective;
-                const alpha = Math.max(0.14, Math.min(0.95, (z2 + 1.15) / 2.1));
+                const alpha = Math.max(0.16, Math.min(0.95, (z2 + 1.15) / 2.1));
 
-                ctx.fillStyle = p.color;
+                ctx.fillStyle = lightMode
+                    ? p.bucket === 0
+                        ? '#101114'
+                        : p.bucket === 1
+                          ? '#4d7c0f'
+                          : '#65a30d'
+                    : p.bucket === 0
+                      ? '#f7fee7'
+                      : p.bucket === 1
+                        ? '#d9ff66'
+                        : '#c8ff29';
                 ctx.globalAlpha = alpha;
                 ctx.fillRect(
                     px,
@@ -171,6 +182,7 @@ export default function HaloThemeHomeHero({
     stats = [],
 }: TenantThemeHomeHeroProps) {
     const { language } = useWebsiteLanguage();
+    const { mode: colorMode } = useHaloColorMode();
     const visibleSlides = slides.filter((slide) => slide.is_active);
     const activeSlide = visibleSlides[0] ?? null;
 
@@ -229,10 +241,10 @@ export default function HaloThemeHomeHero({
               ];
 
     return (
-        <section className="relative overflow-hidden border-b border-white/10 bg-[#101114]">
+        <section className="relative overflow-hidden border-b border-[var(--halo-border)] bg-[var(--halo-bg)]">
             <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 pt-10 pb-14 sm:px-6 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:py-16">
                 <div className="space-y-6">
-                    <div className="flex items-center gap-3 text-[11px] font-bold tracking-[0.18em] text-[#c8ff29] uppercase">
+                    <div className="flex items-center gap-3 text-[11px] font-bold tracking-[0.18em] text-[var(--halo-lime-text)] uppercase">
                         <span className="h-px w-5 bg-[#c8ff29]" />
                         <span>
                             {slideBadge ||
@@ -245,14 +257,16 @@ export default function HaloThemeHomeHero({
                         </span>
                     </div>
 
-                    <h1 className="halo-display text-4xl font-bold text-white sm:text-6xl lg:text-[4.5rem]">
+                    <h1 className="halo-display text-4xl font-bold text-[var(--halo-ink)] sm:text-6xl lg:text-[4.5rem]">
                         {leadingText}{' '}
                         {accentWord ? (
-                            <span className="text-[#c8ff29]">{accentWord}</span>
+                            <span className="text-[var(--halo-lime-text)]">
+                                {accentWord}
+                            </span>
                         ) : null}
                     </h1>
 
-                    <p className="max-w-lg text-base leading-relaxed text-[#9ca3af] sm:text-lg">
+                    <p className="max-w-lg text-base leading-relaxed text-[var(--halo-muted)] sm:text-lg">
                         {slideDescription ||
                             schoolHeroDescription ||
                             translateWebsiteText(
@@ -285,7 +299,7 @@ export default function HaloThemeHomeHero({
                                 secondaryFallbackHref
                             }
                             data-halo-magnetic=""
-                            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-transparent px-7 py-3.5 text-sm font-semibold text-white transition hover:border-[#c8ff29] hover:text-[#c8ff29]"
+                            className="inline-flex items-center gap-2 rounded-full border border-[var(--halo-border)] bg-[var(--halo-surface)] px-7 py-3.5 text-sm font-semibold text-[var(--halo-ink)] transition hover:border-[#c8ff29]"
                         >
                             <span>
                                 {translateWebsiteText(
@@ -300,19 +314,19 @@ export default function HaloThemeHomeHero({
 
                 {/* Borderless Floating Dense 3D Particle Sphere */}
                 <div data-halo-cursor="view" className="relative w-full">
-                    <HaloOrbCanvas />
+                    <HaloOrbCanvas isLight={colorMode === 'light'} />
                 </div>
             </div>
 
             {/* Glass Stats Strip */}
-            <div className="border-t border-white/10 bg-white/[0.02]">
-                <div className="mx-auto grid max-w-7xl divide-y divide-white/10 px-4 sm:grid-cols-2 sm:divide-x sm:divide-y-0 sm:px-6 lg:grid-cols-4">
+            <div className="border-t border-[var(--halo-border)] bg-[var(--halo-surface)]/45">
+                <div className="mx-auto grid max-w-7xl divide-y divide-[var(--halo-border)] px-4 sm:grid-cols-2 sm:divide-x sm:divide-y-0 sm:px-6 lg:grid-cols-4">
                     {displayStats.map((item) => (
                         <div key={item.label_en} className="px-4 py-7 sm:px-6">
-                            <div className="halo-display text-3xl font-bold text-[#c8ff29]">
+                            <div className="halo-display text-3xl font-bold text-[var(--halo-lime-text)]">
                                 {item.value}
                             </div>
-                            <div className="mt-1.5 text-sm text-[#9ca3af]">
+                            <div className="mt-1.5 text-sm text-[var(--halo-muted)]">
                                 {pickLocalizedValue(
                                     language,
                                     item.label_en,

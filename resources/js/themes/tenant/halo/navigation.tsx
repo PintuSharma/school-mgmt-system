@@ -1,11 +1,12 @@
 import { Link } from '@inertiajs/react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Moon, Sun } from 'lucide-react';
 import {
     translatePortalLabel,
     translateWebsiteNavLabel,
 } from '@/components/school/tenant-website-copy';
 import { cn } from '@/lib/utils';
 import type { TenantThemeNavigationProps } from '../types';
+import { useHaloColorMode } from './color-mode';
 
 export default function HaloThemeNavigation({
     page,
@@ -16,6 +17,7 @@ export default function HaloThemeNavigation({
     mobile = false,
     mode = 'full',
 }: TenantThemeNavigationProps) {
+    const { mode: colorMode, toggleMode } = useHaloColorMode();
     const portalHref = authenticated ? links.dashboard : links.login;
     const portalText = translatePortalLabel(language, authenticated);
 
@@ -25,7 +27,7 @@ export default function HaloThemeNavigation({
             className={cn(
                 isMobile
                     ? 'flex flex-col gap-1'
-                    : 'flex items-center justify-center gap-5 xl:gap-7',
+                    : 'flex items-center justify-end gap-5 xl:gap-6',
             )}
         >
             {page.nav.map((item) => {
@@ -39,14 +41,14 @@ export default function HaloThemeNavigation({
                             'whitespace-nowrap transition-colors duration-200',
                             isMobile
                                 ? 'flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium'
-                                : 'text-[13px] font-medium',
+                                : 'relative py-1 text-[13px] font-medium',
                             isActive
                                 ? isMobile
                                     ? 'bg-[#c8ff29] font-bold text-[#101114]'
-                                    : 'font-semibold text-[#c8ff29]'
+                                    : 'font-semibold text-[var(--halo-lime-text)]'
                                 : isMobile
-                                  ? 'text-slate-200 hover:bg-white/8'
-                                  : 'text-slate-300 hover:text-white',
+                                  ? 'text-[var(--halo-ink)] hover:bg-[var(--halo-surface-elevated)]'
+                                  : 'text-[var(--halo-muted)] hover:text-[var(--halo-ink)]',
                         )}
                     >
                         <span>
@@ -62,9 +64,9 @@ export default function HaloThemeNavigation({
     const renderActions = (isMobile: boolean) => (
         <div
             className={cn(
-                'flex items-center gap-3',
+                'flex items-center gap-2.5',
                 isMobile
-                    ? 'mt-4 flex-wrap justify-between border-t border-white/10 pt-4'
+                    ? 'mt-4 flex-wrap justify-between border-t border-[var(--halo-border)] pt-4'
                     : '',
             )}
         >
@@ -79,8 +81,30 @@ export default function HaloThemeNavigation({
 
             <button
                 type="button"
+                onClick={toggleMode}
+                className="inline-flex size-10 items-center justify-center rounded-full border border-[var(--halo-border)] bg-[var(--halo-surface)] text-[var(--halo-ink)] transition-colors hover:border-[#c8ff29]"
+                aria-label={
+                    colorMode === 'dark'
+                        ? 'Switch to light mode'
+                        : 'Switch to dark mode'
+                }
+                title={
+                    colorMode === 'dark'
+                        ? 'Switch to light mode'
+                        : 'Switch to dark mode'
+                }
+            >
+                {colorMode === 'dark' ? (
+                    <Moon className="size-4" />
+                ) : (
+                    <Sun className="size-4" />
+                )}
+            </button>
+
+            <button
+                type="button"
                 onClick={() => setLanguage(language === 'en' ? 'hi' : 'en')}
-                className="inline-flex size-10 items-center justify-center rounded-full border border-white/18 bg-[#16181d] text-xs font-bold text-white transition-colors hover:border-[#c8ff29] hover:text-[#c8ff29]"
+                className="inline-flex size-10 items-center justify-center rounded-full border border-[var(--halo-border)] bg-[var(--halo-surface)] text-xs font-bold text-[var(--halo-ink)] transition-colors hover:border-[#c8ff29]"
                 aria-label="Toggle language"
                 title={
                     language === 'en' ? 'Switch to Hindi' : 'Switch to English'

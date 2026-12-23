@@ -139,7 +139,7 @@ export default function HaloThemeHomeSections({
             <section>
                 <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
                     <div>
-                        <div className="flex items-center gap-3 text-xs font-bold tracking-[0.18em] text-[#c8ff29] uppercase">
+                        <div className="flex items-center gap-3 text-xs font-bold tracking-[0.18em] text-[var(--halo-lime-text)] uppercase">
                             <span className="h-px w-5 bg-[#c8ff29]" />
                             <span>
                                 {translateWebsiteText(
@@ -149,7 +149,7 @@ export default function HaloThemeHomeSections({
                                 )}
                             </span>
                         </div>
-                        <h2 className="halo-display mt-3 text-3xl font-bold text-white sm:text-4xl">
+                        <h2 className="halo-display mt-3 text-3xl font-bold text-[var(--halo-ink)] sm:text-4xl">
                             {translateWebsiteText(
                                 language,
                                 'Spaces engineered for discovery',
@@ -160,7 +160,7 @@ export default function HaloThemeHomeSections({
                     <Link
                         href={facilitiesHref}
                         data-halo-magnetic=""
-                        className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white hover:border-[#c8ff29] hover:text-[#c8ff29]"
+                        className="inline-flex items-center gap-2 rounded-full border border-[var(--halo-border)] bg-[var(--halo-surface)] px-5 py-2.5 text-sm font-semibold text-[var(--halo-ink)] hover:border-[#c8ff29]"
                     >
                         <span>
                             {translateWebsiteText(
@@ -210,7 +210,7 @@ export default function HaloThemeHomeSections({
             {/* 2. Academic Wings Grid */}
             {sections.programs.length > 0 ? (
                 <section>
-                    <div className="flex items-center gap-3 text-xs font-bold tracking-[0.18em] text-[#c8ff29] uppercase">
+                    <div className="flex items-center gap-3 text-xs font-bold tracking-[0.18em] text-[var(--halo-lime-text)] uppercase">
                         <span className="h-px w-5 bg-[#c8ff29]" />
                         <span>
                             {translateWebsiteText(
@@ -220,7 +220,7 @@ export default function HaloThemeHomeSections({
                             )}
                         </span>
                     </div>
-                    <h2 className="halo-display mt-3 text-3xl font-bold text-white sm:text-4xl">
+                    <h2 className="halo-display mt-3 text-3xl font-bold text-[var(--halo-ink)] sm:text-4xl">
                         {translateWebsiteText(
                             language,
                             'Structured tracks from foundation to board excellence',
@@ -241,18 +241,18 @@ export default function HaloThemeHomeSections({
                                     className="halo-glass-card group flex flex-col justify-between rounded-3xl p-6 transition hover:border-[#c8ff29]/55"
                                 >
                                     <div className="flex items-center justify-between">
-                                        <span className="inline-flex size-10 items-center justify-center rounded-xl bg-[#c8ff29]/15 text-[#c8ff29]">
+                                        <span className="inline-flex size-10 items-center justify-center rounded-xl bg-[#c8ff29] text-[#101114]">
                                             <Icon className="size-5" />
                                         </span>
-                                        <span className="text-xs font-bold tracking-[0.16em] text-slate-500">
+                                        <span className="text-xs font-bold tracking-[0.16em] text-[var(--halo-muted)]">
                                             0{idx + 1}
                                         </span>
                                     </div>
                                     <div className="mt-8">
-                                        <h3 className="halo-display text-lg font-bold text-white">
+                                        <h3 className="halo-display text-lg font-bold text-[var(--halo-ink)]">
                                             {programTitle(program, language)}
                                         </h3>
-                                        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[#9ca3af]">
+                                        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[var(--halo-muted)]">
                                             {programDescription(
                                                 program,
                                                 language,
@@ -269,7 +269,7 @@ export default function HaloThemeHomeSections({
             {/* 3. Leadership & Highlights Split */}
             <section className="halo-glass-card grid items-center gap-10 rounded-[32px] p-6 sm:p-10 lg:grid-cols-2">
                 <div className="space-y-5">
-                    <div className="flex items-center gap-3 text-xs font-bold tracking-[0.18em] text-[#c8ff29] uppercase">
+                    <div className="flex items-center gap-3 text-xs font-bold tracking-[0.18em] text-[var(--halo-lime-text)] uppercase">
                         <span className="h-px w-5 bg-[#c8ff29]" />
                         <span>
                             {translateWebsiteText(
@@ -279,14 +279,14 @@ export default function HaloThemeHomeSections({
                             )}
                         </span>
                     </div>
-                    <h2 className="halo-display text-3xl font-bold text-white sm:text-4xl">
+                    <h2 className="halo-display text-3xl font-bold text-[var(--halo-ink)] sm:text-4xl">
                         {translateWebsiteText(
                             language,
                             `Led by ${schoolPrincipal(school, language)}`,
                             `${schoolPrincipal(school, language)} के नेतृत्व में`,
                         )}
                     </h2>
-                    <p className="text-sm leading-relaxed text-[#9ca3af] sm:text-base">
+                    <p className="text-sm leading-relaxed text-[var(--halo-muted)] sm:text-base">
                         {schoolSlogan(school, language) ||
                             translateWebsiteText(
                                 language,
@@ -298,7 +298,7 @@ export default function HaloThemeHomeSections({
                         {highlights.slice(0, 3).map((item) => (
                             <li
                                 key={item}
-                                className="flex items-center gap-3 text-sm text-slate-200"
+                                className="flex items-center gap-3 text-sm text-[var(--halo-ink)]"
                             >
                                 <span className="size-2 rounded-full bg-[#c8ff29]" />
                                 <span>{item}</span>
@@ -324,7 +324,7 @@ export default function HaloThemeHomeSections({
                 </div>
 
                 <TiltCard>
-                    <div className="overflow-hidden rounded-2xl border border-white/15">
+                    <div className="overflow-hidden rounded-2xl border border-[var(--halo-border)]">
                         <img
                             src="/images/themes/sunrise/campus-hero.webp"
                             alt={school.name}
@@ -336,7 +336,7 @@ export default function HaloThemeHomeSections({
 
             {/* 4. Accessible FAQ Accordion */}
             <section className="mx-auto max-w-3xl">
-                <h2 className="halo-display text-center text-3xl font-bold text-white">
+                <h2 className="halo-display text-center text-3xl font-bold text-[var(--halo-ink)]">
                     {translateWebsiteText(
                         language,
                         'Frequently Asked Questions',
@@ -359,10 +359,10 @@ export default function HaloThemeHomeSections({
                                     }
                                     className="flex w-full items-center justify-between gap-4 text-left"
                                 >
-                                    <span className="text-base font-semibold text-white">
+                                    <span className="text-base font-semibold text-[var(--halo-ink)]">
                                         {item.q}
                                     </span>
-                                    <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-white/15 text-[#c8ff29]">
+                                    <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-[var(--halo-border)] text-[var(--halo-lime-text)]">
                                         {isOpen ? (
                                             <Minus className="size-4" />
                                         ) : (
@@ -371,7 +371,7 @@ export default function HaloThemeHomeSections({
                                     </span>
                                 </button>
                                 {isOpen ? (
-                                    <p className="mt-3 text-sm leading-relaxed text-[#9ca3af]">
+                                    <p className="mt-3 text-sm leading-relaxed text-[var(--halo-muted)]">
                                         {item.a}
                                     </p>
                                 ) : null}
