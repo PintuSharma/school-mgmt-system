@@ -14,6 +14,7 @@ import {
     translateWebsiteText,
 } from '@/components/school/tenant-website-copy';
 import { useWebsiteLanguage } from '@/components/school/website-language';
+import { resolveTenantPageBanner } from '../page-banner-artwork';
 import type { TenantThemeLayoutProps } from '../types';
 import Navigation from './navigation';
 import manifest from './theme.json';
@@ -233,7 +234,7 @@ export default function PrismThemeShell({
                 ) : (
                     <>
                         <section
-                            className={`${sectionClassName} relative overflow-hidden px-4 py-14 sm:px-6 lg:px-8 lg:py-20`}
+                            className={`${sectionClassName} relative overflow-hidden px-4 py-14 sm:px-6 lg:px-8 lg:py-16`}
                         >
                             <div className="mx-auto max-w-5xl text-center">
                                 <div
@@ -251,6 +252,16 @@ export default function PrismThemeShell({
                                 >
                                     {intro}
                                 </p>
+                                <div className="mx-auto mt-8 max-w-4xl overflow-hidden rounded-[24px] border border-white/15 bg-white/[0.04] p-2 shadow-[0_28px_70px_-34px_rgba(139,92,246,0.55)] backdrop-blur-md">
+                                    <img
+                                        src={resolveTenantPageBanner(
+                                            page.name,
+                                            school,
+                                        )}
+                                        alt={title || page.name}
+                                        className="aspect-[21/9] w-full rounded-[18px] object-cover"
+                                    />
+                                </div>
                             </div>
                         </section>
                         <div className="mx-auto max-w-[96rem] px-3 pb-12 sm:px-4 lg:px-5">

@@ -1,15 +1,10 @@
 import { Link } from '@inertiajs/react';
+import { FileText, Filter, Search } from 'lucide-react';
+import React from 'react';
 import { translateWebsiteText } from '@/components/school/tenant-website-copy';
+import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
 import { WebsiteLanguageProvider } from '@/components/school/website-language';
 import { useWebsiteLanguage } from '@/components/school/website-language';
-import {
-    FileText,
-    Filter,
-    Languages,
-    Search,
-} from 'lucide-react';
-import React from 'react';
-import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
 import StudentLayout from '@/Layouts/StudentLayout';
 import type { PreviousYearPaperCard, SchoolWebsiteProps } from '@/types/school';
 
@@ -373,9 +368,7 @@ function PreviousYearPapersPageContent(props: Props) {
     );
 
     if (props.portal_mode === 'student') {
-        return (
-            <StudentLayout title="Previous Papers">{content}</StudentLayout>
-        );
+        return <StudentLayout title="Previous Papers">{content}</StudentLayout>;
     }
 
     return (
@@ -396,7 +389,6 @@ function PreviousYearPapersPageContent(props: Props) {
                 'Find the right paper faster, compare boards and sessions, and jump into focused practice with a cleaner student-friendly library.',
                 'सही प्रश्नपत्र जल्दी खोजें, बोर्ड और सत्र की तुलना करें, और अधिक साफ छात्र-अनुकूल लाइब्रेरी के साथ केंद्रित अभ्यास शुरू करें।',
             )}
-            hidePageHero
         >
             {content}
         </TenantWebsiteLayout>

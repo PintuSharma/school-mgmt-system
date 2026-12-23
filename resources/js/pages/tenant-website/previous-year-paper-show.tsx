@@ -1,7 +1,4 @@
 import { Link } from '@inertiajs/react';
-import { translateWebsiteText } from '@/components/school/tenant-website-copy';
-import { WebsiteLanguageProvider } from '@/components/school/website-language';
-import { useWebsiteLanguage } from '@/components/school/website-language';
 import {
     BookCheck,
     CheckCircle2,
@@ -17,7 +14,10 @@ import {
     Target,
 } from 'lucide-react';
 import React from 'react';
+import { translateWebsiteText } from '@/components/school/tenant-website-copy';
 import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
+import { WebsiteLanguageProvider } from '@/components/school/website-language';
+import { useWebsiteLanguage } from '@/components/school/website-language';
 import { useClipboard } from '@/hooks/use-clipboard';
 import StudentLayout from '@/Layouts/StudentLayout';
 import type { PreviousYearPaperCard, SchoolWebsiteProps } from '@/types/school';
@@ -429,7 +429,8 @@ function PreviousYearPaperShowContent(props: Props) {
                                     </h3>
                                 </div>
                                 <div className="rounded-full bg-[#f8efe2] px-4 py-2 text-sm font-semibold text-[#7a4d1b]">
-                                    {visibleQuestions.length}/{paperInsights.questions.length} visible
+                                    {visibleQuestions.length}/
+                                    {paperInsights.questions.length} visible
                                 </div>
                             </div>
 
@@ -503,7 +504,9 @@ function PreviousYearPaperShowContent(props: Props) {
                                                                     </span>
                                                                 </div>
                                                                 <p className="mt-3 text-sm leading-7 text-slate-700">
-                                                                    {question.text}
+                                                                    {
+                                                                        question.text
+                                                                    }
                                                                 </p>
                                                             </div>
 
@@ -531,7 +534,10 @@ function PreviousYearPaperShowContent(props: Props) {
                                             })
                                         ) : (
                                             <div className="rounded-[22px] bg-[#fff8ef] px-4 py-4 text-sm leading-7 text-slate-600">
-                                                No questions matched the current search or pending filter. Clear the filter to see the full extracted list again.
+                                                No questions matched the current
+                                                search or pending filter. Clear
+                                                the filter to see the full
+                                                extracted list again.
                                             </div>
                                         )}
                                     </div>
@@ -719,7 +725,9 @@ function PreviousYearPaperShowContent(props: Props) {
     );
 
     if (props.portal_mode === 'student') {
-        return <StudentLayout title={props.paper.title}>{content}</StudentLayout>;
+        return (
+            <StudentLayout title={props.paper.title}>{content}</StudentLayout>
+        );
     }
 
     return (
@@ -736,7 +744,6 @@ function PreviousYearPaperShowContent(props: Props) {
                 'Read the paper, track your practice progress, save revision notes, and use AI answers when you need guided help.',
                 'प्रश्नपत्र पढ़ें, अपनी अभ्यास प्रगति ट्रैक करें, पुनरावृत्ति नोट्स सहेजें और जरूरत होने पर AI उत्तर सहायता लें।',
             )}
-            hidePageHero
         >
             {content}
         </TenantWebsiteLayout>

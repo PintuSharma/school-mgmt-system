@@ -1,24 +1,21 @@
 import { Head, Link } from '@inertiajs/react';
 import { Menu, X, Bell } from 'lucide-react';
 import * as React from 'react';
-import govtLogo from './assets/img/Govt_of_Rajasthan_logo.png';
-import headerBg from './images/headerBg.png';
-import nicLogo from './assets/img/nic.png';
-import shalaLogo from './assets/img/shaladarpanLogo.png';
-import {
-    translateWebsiteText,
-} from '@/components/school/tenant-website-copy';
-import {
-    useWebsiteLanguage,
-} from '@/components/school/website-language';
+import { translateWebsiteText } from '@/components/school/tenant-website-copy';
+import { useWebsiteLanguage } from '@/components/school/website-language';
 import {
     schoolLocation,
     schoolShortName,
 } from '@/components/school/website-localized';
+import { resolveTenantPageBanner } from '../page-banner-artwork';
 import type {
     TenantThemeLayoutProps,
     TenantThemeNavigationProps,
 } from '../types';
+import govtLogo from './assets/img/Govt_of_Rajasthan_logo.png';
+import nicLogo from './assets/img/nic.png';
+import shalaLogo from './assets/img/shaladarpanLogo.png';
+import headerBg from './images/headerBg.png';
 import Navigation from './navigation';
 
 function getNavHref(
@@ -27,6 +24,7 @@ function getNavHref(
     fallback: string,
 ) {
     const keys = Array.isArray(key) ? key : [key];
+
     return pageNav.find((item) => keys.includes(item.key))?.href ?? fallback;
 }
 
@@ -39,19 +37,27 @@ export default function ShalaDarpanThemeShell(
     const [mobileOpen, setMobileOpen] = React.useState(false);
     const pageNav = Array.isArray(props.page?.nav) ? props.page.nav : [];
     const contactHref = getNavHref(pageNav, 'Contact', props.links.login);
-    const downloadHref = getNavHref(pageNav, ['Downloads', 'Download Formats'], props.links.login);
+    const downloadHref = getNavHref(
+        pageNav,
+        ['Downloads', 'Download Formats'],
+        props.links.login,
+    );
     const schoolName = schoolShortName(props.school, language);
     const tickerItems = [
         ...(Array.isArray(props.sections?.announcements)
-            ? props.sections.announcements.map((item) => item.title_en).filter(Boolean)
+            ? props.sections.announcements
+                  .map((item) => item.title_en)
+                  .filter(Boolean)
             : []),
         ...(Array.isArray(props.sections?.blog_posts)
-            ? props.sections.blog_posts.map((item) => item.title_en).filter(Boolean)
+            ? props.sections.blog_posts
+                  .map((item) => item.title_en)
+                  .filter(Boolean)
             : []),
     ].slice(0, 8);
 
     return (
-        <div className="d-flex flex-column h-100 homePage shala-darpan-shell">
+        <div className="d-flex flex-column homePage shala-darpan-shell h-100">
             <Head title="Integrated ShalaDarpan, Rajasthan" />
 
             <style>{`
@@ -162,10 +168,13 @@ export default function ShalaDarpanThemeShell(
                 }
             `}</style>
 
-            <div id="topbar" className="d-flex align-items-center topbar py-2 topbarDefault">
+            <div
+                id="topbar"
+                className="d-flex align-items-center topbar topbarDefault py-2"
+            >
                 <div className="container">
                     <div className="row align-items-center">
-                        <div className="col-sm-12 col-md-12 col-lg-4 d-flex align-items-center gap-2 flex-wrap">
+                        <div className="col-sm-12 col-md-12 col-lg-4 d-flex align-items-center flex-wrap gap-2">
                             <span className="toggle-pill">
                                 <span className="toggle-dot" />
                             </span>
@@ -174,10 +183,15 @@ export default function ShalaDarpanThemeShell(
                                 <button type="button">A</button>
                                 <button type="button">A+</button>
                             </div>
-                            <a href="#home-sections" className="text-info text-decoration-underline">
+                            <a
+                                href="#home-sections"
+                                className="text-info text-decoration-underline"
+                            >
                                 Click Here To See
                             </a>
-                            <strong className="text-warning">Online Users :</strong>
+                            <strong className="text-warning">
+                                Online Users :
+                            </strong>
                         </div>
 
                         <div className="col-sm-12 col-md-12 col-lg-8 d-flex align-items-center justify-content-end">
@@ -186,12 +200,22 @@ export default function ShalaDarpanThemeShell(
                                     <Bell className="size-5 text-yellow-300" />
                                 </span>
                             </div>
-                            <div className="ticker-marquee w-100 justify-content-end">
-                                {(tickerItems.length > 0 ? tickerItems : ['New Hindi Medium Section creation in MGGS Schools', 'Detail Advert']).map((item, index) => (
+                            <div className="ticker-marquee justify-content-end w-100">
+                                {(tickerItems.length > 0
+                                    ? tickerItems
+                                    : [
+                                          'New Hindi Medium Section creation in MGGS Schools',
+                                          'Detail Advert',
+                                      ]
+                                ).map((item, index) => (
                                     <React.Fragment key={`${item}-${index}`}>
                                         <span className="new-label">NEW</span>
                                         <a href="#home-sections">{item}</a>
-                                        {index < 1 ? <span className="text-warning">|</span> : null}
+                                        {index < 1 ? (
+                                            <span className="text-warning">
+                                                |
+                                            </span>
+                                        ) : null}
                                     </React.Fragment>
                                 ))}
                             </div>
@@ -200,9 +224,9 @@ export default function ShalaDarpanThemeShell(
                 </div>
             </div>
 
-            <section className="logo-container py-2 logoHeader position-relative">
+            <section className="logo-container logoHeader position-relative py-2">
                 <div
-                    className="container d-flex align-items-center justify-content-between"
+                    className="d-flex align-items-center justify-content-between container"
                     style={{ backgroundImage: `url(${headerBg})` }}
                 >
                     <div className="d-flex align-items-center">
@@ -218,11 +242,15 @@ export default function ShalaDarpanThemeShell(
                 </div>
             </section>
 
-            <header id="header" className="d-flex align-items-center mrg-top fixed-top-home">
-                <div className="container d-flex align-items-center justify-content-between">
+            <header
+                id="header"
+                className="d-flex align-items-center mrg-top fixed-top-home"
+            >
+                <div className="d-flex align-items-center justify-content-between container">
                     <h1 className="logo">
                         <a href="#">
-                            <span>I</span>ntegrated <span>S</span>hala<span>D</span>arpan
+                            <span>I</span>ntegrated <span>S</span>hala
+                            <span>D</span>arpan
                         </a>
                     </h1>
 
@@ -247,20 +275,24 @@ export default function ShalaDarpanThemeShell(
                         />
                     </div>
 
-                    <div className="d-flex align-items-center gap-3 d-lg-none">
+                    <div className="d-flex align-items-center d-lg-none gap-3">
                         <button
                             type="button"
                             className="btn p-2 text-white"
                             onClick={() => setMobileOpen((value) => !value)}
                             aria-label="Toggle navigation"
                         >
-                            {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+                            {mobileOpen ? (
+                                <X className="size-5" />
+                            ) : (
+                                <Menu className="size-5" />
+                            )}
                         </button>
                     </div>
                 </div>
 
                 {mobileOpen && (
-                    <div className="container d-lg-none pb-3">
+                    <div className="d-lg-none container pb-3">
                         <div className="rounded-3 bg-white p-3 shadow">
                             <Navigation
                                 page={props.page}
@@ -276,15 +308,64 @@ export default function ShalaDarpanThemeShell(
                 )}
             </header>
 
-            <main id="main" className="flex-shrink-0" style={{ marginTop: '120px' }}>
+            <main
+                id="main"
+                className="flex-shrink-0"
+                style={{ marginTop: '120px' }}
+            >
                 {props.heroContent ? (
                     <section>{props.heroContent}</section>
+                ) : !props.hidePageHero ? (
+                    <section className="border-bottom bg-light mb-4 py-4">
+                        <div className="container">
+                            <div className="row align-items-center g-4">
+                                <div className="col-lg-7">
+                                    {props.eyebrow ? (
+                                        <span className="badge text-bg-primary text-uppercase mb-2 px-3 py-2">
+                                            {translateWebsiteText(
+                                                props.eyebrow,
+                                                language,
+                                            )}
+                                        </span>
+                                    ) : null}
+                                    <h1 className="h2 fw-bold text-dark mb-2">
+                                        {translateWebsiteText(
+                                            props.title,
+                                            language,
+                                        )}
+                                    </h1>
+                                    <p className="mb-0 text-secondary">
+                                        {translateWebsiteText(
+                                            props.intro,
+                                            language,
+                                        )}
+                                    </p>
+                                </div>
+                                <div className="col-lg-5">
+                                    <div className="rounded-4 overflow-hidden border bg-white p-2 shadow-sm">
+                                        <img
+                                            src={resolveTenantPageBanner(
+                                                props.page.name,
+                                                props.school,
+                                            )}
+                                            alt={translateWebsiteText(
+                                                props.title,
+                                                language,
+                                            )}
+                                            className="rounded-3 object-fit-cover w-100"
+                                            style={{ maxHeight: '220px' }}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
                 ) : null}
 
                 <section className="pb-4">{props.children}</section>
             </main>
 
-            <div id="footer" className="py-3 footer-top">
+            <div id="footer" className="footer-top py-3">
                 <div className="container">
                     <div className="row">
                         <div className="col-sm-12 col-md-12 col-lg-6 footer-contact border-right">
@@ -299,12 +380,19 @@ export default function ShalaDarpanThemeShell(
 
                             <p>
                                 Visitors No :{' '}
-                                <a id="hrefVisitorsNo" style={{ color: 'yellow' }}>
+                                <a
+                                    id="hrefVisitorsNo"
+                                    style={{ color: 'yellow' }}
+                                >
                                     Click To View
                                 </a>
                                 <span
                                     id="lblCounter"
-                                    style={{ color: 'yellow', fontWeight: 700, display: 'none' }}
+                                    style={{
+                                        color: 'yellow',
+                                        fontWeight: 700,
+                                        display: 'none',
+                                    }}
                                 />
                             </p>
                         </div>
@@ -314,7 +402,9 @@ export default function ShalaDarpanThemeShell(
                             <ul>
                                 <li>
                                     <i className="bx bx-chevron-right" />
-                                    <Link href={downloadHref}>Download Formats</Link>
+                                    <Link href={downloadHref}>
+                                        Download Formats
+                                    </Link>
                                 </li>
                                 <li>
                                     <i className="bx bx-chevron-right" />
@@ -322,7 +412,9 @@ export default function ShalaDarpanThemeShell(
                                 </li>
                                 <li>
                                     <i className="bx bx-chevron-right" />
-                                    <Link href={downloadHref}>Download Formats</Link>
+                                    <Link href={downloadHref}>
+                                        Download Formats
+                                    </Link>
                                 </li>
                             </ul>
                         </div>
@@ -334,19 +426,26 @@ export default function ShalaDarpanThemeShell(
                                     <span>
                                         <i className="bi bi-pin-map-fill" />
                                     </span>
-                                    <span>{schoolLocation(props.school, language)}</span>
+                                    <span>
+                                        {schoolLocation(props.school, language)}
+                                    </span>
                                 </li>
                                 <li className="list-group-item">
                                     <span>
                                         <i className="bi bi-phone-fill" />
                                     </span>
-                                    <span>{props.school.phone || '0141-2700872'}</span>
+                                    <span>
+                                        {props.school.phone || '0141-2700872'}
+                                    </span>
                                 </li>
                                 <li className="list-group-item">
                                     <span>
                                         <i className="bi bi-envelope-fill" />
                                     </span>
-                                    <span>{props.school.email || 'shaladarpanjpr@gmail.com'}</span>
+                                    <span>
+                                        {props.school.email ||
+                                            'shaladarpanjpr@gmail.com'}
+                                    </span>
                                 </li>
                             </ul>
                         </div>
@@ -358,7 +457,8 @@ export default function ShalaDarpanThemeShell(
                 <div className="container">
                     <div className="copyright text-center">
                         <img src={nicLogo} className="me-2" alt="nic footer" />
-                        {schoolName} I4S-Raj, Portal is designed and developed for Rajasthan Council of School Education by{' '}
+                        {schoolName} I4S-Raj, Portal is designed and developed
+                        for Rajasthan Council of School Education by{' '}
                         <a href="#">National Informatics Centre</a>, Rajasthan.
                     </div>
                 </div>

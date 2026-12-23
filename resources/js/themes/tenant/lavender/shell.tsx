@@ -13,6 +13,7 @@ import { useWebsiteLanguage } from '@/components/school/website-language';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { resolveTenantPageBanner } from '../page-banner-artwork';
 import type { TenantThemeLayoutProps } from '../types';
 import HomeShowcase from './home-showcase';
 import Navigation from './navigation';
@@ -231,36 +232,48 @@ export default function LavenderThemeShell({
                                     </div>
                                 </div>
 
-                                <Card
-                                    className={`${cardClassName} rounded-[2rem] border border-white/70 bg-white/82 p-6 shadow-[0_22px_60px_-42px_rgba(22,18,70,0.65)] backdrop-blur-xl`}
-                                >
-                                    <div className="text-xs font-semibold tracking-[0.22em] text-[#7b76a6] uppercase">
-                                        School Snapshot
+                                <div className="flex min-w-0 flex-col gap-4">
+                                    <div className="overflow-hidden rounded-[2rem] border border-[#dad6ff] bg-white p-2 shadow-[0_20px_50px_-34px_rgba(73,63,174,0.45)]">
+                                        <img
+                                            src={resolveTenantPageBanner(
+                                                page.name,
+                                                school,
+                                            )}
+                                            alt={title || page.name}
+                                            className="aspect-[16/10] w-full rounded-[1.5rem] object-cover"
+                                        />
                                     </div>
-                                    <h2
-                                        className={`${headingClassName} mt-3 text-2xl font-semibold text-[#2d2a46]`}
+                                    <Card
+                                        className={`${cardClassName} rounded-[2rem] border border-white/70 bg-white/82 p-6 shadow-[0_22px_60px_-42px_rgba(22,18,70,0.65)] backdrop-blur-xl`}
                                     >
-                                        {school.hero_description}
-                                    </h2>
-                                    <div className="mt-6 space-y-4">
-                                        <InfoRow
-                                            label="Location"
-                                            value={school.location}
-                                        />
-                                        <InfoRow
-                                            label="Established"
-                                            value={school.established}
-                                        />
-                                        <InfoRow
-                                            label="Principal"
-                                            value={school.principal}
-                                        />
-                                        <InfoRow
-                                            label="Domain"
-                                            value={school.domain}
-                                        />
-                                    </div>
-                                </Card>
+                                        <div className="text-xs font-semibold tracking-[0.22em] text-[#7b76a6] uppercase">
+                                            School Snapshot
+                                        </div>
+                                        <h2
+                                            className={`${headingClassName} mt-3 text-2xl font-semibold text-[#2d2a46]`}
+                                        >
+                                            {school.hero_description}
+                                        </h2>
+                                        <div className="mt-6 space-y-4">
+                                            <InfoRow
+                                                label="Location"
+                                                value={school.location}
+                                            />
+                                            <InfoRow
+                                                label="Established"
+                                                value={school.established}
+                                            />
+                                            <InfoRow
+                                                label="Principal"
+                                                value={school.principal}
+                                            />
+                                            <InfoRow
+                                                label="Domain"
+                                                value={school.domain}
+                                            />
+                                        </div>
+                                    </Card>
+                                </div>
                             </div>
                         </section>
                     )}
@@ -287,9 +300,9 @@ export default function LavenderThemeShell({
                         ))}
                     </div>
 
-                            <Card
-                                className={`${cardClassName} rounded-[2rem] border border-white/36 bg-[linear-gradient(135deg,rgba(255,255,255,0.92),rgba(247,250,255,0.78))] p-6 shadow-[0_24px_46px_-34px_rgba(24,19,79,0.66)] backdrop-blur-xl`}
-                            >
+                    <Card
+                        className={`${cardClassName} rounded-[2rem] border border-white/36 bg-[linear-gradient(135deg,rgba(255,255,255,0.92),rgba(247,250,255,0.78))] p-6 shadow-[0_24px_46px_-34px_rgba(24,19,79,0.66)] backdrop-blur-xl`}
+                    >
                         <div className="text-xs font-semibold tracking-[0.22em] text-[#7b76a6] uppercase">
                             Hero Notes
                         </div>

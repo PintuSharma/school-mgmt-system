@@ -12,6 +12,7 @@ import {
 import * as React from 'react';
 import { useWebsiteLanguage } from '@/components/school/website-language';
 import { Button } from '@/components/ui/button';
+import { resolveTenantPageBanner } from '../page-banner-artwork';
 import type { TenantThemeLayoutProps } from '../types';
 import Navigation from './navigation';
 import manifest from './theme.json';
@@ -270,31 +271,43 @@ export default function EduraThemeShell({
                                     </div>
                                 </div>
 
-                                <div
-                                    className={`${cardClassName} rounded-[1.8rem] border border-[#dce9ff] bg-white p-6 shadow-sm`}
-                                >
-                                    <div
-                                        className={`${paragraphClassName} text-[11px] font-semibold tracking-[0.22em] text-[#165dff] uppercase`}
-                                    >
-                                        School Snapshot
+                                <div className="flex min-w-0 flex-col gap-4">
+                                    <div className="overflow-hidden rounded-[1.5rem] border border-[#dce9ff] bg-white p-2 shadow-sm">
+                                        <img
+                                            src={resolveTenantPageBanner(
+                                                page.name,
+                                                school,
+                                            )}
+                                            alt={title || page.name}
+                                            className="aspect-[16/10] w-full rounded-[1.1rem] object-cover"
+                                        />
                                     </div>
-                                    <div className="mt-4 space-y-4">
-                                        <InfoRow
-                                            label="Board"
-                                            value={school.board}
-                                        />
-                                        <InfoRow
-                                            label="Location"
-                                            value={school.location}
-                                        />
-                                        <InfoRow
-                                            label="Established"
-                                            value={school.established}
-                                        />
-                                        <InfoRow
-                                            label="Principal"
-                                            value={school.principal}
-                                        />
+                                    <div
+                                        className={`${cardClassName} rounded-[1.8rem] border border-[#dce9ff] bg-white p-6 shadow-sm`}
+                                    >
+                                        <div
+                                            className={`${paragraphClassName} text-[11px] font-semibold tracking-[0.22em] text-[#165dff] uppercase`}
+                                        >
+                                            School Snapshot
+                                        </div>
+                                        <div className="mt-4 space-y-4">
+                                            <InfoRow
+                                                label="Board"
+                                                value={school.board}
+                                            />
+                                            <InfoRow
+                                                label="Location"
+                                                value={school.location}
+                                            />
+                                            <InfoRow
+                                                label="Established"
+                                                value={school.established}
+                                            />
+                                            <InfoRow
+                                                label="Principal"
+                                                value={school.principal}
+                                            />
+                                        </div>
                                     </div>
                                 </div>
                             </div>

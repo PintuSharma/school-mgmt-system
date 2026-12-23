@@ -32,6 +32,7 @@ import {
     SheetHeader,
     SheetTitle,
 } from '@/components/ui/sheet';
+import { resolveTenantPageBanner } from '../page-banner-artwork';
 import type { TenantThemeLayoutProps } from '../types';
 import Navigation from './navigation';
 
@@ -111,12 +112,12 @@ export default function AuraThemeShell({
 
             {/* Signature Dark Black Header */}
             <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-black text-white backdrop-blur-md">
-                <div className="mx-auto flex h-[4.5rem] w-full max-w-[1380px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
+                <div className="mx-auto grid h-[4.5rem] w-full max-w-[1440px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 sm:px-6 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-4 lg:px-8">
                     <Link
                         href={page.nav[0]?.href ?? '/'}
-                        className="flex min-w-0 items-center gap-3 text-white"
+                        className="flex max-w-[210px] min-w-0 shrink-0 items-center gap-2.5 justify-self-start text-white xl:max-w-[240px]"
                     >
-                        <span className="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-black shadow-sm">
+                        <span className="inline-flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-black shadow-sm sm:size-10">
                             {school.logo_url ? (
                                 <img
                                     src={school.logo_url}
@@ -128,16 +129,16 @@ export default function AuraThemeShell({
                             )}
                         </span>
                         <span className="flex min-w-0 flex-col">
-                            <span className="aura-display truncate text-[10px] font-semibold tracking-[0.22em] text-[#a1a1aa] uppercase">
+                            <span className="aura-display truncate text-[10px] font-semibold tracking-[0.2em] text-[#a1a1aa] uppercase">
                                 {schoolBoard(school, language) || 'School'}
                             </span>
-                            <span className="aura-display truncate text-[15px] font-bold tracking-[-0.02em] text-white">
+                            <span className="aura-display truncate text-[14px] font-bold tracking-[-0.02em] text-white sm:text-[15px]">
                                 {schoolShortName(school, language)}
                             </span>
                         </span>
                     </Link>
 
-                    <div className="hidden min-w-0 flex-1 justify-center lg:flex">
+                    <div className="hidden w-full min-w-0 justify-center justify-self-center lg:flex">
                         <Navigation
                             page={page}
                             authenticated={authenticated}
@@ -149,7 +150,7 @@ export default function AuraThemeShell({
                         />
                     </div>
 
-                    <div className="hidden shrink-0 items-center lg:flex">
+                    <div className="hidden shrink-0 items-center justify-self-end lg:flex">
                         <Navigation
                             page={page}
                             authenticated={authenticated}
@@ -165,7 +166,7 @@ export default function AuraThemeShell({
                         type="button"
                         aria-label="Open navigation sidebar"
                         onClick={() => setMenuOpen(true)}
-                        className="inline-flex size-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white/20 lg:hidden"
+                        className="inline-flex size-10 items-center justify-center justify-self-end rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white/20 lg:hidden"
                     >
                         <Menu className="size-5" />
                     </button>
@@ -209,19 +210,48 @@ export default function AuraThemeShell({
                 {heroContent ? (
                     heroContent
                 ) : !hidePageHero ? (
-                    <section className="aura-hero-canvas border-b border-[#ece9f4] py-12 md:py-16">
+                    <section className="aura-hero-canvas border-b border-[#ece9f4] py-10 md:py-14">
                         <div className="mx-auto w-full max-w-[1380px] px-5 sm:px-8 lg:px-10">
-                            <div className="max-w-3xl">
-                                <div className="aura-kicker mb-3">
-                                    {eyebrow || page.name}
+                            <div className="grid items-center gap-8 lg:grid-cols-[1.06fr_0.94fr] lg:gap-12">
+                                <div className="min-w-0">
+                                    <div className="aura-kicker mb-3">
+                                        {eyebrow || page.name}
+                                    </div>
+                                    <h1 className="aura-display text-[2.1rem] leading-[1.06] font-bold text-black sm:text-5xl">
+                                        {title ||
+                                            schoolHeroTitle(school, language)}
+                                    </h1>
+                                    <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#52525b] sm:text-lg">
+                                        {intro ||
+                                            schoolHeroDescription(
+                                                school,
+                                                language,
+                                            )}
+                                    </p>
                                 </div>
-                                <h1 className="aura-display text-[2.2rem] leading-[1.06] font-bold text-black sm:text-5xl">
-                                    {title || schoolHeroTitle(school, language)}
-                                </h1>
-                                <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#52525b] sm:text-lg">
-                                    {intro ||
-                                        schoolHeroDescription(school, language)}
-                                </p>
+
+                                <div className="aura-hero-stage min-w-0">
+                                    <div
+                                        className="aura-hero-plate"
+                                        aria-hidden="true"
+                                    />
+                                    <div className="aura-hero-curtain">
+                                        <img
+                                            src={resolveTenantPageBanner(
+                                                page.name,
+                                                school,
+                                            )}
+                                            alt={title || page.name}
+                                            className="size-full object-cover"
+                                        />
+                                    </div>
+                                    <div className="absolute top-5 right-6 hidden items-center gap-2 rounded-full border border-white bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-black shadow-md backdrop-blur-md sm:flex">
+                                        <span className="size-2 rounded-full bg-[#6e00b3]" />
+                                        <span>
+                                            {schoolShortName(school, language)}
+                                        </span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </section>

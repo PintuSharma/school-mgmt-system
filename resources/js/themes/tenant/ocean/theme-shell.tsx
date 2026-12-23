@@ -38,6 +38,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { resolveTenantPageBanner } from '../page-banner-artwork';
 import type {
     TenantThemeLayoutProps,
     TenantThemeNavigationProps,
@@ -203,7 +204,9 @@ export default function ThemeShell({
                 }
             }
         >
-            <Head title={`${page.name} | ${schoolShortName(school, language)}`} />
+            <Head
+                title={`${page.name} | ${schoolShortName(school, language)}`}
+            />
 
             <header
                 className={cn(
@@ -231,10 +234,7 @@ export default function ThemeShell({
                                 {school.logo_url ? (
                                     <img
                                         src={school.logo_url}
-                                        alt={schoolShortName(
-                                            school,
-                                            language,
-                                        )}
+                                        alt={schoolShortName(school, language)}
                                         className="h-full w-full bg-white object-contain p-1.5"
                                     />
                                 ) : (
@@ -378,7 +378,8 @@ export default function ThemeShell({
                                         ))}
                                     </div>
 
-                                    {(schoolHighlights(sections, language).length > 0 ||
+                                    {(schoolHighlights(sections, language)
+                                        .length > 0 ||
                                         sections.programs.length > 0) && (
                                         <Card className="school-home-feature-card mt-5 overflow-hidden rounded-[28px] border-white/70 bg-white/88 px-4 py-4 shadow-sm motion-safe:animate-in motion-safe:duration-700 motion-safe:slide-in-from-left-5 motion-safe:fade-in sm:rounded-[32px] sm:px-6 sm:py-6">
                                             <div className="school-home-feature-glow" />
@@ -407,7 +408,10 @@ export default function ThemeShell({
                                                     </p>
 
                                                     <div className="mt-5 flex flex-wrap gap-2.5">
-                                                        {schoolHighlights(sections, language)
+                                                        {schoolHighlights(
+                                                            sections,
+                                                            language,
+                                                        )
                                                             .slice(0, 4)
                                                             .map((item) => (
                                                                 <span
@@ -429,7 +433,8 @@ export default function ThemeShell({
                                                     </div>
                                                 </div>
 
-                                                {sections.programs.length > 0 && (
+                                                {sections.programs.length >
+                                                    0 && (
                                                     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
                                                         {sections.programs
                                                             .slice(0, 2)
@@ -492,7 +497,10 @@ export default function ThemeShell({
                                                 config?.heroInfoTitleClassName,
                                             )}
                                         >
-                                            {schoolHeroDescription(school, language)}
+                                            {schoolHeroDescription(
+                                                school,
+                                                language,
+                                            )}
                                         </div>
                                     </div>
                                     <div
@@ -503,7 +511,10 @@ export default function ThemeShell({
                                     >
                                         <InfoRow
                                             label="Location"
-                                            value={schoolLocation(school, language)}
+                                            value={schoolLocation(
+                                                school,
+                                                language,
+                                            )}
                                         />
                                         <InfoRow
                                             label="Established"
@@ -511,7 +522,10 @@ export default function ThemeShell({
                                         />
                                         <InfoRow
                                             label="Principal"
-                                            value={schoolPrincipal(school, language)}
+                                            value={schoolPrincipal(
+                                                school,
+                                                language,
+                                            )}
                                         />
                                         <InfoRow
                                             label="Domain"
@@ -716,141 +730,167 @@ export default function ThemeShell({
                                 </div>
                             </div>
 
-                            <Card
-                                className={cn(
-                                    'mt-6 overflow-hidden rounded-[32px] border-white/70 bg-white/92 p-0 shadow-xl md:mt-0',
-                                    config?.cardClassName,
-                                    config?.heroInfoCardClassName,
-                                )}
-                            >
-                                <div
-                                    className={cn(
-                                        'px-5 py-4 text-white sm:px-6 sm:py-5',
-                                        config?.heroInfoHeaderClassName,
-                                    )}
-                                    style={
-                                        config?.heroInfoHeaderStyle ?? {
-                                            background: `linear-gradient(135deg, ${school.theme.primary}, ${school.theme.secondary})`,
-                                        }
-                                    }
-                                >
-                                    <div
-                                        className={cn(
-                                            'text-xs tracking-[0.22em] text-white/75 uppercase',
-                                            config?.paragraphClassName,
-                                            config?.heroInfoTaglineClassName,
+                            <div className="mt-6 flex min-w-0 flex-col gap-4 md:mt-0">
+                                <div className="overflow-hidden rounded-[28px] border border-white/70 bg-white/90 p-2 shadow-xl">
+                                    <img
+                                        src={resolveTenantPageBanner(
+                                            page.name,
+                                            school,
                                         )}
-                                    >
-                                        {schoolSlogan(school, language)}
-                                    </div>
-                                    <div
-                                        className={cn(
-                                            'mt-2 text-lg font-semibold sm:text-xl',
-                                            config?.headingClassName,
-                                            config?.heroInfoTitleClassName,
-                                        )}
-                                    >
-                                        {schoolHeroTitle(school, language) ||
-                                            schoolShortName(school, language)}
-                                    </div>
+                                        alt={title || page.name}
+                                        className="aspect-[16/10] w-full rounded-[22px] object-cover"
+                                    />
                                 </div>
-                                <div
+                                <Card
                                     className={cn(
-                                        'space-y-4 p-5 sm:p-6',
-                                        config?.heroInfoBodyClassName,
+                                        'overflow-hidden rounded-[32px] border-white/70 bg-white/92 p-0 shadow-xl',
+                                        config?.cardClassName,
+                                        config?.heroInfoCardClassName,
                                     )}
                                 >
-                                    <InfoRow
-                                        label="Location"
-                                        value={schoolLocation(school, language)}
-                                    />
-                                    <InfoRow
-                                        label="Principal"
-                                        value={schoolPrincipal(school, language)}
-                                    />
-                                    <InfoRow
-                                        label="Domain"
-                                        value={school.domain}
-                                    />
-                                    {school.plan_label && (
-                                        <div
-                                            className={cn(
-                                                'inline-flex rounded-full px-4 py-2 text-sm font-semibold',
-                                                config?.planBadgeClassName,
-                                            )}
-                                            style={
-                                                config?.planBadgeStyle ?? {
-                                                    backgroundColor:
-                                                        school.theme.accent,
-                                                    color: school.theme.ink,
-                                                }
+                                    <div
+                                        className={cn(
+                                            'px-5 py-4 text-white sm:px-6 sm:py-5',
+                                            config?.heroInfoHeaderClassName,
+                                        )}
+                                        style={
+                                            config?.heroInfoHeaderStyle ?? {
+                                                background: `linear-gradient(135deg, ${school.theme.primary}, ${school.theme.secondary})`,
                                             }
-                                        >
-                                            Package: {school.plan_label}
-                                        </div>
-                                    )}
-                                    <div
-                                        className={cn(
-                                            'rounded-[28px] border px-4 py-4 sm:px-5 sm:py-5',
-                                            config?.announcementCardClassName,
-                                        )}
-                                        style={{
-                                            backgroundColor:
-                                                school.theme.surface,
-                                        }}
+                                        }
                                     >
                                         <div
                                             className={cn(
-                                                'text-sm font-semibold',
-                                                config?.announcementTitleClassName,
+                                                'text-xs tracking-[0.22em] text-white/75 uppercase',
+                                                config?.paragraphClassName,
+                                                config?.heroInfoTaglineClassName,
                                             )}
-                                            style={{ color: school.theme.ink }}
                                         >
-                                            {translateWebsiteText(
-                                                language,
-                                                'Latest Announcements',
-                                                'ताज़ा सूचनाएं',
-                                            )}
+                                            {schoolSlogan(school, language)}
                                         </div>
-                                        <div className="mt-4 space-y-3">
-                                            {schoolAnnouncements(
-                                                sections,
+                                        <div
+                                            className={cn(
+                                                'mt-2 text-lg font-semibold sm:text-xl',
+                                                config?.headingClassName,
+                                                config?.heroInfoTitleClassName,
+                                            )}
+                                        >
+                                            {schoolHeroTitle(
+                                                school,
                                                 language,
-                                            )
-                                                .slice(0, 2)
-                                                .map((item) => (
-                                                    <div
-                                                        key={item}
-                                                        className={cn(
-                                                            'flex items-start gap-3 text-sm text-slate-700',
-                                                            config?.announcementItemClassName,
-                                                        )}
-                                                    >
-                                                        <span
-                                                            className={cn(
-                                                                'mt-1 inline-flex size-6 flex-shrink-0 items-center justify-center rounded-full text-white',
-                                                                config?.announcementIconClassName,
-                                                            )}
-                                                            style={
-                                                                config?.announcementIconStyle ?? {
-                                                                    backgroundColor:
-                                                                        school
-                                                                            .theme
-                                                                            .primary,
-                                                                }
-                                                            }
-                                                        >
-                                                            <ArrowRight className="size-3.5" />
-                                                        </span>
-                                                        <span className="break-words">
-                                                            {item}
-                                                        </span>
-                                                    </div>
-                                                ))}
+                                            ) ||
+                                                schoolShortName(
+                                                    school,
+                                                    language,
+                                                )}
                                         </div>
                                     </div>
-                                </div>
-                            </Card>
+                                    <div
+                                        className={cn(
+                                            'space-y-4 p-5 sm:p-6',
+                                            config?.heroInfoBodyClassName,
+                                        )}
+                                    >
+                                        <InfoRow
+                                            label="Location"
+                                            value={schoolLocation(
+                                                school,
+                                                language,
+                                            )}
+                                        />
+                                        <InfoRow
+                                            label="Principal"
+                                            value={schoolPrincipal(
+                                                school,
+                                                language,
+                                            )}
+                                        />
+                                        <InfoRow
+                                            label="Domain"
+                                            value={school.domain}
+                                        />
+                                        {school.plan_label && (
+                                            <div
+                                                className={cn(
+                                                    'inline-flex rounded-full px-4 py-2 text-sm font-semibold',
+                                                    config?.planBadgeClassName,
+                                                )}
+                                                style={
+                                                    config?.planBadgeStyle ?? {
+                                                        backgroundColor:
+                                                            school.theme.accent,
+                                                        color: school.theme.ink,
+                                                    }
+                                                }
+                                            >
+                                                Package: {school.plan_label}
+                                            </div>
+                                        )}
+                                        <div
+                                            className={cn(
+                                                'rounded-[28px] border px-4 py-4 sm:px-5 sm:py-5',
+                                                config?.announcementCardClassName,
+                                            )}
+                                            style={{
+                                                backgroundColor:
+                                                    school.theme.surface,
+                                            }}
+                                        >
+                                            <div
+                                                className={cn(
+                                                    'text-sm font-semibold',
+                                                    config?.announcementTitleClassName,
+                                                )}
+                                                style={{
+                                                    color: school.theme.ink,
+                                                }}
+                                            >
+                                                {translateWebsiteText(
+                                                    language,
+                                                    'Latest Announcements',
+                                                    'ताज़ा सूचनाएं',
+                                                )}
+                                            </div>
+                                            <div className="mt-4 space-y-3">
+                                                {schoolAnnouncements(
+                                                    sections,
+                                                    language,
+                                                )
+                                                    .slice(0, 2)
+                                                    .map((item) => (
+                                                        <div
+                                                            key={item}
+                                                            className={cn(
+                                                                'flex items-start gap-3 text-sm text-slate-700',
+                                                                config?.announcementItemClassName,
+                                                            )}
+                                                        >
+                                                            <span
+                                                                className={cn(
+                                                                    'mt-1 inline-flex size-6 flex-shrink-0 items-center justify-center rounded-full text-white',
+                                                                    config?.announcementIconClassName,
+                                                                )}
+                                                                style={
+                                                                    config?.announcementIconStyle ?? {
+                                                                        backgroundColor:
+                                                                            school
+                                                                                .theme
+                                                                                .primary,
+                                                                    }
+                                                                }
+                                                            >
+                                                                <ArrowRight className="size-3.5" />
+                                                            </span>
+                                                            <span className="break-words">
+                                                                {item}
+                                                            </span>
+                                                        </div>
+                                                    ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </Card>
+                            </div>
                         </div>
                     </section>
                 )}
@@ -995,7 +1035,7 @@ export default function ThemeShell({
                                         {footerPills.map((item) => (
                                             <span
                                                 key={item}
-                                                className="rounded-full bg-white/12 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.2em]"
+                                                className="rounded-full bg-white/12 px-3 py-2 text-[11px] font-semibold tracking-[0.2em] uppercase"
                                             >
                                                 {item}
                                             </span>
@@ -1099,13 +1139,7 @@ function getFooterSummary(
     return intro;
 }
 
-function InfoRow({
-    label,
-    value,
-}: {
-    label: string;
-    value?: string | null;
-}) {
+function InfoRow({ label, value }: { label: string; value?: string | null }) {
     if (!value) {
         return null;
     }
