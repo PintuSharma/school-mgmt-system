@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 
@@ -61,83 +61,131 @@ export default function LoginShowcase({
     }
 
     const activeSlide = slides[activeIndex];
+    const progressPercent = ((activeIndex + 1) / slides.length) * 100;
 
     return (
         <aside className={cn('relative hidden xl:block', className)}>
-            <div className="relative h-full overflow-hidden border-l border-white/10 bg-[#050505] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_58%_32%,rgba(255,182,193,0.92),rgba(255,182,193,0.02)_12%),radial-gradient(circle_at_54%_36%,rgba(246,84,164,0.85),rgba(246,84,164,0.02)_18%),radial-gradient(circle_at_52%_36%,rgba(20,7,18,0.98),rgba(20,7,18,0.95)_20%,rgba(20,7,18,0.0)_21%),repeating-radial-gradient(circle_at_55%_34%,rgba(221,72,151,0.95)_0_8px,rgba(57,18,93,0.85)_8px_18px,rgba(11,6,26,0.95)_18px_34px,rgba(186,76,150,0.8)_34px_44px,rgba(9,6,22,0.98)_44px_60px)] opacity-90" />
-                <div className="absolute inset-0 bg-[linear-gradient(140deg,rgba(12,7,20,0.12),rgba(0,0,0,0.65))]" />
-                <div className="absolute inset-x-8 top-6 h-px bg-white/15" />
-                <div className="absolute inset-x-8 bottom-6 h-px bg-white/8" />
+            <div className="relative h-full overflow-hidden border-l border-white/10 bg-[#050408] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+                {/* Animated Royal Violet & Emerald Aurora Backdrop */}
+                <div
+                    className="absolute inset-0"
+                    style={{
+                        background:
+                            'radial-gradient(ellipse 62% 58% at 82% 16%, rgba(110, 0, 179, 0.48), transparent 64%), radial-gradient(ellipse 52% 48% at 14% 86%, rgba(5, 163, 87, 0.2), transparent 64%), #050408',
+                    }}
+                />
+                <div className="ub-footer-aurora" aria-hidden="true" />
                 <div
                     className={cn(
-                        'absolute -left-20 top-16 h-64 w-64 rounded-full blur-3xl transition-all duration-700 animate-pulse',
-                        activeSlide.accentClassName ?? 'bg-fuchsia-500/20',
+                        'pointer-events-none absolute top-20 -left-20 h-72 w-72 animate-pulse rounded-full blur-3xl transition-all duration-700',
+                        activeSlide.accentClassName ?? 'bg-[#6e00b3]/30',
                     )}
+                    aria-hidden="true"
                 />
-                <div className="absolute bottom-8 right-0 h-72 w-72 rounded-full bg-violet-500/10 blur-3xl" />
+                <div
+                    className="pointer-events-none absolute right-8 bottom-12 h-64 w-64 rounded-full bg-[#9a2cf5]/15 blur-3xl"
+                    aria-hidden="true"
+                />
+                <div className="absolute inset-x-10 top-8 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+                <div className="absolute inset-x-10 bottom-8 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
-                <div className="relative flex h-full flex-col justify-end p-8 xl:p-10">
-                    <div className="mb-5 flex gap-2">
-                        {slides.map((slide, index) => (
-                            <button
-                                key={slide.id}
-                                type="button"
-                                aria-label={`Show slide ${index + 1}`}
-                                className={cn(
-                                    'h-2.5 w-2.5 rounded-full transition',
-                                    index === activeIndex
-                                        ? 'bg-white'
-                                        : 'bg-white/35 hover:bg-white/60',
-                                )}
-                                onClick={() => setActiveIndex(index)}
-                            />
-                        ))}
+                <div className="relative z-10 flex h-full flex-col justify-between p-10 xl:p-12">
+                    {/* Top Status Pill */}
+                    <div className="flex items-center justify-between gap-4">
+                        <span className="inline-flex items-center gap-2 rounded-full border border-white/14 bg-white/[0.06] px-3.5 py-1.5 text-[11.5px] font-semibold tracking-[0.08em] text-[#e4e1ed] uppercase backdrop-blur-md">
+                            <span className="ub-live-dot" aria-hidden="true" />
+                            Multi-Tenant Command Center
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d7a6ff]/25 bg-[#6e00b3]/25 px-3 py-1 text-[11px] font-semibold text-[#e9d5ff]">
+                            <Sparkles className="size-3" />
+                            SSL + Isolated DB
+                        </span>
                     </div>
 
-                    <div
-                        key={activeSlide.id}
-                        className="animate-in fade-in-0 slide-in-from-right-4 duration-500"
-                    >
-                        <blockquote className="max-w-md text-[1.65rem] font-medium leading-tight text-white">
-                            {activeSlide.quote}
-                        </blockquote>
-                        <p className="mt-4 max-w-md text-base leading-7 text-white/80">
-                            {activeSlide.description}
-                        </p>
-
-                        <div className="mt-10 flex items-end justify-between gap-6">
-                            <div>
-                                <p className="text-lg font-medium">
-                                    {activeSlide.author}
-                                </p>
-                                <p className="mt-1 text-sm text-white/65">
-                                    {activeSlide.role}
-                                </p>
+                    {/* Center Glass Preview Card */}
+                    <div className="my-auto py-8">
+                        <div className="rounded-[24px] border border-white/12 bg-white/[0.045] p-7 shadow-[0_32px_70px_-30px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-xl xl:p-9">
+                            <div className="mb-5 flex items-center justify-between gap-4">
+                                <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.16em] text-[#d7a6ff] uppercase">
+                                    <ShieldCheck className="size-4" />
+                                    Verified Platform Voice
+                                </div>
+                                <span className="text-[12px] font-semibold text-[#9b96aa] tabular-nums">
+                                    {String(activeIndex + 1).padStart(2, '0')} /{' '}
+                                    {String(slides.length).padStart(2, '0')}
+                                </span>
                             </div>
 
-                            {slides.length > 1 ? (
-                                <div className="flex items-center gap-2">
-                                    <button
-                                        type="button"
-                                        className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition hover:bg-white/10"
-                                        aria-label="Previous slide"
-                                        onClick={() =>
-                                            moveSlide('previous')
-                                        }
-                                    >
-                                        <ArrowLeft className="size-4" />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white transition hover:bg-white/10"
-                                        aria-label="Next slide"
-                                        onClick={() => moveSlide('next')}
-                                    >
-                                        <ArrowRight className="size-4" />
-                                    </button>
+                            <div key={activeSlide.id} className="ub-view-fade">
+                                <blockquote className="font-[DM_Sans] text-[1.55rem] leading-[1.3] font-semibold tracking-[-0.025em] text-white">
+                                    “{activeSlide.quote}”
+                                </blockquote>
+                                <p className="mt-4 text-[15px] leading-relaxed text-[#c9c4d6]">
+                                    {activeSlide.description}
+                                </p>
+
+                                <div className="mt-8 flex items-center justify-between gap-6 border-t border-white/10 pt-6">
+                                    <div>
+                                        <p className="font-[DM_Sans] text-[16px] font-semibold text-white">
+                                            {activeSlide.author}
+                                        </p>
+                                        <p className="mt-0.5 text-[13px] text-[#9b96aa]">
+                                            {activeSlide.role}
+                                        </p>
+                                    </div>
+
+                                    {slides.length > 1 ? (
+                                        <div className="flex items-center gap-2">
+                                            <button
+                                                type="button"
+                                                className="inline-flex size-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-white transition hover:border-[#d7a6ff]/50 hover:bg-[#6e00b3]"
+                                                aria-label="Previous slide"
+                                                onClick={() =>
+                                                    moveSlide('previous')
+                                                }
+                                            >
+                                                <ArrowLeft className="size-4" />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className="inline-flex size-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-white transition hover:border-[#d7a6ff]/50 hover:bg-[#6e00b3]"
+                                                aria-label="Next slide"
+                                                onClick={() =>
+                                                    moveSlide('next')
+                                                }
+                                            >
+                                                <ArrowRight className="size-4" />
+                                            </button>
+                                        </div>
+                                    ) : null}
                                 </div>
-                            ) : null}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Bottom Progress Bar */}
+                    <div className="flex items-center gap-4">
+                        <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/12">
+                            <div
+                                className="h-full rounded-full bg-gradient-to-r from-[#9a2cf5] to-[#05a357] transition-all duration-500"
+                                style={{ width: `${progressPercent}%` }}
+                            />
+                        </div>
+                        <div className="flex gap-1.5">
+                            {slides.map((slide, index) => (
+                                <button
+                                    key={slide.id}
+                                    type="button"
+                                    aria-label={`Show slide ${index + 1}`}
+                                    className={cn(
+                                        'h-2 rounded-full transition-all',
+                                        index === activeIndex
+                                            ? 'w-6 bg-white'
+                                            : 'w-2 bg-white/30 hover:bg-white/60',
+                                    )}
+                                    onClick={() => setActiveIndex(index)}
+                                />
+                            ))}
                         </div>
                     </div>
                 </div>
