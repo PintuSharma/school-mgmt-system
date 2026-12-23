@@ -279,80 +279,91 @@ export default function NovaThemeShell({
                 </div>
             </main>
 
-            {/* Nova Astro Dark Rounded-Top Footer */}
+            {/* Nova Astro Dark Rounded-Top Mountain Footer */}
             <footer
                 id="contact"
-                className="relative mt-8 overflow-hidden rounded-t-[28px] bg-[#161616] text-[#fffdf9]"
-                style={{
-                    backgroundImage:
-                        'radial-gradient(ellipse 70% 55% at 50% 0%, rgba(185, 139, 110, 0.22), transparent 65%)',
-                }}
+                className="relative mt-8 overflow-hidden rounded-t-[28px] bg-[#121214] text-[#fffdf9]"
             >
-                <div className="mx-auto max-w-7xl px-4 pt-16 pb-10 sm:px-6 sm:pt-20">
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-75"
+                    style={{
+                        backgroundImage:
+                            "url('/images/themes/nova/footer-mountains.webp')",
+                    }}
+                />
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                        background:
+                            'linear-gradient(180deg, rgba(16,16,18,0.68) 0%, rgba(16,16,18,0.34) 45%, rgba(12,12,14,0.94) 100%)',
+                    }}
+                />
+
+                <div className="relative z-10 mx-auto max-w-7xl px-4 pt-20 pb-10 sm:px-6 sm:pt-24">
                     {/* Upper Centered CTA Block */}
                     <div className="mx-auto max-w-2xl text-center">
                         <div className="flex items-center justify-center gap-4">
-                            <span className="h-px w-10 bg-[#b98b6e]/50" />
-                            <span className="nova-eyebrow">
+                            <span className="h-px w-8 bg-[#b98b6e]/45" />
+                            <span className="text-[11px] font-semibold tracking-[0.2em] text-[#b98b6e] uppercase">
                                 {translateWebsiteText(
                                     language,
-                                    'ADMISSIONS & CAMPUS CONNECT',
-                                    'प्रवेश एवं परिसर संवाद',
+                                    'YOUR SCHOOL DESERVES MORE',
+                                    'उत्कृष्ट शिक्षा का विश्वास',
                                 )}
                             </span>
-                            <span className="h-px w-10 bg-[#b98b6e]/50" />
+                            <span className="h-px w-8 bg-[#b98b6e]/45" />
                         </div>
-                        <h2 className="nova-display mt-5 text-3xl font-bold text-[#fffdf9] sm:text-5xl">
+
+                        <h2 className="mt-5 text-4xl font-normal tracking-[-0.03em] text-[#fffdf9] sm:text-5xl lg:text-[3.5rem]">
                             {translateWebsiteText(
                                 language,
-                                "Let's shape bright futures together",
-                                'आइए मिलकर उज्ज्वल भविष्य संवारें',
+                                "Let's create futures together",
+                                'आइए मिलकर भविष्य संवारें',
                             )}
                         </h2>
-                        <p className="mt-4 text-sm leading-relaxed text-[#fffdf9]/70 sm:text-base">
+
+                        <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-[#fffdf9]/65 sm:text-base">
                             {sloganText ||
                                 translateWebsiteText(
                                     language,
-                                    'Discover structured academics, caring faculty, and transparent parent communication.',
-                                    'सुव्यवस्थित शिक्षा, अनुभवी शिक्षक और पारदर्शी अभिभावक संवाद का अनुभव करें।',
+                                    'Connect with our admissions desk and see how we nurture every student.',
+                                    'हमारे प्रवेश विभाग से जुड़ें और जानें कि हम हर विद्यार्थी को कैसे आगे बढ़ाते हैं।',
                                 )}
                         </p>
-                        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+
+                        <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
                             <Link
                                 href={contactHref}
-                                className="nova-btn-accent"
+                                className="inline-flex items-center justify-center rounded-full bg-[#c99b7c] px-7 py-3 text-sm font-semibold text-[#161616] shadow-[0_10px_34px_-2px_rgba(201,155,124,0.68)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#d6aa8c]"
                             >
-                                <span>
-                                    {translateWebsiteText(
-                                        language,
-                                        'Get in touch',
-                                        'संपर्क करें',
-                                    )}
-                                </span>
-                                <ArrowRight className="size-4" />
+                                {translateWebsiteText(
+                                    language,
+                                    'Get in touch',
+                                    'संपर्क करें',
+                                )}
                             </Link>
                             <Link
                                 href={academicsHref}
-                                className="inline-flex items-center gap-2 rounded-full border border-[#fffdf9]/20 px-5 py-3 text-sm font-semibold text-[#fffdf9] transition-colors hover:border-[#b98b6e] hover:bg-[#fffdf9]/5"
+                                className="inline-flex items-center justify-center rounded-full border border-[#fffdf9]/45 bg-[#161616]/55 px-7 py-3 text-sm font-semibold text-[#fffdf9] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#fffdf9]/80 hover:bg-[#161616]/75"
                             >
-                                <span>
-                                    {translateWebsiteText(
-                                        language,
-                                        'Explore academics',
-                                        'शैक्षणिक कार्यक्रम देखें',
-                                    )}
-                                </span>
+                                {translateWebsiteText(
+                                    language,
+                                    'Explore academics',
+                                    'शैक्षणिक कार्यक्रम देखें',
+                                )}
                             </Link>
                         </div>
                     </div>
 
-                    {/* Lower Utility & Legal Bar */}
-                    <div className="mt-16 flex flex-col gap-6 border-t border-[#fffdf9]/12 pt-8 md:flex-row md:items-center md:justify-between">
-                        <div className="flex flex-wrap items-center gap-5 text-xs text-[#fffdf9]/70">
+                    {/* Row 1: Utility Contact Left & Nav Links Right */}
+                    <div className="mt-20 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+                        <div className="flex flex-wrap items-center gap-6 text-xs text-[#fffdf9]/65">
                             {school.phone ? (
                                 <a
                                     href={`tel:${school.phone}`}
-                                    className="inline-flex items-center gap-1.5 hover:text-[#fffdf9]"
+                                    className="inline-flex items-center gap-1.5 transition-colors hover:text-[#fffdf9]"
                                 >
                                     <Phone className="size-3.5 text-[#b98b6e]" />
                                     {school.phone}
@@ -361,7 +372,7 @@ export default function NovaThemeShell({
                             {school.email ? (
                                 <a
                                     href={`mailto:${school.email}`}
-                                    className="inline-flex items-center gap-1.5 hover:text-[#fffdf9]"
+                                    className="inline-flex items-center gap-1.5 transition-colors hover:text-[#fffdf9]"
                                 >
                                     <Mail className="size-3.5 text-[#b98b6e]" />
                                     {school.email}
@@ -369,30 +380,34 @@ export default function NovaThemeShell({
                             ) : null}
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-5 text-xs text-[#fffdf9]/75">
-                            {page.nav.slice(0, 6).map((item) => (
-                                <Link
-                                    key={item.key}
-                                    href={item.href}
-                                    className="transition-colors hover:text-[#b98b6e]"
-                                >
-                                    {translateWebsiteNavLabel(
-                                        language,
-                                        item.key,
-                                    ) || item.label}
-                                </Link>
-                            ))}
+                        <div className="flex flex-wrap items-center gap-6 text-xs text-[#fffdf9]/75">
+                            {page.nav
+                                .filter((item) => item.key !== 'Home')
+                                .slice(0, 4)
+                                .map((item) => (
+                                    <Link
+                                        key={item.key}
+                                        href={item.href}
+                                        className="transition-colors hover:text-[#b98b6e]"
+                                    >
+                                        {translateWebsiteNavLabel(
+                                            language,
+                                            item.key,
+                                        ) || item.label}
+                                    </Link>
+                                ))}
                         </div>
                     </div>
 
-                    <div className="mt-6 flex flex-col gap-2 border-t border-[#fffdf9]/10 pt-6 text-xs text-[#fffdf9]/55 sm:flex-row sm:items-center sm:justify-between">
+                    {/* Divider + Row 2: Copyright & Attribution */}
+                    <div className="mt-6 flex flex-col gap-2 border-t border-[#fffdf9]/15 pt-6 text-xs text-[#fffdf9]/60 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                            © {new Date().getFullYear()} {school.name}.{' '}
                             {translateWebsiteText(
                                 language,
-                                'All rights reserved.',
-                                'सर्वाधिकार सुरक्षित।',
-                            )}
+                                'All rights reserved',
+                                'सर्वाधिकार सुरक्षित',
+                            )}{' '}
+                            • {school.name}
                         </div>
                         <div>
                             {locationText || school.board || 'Nova Editorial'}
@@ -408,7 +423,7 @@ export default function NovaThemeShell({
                         type="button"
                         onClick={scrollToTop}
                         aria-label="Back to top"
-                        className="inline-flex size-11 items-center justify-center rounded-full border border-[#161616]/12 bg-[#fffdf9] text-[#161616] shadow-lg transition-transform hover:-translate-y-0.5"
+                        className="inline-flex size-11 items-center justify-center rounded-full border border-[#161616]/12 bg-[#eae6df] text-[#161616] shadow-lg transition-transform hover:-translate-y-0.5"
                     >
                         <ArrowUp className="size-4" />
                     </button>
@@ -417,9 +432,9 @@ export default function NovaThemeShell({
                     <a
                         href={`tel:${school.phone}`}
                         aria-label="Call school"
-                        className="inline-flex size-11 items-center justify-center rounded-full border border-[#161616]/12 bg-[#fffdf9] text-[#161616] shadow-lg transition-transform hover:-translate-y-0.5"
+                        className="inline-flex size-11 items-center justify-center rounded-full border border-[#161616]/12 bg-[#eae6df] text-[#161616] shadow-lg transition-transform hover:-translate-y-0.5"
                     >
-                        <Phone className="size-4 text-[#b98b6e]" />
+                        <Phone className="size-4" />
                     </a>
                 ) : null}
             </div>
