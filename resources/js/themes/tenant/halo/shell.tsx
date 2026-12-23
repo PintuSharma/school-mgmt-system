@@ -82,17 +82,17 @@ function HaloThemeShellInner({
             {/* Halo Atelier Studio Navbar */}
             <header
                 className={cn(
-                    'sticky top-0 z-50 w-full transition-all duration-300',
+                    'sticky top-0 z-50 w-full border-b border-[var(--halo-border)] transition-all duration-300',
                     scrolled
-                        ? 'border-b border-[var(--halo-border)] backdrop-blur-xl'
-                        : 'border-b border-transparent backdrop-blur-md',
+                        ? 'shadow-sm backdrop-blur-xl'
+                        : 'backdrop-blur-md',
                 )}
                 style={{ backgroundColor: 'var(--halo-header-bg)' }}
             >
-                <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-4 sm:px-6 lg:grid-cols-[auto_minmax(0,1fr)_auto]">
+                <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-6 px-4 py-3.5 sm:px-6 lg:grid-cols-[auto_minmax(0,1fr)_auto]">
                     <Link
                         href={page.nav[0]?.href ?? '/'}
-                        className="flex min-w-0 items-center gap-2.5"
+                        className="flex shrink-0 items-center gap-2.5 pr-2"
                     >
                         {school.logo_url ? (
                             <img

@@ -27,7 +27,7 @@ export default function HaloThemeNavigation({
             className={cn(
                 isMobile
                     ? 'flex flex-col gap-1'
-                    : 'flex items-center justify-center gap-3.5 xl:gap-5',
+                    : 'flex items-center justify-start gap-3 xl:gap-4',
             )}
         >
             {page.nav.map((item) => {
@@ -41,10 +41,10 @@ export default function HaloThemeNavigation({
                             'whitespace-nowrap transition-colors duration-200',
                             isMobile
                                 ? 'flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium'
-                                : 'py-1 text-[13px] font-medium',
+                                : 'py-1 text-[12.5px] font-medium xl:text-[13px]',
                             isActive
                                 ? isMobile
-                                    ? 'bg-[var(--halo-btn-bg)] font-bold text-[var(--halo-btn-text)]'
+                                    ? 'halo-btn-primary font-bold'
                                     : 'halo-nav-link--active'
                                 : isMobile
                                   ? 'text-[var(--halo-ink)] hover:bg-[var(--halo-surface-elevated)]'
@@ -94,7 +94,7 @@ export default function HaloThemeNavigation({
             <Link
                 href={portalHref}
                 data-halo-magnetic=""
-                className="inline-flex items-center justify-center rounded-full bg-[var(--halo-btn-bg)] px-5 py-2.5 text-[13px] font-semibold text-[var(--halo-btn-text)] transition-colors duration-200 hover:bg-[var(--halo-btn-hover)]"
+                className="halo-btn-primary inline-flex items-center justify-center rounded-full px-5 py-2.5 text-[13px] font-semibold transition-colors duration-200"
             >
                 {portalText}
             </Link>

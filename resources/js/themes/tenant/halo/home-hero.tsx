@@ -130,7 +130,7 @@ export default function HaloThemeHomeHero({
                     className="pointer-events-none absolute inset-0"
                     style={{
                         background:
-                            'linear-gradient(90deg, var(--halo-bg) 0%, color-mix(in srgb, var(--halo-bg) 92%, transparent) 36%, color-mix(in srgb, var(--halo-bg) 62%, transparent) 60%, transparent 100%)',
+                            'linear-gradient(90deg, color-mix(in srgb, var(--halo-bg) 82%, transparent) 0%, color-mix(in srgb, var(--halo-bg) 54%, transparent) 28%, color-mix(in srgb, var(--halo-bg) 18%, transparent) 52%, transparent 74%)',
                     }}
                 />
                 <div
@@ -138,7 +138,7 @@ export default function HaloThemeHomeHero({
                     className="pointer-events-none absolute inset-0 lg:hidden"
                     style={{
                         background:
-                            'linear-gradient(180deg, color-mix(in srgb, var(--halo-bg) 82%, transparent) 0%, color-mix(in srgb, var(--halo-bg) 70%, transparent) 55%, var(--halo-bg) 100%)',
+                            'linear-gradient(180deg, color-mix(in srgb, var(--halo-bg) 68%, transparent) 0%, color-mix(in srgb, var(--halo-bg) 42%, transparent) 50%, color-mix(in srgb, var(--halo-bg) 78%, transparent) 100%)',
                     }}
                 />
 
@@ -190,7 +190,7 @@ export default function HaloThemeHomeHero({
                                     primaryFallbackHref
                                 }
                                 data-halo-magnetic=""
-                                className="inline-flex items-center justify-center rounded-lg bg-[var(--halo-btn-bg)] px-6 py-3.5 text-sm font-semibold text-[var(--halo-btn-text)] shadow-lg transition hover:bg-[var(--halo-btn-hover)]"
+                                className="halo-btn-primary inline-flex items-center justify-center rounded-lg px-6 py-3.5 text-sm font-semibold shadow-lg transition"
                             >
                                 {primaryLabel ||
                                     translateWebsiteText(
@@ -205,7 +205,7 @@ export default function HaloThemeHomeHero({
                                     secondaryFallbackHref
                                 }
                                 data-halo-magnetic=""
-                                className="inline-flex items-center justify-center rounded-lg border border-[var(--halo-border)] bg-[var(--halo-surface)]/75 px-6 py-3.5 text-sm font-semibold text-[var(--halo-ink)] backdrop-blur-md transition hover:border-[var(--halo-lime-text)]"
+                                className="halo-btn-outline inline-flex items-center justify-center rounded-lg border border-[var(--halo-border)] bg-[var(--halo-surface)]/75 px-6 py-3.5 text-sm font-semibold backdrop-blur-md transition"
                             >
                                 {secondaryLabel ||
                                     translateWebsiteText(
