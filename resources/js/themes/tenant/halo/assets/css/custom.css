@@ -98,7 +98,25 @@
     font-weight: 600;
 }
 
-/* Keep native arrow cursor visible alongside trailing Halo dot and ring */
+/* Keep native arrow cursor visible alongside trailing Halo dot and ring, and prevent blinking | caret on text */
+.halo-theme {
+    caret-color: transparent;
+    cursor: default;
+}
+
+.halo-theme a,
+.halo-theme button,
+.halo-theme [role='button'] {
+    cursor: pointer;
+}
+
+.halo-theme input,
+.halo-theme textarea,
+.halo-theme select,
+.halo-theme [contenteditable='true'] {
+    caret-color: auto;
+    cursor: text;
+}
 
 .halo-cursor-dot {
     position: fixed;
