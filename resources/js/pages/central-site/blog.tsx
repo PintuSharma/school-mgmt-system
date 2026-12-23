@@ -1,10 +1,11 @@
 import { Link } from '@inertiajs/react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, BookOpen } from 'lucide-react';
 import * as React from 'react';
 import {
     OptimizedPicture,
     Reveal,
 } from '@/components/central-site/motion-primitives';
+import PageHeroBanner from '@/components/central-site/page-hero-banner';
 import PremiumShell from '@/components/central-site/premium-shell';
 import type {
     BlogPreview,
@@ -24,37 +25,35 @@ export default function BlogPage(props: SharedCentralPageProps) {
     return (
         <PremiumShell
             currentPath={props.currentPath}
-            title="Platform Blog — SchoolMS Stories & Updates"
-            description="Recent stories, product notes, and rollout updates from the SchoolMS platform team."
+            title="Platform Journal — SchoolMS Stories & Updates"
+            description="Rollout guides, product releases, and digital campus stories from schools running on SchoolMS."
         >
-            {/* Hero */}
-            <section className="ub-hero-canvas pt-10 pb-12 md:pt-14 md:pb-16">
-                <div className="ub-container">
-                    <div className="max-w-3xl">
-                        <div className="ub-fade-enter ub-kicker mb-4">
-                            Platform Journal
-                        </div>
-                        <h1 className="ub-hero-title">
-                            <span className="ub-line-mask">
-                                <span className="ub-line-inner">
-                                    Stories, product notes,
-                                </span>
-                            </span>
-                            <span className="ub-line-mask">
-                                <span className="ub-line-inner ub-line-delay-1">
-                                    <span className="text-[#6e00b3]">
-                                        and rollout updates.
-                                    </span>
-                                </span>
-                            </span>
-                        </h1>
-                        <p className="ub-fade-enter ub-fade-delay-1 ub-body-lead mt-5 max-w-2xl">
-                            Launch announcements, school onboarding stories, and
-                            platform thinking from the SchoolMS team.
-                        </p>
-                    </div>
-                </div>
-            </section>
+            <PageHeroBanner
+                kicker="Platform Journal"
+                titleLine1="Stories, guides, and"
+                titleAccent="campus rollout notes."
+                description="Read how Indian schools launch custom-domain websites, digitize admissions, and streamline daily communication with parents."
+                primaryCta={{
+                    label: 'Request Website',
+                    href: '/school-website-request',
+                }}
+                secondaryCta={{
+                    label: 'Explore modules',
+                    href: '/modules',
+                }}
+                trustChips={[
+                    'Product releases',
+                    'School spotlights',
+                    'Onboarding guides',
+                ]}
+                imageBase="story-desk"
+                imageAlt="Editorial desk with campus planning notes and laptop"
+                badgeLabel="Editorial Journal"
+                badgeIcon={BookOpen}
+                telemetryLabel="Latest Insights"
+                telemetryMeta="Updated Weekly"
+                telemetrySteps={['Guides', 'Releases', 'Stories']}
+            />
 
             {/* Featured Story */}
             {featured ? (

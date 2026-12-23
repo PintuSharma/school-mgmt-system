@@ -20,127 +20,127 @@ export const siteLinks: SiteLink[] = [
 
 export const heroTags = [
     'Multi-school command center',
-    'Dynamic public websites',
-    'Separate tenant databases',
+    'Custom domain & SSL',
+    'Isolated tenant databases',
 ];
 
 export const storyCards: StoryCard[] = [
     {
-        title: 'Launch faster',
+        title: 'Launch in days, not months',
         description:
-            'Provision a new school presence, assign a domain, and present a branded public homepage from one central workflow.',
+            'Provision a complete school website, map your custom .in or .edu.in domain with SSL, and go live without hiring an agency.',
     },
     {
-        title: 'Operate with clarity',
+        title: 'Operate with total clarity',
         description:
-            'Keep admissions, communication, public content, and platform governance visible from the superadmin side.',
+            'Publish admission notices, exam schedules, galleries, and faculty profiles from an intuitive role-based campus portal.',
     },
     {
-        title: 'Scale cleanly',
+        title: 'Scale across campuses',
         description:
-            'Every school can keep its own identity and data boundary while the organization still moves as one platform.',
+            'Every school keeps its own brand identity and strictly isolated database while trust leadership oversees all branches centrally.',
     },
 ];
 
 export const moduleCards: StoryCard[] = [
     {
-        title: 'Tenant provisioning',
+        title: 'Tenant Provisioning & DNS',
         description:
-            'Create schools, attach domains, assign plans, and keep each rollout organized across one central console.',
+            'Spin up new school portals, connect custom domains with automatic SSL, and manage active subscriptions from one central console.',
     },
     {
-        title: 'School websites',
+        title: 'Public School Websites',
         description:
-            'Deliver polished public pages for admissions, facilities, academics, blogs, and contact without rebuilding for every campus.',
+            'Publish admissions pages, academic calendars, board results, photo galleries, and contact directories tailored to your campus.',
     },
     {
-        title: 'Content operations',
+        title: 'Live Notice Board & Circulars',
         description:
-            'Manage platform blog publishing, highlights, and launch announcements from the same place you govern the product.',
+            'Share holiday announcements, exam timetables, and downloadable PDF circulars in seconds without developer intervention.',
     },
     {
-        title: 'Operational visibility',
+        title: 'Admissions & Enquiry Capture',
         description:
-            'Track plans, payments, onboarding, and school readiness in a format that feels more strategic than administrative.',
+            'Collect prospective parent enquiries online, track follow-ups, and convert admissions inquiries into enrolled student records.',
     },
     {
-        title: 'Role-aware access',
+        title: 'Role-Based Campus Portals',
         description:
-            'Keep superadmin workflows distinct from school dashboards so each team sees the right tools at the right time.',
+            'Keep principals, office accountants, class teachers, and parents inside clean, dedicated workspaces matched to their permissions.',
     },
     {
-        title: 'Future-ready structure',
+        title: 'Isolated Tenant Databases',
         description:
-            'The architecture is ready for richer marketing, onboarding, and school-specific storytelling as the platform grows.',
+            'Every school stores students, staff, attendance, marks, and fee records inside its own strictly separated database.',
     },
 ];
 
 export const facilityCards: StoryCard[] = [
     {
-        title: 'Animated marketing frontend',
+        title: 'Mobile-First Campus Design',
         description:
-            'A premium public layer helps the platform feel trustworthy and modern before users even reach the dashboard.',
+            'Crisp, fast-loading pages built for parents browsing on smartphones as well as desktop visitors evaluating your school.',
     },
     {
-        title: 'Responsive navigation',
+        title: 'Custom Domain & Free SSL',
         description:
-            'A sticky glass navbar, mobile menu, and stronger footer help the frontend behave like a real product website.',
+            'Connect an existing school domain or register a new one with automated HTTPS certificates and guided DNS setup.',
     },
     {
-        title: 'Reusable page system',
+        title: 'Theme & Brand Personalization',
         description:
-            'Each top-level menu item now has its own page, making the site easier to browse and easier to expand later.',
+            'Switch between curated academic color themes, upload your school crest, and customize hero banners without touching code.',
     },
     {
-        title: 'Shared design language',
+        title: 'Verified Reviews & Trust Signals',
         description:
-            'Fonts, gradients, cards, spacing, and motion now feel coordinated across the entire central frontend.',
+            'Showcase approved parent and principal testimonials, board affiliations (CBSE, ICSE, RBSE), and campus milestones.',
     },
 ];
 
 export const values: StoryCard[] = [
     {
-        title: 'Confidence',
+        title: 'Institutional Trust',
         description:
-            'The site should make schools and partners feel they are working with a product that is stable, intentional, and actively maintained.',
+            'Parents judge a school in seconds. We give every campus a credible, transparent digital presence backed by real security.',
     },
     {
-        title: 'Clarity',
+        title: 'Operational Simplicity',
         description:
-            'Every section should explain what the platform does without sounding generic or overloaded with dashboard jargon.',
+            'Principals and office staff should never need a developer to post a notice, update fees, or publish exam results.',
     },
     {
-        title: 'Momentum',
+        title: 'Data Isolation',
         description:
-            'Motion, hierarchy, and calls-to-action should move visitors naturally toward the next step.',
+            'Every school runs on its own isolated database boundary so student, staff, and financial records stay strictly separated.',
     },
 ];
 
 export const milestones = [
-    'Central onboarding for multiple schools',
-    'Dynamic domain-based public websites',
-    'Platform blog and launch communications',
-    'Modernized superadmin frontend with dedicated pages',
+    'Multi-campus onboarding with automated domain & SSL setup',
+    'Isolated tenant database provisioning per school',
+    'Curated academic themes with live preview switching',
+    'Integrated admissions, digital notices, and parent portals',
 ];
 
 export const contactChannels = [
     {
-        title: 'Start a website request',
-        body: 'Share your school details, preferred domain, and plan so the rollout can begin with the right structure.',
+        title: 'Launch a school website',
+        body: 'Choose your plan, check domain availability, and submit your school details to go live in 3–5 business days.',
         href: '/school-website-request',
         cta: 'Request Website',
     },
     {
-        title: 'Open superadmin access',
-        body: 'Jump into the platform to review schools, plans, blogs, and operational settings from the admin side.',
+        title: 'Access admin console',
+        body: 'Sign in to manage your school website, admissions enquiries, digital notices, and campus settings.',
         href: '/admin/login',
         cta: 'Admin Login',
     },
     {
-        title: 'Review the latest updates',
-        body: 'See what is shipping across the platform, from frontend improvements to multi-school rollout progress.',
+        title: 'Explore product updates',
+        body: 'Read rollout stories, feature releases, and digital campus guides from the SchoolMS team.',
         href: '/blog',
-        cta: 'Read Blog',
+        cta: 'Read Journal',
     },
 ];
 

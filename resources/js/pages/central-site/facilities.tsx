@@ -8,6 +8,7 @@ import {
     Sparkles,
 } from 'lucide-react';
 import { Reveal, TiltCard } from '@/components/central-site/motion-primitives';
+import PageHeroBanner from '@/components/central-site/page-hero-banner';
 import PremiumShell from '@/components/central-site/premium-shell';
 import {
     facilityCards,
@@ -17,66 +18,61 @@ import type { SharedCentralPageProps } from '@/components/central-site/site-type
 
 const FACILITY_ICONS = [MonitorPlay, PanelsTopLeft, ShieldEllipsis, Sparkles];
 
-const VISUAL_HIGHLIGHTS = [
-    'DM Sans & Inter typography for crisp product presence',
-    'Consistent royal violet and charcoal surface hierarchy',
-    'Mobile-first responsive grids and touch-friendly navigation',
-    'Accessible contrast, reveal transitions, and fast page loads',
+const DIGITAL_STANDARDS = [
+    'Responsive mobile-first pages optimized for low-bandwidth networks',
+    'Automated HTTPS/SSL certificates and guided DNS setup',
+    'Curated academic themes with custom crest and color support',
+    'Accessible typography, fast WebP imagery, and SEO-ready metadata',
 ];
 
 export default function FacilitiesPage(props: SharedCentralPageProps) {
     return (
         <PremiumShell
             currentPath={props.currentPath}
-            title="Frontend Facilities — SchoolMS Platform"
-            description="Public-facing capabilities that make the central SchoolMS platform feel trustworthy, modern, and effortless to navigate."
+            title="Digital Facilities — SchoolMS Platform"
+            description="Every school website launched on SchoolMS includes mobile-first design, custom domain + SSL, theme personalization, and verified review showcases."
         >
-            {/* Hero */}
-            <section className="ub-hero-canvas pt-10 pb-12 md:pt-14 md:pb-16">
-                <div className="ub-container">
-                    <div className="max-w-3xl">
-                        <div className="ub-fade-enter ub-kicker mb-4">
-                            Frontend Facilities
-                        </div>
-                        <h1 className="ub-hero-title">
-                            <span className="ub-line-mask">
-                                <span className="ub-line-inner">
-                                    Polish that matches the
-                                </span>
-                            </span>
-                            <span className="ub-line-mask">
-                                <span className="ub-line-inner ub-line-delay-1">
-                                    <span className="text-[#6e00b3]">
-                                        platform behind it.
-                                    </span>
-                                </span>
-                            </span>
-                        </h1>
-                        <p className="ub-fade-enter ub-fade-delay-1 ub-body-lead mt-5 max-w-2xl">
-                            Public-facing capabilities that make the SchoolMS
-                            central frontend feel trustworthy, modern, and
-                            simple to explore across every device.
-                        </p>
-                        <div className="ub-fade-enter ub-fade-delay-2 mt-7 flex flex-wrap items-center gap-4">
-                            <Link
-                                href="/school-website-request"
-                                className="ub-btn ub-btn-brand ub-btn-lg"
-                            >
-                                Request Website
-                                <ArrowRight className="size-4" />
-                            </Link>
-                            <Link href="/contact" className="ub-underline-link">
-                                Contact team
-                            </Link>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <PageHeroBanner
+                kicker="Digital Facilities"
+                titleLine1="Modern web standards"
+                titleAccent="built into every campus."
+                description="Give parents, students, and alumni a fast, trustworthy digital experience — with mobile responsiveness, SSL security, and effortless content updates included."
+                primaryCta={{
+                    label: 'Request Website',
+                    href: '/school-website-request',
+                }}
+                secondaryCta={{
+                    label: 'Contact team',
+                    href: '/contact',
+                }}
+                trustChips={[
+                    'Mobile-first design',
+                    'Automated SSL',
+                    'SEO-ready structure',
+                ]}
+                imageBase="campus-classroom"
+                imageAlt="Modern school classroom with clean desks and natural light"
+                badgeLabel="Mobile + SSL Ready"
+                badgeIcon={Sparkles}
+                telemetryLabel="Campus Standards"
+                telemetryMeta="99.9% Uptime"
+                telemetrySteps={['Design', 'Security', 'Speed']}
+            />
 
             {/* Facility Cards */}
             <section className="border-t border-[#ece9f4] bg-white py-16 md:py-20">
                 <div className="ub-container">
-                    <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+                    <Reveal>
+                        <div className="max-w-2xl">
+                            <div className="ub-kicker">Included Facilities</div>
+                            <h2 className="ub-section-title mt-3">
+                                Built for parents on mobile and principals at
+                                the desk.
+                            </h2>
+                        </div>
+                    </Reveal>
+
+                    <div className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
                         {facilityCards.map((item, index) => {
                             const Icon =
                                 FACILITY_ICONS[index % FACILITY_ICONS.length];
@@ -100,9 +96,9 @@ export default function FacilitiesPage(props: SharedCentralPageProps) {
                                             >
                                                 <Icon className="size-6 stroke-[2]" />
                                             </span>
-                                            <h2 className="ub-card-title ub-cap-depth-md mt-6">
+                                            <h3 className="ub-card-title ub-cap-depth-md mt-6">
                                                 {item.title}
-                                            </h2>
+                                            </h3>
                                             <p className="ub-cap-depth-sm mt-2.5 text-[14.5px] leading-relaxed text-[#52525b]">
                                                 {item.description}
                                             </p>
@@ -115,22 +111,24 @@ export default function FacilitiesPage(props: SharedCentralPageProps) {
                 </div>
             </section>
 
-            {/* Visual System + Navigation Overview */}
+            {/* Standards + Quick Navigation */}
             <section className="ub-soft-band py-14 md:py-20">
                 <div className="ub-container">
                     <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
                         <Reveal className="lg:h-full">
                             <div className="ub-testimonial-card h-full">
-                                <div className="ub-kicker">Visual System</div>
+                                <div className="ub-kicker">
+                                    Quality Benchmarks
+                                </div>
                                 <h2 className="ub-section-title mt-3 !text-[1.75rem] sm:!text-[2.1rem]">
-                                    Coordinated typography, contrast, and
-                                    motion.
+                                    Performance, security, and clarity by
+                                    default.
                                 </h2>
                                 <div className="mt-7 grid gap-3.5 sm:grid-cols-2">
-                                    {VISUAL_HIGHLIGHTS.map((item) => (
+                                    {DIGITAL_STANDARDS.map((item) => (
                                         <div
                                             key={item}
-                                            className="flex items-start gap-2.5 rounded-2xl border border-[#ece8f3] bg-[#faf9fc] p-4 text-[14px] leading-relaxed text-[#27272a]"
+                                            className="ub-step-card flex items-start gap-2.5 text-[14px] leading-relaxed text-[#27272a]"
                                         >
                                             <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#6e00b3]" />
                                             <span>{item}</span>
@@ -143,15 +141,15 @@ export default function FacilitiesPage(props: SharedCentralPageProps) {
                         <Reveal delayMs={90} className="lg:h-full">
                             <div className="ub-dark-band h-full rounded-[24px] p-6 sm:p-8">
                                 <div className="ub-kicker ub-kicker-dark">
-                                    Navigation
+                                    Explore Platform
                                 </div>
                                 <h2 className="ub-section-title ub-section-title-light mt-3 !text-[1.75rem] sm:!text-[2.1rem]">
-                                    Every menu stands on its own page.
+                                    Navigate every section of SchoolMS.
                                 </h2>
                                 <p className="mt-3 text-[14.5px] leading-relaxed text-[#c9c4d6]">
-                                    Visitors can move page by page through the
-                                    platform story without relying on one
-                                    endless homepage.
+                                    Jump directly to pricing, modules, recent
+                                    stories, or submit your school website
+                                    request.
                                 </p>
                                 <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                                     {siteLinks.map((item) => (

@@ -1100,7 +1100,20 @@
     box-shadow: 0 14px 28px -12px rgba(10, 10, 13, 0.28);
     opacity: 0;
     transform: translate3d(0, -10px, 0);
-    animation: ub-fade-in 700ms var(--ub-ease) 680ms forwards;
+    animation:
+        ub-fade-in 700ms var(--ub-ease) 680ms forwards,
+        ub-float-slow 5.5s ease-in-out 1.4s infinite;
+}
+
+@keyframes ub-float-slow {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0);
+    }
+
+    50% {
+        transform: translate3d(0, -6px, 0);
+    }
 }
 
 .ub-live-dot {
@@ -1928,6 +1941,25 @@
     padding: 1.35rem 1.4rem;
     background-color: rgba(255, 255, 255, 0.045);
     border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ub-step-card {
+    border-radius: 18px;
+    border: 1px solid #ece8f3;
+    background-color: #faf9fc;
+    padding: 1.15rem 1.25rem;
+    transition:
+        transform 240ms var(--ub-ease),
+        border-color 220ms ease,
+        background-color 220ms ease,
+        box-shadow 240ms var(--ub-ease);
+}
+
+.ub-step-card:hover {
+    transform: translateY(-3px);
+    background-color: #ffffff;
+    border-color: rgba(110, 0, 179, 0.28);
+    box-shadow: 0 16px 34px -22px rgba(110, 0, 179, 0.28);
 }
 
 @media (max-width: 767px) {
