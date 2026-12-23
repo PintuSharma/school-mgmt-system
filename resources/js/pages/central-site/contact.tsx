@@ -1,92 +1,173 @@
-import CentralCard from '@/components/central-site/card';
-import SiteLayout from '@/components/central-site/site-layout';
+import { Link } from '@inertiajs/react';
+import { ArrowRight, FileText, Globe, ShieldCheck } from 'lucide-react';
+import { Reveal, TiltCard } from '@/components/central-site/motion-primitives';
+import PremiumShell from '@/components/central-site/premium-shell';
 import { contactChannels } from '@/components/central-site/site-content';
 import type { SharedCentralPageProps } from '@/components/central-site/site-types';
-import { Button } from '@/components/ui/button';
-import { Link } from '@inertiajs/react';
-import { ArrowRight } from 'lucide-react';
+
+const CHANNEL_ICONS = [Globe, ShieldCheck, FileText];
+
+const ROLLOUT_STEPS = [
+    'Review the platform pages and module overview',
+    'Open the school website request form with the preferred domain and plan',
+    'Move into superadmin operations after onboarding begins',
+];
 
 export default function ContactPage(props: SharedCentralPageProps) {
     return (
-        <SiteLayout
+        <PremiumShell
             currentPath={props.currentPath}
-            eyebrow="Contact & Next Steps"
-            title="Give schools a clearer next step from the public site into the platform."
-            description="The contact page is designed as an action hub: request a website, open superadmin access, or review platform updates without forcing users back through the homepage."
+            title="Contact & Next Steps — SchoolMS Platform"
+            description="Request a school website, open superadmin access, or review platform updates from one clear action hub."
         >
-            <section className="mx-auto max-w-7xl px-5 py-6 md:px-6 md:py-10">
-                <div className="grid gap-5 md:grid-cols-3">
-                    {contactChannels.map((channel) => (
-                        <CentralCard
-                            key={channel.title}
-                            className="central-soft-card"
-                        >
-                            <h2 className="font-[Sora] text-2xl font-semibold text-slate-950">
-                                {channel.title}
-                            </h2>
-                            <p className="mt-4 text-sm leading-7 text-slate-600">
-                                {channel.body}
-                            </p>
-                            <div className="mt-6">
-                                <Button
-                                    asChild
-                                    className="rounded-full bg-slate-950 text-white"
-                                >
-                                    <Link href={channel.href}>
-                                        {channel.cta}
-                                        <ArrowRight className="ml-2 size-4" />
-                                    </Link>
-                                </Button>
-                            </div>
-                        </CentralCard>
-                    ))}
+            {/* Hero */}
+            <section className="ub-hero-canvas pt-10 pb-12 md:pt-14 md:pb-16">
+                <div className="ub-container">
+                    <div className="max-w-3xl">
+                        <div className="ub-fade-enter ub-kicker mb-4">
+                            Contact &amp; Next Steps
+                        </div>
+                        <h1 className="ub-hero-title">
+                            <span className="ub-line-mask">
+                                <span className="ub-line-inner">
+                                    Give schools a clearer
+                                </span>
+                            </span>
+                            <span className="ub-line-mask">
+                                <span className="ub-line-inner ub-line-delay-1">
+                                    <span className="text-[#6e00b3]">
+                                        path into the platform.
+                                    </span>
+                                </span>
+                            </span>
+                        </h1>
+                        <p className="ub-fade-enter ub-fade-delay-1 ub-body-lead mt-5 max-w-2xl">
+                            Request a custom school website, open superadmin
+                            access, or review platform updates without hunting
+                            through multiple menus.
+                        </p>
+                    </div>
                 </div>
             </section>
 
-            <section className="mx-auto max-w-7xl px-5 py-8 md:px-6 md:py-12">
-                <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
-                    <CentralCard className="central-panel">
-                        <div className="central-section-kicker">Recommended flow</div>
-                        <h2 className="mt-4 font-[Sora] text-3xl font-semibold text-slate-950">
-                            A simple path from interest to rollout.
-                        </h2>
-                        <div className="mt-8 space-y-4">
-                            {[
-                                'Review the platform pages and module overview',
-                                'Open the school website request form with the preferred domain and plan',
-                                'Move into superadmin operations after onboarding begins',
-                            ].map((item, index) => (
-                                <div
-                                    key={item}
-                                    className="rounded-[24px] border border-white/70 bg-white/80 px-5 py-5"
+            {/* Contact Channels */}
+            <section className="border-t border-[#ece9f4] bg-white py-16 md:py-20">
+                <div className="ub-container">
+                    <div className="grid gap-5 md:grid-cols-3">
+                        {contactChannels.map((channel, index) => {
+                            const Icon =
+                                CHANNEL_ICONS[index % CHANNEL_ICONS.length];
+
+                            return (
+                                <Reveal
+                                    key={channel.title}
+                                    delayMs={index * 70}
+                                    className="md:h-full"
                                 >
-                                    <div className="text-sm font-semibold tracking-[0.22em] text-orange-600 uppercase">
-                                        Step {index + 1}
+                                    <TiltCard
+                                        maxTilt={6}
+                                        glareOpacity={0.75}
+                                        liftPx={-5}
+                                        className="md:h-full"
+                                    >
+                                        <article className="ub-cap-card">
+                                            <span
+                                                className="ub-cap-icon-3d"
+                                                aria-hidden="true"
+                                            >
+                                                <Icon className="size-6 stroke-[2]" />
+                                            </span>
+                                            <h2 className="ub-card-title ub-cap-depth-md mt-6">
+                                                {channel.title}
+                                            </h2>
+                                            <p className="ub-cap-depth-sm mt-2.5 text-[14.5px] leading-relaxed text-[#52525b]">
+                                                {channel.body}
+                                            </p>
+                                            <div className="ub-cap-depth-sm mt-auto pt-6">
+                                                <Link
+                                                    href={channel.href}
+                                                    className="ub-btn ub-btn-black !rounded-full"
+                                                >
+                                                    {channel.cta}
+                                                    <ArrowRight className="size-4" />
+                                                </Link>
+                                            </div>
+                                        </article>
+                                    </TiltCard>
+                                </Reveal>
+                            );
+                        })}
+                    </div>
+                </div>
+            </section>
+
+            {/* Recommended Flow + Why This Page Exists */}
+            <section className="ub-soft-band py-14 md:py-20">
+                <div className="ub-container">
+                    <div className="grid gap-8 lg:grid-cols-2">
+                        <Reveal className="lg:h-full">
+                            <div className="ub-testimonial-card h-full">
+                                <div className="ub-kicker">
+                                    Recommended Flow
+                                </div>
+                                <h2 className="ub-section-title mt-3 !text-[1.75rem] sm:!text-[2.1rem]">
+                                    A simple path from interest to rollout.
+                                </h2>
+                                <div className="mt-7 grid gap-3.5">
+                                    {ROLLOUT_STEPS.map((item, index) => (
+                                        <div
+                                            key={item}
+                                            className="rounded-2xl border border-[#ece8f3] bg-[#faf9fc] p-4 sm:p-5"
+                                        >
+                                            <div className="text-[11px] font-bold tracking-[0.14em] text-[#6e00b3] uppercase">
+                                                Step {index + 1}
+                                            </div>
+                                            <div className="mt-1.5 text-[14.5px] leading-relaxed font-medium text-[#18181b]">
+                                                {item}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </Reveal>
+
+                        <Reveal delayMs={90} className="lg:h-full">
+                            <div className="ub-dark-band flex h-full flex-col justify-between rounded-[24px] p-6 sm:p-8">
+                                <div>
+                                    <div className="ub-kicker ub-kicker-dark">
+                                        Why This Page Exists
                                     </div>
-                                    <div className="mt-3 text-sm leading-7 text-slate-700">
-                                        {item}
+                                    <h2 className="ub-section-title ub-section-title-light mt-3 !text-[1.75rem] sm:!text-[2.1rem]">
+                                        Not every visitor starts on the
+                                        homepage.
+                                    </h2>
+                                    <p className="mt-3.5 text-[15px] leading-relaxed text-[#c9c4d6]">
+                                        A dedicated contact hub helps the
+                                        platform behave like a complete product
+                                        website for principals, trusts, and
+                                        partners arriving from referrals or
+                                        direct outreach.
+                                    </p>
+                                </div>
+
+                                <div className="mt-7 rounded-2xl border border-white/12 bg-white/[0.06] p-5 text-[14px] leading-relaxed text-[#e4e1ed]">
+                                    Ready to launch? Submit your school details
+                                    and desired domain in under 2 minutes.
+                                    <div className="mt-4">
+                                        <Link
+                                            href="/school-website-request"
+                                            className="ub-btn ub-btn-brand !rounded-full"
+                                        >
+                                            Request Website
+                                            <ArrowRight className="size-4" />
+                                        </Link>
                                     </div>
                                 </div>
-                            ))}
-                        </div>
-                    </CentralCard>
-
-                    <CentralCard className="central-panel bg-[linear-gradient(150deg,#0f172a_0%,#1e3a8a_52%,#f97316_140%)] text-white">
-                        <div className="central-section-kicker text-orange-300">
-                            Why this page exists
-                        </div>
-                        <h2 className="mt-4 font-[Sora] text-3xl font-semibold">
-                            Not every visitor starts on the homepage.
-                        </h2>
-                        <p className="mt-4 text-base leading-8 text-white/80">
-                            A separate contact page helps the frontend behave more like a real product website, especially for people coming from referrals, blog links, or direct outreach.
-                        </p>
-                        <div className="mt-8 rounded-[28px] bg-white/10 px-6 py-6 text-sm leading-7 text-white/80">
-                            The result is a superadmin frontend that feels more complete, more intentional, and easier to trust at first glance.
-                        </div>
-                    </CentralCard>
+                            </div>
+                        </Reveal>
+                    </div>
                 </div>
             </section>
-        </SiteLayout>
+        </PremiumShell>
     );
 }

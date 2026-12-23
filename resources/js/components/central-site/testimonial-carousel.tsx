@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, CheckCircle2, Star } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Quote, Star } from 'lucide-react';
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 import type { TestimonialPreview, TestimonialSummary } from './site-types';
@@ -57,27 +57,27 @@ export default function TestimonialCarousel({
 
     return (
         <div
-            className="grid gap-10 lg:grid-cols-[0.78fr_1.22fr] lg:items-center lg:gap-16"
+            className="grid gap-8 lg:grid-cols-[0.82fr_1.18fr] lg:items-center lg:gap-14"
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
         >
-            <div>
+            <div className="min-w-0">
                 <div className="ub-kicker">Verified school voices</div>
-                <h2 className="ub-section-title mt-4">
+                <h2 className="ub-section-title mt-3.5">
                     Trusted by principals and directors.
                 </h2>
-                <p className="mt-4 max-w-md text-[15px] leading-relaxed text-[#555261]">
+                <p className="mt-3.5 max-w-md text-[15px] leading-relaxed text-[#555261]">
                     Only approved reviews from active schools appear here, so
                     every quote reflects real campus operations.
                 </p>
 
-                <div className="mt-9 flex flex-wrap items-center gap-10 border-t border-[#e5e2ec] pt-8">
-                    <div>
+                <div className="mt-7 grid grid-cols-2 gap-3.5 sm:max-w-sm">
+                    <div className="ub-testimonial-metric">
                         <div className="flex items-baseline gap-1.5">
-                            <span className="ub-stat-value">
+                            <span className="ub-stat-value !text-[1.85rem] sm:!text-[2.2rem]">
                                 {summary.averageRating}
                             </span>
-                            <span className="text-sm text-[#767282]">
+                            <span className="text-xs font-medium text-[#767282]">
                                 / 5.0
                             </span>
                         </div>
@@ -99,29 +99,24 @@ export default function TestimonialCarousel({
                         </div>
                     </div>
 
-                    <div
-                        className="h-12 w-px bg-[#e5e2ec]"
-                        aria-hidden="true"
-                    />
-
-                    <div>
-                        <div className="ub-stat-value">
+                    <div className="ub-testimonial-metric">
+                        <div className="ub-stat-value !text-[1.85rem] sm:!text-[2.2rem]">
                             {summary.totalApproved}
                         </div>
-                        <div className="mt-2 text-[13px] text-[#555261]">
+                        <div className="mt-2 text-[12.5px] font-medium text-[#555261]">
                             Approved reviews
                         </div>
                     </div>
                 </div>
 
                 {testimonials.length > 1 ? (
-                    <div className="mt-9 flex items-center gap-3">
+                    <div className="mt-7 flex items-center gap-3">
                         <button
                             id="testimonial-prev-btn"
                             type="button"
                             aria-label="Previous testimonial"
                             onClick={() => moveSlide('previous')}
-                            className="inline-flex size-11 items-center justify-center rounded-full border border-[#e5e2ec] bg-white text-[#0a0a0d] shadow-sm transition hover:border-[#6e00b3] hover:bg-[#6e00b3] hover:text-white"
+                            className="inline-flex size-10 items-center justify-center rounded-full border border-[#e2dced] bg-white text-[#0a0a0d] shadow-sm transition hover:border-[#6e00b3] hover:bg-[#6e00b3] hover:text-white sm:size-11"
                         >
                             <ArrowLeft className="size-4" />
                         </button>
@@ -130,11 +125,11 @@ export default function TestimonialCarousel({
                             type="button"
                             aria-label="Next testimonial"
                             onClick={() => moveSlide('next')}
-                            className="inline-flex size-11 items-center justify-center rounded-full border border-[#e5e2ec] bg-white text-[#0a0a0d] shadow-sm transition hover:border-[#6e00b3] hover:bg-[#6e00b3] hover:text-white"
+                            className="inline-flex size-10 items-center justify-center rounded-full border border-[#e2dced] bg-white text-[#0a0a0d] shadow-sm transition hover:border-[#6e00b3] hover:bg-[#6e00b3] hover:text-white sm:size-11"
                         >
                             <ArrowRight className="size-4" />
                         </button>
-                        <div className="ml-3 flex max-w-[140px] flex-1 items-center gap-3">
+                        <div className="ml-2 flex max-w-[160px] flex-1 items-center gap-3">
                             <div className="h-[3px] flex-1 rounded-full bg-[#e5e2ec]">
                                 <div
                                     className="h-full rounded-full bg-[#6e00b3] transition-all duration-300"
@@ -150,10 +145,18 @@ export default function TestimonialCarousel({
                 ) : null}
             </div>
 
-            <div className="rounded-[18px] border border-[#e5e2ec] bg-white p-7 shadow-[0_24px_56px_-28px_rgba(110,0,179,0.16)] sm:p-10">
-                <div key={activeTestimonial.id} className="ub-view-fade">
-                    <div className="flex flex-wrap items-center justify-between gap-4">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f5ebfc] px-3 py-1 text-[11px] font-semibold text-[#6e00b3]">
+            <div className="ub-testimonial-card">
+                <Quote
+                    className="pointer-events-none absolute top-6 right-6 size-12 text-[#6e00b3]/[0.06] sm:top-8 sm:right-8 sm:size-16"
+                    aria-hidden="true"
+                />
+
+                <div
+                    key={activeTestimonial.id}
+                    className="ub-view-fade relative"
+                >
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#6e00b3]/15 bg-[#f5ebfc] px-3 py-1 text-[11px] font-semibold text-[#6e00b3]">
                             <CheckCircle2 className="size-3.5" />
                             Verified School
                         </span>
@@ -173,17 +176,17 @@ export default function TestimonialCarousel({
                     </div>
 
                     {activeTestimonial.title ? (
-                        <h3 className="ub-card-title mt-6">
+                        <h3 className="ub-card-title mt-5">
                             {activeTestimonial.title}
                         </h3>
                     ) : null}
 
-                    <blockquote className="ub-quote-text mt-4">
+                    <blockquote className="ub-quote-text mt-3.5">
                         “{activeTestimonial.review}”
                     </blockquote>
 
-                    <div className="mt-9 flex flex-wrap items-center justify-between gap-5 border-t border-[#e5e2ec] pt-6">
-                        <div className="flex min-w-0 items-center gap-4">
+                    <div className="mt-7 flex flex-col gap-4 border-t border-[#ece8f3] pt-5 sm:mt-8 sm:flex-row sm:items-center sm:justify-between sm:pt-6">
+                        <div className="flex min-w-0 items-center gap-3.5">
                             {activeTestimonial.schoolLogoUrl ? (
                                 <img
                                     src={activeTestimonial.schoolLogoUrl}
@@ -192,10 +195,10 @@ export default function TestimonialCarousel({
                                     height={48}
                                     loading="lazy"
                                     decoding="async"
-                                    className="size-12 shrink-0 rounded-xl border border-[#e5e2ec] bg-white object-contain p-1.5"
+                                    className="size-11 shrink-0 rounded-xl border border-[#e5e2ec] bg-white object-contain p-1.5 sm:size-12"
                                 />
                             ) : (
-                                <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#6e00b3] text-sm font-bold text-white">
+                                <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#8110cc] to-[#6e00b3] text-sm font-bold text-white shadow-sm sm:size-12">
                                     {initials(activeTestimonial.schoolName)}
                                 </div>
                             )}
@@ -219,7 +222,7 @@ export default function TestimonialCarousel({
                                 </span>
                             ) : null}
                             {activeTestimonial.schoolDomain ? (
-                                <span className="rounded-full border border-[#6e00b3]/20 bg-[#f5ebfc] px-3 py-1 text-[#6e00b3]">
+                                <span className="max-w-full truncate rounded-full border border-[#6e00b3]/20 bg-[#f5ebfc] px-3 py-1 text-[#6e00b3]">
                                     {activeTestimonial.schoolDomain}
                                 </span>
                             ) : null}

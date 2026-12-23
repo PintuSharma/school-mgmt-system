@@ -440,12 +440,13 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                                 <Reveal
                                     key={card.title}
                                     delayMs={(index % 3) * 70}
+                                    className="md:h-full"
                                 >
                                     <TiltCard
                                         maxTilt={7}
                                         glareOpacity={0.9}
                                         liftPx={-6}
-                                        className="h-full"
+                                        className="md:h-full"
                                     >
                                         <article className="ub-cap-card">
                                             <div className="flex items-start justify-between gap-4">
@@ -500,7 +501,11 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                     <div className="ub-container">
                         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                             {props.stats.map((item, index) => (
-                                <Reveal key={item.label} delayMs={index * 65}>
+                                <Reveal
+                                    key={item.label}
+                                    delayMs={index * 65}
+                                    className="sm:h-full"
+                                >
                                     <AnimatedStatCard
                                         value={item.value}
                                         label={item.label}
@@ -540,7 +545,11 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                                     : props.plans.length === 2 && index === 1;
 
                             return (
-                                <Reveal key={plan.slug} delayMs={index * 80}>
+                                <Reveal
+                                    key={plan.slug}
+                                    delayMs={index * 80}
+                                    className="lg:h-full"
+                                >
                                     <PlanCard plan={plan} featured={featured} />
                                 </Reveal>
                             );
@@ -548,7 +557,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                     </div>
 
                     <Reveal delayMs={140}>
-                        <div className="mx-auto mt-8 flex max-w-4xl flex-col items-start justify-between gap-4 rounded-2xl border border-[#e4e0ec] bg-[#f8f6fc] px-6 py-4 sm:flex-row sm:items-center">
+                        <div className="mx-auto mt-8 flex max-w-4xl flex-col items-start justify-between gap-4 rounded-2xl border border-[#e4e0ec] bg-[#f8f6fc] px-5 py-4 sm:flex-row sm:items-center sm:px-6">
                             <div className="text-[14px] text-[#3f3b4c]">
                                 <strong className="font-semibold text-[#0a0a0d]">
                                     Managing 3+ campuses under one trust?
@@ -569,7 +578,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
 
             {/* Verified School Voices */}
             {props.testimonials.length > 0 ? (
-                <section className="ub-soft-band py-16 md:py-20">
+                <section className="ub-soft-band py-14 md:py-20">
                     <div className="ub-container">
                         <Reveal>
                             <TestimonialCarousel
@@ -609,6 +618,7 @@ export default function CentralHomePage(props: CentralHomePageProps) {
                                     <Reveal
                                         key={`${post.slug}-${index}`}
                                         delayMs={index * 75}
+                                        className="md:h-full"
                                     >
                                         <BlogCard
                                             post={post}

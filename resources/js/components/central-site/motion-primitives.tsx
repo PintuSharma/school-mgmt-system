@@ -86,7 +86,7 @@ export function TiltCard({
     return (
         <div
             ref={ref}
-            className={cn('pm-tilt-surface', className)}
+            className={cn('pm-tilt-surface w-full min-w-0', className)}
             onMouseMove={handleMove}
             onMouseLeave={handleLeave}
             {...rest}
@@ -146,7 +146,11 @@ export function Reveal({
     return (
         <div
             ref={ref}
-            className={cn('pm-reveal', visible && 'is-visible', className)}
+            className={cn(
+                'pm-reveal w-full min-w-0',
+                visible && 'is-visible',
+                className,
+            )}
             style={{
                 transitionDelay: `${delayMs}ms`,
                 ...style,

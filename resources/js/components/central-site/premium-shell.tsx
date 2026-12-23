@@ -1,6 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
 import {
-    ArrowRight,
     ArrowUpRight,
     GraduationCap,
     Mail,
@@ -39,50 +38,8 @@ export default function PremiumShell({
                     <div className="ub-footer-aurora" aria-hidden="true" />
 
                     <div className="ub-container relative z-10 py-14 md:py-16">
-                        {/* Spotlight CTA Banner */}
-                        <div className="ub-footer-spotlight">
-                            <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
-                                <div className="max-w-2xl">
-                                    <span className="ub-footer-chip">
-                                        <span
-                                            className="ub-stat-badge-dot"
-                                            aria-hidden="true"
-                                        />
-                                        Go live in 3–5 business days
-                                    </span>
-                                    <h2 className="mt-4 font-[DM_Sans] text-[clamp(1.65rem,2.6vw,2.35rem)] leading-[1.08] font-bold tracking-[-0.035em] text-white">
-                                        Ready to give your school its own modern
-                                        website?
-                                    </h2>
-                                    <p className="mt-2.5 text-[14.5px] leading-relaxed text-[#c9c4d6]">
-                                        Custom domain, SSL, admissions forms,
-                                        digital notices, and an isolated
-                                        database set up end-to-end by our team.
-                                    </p>
-                                </div>
-
-                                <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-                                    <Link
-                                        id="footer-request-cta"
-                                        href="/school-website-request"
-                                        className="ub-btn ub-btn-brand !rounded-full px-6"
-                                    >
-                                        Request Website
-                                        <ArrowRight className="size-4" />
-                                    </Link>
-                                    <Link
-                                        id="footer-login-cta"
-                                        href="/admin/login"
-                                        className="ub-btn ub-btn-white !rounded-full px-6"
-                                    >
-                                        Admin Login
-                                    </Link>
-                                </div>
-                            </div>
-                        </div>
-
                         {/* Main Footer Columns */}
-                        <div className="mt-14 grid gap-10 lg:grid-cols-[1.25fr_repeat(3,minmax(0,0.62fr))_0.9fr]">
+                        <div className="grid gap-10 lg:grid-cols-[1.25fr_repeat(3,minmax(0,0.62fr))_0.9fr]">
                             <div>
                                 <Link href="/" className="ub-brand-lockup">
                                     <span

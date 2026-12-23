@@ -96,6 +96,10 @@
     padding-right: 1.25rem;
 }
 
+.ub-shell .grid > * {
+    min-width: 0;
+}
+
 @media (min-width: 640px) {
     .ub-container {
         padding-left: 2rem;
@@ -1376,9 +1380,78 @@
 }
 
 .ub-soft-band {
-    background: linear-gradient(180deg, #faf9fc 0%, #ffffff 100%);
-    border-top: 1px solid var(--ub-gray-200);
-    border-bottom: 1px solid var(--ub-gray-200);
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(
+            ellipse 58% 60% at 92% 12%,
+            rgba(110, 0, 179, 0.085),
+            transparent 65%
+        ),
+        radial-gradient(
+            ellipse 48% 55% at 8% 92%,
+            rgba(5, 163, 87, 0.055),
+            transparent 65%
+        ),
+        linear-gradient(180deg, #f7f5fb 0%, #ffffff 100%);
+    border-top: 1px solid #e7e3f0;
+    border-bottom: 1px solid #e7e3f0;
+}
+
+.ub-soft-band::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(110, 0, 179, 0.35) 50%,
+        transparent 100%
+    );
+    pointer-events: none;
+}
+
+.ub-testimonial-card {
+    position: relative;
+    min-width: 0;
+    border-radius: 22px;
+    background: linear-gradient(180deg, #ffffff 0%, #fcfbfe 100%);
+    border: 1px solid rgba(110, 0, 179, 0.14);
+    padding: 1.35rem;
+    box-shadow:
+        0 28px 64px -32px rgba(110, 0, 179, 0.22),
+        0 8px 24px -16px rgba(10, 10, 13, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    overflow: hidden;
+}
+
+@media (min-width: 640px) {
+    .ub-testimonial-card {
+        border-radius: 24px;
+        padding: 2.35rem 2.5rem;
+    }
+}
+
+.ub-testimonial-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #6e00b3 0%, #b14dff 55%, #05a357 100%);
+}
+
+.ub-testimonial-metric {
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid #e6e1f0;
+    padding: 1rem 1.15rem;
+    box-shadow: 0 10px 26px -20px rgba(110, 0, 179, 0.25);
+    backdrop-filter: blur(8px);
 }
 
 /* Animated Stats Band (ub-gray-band upgraded with floating badge cards) */
@@ -1855,6 +1928,84 @@
     padding: 1.35rem 1.4rem;
     background-color: rgba(255, 255, 255, 0.045);
     border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+@media (max-width: 767px) {
+    .ub-shell .ub-hero-title {
+        font-size: clamp(2.05rem, 8.2vw, 2.75rem);
+        line-height: 1.06;
+    }
+
+    .ub-shell .ub-section-title {
+        font-size: clamp(1.55rem, 6.2vw, 2.05rem);
+        line-height: 1.12;
+    }
+
+    .ub-hero-stage {
+        padding: 0;
+    }
+
+    .ub-hero-plate {
+        inset: 0.75rem 0 -0.25rem 0.65rem;
+        transform: rotate(1.3deg);
+    }
+
+    .ub-hero-trip-card {
+        left: 0.75rem;
+        right: 0.75rem;
+        bottom: 0.75rem;
+        padding: 0.8rem 0.95rem;
+    }
+
+    .pm-tilt-surface,
+    .ub-cap-card {
+        transform-style: flat;
+        transform: none !important;
+    }
+
+    .ub-cap-depth-sm,
+    .ub-cap-depth-md,
+    .ub-cap-icon-3d {
+        transform: none !important;
+    }
+
+    .ub-cap-card,
+    .ub-stat-card,
+    .ub-plan-card,
+    .ub-story-card {
+        height: auto;
+    }
+
+    .ub-cap-card {
+        padding: 1.25rem;
+        border-radius: 16px;
+    }
+
+    .ub-stat-card {
+        padding: 1.15rem 1.2rem;
+        border-radius: 16px;
+    }
+
+    .ub-plan-card {
+        padding: 1.4rem 1.25rem 1.35rem;
+        border-radius: 18px;
+    }
+
+    .ub-story-card {
+        border-radius: 16px;
+    }
+
+    .ub-browser-frame {
+        border-radius: 14px;
+    }
+}
+
+@media (max-width: 479px) {
+    .ub-btn {
+        max-width: 100%;
+        white-space: normal;
+        text-align: center;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
