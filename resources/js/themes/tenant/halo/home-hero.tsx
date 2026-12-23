@@ -124,15 +124,15 @@ function HaloOrbCanvas({ isLight }: { isLight: boolean }) {
 
                 ctx.fillStyle = lightMode
                     ? p.bucket === 0
-                        ? '#101114'
+                        ? '#466c00'
                         : p.bucket === 1
-                          ? '#4d7c0f'
-                          : '#65a30d'
+                          ? '#6b7a52'
+                          : '#8c9678'
                     : p.bucket === 0
                       ? '#f7fee7'
                       : p.bucket === 1
                         ? '#d9ff66'
-                        : '#c8ff29';
+                        : '#beff1a';
                 ctx.globalAlpha = alpha;
                 ctx.fillRect(
                     px,
@@ -245,7 +245,7 @@ export default function HaloThemeHomeHero({
             <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 pt-10 pb-14 sm:px-6 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:py-16">
                 <div className="space-y-6">
                     <div className="flex items-center gap-3 text-[11px] font-bold tracking-[0.18em] text-[var(--halo-lime-text)] uppercase">
-                        <span className="h-px w-5 bg-[#c8ff29]" />
+                        <span className="h-px w-5 bg-[var(--halo-lime-text)]" />
                         <span>
                             {slideBadge ||
                                 schoolBoard ||
@@ -282,7 +282,7 @@ export default function HaloThemeHomeHero({
                                 activeSlide?.primary_href || primaryFallbackHref
                             }
                             data-halo-magnetic=""
-                            className="inline-flex items-center gap-2 rounded-full bg-[#c8ff29] px-7 py-3.5 text-sm font-bold text-[#101114] shadow-[0_12px_32px_-10px_rgba(200,255,41,0.55)] transition hover:bg-[#d6ff59]"
+                            className="inline-flex items-center gap-2 rounded-full bg-[var(--halo-btn-bg)] px-7 py-3.5 text-sm font-semibold text-[var(--halo-btn-text)] transition hover:bg-[var(--halo-btn-hover)]"
                         >
                             <span>
                                 {translateWebsiteText(

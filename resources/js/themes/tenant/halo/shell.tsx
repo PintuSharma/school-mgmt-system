@@ -283,7 +283,7 @@ function HaloThemeShellInner({
                             <Link
                                 href={contactHref}
                                 data-halo-magnetic=""
-                                className="inline-flex items-center gap-2 rounded-full bg-[#c8ff29] px-7 py-3.5 text-sm font-bold text-[#101114] shadow-[0_12px_32px_-10px_rgba(200,255,41,0.55)] transition hover:bg-[#d6ff59]"
+                                className="inline-flex items-center gap-2 rounded-full bg-[var(--halo-btn-bg)] px-7 py-3.5 text-sm font-semibold text-[var(--halo-btn-text)] transition hover:bg-[var(--halo-btn-hover)]"
                             >
                                 <span>
                                     {translateWebsiteText(

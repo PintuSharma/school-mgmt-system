@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { ArrowRight, Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import {
     translatePortalLabel,
     translateWebsiteNavLabel,
@@ -41,14 +41,14 @@ export default function HaloThemeNavigation({
                             'whitespace-nowrap transition-colors duration-200',
                             isMobile
                                 ? 'flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium'
-                                : 'relative py-1 text-[13px] font-medium',
+                                : 'py-1 text-[13px] font-medium',
                             isActive
                                 ? isMobile
-                                    ? 'bg-[#c8ff29] font-bold text-[#101114]'
+                                    ? 'bg-[var(--halo-btn-bg)] font-bold text-[var(--halo-btn-text)]'
                                     : 'font-semibold text-[var(--halo-lime-text)]'
                                 : isMobile
                                   ? 'text-[var(--halo-ink)] hover:bg-[var(--halo-surface-elevated)]'
-                                  : 'text-[var(--halo-muted)] hover:text-[var(--halo-ink)]',
+                                  : 'text-[var(--halo-ink)]/85 hover:text-[var(--halo-lime-text)]',
                         )}
                     >
                         <span>
@@ -58,31 +58,51 @@ export default function HaloThemeNavigation({
                     </Link>
                 );
             })}
+
+            {!isMobile ? (
+                <button
+                    type="button"
+                    onClick={() => setLanguage(language === 'en' ? 'hi' : 'en')}
+                    className="py-1 text-[12px] font-semibold whitespace-nowrap text-[var(--halo-muted)] transition-colors hover:text-[var(--halo-ink)]"
+                    aria-label="Toggle language"
+                >
+                    {language === 'en' ? 'हिंदी' : 'EN'}
+                </button>
+            ) : null}
         </nav>
     );
 
     const renderActions = (isMobile: boolean) => (
         <div
             className={cn(
-                'flex items-center gap-2.5',
+                'flex items-center gap-3',
                 isMobile
                     ? 'mt-4 flex-wrap justify-between border-t border-[var(--halo-border)] pt-4'
                     : '',
             )}
         >
+            {isMobile ? (
+                <button
+                    type="button"
+                    onClick={() => setLanguage(language === 'en' ? 'hi' : 'en')}
+                    className="rounded-full border border-[var(--halo-border)] bg-[var(--halo-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--halo-ink)]"
+                >
+                    {language === 'en' ? 'हिंदी' : 'English'}
+                </button>
+            ) : null}
+
             <Link
                 href={portalHref}
                 data-halo-magnetic=""
-                className="inline-flex items-center gap-2 rounded-full bg-[#c8ff29] px-5 py-2.5 text-xs font-bold text-[#101114] shadow-[0_10px_28px_-8px_rgba(200,255,41,0.55)] transition-transform duration-200 hover:bg-[#d6ff59] sm:text-sm"
+                className="inline-flex items-center justify-center rounded-full bg-[var(--halo-btn-bg)] px-5 py-2.5 text-[13px] font-semibold text-[var(--halo-btn-text)] transition-colors duration-200 hover:bg-[var(--halo-btn-hover)]"
             >
-                <span>{portalText}</span>
-                <ArrowRight className="size-3.5" />
+                {portalText}
             </Link>
 
             <button
                 type="button"
                 onClick={toggleMode}
-                className="inline-flex size-10 items-center justify-center rounded-full border border-[var(--halo-border)] bg-[var(--halo-surface)] text-[var(--halo-ink)] transition-colors hover:border-[#c8ff29]"
+                className="inline-flex size-10 items-center justify-center rounded-full border border-[var(--halo-border)] bg-transparent text-[var(--halo-ink)] transition-colors hover:border-[var(--halo-lime-text)]"
                 aria-label={
                     colorMode === 'dark'
                         ? 'Switch to light mode'
@@ -99,18 +119,6 @@ export default function HaloThemeNavigation({
                 ) : (
                     <Sun className="size-4" />
                 )}
-            </button>
-
-            <button
-                type="button"
-                onClick={() => setLanguage(language === 'en' ? 'hi' : 'en')}
-                className="inline-flex size-10 items-center justify-center rounded-full border border-[var(--halo-border)] bg-[var(--halo-surface)] text-xs font-bold text-[var(--halo-ink)] transition-colors hover:border-[#c8ff29]"
-                aria-label="Toggle language"
-                title={
-                    language === 'en' ? 'Switch to Hindi' : 'Switch to English'
-                }
-            >
-                {language === 'en' ? 'हिं' : 'EN'}
             </button>
         </div>
     );

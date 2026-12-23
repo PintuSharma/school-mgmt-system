@@ -1,28 +1,32 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap');
+
 /* Halo Atelier 3D Tenant Theme Styles (Dark & Light Modes) */
 .halo-theme,
 .halo-theme[data-halo-mode='dark'] {
     --halo-bg: #101114;
     --halo-surface: #16181d;
     --halo-surface-elevated: #1d1f26;
-    --halo-border: rgba(255, 255, 255, 0.1);
+    --halo-border: rgba(255, 255, 255, 0.12);
     --halo-ink: #ffffff;
     --halo-muted: #9ca3af;
-    --halo-lime: #c8ff29;
-    --halo-lime-text: #c8ff29;
+    --halo-lime: #beff1a;
+    --halo-lime-text: #beff1a;
+    --halo-btn-bg: #beff1a;
+    --halo-btn-hover: #ccff47;
+    --halo-btn-text: #101114;
     --halo-footer-bg: #0a0b0e;
-    --halo-header-bg: rgba(16, 17, 20, 0.88);
+    --halo-header-bg: rgba(16, 17, 20, 0.9);
     --halo-card-bg: linear-gradient(
         145deg,
         rgba(25, 27, 34, 0.9),
         rgba(16, 17, 20, 0.96)
     );
-    --halo-cursor-dot: rgba(200, 255, 41, 0.48);
-    --halo-cursor-ring: rgba(200, 255, 41, 0.4);
+    --halo-cursor-dot: rgba(190, 255, 26, 0.48);
+    --halo-cursor-ring: rgba(190, 255, 26, 0.4);
     background-color: var(--halo-bg);
     color: var(--halo-ink);
     font-family:
         'Instrument Sans',
-        'Plus Jakarta Sans',
         system-ui,
         -apple-system,
         sans-serif;
@@ -32,28 +36,31 @@
 }
 
 .halo-theme[data-halo-mode='light'] {
-    --halo-bg: #f6f7f2;
+    --halo-bg: #f4f4ed;
     --halo-surface: #ffffff;
-    --halo-surface-elevated: #eceee6;
-    --halo-border: rgba(16, 17, 20, 0.1);
-    --halo-ink: #101114;
-    --halo-muted: #4b5563;
-    --halo-lime: #c8ff29;
-    --halo-lime-text: #3f6212;
-    --halo-footer-bg: #eaede3;
-    --halo-header-bg: rgba(246, 247, 242, 0.9);
+    --halo-surface-elevated: #eaeae1;
+    --halo-border: rgba(22, 23, 26, 0.12);
+    --halo-ink: #16171a;
+    --halo-muted: #55585f;
+    --halo-lime: #beff1a;
+    --halo-lime-text: #466c00;
+    --halo-btn-bg: #466c00;
+    --halo-btn-hover: #538000;
+    --halo-btn-text: #ffffff;
+    --halo-footer-bg: #eaeae1;
+    --halo-header-bg: rgba(244, 244, 237, 0.92);
     --halo-card-bg: linear-gradient(
         145deg,
         rgba(255, 255, 255, 0.96),
-        rgba(240, 242, 234, 0.92)
+        rgba(238, 238, 229, 0.92)
     );
-    --halo-cursor-dot: rgba(63, 98, 18, 0.55);
-    --halo-cursor-ring: rgba(63, 98, 18, 0.42);
+    --halo-cursor-dot: rgba(70, 108, 0, 0.55);
+    --halo-cursor-ring: rgba(70, 108, 0, 0.42);
 }
 
 .halo-display {
     font-family:
-        'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
+        'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
     letter-spacing: -0.04em;
     line-height: 0.98;
 }
@@ -77,7 +84,7 @@
     margin-left: -5px;
     margin-top: -5px;
     border-radius: 9999px;
-    background-color: var(--halo-cursor-dot, rgba(200, 255, 41, 0.48));
+    background-color: var(--halo-cursor-dot, rgba(190, 255, 26, 0.48));
     pointer-events: none;
     will-change: transform, opacity;
     transition:
@@ -95,7 +102,7 @@
     margin-left: -22px;
     margin-top: -22px;
     border-radius: 9999px;
-    border: 1.5px solid var(--halo-cursor-ring, rgba(200, 255, 41, 0.4));
+    border: 1.5px solid var(--halo-cursor-ring, rgba(190, 255, 26, 0.4));
     background: transparent;
     pointer-events: none;
     display: flex;
@@ -118,7 +125,7 @@
     margin-left: -30px;
     margin-top: -30px;
     border-color: var(--halo-lime-text);
-    background-color: rgba(200, 255, 41, 0.16);
+    background-color: rgba(190, 255, 26, 0.14);
 }
 
 .halo-cursor-ring[data-state='view'] {
@@ -126,9 +133,9 @@
     height: 80px;
     margin-left: -40px;
     margin-top: -40px;
-    border-color: #c8ff29;
+    border-color: #beff1a;
     background-color: rgba(16, 17, 20, 0.88);
-    box-shadow: 0 12px 32px -10px rgba(200, 255, 41, 0.45);
+    box-shadow: 0 12px 32px -10px rgba(190, 255, 26, 0.4);
 }
 
 .halo-cursor-ring[data-pressed='true'] {
@@ -144,7 +151,7 @@
     font-weight: 800;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #c8ff29;
+    color: #beff1a;
     opacity: 0;
     transform: scale(0.8);
     transition:
@@ -161,7 +168,7 @@
 .halo-glass-card {
     background: var(--halo-card-bg);
     border: 1px solid var(--halo-border);
-    box-shadow: 0 24px 56px -28px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 24px 56px -28px rgba(0, 0, 0, 0.22);
     backdrop-filter: blur(14px);
 }
 
@@ -180,10 +187,10 @@
 .halo-silk-ribbon {
     background: linear-gradient(
         120deg,
-        rgba(200, 255, 41, 0.18),
-        rgba(163, 230, 53, 0.08),
+        rgba(190, 255, 26, 0.16),
+        rgba(70, 108, 0, 0.09),
         rgba(120, 120, 130, 0.06),
-        rgba(200, 255, 41, 0.18)
+        rgba(190, 255, 26, 0.16)
     );
     background-size: 240% 240%;
     animation: haloRibbonFlow 10s ease infinite;

@@ -309,7 +309,7 @@ export default function HaloThemeHomeSections({
                         <Link
                             href={aboutHref}
                             data-halo-magnetic=""
-                            className="inline-flex items-center gap-2 rounded-full bg-[#c8ff29] px-6 py-3 text-sm font-bold text-[#101114] hover:bg-[#d6ff59]"
+                            className="inline-flex items-center gap-2 rounded-full bg-[var(--halo-btn-bg)] px-6 py-3 text-sm font-semibold text-[var(--halo-btn-text)] transition hover:bg-[var(--halo-btn-hover)]"
                         >
                             <span>
                                 {translateWebsiteText(
