@@ -22,7 +22,7 @@ export default function DataTable<T extends Record<string, unknown>>({
             : (row[column.key as keyof T] as React.ReactNode);
 
     return (
-        <div className="overflow-hidden rounded-[24px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(246,240,255,0.92))] shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(19,31,51,0.94))]">
+        <div className="overflow-hidden rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] shadow-[var(--dashboard-shadow)]">
             <div className="divide-y divide-[var(--dashboard-line)] md:hidden">
                 {rows.length === 0 ? (
                     <div className="px-4 py-10 text-center text-sm text-[var(--dashboard-muted)]">
@@ -30,16 +30,16 @@ export default function DataTable<T extends Record<string, unknown>>({
                     </div>
                 ) : (
                     rows.map((row, index) => (
-                        <div key={index} className="space-y-3 px-4 py-4">
+                        <div key={index} className="space-y-2.5 px-4 py-4">
                             {columns.map((column) => (
                                 <div
                                     key={String(column.key)}
-                                    className="rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/45 px-3.5 py-3"
+                                    className="flex items-center justify-between gap-3 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/40 px-3.5 py-2.5"
                                 >
-                                    <div className="text-[10px] font-bold tracking-[0.18em] text-[var(--dashboard-muted)] uppercase">
+                                    <div className="text-[11px] font-semibold tracking-wider text-[var(--dashboard-muted)] uppercase">
                                         {column.label}
                                     </div>
-                                    <div className="mt-2 text-sm text-[var(--dashboard-heading)]">
+                                    <div className="text-right text-sm font-medium text-[var(--dashboard-heading)]">
                                         {renderCell(row, column)}
                                     </div>
                                 </div>
@@ -51,25 +51,25 @@ export default function DataTable<T extends Record<string, unknown>>({
 
             <div className="hidden overflow-x-auto md:block">
                 <table className="mb-0 min-w-full align-middle">
-                    <thead className="bg-[var(--dashboard-chip)]/80">
+                    <thead className="bg-[var(--dashboard-chip)]/65">
                         <tr className="border-b border-[var(--dashboard-line)]">
                             {columns.map((column) => (
                                 <th
                                     scope="col"
                                     key={String(column.key)}
-                                    className="px-4 py-4 text-left text-[11px] font-bold tracking-[0.2em] text-[var(--dashboard-muted)] uppercase sm:px-5"
+                                    className="px-5 py-3.5 text-left text-[11px] font-semibold tracking-[0.14em] text-[var(--dashboard-muted)] uppercase"
                                 >
                                     {column.header ?? column.label}
                                 </th>
                             ))}
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody className="divide-y divide-[var(--dashboard-line)]/80">
                         {rows.length === 0 ? (
                             <tr>
                                 <td
                                     colSpan={columns.length}
-                                    className="px-4 py-10 text-center text-sm text-[var(--dashboard-muted)] sm:px-5"
+                                    className="px-5 py-10 text-center text-sm text-[var(--dashboard-muted)]"
                                 >
                                     No records available right now.
                                 </td>
@@ -78,12 +78,12 @@ export default function DataTable<T extends Record<string, unknown>>({
                             rows.map((row, index) => (
                                 <tr
                                     key={index}
-                                    className="border-b border-[var(--dashboard-line)]/80 transition last:border-b-0 hover:bg-white/35 dark:hover:bg-white/5"
+                                    className="transition-colors hover:bg-[var(--dashboard-chip)]/45"
                                 >
                                     {columns.map((column) => (
                                         <td
                                             key={String(column.key)}
-                                            className="px-4 py-4 text-sm text-[var(--dashboard-heading)] sm:px-5"
+                                            className="px-5 py-3.5 text-sm text-[var(--dashboard-heading)]"
                                         >
                                             {renderCell(row, column)}
                                         </td>

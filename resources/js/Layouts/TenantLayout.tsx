@@ -210,7 +210,13 @@ const navLinks = [
                 permissions: ['tenant.timetables.view'],
                 exact: true,
             },
-            { href: '/timetables/automatic-create', label: 'Auto Generate', icon: CalendarCheck2, permissions: ['tenant.timetables.manage'], feature: 'timetable-generator' },
+            {
+                href: '/timetables/automatic-create',
+                label: 'Auto Generate',
+                icon: CalendarCheck2,
+                permissions: ['tenant.timetables.manage'],
+                feature: 'timetable-generator',
+            },
             {
                 href: '/classwise-timetable-entries',
                 label: 'Class-wise Entries',
@@ -272,21 +278,24 @@ const navLinks = [
 type TenantLayoutProps = {
     children: React.ReactNode;
     title?: string;
+    showHeaderBanner?: boolean;
 };
 
 export default function TenantLayout({
     children,
     title = 'School Admin Dashboard',
+    showHeaderBanner = true,
 }: TenantLayoutProps) {
     return (
         <DashboardShell
             title={title}
-            subtitle="Run academics, attendance, staffing, admissions, and fee follow-up from a premium school operations dashboard."
+            subtitle="Run academics, attendance, staffing, admissions, and fee follow-up from one unified workspace."
             panelLabel="School Admin"
             navLinks={navLinks}
-            accentClassName="bg-gradient-to-br from-violet-600 via-indigo-600 to-fuchsia-500"
-            activeItemClassName="bg-[linear-gradient(135deg,rgba(109,40,217,0.18),rgba(79,70,229,0.24))]"
-            activeItemIconClassName="bg-gradient-to-br from-violet-600 via-indigo-600 to-fuchsia-500"
+            accentClassName="bg-gradient-to-br from-orange-500 via-rose-500 to-indigo-600"
+            activeItemClassName="bg-[linear-gradient(135deg,rgba(249,115,22,0.12),rgba(236,72,153,0.10))]"
+            activeItemIconClassName="bg-gradient-to-br from-orange-500 via-rose-500 to-indigo-600"
+            showHeaderBanner={showHeaderBanner}
         >
             {children}
         </DashboardShell>

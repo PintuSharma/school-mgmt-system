@@ -113,26 +113,26 @@ a {
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.87 0 0);
-    --dashboard-page: #f5f4ff;
-    --dashboard-panel: #faf9ff;
+    --dashboard-page: #faf9f7;
+    --dashboard-panel: #ffffff;
     --dashboard-card: #ffffff;
-    --dashboard-chip: #f3eeff;
-    --dashboard-line: #e7ddff;
-    --dashboard-heading: #231942;
-    --dashboard-muted: #7f74a6;
-    --dashboard-button: #6d28d9;
+    --dashboard-chip: #f5f3ef;
+    --dashboard-line: rgba(15, 23, 42, 0.08);
+    --dashboard-heading: #0f172a;
+    --dashboard-muted: #64748b;
+    --dashboard-button: #ea580c;
     --dashboard-button-foreground: #ffffff;
-    --dashboard-sidebar: #fcfbff;
-    --dashboard-sidebar-foreground: #4f4378;
-    --dashboard-sidebar-muted: #9f94c4;
-    --dashboard-topbar: linear-gradient(
-        135deg,
-        #6d28d9 0%,
-        #4f46e5 55%,
-        #7c3aed 100%
-    );
-    --dashboard-topbar-foreground: #ffffff;
-    --dashboard-shadow: 0 24px 60px rgba(76, 29, 149, 0.14);
+    --dashboard-accent-start: #f97316;
+    --dashboard-accent-mid: #ec4899;
+    --dashboard-accent-end: #6366f1;
+    --dashboard-sidebar: #fcfbfa;
+    --dashboard-sidebar-foreground: #334155;
+    --dashboard-sidebar-muted: #64748b;
+    --dashboard-topbar: rgba(255, 255, 255, 0.82);
+    --dashboard-topbar-foreground: #0f172a;
+    --dashboard-shadow:
+        0 1px 2px rgba(15, 23, 42, 0.04),
+        0 12px 32px -12px rgba(15, 23, 42, 0.08);
 }
 
 .dark {
@@ -168,26 +168,25 @@ a {
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(0.269 0 0);
     --sidebar-ring: oklch(0.439 0 0);
-    --dashboard-page: #0c1424;
-    --dashboard-panel: #111b30;
-    --dashboard-card: #17253d;
-    --dashboard-chip: #1d2d48;
-    --dashboard-line: #314762;
+    --dashboard-page: #090d16;
+    --dashboard-panel: #0f1623;
+    --dashboard-card: #131c2e;
+    --dashboard-chip: #1a2438;
+    --dashboard-line: rgba(148, 163, 184, 0.14);
     --dashboard-heading: #f8fafc;
-    --dashboard-muted: #9cb1c8;
-    --dashboard-button: #38bdf8;
-    --dashboard-button-foreground: #082032;
-    --dashboard-sidebar: #0f1829;
-    --dashboard-sidebar-foreground: #dbeafe;
-    --dashboard-sidebar-muted: #7d93b0;
-    --dashboard-topbar: linear-gradient(
-        135deg,
-        #0f172a 0%,
-        #0f3c5a 52%,
-        #0ea5e9 100%
-    );
-    --dashboard-topbar-foreground: #eff6ff;
-    --dashboard-shadow: 0 24px 56px rgba(2, 6, 23, 0.34);
+    --dashboard-muted: #94a3b8;
+    --dashboard-button: #f97316;
+    --dashboard-button-foreground: #ffffff;
+    --dashboard-accent-start: #fb923c;
+    --dashboard-accent-mid: #f472b6;
+    --dashboard-accent-end: #818cf8;
+    --dashboard-sidebar: #0c121e;
+    --dashboard-sidebar-foreground: #cbd5e1;
+    --dashboard-sidebar-muted: #64748b;
+    --dashboard-topbar: rgba(12, 18, 30, 0.82);
+    --dashboard-topbar-foreground: #f8fafc;
+    --dashboard-shadow:
+        0 1px 2px rgba(2, 6, 23, 0.35), 0 18px 40px -14px rgba(2, 6, 23, 0.55);
 }
 
 .eye-protection {
@@ -227,22 +226,22 @@ a {
     --dashboard-panel: #fdf7db;
     --dashboard-card: #fff9e3;
     --dashboard-chip: #f4e9bb;
-    --dashboard-line: #e7d89f;
-    --dashboard-heading: #4f3d1d;
-    --dashboard-muted: #8e7850;
-    --dashboard-button: #cf952f;
+    --dashboard-line: rgba(140, 109, 44, 0.18);
+    --dashboard-heading: #433214;
+    --dashboard-muted: #7c6740;
+    --dashboard-button: #c87a28;
     --dashboard-button-foreground: #fffdf4;
+    --dashboard-accent-start: #d97706;
+    --dashboard-accent-mid: #e11d48;
+    --dashboard-accent-end: #7c3aed;
     --dashboard-sidebar: #fbf3cc;
-    --dashboard-sidebar-foreground: #5f4b23;
-    --dashboard-sidebar-muted: #9c8653;
-    --dashboard-topbar: linear-gradient(
-        135deg,
-        #d5aa4a 0%,
-        #e4bf67 52%,
-        #f1db93 100%
-    );
-    --dashboard-topbar-foreground: #4a3817;
-    --dashboard-shadow: 0 20px 42px rgba(163, 125, 42, 0.16);
+    --dashboard-sidebar-foreground: #54411e;
+    --dashboard-sidebar-muted: #8a7446;
+    --dashboard-topbar: rgba(251, 243, 204, 0.88);
+    --dashboard-topbar-foreground: #433214;
+    --dashboard-shadow:
+        0 1px 2px rgba(120, 90, 30, 0.08),
+        0 16px 36px -12px rgba(120, 90, 30, 0.14);
 }
 
 @layer base {
@@ -252,10 +251,44 @@ a {
 
     body {
         @apply bg-background text-foreground;
+        font-family:
+            'Inter', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
     }
 
     html {
         background: var(--dashboard-page);
+    }
+}
+
+@keyframes dashboard-fade-up {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.dashboard-animate-in {
+    animation: dashboard-fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.dashboard-display {
+    font-family:
+        'Sora', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+.dashboard-tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-animate-in {
+        animation: none;
     }
 }
 

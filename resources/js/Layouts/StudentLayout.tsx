@@ -82,11 +82,11 @@ export default function StudentLayout({
         <DashboardShell
             title={title}
             subtitle="Study with lessons, practice papers, focus tools, and school support from one student portal."
-            panelLabel="Student"
+            panelLabel="Student Portal"
             navLinks={navLinks}
-            accentClassName="bg-gradient-to-br from-sky-500 via-cyan-500 to-emerald-500"
-            activeItemClassName="bg-[linear-gradient(135deg,rgba(14,165,233,0.16),rgba(16,185,129,0.18))]"
-            activeItemIconClassName="bg-gradient-to-br from-sky-500 via-cyan-500 to-emerald-500"
+            accentClassName="bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500"
+            activeItemClassName="bg-[linear-gradient(135deg,rgba(245,158,11,0.14),rgba(249,115,22,0.10))]"
+            activeItemIconClassName="bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500"
             showHeaderBanner={false}
         >
             {children}
