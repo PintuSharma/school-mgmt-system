@@ -16,8 +16,10 @@ import {
 import React from 'react';
 import {
     DashboardSection,
+    DonutRingChart,
     LineTrendChart,
     MetricCard,
+    ModernBarChart,
 } from '@/Components/DashboardPrimitives';
 import DataTable from '@/Components/DataTable';
 import StudentLayout from '@/Layouts/StudentLayout';
@@ -141,59 +143,57 @@ export default function StudentDashboard({
             ? recentTrendPoints.map((row) => row.date ?? 'Day')
             : ['Start', 'Mid', 'Current'];
 
+    const subjectBarItems = study_support.subject_buckets.map((bucket) => ({
+        label: bucket.subject,
+        value: bucket.total,
+    }));
+
     return (
         <div className="space-y-6">
-            <section className="dashboard-animate-in relative overflow-hidden rounded-2xl border border-white/15 bg-[radial-gradient(circle_at_top_right,rgba(251,191,36,0.34),transparent_36%),radial-gradient(circle_at_bottom_left,rgba(14,165,233,0.28),transparent_42%),linear-gradient(135deg,#0f172a_0%,#164e63_48%,#b45309_100%)] p-6 text-white shadow-xl sm:p-7">
-                <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-amber-300/20 blur-3xl" />
-                <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_330px] lg:items-end">
-                    <div>
+            {/* Clean Editorial Student Header */}
+            <section className="dashboard-animate-in relative overflow-hidden rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-5 shadow-[var(--dashboard-shadow)] sm:p-6">
+                <div className="pointer-events-none absolute -top-24 -right-20 h-60 w-60 rounded-full bg-[var(--dashboard-brand-soft)] blur-3xl" />
+                <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-center">
+                    <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold tracking-[0.16em] text-amber-200 uppercase backdrop-blur-md">
-                                <Sparkles className="size-3" />
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-[var(--dashboard-muted)] uppercase">
+                                <Sparkles className="size-3 text-[var(--dashboard-accent-start)]" />
                                 Student Portal
                             </span>
                             {student.admission_number && (
-                                <span className="rounded-full border border-white/15 bg-black/15 px-3 py-1 text-[11px] font-medium text-white/80">
+                                <span className="dashboard-mono rounded-full border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/60 px-3 py-1 text-[11px] font-medium text-[var(--dashboard-muted)]">
                                     ID: {student.admission_number}
                                 </span>
                             )}
+                            <span className="rounded-full border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/60 px-3 py-1 text-[11px] font-medium text-[var(--dashboard-muted)]">
+                                {student.class_name || 'Class Unassigned'} ·{' '}
+                                {summary.session_name}
+                            </span>
                         </div>
 
-                        <h1 className="dashboard-display mt-4 text-2xl font-semibold tracking-tight text-white sm:text-3xl lg:text-4xl">
+                        <h1 className="dashboard-display mt-3 text-2xl font-semibold tracking-tight text-[var(--dashboard-heading)] sm:text-3xl">
                             Welcome back, {student.first_name}
                         </h1>
-                        <p className="mt-2.5 max-w-2xl text-sm leading-6 text-white/80">
-                            Stay on top of daily attendance, subject resources,
-                            revision goals, and exam practice from one focused
-                            learning workspace.
+                        <p className="mt-1.5 max-w-2xl text-sm leading-6 text-[var(--dashboard-muted)]">
+                            Class Teacher:{' '}
+                            <span className="font-medium text-[var(--dashboard-heading)]">
+                                {student.class_teacher || 'Not assigned'}
+                            </span>{' '}
+                            — Track attendance, lessons, and exam practice from
+                            one workspace.
                         </p>
-
-                        <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                            <QuickFact
-                                label="Class"
-                                value={student.class_name || 'Not assigned'}
-                            />
-                            <QuickFact
-                                label="Session"
-                                value={summary.session_name}
-                            />
-                            <QuickFact
-                                label="Class Teacher"
-                                value={student.class_teacher || 'Not assigned'}
-                            />
-                        </div>
 
                         <div className="mt-5 flex flex-wrap items-center gap-2.5">
                             <Link
                                 href={routes.ai_study_assistant}
-                                className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-slate-900 shadow-sm transition hover:bg-amber-50"
+                                className="brand-gradient-bg inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:opacity-95"
                             >
-                                <BrainCircuit className="size-3.5 text-orange-600" />
+                                <BrainCircuit className="size-3.5" />
                                 AI Speaking Agent
                             </Link>
                             <Link
                                 href={routes.previous_papers}
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-white/20"
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/70 px-4 py-2.5 text-xs font-semibold text-[var(--dashboard-heading)] transition hover:bg-[var(--dashboard-chip)]"
                             >
                                 <ScrollText className="size-3.5" />
                                 Previous Papers
@@ -201,7 +201,7 @@ export default function StudentDashboard({
                             {routes.exams && (
                                 <Link
                                     href={routes.exams}
-                                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-white/20"
+                                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/70 px-4 py-2.5 text-xs font-semibold text-[var(--dashboard-heading)] transition hover:bg-[var(--dashboard-chip)]"
                                 >
                                     Exams
                                 </Link>
@@ -209,7 +209,7 @@ export default function StudentDashboard({
                             {routes.marks && (
                                 <Link
                                     href={routes.marks}
-                                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-white/20"
+                                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/70 px-4 py-2.5 text-xs font-semibold text-[var(--dashboard-heading)] transition hover:bg-[var(--dashboard-chip)]"
                                 >
                                     Marks
                                 </Link>
@@ -217,49 +217,32 @@ export default function StudentDashboard({
                         </div>
                     </div>
 
-                    <div className="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-md">
-                        <div className="text-[11px] font-semibold tracking-[0.16em] text-white/70 uppercase">
-                            Learning Snapshot
-                        </div>
-                        <div className="dashboard-display dashboard-tabular mt-2 text-4xl font-semibold tracking-tight text-white">
-                            {summary.available_content}
-                        </div>
-                        <div className="mt-1 text-xs text-white/75">
-                            learning resources available for your class
-                        </div>
-                        <div className="mt-5 space-y-2.5">
-                            {[
-                                [
-                                    'Attendance Rate',
-                                    `${attendance.attendance_rate}%`,
-                                ],
-                                ['Present Days', `${attendance.present_days}`],
-                                ['Class Videos', `${videoCount}`],
-                            ].map(([label, value]) => (
-                                <div
-                                    key={label}
-                                    className="flex items-center justify-between rounded-xl border border-white/10 bg-black/15 px-3.5 py-2.5"
-                                >
-                                    <span className="text-xs text-white/75">
-                                        {label}
-                                    </span>
-                                    <span className="dashboard-tabular text-xs font-semibold text-white">
-                                        {value}
-                                    </span>
-                                </div>
-                            ))}
+                    <div className="group relative hidden overflow-hidden rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] lg:block">
+                        <img
+                            src="/images/dashboard/student-learning-art.jpg"
+                            alt="Student learning portal visual"
+                            className="h-44 w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+                        <div className="absolute right-3 bottom-3 left-3 flex items-center justify-between gap-2 rounded-xl border border-white/20 bg-black/35 px-3 py-2 text-white backdrop-blur-md">
+                            <span className="text-[11px] font-semibold tracking-wide">
+                                Study Hub
+                            </span>
+                            <span className="dashboard-mono text-[11px] font-semibold text-amber-300">
+                                {summary.available_content} resources
+                            </span>
                         </div>
                     </div>
                 </div>
             </section>
 
+            {/* 4 Bento KPI Cards */}
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <MetricCard
                     label="Attendance Rate"
                     value={`${attendance.attendance_rate}%`}
-                    helper="Your current recorded attendance percentage."
-                    accent="bg-gradient-to-br from-amber-500 to-orange-600"
-                    trend={`${attendance.working_days} working days recorded`}
+                    helper="Current recorded attendance percentage."
+                    trend={`${attendance.working_days} working days`}
                     sparkValues={[
                         72,
                         78,
@@ -273,8 +256,7 @@ export default function StudentDashboard({
                 <MetricCard
                     label="Present Days"
                     value={attendance.present_days}
-                    helper="Days marked present or late in the active session."
-                    accent="bg-gradient-to-br from-emerald-500 to-teal-600"
+                    helper="Days marked present or late this session."
                     trend={`${attendance.absent_days} absent days`}
                     sparkValues={[45, 58, 62, 70, 74, 85]}
                     icon={GraduationCap}
@@ -282,8 +264,7 @@ export default function StudentDashboard({
                 <MetricCard
                     label="Class Library"
                     value={summary.available_content}
-                    helper="Approved lessons, notes, and videos for your class."
-                    accent="bg-gradient-to-br from-sky-500 to-indigo-600"
+                    helper="Approved lessons, notes, and videos."
                     trend={`${videoCount} video lessons ready`}
                     sparkValues={[30, 42, 55, 64, 78, 88]}
                     icon={BookOpen}
@@ -295,16 +276,11 @@ export default function StudentDashboard({
                             ? 'All Clear'
                             : `${summary.pending_fees} Due`
                     }
-                    helper="Current fee clearance status for this session."
-                    accent={
-                        summary.pending_fees === 0
-                            ? 'bg-gradient-to-br from-emerald-500 to-cyan-600'
-                            : 'bg-gradient-to-br from-rose-500 to-orange-500'
-                    }
+                    helper="Current fee clearance status."
                     trend={
                         summary.pending_fees === 0
                             ? 'No pending dues'
-                            : 'Review pending fee entries'
+                            : 'Review pending entries'
                     }
                     sparkValues={[
                         60,
@@ -318,8 +294,98 @@ export default function StudentDashboard({
                 />
             </div>
 
-            <div className="grid gap-6 xl:grid-cols-[1.3fr_0.95fr]">
-                <div id="study-support">
+            {/* 12-Col Analytics Row */}
+            <div className="grid gap-6 xl:grid-cols-12">
+                <div className="xl:col-span-8">
+                    <DashboardSection
+                        title="Attendance Trend"
+                        subtitle="Your recent attendance consistency across marked school days."
+                    >
+                        <div className="mb-4 grid grid-cols-3 gap-3">
+                            {[
+                                {
+                                    label: 'Working Days',
+                                    val: `${attendance.working_days}`,
+                                },
+                                {
+                                    label: 'Present',
+                                    val: `${attendance.present_days}`,
+                                },
+                                {
+                                    label: 'Absent',
+                                    val: `${attendance.absent_days}`,
+                                },
+                            ].map((stat) => (
+                                <div
+                                    key={stat.label}
+                                    className="rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/45 px-3.5 py-2.5"
+                                >
+                                    <div className="text-[10px] font-semibold tracking-wider text-[var(--dashboard-muted)] uppercase">
+                                        {stat.label}
+                                    </div>
+                                    <div className="dashboard-display dashboard-tabular mt-0.5 text-lg font-semibold text-[var(--dashboard-heading)]">
+                                        {stat.val}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        <LineTrendChart
+                            values={chartValues}
+                            labels={chartLabels}
+                            unit="%"
+                        />
+                    </DashboardSection>
+                </div>
+
+                <div className="xl:col-span-4">
+                    <DashboardSection
+                        title="Learning Snapshot"
+                        subtitle="Attendance & resource readiness for this session."
+                        className="flex h-full flex-col justify-between"
+                    >
+                        <div className="py-2">
+                            <DonutRingChart
+                                percent={Math.round(attendance.attendance_rate)}
+                                label="Attendance"
+                                sublabel={`${summary.available_content} learning items & ${videoCount} videos available`}
+                            />
+                        </div>
+
+                        <div className="mt-5 space-y-2.5">
+                            {[
+                                [
+                                    'Available Lessons',
+                                    `${summary.available_content}`,
+                                ],
+                                ['Video Lectures', `${videoCount}`],
+                                [
+                                    'Fee Status',
+                                    summary.pending_fees === 0
+                                        ? 'Cleared'
+                                        : `${summary.pending_fees} pending`,
+                                ],
+                            ].map(([label, value]) => (
+                                <div
+                                    key={label}
+                                    className="flex items-center justify-between rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/45 px-3.5 py-2.5"
+                                >
+                                    <span className="text-xs font-medium text-[var(--dashboard-muted)]">
+                                        {label}
+                                    </span>
+                                    <span className="dashboard-tabular text-xs font-semibold text-[var(--dashboard-heading)]">
+                                        {value}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    </DashboardSection>
+                </div>
+            </div>
+
+            {/* 12-Col Study Support & Subject Library */}
+            <div className="grid gap-6 xl:grid-cols-12">
+                <div id="study-support" className="xl:col-span-7">
                     <DashboardSection
                         title="Study Support & Goals"
                         subtitle="What deserves attention now and your progress toward session targets."
@@ -364,14 +430,14 @@ export default function StudentDashboard({
                             )}
 
                             {study_support.recommended_paper && (
-                                <div className="rounded-xl border border-orange-500/25 bg-gradient-to-r from-orange-500/10 via-rose-500/5 to-transparent p-4">
+                                <div className="rounded-xl border border-[var(--dashboard-accent-start)]/30 bg-[var(--dashboard-brand-soft)] p-4">
                                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                         <div className="flex items-start gap-3">
-                                            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-rose-500 text-white shadow-sm">
+                                            <div className="brand-gradient-bg flex size-10 shrink-0 items-center justify-center rounded-xl text-white shadow-sm">
                                                 <FileQuestion className="size-4" />
                                             </div>
                                             <div>
-                                                <div className="text-[11px] font-semibold tracking-[0.14em] text-orange-600 uppercase dark:text-orange-400">
+                                                <div className="text-[11px] font-semibold tracking-[0.14em] text-[var(--dashboard-accent-start)] uppercase">
                                                     Recommended Practice Paper
                                                 </div>
                                                 <div className="mt-1 text-sm font-semibold text-[var(--dashboard-heading)]">
@@ -406,7 +472,7 @@ export default function StudentDashboard({
                                                 study_support.recommended_paper
                                                     .show_url
                                             }
-                                            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[var(--dashboard-button)] px-3.5 py-2 text-xs font-semibold text-[var(--dashboard-button-foreground)] shadow-xs transition hover:opacity-90"
+                                            className="brand-gradient-bg inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:opacity-95"
                                         >
                                             Start Practicing
                                             <ArrowUpRight className="size-3.5" />
@@ -436,7 +502,7 @@ export default function StudentDashboard({
                                         </div>
                                         <div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--dashboard-line)]">
                                             <div
-                                                className="h-full rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 transition-all duration-500"
+                                                className="brand-gradient-bg h-full rounded-full transition-all duration-500"
                                                 style={{
                                                     width: `${goal.progress}%`,
                                                 }}
@@ -453,7 +519,7 @@ export default function StudentDashboard({
                     </DashboardSection>
                 </div>
 
-                <div className="space-y-6">
+                <div className="xl:col-span-5">
                     <DashboardSection
                         title="Subject Library"
                         subtitle="Available lessons and video resources grouped by subject."
@@ -461,7 +527,7 @@ export default function StudentDashboard({
                             routes.e_content ? (
                                 <Link
                                     href={routes.e_content}
-                                    className="inline-flex items-center gap-1 text-xs font-semibold text-orange-600 hover:text-orange-700 dark:text-orange-400"
+                                    className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--dashboard-accent-start)] hover:opacity-80"
                                 >
                                     Browse All
                                     <ArrowUpRight className="size-3.5" />
@@ -470,57 +536,49 @@ export default function StudentDashboard({
                         }
                     >
                         {study_support.subject_buckets.length > 0 ? (
-                            <div className="space-y-3">
-                                {study_support.subject_buckets.map((bucket) => (
-                                    <div
-                                        key={bucket.subject}
-                                        className="flex items-center justify-between gap-3 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/40 px-4 py-3 transition hover:bg-[var(--dashboard-chip)]/70"
-                                    >
-                                        <div className="flex min-w-0 items-center gap-3">
-                                            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-amber-500/15 to-orange-500/15 text-orange-600 dark:text-orange-400">
-                                                <BookOpen className="size-4" />
-                                            </div>
-                                            <div className="min-w-0">
-                                                <div className="truncate text-sm font-semibold text-[var(--dashboard-heading)]">
-                                                    {bucket.subject}
+                            <div className="space-y-4">
+                                <ModernBarChart items={subjectBarItems} />
+                                <div className="space-y-2.5">
+                                    {study_support.subject_buckets.map(
+                                        (bucket) => (
+                                            <div
+                                                key={bucket.subject}
+                                                className="flex items-center justify-between gap-3 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/40 px-4 py-3 transition hover:bg-[var(--dashboard-chip)]/70"
+                                            >
+                                                <div className="flex min-w-0 items-center gap-3">
+                                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[var(--dashboard-brand-soft)] text-[var(--dashboard-accent-start)]">
+                                                        <BookOpen className="size-4" />
+                                                    </div>
+                                                    <div className="min-w-0">
+                                                        <div className="truncate text-sm font-semibold text-[var(--dashboard-heading)]">
+                                                            {bucket.subject}
+                                                        </div>
+                                                        <div className="mt-0.5 flex items-center gap-1 text-xs text-[var(--dashboard-muted)]">
+                                                            <PlayCircle className="size-3" />
+                                                            {bucket.videos}{' '}
+                                                            videos
+                                                        </div>
+                                                    </div>
                                                 </div>
-                                                <div className="mt-0.5 flex items-center gap-2 text-xs text-[var(--dashboard-muted)]">
-                                                    <span className="inline-flex items-center gap-1">
-                                                        <PlayCircle className="size-3" />
-                                                        {bucket.videos} videos
-                                                    </span>
-                                                </div>
+                                                <span className="dashboard-tabular shrink-0 rounded-lg border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] px-2.5 py-1 text-xs font-semibold text-[var(--dashboard-heading)]">
+                                                    {bucket.total} items
+                                                </span>
                                             </div>
-                                        </div>
-                                        <span className="dashboard-tabular shrink-0 rounded-lg border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] px-2.5 py-1 text-xs font-semibold text-[var(--dashboard-heading)]">
-                                            {bucket.total} items
-                                        </span>
-                                    </div>
-                                ))}
+                                        ),
+                                    )}
+                                </div>
                             </div>
                         ) : (
-                            <div className="rounded-xl border border-dashed border-[var(--dashboard-line)] px-4 py-8 text-center text-xs text-[var(--dashboard-muted)]">
+                            <div className="rounded-xl border border-dashed border-[var(--dashboard-line)] px-4 py-10 text-center text-xs text-[var(--dashboard-muted)]">
                                 Subject-wise learning materials will appear here
                                 once published for your class.
                             </div>
                         )}
                     </DashboardSection>
-
-                    <DashboardSection
-                        title="Attendance Trend"
-                        subtitle="Recent attendance consistency across marked days."
-                    >
-                        <LineTrendChart
-                            values={chartValues}
-                            labels={chartLabels}
-                            stroke="#f59e0b"
-                            secondaryStroke="#10b981"
-                            unit="%"
-                        />
-                    </DashboardSection>
                 </div>
             </div>
 
+            {/* Recent Attendance Table */}
             <div id="recent-attendance">
                 <DashboardSection
                     title="Recent Attendance"
@@ -565,19 +623,6 @@ export default function StudentDashboard({
                         rows={attendance.recent}
                     />
                 </DashboardSection>
-            </div>
-        </div>
-    );
-}
-
-function QuickFact({ label, value }: { label: string; value: string }) {
-    return (
-        <div className="rounded-xl border border-white/12 bg-black/15 px-4 py-3 backdrop-blur-sm">
-            <div className="text-[10px] font-semibold tracking-[0.16em] text-white/65 uppercase">
-                {label}
-            </div>
-            <div className="mt-1 truncate text-sm font-semibold text-white">
-                {value}
             </div>
         </div>
     );

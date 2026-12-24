@@ -3,6 +3,7 @@ import { Link, router, usePage } from '@inertiajs/react';
 import clsx from 'clsx';
 import {
     Bell,
+    Check,
     ChevronDown,
     ChevronLeft,
     ChevronRight,
@@ -11,6 +12,7 @@ import {
     LogOut,
     Menu,
     Moon,
+    Palette,
     PencilLine,
     Search,
     Sparkles,
@@ -234,8 +236,62 @@ export default function DashboardShell({
         },
     );
 
+    const [brandTheme, setBrandTheme] = React.useState<
+        'sunrise' | 'stripe' | 'emerald' | 'linear'
+    >(() => {
+        if (typeof window === 'undefined') {
+            return 'sunrise';
+        }
+
+        const saved = window.localStorage.getItem('dashboard_brand_theme');
+
+        if (
+            saved === 'sunrise' ||
+            saved === 'stripe' ||
+            saved === 'emerald' ||
+            saved === 'linear'
+        ) {
+            return saved;
+        }
+
+        return 'sunrise';
+    });
+
+    const brandThemeOptions = [
+        {
+            id: 'sunrise' as const,
+            label: 'Sunrise',
+            swatch: 'from-orange-500 to-rose-500',
+        },
+        {
+            id: 'stripe' as const,
+            label: 'Stripe Indigo',
+            swatch: 'from-indigo-500 to-cyan-500',
+        },
+        {
+            id: 'emerald' as const,
+            label: 'Emerald Mint',
+            swatch: 'from-emerald-500 to-teal-500',
+        },
+        {
+            id: 'linear' as const,
+            label: 'Linear Mono',
+            swatch: 'from-zinc-700 to-indigo-500',
+        },
+    ];
+
+    React.useEffect(() => {
+        if (typeof document !== 'undefined') {
+            document.documentElement.setAttribute(
+                'data-brand-theme',
+                brandTheme,
+            );
+            window.localStorage.setItem('dashboard_brand_theme', brandTheme);
+        }
+    }, [brandTheme]);
+
     const appearanceOptions = [
-        { label: 'Normal', value: 'light' as const, icon: SunMedium },
+        { label: 'Light', value: 'light' as const, icon: SunMedium },
         { label: 'Dark', value: 'dark' as const, icon: Moon },
         { label: 'Read', value: 'eye-protection' as const, icon: Eye },
     ];
@@ -445,7 +501,10 @@ export default function DashboardShell({
     };
 
     return (
-        <div className="min-h-screen bg-[radial-gradient(ellipse_80%_50%_at_10%_-10%,rgba(249,115,22,0.08),transparent_55%),radial-gradient(ellipse_60%_50%_at_90%_0%,rgba(99,102,241,0.07),transparent_50%),linear-gradient(180deg,var(--dashboard-page)_0%,var(--dashboard-page)_100%)] text-foreground">
+        <div
+            data-brand-theme={brandTheme}
+            className="dashboard-shell-root min-h-screen bg-[radial-gradient(ellipse_80%_45%_at_12%_-8%,var(--dashboard-brand-soft),transparent_55%),linear-gradient(180deg,var(--dashboard-page)_0%,var(--dashboard-page)_100%)] text-foreground"
+        >
             <div className="flex min-h-screen">
                 <aside
                     className={clsx(
@@ -457,7 +516,7 @@ export default function DashboardShell({
                         <div className="flex min-w-0 items-center gap-3">
                             <div
                                 className={clsx(
-                                    'flex size-9 shrink-0 items-center justify-center rounded-xl text-white shadow-sm',
+                                    'brand-gradient-bg flex size-9 shrink-0 items-center justify-center rounded-xl text-white shadow-sm',
                                     accentClassName,
                                 )}
                             >
@@ -606,48 +665,146 @@ export default function DashboardShell({
                                     <DropdownMenuTrigger asChild>
                                         <button
                                             type="button"
-                                            className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] text-[var(--dashboard-heading)] transition hover:bg-[var(--dashboard-chip)]"
-                                            aria-label="Open appearance menu"
+                                            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] px-2.5 text-xs font-medium text-[var(--dashboard-heading)] transition hover:bg-[var(--dashboard-chip)]"
+                                            aria-label="Select brand theme"
                                         >
-                                            {resolvedAppearance === 'dark' ? (
-                                                <Moon className="size-4" />
-                                            ) : resolvedAppearance ===
-                                              'eye-protection' ? (
-                                                <Eye className="size-4" />
-                                            ) : (
-                                                <SunMedium className="size-4" />
-                                            )}
+                                            <Palette className="size-3.5 text-[var(--dashboard-accent-start)]" />
+                                            <span className="hidden xl:inline">
+                                                {
+                                                    brandThemeOptions.find(
+                                                        (t) =>
+                                                            t.id === brandTheme,
+                                                    )?.label
+                                                }
+                                            </span>
                                         </button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent
                                         align="end"
-                                        className="w-44 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-1.5 shadow-xl"
+                                        className="w-48 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-1.5 shadow-xl"
                                     >
                                         <DropdownMenuLabel className="px-2 py-1.5 text-xs font-semibold text-[var(--dashboard-muted)]">
-                                            Appearance
+                                            Brand Theme
                                         </DropdownMenuLabel>
                                         <DropdownMenuSeparator />
-                                        {appearanceOptions.map(
-                                            ({ label, value, icon: Icon }) => (
-                                                <DropdownMenuItem
+                                        {brandThemeOptions.map((theme) => (
+                                            <DropdownMenuItem
+                                                key={theme.id}
+                                                className={clsx(
+                                                    'flex cursor-pointer items-center justify-between rounded-lg text-sm text-[var(--dashboard-heading)]',
+                                                    brandTheme === theme.id &&
+                                                        'bg-[var(--dashboard-chip)] font-semibold',
+                                                )}
+                                                onClick={() =>
+                                                    setBrandTheme(theme.id)
+                                                }
+                                            >
+                                                <span className="flex items-center gap-2.5">
+                                                    <span
+                                                        className={`size-3.5 rounded-full bg-gradient-to-br ${theme.swatch}`}
+                                                    />
+                                                    {theme.label}
+                                                </span>
+                                                {brandTheme === theme.id && (
+                                                    <Check className="size-3.5 text-[var(--dashboard-accent-start)]" />
+                                                )}
+                                            </DropdownMenuItem>
+                                        ))}
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+
+                                <div
+                                    className="hidden items-center gap-0.5 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/75 p-0.5 sm:inline-flex"
+                                    role="group"
+                                    aria-label="Display mode"
+                                >
+                                    {appearanceOptions.map(
+                                        ({ label, value, icon: Icon }) => {
+                                            const active =
+                                                resolvedAppearance === value;
+
+                                            return (
+                                                <button
                                                     key={value}
-                                                    className={clsx(
-                                                        'cursor-pointer rounded-lg text-sm text-[var(--dashboard-heading)]',
-                                                        resolvedAppearance ===
-                                                            value &&
-                                                            'bg-[var(--dashboard-chip)] font-semibold',
-                                                    )}
+                                                    type="button"
                                                     onClick={() =>
                                                         updateAppearance(value)
                                                     }
+                                                    title={`${label} mode`}
+                                                    aria-label={`${label} mode`}
+                                                    aria-pressed={active}
+                                                    className={clsx(
+                                                        'inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-all duration-150',
+                                                        active
+                                                            ? 'bg-[var(--dashboard-card)] text-[var(--dashboard-heading)] shadow-xs ring-1 ring-[var(--dashboard-line)]'
+                                                            : 'text-[var(--dashboard-muted)] hover:text-[var(--dashboard-heading)]',
+                                                    )}
                                                 >
-                                                    <Icon className="mr-2 size-4" />
-                                                    {label}
-                                                </DropdownMenuItem>
-                                            ),
-                                        )}
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
+                                                    <Icon className="size-3.5" />
+                                                    <span className="hidden xl:inline">
+                                                        {label}
+                                                    </span>
+                                                </button>
+                                            );
+                                        },
+                                    )}
+                                </div>
+
+                                <div className="sm:hidden">
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <button
+                                                type="button"
+                                                className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] text-[var(--dashboard-heading)] transition hover:bg-[var(--dashboard-chip)]"
+                                                aria-label="Open appearance menu"
+                                            >
+                                                {resolvedAppearance ===
+                                                'dark' ? (
+                                                    <Moon className="size-4" />
+                                                ) : resolvedAppearance ===
+                                                  'eye-protection' ? (
+                                                    <Eye className="size-4" />
+                                                ) : (
+                                                    <SunMedium className="size-4" />
+                                                )}
+                                            </button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent
+                                            align="end"
+                                            className="w-44 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-1.5 shadow-xl"
+                                        >
+                                            <DropdownMenuLabel className="px-2 py-1.5 text-xs font-semibold text-[var(--dashboard-muted)]">
+                                                Mode
+                                            </DropdownMenuLabel>
+                                            <DropdownMenuSeparator />
+                                            {appearanceOptions.map(
+                                                ({
+                                                    label,
+                                                    value,
+                                                    icon: Icon,
+                                                }) => (
+                                                    <DropdownMenuItem
+                                                        key={value}
+                                                        className={clsx(
+                                                            'cursor-pointer rounded-lg text-sm text-[var(--dashboard-heading)]',
+                                                            resolvedAppearance ===
+                                                                value &&
+                                                                'bg-[var(--dashboard-chip)] font-semibold',
+                                                        )}
+                                                        onClick={() =>
+                                                            updateAppearance(
+                                                                value,
+                                                            )
+                                                        }
+                                                    >
+                                                        <Icon className="mr-2 size-4" />
+                                                        {label}
+                                                    </DropdownMenuItem>
+                                                ),
+                                            )}
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                </div>
 
                                 {user && (
                                     <DropdownMenu>

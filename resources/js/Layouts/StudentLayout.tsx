@@ -84,9 +84,9 @@ export default function StudentLayout({
             subtitle="Study with lessons, practice papers, focus tools, and school support from one student portal."
             panelLabel="Student Portal"
             navLinks={navLinks}
-            accentClassName="bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500"
-            activeItemClassName="bg-[linear-gradient(135deg,rgba(245,158,11,0.14),rgba(249,115,22,0.10))]"
-            activeItemIconClassName="bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500"
+            accentClassName="brand-gradient-bg"
+            activeItemClassName="bg-[var(--dashboard-brand-soft)]"
+            activeItemIconClassName="brand-gradient-bg"
             showHeaderBanner={false}
         >
             {children}

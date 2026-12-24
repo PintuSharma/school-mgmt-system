@@ -2,6 +2,20 @@ import clsx from 'clsx';
 import type { LucideIcon } from 'lucide-react';
 import { ArrowUpRight } from 'lucide-react';
 import React from 'react';
+import {
+    Area,
+    AreaChart,
+    Bar,
+    BarChart,
+    CartesianGrid,
+    Cell,
+    Pie,
+    PieChart,
+    ResponsiveContainer,
+    Tooltip,
+    XAxis,
+    YAxis,
+} from 'recharts';
 
 export function DashboardSection({
     title,
@@ -19,18 +33,18 @@ export function DashboardSection({
     return (
         <section
             className={clsx(
-                'dashboard-animate-in relative overflow-hidden rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-5 shadow-[var(--dashboard-shadow)] transition-shadow duration-300 xl:p-6',
+                'dashboard-animate-in relative overflow-hidden rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-5 shadow-[var(--dashboard-shadow)] transition-all duration-300 xl:p-6',
                 className,
             )}
         >
-            <div className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-orange-400/30 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[var(--dashboard-accent-start)]/35 to-transparent" />
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
-                    <h2 className="dashboard-display text-sm font-semibold tracking-tight text-[var(--dashboard-heading)] sm:text-base">
+                    <h2 className="dashboard-display text-[15px] font-semibold tracking-tight text-[var(--dashboard-heading)] sm:text-base">
                         {title}
                     </h2>
                     {subtitle && (
-                        <p className="mt-1 max-w-2xl text-xs leading-5 text-[var(--dashboard-muted)] sm:text-sm">
+                        <p className="mt-1 max-w-2xl text-xs leading-5 text-[var(--dashboard-muted)] sm:text-[13px]">
                             {subtitle}
                         </p>
                     )}
@@ -54,7 +68,7 @@ export function FilterTabs({
     onChange?: (item: string) => void;
 }) {
     return (
-        <div className="inline-flex w-full items-center gap-1 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/75 p-1 sm:w-auto">
+        <div className="inline-flex w-full items-center gap-1 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/80 p-1 sm:w-auto">
             {items.map((item) => {
                 const isActive = item === active;
 
@@ -90,7 +104,7 @@ export function MetricCard({
     label: string;
     value: React.ReactNode;
     helper: string;
-    accent: string;
+    accent?: string;
     trend?: string;
     sparkValues?: number[];
     icon?: LucideIcon;
@@ -99,11 +113,11 @@ export function MetricCard({
     const max = Math.max(...bars, 1);
 
     return (
-        <div className="dashboard-animate-in group relative overflow-hidden rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-5 shadow-[var(--dashboard-shadow)] transition-all duration-300 hover:-translate-y-0.5 hover:border-orange-400/30">
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-orange-500/0 via-orange-500/50 to-indigo-500/0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+        <div className="dashboard-animate-in group relative overflow-hidden rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-5 shadow-[var(--dashboard-shadow)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--dashboard-accent-start)]/35">
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[var(--dashboard-accent-start)] via-[var(--dashboard-accent-mid)] to-[var(--dashboard-accent-end)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
             <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0 flex-1">
-                    <div className="text-[11px] font-semibold tracking-[0.16em] text-[var(--dashboard-muted)] uppercase">
+                    <div className="text-[11px] font-semibold tracking-[0.14em] text-[var(--dashboard-muted)] uppercase">
                         {label}
                     </div>
                     <div className="dashboard-display dashboard-tabular mt-2.5 text-3xl leading-none font-semibold tracking-tight text-[var(--dashboard-heading)]">
@@ -115,28 +129,28 @@ export function MetricCard({
                 </div>
                 <div
                     className={clsx(
-                        'flex size-11 shrink-0 items-center justify-center rounded-xl text-white shadow-sm transition-transform duration-300 group-hover:scale-105',
-                        accent,
+                        'flex size-10 shrink-0 items-center justify-center rounded-xl text-white shadow-sm transition-transform duration-300 group-hover:scale-105',
+                        accent ?? 'brand-gradient-bg',
                     )}
                 >
                     {Icon ? (
-                        <Icon className="size-5" />
+                        <Icon className="size-4.5" />
                     ) : (
-                        <div className="size-4 rounded-full border-2 border-white/70" />
+                        <div className="size-3.5 rounded-full border-2 border-white/70" />
                     )}
                 </div>
             </div>
 
-            <div className="mt-5 flex h-9 items-end gap-1.5">
+            <div className="mt-5 flex h-8 items-end gap-1.5">
                 {bars.map((bar, index) => (
                     <div
                         key={`${label}-${index}`}
-                        className="flex h-full flex-1 items-end rounded-full bg-[var(--dashboard-chip)]/80 p-0.5"
+                        className="flex h-full flex-1 items-end rounded-md bg-[var(--dashboard-chip)]/80 p-0.5"
                     >
                         <div
                             className={clsx(
-                                'w-full rounded-full opacity-85 transition-all duration-300 group-hover:opacity-100',
-                                accent,
+                                'w-full rounded-[4px] opacity-80 transition-all duration-300 group-hover:opacity-100',
+                                accent ?? 'brand-gradient-bg',
                             )}
                             style={{
                                 height: `${Math.max(22, (bar / max) * 100)}%`,
@@ -156,40 +170,43 @@ export function MetricCard({
     );
 }
 
-function buildLinePath(values: number[], width: number, height: number) {
-    if (values.length === 0) {
-        return '';
+type ChartTooltipProps = {
+    active?: boolean;
+    payload?: Array<{ value?: number; name?: string }>;
+    label?: string;
+    unit?: string;
+};
+
+function GlassChartTooltip({
+    active,
+    payload,
+    label,
+    unit = '',
+}: ChartTooltipProps) {
+    if (!active || !payload?.length) {
+        return null;
     }
 
-    const max = Math.max(...values, 1);
-    const min = Math.min(...values, 0);
-    const range = Math.max(max - min, 1);
-    const step = width / Math.max(values.length - 1, 1);
+    const val = payload[0]?.value ?? 0;
 
-    const points = values.map((value, index) => {
-        const x = index * step;
-        const y = height - ((value - min) / range) * (height - 28) - 14;
-
-        return { x, y };
-    });
-
-    return points.reduce((path, point, index, arr) => {
-        if (index === 0) {
-            return `M ${point.x} ${point.y}`;
-        }
-
-        const prev = arr[index - 1];
-        const midX = (prev.x + point.x) / 2;
-
-        return `${path} C ${midX} ${prev.y}, ${midX} ${point.y}, ${point.x} ${point.y}`;
-    }, '');
+    return (
+        <div className="rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)]/95 px-3 py-2 text-xs shadow-xl backdrop-blur-md">
+            <div className="font-medium text-[var(--dashboard-muted)]">
+                {label}
+            </div>
+            <div className="dashboard-display dashboard-tabular mt-0.5 text-sm font-semibold text-[var(--dashboard-heading)]">
+                {val}
+                {unit}
+            </div>
+        </div>
+    );
 }
 
 export function LineTrendChart({
     values,
     labels,
-    stroke = '#f97316',
-    secondaryStroke = '#ec4899',
+    stroke,
+    secondaryStroke,
     unit = '',
 }: {
     values: number[];
@@ -198,191 +215,267 @@ export function LineTrendChart({
     secondaryStroke?: string;
     unit?: string;
 }) {
-    const [activeIndex, setActiveIndex] = React.useState<number | null>(null);
     const gradientId = React.useId().replace(/:/g, '');
     const strokeGradientId = `${gradientId}-stroke`;
     const areaGradientId = `${gradientId}-area`;
 
-    const width = 560;
-    const height = 220;
-    const path = buildLinePath(values, width, height);
-    const max = Math.max(...values, 1);
-    const min = Math.min(...values, 0);
-    const range = Math.max(max - min, 1);
-    const step = width / Math.max(values.length - 1, 1);
+    const primaryColor = stroke ?? 'var(--dashboard-accent-start)';
+    const secondaryColor = secondaryStroke ?? 'var(--dashboard-accent-mid)';
 
-    const points = values.map((value, index) => ({
-        x: index * step,
-        y: height - ((value - min) / range) * (height - 28) - 14,
-        value,
-        label: labels[index] ?? '',
+    const data = labels.map((label, idx) => ({
+        name: label,
+        value: values[idx] ?? 0,
     }));
 
-    const activePoint = activeIndex !== null ? points[activeIndex] : null;
-    const yTicks = [max, Math.round((max + min) / 2), min];
+    return (
+        <div className="h-[240px] w-full rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/25 p-3 sm:h-[270px] sm:p-4">
+            <ResponsiveContainer width="100%" height="100%">
+                <AreaChart
+                    data={data}
+                    margin={{ top: 10, right: 12, left: -16, bottom: 0 }}
+                >
+                    <defs>
+                        <linearGradient
+                            id={strokeGradientId}
+                            x1="0"
+                            y1="0"
+                            x2="1"
+                            y2="0"
+                        >
+                            <stop offset="0%" stopColor={primaryColor} />
+                            <stop offset="100%" stopColor={secondaryColor} />
+                        </linearGradient>
+                        <linearGradient
+                            id={areaGradientId}
+                            x1="0"
+                            y1="0"
+                            x2="0"
+                            y2="1"
+                        >
+                            <stop
+                                offset="0%"
+                                stopColor={primaryColor}
+                                stopOpacity={0.28}
+                            />
+                            <stop
+                                offset="100%"
+                                stopColor={secondaryColor}
+                                stopOpacity={0.01}
+                            />
+                        </linearGradient>
+                    </defs>
+                    <CartesianGrid
+                        strokeDasharray="4 4"
+                        vertical={false}
+                        stroke="var(--dashboard-line)"
+                    />
+                    <XAxis
+                        dataKey="name"
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{
+                            fill: 'var(--dashboard-muted)',
+                            fontSize: 11,
+                            fontWeight: 500,
+                        }}
+                        dy={8}
+                    />
+                    <YAxis
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{
+                            fill: 'var(--dashboard-muted)',
+                            fontSize: 11,
+                            fontWeight: 500,
+                        }}
+                        tickFormatter={(val) => `${val}${unit}`}
+                    />
+                    <Tooltip
+                        content={<GlassChartTooltip unit={unit} />}
+                        cursor={{
+                            stroke: primaryColor,
+                            strokeWidth: 1,
+                            strokeDasharray: '4 4',
+                        }}
+                    />
+                    <Area
+                        type="monotone"
+                        dataKey="value"
+                        stroke={`url(#${strokeGradientId})`}
+                        strokeWidth={2.75}
+                        fillOpacity={1}
+                        fill={`url(#${areaGradientId})`}
+                        activeDot={{
+                            r: 5,
+                            fill: primaryColor,
+                            stroke: 'var(--dashboard-card)',
+                            strokeWidth: 2,
+                        }}
+                        animationDuration={650}
+                    />
+                </AreaChart>
+            </ResponsiveContainer>
+        </div>
+    );
+}
+
+export function ModernBarChart({
+    items,
+    unit = '',
+}: {
+    items: { label: string; value: number; hint?: string }[];
+    unit?: string;
+}) {
+    const gradientId = React.useId().replace(/:/g, '');
+    const data = items.map((item) => ({
+        name: item.label,
+        value: item.value,
+    }));
 
     return (
-        <div>
-            <div className="relative h-[230px] overflow-hidden rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/35 px-4 pt-6 pb-4 sm:h-[265px] sm:px-6">
-                <div className="pointer-events-none absolute inset-x-6 top-6 bottom-4 flex flex-col justify-between">
-                    {yTicks.map((tick, idx) => (
-                        <div
-                            key={`${tick}-${idx}`}
-                            className="flex items-center gap-2"
+        <div className="h-[225px] w-full rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/25 p-3 sm:p-4">
+            <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                    data={data}
+                    margin={{ top: 10, right: 8, left: -18, bottom: 0 }}
+                >
+                    <defs>
+                        <linearGradient
+                            id={gradientId}
+                            x1="0"
+                            y1="0"
+                            x2="0"
+                            y2="1"
                         >
-                            <span className="dashboard-tabular w-9 text-[10px] font-medium text-[var(--dashboard-muted)]">
-                                {tick}
-                                {unit}
-                            </span>
-                            <div className="h-px flex-1 border-b border-dashed border-[var(--dashboard-line)]" />
-                        </div>
-                    ))}
-                </div>
-
-                {activePoint && (
-                    <div
-                        className="pointer-events-none absolute top-3 z-10 -translate-x-1/2 rounded-lg border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] px-2.5 py-1 text-xs font-semibold text-[var(--dashboard-heading)] shadow-md"
-                        style={{
-                            left: `calc(${(activePoint.x / width) * 100}% )`,
+                            <stop
+                                offset="0%"
+                                stopColor="var(--dashboard-accent-start)"
+                            />
+                            <stop
+                                offset="100%"
+                                stopColor="var(--dashboard-accent-mid)"
+                            />
+                        </linearGradient>
+                    </defs>
+                    <CartesianGrid
+                        strokeDasharray="4 4"
+                        vertical={false}
+                        stroke="var(--dashboard-line)"
+                    />
+                    <XAxis
+                        dataKey="name"
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{
+                            fill: 'var(--dashboard-muted)',
+                            fontSize: 11,
+                            fontWeight: 500,
                         }}
-                    >
-                        <span className="text-[var(--dashboard-muted)]">
-                            {activePoint.label}:{' '}
-                        </span>
-                        <span className="dashboard-tabular">
-                            {activePoint.value}
-                            {unit}
-                        </span>
-                    </div>
-                )}
+                        dy={8}
+                    />
+                    <YAxis
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{
+                            fill: 'var(--dashboard-muted)',
+                            fontSize: 11,
+                            fontWeight: 500,
+                        }}
+                        tickFormatter={(val) => `${val}${unit}`}
+                    />
+                    <Tooltip
+                        content={<GlassChartTooltip unit={unit} />}
+                        cursor={{ fill: 'var(--dashboard-brand-soft)' }}
+                    />
+                    <Bar
+                        dataKey="value"
+                        fill={`url(#${gradientId})`}
+                        radius={[8, 8, 2, 2]}
+                        maxBarSize={38}
+                        animationDuration={650}
+                    />
+                </BarChart>
+            </ResponsiveContainer>
+        </div>
+    );
+}
 
-                <div className="relative h-full pl-9">
-                    <svg
-                        viewBox={`0 0 ${width} ${height}`}
-                        className="h-full w-full overflow-visible"
-                        preserveAspectRatio="none"
-                    >
+export function DonutRingChart({
+    percent,
+    label,
+    sublabel,
+    size = 148,
+}: {
+    percent: number;
+    label: string;
+    sublabel?: string;
+    size?: number;
+}) {
+    const gradientId = React.useId().replace(/:/g, '');
+    const clamped = Math.min(100, Math.max(0, percent));
+    const data = [
+        { name: label, value: clamped },
+        { name: 'Remaining', value: Math.max(0, 100 - clamped) },
+    ];
+
+    return (
+        <div className="flex flex-col items-center justify-center">
+            <div
+                className="relative flex items-center justify-center"
+                style={{ width: size, height: size }}
+            >
+                <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
                         <defs>
                             <linearGradient
-                                id={strokeGradientId}
+                                id={gradientId}
                                 x1="0"
                                 y1="0"
                                 x2="1"
-                                y2="0"
-                            >
-                                <stop offset="0%" stopColor={stroke} />
-                                <stop
-                                    offset="100%"
-                                    stopColor={secondaryStroke}
-                                />
-                            </linearGradient>
-                            <linearGradient
-                                id={areaGradientId}
-                                x1="0"
-                                y1="0"
-                                x2="0"
                                 y2="1"
                             >
                                 <stop
                                     offset="0%"
-                                    stopColor={stroke}
-                                    stopOpacity="0.24"
+                                    stopColor="var(--dashboard-accent-start)"
                                 />
                                 <stop
                                     offset="100%"
-                                    stopColor={secondaryStroke}
-                                    stopOpacity="0"
+                                    stopColor="var(--dashboard-accent-mid)"
                                 />
                             </linearGradient>
                         </defs>
-
-                        {path && (
-                            <>
-                                <path
-                                    d={`${path} L ${width} ${height} L 0 ${height} Z`}
-                                    fill={`url(#${areaGradientId})`}
-                                />
-                                <path
-                                    d={path}
-                                    fill="none"
-                                    stroke={`url(#${strokeGradientId})`}
-                                    strokeWidth="3"
-                                    strokeLinecap="round"
-                                />
-                            </>
-                        )}
-
-                        {activePoint && (
-                            <line
-                                x1={activePoint.x}
-                                y1={0}
-                                x2={activePoint.x}
-                                y2={height}
-                                stroke={stroke}
-                                strokeOpacity="0.35"
-                                strokeWidth="1.5"
-                                strokeDasharray="4 4"
-                            />
-                        )}
-
-                        {points.map((point, index) => {
-                            const isHovered = activeIndex === index;
-
-                            return (
-                                <g
-                                    key={`${point.label}-${index}`}
-                                    className="cursor-pointer"
-                                    onMouseEnter={() => setActiveIndex(index)}
-                                    onMouseLeave={() => setActiveIndex(null)}
-                                >
-                                    <circle
-                                        cx={point.x}
-                                        cy={point.y}
-                                        r="16"
-                                        fill="transparent"
-                                    />
-                                    {isHovered && (
-                                        <circle
-                                            cx={point.x}
-                                            cy={point.y}
-                                            r="9"
-                                            fill={stroke}
-                                            fillOpacity="0.18"
-                                        />
-                                    )}
-                                    <circle
-                                        cx={point.x}
-                                        cy={point.y}
-                                        r={isHovered ? '5.5' : '4'}
-                                        fill="var(--dashboard-card)"
-                                        stroke={stroke}
-                                        strokeWidth="2.5"
-                                    />
-                                </g>
-                            );
-                        })}
-                    </svg>
-                </div>
-            </div>
-            <div
-                className="mt-3 grid gap-2 pl-9 text-center text-[11px] font-medium text-[var(--dashboard-muted)]"
-                style={{
-                    gridTemplateColumns: `repeat(${Math.max(labels.length, 1)}, minmax(0, 1fr))`,
-                }}
-            >
-                {labels.map((label, idx) => (
-                    <span
-                        key={`${label}-${idx}`}
-                        className={clsx(
-                            'transition-colors',
-                            activeIndex === idx &&
-                                'font-semibold text-[var(--dashboard-heading)]',
-                        )}
-                    >
+                        <Pie
+                            data={data}
+                            dataKey="value"
+                            cx="50%"
+                            cy="50%"
+                            innerRadius="72%"
+                            outerRadius="92%"
+                            startAngle={90}
+                            endAngle={-270}
+                            stroke="none"
+                            cornerRadius={8}
+                            animationDuration={750}
+                        >
+                            <Cell fill={`url(#${gradientId})`} />
+                            <Cell fill="var(--dashboard-line)" />
+                        </Pie>
+                    </PieChart>
+                </ResponsiveContainer>
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <span className="dashboard-display dashboard-tabular text-2xl font-semibold text-[var(--dashboard-heading)]">
+                        {clamped}%
+                    </span>
+                    <span className="text-[10px] font-semibold tracking-wider text-[var(--dashboard-muted)] uppercase">
                         {label}
                     </span>
-                ))}
+                </div>
             </div>
+            {sublabel && (
+                <p className="mt-2 text-center text-xs text-[var(--dashboard-muted)]">
+                    {sublabel}
+                </p>
+            )}
         </div>
     );
 }
@@ -394,29 +487,29 @@ export function ProgressList({
         label: string;
         value: string;
         percent: number;
-        toneClassName: string;
+        toneClassName?: string;
     }[];
 }) {
     return (
-        <div className="space-y-3.5">
+        <div className="space-y-3">
             {items.map((item) => (
                 <div
                     key={item.label}
-                    className="rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/45 px-4 py-3.5 transition-colors hover:bg-[var(--dashboard-chip)]/70"
+                    className="rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/40 px-4 py-3 transition-colors hover:bg-[var(--dashboard-chip)]/70"
                 >
                     <div className="flex flex-col gap-1 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                        <span className="font-medium text-[var(--dashboard-heading)]">
+                        <span className="text-xs font-semibold text-[var(--dashboard-heading)]">
                             {item.label}
                         </span>
                         <span className="dashboard-tabular text-xs font-semibold text-[var(--dashboard-muted)]">
                             {item.value}
                         </span>
                     </div>
-                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--dashboard-line)]">
+                    <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-[var(--dashboard-line)]">
                         <div
                             className={clsx(
                                 'h-full rounded-full transition-all duration-500 ease-out',
-                                item.toneClassName,
+                                item.toneClassName ?? 'brand-gradient-bg',
                             )}
                             style={{
                                 width: `${Math.min(100, Math.max(0, item.percent))}%`,
@@ -458,7 +551,7 @@ export function DataList({
                                 {item.avatars.map((avatar) => (
                                     <span
                                         key={`${item.title}-${avatar}`}
-                                        className="inline-flex size-6 items-center justify-center rounded-full border-2 border-[var(--dashboard-card)] bg-gradient-to-br from-orange-500/15 to-rose-500/15 text-[9px] font-bold text-[var(--dashboard-heading)]"
+                                        className="inline-flex size-6 items-center justify-center rounded-full border-2 border-[var(--dashboard-card)] bg-[var(--dashboard-brand-soft)] text-[9px] font-bold text-[var(--dashboard-heading)]"
                                     >
                                         {avatar}
                                     </span>

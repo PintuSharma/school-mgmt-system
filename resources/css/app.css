@@ -20,7 +20,7 @@
 
 @theme {
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
     --font-question-paper:
@@ -116,23 +116,25 @@ a {
     --dashboard-page: #faf9f7;
     --dashboard-panel: #ffffff;
     --dashboard-card: #ffffff;
-    --dashboard-chip: #f5f3ef;
+    --dashboard-chip: #f4f2ee;
     --dashboard-line: rgba(15, 23, 42, 0.08);
-    --dashboard-heading: #0f172a;
+    --dashboard-heading: #09090b;
     --dashboard-muted: #64748b;
     --dashboard-button: #ea580c;
     --dashboard-button-foreground: #ffffff;
     --dashboard-accent-start: #f97316;
-    --dashboard-accent-mid: #ec4899;
-    --dashboard-accent-end: #6366f1;
-    --dashboard-sidebar: #fcfbfa;
+    --dashboard-accent-mid: #f43f5e;
+    --dashboard-accent-end: #fb923c;
+    --dashboard-brand-soft: rgba(249, 115, 22, 0.1);
+    --dashboard-brand-glow: rgba(249, 115, 22, 0.22);
+    --dashboard-sidebar: #fcfcfb;
     --dashboard-sidebar-foreground: #334155;
     --dashboard-sidebar-muted: #64748b;
-    --dashboard-topbar: rgba(255, 255, 255, 0.82);
-    --dashboard-topbar-foreground: #0f172a;
+    --dashboard-topbar: rgba(255, 255, 255, 0.85);
+    --dashboard-topbar-foreground: #09090b;
     --dashboard-shadow:
         0 1px 2px rgba(15, 23, 42, 0.04),
-        0 12px 32px -12px rgba(15, 23, 42, 0.08);
+        0 12px 32px -12px rgba(15, 23, 42, 0.07);
 }
 
 .dark {
@@ -168,80 +170,180 @@ a {
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(0.269 0 0);
     --sidebar-ring: oklch(0.439 0 0);
-    --dashboard-page: #090d16;
-    --dashboard-panel: #0f1623;
-    --dashboard-card: #131c2e;
-    --dashboard-chip: #1a2438;
-    --dashboard-line: rgba(148, 163, 184, 0.14);
-    --dashboard-heading: #f8fafc;
-    --dashboard-muted: #94a3b8;
-    --dashboard-button: #f97316;
+    --dashboard-page: #09090b;
+    --dashboard-panel: #111115;
+    --dashboard-card: #141419;
+    --dashboard-chip: #1c1c23;
+    --dashboard-line: rgba(255, 255, 255, 0.09);
+    --dashboard-heading: #fafafa;
+    --dashboard-muted: #a1a1aa;
+    --dashboard-button: #ea580c;
     --dashboard-button-foreground: #ffffff;
-    --dashboard-accent-start: #fb923c;
-    --dashboard-accent-mid: #f472b6;
-    --dashboard-accent-end: #818cf8;
-    --dashboard-sidebar: #0c121e;
-    --dashboard-sidebar-foreground: #cbd5e1;
-    --dashboard-sidebar-muted: #64748b;
-    --dashboard-topbar: rgba(12, 18, 30, 0.82);
-    --dashboard-topbar-foreground: #f8fafc;
+    --dashboard-accent-start: #f97316;
+    --dashboard-accent-mid: #f43f5e;
+    --dashboard-accent-end: #f59e0b;
+    --dashboard-brand-soft: rgba(249, 115, 22, 0.14);
+    --dashboard-brand-glow: rgba(249, 115, 22, 0.26);
+    --dashboard-sidebar: #0d0d11;
+    --dashboard-sidebar-foreground: #d4d4d8;
+    --dashboard-sidebar-muted: #71717a;
+    --dashboard-topbar: rgba(13, 13, 17, 0.85);
+    --dashboard-topbar-foreground: #fafafa;
     --dashboard-shadow:
-        0 1px 2px rgba(2, 6, 23, 0.35), 0 18px 40px -14px rgba(2, 6, 23, 0.55);
+        0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -14px rgba(0, 0, 0, 0.65);
 }
 
 .eye-protection {
-    --background: #f8f1cf;
-    --foreground: #47391d;
-    --card: #fff9df;
-    --card-foreground: #47391d;
-    --popover: #fff9df;
-    --popover-foreground: #47391d;
-    --primary: #c78a2b;
-    --primary-foreground: #fffef7;
-    --secondary: #f2e7b9;
-    --secondary-foreground: #584726;
-    --muted: #f6edc8;
-    --muted-foreground: #8a7750;
-    --accent: #f0df9f;
-    --accent-foreground: #5b4721;
+    --background: #f5edd6;
+    --foreground: #3d2e14;
+    --card: #fcf6e5;
+    --card-foreground: #3d2e14;
+    --popover: #fcf6e5;
+    --popover-foreground: #3d2e14;
+    --primary: #b87324;
+    --primary-foreground: #fffdf7;
+    --secondary: #efe4c4;
+    --secondary-foreground: #4c3a1b;
+    --muted: #f2e8ca;
+    --muted-foreground: #735d38;
+    --accent: #eadbb3;
+    --accent-foreground: #4c3a1b;
     --destructive: #b4543d;
     --destructive-foreground: #fff7f2;
-    --border: #e6d9a8;
-    --input: #e6d9a8;
-    --ring: #d2b35c;
-    --chart-1: #d59a33;
-    --chart-2: #c67f2f;
-    --chart-3: #e2b84d;
-    --chart-4: #b9852b;
-    --chart-5: #9c6d28;
-    --sidebar: #f7edc4;
-    --sidebar-foreground: #5c4a25;
-    --sidebar-primary: #f2d980;
-    --sidebar-primary-foreground: #4a3817;
-    --sidebar-accent: #efdfaa;
-    --sidebar-accent-foreground: #5c4a25;
-    --sidebar-border: #dfcf95;
-    --sidebar-ring: #d4b765;
-    --dashboard-page: #f7f0cd;
-    --dashboard-panel: #fdf7db;
-    --dashboard-card: #fff9e3;
-    --dashboard-chip: #f4e9bb;
-    --dashboard-line: rgba(140, 109, 44, 0.18);
-    --dashboard-heading: #433214;
-    --dashboard-muted: #7c6740;
-    --dashboard-button: #c87a28;
-    --dashboard-button-foreground: #fffdf4;
-    --dashboard-accent-start: #d97706;
-    --dashboard-accent-mid: #e11d48;
-    --dashboard-accent-end: #7c3aed;
-    --dashboard-sidebar: #fbf3cc;
-    --dashboard-sidebar-foreground: #54411e;
-    --dashboard-sidebar-muted: #8a7446;
-    --dashboard-topbar: rgba(251, 243, 204, 0.88);
-    --dashboard-topbar-foreground: #433214;
+    --border: #dfd1ab;
+    --input: #dfd1ab;
+    --ring: #c89d4c;
+    --chart-1: #c87a28;
+    --chart-2: #b85c38;
+    --chart-3: #d99b38;
+    --chart-4: #9e6b2b;
+    --chart-5: #7d5322;
+    --sidebar: #f8f0d8;
+    --sidebar-foreground: #4c3a1b;
+    --sidebar-primary: #ecd9a6;
+    --sidebar-primary-foreground: #3d2e14;
+    --sidebar-accent: #ebdcb4;
+    --sidebar-accent-foreground: #4c3a1b;
+    --sidebar-border: #dccda2;
+    --sidebar-ring: #c8a85c;
+    --dashboard-page: #f5edd6;
+    --dashboard-panel: #faf3df;
+    --dashboard-card: #fcf6e5;
+    --dashboard-chip: #efe4c4;
+    --dashboard-line: rgba(120, 92, 42, 0.16);
+    --dashboard-heading: #3d2e14;
+    --dashboard-muted: #735d38;
+    --dashboard-button: #b86b1f;
+    --dashboard-button-foreground: #fffdf7;
+    --dashboard-accent-start: #c87420;
+    --dashboard-accent-mid: #c94a4a;
+    --dashboard-accent-end: #b45309;
+    --dashboard-brand-soft: rgba(184, 107, 31, 0.13);
+    --dashboard-brand-glow: rgba(184, 107, 31, 0.22);
+    --dashboard-sidebar: #f8f0d8;
+    --dashboard-sidebar-foreground: #4c3a1b;
+    --dashboard-sidebar-muted: #7b643d;
+    --dashboard-topbar: rgba(248, 240, 216, 0.9);
+    --dashboard-topbar-foreground: #3d2e14;
     --dashboard-shadow:
-        0 1px 2px rgba(120, 90, 30, 0.08),
-        0 16px 36px -12px rgba(120, 90, 30, 0.14);
+        0 1px 2px rgba(100, 75, 30, 0.06),
+        0 14px 32px -12px rgba(100, 75, 30, 0.12);
+}
+
+/* Brand Themes — Light, Dark, and Read (eye-protection) */
+[data-brand-theme='stripe'] {
+    --dashboard-button: #5b52f0;
+    --dashboard-accent-start: #635bff;
+    --dashboard-accent-mid: #8b5cf6;
+    --dashboard-accent-end: #0ea5e9;
+    --dashboard-brand-soft: rgba(99, 91, 255, 0.11);
+    --dashboard-brand-glow: rgba(99, 91, 255, 0.24);
+}
+
+.dark[data-brand-theme='stripe'],
+.dark [data-brand-theme='stripe'] {
+    --dashboard-page: #070b14;
+    --dashboard-card: #0e1424;
+    --dashboard-chip: #161f35;
+    --dashboard-sidebar: #0a0f1c;
+    --dashboard-topbar: rgba(10, 15, 28, 0.85);
+    --dashboard-accent-start: #6366f1;
+    --dashboard-accent-mid: #8b5cf6;
+    --dashboard-accent-end: #06b6d4;
+}
+
+.eye-protection[data-brand-theme='stripe'],
+.eye-protection [data-brand-theme='stripe'] {
+    --dashboard-button: #544cc8;
+    --dashboard-accent-start: #5b54c7;
+    --dashboard-accent-mid: #7c52b8;
+    --dashboard-accent-end: #3a7ca5;
+    --dashboard-brand-soft: rgba(91, 84, 199, 0.12);
+    --dashboard-brand-glow: rgba(91, 84, 199, 0.2);
+}
+
+[data-brand-theme='emerald'] {
+    --dashboard-button: #059669;
+    --dashboard-accent-start: #10b981;
+    --dashboard-accent-mid: #0891b2;
+    --dashboard-accent-end: #14b8a6;
+    --dashboard-brand-soft: rgba(16, 185, 129, 0.11);
+    --dashboard-brand-glow: rgba(16, 185, 129, 0.22);
+}
+
+.dark[data-brand-theme='emerald'],
+.dark [data-brand-theme='emerald'] {
+    --dashboard-page: #06100e;
+    --dashboard-card: #0c1a17;
+    --dashboard-chip: #132622;
+    --dashboard-sidebar: #081412;
+    --dashboard-topbar: rgba(8, 20, 18, 0.85);
+    --dashboard-accent-start: #10b981;
+    --dashboard-accent-mid: #06b6d4;
+    --dashboard-accent-end: #14b8a6;
+}
+
+.eye-protection[data-brand-theme='emerald'],
+.eye-protection [data-brand-theme='emerald'] {
+    --dashboard-button: #247a5b;
+    --dashboard-accent-start: #2b8262;
+    --dashboard-accent-mid: #2a7b88;
+    --dashboard-accent-end: #3a8b76;
+    --dashboard-brand-soft: rgba(43, 130, 98, 0.12);
+    --dashboard-brand-glow: rgba(43, 130, 98, 0.2);
+}
+
+[data-brand-theme='linear'] {
+    --dashboard-button: #18181b;
+    --dashboard-accent-start: #27272a;
+    --dashboard-accent-mid: #4f46e5;
+    --dashboard-accent-end: #52525b;
+    --dashboard-brand-soft: rgba(79, 70, 229, 0.1);
+    --dashboard-brand-glow: rgba(79, 70, 229, 0.2);
+}
+
+.dark[data-brand-theme='linear'],
+.dark [data-brand-theme='linear'] {
+    --dashboard-page: #050507;
+    --dashboard-card: #0d0d10;
+    --dashboard-chip: #17171c;
+    --dashboard-sidebar: #09090b;
+    --dashboard-topbar: rgba(9, 9, 11, 0.86);
+    --dashboard-button: #4f46e5;
+    --dashboard-button-foreground: #ffffff;
+    --dashboard-accent-start: #3f3f46;
+    --dashboard-accent-mid: #6366f1;
+    --dashboard-accent-end: #52525b;
+}
+
+.eye-protection[data-brand-theme='linear'],
+.eye-protection [data-brand-theme='linear'] {
+    --dashboard-button: #4a3f31;
+    --dashboard-accent-start: #544736;
+    --dashboard-accent-mid: #5b54a8;
+    --dashboard-accent-end: #6b5b45;
+    --dashboard-brand-soft: rgba(84, 71, 54, 0.12);
+    --dashboard-brand-glow: rgba(84, 71, 54, 0.2);
 }
 
 @layer base {
@@ -252,7 +354,11 @@ a {
     body {
         @apply bg-background text-foreground;
         font-family:
-            'Inter', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+            'Inter',
+            ui-sans-serif,
+            system-ui,
+            -apple-system,
+            sans-serif;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
     }
@@ -262,10 +368,23 @@ a {
     }
 }
 
+/* Isolate dashboard from global Bootstrap 5 resets */
+.dashboard-shell-root h1,
+.dashboard-shell-root h2,
+.dashboard-shell-root h3,
+.dashboard-shell-root h4,
+.dashboard-shell-root p {
+    margin: 0;
+}
+
+.dashboard-shell-root a {
+    text-decoration: none;
+}
+
 @keyframes dashboard-fade-up {
     from {
         opacity: 0;
-        transform: translate3d(0, 12px, 0);
+        transform: translate3d(0, 10px, 0);
     }
     to {
         opacity: 1;
@@ -274,20 +393,81 @@ a {
 }
 
 .dashboard-animate-in {
-    animation: dashboard-fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: dashboard-fade-up 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .dashboard-display {
     font-family:
-        'Sora', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+        'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+.dashboard-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
 .dashboard-tabular {
     font-variant-numeric: tabular-nums;
 }
 
+.brand-gradient-bg {
+    background: linear-gradient(
+        135deg,
+        var(--dashboard-accent-start) 0%,
+        var(--dashboard-accent-mid) 55%,
+        var(--dashboard-accent-end) 100%
+    );
+}
+
+.brand-gradient-text {
+    background: linear-gradient(
+        135deg,
+        var(--dashboard-accent-start) 0%,
+        var(--dashboard-accent-mid) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+@keyframes login-ken-burns {
+    0% {
+        transform: scale(1) translate3d(0, 0, 0);
+    }
+    50% {
+        transform: scale(1.06) translate3d(-1%, -1%, 0);
+    }
+    100% {
+        transform: scale(1) translate3d(0, 0, 0);
+    }
+}
+
+@keyframes login-orb-drift {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(18px, -22px, 0) scale(1.08);
+    }
+}
+
+.login-ken-burns {
+    animation: login-ken-burns 18s ease-in-out infinite;
+}
+
+.login-orb-drift {
+    animation: login-orb-drift 12s ease-in-out infinite;
+}
+
+.login-orb-drift-slow {
+    animation: login-orb-drift 16s ease-in-out infinite reverse;
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .dashboard-animate-in {
+    .dashboard-animate-in,
+    .login-ken-burns,
+    .login-orb-drift,
+    .login-orb-drift-slow {
         animation: none;
     }
 }
