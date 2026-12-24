@@ -9,22 +9,40 @@
     $roundedLogo = mw_rounded_image_uri($card['school_logo_path'] ?? null, 120, 120, 60);
     $roundedPhoto = mw_rounded_image_uri($card['student_photo_path'] ?? null, 200, 200, 100, $secondary);
 
+    // Exact layered header matching student-id-card-templates.html:
+    // primary top, secondary tilted -7deg band, accent tilted -8deg sliver on right, white arch at bottom
     $frontHeaderSvg = base64_encode(<<<SVG
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 165" preserveAspectRatio="none">
-  <rect width="540" height="165" fill="{$light}"/>
-  <rect width="540" height="130" fill="{$primary}"/>
-  <path d="M-30,108 C120,54 340,62 570,115 L570,165 L-30,165 Z" fill="{$secondary}"/>
-  <path d="M-20,126 C150,92 360,96 560,136 L560,165 L-20,165 Z" fill="{$accent}"/>
-  <path d="M-20,146 C140,108 390,108 560,146 L560,165 L-20,165 Z" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 175" preserveAspectRatio="none">
+  <rect width="540" height="175" fill="#ffffff"/>
+  <rect width="540" height="145" fill="{$primary}"/>
+  <path d="M-30,118 C110,82 320,76 570,98 L570,152 L-30,162 Z" fill="{$secondary}"/>
+  <path d="M180,145 C315,126 435,112 560,110 L560,150 L180,155 Z" fill="{$accent}"/>
+  <path d="M-20,162 C145,124 395,124 560,162 L560,175 L-20,175 Z" fill="#ffffff"/>
 </svg>
 SVG);
 
+    // Soft diagonal gradient background matching linear-gradient(150deg, #fff 25%, var(--light) 100%)
+    $bodyGradientSvg = base64_encode(<<<SVG
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 620" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="65%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="25%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="{$light}"/>
+    </linearGradient>
+  </defs>
+  <rect width="540" height="620" fill="url(#bgGrad)"/>
+  <path d="M0,0 C155,34 385,34 540,0 L540,0 L0,0 Z" fill="#ffffff"/>
+</svg>
+SVG);
+
+    // Exact bottom wave matching .front-bottom: secondary arch, accent triangle wedge, primary base
     $bottomWaveSvg = base64_encode(<<<SVG
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 52" preserveAspectRatio="none">
-  <rect width="540" height="52" fill="{$light}"/>
-  <path d="M-20,24 C140,4 390,4 560,24 L560,52 L-20,52 Z" fill="{$secondary}"/>
-  <polygon points="0,38 165,18 540,38 540,52 0,52" fill="{$accent}"/>
-  <rect x="0" y="34" width="540" height="18" fill="{$primary}"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 50" preserveAspectRatio="none">
+  <rect width="540" height="50" fill="{$light}"/>
+  <path d="M-20,24 C140,4 390,4 560,24 L560,50 L-20,50 Z" fill="{$secondary}"/>
+  <polygon points="0,38 165,16 540,38 540,50 0,50" fill="{$accent}"/>
+  <path d="M-10,36 C170,28 370,28 550,36 L550,50 L-10,50 Z" fill="{$primary}"/>
 </svg>
 SVG);
 
@@ -36,13 +54,20 @@ SVG);
   <path d="M32 10 V17 M27 14 L32 9 L37 14"/>
 </svg>
 SVG);
+
+    $pinSvg = base64_encode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#ef4444"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>');
+    $phoneWhiteSvg = base64_encode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#ffffff"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>');
+    $userIconSvg = base64_encode("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='{$primary}'><circle cx='12' cy='8' r='4'/><path d='M4 20c0-4 3.6-6 8-6s8 2 8 6z'/></svg>");
+    $calIconSvg = base64_encode("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='{$primary}' stroke-width='2'><rect x='3' y='4' width='18' height='17' rx='2'/><line x1='3' y1='10' x2='21' y2='10'/></svg>");
+    $idIconSvg = base64_encode("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='{$primary}' stroke-width='2'><rect x='2' y='5' width='20' height='14' rx='2'/><line x1='7' y1='10' x2='17' y2='10'/><line x1='7' y1='14' x2='14' y2='14'/></svg>");
+    $phoneIconSvg = base64_encode("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='{$primary}'><path d='M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z'/></svg>");
 @endphp
 
 @if($isLandscape)
     <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; background-color: {{ $light }};">
         {{-- Row 1: Layered Curved Header --}}
         <tr>
-            <td style="height: 12.2mm; padding: 1mm 3mm 1.8mm; vertical-align: middle; background: {{ $light }} url('data:image/svg+xml;base64,{{ $frontHeaderSvg }}') no-repeat center top; background-size: 100% 100%;">
+            <td style="height: 12.6mm; padding: 1mm 3mm 1.8mm; vertical-align: middle; background: #ffffff url('data:image/svg+xml;base64,{{ $frontHeaderSvg }}') no-repeat center top; background-size: 100% 100%;">
                 <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
                     <tr>
                         <td style="width: 9mm; vertical-align: middle; text-align: center; padding-right: 1.6mm; border-right: 0.45mm solid {{ $accent }};">
@@ -59,7 +84,12 @@ SVG);
                                 {{ $card['school_name'] }}
                             </div>
                             <div style="font-size: 1.42mm; color: #f8fafc; line-height: 1.15; margin-top: 0.25mm;">
-                                {{ collect([\Illuminate\Support\Str::limit($card['school_address'] ?? '', 44), $card['school_contact'] ?? null])->filter()->join(' • ') }}
+                                @if(!empty($card['school_address']))
+                                    <img src="data:image/svg+xml;base64,{{ $pinSvg }}" alt="" style="width: 1.8mm; height: 1.8mm; vertical-align: middle;"> {{ \Illuminate\Support\Str::limit($card['school_address'], 42) }}
+                                @endif
+                                @if(!empty($card['school_contact']))
+                                    &nbsp; <img src="data:image/svg+xml;base64,{{ $phoneWhiteSvg }}" alt="" style="width: 1.7mm; height: 1.7mm; vertical-align: middle;"> {{ $card['school_contact'] }}
+                                @endif
                             </div>
                         </td>
                     </tr>
@@ -67,12 +97,11 @@ SVG);
             </td>
         </tr>
 
-        {{-- Row 2: 3-Column Body --}}
+        {{-- Row 2: 3-Column Body with Soft Diagonal Gradient --}}
         <tr>
-            <td style="height: 36.4mm; vertical-align: top; padding: 0.8mm 3mm 0.4mm; background-color: #ffffff;">
+            <td style="height: 36mm; vertical-align: top; padding: 0.8mm 3mm 0.4mm; background: {{ $light }} url('data:image/svg+xml;base64,{{ $bodyGradientSvg }}') no-repeat center top; background-size: 100% 100%;">
                 <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
                     <tr>
-                        {{-- Left: Circular Photo & Name --}}
                         <td style="width: 23mm; vertical-align: top; text-align: center; padding-right: 1.5mm;">
                             @if($roundedPhoto)
                                 <img src="{{ $roundedPhoto }}" alt="{{ $card['name'] }}" style="width: 18.5mm; height: 18.5mm; display: block; margin: 0.6mm auto 0.9mm;">
@@ -86,78 +115,84 @@ SVG);
                             </div>
                         </td>
 
-                        {{-- Middle: Details --}}
                         <td style="vertical-align: top; padding-right: 1.5mm;">
                             <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
                                 @if(!empty($card['father_name']))
                                     <tr>
-                                        <td style="width: 16.5mm; font-size: 1.58mm; font-weight: bold; color: {{ $primary }}; padding: 0.28mm 0;">{{ $card['labels']['father_name'] }}</td>
-                                        <td style="width: 1.6mm; font-size: 1.58mm; font-weight: bold; color: {{ $primary }}; padding: 0.28mm 0;">:</td>
+                                        <td style="width: 2.8mm; padding: 0.28mm 0;"><img src="data:image/svg+xml;base64,{{ $userIconSvg }}" alt="" style="width: 1.9mm; height: 1.9mm;"></td>
+                                        <td style="width: 15.5mm; font-size: 1.58mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">{{ $card['labels']['father_name'] }}</td>
+                                        <td style="width: 1.6mm; font-size: 1.58mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">:</td>
                                         <td style="font-size: 1.58mm; font-weight: bold; color: #111827; padding: 0.28mm 0;">{{ $card['father_name'] }}</td>
                                     </tr>
                                 @endif
                                 @if(!empty($card['mother_name']))
                                     <tr>
-                                        <td style="width: 16.5mm; font-size: 1.58mm; font-weight: bold; color: {{ $primary }}; padding: 0.28mm 0;">{{ $card['labels']['mother_name'] }}</td>
-                                        <td style="width: 1.6mm; font-size: 1.58mm; font-weight: bold; color: {{ $primary }}; padding: 0.28mm 0;">:</td>
+                                        <td style="width: 2.8mm; padding: 0.28mm 0;"><img src="data:image/svg+xml;base64,{{ $userIconSvg }}" alt="" style="width: 1.9mm; height: 1.9mm;"></td>
+                                        <td style="width: 15.5mm; font-size: 1.58mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">{{ $card['labels']['mother_name'] }}</td>
+                                        <td style="width: 1.6mm; font-size: 1.58mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">:</td>
                                         <td style="font-size: 1.58mm; font-weight: bold; color: #111827; padding: 0.28mm 0;">{{ $card['mother_name'] }}</td>
                                     </tr>
                                 @endif
                                 @if(!empty($card['date_of_birth']))
                                     <tr>
-                                        <td style="width: 16.5mm; font-size: 1.58mm; font-weight: bold; color: {{ $primary }}; padding: 0.28mm 0;">{{ $card['labels']['date_of_birth'] }}</td>
-                                        <td style="width: 1.6mm; font-size: 1.58mm; font-weight: bold; color: {{ $primary }}; padding: 0.28mm 0;">:</td>
+                                        <td style="width: 2.8mm; padding: 0.28mm 0;"><img src="data:image/svg+xml;base64,{{ $calIconSvg }}" alt="" style="width: 1.9mm; height: 1.9mm;"></td>
+                                        <td style="width: 15.5mm; font-size: 1.58mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">{{ $card['labels']['date_of_birth'] }}</td>
+                                        <td style="width: 1.6mm; font-size: 1.58mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">:</td>
                                         <td style="font-size: 1.58mm; font-weight: bold; color: #111827; padding: 0.28mm 0;">{{ $card['date_of_birth'] }}@if(!empty($card['gender'])) ({{ $card['gender'] }})@endif</td>
                                     </tr>
                                 @endif
                                 @if(!empty($card['admission_number']))
                                     <tr>
-                                        <td style="width: 16.5mm; font-size: 1.58mm; font-weight: bold; color: {{ $primary }}; padding: 0.28mm 0;">{{ $card['labels']['admission_number'] }}</td>
-                                        <td style="width: 1.6mm; font-size: 1.58mm; font-weight: bold; color: {{ $primary }}; padding: 0.28mm 0;">:</td>
+                                        <td style="width: 2.8mm; padding: 0.28mm 0;"><img src="data:image/svg+xml;base64,{{ $idIconSvg }}" alt="" style="width: 1.9mm; height: 1.9mm;"></td>
+                                        <td style="width: 15.5mm; font-size: 1.58mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">{{ $card['labels']['admission_number'] }}</td>
+                                        <td style="width: 1.6mm; font-size: 1.58mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">:</td>
                                         <td style="font-size: 1.58mm; font-weight: bold; color: #111827; padding: 0.28mm 0;">{{ $card['admission_number'] }}</td>
                                     </tr>
                                 @endif
                                 @if(!empty($card['roll_number']))
                                     <tr>
-                                        <td style="width: 16.5mm; font-size: 1.58mm; font-weight: bold; color: {{ $primary }}; padding: 0.28mm 0;">{{ $card['labels']['roll_number'] }}</td>
-                                        <td style="width: 1.6mm; font-size: 1.58mm; font-weight: bold; color: {{ $primary }}; padding: 0.28mm 0;">:</td>
+                                        <td style="width: 2.8mm; font-size: 1.6mm; font-weight: bold; color: {{ $primary }}; padding: 0.28mm 0;">#</td>
+                                        <td style="width: 15.5mm; font-size: 1.58mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">{{ $card['labels']['roll_number'] }}</td>
+                                        <td style="width: 1.6mm; font-size: 1.58mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">:</td>
                                         <td style="font-size: 1.58mm; font-weight: bold; color: #111827; padding: 0.28mm 0;">{{ $card['roll_number'] }}</td>
                                     </tr>
                                 @endif
                                 @if(!empty($card['student_nic_code']))
                                     <tr>
-                                        <td style="width: 16.5mm; font-size: 1.58mm; font-weight: bold; color: {{ $primary }}; padding: 0.28mm 0;">{{ $card['labels']['student_nic_code'] }}</td>
-                                        <td style="width: 1.6mm; font-size: 1.58mm; font-weight: bold; color: {{ $primary }}; padding: 0.28mm 0;">:</td>
+                                        <td style="width: 2.8mm; padding: 0.28mm 0;"><img src="data:image/svg+xml;base64,{{ $idIconSvg }}" alt="" style="width: 1.9mm; height: 1.9mm;"></td>
+                                        <td style="width: 15.5mm; font-size: 1.58mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">{{ $card['labels']['student_nic_code'] }}</td>
+                                        <td style="width: 1.6mm; font-size: 1.58mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">:</td>
                                         <td style="font-size: 1.58mm; font-weight: bold; color: #111827; padding: 0.28mm 0;">{{ $card['student_nic_code'] }}</td>
                                     </tr>
                                 @endif
                                 @if(!empty($card['apaar_id']))
                                     <tr>
-                                        <td style="width: 16.5mm; font-size: 1.58mm; font-weight: bold; color: {{ $primary }}; padding: 0.28mm 0;">{{ $card['labels']['apaar_id'] }}</td>
-                                        <td style="width: 1.6mm; font-size: 1.58mm; font-weight: bold; color: {{ $primary }}; padding: 0.28mm 0;">:</td>
+                                        <td style="width: 2.8mm; font-size: 1.55mm; font-weight: bold; color: {{ $primary }}; padding: 0.28mm 0;">&#8599;</td>
+                                        <td style="width: 15.5mm; font-size: 1.58mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">{{ $card['labels']['apaar_id'] }}</td>
+                                        <td style="width: 1.6mm; font-size: 1.58mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">:</td>
                                         <td style="font-size: 1.58mm; font-weight: bold; color: #111827; padding: 0.28mm 0;">{{ $card['apaar_id'] }}</td>
                                     </tr>
                                 @endif
                                 @if(!empty($card['contact_number']))
                                     <tr>
-                                        <td style="width: 16.5mm; font-size: 1.58mm; font-weight: bold; color: {{ $primary }}; padding: 0.28mm 0;">{{ $card['labels']['contact_number'] }}</td>
-                                        <td style="width: 1.6mm; font-size: 1.58mm; font-weight: bold; color: {{ $primary }}; padding: 0.28mm 0;">:</td>
+                                        <td style="width: 2.8mm; padding: 0.28mm 0;"><img src="data:image/svg+xml;base64,{{ $phoneIconSvg }}" alt="" style="width: 1.9mm; height: 1.9mm;"></td>
+                                        <td style="width: 15.5mm; font-size: 1.58mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">{{ $card['labels']['contact_number'] }}</td>
+                                        <td style="width: 1.6mm; font-size: 1.58mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">:</td>
                                         <td style="font-size: 1.58mm; font-weight: bold; color: #111827; padding: 0.28mm 0;">{{ $card['contact_number'] }}</td>
                                     </tr>
                                 @endif
                             </table>
                         </td>
 
-                        {{-- Right: Badges + Principal Signature --}}
                         <td style="width: 23mm; vertical-align: top; text-align: center;">
                             @if(!empty($card['session'] ?? $card['academic_session']))
-                                <div style="background-color: {{ $light }}; color: {{ $primary }}; border: 0.2mm solid rgba(0,0,0,0.08); font-size: 1.62mm; font-weight: bold; padding: 0.7mm 1mm; border-radius: 2.5mm; margin-bottom: 1.1mm; margin-top: 0.8mm;">
+                                <div style="background-color: {{ $light }}; color: {{ $primary }}; border: 0.2mm solid rgba(0,0,0,0.06); font-size: 1.62mm; font-weight: bold; padding: 0.7mm 1mm; border-radius: 2.5mm; margin-bottom: 1.1mm; margin-top: 0.8mm;">
                                     {{ $card['labels']['session'] }}: {{ $card['session'] ?? $card['academic_session'] }}
                                 </div>
                             @endif
                             @if(!empty($card['class_name']))
                                 <div style="background-color: {{ $accent }}; color: #263142; font-size: 1.62mm; font-weight: bold; padding: 0.7mm 1mm; border-radius: 2.5mm; margin-bottom: 5mm;">
-                                    {{ $card['labels']['class_name'] }}: {{ $card['class_name'] }}
+                                    &#9670; {{ $card['labels']['class_name'] }}: {{ $card['class_name'] }}
                                 </div>
                             @endif
                             <div style="margin-top: 2mm;">
@@ -184,7 +219,7 @@ SVG);
     <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; background-color: {{ $light }};">
         {{-- Row 1: Layered Curved Header --}}
         <tr>
-            <td style="height: 16mm; padding: 1.4mm 2.6mm 2.4mm; vertical-align: middle; background: #ffffff url('data:image/svg+xml;base64,{{ $frontHeaderSvg }}') no-repeat center top; background-size: 100% 100%;">
+            <td style="height: 17.5mm; padding: 1.6mm 2.6mm 2.4mm; vertical-align: middle; background: #ffffff url('data:image/svg+xml;base64,{{ $frontHeaderSvg }}') no-repeat center top; background-size: 100% 100%;">
                 <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
                     <tr>
                         <td style="width: 9.2mm; vertical-align: middle; text-align: center; padding-right: 1.5mm; border-right: 0.45mm solid {{ $accent }};">
@@ -197,33 +232,40 @@ SVG);
                             @endif
                         </td>
                         <td style="vertical-align: middle; padding-left: 1.8mm;">
-                            <div style="font-size: 2.2mm; font-weight: bold; color: #ffffff; line-height: 1.12; text-transform: uppercase;">
+                            <div style="font-size: 2.18mm; font-weight: bold; color: #ffffff; line-height: 1.15; text-transform: uppercase;">
                                 {{ $card['school_name'] }}
                             </div>
                         </td>
                     </tr>
                     <tr>
-                        <td colspan="2" style="text-align: left; padding-top: 0.65mm; padding-left: 0.6mm;">
-                            <div style="font-size: 1.45mm; color: #f8fafc; line-height: 1.15;">
-                                {{ collect([\Illuminate\Support\Str::limit($card['school_address'] ?? '', 34), $card['school_contact'] ?? null])->filter()->join(' • ') }}
-                            </div>
+                        <td colspan="2" style="text-align: left; padding-top: 1.1mm; padding-left: 0.6mm;">
+                            @if(!empty($card['school_address']))
+                                <div style="font-size: 1.48mm; color: #ffffff; font-weight: bold; line-height: 1.2;">
+                                    <img src="data:image/svg+xml;base64,{{ $pinSvg }}" alt="" style="width: 1.9mm; height: 1.9mm; vertical-align: middle;"> {{ \Illuminate\Support\Str::limit($card['school_address'], 38) }}
+                                </div>
+                            @endif
+                            @if(!empty($card['school_contact']))
+                                <div style="font-size: 1.48mm; color: #ffffff; font-weight: bold; line-height: 1.2; margin-top: 0.25mm;">
+                                    <img src="data:image/svg+xml;base64,{{ $phoneWhiteSvg }}" alt="" style="width: 1.8mm; height: 1.8mm; vertical-align: middle;"> {{ $card['school_contact'] }}
+                                </div>
+                            @endif
                         </td>
                     </tr>
                 </table>
             </td>
         </tr>
 
-        {{-- Row 2: Circular Photo + Name + Badges + Details + Signature --}}
+        {{-- Row 2: Gradient Card Body (Photo + Name + Badges + Details + Signature) --}}
         <tr>
-            <td style="height: 64mm; vertical-align: top; padding: 0.4mm 2.8mm 0.4mm; background-color: #ffffff;">
+            <td style="height: 62.5mm; vertical-align: top; padding: 0.3mm 2.8mm 0.4mm; background: {{ $light }} url('data:image/svg+xml;base64,{{ $bodyGradientSvg }}') no-repeat center top; background-size: 100% 100%;">
                 {{-- Circular Photo --}}
-                <table align="center" cellspacing="0" cellpadding="0" style="border-collapse: collapse; margin: 0 auto 1mm;">
+                <table align="center" cellspacing="0" cellpadding="0" style="border-collapse: collapse; margin: 0 auto 0.9mm;">
                     <tr>
                         <td style="text-align: center;">
                             @if($roundedPhoto)
                                 <img src="{{ $roundedPhoto }}" alt="{{ $card['name'] }}" style="width: 17.5mm; height: 17.5mm; display: block; margin: 0 auto;">
                             @else
-                                <div style="width: 17.5mm; height: 17.5mm; border-radius: 50%; border: 0.6mm solid {{ $secondary }}; background: {{ $light }}; text-align: center;">
+                                <div style="width: 17.5mm; height: 17.5mm; border-radius: 50%; border: 0.6mm solid {{ $secondary }}; background: #ffffff; text-align: center;">
                                     <div style="padding-top: 7mm; font-size: 1.45mm; font-weight: bold; color: {{ $primary }}; text-transform: uppercase;">{{ $card['labels']['photo'] }}</div>
                                 </div>
                             @endif
@@ -232,7 +274,7 @@ SVG);
                 </table>
 
                 {{-- Centered Student Name --}}
-                <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; margin-bottom: 1mm;">
+                <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; margin-bottom: 0.9mm;">
                     <tr>
                         <td style="text-align: center; font-size: 2.9mm; font-weight: bold; color: {{ $primary }}; line-height: 1.1;">
                             {{ $card['name'] }}
@@ -242,19 +284,19 @@ SVG);
 
                 {{-- Session & Class Pills --}}
                 @if(!empty($card['session'] ?? $card['academic_session']) || !empty($card['class_name']))
-                    <table align="center" cellspacing="0" cellpadding="0" style="border-collapse: collapse; margin: 0 auto 1.3mm;">
+                    <table align="center" cellspacing="0" cellpadding="0" style="border-collapse: collapse; margin: 0 auto 1.2mm;">
                         <tr>
                             @if(!empty($card['session'] ?? $card['academic_session']))
                                 <td style="padding-right: 1mm;">
-                                    <div style="background-color: {{ $light }}; color: {{ $primary }}; border: 0.2mm solid rgba(0,0,0,0.06); font-size: 1.65mm; font-weight: bold; padding: 0.65mm 1.6mm; border-radius: 2.5mm; white-space: nowrap;">
-                                        {{ $card['labels']['session'] }}: {{ $card['session'] ?? $card['academic_session'] }}
+                                    <div style="background-color: {{ $light }}; color: {{ $primary }}; border: 0.2mm solid rgba(0,0,0,0.06); font-size: 1.62mm; font-weight: bold; padding: 0.65mm 1.6mm; border-radius: 2.5mm; white-space: nowrap;">
+                                        <img src="data:image/svg+xml;base64,{{ $calIconSvg }}" alt="" style="width: 1.9mm; height: 1.9mm; vertical-align: middle;"> {{ $card['labels']['session'] }}: {{ $card['session'] ?? $card['academic_session'] }}
                                     </div>
                                 </td>
                             @endif
                             @if(!empty($card['class_name']))
                                 <td style="padding-left: 1mm;">
-                                    <div style="background-color: {{ $accent }}; color: #263142; font-size: 1.65mm; font-weight: bold; padding: 0.65mm 1.6mm; border-radius: 2.5mm; white-space: nowrap;">
-                                        {{ $card['labels']['class_name'] }}: {{ $card['class_name'] }}
+                                    <div style="background-color: {{ $accent }}; color: #263142; font-size: 1.62mm; font-weight: bold; padding: 0.65mm 1.6mm; border-radius: 2.5mm; white-space: nowrap;">
+                                        &#9670; {{ $card['labels']['class_name'] }}: {{ $card['class_name'] }}
                                     </div>
                                 </td>
                             @endif
@@ -262,68 +304,76 @@ SVG);
                     </table>
                 @endif
 
-                {{-- Student Details --}}
+                {{-- Student Details with Primary Icons --}}
                 <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
                     @if(!empty($card['father_name']))
                         <tr>
-                            <td style="width: 18mm; font-size: 1.7mm; font-weight: bold; color: {{ $primary }}; padding: 0.32mm 0;">{{ $card['labels']['father_name'] }}</td>
-                            <td style="width: 1.8mm; font-size: 1.7mm; font-weight: bold; color: {{ $primary }}; padding: 0.32mm 0;">:</td>
-                            <td style="font-size: 1.7mm; font-weight: bold; color: #111827; padding: 0.32mm 0;">{{ $card['father_name'] }}</td>
+                            <td style="width: 3mm; padding: 0.28mm 0;"><img src="data:image/svg+xml;base64,{{ $userIconSvg }}" alt="" style="width: 2mm; height: 2mm;"></td>
+                            <td style="width: 16.5mm; font-size: 1.68mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">{{ $card['labels']['father_name'] }}</td>
+                            <td style="width: 1.8mm; font-size: 1.68mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">:</td>
+                            <td style="font-size: 1.68mm; font-weight: bold; color: #111827; padding: 0.28mm 0;">{{ $card['father_name'] }}</td>
                         </tr>
                     @endif
                     @if(!empty($card['mother_name']))
                         <tr>
-                            <td style="width: 18mm; font-size: 1.7mm; font-weight: bold; color: {{ $primary }}; padding: 0.32mm 0;">{{ $card['labels']['mother_name'] }}</td>
-                            <td style="width: 1.8mm; font-size: 1.7mm; font-weight: bold; color: {{ $primary }}; padding: 0.32mm 0;">:</td>
-                            <td style="font-size: 1.7mm; font-weight: bold; color: #111827; padding: 0.32mm 0;">{{ $card['mother_name'] }}</td>
+                            <td style="width: 3mm; padding: 0.28mm 0;"><img src="data:image/svg+xml;base64,{{ $userIconSvg }}" alt="" style="width: 2mm; height: 2mm;"></td>
+                            <td style="width: 16.5mm; font-size: 1.68mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">{{ $card['labels']['mother_name'] }}</td>
+                            <td style="width: 1.8mm; font-size: 1.68mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">:</td>
+                            <td style="font-size: 1.68mm; font-weight: bold; color: #111827; padding: 0.28mm 0;">{{ $card['mother_name'] }}</td>
                         </tr>
                     @endif
                     @if(!empty($card['date_of_birth']))
                         <tr>
-                            <td style="width: 18mm; font-size: 1.7mm; font-weight: bold; color: {{ $primary }}; padding: 0.32mm 0;">{{ $card['labels']['date_of_birth'] }}</td>
-                            <td style="width: 1.8mm; font-size: 1.7mm; font-weight: bold; color: {{ $primary }}; padding: 0.32mm 0;">:</td>
-                            <td style="font-size: 1.7mm; font-weight: bold; color: #111827; padding: 0.32mm 0;">{{ $card['date_of_birth'] }}@if(!empty($card['gender'])) ({{ $card['gender'] }})@endif</td>
+                            <td style="width: 3mm; padding: 0.28mm 0;"><img src="data:image/svg+xml;base64,{{ $calIconSvg }}" alt="" style="width: 2mm; height: 2mm;"></td>
+                            <td style="width: 16.5mm; font-size: 1.68mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">{{ $card['labels']['date_of_birth'] }}</td>
+                            <td style="width: 1.8mm; font-size: 1.68mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">:</td>
+                            <td style="font-size: 1.68mm; font-weight: bold; color: #111827; padding: 0.28mm 0;">{{ $card['date_of_birth'] }}@if(!empty($card['gender'])) ({{ $card['gender'] }})@endif</td>
                         </tr>
                     @endif
                     @if(!empty($card['admission_number']))
                         <tr>
-                            <td style="width: 18mm; font-size: 1.7mm; font-weight: bold; color: {{ $primary }}; padding: 0.32mm 0;">{{ $card['labels']['admission_number'] }}</td>
-                            <td style="width: 1.8mm; font-size: 1.7mm; font-weight: bold; color: {{ $primary }}; padding: 0.32mm 0;">:</td>
-                            <td style="font-size: 1.7mm; font-weight: bold; color: #111827; padding: 0.32mm 0;">{{ $card['admission_number'] }}</td>
+                            <td style="width: 3mm; padding: 0.28mm 0;"><img src="data:image/svg+xml;base64,{{ $idIconSvg }}" alt="" style="width: 2mm; height: 2mm;"></td>
+                            <td style="width: 16.5mm; font-size: 1.68mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">{{ $card['labels']['admission_number'] }}</td>
+                            <td style="width: 1.8mm; font-size: 1.68mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">:</td>
+                            <td style="font-size: 1.68mm; font-weight: bold; color: #111827; padding: 0.28mm 0;">{{ $card['admission_number'] }}</td>
                         </tr>
                     @endif
                     @if(!empty($card['roll_number']))
                         <tr>
-                            <td style="width: 18mm; font-size: 1.7mm; font-weight: bold; color: {{ $primary }}; padding: 0.32mm 0;">{{ $card['labels']['roll_number'] }}</td>
-                            <td style="width: 1.8mm; font-size: 1.7mm; font-weight: bold; color: {{ $primary }}; padding: 0.32mm 0;">:</td>
-                            <td style="font-size: 1.7mm; font-weight: bold; color: #111827; padding: 0.32mm 0;">{{ $card['roll_number'] }}</td>
+                            <td style="width: 3mm; font-size: 1.75mm; font-weight: bold; color: {{ $primary }}; padding: 0.28mm 0;">#</td>
+                            <td style="width: 16.5mm; font-size: 1.68mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">{{ $card['labels']['roll_number'] }}</td>
+                            <td style="width: 1.8mm; font-size: 1.68mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">:</td>
+                            <td style="font-size: 1.68mm; font-weight: bold; color: #111827; padding: 0.28mm 0;">{{ $card['roll_number'] }}</td>
                         </tr>
                     @endif
                     @if(!empty($card['student_nic_code']))
                         <tr>
-                            <td style="width: 18mm; font-size: 1.7mm; font-weight: bold; color: {{ $primary }}; padding: 0.32mm 0;">{{ $card['labels']['student_nic_code'] }}</td>
-                            <td style="width: 1.8mm; font-size: 1.7mm; font-weight: bold; color: {{ $primary }}; padding: 0.32mm 0;">:</td>
-                            <td style="font-size: 1.7mm; font-weight: bold; color: #111827; padding: 0.32mm 0;">{{ $card['student_nic_code'] }}</td>
+                            <td style="width: 3mm; padding: 0.28mm 0;"><img src="data:image/svg+xml;base64,{{ $idIconSvg }}" alt="" style="width: 2mm; height: 2mm;"></td>
+                            <td style="width: 16.5mm; font-size: 1.68mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">{{ $card['labels']['student_nic_code'] }}</td>
+                            <td style="width: 1.8mm; font-size: 1.68mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">:</td>
+                            <td style="font-size: 1.68mm; font-weight: bold; color: #111827; padding: 0.28mm 0;">{{ $card['student_nic_code'] }}</td>
                         </tr>
                     @endif
                     @if(!empty($card['apaar_id']))
                         <tr>
-                            <td style="width: 18mm; font-size: 1.7mm; font-weight: bold; color: {{ $primary }}; padding: 0.32mm 0;">{{ $card['labels']['apaar_id'] }}</td>
-                            <td style="width: 1.8mm; font-size: 1.7mm; font-weight: bold; color: {{ $primary }}; padding: 0.32mm 0;">:</td>
-                            <td style="font-size: 1.7mm; font-weight: bold; color: #111827; padding: 0.32mm 0;">{{ $card['apaar_id'] }}</td>
+                            <td style="width: 3mm; font-size: 1.65mm; font-weight: bold; color: {{ $primary }}; padding: 0.28mm 0;">&#8599;</td>
+                            <td style="width: 16.5mm; font-size: 1.68mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">{{ $card['labels']['apaar_id'] }}</td>
+                            <td style="width: 1.8mm; font-size: 1.68mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">:</td>
+                            <td style="font-size: 1.68mm; font-weight: bold; color: #111827; padding: 0.28mm 0;">{{ $card['apaar_id'] }}</td>
                         </tr>
                     @endif
                     @if(!empty($card['contact_number']))
                         <tr>
-                            <td style="width: 18mm; font-size: 1.7mm; font-weight: bold; color: {{ $primary }}; padding: 0.32mm 0;">{{ $card['labels']['contact_number'] }}</td>
-                            <td style="width: 1.8mm; font-size: 1.7mm; font-weight: bold; color: {{ $primary }}; padding: 0.32mm 0;">:</td>
-                            <td style="font-size: 1.7mm; font-weight: bold; color: #111827; padding: 0.32mm 0;">{{ $card['contact_number'] }}</td>
+                            <td style="width: 3mm; padding: 0.28mm 0;"><img src="data:image/svg+xml;base64,{{ $phoneIconSvg }}" alt="" style="width: 2mm; height: 2mm;"></td>
+                            <td style="width: 16.5mm; font-size: 1.68mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">{{ $card['labels']['contact_number'] }}</td>
+                            <td style="width: 1.8mm; font-size: 1.68mm; font-weight: bold; color: #202938; padding: 0.28mm 0;">:</td>
+                            <td style="font-size: 1.68mm; font-weight: bold; color: #111827; padding: 0.28mm 0;">{{ $card['contact_number'] }}</td>
                         </tr>
                     @endif
                 </table>
 
                 {{-- Principal Signature Bottom Right --}}
-                <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; margin-top: 1.6mm;">
+                <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; margin-top: 1.4mm;">
                     <tr>
                         <td style="text-align: right; vertical-align: bottom;">
                             @if(!empty($card['principal_signature_path']))

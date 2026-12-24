@@ -14,18 +14,38 @@
 </svg>
 SVG);
 
-    $bottomWaveSvg = base64_encode(<<<SVG
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 52" preserveAspectRatio="none">
-  <rect width="540" height="52" fill="{$light}"/>
-  <path d="M-20,24 C140,4 390,4 560,24 L560,52 L-20,52 Z" fill="{$secondary}"/>
-  <polygon points="0,38 180,18 540,38 540,52 0,52" fill="{$accent}"/>
-  <rect x="0" y="34" width="540" height="18" fill="{$primary}"/>
+    $bodyGradientSvg = base64_encode(<<<SVG
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 640" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="bgGradBack" x1="0%" y1="0%" x2="65%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="25%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="{$light}"/>
+    </linearGradient>
+  </defs>
+  <rect width="540" height="640" fill="url(#bgGradBack)"/>
+  <g fill="{$secondary}" opacity="0.16" transform="translate(455,545)">
+    <path d="M18,2 C34,6 42,22 36,36 C22,42 8,32 10,18 C12,8 15,4 18,2 Z"/>
+    <path d="M44,18 C58,10 68,20 62,34 C54,44 38,40 38,26 Z"/>
+  </g>
 </svg>
 SVG);
+
+    $bottomWaveSvg = base64_encode(<<<SVG
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 50" preserveAspectRatio="none">
+  <rect width="540" height="50" fill="{$light}"/>
+  <path d="M-20,24 C140,4 390,4 560,24 L560,50 L-20,50 Z" fill="{$secondary}"/>
+  <polygon points="0,38 180,16 540,38 540,50 0,50" fill="{$accent}"/>
+  <path d="M-10,36 C170,28 370,28 550,36 L550,50 L-10,50 Z" fill="{$primary}"/>
+</svg>
+SVG);
+
+    $calIconSvg = base64_encode("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='{$primary}' stroke-width='2'><rect x='3' y='4' width='18' height='17' rx='2'/><line x1='3' y1='10' x2='21' y2='10'/></svg>");
+    $idIconSvg = base64_encode("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='{$primary}' stroke-width='2'><rect x='2' y='5' width='20' height='14' rx='2'/><line x1='7' y1='10' x2='17' y2='10'/><line x1='7' y1='14' x2='14' y2='14'/></svg>");
 @endphp
 
 @if($isLandscape)
-    <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; background-color: #ffffff;">
+    <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; background-color: {{ $light }};">
         {{-- Row 1: Curved Back Header --}}
         <tr>
             <td style="height: 11.8mm; padding: 1.2mm 3mm 1.8mm; vertical-align: middle; text-align: center; background: #ffffff url('data:image/svg+xml;base64,{{ $backHeaderSvg }}') no-repeat center top; background-size: 100% 100%;">
@@ -38,25 +58,31 @@ SVG);
             </td>
         </tr>
 
-        {{-- Row 2: 2-Column Back Content --}}
+        {{-- Row 2: 2-Column Back Content with Gradient Background --}}
         <tr>
-            <td style="height: 36.8mm; vertical-align: top; padding: 1mm 3.2mm 0.4mm; background-color: #ffffff;">
+            <td style="height: 36.8mm; vertical-align: top; padding: 1mm 3.2mm 0.4mm; background: {{ $light }} url('data:image/svg+xml;base64,{{ $bodyGradientSvg }}') no-repeat center top; background-size: 100% 100%;">
                 <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
                     <tr>
                         <td style="width: 67%; vertical-align: top; padding-right: 2.5mm;">
-                            <div style="background-color: {{ $light }}; border: 0.25mm solid {{ $secondary }}; border-radius: 1.8mm; padding: 1mm 1.8mm; margin-bottom: 1.4mm;">
+                            <div style="background-color: #ffffff; border: 0.25mm solid {{ $secondary }}; border-radius: 1.8mm; padding: 1mm 1.8mm; margin-bottom: 1.4mm;">
                                 <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
                                     <tr>
-                                        <td style="font-size: 1.68mm; font-weight: bold; color: {{ $primary }}; padding: 0.25mm 0;">{{ $card['labels']['issue_date'] }}</td>
+                                        <td style="font-size: 1.68mm; font-weight: bold; color: {{ $primary }}; padding: 0.25mm 0;">
+                                            <img src="data:image/svg+xml;base64,{{ $calIconSvg }}" alt="" style="width: 1.8mm; height: 1.8mm; vertical-align: middle;"> {{ $card['labels']['issue_date'] }}
+                                        </td>
                                         <td style="font-size: 1.68mm; font-weight: bold; color: #111827; text-align: right; padding: 0.25mm 0;">{{ $card['issue_date'] }}</td>
                                     </tr>
                                     <tr>
-                                        <td style="font-size: 1.68mm; font-weight: bold; color: {{ $primary }}; padding: 0.25mm 0;">{{ $card['labels']['expiry_date'] }}</td>
+                                        <td style="font-size: 1.68mm; font-weight: bold; color: {{ $primary }}; padding: 0.25mm 0;">
+                                            <img src="data:image/svg+xml;base64,{{ $calIconSvg }}" alt="" style="width: 1.8mm; height: 1.8mm; vertical-align: middle;"> {{ $card['labels']['expiry_date'] }}
+                                        </td>
                                         <td style="font-size: 1.68mm; font-weight: bold; color: #111827; text-align: right; padding: 0.25mm 0;">{{ $card['expiry_date'] }}</td>
                                     </tr>
                                     @if(!empty($card['admission_number']))
                                         <tr>
-                                            <td style="font-size: 1.68mm; font-weight: bold; color: {{ $primary }}; padding: 0.25mm 0;">{{ $card['labels']['admission_number'] }}</td>
+                                            <td style="font-size: 1.68mm; font-weight: bold; color: {{ $primary }}; padding: 0.25mm 0;">
+                                                <img src="data:image/svg+xml;base64,{{ $idIconSvg }}" alt="" style="width: 1.8mm; height: 1.8mm; vertical-align: middle;"> {{ $card['labels']['admission_number'] }}
+                                            </td>
                                             <td style="font-size: 1.68mm; font-weight: bold; color: #111827; text-align: right; padding: 0.25mm 0;">{{ $card['admission_number'] }}</td>
                                         </tr>
                                     @endif
@@ -95,7 +121,7 @@ SVG);
         </tr>
     </table>
 @else
-    <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; background-color: #ffffff;">
+    <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; background-color: {{ $light }};">
         {{-- Row 1: Curved Back Header --}}
         <tr>
             <td style="height: 15mm; padding: 1.4mm 2.6mm 2.2mm; vertical-align: middle; text-align: center; background: #ffffff url('data:image/svg+xml;base64,{{ $backHeaderSvg }}') no-repeat center top; background-size: 100% 100%;">
@@ -115,23 +141,29 @@ SVG);
             </td>
         </tr>
 
-        {{-- Row 2: Back Content --}}
+        {{-- Row 2: Back Content with Gradient Background --}}
         <tr>
-            <td style="height: 65mm; vertical-align: top; padding: 1mm 2.8mm 0.4mm; background-color: #ffffff;">
+            <td style="height: 65mm; vertical-align: top; padding: 1mm 2.8mm 0.4mm; background: {{ $light }} url('data:image/svg+xml;base64,{{ $bodyGradientSvg }}') no-repeat center top; background-size: 100% 100%;">
                 {{-- Rounded Details Box --}}
-                <div style="background-color: {{ $light }}; border: 0.25mm solid {{ $secondary }}; border-radius: 2mm; padding: 1.2mm 2mm; margin-bottom: 2.2mm;">
+                <div style="background-color: #ffffff; border: 0.25mm solid {{ $secondary }}; border-radius: 2mm; padding: 1.2mm 2mm; margin-bottom: 2.2mm;">
                     <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
                         <tr>
-                            <td style="font-size: 1.82mm; font-weight: bold; color: {{ $primary }}; padding: 0.42mm 0;">{{ $card['labels']['issue_date'] }}</td>
+                            <td style="font-size: 1.82mm; font-weight: bold; color: {{ $primary }}; padding: 0.42mm 0;">
+                                <img src="data:image/svg+xml;base64,{{ $calIconSvg }}" alt="" style="width: 2mm; height: 2mm; vertical-align: middle;"> {{ $card['labels']['issue_date'] }}
+                            </td>
                             <td style="font-size: 1.82mm; font-weight: bold; color: #111827; text-align: right; padding: 0.42mm 0;">{{ $card['issue_date'] }}</td>
                         </tr>
                         <tr>
-                            <td style="font-size: 1.82mm; font-weight: bold; color: {{ $primary }}; padding: 0.42mm 0;">{{ $card['labels']['expiry_date'] }}</td>
+                            <td style="font-size: 1.82mm; font-weight: bold; color: {{ $primary }}; padding: 0.42mm 0;">
+                                <img src="data:image/svg+xml;base64,{{ $calIconSvg }}" alt="" style="width: 2mm; height: 2mm; vertical-align: middle;"> {{ $card['labels']['expiry_date'] }}
+                            </td>
                             <td style="font-size: 1.82mm; font-weight: bold; color: #111827; text-align: right; padding: 0.42mm 0;">{{ $card['expiry_date'] }}</td>
                         </tr>
                         @if(!empty($card['admission_number']))
                             <tr>
-                                <td style="font-size: 1.82mm; font-weight: bold; color: {{ $primary }}; padding: 0.42mm 0;">{{ $card['labels']['admission_number'] }}</td>
+                                <td style="font-size: 1.82mm; font-weight: bold; color: {{ $primary }}; padding: 0.42mm 0;">
+                                    <img src="data:image/svg+xml;base64,{{ $idIconSvg }}" alt="" style="width: 2mm; height: 2mm; vertical-align: middle;"> {{ $card['labels']['admission_number'] }}
+                                </td>
                                 <td style="font-size: 1.82mm; font-weight: bold; color: #111827; text-align: right; padding: 0.42mm 0;">{{ $card['admission_number'] }}</td>
                             </tr>
                         @endif
