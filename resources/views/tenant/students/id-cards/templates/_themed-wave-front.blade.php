@@ -5,14 +5,16 @@
     $secondary = $secondary ?? '#2389dc';
     $accent = $accent ?? '#f9bd31';
     $light = $light ?? '#eaf5ff';
+    $templateKey = $card['template_key'] ?? 'royal-blue';
+    $isFloral = in_array($templateKey, ['purple', 'forest-green'], true);
 
     $roundedLogo = mw_rounded_image_uri($card['school_logo_path'] ?? null, 120, 120, 60);
-    $roundedPhoto = mw_rounded_image_uri($card['student_photo_path'] ?? null, 200, 200, 100, $secondary);
+    $roundedPhoto = mw_rounded_image_uri($card['student_photo_path'] ?? null, 200, 200, 100, $secondary, true);
 
-    // Exact layered header matching student-id-card-templates.html:
-    // primary top, secondary tilted -7deg band, accent tilted -8deg sliver on right, white arch at bottom
+    $hdrW = $isLandscape ? '86mm' : '54mm';
+    $hdrH = $isLandscape ? '12.6mm' : '18mm';
     $frontHeaderSvg = base64_encode(<<<SVG
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 175" preserveAspectRatio="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="{$hdrW}" height="{$hdrH}" viewBox="0 0 540 175" preserveAspectRatio="none">
   <rect width="540" height="175" fill="#ffffff"/>
   <rect width="540" height="145" fill="{$primary}"/>
   <path d="M-30,118 C110,82 320,76 570,98 L570,152 L-30,162 Z" fill="{$secondary}"/>
@@ -21,24 +23,9 @@
 </svg>
 SVG);
 
-    // Soft diagonal gradient background matching linear-gradient(150deg, #fff 25%, var(--light) 100%)
-    $bodyGradientSvg = base64_encode(<<<SVG
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 620" preserveAspectRatio="none">
-  <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="65%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="25%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="{$light}"/>
-    </linearGradient>
-  </defs>
-  <rect width="540" height="620" fill="url(#bgGrad)"/>
-  <path d="M0,0 C155,34 385,34 540,0 L540,0 L0,0 Z" fill="#ffffff"/>
-</svg>
-SVG);
-
-    // Exact bottom wave matching .front-bottom: secondary arch, accent triangle wedge, primary base
+    $ftrH = $isLandscape ? '5mm' : '5.5mm';
     $bottomWaveSvg = base64_encode(<<<SVG
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 50" preserveAspectRatio="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="{$hdrW}" height="{$ftrH}" viewBox="0 0 540 50" preserveAspectRatio="none">
   <rect width="540" height="50" fill="{$light}"/>
   <path d="M-20,24 C140,4 390,4 560,24 L560,50 L-20,50 Z" fill="{$secondary}"/>
   <polygon points="0,38 165,16 540,38 540,50 0,50" fill="{$accent}"/>
@@ -55,6 +42,19 @@ SVG);
 </svg>
 SVG);
 
+    // Decorative art on right side of body matching .front-art in student-id-card-templates.html
+    $floralColor = $templateKey === 'purple' ? '#c66bda' : '#4aab43';
+    $campusArtDataUri = ! $isFloral ? mw_left_arch_image_uri(public_path('images/id-cards/campus-art.jpg'), 210, 160) : null;
+    $frontArtUri = $campusArtDataUri ?: ('data:image/svg+xml;base64,'.base64_encode(<<<SVG
+<svg xmlns="http://www.w3.org/2000/svg" width="16mm" height="14mm" viewBox="0 0 120 100">
+  <g fill="{$floralColor}" opacity="0.25">
+    <path d="M62,18 C82,4 104,12 102,32 C88,42 68,36 62,18 Z"/>
+    <path d="M40,42 C60,28 84,36 82,56 C68,66 48,60 40,42 Z"/>
+    <path d="M74,50 C92,38 112,46 110,64 C96,74 78,68 74,50 Z"/>
+  </g>
+</svg>
+SVG));
+
     $pinSvg = base64_encode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#ef4444"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>');
     $phoneWhiteSvg = base64_encode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#ffffff"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>');
     $userIconSvg = base64_encode("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='{$primary}'><circle cx='12' cy='8' r='4'/><path d='M4 20c0-4 3.6-6 8-6s8 2 8 6z'/></svg>");
@@ -64,10 +64,10 @@ SVG);
 @endphp
 
 @if($isLandscape)
-    <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; background-color: {{ $light }};">
+    <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; background: linear-gradient(150deg, #ffffff 25%, {{ $light }} 100%);">
         {{-- Row 1: Layered Curved Header --}}
         <tr>
-            <td style="height: 12.6mm; padding: 1mm 3mm 1.8mm; vertical-align: middle; background: #ffffff url('data:image/svg+xml;base64,{{ $frontHeaderSvg }}') no-repeat center top; background-size: 100% 100%;">
+            <td style="height: 12.6mm; padding: 1mm 3mm 1.8mm; vertical-align: middle; background-color: {{ $primary }}; background-image: url('data:image/svg+xml;base64,{{ $frontHeaderSvg }}'); background-repeat: no-repeat; background-position: center top; background-size: 100% 100%; background-image-resize: 6;">
                 <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
                     <tr>
                         <td style="width: 9mm; vertical-align: middle; text-align: center; padding-right: 1.6mm; border-right: 0.45mm solid {{ $accent }};">
@@ -99,7 +99,7 @@ SVG);
 
         {{-- Row 2: 3-Column Body with Soft Diagonal Gradient --}}
         <tr>
-            <td style="height: 36mm; vertical-align: top; padding: 0.8mm 3mm 0.4mm; background: {{ $light }} url('data:image/svg+xml;base64,{{ $bodyGradientSvg }}') no-repeat center top; background-size: 100% 100%;">
+            <td style="height: 36mm; vertical-align: top; padding: 0.8mm 3mm 0.4mm; background: linear-gradient(150deg, #ffffff 25%, {{ $light }} 100%);">
                 <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
                     <tr>
                         <td style="width: 23mm; vertical-align: top; text-align: center; padding-right: 1.5mm;">
@@ -212,14 +212,14 @@ SVG);
 
         {{-- Row 3: Layered Bottom Wave --}}
         <tr>
-            <td style="height: 5mm; padding: 0; font-size: 0; line-height: 0; background: {{ $light }} url('data:image/svg+xml;base64,{{ $bottomWaveSvg }}') no-repeat center bottom; background-size: 100% 100%;">&nbsp;</td>
+            <td style="height: 5mm; padding: 0; font-size: 0; line-height: 0; background-color: {{ $primary }}; background-image: url('data:image/svg+xml;base64,{{ $bottomWaveSvg }}'); background-repeat: no-repeat; background-position: center bottom; background-size: 100% 100%; background-image-resize: 6;">&nbsp;</td>
         </tr>
     </table>
 @else
-    <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; background-color: {{ $light }};">
+    <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; background: linear-gradient(150deg, #ffffff 25%, {{ $light }} 100%);">
         {{-- Row 1: Layered Curved Header --}}
         <tr>
-            <td style="height: 17.5mm; padding: 1.6mm 2.6mm 2.4mm; vertical-align: middle; background: #ffffff url('data:image/svg+xml;base64,{{ $frontHeaderSvg }}') no-repeat center top; background-size: 100% 100%;">
+            <td style="height: 18mm; padding: 1.6mm 2.6mm 2.4mm; vertical-align: middle; background-color: {{ $primary }}; background-image: url('data:image/svg+xml;base64,{{ $frontHeaderSvg }}'); background-repeat: no-repeat; background-position: center top; background-size: 100% 100%; background-image-resize: 6;">
                 <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
                     <tr>
                         <td style="width: 9.2mm; vertical-align: middle; text-align: center; padding-right: 1.5mm; border-right: 0.45mm solid {{ $accent }};">
@@ -255,20 +255,24 @@ SVG);
             </td>
         </tr>
 
-        {{-- Row 2: Gradient Card Body (Photo + Name + Badges + Details + Signature) --}}
+        {{-- Row 2: Gradient Card Body (Photo + Decorative Art + Name + Badges + Details + Signature) --}}
         <tr>
-            <td style="height: 62.5mm; vertical-align: top; padding: 0.3mm 2.8mm 0.4mm; background: {{ $light }} url('data:image/svg+xml;base64,{{ $bodyGradientSvg }}') no-repeat center top; background-size: 100% 100%;">
-                {{-- Circular Photo --}}
-                <table align="center" cellspacing="0" cellpadding="0" style="border-collapse: collapse; margin: 0 auto 0.9mm;">
+            <td style="height: 62mm; vertical-align: top; padding: 0.3mm 2.8mm 0.4mm; background: linear-gradient(150deg, #ffffff 25%, {{ $light }} 100%);">
+                {{-- Top Photo Row with Right-Side Decorative Art --}}
+                <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; margin-bottom: 0.8mm;">
                     <tr>
-                        <td style="text-align: center;">
+                        <td style="width: 15mm; vertical-align: top;">&nbsp;</td>
+                        <td style="text-align: center; vertical-align: middle;">
                             @if($roundedPhoto)
                                 <img src="{{ $roundedPhoto }}" alt="{{ $card['name'] }}" style="width: 17.5mm; height: 17.5mm; display: block; margin: 0 auto;">
                             @else
-                                <div style="width: 17.5mm; height: 17.5mm; border-radius: 50%; border: 0.6mm solid {{ $secondary }}; background: #ffffff; text-align: center;">
+                                <div style="width: 17.5mm; height: 17.5mm; border-radius: 50%; border: 0.6mm solid {{ $secondary }}; background: #ffffff; text-align: center; margin: 0 auto;">
                                     <div style="padding-top: 7mm; font-size: 1.45mm; font-weight: bold; color: {{ $primary }}; text-transform: uppercase;">{{ $card['labels']['photo'] }}</div>
                                 </div>
                             @endif
+                        </td>
+                        <td style="width: 15.5mm; vertical-align: top; text-align: right; padding: 0;">
+                            <img src="{{ $frontArtUri }}" alt="" style="width: 15.5mm; height: 12mm; display: block; margin-left: auto;">
                         </td>
                     </tr>
                 </table>
@@ -391,7 +395,7 @@ SVG);
 
         {{-- Row 3: Layered Bottom Wave --}}
         <tr>
-            <td style="height: 5.5mm; padding: 0; font-size: 0; line-height: 0; background: {{ $light }} url('data:image/svg+xml;base64,{{ $bottomWaveSvg }}') no-repeat center bottom; background-size: 100% 100%;">&nbsp;</td>
+            <td style="height: 5.5mm; padding: 0; font-size: 0; line-height: 0; background-color: {{ $primary }}; background-image: url('data:image/svg+xml;base64,{{ $bottomWaveSvg }}'); background-repeat: no-repeat; background-position: center bottom; background-size: 100% 100%; background-image-resize: 6;">&nbsp;</td>
         </tr>
     </table>
 @endif

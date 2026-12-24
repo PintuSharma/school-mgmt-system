@@ -5,8 +5,10 @@
     $accent = $accent ?? '#f9bd31';
     $light = $light ?? '#eaf5ff';
 
+    $hdrW = $isLandscape ? '86mm' : '54mm';
+    $hdrH = $isLandscape ? '11.8mm' : '15mm';
     $backHeaderSvg = base64_encode(<<<SVG
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 135" preserveAspectRatio="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="{$hdrW}" height="{$hdrH}" viewBox="0 0 540 135" preserveAspectRatio="none">
   <rect width="540" height="135" fill="#ffffff"/>
   <rect width="540" height="108" fill="{$primary}"/>
   <path d="M-30,96 C120,66 350,72 570,104 L570,135 L-30,135 Z" fill="{$secondary}"/>
@@ -14,25 +16,9 @@
 </svg>
 SVG);
 
-    $bodyGradientSvg = base64_encode(<<<SVG
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 640" preserveAspectRatio="none">
-  <defs>
-    <linearGradient id="bgGradBack" x1="0%" y1="0%" x2="65%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="25%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="{$light}"/>
-    </linearGradient>
-  </defs>
-  <rect width="540" height="640" fill="url(#bgGradBack)"/>
-  <g fill="{$secondary}" opacity="0.16" transform="translate(455,545)">
-    <path d="M18,2 C34,6 42,22 36,36 C22,42 8,32 10,18 C12,8 15,4 18,2 Z"/>
-    <path d="M44,18 C58,10 68,20 62,34 C54,44 38,40 38,26 Z"/>
-  </g>
-</svg>
-SVG);
-
+    $ftrH = $isLandscape ? '5mm' : '5.5mm';
     $bottomWaveSvg = base64_encode(<<<SVG
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 50" preserveAspectRatio="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="{$hdrW}" height="{$ftrH}" viewBox="0 0 540 50" preserveAspectRatio="none">
   <rect width="540" height="50" fill="{$light}"/>
   <path d="M-20,24 C140,4 390,4 560,24 L560,50 L-20,50 Z" fill="{$secondary}"/>
   <polygon points="0,38 180,16 540,38 540,50 0,50" fill="{$accent}"/>
@@ -45,10 +31,10 @@ SVG);
 @endphp
 
 @if($isLandscape)
-    <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; background-color: {{ $light }};">
+    <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; background: linear-gradient(150deg, #ffffff 25%, {{ $light }} 100%);">
         {{-- Row 1: Curved Back Header --}}
         <tr>
-            <td style="height: 11.8mm; padding: 1.2mm 3mm 1.8mm; vertical-align: middle; text-align: center; background: #ffffff url('data:image/svg+xml;base64,{{ $backHeaderSvg }}') no-repeat center top; background-size: 100% 100%;">
+            <td style="height: 11.8mm; padding: 1.2mm 3mm 1.8mm; vertical-align: middle; text-align: center; background-color: {{ $primary }}; background-image: url('data:image/svg+xml;base64,{{ $backHeaderSvg }}'); background-repeat: no-repeat; background-position: center top; background-size: 100% 100%; background-image-resize: 6;">
                 <div style="font-size: 2.2mm; font-weight: bold; color: #ffffff; line-height: 1.15; text-transform: uppercase;">
                     {{ $card['school_name'] }}
                 </div>
@@ -60,7 +46,7 @@ SVG);
 
         {{-- Row 2: 2-Column Back Content with Gradient Background --}}
         <tr>
-            <td style="height: 36.8mm; vertical-align: top; padding: 1mm 3.2mm 0.4mm; background: {{ $light }} url('data:image/svg+xml;base64,{{ $bodyGradientSvg }}') no-repeat center top; background-size: 100% 100%;">
+            <td style="height: 36.8mm; vertical-align: top; padding: 1mm 3.2mm 0.4mm; background: linear-gradient(150deg, #ffffff 25%, {{ $light }} 100%);">
                 <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
                     <tr>
                         <td style="width: 67%; vertical-align: top; padding-right: 2.5mm;">
@@ -117,14 +103,14 @@ SVG);
 
         {{-- Row 3: Layered Bottom Wave --}}
         <tr>
-            <td style="height: 5mm; padding: 0; font-size: 0; line-height: 0; background: {{ $light }} url('data:image/svg+xml;base64,{{ $bottomWaveSvg }}') no-repeat center bottom; background-size: 100% 100%;">&nbsp;</td>
+            <td style="height: 5mm; padding: 0; font-size: 0; line-height: 0; background-color: {{ $primary }}; background-image: url('data:image/svg+xml;base64,{{ $bottomWaveSvg }}'); background-repeat: no-repeat; background-position: center bottom; background-size: 100% 100%; background-image-resize: 6;">&nbsp;</td>
         </tr>
     </table>
 @else
-    <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; background-color: {{ $light }};">
+    <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; background: linear-gradient(150deg, #ffffff 25%, {{ $light }} 100%);">
         {{-- Row 1: Curved Back Header --}}
         <tr>
-            <td style="height: 15mm; padding: 1.4mm 2.6mm 2.2mm; vertical-align: middle; text-align: center; background: #ffffff url('data:image/svg+xml;base64,{{ $backHeaderSvg }}') no-repeat center top; background-size: 100% 100%;">
+            <td style="height: 15mm; padding: 1.4mm 2.6mm 2.2mm; vertical-align: middle; text-align: center; background-color: {{ $primary }}; background-image: url('data:image/svg+xml;base64,{{ $backHeaderSvg }}'); background-repeat: no-repeat; background-position: center top; background-size: 100% 100%; background-image-resize: 6;">
                 <div style="font-size: 2.15mm; font-weight: bold; color: #ffffff; line-height: 1.15; text-transform: uppercase;">
                     {{ $card['school_name'] }}
                 </div>
@@ -143,7 +129,7 @@ SVG);
 
         {{-- Row 2: Back Content with Gradient Background --}}
         <tr>
-            <td style="height: 65mm; vertical-align: top; padding: 1mm 2.8mm 0.4mm; background: {{ $light }} url('data:image/svg+xml;base64,{{ $bodyGradientSvg }}') no-repeat center top; background-size: 100% 100%;">
+            <td style="height: 65mm; vertical-align: top; padding: 1mm 2.8mm 0.4mm; background: linear-gradient(150deg, #ffffff 25%, {{ $light }} 100%);">
                 {{-- Rounded Details Box --}}
                 <div style="background-color: #ffffff; border: 0.25mm solid {{ $secondary }}; border-radius: 2mm; padding: 1.2mm 2mm; margin-bottom: 2.2mm;">
                     <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
@@ -197,12 +183,19 @@ SVG);
                         </tr>
                     @endforeach
                 </table>
+                <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; margin-top: 0.4mm;">
+                    <tr>
+                        <td style="text-align: right; padding: 0;">
+                            <img src="data:image/svg+xml;base64,{{ base64_encode('<svg xmlns="http://www.w3.org/2000/svg" width="9mm" height="6mm" viewBox="0 0 90 60"><g fill="'.$secondary.'" opacity="0.2"><path d="M46,10 C64,2 80,10 78,24 C66,32 50,26 46,10 Z"/><path d="M26,28 C44,18 64,26 62,40 C50,48 32,42 26,28 Z"/></g></svg>') }}" alt="" style="width: 9mm; height: 6mm; display: inline-block;">
+                        </td>
+                    </tr>
+                </table>
             </td>
         </tr>
 
         {{-- Row 3: Layered Bottom Wave --}}
         <tr>
-            <td style="height: 5.5mm; padding: 0; font-size: 0; line-height: 0; background: {{ $light }} url('data:image/svg+xml;base64,{{ $bottomWaveSvg }}') no-repeat center bottom; background-size: 100% 100%;">&nbsp;</td>
+            <td style="height: 5.5mm; padding: 0; font-size: 0; line-height: 0; background-color: {{ $primary }}; background-image: url('data:image/svg+xml;base64,{{ $bottomWaveSvg }}'); background-repeat: no-repeat; background-position: center bottom; background-size: 100% 100%; background-image-resize: 6;">&nbsp;</td>
         </tr>
     </table>
 @endif
