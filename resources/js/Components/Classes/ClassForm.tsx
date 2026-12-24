@@ -1,8 +1,8 @@
-import FormCard from '@/Components/FormCard';
-import TenantLayout from '@/Layouts/TenantLayout';
-import InputError from '@/components/input-error';
 import { Link, useForm } from '@inertiajs/react';
 import React from 'react';
+import FormCard from '@/Components/FormCard';
+import InputError from '@/components/input-error';
+import TenantLayout from '@/Layouts/TenantLayout';
 
 type ClassFormValues = {
     name_en: string;
@@ -20,7 +20,7 @@ type Props = {
 };
 
 const inputClassName =
-    'block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-violet-400 dark:bg-white/5';
+    'block w-full rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-2.5 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-[var(--dashboard-accent-start)]';
 
 export default function ClassForm({
     title,
@@ -98,36 +98,6 @@ export default function ClassForm({
                     </div>
                 </form>
             </FormCard>
-        </div>
-    );
-}
-
-function Field({
-    label,
-    value,
-    onChange,
-    error,
-    placeholder,
-}: {
-    label: string;
-    value: string;
-    onChange: (value: string) => void;
-    error?: string;
-    placeholder?: string;
-}) {
-    return (
-        <div>
-            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
-                {label}
-            </label>
-            <input
-                className={inputClassName}
-                type="text"
-                value={value}
-                placeholder={placeholder}
-                onChange={(event) => onChange(event.target.value)}
-            />
-            <InputError className="mt-2" message={error} />
         </div>
     );
 }

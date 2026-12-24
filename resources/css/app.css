@@ -113,28 +113,29 @@ a {
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.87 0 0);
-    --dashboard-page: #faf9f7;
+    --dashboard-page: #f1f5f9;
     --dashboard-panel: #ffffff;
     --dashboard-card: #ffffff;
-    --dashboard-chip: #f4f2ee;
-    --dashboard-line: rgba(15, 23, 42, 0.08);
-    --dashboard-heading: #09090b;
+    --dashboard-surface: var(--dashboard-card);
+    --dashboard-chip: #f8fafc;
+    --dashboard-line: #e2e8f0;
+    --dashboard-heading: #0f172a;
     --dashboard-muted: #64748b;
-    --dashboard-button: #ea580c;
+    --dashboard-button: #4f46e5;
     --dashboard-button-foreground: #ffffff;
-    --dashboard-accent-start: #f97316;
-    --dashboard-accent-mid: #f43f5e;
-    --dashboard-accent-end: #fb923c;
-    --dashboard-brand-soft: rgba(249, 115, 22, 0.1);
-    --dashboard-brand-glow: rgba(249, 115, 22, 0.22);
-    --dashboard-sidebar: #fcfcfb;
+    --dashboard-accent-start: #6366f1;
+    --dashboard-accent-mid: #4f46e5;
+    --dashboard-accent-end: #0ea5e9;
+    --dashboard-brand-soft: rgba(99, 102, 241, 0.11);
+    --dashboard-brand-glow: rgba(99, 102, 241, 0.25);
+    --dashboard-sidebar: #ffffff;
     --dashboard-sidebar-foreground: #334155;
     --dashboard-sidebar-muted: #64748b;
-    --dashboard-topbar: rgba(255, 255, 255, 0.85);
-    --dashboard-topbar-foreground: #09090b;
+    --dashboard-topbar: rgba(255, 255, 255, 0.9);
+    --dashboard-topbar-foreground: #0f172a;
     --dashboard-shadow:
-        0 1px 2px rgba(15, 23, 42, 0.04),
-        0 12px 32px -12px rgba(15, 23, 42, 0.07);
+        0 1px 3px rgba(15, 23, 42, 0.05),
+        0 10px 25px -10px rgba(15, 23, 42, 0.08);
 }
 
 .dark {
@@ -170,27 +171,27 @@ a {
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(0.269 0 0);
     --sidebar-ring: oklch(0.439 0 0);
-    --dashboard-page: #09090b;
-    --dashboard-panel: #111115;
-    --dashboard-card: #141419;
-    --dashboard-chip: #1c1c23;
-    --dashboard-line: rgba(255, 255, 255, 0.09);
-    --dashboard-heading: #fafafa;
-    --dashboard-muted: #a1a1aa;
-    --dashboard-button: #ea580c;
+    --dashboard-page: #0b1120;
+    --dashboard-panel: #111827;
+    --dashboard-card: #162033;
+    --dashboard-chip: #1e293b;
+    --dashboard-line: rgba(148, 163, 184, 0.14);
+    --dashboard-heading: #f8fafc;
+    --dashboard-muted: #94a3b8;
+    --dashboard-button: #6366f1;
     --dashboard-button-foreground: #ffffff;
-    --dashboard-accent-start: #f97316;
-    --dashboard-accent-mid: #f43f5e;
-    --dashboard-accent-end: #f59e0b;
-    --dashboard-brand-soft: rgba(249, 115, 22, 0.14);
-    --dashboard-brand-glow: rgba(249, 115, 22, 0.26);
-    --dashboard-sidebar: #0d0d11;
-    --dashboard-sidebar-foreground: #d4d4d8;
-    --dashboard-sidebar-muted: #71717a;
-    --dashboard-topbar: rgba(13, 13, 17, 0.85);
-    --dashboard-topbar-foreground: #fafafa;
+    --dashboard-accent-start: #6366f1;
+    --dashboard-accent-mid: #818cf8;
+    --dashboard-accent-end: #0ea5e9;
+    --dashboard-brand-soft: rgba(99, 102, 241, 0.16);
+    --dashboard-brand-glow: rgba(99, 102, 241, 0.28);
+    --dashboard-sidebar: #0f172a;
+    --dashboard-sidebar-foreground: #cbd5e1;
+    --dashboard-sidebar-muted: #64748b;
+    --dashboard-topbar: rgba(15, 23, 42, 0.88);
+    --dashboard-topbar-foreground: #f8fafc;
     --dashboard-shadow:
-        0 1px 2px rgba(0, 0, 0, 0.45), 0 18px 40px -14px rgba(0, 0, 0, 0.65);
+        0 1px 3px rgba(0, 0, 0, 0.4), 0 16px 36px -12px rgba(0, 0, 0, 0.6);
 }
 
 .eye-protection {
@@ -233,17 +234,17 @@ a {
     --dashboard-line: rgba(120, 92, 42, 0.16);
     --dashboard-heading: #3d2e14;
     --dashboard-muted: #735d38;
-    --dashboard-button: #b86b1f;
+    --dashboard-button: #5b54c7;
     --dashboard-button-foreground: #fffdf7;
-    --dashboard-accent-start: #c87420;
-    --dashboard-accent-mid: #c94a4a;
-    --dashboard-accent-end: #b45309;
-    --dashboard-brand-soft: rgba(184, 107, 31, 0.13);
-    --dashboard-brand-glow: rgba(184, 107, 31, 0.22);
+    --dashboard-accent-start: #5b54c7;
+    --dashboard-accent-mid: #4f46e5;
+    --dashboard-accent-end: #3a7ca5;
+    --dashboard-brand-soft: rgba(91, 84, 199, 0.13);
+    --dashboard-brand-glow: rgba(91, 84, 199, 0.22);
     --dashboard-sidebar: #f8f0d8;
     --dashboard-sidebar-foreground: #4c3a1b;
     --dashboard-sidebar-muted: #7b643d;
-    --dashboard-topbar: rgba(248, 240, 216, 0.9);
+    --dashboard-topbar: rgba(248, 240, 216, 0.92);
     --dashboard-topbar-foreground: #3d2e14;
     --dashboard-shadow:
         0 1px 2px rgba(100, 75, 30, 0.06),
@@ -413,7 +414,9 @@ a {
 .dashboard-shell-root
     input:not([type='checkbox']):not([type='radio']):not([type='file']),
 .dashboard-shell-root select,
-.dashboard-shell-root textarea {
+.dashboard-shell-root textarea,
+.dashboard-shell-root .form-control,
+.dashboard-shell-root .form-select {
     border-radius: 0.75rem;
     border-color: var(--dashboard-line);
     background-color: var(--dashboard-chip);
@@ -431,7 +434,9 @@ a {
     .dashboard-shell-root
     input:not([type='checkbox']):not([type='radio']):not([type='file']),
 .dark .dashboard-shell-root select,
-.dark .dashboard-shell-root textarea {
+.dark .dashboard-shell-root textarea,
+.dark .dashboard-shell-root .form-control,
+.dark .dashboard-shell-root .form-select {
     box-shadow:
         inset 0 1px 3px rgba(0, 0, 0, 0.45),
         0 1px 0 rgba(255, 255, 255, 0.04);
@@ -440,10 +445,13 @@ a {
 .dashboard-shell-root
     input:not([type='checkbox']):not([type='radio']):not([type='file']):focus,
 .dashboard-shell-root select:focus,
-.dashboard-shell-root textarea:focus {
+.dashboard-shell-root textarea:focus,
+.dashboard-shell-root .form-control:focus,
+.dashboard-shell-root .form-select:focus {
     outline: none;
     border-color: var(--dashboard-accent-start);
     background-color: var(--dashboard-card);
+    color: var(--dashboard-heading);
     box-shadow:
         0 0 0 3px var(--dashboard-brand-soft),
         inset 0 1px 2px rgba(15, 23, 42, 0.04);

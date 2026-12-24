@@ -450,14 +450,14 @@ export default function DashboardShell({
                 <aside
                     className={clsx(
                         'sticky top-0 hidden h-screen shrink-0 flex-col border-r border-[var(--dashboard-line)] bg-[var(--dashboard-sidebar)] transition-all duration-300 ease-out lg:flex',
-                        collapsed ? 'w-[78px]' : 'w-[264px]',
+                        collapsed ? 'w-[74px]' : 'w-[252px]',
                     )}
                 >
                     <div className="flex h-16 items-center justify-between border-b border-[var(--dashboard-line)] px-4">
                         <div className="flex min-w-0 items-center gap-3">
                             <div
                                 className={clsx(
-                                    'brand-gradient-bg flex size-9 shrink-0 items-center justify-center rounded-xl text-white shadow-sm',
+                                    'brand-gradient-bg dashboard-3d-icon flex size-9 shrink-0 items-center justify-center rounded-xl text-white',
                                     accentClassName,
                                 )}
                             >
@@ -465,7 +465,7 @@ export default function DashboardShell({
                             </div>
                             {!collapsed && (
                                 <div className="min-w-0">
-                                    <div className="dashboard-display truncate text-sm font-semibold tracking-tight text-[var(--dashboard-heading)]">
+                                    <div className="dashboard-display truncate text-sm font-bold tracking-tight text-[var(--dashboard-heading)]">
                                         {panelLabel}
                                     </div>
                                     <div className="truncate text-[11px] font-medium text-[var(--dashboard-muted)]">
@@ -491,18 +491,23 @@ export default function DashboardShell({
                     </div>
 
                     <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-4">
+                        {!collapsed && (
+                            <div className="px-3 pb-2 text-[10px] font-bold tracking-[0.16em] text-[var(--dashboard-muted)] uppercase">
+                                Menu
+                            </div>
+                        )}
                         {visibleNavLinks.map((link) => renderNavItem(link))}
                     </nav>
 
                     {!collapsed && user && (
                         <div className="border-t border-[var(--dashboard-line)] p-3">
-                            <div className="flex items-center gap-3 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-2.5 shadow-xs">
+                            <div className="flex items-center gap-3 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/60 p-2.5">
                                 <Avatar className="size-9 shrink-0">
                                     <AvatarImage
                                         src={user.avatar}
                                         alt={user.name}
                                     />
-                                    <AvatarFallback className="bg-gradient-to-br from-orange-500/15 to-rose-500/15 text-xs font-semibold text-[var(--dashboard-heading)]">
+                                    <AvatarFallback className="bg-[var(--dashboard-brand-soft)] text-xs font-semibold text-[var(--dashboard-accent-start)]">
                                         {getInitials(user.name ?? 'U')}
                                     </AvatarFallback>
                                 </Avatar>
@@ -524,7 +529,6 @@ export default function DashboardShell({
                         className="sticky top-0 z-30 border-b border-[var(--dashboard-line)] backdrop-blur-xl"
                         style={{ background: 'var(--dashboard-topbar)' }}
                     >
-                        <div className="h-[2px] w-full bg-gradient-to-r from-[var(--dashboard-accent-start)] via-[var(--dashboard-accent-mid)] to-[var(--dashboard-accent-end)] opacity-80" />
                         <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
                             <div className="flex min-w-0 items-center gap-3">
                                 <button
@@ -570,13 +574,13 @@ export default function DashboardShell({
                                 <button
                                     type="button"
                                     onClick={() => setSearchOpen(true)}
-                                    className="hidden h-9 min-w-[220px] items-center justify-between gap-3 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)]/90 px-3 text-xs text-[var(--dashboard-muted)] transition hover:border-[var(--dashboard-muted)]/40 hover:text-[var(--dashboard-heading)] md:inline-flex"
+                                    className="hidden h-9 min-w-[220px] items-center justify-between gap-3 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/70 px-3 text-xs text-[var(--dashboard-muted)] transition hover:border-[var(--dashboard-muted)]/40 hover:text-[var(--dashboard-heading)] md:inline-flex"
                                 >
                                     <span className="flex items-center gap-2">
                                         <Search className="size-3.5" />
-                                        <span>Quick jump...</span>
+                                        <span>Search...</span>
                                     </span>
-                                    <kbd className="inline-flex items-center gap-0.5 rounded-md border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--dashboard-muted)]">
+                                    <kbd className="inline-flex items-center gap-0.5 rounded-md border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--dashboard-muted)]">
                                         <Command className="size-2.5" />K
                                     </kbd>
                                 </button>
@@ -599,7 +603,9 @@ export default function DashboardShell({
                                     aria-label="Open notifications"
                                 >
                                     <Bell className="size-4" />
-                                    <span className="absolute top-2 right-2 size-1.5 rounded-full bg-orange-500 ring-2 ring-[var(--dashboard-card)]" />
+                                    <span className="dashboard-mono absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-[var(--dashboard-accent-start)] text-[9px] font-bold text-white ring-2 ring-[var(--dashboard-card)]">
+                                        {notificationItems.length}
+                                    </span>
                                 </button>
 
                                 <div
@@ -732,12 +738,12 @@ export default function DashboardShell({
 
                     <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
                         {showHeaderBanner && (
-                            <div className="dashboard-animate-in relative mb-6 overflow-hidden rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] px-5 py-5 shadow-[var(--dashboard-shadow)] sm:px-6">
-                                <div className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-gradient-to-br from-orange-400/15 via-rose-400/10 to-indigo-400/10 blur-3xl" />
+                            <div className="dashboard-animate-in dashboard-3d-card relative mb-6 overflow-hidden rounded-2xl px-5 py-5 sm:px-6">
+                                <div className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-[var(--dashboard-brand-soft)] blur-3xl" />
                                 <div className="relative flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                                     <div className="min-w-0">
                                         <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-2.5 py-1 text-[11px] font-semibold tracking-[0.14em] text-[var(--dashboard-muted)] uppercase">
-                                            <Sparkles className="size-3 text-orange-500" />
+                                            <Sparkles className="size-3 text-[var(--dashboard-accent-start)]" />
                                             {panelLabel}
                                         </div>
                                         <h1 className="dashboard-display mt-2.5 text-xl font-semibold tracking-tight text-[var(--dashboard-heading)] sm:text-2xl">
@@ -773,6 +779,18 @@ export default function DashboardShell({
 
                         {children}
                     </main>
+
+                    <footer className="border-t border-[var(--dashboard-line)] bg-[var(--dashboard-card)]/60 px-4 py-3.5 text-xs text-[var(--dashboard-muted)] sm:px-6 lg:px-8">
+                        <div className="mx-auto flex max-w-[1600px] flex-col items-center justify-between gap-2 sm:flex-row">
+                            <span>
+                                © {new Date().getFullYear()} {panelLabel} ·
+                                Unified School Management
+                            </span>
+                            <span className="dashboard-mono text-[11px]">
+                                {currentSection}
+                            </span>
+                        </div>
+                    </footer>
                 </div>
             </div>
 
