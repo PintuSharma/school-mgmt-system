@@ -567,7 +567,7 @@ export default function DashboardShell({
 
                 <div className="flex min-w-0 flex-1 flex-col">
                     <header
-                        className="sticky top-0 z-30 border-b border-[var(--dashboard-line)] backdrop-blur-xl"
+                        className="sticky top-0 z-30 border-b border-[var(--dashboard-topbar-line)] text-[var(--dashboard-topbar-foreground)] backdrop-blur-xl"
                         style={{ background: 'var(--dashboard-topbar)' }}
                     >
                         <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
@@ -577,7 +577,7 @@ export default function DashboardShell({
                                     onClick={() =>
                                         setMobileNavOpen((value) => !value)
                                     }
-                                    className="inline-flex size-9 items-center justify-center rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] text-[var(--dashboard-heading)] transition hover:bg-[var(--dashboard-chip)] lg:hidden"
+                                    className="inline-flex size-9 items-center justify-center rounded-xl border border-[var(--dashboard-topbar-line)] bg-[var(--dashboard-topbar-chip)] text-[var(--dashboard-topbar-foreground)] transition hover:opacity-90 lg:hidden"
                                     aria-label={
                                         mobileNavOpen
                                             ? 'Close sidebar menu'
@@ -592,20 +592,20 @@ export default function DashboardShell({
                                 </button>
 
                                 <div className="hidden items-center gap-2 text-sm md:flex">
-                                    <span className="font-medium text-[var(--dashboard-muted)]">
+                                    <span className="font-medium text-[var(--dashboard-topbar-muted)]">
                                         {panelLabel}
                                     </span>
-                                    <ChevronRight className="size-3.5 text-[var(--dashboard-muted)]/60" />
-                                    <span className="font-semibold text-[var(--dashboard-heading)]">
+                                    <ChevronRight className="size-3.5 text-[var(--dashboard-topbar-muted)]" />
+                                    <span className="font-semibold text-[var(--dashboard-topbar-foreground)]">
                                         {currentSection}
                                     </span>
                                 </div>
 
                                 <div className="min-w-0 md:hidden">
-                                    <div className="truncate text-[10px] font-semibold tracking-[0.18em] text-[var(--dashboard-muted)] uppercase">
+                                    <div className="truncate text-[10px] font-semibold tracking-[0.18em] text-[var(--dashboard-topbar-muted)] uppercase">
                                         {panelLabel}
                                     </div>
-                                    <div className="truncate text-sm font-semibold text-[var(--dashboard-heading)]">
+                                    <div className="truncate text-sm font-semibold text-[var(--dashboard-topbar-foreground)]">
                                         {currentSection}
                                     </div>
                                 </div>
@@ -615,13 +615,13 @@ export default function DashboardShell({
                                 <button
                                     type="button"
                                     onClick={() => setSearchOpen(true)}
-                                    className="hidden h-9 min-w-[220px] items-center justify-between gap-3 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/70 px-3 text-xs text-[var(--dashboard-muted)] transition hover:border-[var(--dashboard-muted)]/40 hover:text-[var(--dashboard-heading)] md:inline-flex"
+                                    className="hidden h-9 min-w-[220px] items-center justify-between gap-3 rounded-xl border border-[var(--dashboard-topbar-line)] bg-[var(--dashboard-topbar-chip)] px-3 text-xs text-[var(--dashboard-topbar-muted)] transition hover:text-[var(--dashboard-topbar-foreground)] md:inline-flex"
                                 >
                                     <span className="flex items-center gap-2">
                                         <Search className="size-3.5" />
                                         <span>Search...</span>
                                     </span>
-                                    <kbd className="inline-flex items-center gap-0.5 rounded-md border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--dashboard-muted)]">
+                                    <kbd className="inline-flex items-center gap-0.5 rounded-md border border-[var(--dashboard-topbar-line)] bg-[var(--dashboard-topbar-chip)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--dashboard-topbar-foreground)]">
                                         <Command className="size-2.5" />K
                                     </kbd>
                                 </button>
@@ -629,7 +629,7 @@ export default function DashboardShell({
                                 <button
                                     type="button"
                                     onClick={() => setSearchOpen(true)}
-                                    className="inline-flex size-9 items-center justify-center rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] text-[var(--dashboard-heading)] transition hover:bg-[var(--dashboard-chip)] md:hidden"
+                                    className="inline-flex size-9 items-center justify-center rounded-xl border border-[var(--dashboard-topbar-line)] bg-[var(--dashboard-topbar-chip)] text-[var(--dashboard-topbar-foreground)] transition hover:opacity-90 md:hidden"
                                     aria-label="Quick search"
                                 >
                                     <Search className="size-4" />
@@ -640,17 +640,17 @@ export default function DashboardShell({
                                     onClick={() =>
                                         setShowNotifications((value) => !value)
                                     }
-                                    className="relative inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] text-[var(--dashboard-heading)] transition hover:bg-[var(--dashboard-chip)]"
+                                    className="relative inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-[var(--dashboard-topbar-line)] bg-[var(--dashboard-topbar-chip)] text-[var(--dashboard-topbar-foreground)] transition hover:opacity-90"
                                     aria-label="Open notifications"
                                 >
                                     <Bell className="size-4" />
-                                    <span className="dashboard-mono absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-[var(--dashboard-accent-start)] text-[9px] font-bold text-white ring-2 ring-[var(--dashboard-card)]">
+                                    <span className="dashboard-mono absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-[var(--dashboard-accent-start)] text-[9px] font-bold text-white ring-2 ring-[var(--dashboard-topbar)]">
                                         {notificationItems.length}
                                     </span>
                                 </button>
 
                                 <div
-                                    className="inline-flex items-center gap-1 rounded-full border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] p-1 shadow-[inset_0_1px_2px_rgba(15,23,42,0.08)]"
+                                    className="inline-flex items-center gap-1 rounded-full border border-[var(--dashboard-topbar-line)] bg-[var(--dashboard-topbar-chip)] p-1"
                                     role="group"
                                     aria-label="Theme mode switch"
                                 >
@@ -676,7 +676,7 @@ export default function DashboardShell({
                                                         'inline-flex size-7 items-center justify-center rounded-full border-0 transition-all duration-200',
                                                         active
                                                             ? 'brand-gradient-bg dashboard-3d-icon text-white'
-                                                            : 'bg-transparent text-[var(--dashboard-muted)] hover:bg-[var(--dashboard-card)] hover:text-[var(--dashboard-heading)]',
+                                                            : 'bg-transparent text-[var(--dashboard-topbar-muted)] hover:bg-white/10 hover:text-[var(--dashboard-topbar-foreground)]',
                                                     )}
                                                 >
                                                     <Icon className="size-3.5" />
@@ -691,7 +691,7 @@ export default function DashboardShell({
                                         <DropdownMenuTrigger asChild>
                                             <button
                                                 type="button"
-                                                className="inline-flex items-center gap-2 rounded-full border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-0.5 pr-2.5 transition hover:bg-[var(--dashboard-chip)]"
+                                                className="inline-flex items-center gap-2 rounded-full border border-[var(--dashboard-topbar-line)] bg-[var(--dashboard-topbar-chip)] p-0.5 pr-2.5 text-[var(--dashboard-topbar-foreground)] transition hover:opacity-90"
                                                 aria-label="Open profile menu"
                                             >
                                                 <Avatar className="size-8">
@@ -699,16 +699,16 @@ export default function DashboardShell({
                                                         src={user.avatar}
                                                         alt={user.name}
                                                     />
-                                                    <AvatarFallback className="bg-gradient-to-br from-orange-500/20 to-rose-500/20 text-xs font-semibold text-[var(--dashboard-heading)]">
+                                                    <AvatarFallback className="bg-[var(--dashboard-brand-soft)] text-xs font-semibold text-white">
                                                         {getInitials(
                                                             user.name ?? 'U',
                                                         )}
                                                     </AvatarFallback>
                                                 </Avatar>
-                                                <span className="hidden max-w-[110px] truncate text-xs font-medium text-[var(--dashboard-heading)] sm:inline">
+                                                <span className="hidden max-w-[110px] truncate text-xs font-medium text-[var(--dashboard-topbar-foreground)] sm:inline">
                                                     {user.name?.split(' ')[0]}
                                                 </span>
-                                                <ChevronDown className="hidden size-3.5 text-[var(--dashboard-muted)] sm:inline" />
+                                                <ChevronDown className="hidden size-3.5 text-[var(--dashboard-topbar-muted)] sm:inline" />
                                             </button>
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent

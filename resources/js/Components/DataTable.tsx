@@ -51,13 +51,13 @@ export default function DataTable<T extends Record<string, unknown>>({
 
             <div className="hidden overflow-x-auto md:block">
                 <table className="mb-0 min-w-full align-middle">
-                    <thead className="bg-[var(--dashboard-chip)]/65">
-                        <tr className="border-b border-[var(--dashboard-line)]">
+                    <thead className="bg-black text-white">
+                        <tr className="border-b border-white/15">
                             {columns.map((column) => (
                                 <th
                                     scope="col"
                                     key={String(column.key)}
-                                    className="px-3.5 py-3 text-left text-[11px] font-semibold tracking-[0.12em] whitespace-nowrap text-[var(--dashboard-muted)] uppercase lg:px-4"
+                                    className="px-3.5 py-3 text-left text-[11px] font-semibold tracking-[0.12em] whitespace-nowrap text-white uppercase lg:px-4"
                                 >
                                     {column.header ?? column.label}
                                 </th>

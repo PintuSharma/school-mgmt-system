@@ -131,8 +131,13 @@ a {
     --dashboard-sidebar: #ffffff;
     --dashboard-sidebar-foreground: #334155;
     --dashboard-sidebar-muted: #64748b;
-    --dashboard-topbar: rgba(255, 255, 255, 0.9);
-    --dashboard-topbar-foreground: #0f172a;
+    --dashboard-topbar: #000000;
+    --dashboard-topbar-foreground: #ffffff;
+    --dashboard-topbar-muted: rgba(255, 255, 255, 0.72);
+    --dashboard-topbar-chip: rgba(255, 255, 255, 0.14);
+    --dashboard-topbar-line: rgba(255, 255, 255, 0.18);
+    --dashboard-table-header: #000000;
+    --dashboard-table-header-foreground: #ffffff;
     --dashboard-shadow:
         0 1px 3px rgba(15, 23, 42, 0.05),
         0 10px 25px -10px rgba(15, 23, 42, 0.08);
@@ -188,8 +193,13 @@ a {
     --dashboard-sidebar: #141416;
     --dashboard-sidebar-foreground: #d4d4d8;
     --dashboard-sidebar-muted: #71717a;
-    --dashboard-topbar: rgba(20, 20, 22, 0.92);
+    --dashboard-topbar: rgba(20, 20, 22, 0.94);
     --dashboard-topbar-foreground: #f4f4f5;
+    --dashboard-topbar-muted: #a1a1aa;
+    --dashboard-topbar-chip: #27272a;
+    --dashboard-topbar-line: rgba(255, 255, 255, 0.1);
+    --dashboard-table-header: #09090b;
+    --dashboard-table-header-foreground: #f4f4f5;
     --dashboard-shadow:
         0 1px 3px rgba(0, 0, 0, 0.45), 0 16px 36px -12px rgba(0, 0, 0, 0.65);
 }
@@ -244,8 +254,13 @@ a {
     --dashboard-sidebar: #f8f0d8;
     --dashboard-sidebar-foreground: #4c3a1b;
     --dashboard-sidebar-muted: #7b643d;
-    --dashboard-topbar: rgba(248, 240, 216, 0.92);
+    --dashboard-topbar: rgba(248, 240, 216, 0.94);
     --dashboard-topbar-foreground: #3d2e14;
+    --dashboard-topbar-muted: #735d38;
+    --dashboard-topbar-chip: #efe4c4;
+    --dashboard-topbar-line: rgba(120, 92, 42, 0.18);
+    --dashboard-table-header: #3d2e14;
+    --dashboard-table-header-foreground: #fffdf7;
     --dashboard-shadow:
         0 1px 2px rgba(100, 75, 30, 0.06),
         0 14px 32px -12px rgba(100, 75, 30, 0.12);
@@ -274,6 +289,38 @@ a {
 }
 
 /* Isolate dashboard from global Bootstrap 5 resets */
+.dashboard-shell-root,
+.dashboard-shell-root p,
+.dashboard-shell-root span,
+.dashboard-shell-root div,
+.dashboard-shell-root li,
+.dashboard-shell-root td,
+.dashboard-shell-root th,
+.dashboard-shell-root label,
+.dashboard-shell-root button,
+.dashboard-shell-root a,
+.dashboard-shell-root input,
+.dashboard-shell-root select,
+.dashboard-shell-root textarea {
+    font-family:
+        'Inter',
+        ui-sans-serif,
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+}
+
+.dashboard-shell-root h1,
+.dashboard-shell-root h2,
+.dashboard-shell-root h3,
+.dashboard-shell-root h4,
+.dashboard-shell-root h5,
+.dashboard-shell-root h6 {
+    font-family:
+        'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
 .dashboard-shell-root h1,
 .dashboard-shell-root h2,
 .dashboard-shell-root h3,
@@ -303,6 +350,54 @@ a {
     color: var(--dashboard-heading);
 }
 
+/* Mode-aware dark table headings with crisp light text across all pages */
+.dashboard-shell-root table thead,
+.dashboard-shell-root table thead tr,
+.dashboard-shell-root table thead th {
+    background-color: var(--dashboard-table-header) !important;
+    color: var(--dashboard-table-header-foreground) !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.dashboard-shell-root table thead th button,
+.dashboard-shell-root table thead th a,
+.dashboard-shell-root table thead th span,
+.dashboard-shell-root table thead th svg {
+    color: var(--dashboard-table-header-foreground) !important;
+}
+
+/* Bootstrap .table / .card / .bg-white compatibility across Light, Dark, and Read modes */
+.dashboard-shell-root .table {
+    --bs-table-bg: var(--dashboard-card);
+    --bs-table-color: var(--dashboard-heading);
+    --bs-table-border-color: var(--dashboard-line);
+    --bs-table-hover-bg: var(--dashboard-chip);
+    --bs-table-hover-color: var(--dashboard-heading);
+    color: var(--dashboard-heading);
+}
+
+.dashboard-shell-root .card {
+    background-color: var(--dashboard-card);
+    border-color: var(--dashboard-line);
+    color: var(--dashboard-heading);
+}
+
+.dashboard-shell-root .text-muted {
+    color: var(--dashboard-muted) !important;
+}
+
+.dark .dashboard-shell-root .bg-white,
+.eye-protection .dashboard-shell-root .bg-white {
+    background-color: var(--dashboard-card) !important;
+    color: var(--dashboard-heading);
+}
+
+.dark .dashboard-shell-root .bg-light,
+.eye-protection .dashboard-shell-root .bg-light {
+    background-color: var(--dashboard-chip) !important;
+    color: var(--dashboard-heading);
+}
+
 @keyframes dashboard-fade-up {
     from {
         opacity: 0;
@@ -318,12 +413,14 @@ a {
     animation: dashboard-fade-up 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.dashboard-display {
+.dashboard-display,
+.dashboard-shell-root .dashboard-display {
     font-family:
         'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
 
-.dashboard-mono {
+.dashboard-mono,
+.dashboard-shell-root .dashboard-mono {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
