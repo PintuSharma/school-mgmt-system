@@ -1,8 +1,5 @@
 import { Link, router, useForm } from '@inertiajs/react';
 import {
-    ArrowDown,
-    ArrowUp,
-    ChevronsUpDown,
     FileSpreadsheet,
     IdCard,
     Pencil,
@@ -152,59 +149,6 @@ export default function StudentIndex({
             replace: true,
         });
     };
-
-    const toggleSort = (key: SortKey) => {
-        const direction =
-            filters.sort === key && filters.direction === 'asc'
-                ? 'desc'
-                : 'asc';
-
-        const payload: Record<string, string> = {
-            sort: key,
-            direction,
-        };
-
-        if (className.trim()) {
-            payload.class_name = className.trim();
-        }
-
-        if (section.trim()) {
-            payload.section = section.trim();
-        }
-
-        if (search.trim()) {
-            payload.search = search.trim();
-        }
-
-        router.get(window.location.pathname, payload, {
-            preserveState: true,
-            preserveScroll: true,
-            replace: true,
-        });
-    };
-
-    const sortIcon = (key: SortKey) => {
-        if (filters.sort !== key) {
-            return <ChevronsUpDown className="size-3.5" strokeWidth={2} />;
-        }
-
-        return filters.direction === 'asc' ? (
-            <ArrowUp className="size-3.5" strokeWidth={2} />
-        ) : (
-            <ArrowDown className="size-3.5" strokeWidth={2} />
-        );
-    };
-
-    const sortableHeader = (label: string, key: SortKey) => (
-        <button
-            type="button"
-            onClick={() => toggleSort(key)}
-            className="inline-flex items-center gap-1.5 rounded-md text-left text-[11px] font-bold tracking-[0.2em] text-[var(--dashboard-muted)] uppercase transition hover:text-[var(--dashboard-heading)]"
-        >
-            <span>{label}</span>
-            {sortIcon(key)}
-        </button>
-    );
 
     return (
         <div className="space-y-6">
@@ -451,10 +395,19 @@ export default function StudentIndex({
                     </div>
 
                     <DataTable
+                        ajaxUrl={window.location.pathname}
+                        ajaxParams={{
+                            search,
+                            class_name: className,
+                            section,
+                        }}
+                        defaultPageLength={25}
                         columns={[
                             {
                                 label: 'S.No.',
                                 key: 'serial_number',
+                                orderable: false,
+                                searchable: false,
                                 render: (
                                     student: Student & {
                                         serial_number: number;
@@ -463,18 +416,18 @@ export default function StudentIndex({
                             },
                             {
                                 label: 'Student',
-                                header: sortableHeader('Student', 'name'),
                                 key: 'name',
+                                name: 'students.first_name',
                             },
                             {
                                 label: 'Email',
-                                header: sortableHeader('Email', 'email'),
                                 key: 'email',
+                                name: 'students.email',
                             },
                             {
                                 label: 'Class',
-                                header: sortableHeader('Class', 'class_name'),
                                 key: 'class_name',
+                                name: 'classes.name',
                                 render: (student: Student) =>
                                     [student.class_name, student.section]
                                         .filter(Boolean)
@@ -482,36 +435,39 @@ export default function StudentIndex({
                             },
                             {
                                 label: 'Adm No',
-                                header: sortableHeader(
-                                    'Adm No',
-                                    'admission_number',
-                                ),
                                 key: 'admission_number',
+                                name: 'students.admission_number',
                                 render: (student: Student) =>
                                     student.admission_number || 'NA',
                             },
                             {
                                 label: 'Gender',
-                                header: sortableHeader('Gender', 'gender'),
                                 key: 'gender',
+                                name: 'students.gender',
+                                filterType: 'select',
+                                filterOptions: ['Male', 'Female', 'Other'],
                                 render: (student: Student) =>
                                     student.gender || 'NA',
                             },
                             {
                                 label: 'DOB',
-                                header: sortableHeader('DOB', 'date_of_birth'),
                                 key: 'date_of_birth',
+                                name: 'students.date_of_birth',
                             },
                             {
                                 label: 'Status',
-                                header: sortableHeader('Status', 'is_active'),
                                 key: 'is_active',
+                                name: 'students.is_active',
+                                filterType: 'select',
+                                filterOptions: ['Active', 'Inactive'],
                                 render: (student: Student) =>
                                     student.is_active ? 'Active' : 'Inactive',
                             },
                             {
                                 label: 'Action',
                                 key: 'edit_url',
+                                orderable: false,
+                                searchable: false,
                                 render: (student: Student) => (
                                     <div className="flex items-center gap-1.5 whitespace-nowrap">
                                         <Link

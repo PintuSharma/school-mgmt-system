@@ -11,6 +11,7 @@ use App\Models\Tenant\TimetableEntry;
 use App\Support\MpdfHtmlWriter;
 use App\Support\SchoolClassCatalog;
 use App\Services\Tenant\AutomaticTimetableGenerator;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -23,32 +24,47 @@ use Inertia\Response;
 use Mpdf\Config\ConfigVariables;
 use Mpdf\Config\FontVariables;
 use Mpdf\Mpdf;
+use Yajra\DataTables\Facades\DataTables;
 
 class TimetableController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|JsonResponse
     {
         $canManage = $this->canManage($request);
+        $baseQuery = Timetable::query()->withCount('entries');
 
-        $timetables = Timetable::query()
-            ->withCount('entries')
+        $transformTimetable = fn (Timetable $timetable): array => [
+            'id' => $timetable->id,
+            'title' => $this->displayText($timetable->title_en, $timetable->title_hi, $timetable->title),
+            'academic_session' => $timetable->academic_session,
+            'language_mode' => $timetable->language_mode,
+            'days_count' => count($timetable->days ?? []),
+            'periods_count' => count($timetable->periods ?? []),
+            'intervals' => $timetable->intervals ?? [],
+            'entries_count' => $timetable->entries_count,
+            'updated_at' => $timetable->updated_at?->format('d M Y'),
+            'show_url' => route('tenant.timetables.show', $timetable),
+            'edit_url' => $canManage ? route('tenant.timetables.full-edit', $timetable) : null,
+            'delete_url' => $canManage ? route('tenant.timetables.destroy', $timetable) : null,
+            'pdf_url' => route('tenant.timetables.pdf', $timetable),
+        ];
+
+        if ($request->has('draw')) {
+            return DataTables::eloquent($baseQuery)
+                ->filterColumn('title', function ($q, string $keyword): void {
+                    $q->where(function ($sub) use ($keyword): void {
+                        $sub->where('title_en', 'like', "%{$keyword}%")
+                            ->orWhere('title', 'like', "%{$keyword}%");
+                    });
+                })
+                ->setTransformer($transformTimetable)
+                ->toJson();
+        }
+
+        $timetables = (clone $baseQuery)
             ->latest('created_at')
             ->paginate(12)
-            ->through(fn (Timetable $timetable) => [
-                'id' => $timetable->id,
-                'title' => $this->displayText($timetable->title_en, $timetable->title_hi, $timetable->title),
-                'academic_session' => $timetable->academic_session,
-                'language_mode' => $timetable->language_mode,
-                'days_count' => count($timetable->days ?? []),
-                'periods_count' => count($timetable->periods ?? []),
-                'intervals' => $timetable->intervals ?? [],
-                'entries_count' => $timetable->entries_count,
-                'updated_at' => $timetable->updated_at?->format('d M Y'),
-                'show_url' => route('tenant.timetables.show', $timetable),
-                'edit_url' => $canManage ? route('tenant.timetables.full-edit', $timetable) : null,
-                'delete_url' => $canManage ? route('tenant.timetables.destroy', $timetable) : null,
-                'pdf_url' => route('tenant.timetables.pdf', $timetable),
-            ]);
+            ->through($transformTimetable);
 
         return Inertia::render('Tenant/Timetables/Index', [
             'timetables' => $timetables,

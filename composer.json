@@ -20,7 +20,8 @@
         "mpdf/mpdf": "^8.2",
         "pusher/pusher-php-server": "^7.2",
         "spatie/laravel-permission": "^7.2",
-        "stancl/tenancy": "^3.9"
+        "stancl/tenancy": "^3.9",
+        "yajra/laravel-datatables-oracle": "^12.7"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

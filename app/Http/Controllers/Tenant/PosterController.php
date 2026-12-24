@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Tenant\Poster;
 use App\Support\MpdfHtmlWriter;
 use App\Support\PosterTemplateCatalog;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -21,36 +22,51 @@ use Mpdf\Config\ConfigVariables;
 use Mpdf\Config\FontVariables;
 use Mpdf\Mpdf;
 use Symfony\Component\Process\Process;
+use Yajra\DataTables\Facades\DataTables;
 
 class PosterController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|JsonResponse
     {
         $canManage = $this->canManage($request);
+        $baseQuery = Poster::query()->with('creator:id,name');
 
-        $posters = Poster::query()
-            ->with('creator:id,name')
+        $transformPoster = fn (Poster $poster): array => [
+            'id' => $poster->id,
+            'category' => $poster->category,
+            'template_key' => $poster->template_key,
+            'template_name' => PosterTemplateCatalog::find($poster->template_key)['name'] ?? Str::headline(str_replace('-', ' ', $poster->template_key)),
+            'title' => $poster->title_en,
+            'subtitle' => $poster->subtitle_en,
+            'status' => $poster->status,
+            'language_mode' => $poster->language_mode,
+            'background_image_url' => $this->browserImageUrl($poster->background_image_url),
+            'creator_name' => $poster->creator?->name,
+            'updated_at' => $poster->updated_at?->format('d M Y'),
+            'show_url' => route('tenant.posters.show', $poster),
+            'edit_url' => $canManage ? route('tenant.posters.edit', $poster) : null,
+            'delete_url' => $canManage ? route('tenant.posters.destroy', $poster) : null,
+            'pdf_url' => route('tenant.posters.pdf', $poster),
+            'png_url' => route('tenant.posters.download', ['poster' => $poster, 'format' => 'png']),
+            'jpg_url' => route('tenant.posters.download', ['poster' => $poster, 'format' => 'jpg']),
+        ];
+
+        if ($request->has('draw')) {
+            return DataTables::eloquent($baseQuery)
+                ->filterColumn('title', function ($q, string $keyword): void {
+                    $q->where('title_en', 'like', "%{$keyword}%");
+                })
+                ->orderColumn('title', function ($q, string $order): void {
+                    $q->orderBy('title_en', $order);
+                })
+                ->setTransformer($transformPoster)
+                ->toJson();
+        }
+
+        $posters = (clone $baseQuery)
             ->latest('created_at')
             ->paginate(12)
-            ->through(fn (Poster $poster) => [
-                'id' => $poster->id,
-                'category' => $poster->category,
-                'template_key' => $poster->template_key,
-                'template_name' => PosterTemplateCatalog::find($poster->template_key)['name'] ?? Str::headline(str_replace('-', ' ', $poster->template_key)),
-                'title' => $poster->title_en,
-                'subtitle' => $poster->subtitle_en,
-                'status' => $poster->status,
-                'language_mode' => $poster->language_mode,
-                'background_image_url' => $this->browserImageUrl($poster->background_image_url),
-                'creator_name' => $poster->creator?->name,
-                'updated_at' => $poster->updated_at?->format('d M Y'),
-                'show_url' => route('tenant.posters.show', $poster),
-                'edit_url' => $canManage ? route('tenant.posters.edit', $poster) : null,
-                'delete_url' => $canManage ? route('tenant.posters.destroy', $poster) : null,
-                'pdf_url' => route('tenant.posters.pdf', $poster),
-                'png_url' => route('tenant.posters.download', ['poster' => $poster, 'format' => 'png']),
-                'jpg_url' => route('tenant.posters.download', ['poster' => $poster, 'format' => 'jpg']),
-            ]);
+            ->through($transformPoster);
 
         return Inertia::render('Tenant/Posters/Index', [
             'posters' => $posters,

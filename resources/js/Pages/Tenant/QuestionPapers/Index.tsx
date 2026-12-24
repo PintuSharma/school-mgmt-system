@@ -1,9 +1,9 @@
-import DataTable from '@/Components/DataTable';
-import { DashboardSection } from '@/Components/DashboardPrimitives';
-import TenantLayout from '@/Layouts/TenantLayout';
 import { Link } from '@inertiajs/react';
 import { Eye, Plus } from 'lucide-react';
 import React from 'react';
+import { DashboardSection } from '@/Components/DashboardPrimitives';
+import DataTable from '@/Components/DataTable';
+import TenantLayout from '@/Layouts/TenantLayout';
 
 type PaperRow = {
     id: number;
@@ -62,6 +62,8 @@ export default function QuestionPaperIndex({
                 subtitle={`${papers.total} paper${papers.total === 1 ? '' : 's'} created for this school. Create test, ardhvarshik, and varshik papers in English, Hindi, or bilingual format.`}
             >
                 <DataTable
+                    ajaxUrl={window.location.pathname}
+                    defaultPageLength={25}
                     columns={[
                         { label: 'Title', key: 'title' },
                         {
@@ -73,6 +75,7 @@ export default function QuestionPaperIndex({
                         {
                             label: 'Class / Subject',
                             key: 'class_name',
+                            orderable: false,
                             render: (paper: PaperRow) =>
                                 [paper.class_name, paper.subject_name]
                                     .filter(Boolean)
@@ -87,6 +90,7 @@ export default function QuestionPaperIndex({
                         {
                             label: 'Structure',
                             key: 'sections_count',
+                            searchable: false,
                             render: (paper: PaperRow) =>
                                 `${paper.sections_count} sections / ${paper.questions_count} questions`,
                         },
@@ -99,10 +103,14 @@ export default function QuestionPaperIndex({
                         {
                             label: 'Status',
                             key: 'status',
+                            filterType: 'select',
+                            filterOptions: ['draft', 'published'],
                             render: (paper: PaperRow) => labelize(paper.status),
                         },
                         {
                             label: 'Preview',
+                            orderable: false,
+                            searchable: false,
                             key: 'show_url',
                             render: (paper: PaperRow) => (
                                 <Link

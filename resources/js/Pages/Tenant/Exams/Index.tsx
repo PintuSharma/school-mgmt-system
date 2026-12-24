@@ -132,10 +132,18 @@ function DateSheetPrintPreview({
                         <thead>
                             <tr className="bg-yellow-300 print:bg-yellow-300">
                                 <th className="border border-stone-400 px-2 py-2 font-bold print:border-black">
-                                    {displayText('S.No.', 'क्र.सं.', languageMode)}
+                                    {displayText(
+                                        'S.No.',
+                                        'क्र.सं.',
+                                        languageMode,
+                                    )}
                                 </th>
                                 <th className="border border-stone-400 px-2 py-2 font-bold print:border-black">
-                                    {displayText('Date', 'दिनांक', languageMode)}
+                                    {displayText(
+                                        'Date',
+                                        'दिनांक',
+                                        languageMode,
+                                    )}
                                 </th>
                                 <th className="border border-stone-400 px-2 py-2 font-bold print:border-black">
                                     {displayText('Shift', 'पारी', languageMode)}
@@ -178,90 +186,94 @@ function DateSheetPrintPreview({
                                         </td>
                                     </tr>
                                 ) : (
-                                    row.shift_rows.map((shiftRow, shiftIndex) => (
-                                        <tr
-                                            key={`${row.date}-${shiftRow.shift_key}`}
-                                            className="align-middle"
-                                        >
-                                            {shiftIndex === 0 ? (
-                                                <>
-                                                    <td
-                                                        rowSpan={
-                                                            row.shift_rows.length
-                                                        }
-                                                        className="border border-stone-400 px-2 py-3 font-semibold print:border-black"
-                                                    >
-                                                        {index + 1}
-                                                    </td>
-                                                    <td
-                                                        rowSpan={
-                                                            row.shift_rows.length
-                                                        }
-                                                        className="border border-stone-400 px-2 py-3 leading-5 font-semibold print:border-black"
-                                                    >
-                                                        <div>
-                                                            {row.date_label}
-                                                        </div>
-                                                        <div className="whitespace-pre-line">
-                                                            {displayText(
-                                                                row.day_label_en,
-                                                                row.day_label_hi,
-                                                                languageMode,
-                                                            )}
-                                                        </div>
-                                                    </td>
-                                                </>
-                                            ) : null}
-                                            <td className="border border-stone-400 px-2 py-3 whitespace-pre-line print:border-black">
-                                                {displayText(
-                                                    shiftRow.shift_label_en,
-                                                    shiftRow.shift_label_hi,
-                                                    languageMode,
-                                                )}
-                                            </td>
-                                            {dateSheet.classes.map(
-                                                (schoolClass) => {
-                                                    const cell =
-                                                        shiftRow.class_cells.find(
-                                                            (item) =>
-                                                                item.class_id ===
-                                                                schoolClass.id,
-                                                        );
-
-                                                    return (
+                                    row.shift_rows.map(
+                                        (shiftRow, shiftIndex) => (
+                                            <tr
+                                                key={`${row.date}-${shiftRow.shift_key}`}
+                                                className="align-middle"
+                                            >
+                                                {shiftIndex === 0 ? (
+                                                    <>
                                                         <td
-                                                            key={`${row.date}-${shiftRow.shift_key}-${schoolClass.id}`}
-                                                            className="border border-stone-400 px-2 py-3 align-middle leading-5 print:border-black"
+                                                            rowSpan={
+                                                                row.shift_rows
+                                                                    .length
+                                                            }
+                                                            className="border border-stone-400 px-2 py-3 font-semibold print:border-black"
                                                         >
-                                                            {cell?.subjects
-                                                                .length ? (
-                                                                <div className="font-medium whitespace-pre-line">
-                                                                    {cell.subjects
-                                                                        .map(
-                                                                            (
-                                                                                subject,
-                                                                            ) =>
-                                                                                displayText(
-                                                                                    subject.en,
-                                                                                    subject.hi,
-                                                                                    languageMode,
-                                                                                ),
-                                                                        )
-                                                                        .join(
-                                                                            '\n',
-                                                                        )}
-                                                                </div>
-                                                            ) : (
-                                                                <span>
-                                                                    &nbsp;
-                                                                </span>
-                                                            )}
+                                                            {index + 1}
                                                         </td>
-                                                    );
-                                                },
-                                            )}
-                                        </tr>
-                                    ))
+                                                        <td
+                                                            rowSpan={
+                                                                row.shift_rows
+                                                                    .length
+                                                            }
+                                                            className="border border-stone-400 px-2 py-3 leading-5 font-semibold print:border-black"
+                                                        >
+                                                            <div>
+                                                                {row.date_label}
+                                                            </div>
+                                                            <div className="whitespace-pre-line">
+                                                                {displayText(
+                                                                    row.day_label_en,
+                                                                    row.day_label_hi,
+                                                                    languageMode,
+                                                                )}
+                                                            </div>
+                                                        </td>
+                                                    </>
+                                                ) : null}
+                                                <td className="border border-stone-400 px-2 py-3 whitespace-pre-line print:border-black">
+                                                    {displayText(
+                                                        shiftRow.shift_label_en,
+                                                        shiftRow.shift_label_hi,
+                                                        languageMode,
+                                                    )}
+                                                </td>
+                                                {dateSheet.classes.map(
+                                                    (schoolClass) => {
+                                                        const cell =
+                                                            shiftRow.class_cells.find(
+                                                                (item) =>
+                                                                    item.class_id ===
+                                                                    schoolClass.id,
+                                                            );
+
+                                                        return (
+                                                            <td
+                                                                key={`${row.date}-${shiftRow.shift_key}-${schoolClass.id}`}
+                                                                className="border border-stone-400 px-2 py-3 align-middle leading-5 print:border-black"
+                                                            >
+                                                                {cell?.subjects
+                                                                    .length ? (
+                                                                    <div className="font-medium whitespace-pre-line">
+                                                                        {cell.subjects
+                                                                            .map(
+                                                                                (
+                                                                                    subject,
+                                                                                ) =>
+                                                                                    displayText(
+                                                                                        subject.en,
+                                                                                        subject.hi,
+                                                                                        languageMode,
+                                                                                    ),
+                                                                            )
+                                                                            .join(
+                                                                                '\n',
+                                                                            )}
+                                                                    </div>
+                                                                ) : (
+                                                                    <span>
+                                                                        &nbsp;
+                                                                    </span>
+                                                                )}
+                                                            </td>
+                                                        );
+                                                    },
+                                                )}
+                                            </tr>
+                                        ),
+                                    )
                                 ),
                             )}
                         </tbody>
@@ -361,17 +373,21 @@ export default function ExamsIndex({
                     subtitle="Review the exam list currently available for this school tenant."
                 >
                     <DataTable
+                        ajaxUrl={window.location.pathname}
+                        defaultPageLength={25}
                         columns={[
                             { label: 'Name', key: 'name' },
                             {
                                 label: 'Class',
                                 key: 'school_class',
+                                orderable: false,
                                 render: (exam: ExamRow) =>
                                     exam.school_class?.name ?? '-',
                             },
                             {
                                 label: 'Subject',
                                 key: 'subject',
+                                orderable: false,
                                 render: (exam: ExamRow) =>
                                     exam.subject?.name ?? '-',
                             },

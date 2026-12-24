@@ -9,6 +9,7 @@ use App\Models\Tenant\User;
 use App\Support\SchoolClassCatalog;
 use App\Support\StudentSpreadsheetImporter;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -23,6 +24,7 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use RuntimeException;
+use Yajra\DataTables\Facades\DataTables;
 
 class StudentController extends Controller
 {
@@ -33,7 +35,7 @@ class StudentController extends Controller
     ) {
     }
 
-    public function index(Request $request): Response
+    public function index(Request $request): Response|JsonResponse
     {
         $canManage = $this->canManageStudents($request);
         $search = $this->cleanString($request->string('search')->toString());
@@ -43,7 +45,7 @@ class StudentController extends Controller
         $direction = $this->normalizeSortDirection($request->string('direction')->toString());
         $hasActiveFilters = $search !== null || $className !== null || $section !== null;
 
-        $students = Student::query()
+        $baseQuery = Student::query()
             ->with('schoolClass:id,name,section')
             ->leftJoin('classes', 'students.class_id', '=', 'classes.id')
             ->select('students.*')
@@ -62,7 +64,51 @@ class StudentController extends Controller
                         ->orWhere('student_nic_code', 'like', "%{$search}%")
                         ->orWhere('apaar_id', 'like', "%{$search}%");
                 });
-            })
+            });
+
+        if ($request->has('draw')) {
+            $rowIndex = (int) $request->integer('start', 0);
+
+            return DataTables::eloquent($baseQuery)
+                ->filterColumn('name', function (Builder $query, string $keyword): void {
+                    $query->whereRaw(
+                        "CONCAT(COALESCE(students.first_name, ''), ' ', COALESCE(students.last_name, '')) LIKE ?",
+                        ["%{$keyword}%"],
+                    );
+                })
+                ->orderColumn('name', function (Builder $query, string $order): void {
+                    $query->orderBy('students.first_name', $order)->orderBy('students.last_name', $order);
+                })
+                ->filterColumn('class_name', function (Builder $query, string $keyword): void {
+                    $query->where(function (Builder $sub) use ($keyword): void {
+                        $sub->where('classes.name', 'like', "%{$keyword}%")
+                            ->orWhere('classes.section', 'like', "%{$keyword}%");
+                    });
+                })
+                ->orderColumn('class_name', function (Builder $query, string $order): void {
+                    $query->orderBy('classes.name', $order)->orderBy('classes.section', $order);
+                })
+                ->filterColumn('is_active', function (Builder $query, string $keyword): void {
+                    $normalized = strtolower(trim($keyword));
+
+                    if ($normalized === 'active') {
+                        $query->where('students.is_active', true);
+                    } elseif ($normalized === 'inactive') {
+                        $query->where('students.is_active', false);
+                    }
+                })
+                ->setTransformer(function (Student $student) use (&$rowIndex): array {
+                    $rowIndex += 1;
+
+                    return [
+                        ...$this->studentPayload($student),
+                        'serial_number' => $rowIndex,
+                    ];
+                })
+                ->toJson();
+        }
+
+        $students = (clone $baseQuery)
             ->tap(fn (Builder $query) => $this->applyStudentOrdering($query, $sort, $direction))
             ->paginate(100)
             ->withQueryString()

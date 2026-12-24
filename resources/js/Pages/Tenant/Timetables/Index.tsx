@@ -1,5 +1,12 @@
 import { Link, router } from '@inertiajs/react';
-import { CalendarRange, Download, Edit3, Eye, Plus, Trash2 } from 'lucide-react';
+import {
+    CalendarRange,
+    Download,
+    Edit3,
+    Eye,
+    Plus,
+    Trash2,
+} from 'lucide-react';
 import React from 'react';
 import { DashboardSection, MetricCard } from '@/Components/DashboardPrimitives';
 import DataTable from '@/Components/DataTable';
@@ -96,6 +103,8 @@ export default function TimetableIndex({
                 subtitle={`${timetables.total} timetable${timetables.total === 1 ? '' : 's'} available for this school.`}
             >
                 <DataTable
+                    ajaxUrl={window.location.pathname}
+                    defaultPageLength={25}
                     columns={[
                         { label: 'Title', key: 'title' },
                         { label: 'Session', key: 'academic_session' },
@@ -108,14 +117,22 @@ export default function TimetableIndex({
                         {
                             label: 'Structure',
                             key: 'days_count',
+                            orderable: false,
+                            searchable: false,
                             render: (row: TimetableRow) =>
                                 `${row.days_count} days / ${row.periods_count} periods`,
                         },
-                        { label: 'Entries', key: 'entries_count' },
+                        {
+                            label: 'Entries',
+                            key: 'entries_count',
+                            searchable: false,
+                        },
                         { label: 'Updated', key: 'updated_at' },
                         {
                             label: 'Actions',
                             key: 'show_url',
+                            orderable: false,
+                            searchable: false,
                             render: (row: TimetableRow) => (
                                 <div className="flex flex-wrap gap-2">
                                     <Link
@@ -138,8 +155,14 @@ export default function TimetableIndex({
                                         <button
                                             type="button"
                                             onClick={() => {
-                                                if (window.confirm('Delete this timetable and all its entries?')) {
-                                                    router.delete(row.delete_url!);
+                                                if (
+                                                    window.confirm(
+                                                        'Delete this timetable and all its entries?',
+                                                    )
+                                                ) {
+                                                    router.delete(
+                                                        row.delete_url!,
+                                                    );
                                                 }
                                             }}
                                             className="inline-flex items-center rounded-[12px] border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700"

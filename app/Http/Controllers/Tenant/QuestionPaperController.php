@@ -11,6 +11,7 @@ use App\Models\Tenant\SchoolClass;
 use App\Models\Tenant\Subject;
 use App\Support\MpdfHtmlWriter;
 use App\Support\SchoolClassCatalog;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Http\Request;
@@ -22,34 +23,50 @@ use Inertia\Response;
 use Mpdf\Config\ConfigVariables;
 use Mpdf\Config\FontVariables;
 use Mpdf\Mpdf;
+use Yajra\DataTables\Facades\DataTables;
 
 class QuestionPaperController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|JsonResponse
     {
         $canManage = $this->canManage($request);
-
-        $papers = QuestionPaper::query()
+        $baseQuery = QuestionPaper::query()
             ->with(['schoolClass:id,name,name_en,section,section_en', 'subject:id,name,name_en'])
             ->withCount('sections')
-            ->withSum('sections as questions_count', 'question_count')
+            ->withSum('sections as questions_count', 'question_count');
+
+        $transformPaper = fn (QuestionPaper $paper): array => [
+            'id' => $paper->id,
+            'title' => $paper->title,
+            'exam_type' => $paper->exam_type,
+            'language_mode' => $paper->language_mode,
+            'status' => $paper->status,
+            'scheduled_on' => $paper->scheduled_on?->format('d M Y'),
+            'max_marks' => $paper->max_marks,
+            'duration_minutes' => $paper->duration_minutes,
+            'class_name' => $paper->schoolClass?->name_en ?? $paper->schoolClass?->name,
+            'subject_name' => $paper->subject?->name_en ?? $paper->subject?->name,
+            'sections_count' => $paper->sections_count,
+            'questions_count' => (int) ($paper->questions_count ?? 0),
+            'show_url' => route('tenant.question-papers.show', $paper),
+        ];
+
+        if ($request->has('draw')) {
+            return DataTables::eloquent($baseQuery)
+                ->filterColumn('class_name', function ($q, string $keyword): void {
+                    $q->whereHas('schoolClass', fn ($c) => $c->where('name', 'like', "%{$keyword}%"));
+                })
+                ->filterColumn('subject_name', function ($q, string $keyword): void {
+                    $q->whereHas('subject', fn ($s) => $s->where('name', 'like', "%{$keyword}%"));
+                })
+                ->setTransformer($transformPaper)
+                ->toJson();
+        }
+
+        $papers = (clone $baseQuery)
             ->latest('created_at')
             ->paginate(12)
-            ->through(fn (QuestionPaper $paper) => [
-                'id' => $paper->id,
-                'title' => $paper->title,
-                'exam_type' => $paper->exam_type,
-                'language_mode' => $paper->language_mode,
-                'status' => $paper->status,
-                'scheduled_on' => $paper->scheduled_on?->format('d M Y'),
-                'max_marks' => $paper->max_marks,
-                'duration_minutes' => $paper->duration_minutes,
-                'class_name' => $paper->schoolClass?->name_en ?? $paper->schoolClass?->name,
-                'subject_name' => $paper->subject?->name_en ?? $paper->subject?->name,
-                'sections_count' => $paper->sections_count,
-                'questions_count' => (int) ($paper->questions_count ?? 0),
-                'show_url' => route('tenant.question-papers.show', $paper),
-            ]);
+            ->through($transformPaper);
 
         return Inertia::render('Tenant/QuestionPapers/Index', [
             'papers' => $papers,

@@ -8,6 +8,7 @@ use App\Models\Tenant\FinalExamSeatingArrangement;
 use App\Support\FinalExamSeatingArrangementGenerator;
 use App\Support\TenantFeatureAccess;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -15,11 +16,25 @@ use Illuminate\Support\Facades\Redirect;
 use Illuminate\Validation\Validator;
 use Inertia\Inertia;
 use Inertia\Response;
+use Yajra\DataTables\Facades\DataTables;
 
 class ExamController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response|JsonResponse
     {
+        if ($request->has('draw')) {
+            $query = Exam::query()->with(['schoolClass', 'subject']);
+
+            return DataTables::eloquent($query)
+                ->filterColumn('school_class', function ($q, string $keyword): void {
+                    $q->whereHas('schoolClass', fn ($c) => $c->where('name', 'like', "%{$keyword}%"));
+                })
+                ->filterColumn('subject', function ($q, string $keyword): void {
+                    $q->whereHas('subject', fn ($s) => $s->where('name', 'like', "%{$keyword}%"));
+                })
+                ->toJson();
+        }
+
         $allExams = Exam::with(['schoolClass', 'subject'])
             ->orderBy('date')
             ->orderBy('class_id')

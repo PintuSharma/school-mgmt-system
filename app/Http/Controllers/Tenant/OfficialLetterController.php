@@ -7,6 +7,7 @@ use App\Models\Central\Tenant as CentralTenant;
 use App\Models\Tenant\OfficialLetter;
 use App\Models\Tenant\OfficialLetterTemplate;
 use App\Support\MpdfHtmlWriter;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -17,32 +18,44 @@ use Inertia\Response;
 use Mpdf\Config\ConfigVariables;
 use Mpdf\Config\FontVariables;
 use Mpdf\Mpdf;
+use Yajra\DataTables\Facades\DataTables;
 
 class OfficialLetterController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|JsonResponse
     {
         $canManage = $this->canManage($request);
+        $baseQuery = OfficialLetter::query()->with('template:id,name');
 
-        $letters = OfficialLetter::query()
-            ->with('template:id,name')
+        $transformLetter = fn (OfficialLetter $letter): array => [
+            'id' => $letter->id,
+            'title' => $letter->title,
+            'language_mode' => $letter->language_mode,
+            'status' => $letter->status,
+            'reference_no' => $letter->reference_no,
+            'issued_on' => $letter->issued_on?->format('d M Y'),
+            'subject' => $letter->subject,
+            'template_name' => $letter->template?->name,
+            'show_url' => route('tenant.official-letters.show', $letter),
+            'edit_url' => $canManage ? route('tenant.official-letters.edit', $letter) : null,
+            'delete_url' => $canManage ? route('tenant.official-letters.destroy', $letter) : null,
+            'pdf_url' => route('tenant.official-letters.pdf', $letter),
+        ];
+
+        if ($request->has('draw')) {
+            return DataTables::eloquent($baseQuery)
+                ->filterColumn('template_name', function ($q, string $keyword): void {
+                    $q->whereHas('template', fn ($t) => $t->where('name', 'like', "%{$keyword}%"));
+                })
+                ->setTransformer($transformLetter)
+                ->toJson();
+        }
+
+        $letters = (clone $baseQuery)
             ->latest('issued_on')
             ->latest('created_at')
             ->paginate(10)
-            ->through(fn (OfficialLetter $letter) => [
-                'id' => $letter->id,
-                'title' => $letter->title,
-                'language_mode' => $letter->language_mode,
-                'status' => $letter->status,
-                'reference_no' => $letter->reference_no,
-                'issued_on' => $letter->issued_on?->format('d M Y'),
-                'subject' => $letter->subject,
-                'template_name' => $letter->template?->name,
-                'show_url' => route('tenant.official-letters.show', $letter),
-                'edit_url' => $canManage ? route('tenant.official-letters.edit', $letter) : null,
-                'delete_url' => $canManage ? route('tenant.official-letters.destroy', $letter) : null,
-                'pdf_url' => route('tenant.official-letters.pdf', $letter),
-            ]);
+            ->through($transformLetter);
 
         $templates = OfficialLetterTemplate::query()
             ->latest('updated_at')

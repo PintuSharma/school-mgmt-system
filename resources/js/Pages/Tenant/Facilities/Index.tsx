@@ -206,7 +206,12 @@ export default function FacilitiesIndex({
                     </div>
                 ) : null}
 
-                <DataTable columns={columns} rows={facilities} />
+                <DataTable
+                    ajaxUrl={window.location.pathname}
+                    defaultPageLength={25}
+                    columns={columns}
+                    rows={facilities}
+                />
             </DashboardSection>
         </div>
     );

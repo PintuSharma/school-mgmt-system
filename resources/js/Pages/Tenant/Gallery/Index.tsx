@@ -219,9 +219,9 @@ export default function GalleryIndex({
                                     No gallery events added yet
                                 </div>
                                 <p className="mt-1 text-sm text-[var(--dashboard-muted)]">
-                                    Upload the first school event to show
-                                    campus photos, videos, and recent
-                                    activities on the website.
+                                    Upload the first school event to show campus
+                                    photos, videos, and recent activities on the
+                                    website.
                                 </p>
                             </div>
                             <Link
@@ -235,7 +235,12 @@ export default function GalleryIndex({
                     </div>
                 ) : null}
 
-                <DataTable columns={columns} rows={events} />
+                <DataTable
+                    ajaxUrl={window.location.pathname}
+                    defaultPageLength={25}
+                    columns={columns}
+                    rows={events}
+                />
             </DashboardSection>
 
             {events.length > 0 && (

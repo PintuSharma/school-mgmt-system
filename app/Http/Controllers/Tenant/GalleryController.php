@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tenant;
 use App\Http\Controllers\Controller;
 use App\Models\Tenant\GalleryEvent;
 use App\Models\Tenant\GalleryEventMedia;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -14,20 +15,28 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use Yajra\DataTables\Facades\DataTables;
 
 class GalleryController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|JsonResponse
     {
         $canManage = $request->user('tenant')?->can('tenant.gallery.manage') ?? false;
-
-        $events = GalleryEvent::query()
+        $baseQuery = GalleryEvent::query()
             ->with('media')
             ->withCount([
                 'media',
                 'likes',
                 'comments as comments_count' => fn ($query) => $query->approved(),
-            ])
+            ]);
+
+        if ($request->has('draw')) {
+            return DataTables::eloquent($baseQuery)
+                ->setTransformer(fn (GalleryEvent $event): array => $this->eventPayload($event))
+                ->toJson();
+        }
+
+        $events = (clone $baseQuery)
             ->orderByDesc('event_date')
             ->orderByDesc('is_featured')
             ->orderBy('sort_order')

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tenant;
 use App\Http\Controllers\Controller;
 use App\Models\Tenant\Facility;
 use App\Models\Tenant\FacilityImage;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,15 +15,22 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use Yajra\DataTables\Facades\DataTables;
 
 class FacilityController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|JsonResponse
     {
         $canManage = $request->user('tenant')?->can('tenant.facilities.manage') ?? false;
+        $baseQuery = Facility::query()->with('images');
 
-        $facilities = Facility::query()
-            ->with('images')
+        if ($request->has('draw')) {
+            return DataTables::eloquent($baseQuery)
+                ->setTransformer(fn (Facility $facility): array => $this->facilityPayload($facility))
+                ->toJson();
+        }
+
+        $facilities = (clone $baseQuery)
             ->orderBy('sort_order')
             ->orderBy('title')
             ->get()

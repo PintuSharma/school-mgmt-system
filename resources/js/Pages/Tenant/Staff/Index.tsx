@@ -1,8 +1,3 @@
-import DataTable from '@/Components/DataTable';
-import { DashboardSection, MetricCard } from '@/Components/DashboardPrimitives';
-import Select2MultiSelect from '@/Components/Select2MultiSelect';
-import TenantLayout from '@/Layouts/TenantLayout';
-import InputError from '@/components/input-error';
 import { Link, router, useForm } from '@inertiajs/react';
 import {
     CalendarClock,
@@ -17,7 +12,19 @@ import {
 import React from 'react';
 import Cropper from 'react-easy-crop';
 import type { Area } from 'react-easy-crop';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { DashboardSection, MetricCard } from '@/Components/DashboardPrimitives';
+import DataTable from '@/Components/DataTable';
+import InputError from '@/components/input-error';
+import Select2MultiSelect from '@/Components/Select2MultiSelect';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import TenantLayout from '@/Layouts/TenantLayout';
 
 type StaffMember = {
     id: number;
@@ -84,10 +91,30 @@ async function cropImage(source: string, area: Area): Promise<File> {
     canvas.width = Math.round(area.width);
     canvas.height = Math.round(area.height);
     const context = canvas.getContext('2d');
-    if (!context) throw new Error('Canvas is not supported.');
-    context.drawImage(image, area.x, area.y, area.width, area.height, 0, 0, area.width, area.height);
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
-    if (!blob) throw new Error('Unable to crop image.');
+
+    if (!context) {
+throw new Error('Canvas is not supported.');
+}
+
+    context.drawImage(
+        image,
+        area.x,
+        area.y,
+        area.width,
+        area.height,
+        0,
+        0,
+        area.width,
+        area.height,
+    );
+    const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, 'image/jpeg', 0.92),
+    );
+
+    if (!blob) {
+throw new Error('Unable to crop image.');
+}
+
     return new File([blob], 'staff-photo.jpg', { type: 'image/jpeg' });
 }
 
@@ -103,15 +130,22 @@ export default function StaffIndex({
         staff_file: null,
     });
     const [cropSource, setCropSource] = React.useState<string | null>(null);
-    const [cropMember, setCropMember] = React.useState<StaffMember | null>(null);
+    const [cropMember, setCropMember] = React.useState<StaffMember | null>(
+        null,
+    );
     const [crop, setCrop] = React.useState({ x: 0, y: 0 });
     const [zoom, setZoom] = React.useState(1);
     const [cropArea, setCropArea] = React.useState<Area | null>(null);
     const [savingPhoto, setSavingPhoto] = React.useState(false);
 
     const closeCropper = () => {
-        if (cropSource) URL.revokeObjectURL(cropSource);
-        setCropSource(null); setCropMember(null); setCropArea(null);
+        if (cropSource) {
+URL.revokeObjectURL(cropSource);
+}
+
+        setCropSource(null);
+        setCropMember(null);
+        setCropArea(null);
     };
 
     return (
@@ -215,13 +249,19 @@ export default function StaffIndex({
             >
                 <div className="space-y-4">
                     <DataTable
+                        ajaxUrl={window.location.pathname}
+                        defaultPageLength={25}
                         columns={[
                             {
                                 label: 'Staff',
                                 key: 'name',
+                                name: 'staff.name',
                                 render: (member: StaffMember) => (
                                     <div className="flex items-center gap-3">
-                                        <label className="group relative flex h-12 w-12 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-[var(--dashboard-chip)] text-xs font-semibold text-[var(--dashboard-heading)]" title="Upload staff photo">
+                                        <label
+                                            className="group relative flex h-12 w-12 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-[var(--dashboard-chip)] text-xs font-semibold text-[var(--dashboard-heading)]"
+                                            title="Upload staff photo"
+                                        >
                                             {member.photo_url ? (
                                                 <img
                                                     src={member.photo_url}
@@ -239,11 +279,21 @@ export default function StaffIndex({
                                                 accept="image/jpeg,image/png,image/webp"
                                                 className="hidden"
                                                 onChange={(event) => {
-                                                    const file = event.target.files?.[0];
-                                                    if (!file) return;
+                                                    const file =
+                                                        event.target.files?.[0];
+
+                                                    if (!file) {
+return;
+}
+
                                                     setCropMember(member);
-                                                    setCropSource(URL.createObjectURL(file));
-                                                    setCrop({ x: 0, y: 0 }); setZoom(1);
+                                                    setCropSource(
+                                                        URL.createObjectURL(
+                                                            file,
+                                                        ),
+                                                    );
+                                                    setCrop({ x: 0, y: 0 });
+                                                    setZoom(1);
                                                     event.target.value = '';
                                                 }}
                                             />
@@ -263,26 +313,48 @@ export default function StaffIndex({
                             {
                                 label: 'Post',
                                 key: 'post',
+                                name: 'staff.post',
+                                filterType: 'select',
+                                filterOptions: posts,
                                 render: (member: StaffMember) => (
                                     <select
                                         className={inputClassName}
                                         value={member.post ?? ''}
-                                        onChange={(event) => router.patch(
-                                            member.update_post_url,
-                                            { post: event.target.value },
-                                            { preserveScroll: true, preserveState: true },
-                                        )}
+                                        onChange={(event) =>
+                                            router.patch(
+                                                member.update_post_url,
+                                                { post: event.target.value },
+                                                {
+                                                    preserveScroll: true,
+                                                    preserveState: true,
+                                                },
+                                            )
+                                        }
                                     >
                                         <option value="">Select post</option>
-                                        {posts.map((post) => <option key={post} value={post}>{post}</option>)}
+                                        {posts.map((post) => (
+                                            <option key={post} value={post}>
+                                                {post}
+                                            </option>
+                                        ))}
                                     </select>
                                 ),
                             },
-                            { label: 'Subject', key: 'subject' },
-                            { label: 'Mobile', key: 'mobile_no' },
+                            {
+                                label: 'Subject',
+                                key: 'subject',
+                                name: 'staff.subject',
+                            },
+                            {
+                                label: 'Mobile',
+                                key: 'mobile_no',
+                                name: 'staff.mobile_no',
+                            },
                             {
                                 label: 'Class Teacher',
                                 key: 'class_teacher_labels',
+                                orderable: false,
+                                searchable: false,
                                 render: (member: StaffMember) => (
                                     <ClassTeacherAssignmentForm
                                         member={member}
@@ -293,6 +365,8 @@ export default function StaffIndex({
                             {
                                 label: 'Login',
                                 key: 'has_login',
+                                filterType: 'select',
+                                filterOptions: ['Linked', 'No login'],
                                 render: (member: StaffMember) =>
                                     member.has_login
                                         ? (member.login_email ?? 'Linked')
@@ -301,12 +375,15 @@ export default function StaffIndex({
                             {
                                 label: 'Joined',
                                 key: 'date_of_joining',
+                                name: 'staff.date_of_joining',
                                 render: (member: StaffMember) =>
                                     member.date_of_joining ?? 'NA',
                             },
                             {
                                 label: 'Actions',
                                 key: 'edit_url',
+                                orderable: false,
+                                searchable: false,
                                 render: (member: StaffMember) => (
                                     <div className="flex gap-2">
                                         <Link
@@ -383,16 +460,85 @@ export default function StaffIndex({
                 </div>
             </DashboardSection>
 
-            <Dialog open={Boolean(cropSource)} onOpenChange={(open) => !open && closeCropper()}>
+            <Dialog
+                open={Boolean(cropSource)}
+                onOpenChange={(open) => !open && closeCropper()}
+            >
                 <DialogContent className="max-w-lg">
-                    <DialogHeader><DialogTitle>Edit and crop profile photo</DialogTitle><DialogDescription>Drag the image and adjust zoom before saving.</DialogDescription></DialogHeader>
+                    <DialogHeader>
+                        <DialogTitle>Edit and crop profile photo</DialogTitle>
+                        <DialogDescription>
+                            Drag the image and adjust zoom before saving.
+                        </DialogDescription>
+                    </DialogHeader>
                     <div className="relative h-80 overflow-hidden rounded-xl bg-black">
-                        {cropSource ? <Cropper image={cropSource} crop={crop} zoom={zoom} aspect={4 / 5} cropShape="rect" onCropChange={setCrop} onZoomChange={setZoom} onCropComplete={(_, area) => setCropArea(area)} /> : null}
+                        {cropSource ? (
+                            <Cropper
+                                image={cropSource}
+                                crop={crop}
+                                zoom={zoom}
+                                aspect={4 / 5}
+                                cropShape="rect"
+                                onCropChange={setCrop}
+                                onZoomChange={setZoom}
+                                onCropComplete={(_, area) => setCropArea(area)}
+                            />
+                        ) : null}
                     </div>
-                    <input type="range" min={1} max={3} step={0.1} value={zoom} onChange={(event) => setZoom(Number(event.target.value))} className="w-full" />
+                    <input
+                        type="range"
+                        min={1}
+                        max={3}
+                        step={0.1}
+                        value={zoom}
+                        onChange={(event) =>
+                            setZoom(Number(event.target.value))
+                        }
+                        className="w-full"
+                    />
                     <DialogFooter>
-                        <button type="button" className="rounded-[12px] border px-4 py-2 text-sm" onClick={closeCropper}>Cancel</button>
-                        <button type="button" className="rounded-[12px] bg-[var(--dashboard-button)] px-4 py-2 text-sm font-semibold text-[var(--dashboard-button-foreground)] disabled:opacity-60" disabled={savingPhoto || !cropArea} onClick={async () => { if (!cropSource || !cropArea || !cropMember) return; setSavingPhoto(true); try { const file = await cropImage(cropSource, cropArea); router.post(cropMember.photo_update_url, { photo: file }, { forceFormData: true, preserveScroll: true, onFinish: () => { setSavingPhoto(false); closeCropper(); } }); } catch { setSavingPhoto(false); } }}>{savingPhoto ? 'Saving...' : 'Save photo'}</button>
+                        <button
+                            type="button"
+                            className="rounded-[12px] border px-4 py-2 text-sm"
+                            onClick={closeCropper}
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="button"
+                            className="rounded-[12px] bg-[var(--dashboard-button)] px-4 py-2 text-sm font-semibold text-[var(--dashboard-button-foreground)] disabled:opacity-60"
+                            disabled={savingPhoto || !cropArea}
+                            onClick={async () => {
+                                if (!cropSource || !cropArea || !cropMember) {
+return;
+}
+
+                                setSavingPhoto(true);
+
+                                try {
+                                    const file = await cropImage(
+                                        cropSource,
+                                        cropArea,
+                                    );
+                                    router.post(
+                                        cropMember.photo_update_url,
+                                        { photo: file },
+                                        {
+                                            forceFormData: true,
+                                            preserveScroll: true,
+                                            onFinish: () => {
+                                                setSavingPhoto(false);
+                                                closeCropper();
+                                            },
+                                        },
+                                    );
+                                } catch {
+                                    setSavingPhoto(false);
+                                }
+                            }}
+                        >
+                            {savingPhoto ? 'Saving...' : 'Save photo'}
+                        </button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>

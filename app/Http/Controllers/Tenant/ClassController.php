@@ -5,41 +5,62 @@ namespace App\Http\Controllers\Tenant;
 use App\Http\Controllers\Controller;
 use App\Models\Tenant\SchoolClass;
 use App\Support\SchoolClassCatalog;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use Yajra\DataTables\Facades\DataTables;
 
 class ClassController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|JsonResponse
     {
         $canManage = $this->canManageClasses($request);
-        $classes = SchoolClass::withCount('students')
+        $baseQuery = SchoolClass::withCount('students');
+
+        $transformClass = fn (SchoolClass $class): array => [
+            'id' => $class->id,
+            'name' => $class->name_en ?? $class->name,
+            'name_en' => $class->name_en ?? $class->name,
+            'name_hi' => $class->name_hi,
+            'section' => $class->section_en ?? $class->section,
+            'section_en' => $class->section_en ?? $class->section,
+            'section_hi' => $class->section_hi,
+            'grade' => $class->grade_en ?? $class->grade,
+            'grade_en' => $class->grade_en ?? $class->grade,
+            'grade_hi' => $class->grade_hi,
+            'students_count' => $class->students_count,
+            'merge_group_id' => $class->merge_group_id,
+            'unmerge_url' => $canManage && $class->merge_group_id ? route('tenant.classes.unmerge', $class) : null,
+            'destroy_url' => $canManage ? route('tenant.classes.destroy', $class) : null,
+        ];
+
+        if ($request->has('draw')) {
+            return DataTables::eloquent($baseQuery)
+                ->filterColumn('merge_group_id', function ($q, string $keyword): void {
+                    $normalized = strtolower(trim($keyword));
+
+                    if ($normalized === 'merged') {
+                        $q->whereNotNull('merge_group_id');
+                    } elseif ($normalized === 'separate') {
+                        $q->whereNull('merge_group_id');
+                    }
+                })
+                ->setTransformer($transformClass)
+                ->toJson();
+        }
+
+        $classes = (clone $baseQuery)
             ->orderByRaw(SchoolClassCatalog::numericOrderCase())
             ->orderByRaw(SchoolClassCatalog::displayOrderColumn())
             ->orderByRaw(SchoolClassCatalog::sectionOrderColumn())
             ->paginate(12);
 
         return Inertia::render('Tenant/Classes/Index', [
-            'classes' => $classes->through(fn (SchoolClass $class) => [
-                'id' => $class->id,
-                'name' => $class->name_en ?? $class->name,
-                'name_en' => $class->name_en ?? $class->name,
-                'name_hi' => $class->name_hi,
-                'section' => $class->section_en ?? $class->section,
-                'section_en' => $class->section_en ?? $class->section,
-                'section_hi' => $class->section_hi,
-                'grade' => $class->grade_en ?? $class->grade,
-                'grade_en' => $class->grade_en ?? $class->grade,
-                'grade_hi' => $class->grade_hi,
-                'students_count' => $class->students_count,
-                'merge_group_id' => $class->merge_group_id,
-                'unmerge_url' => $canManage && $class->merge_group_id ? route('tenant.classes.unmerge', $class) : null,
-                'destroy_url' => $canManage ? route('tenant.classes.destroy', $class) : null,
-            ]),
+            'classes' => $classes->through($transformClass),
             'can_manage' => $canManage,
             'routes' => [
                 'create' => $canManage ? route('tenant.classes.create') : null,

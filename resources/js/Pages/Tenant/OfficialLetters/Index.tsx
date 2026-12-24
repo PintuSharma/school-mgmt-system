@@ -1,12 +1,20 @@
-import FormCard from '@/Components/FormCard';
-import SectionLanguageFields from '@/Components/OfficialLetters/SectionLanguageFields';
-import DataTable from '@/Components/DataTable';
-import { DashboardSection, MetricCard } from '@/Components/DashboardPrimitives';
-import TenantLayout from '@/Layouts/TenantLayout';
-import InputError from '@/components/input-error';
 import { Link, router, useForm } from '@inertiajs/react';
-import { BookCopy, Download, Eye, FilePenLine, Pencil, Plus, Trash2 } from 'lucide-react';
+import {
+    BookCopy,
+    Download,
+    Eye,
+    FilePenLine,
+    Pencil,
+    Plus,
+    Trash2,
+} from 'lucide-react';
 import React from 'react';
+import { DashboardSection, MetricCard } from '@/Components/DashboardPrimitives';
+import DataTable from '@/Components/DataTable';
+import FormCard from '@/Components/FormCard';
+import InputError from '@/components/input-error';
+import SectionLanguageFields from '@/Components/OfficialLetters/SectionLanguageFields';
+import TenantLayout from '@/Layouts/TenantLayout';
 
 type LetterRow = {
     id: number;
@@ -57,7 +65,9 @@ const inputClassName =
     'block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-violet-400 dark:bg-white/5';
 
 function labelize(value: string) {
-    return value.replaceAll('-', ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+    return value
+        .replaceAll('-', ' ')
+        .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
 function blankTemplate() {
@@ -141,8 +151,9 @@ export default function OfficialLettersIndex({
                     <MetricCard
                         label="Published"
                         value={
-                            letters.data.filter((letter) => letter.status === 'published')
-                                .length
+                            letters.data.filter(
+                                (letter) => letter.status === 'published',
+                            ).length
                         }
                         helper="Published letters in the current page of results."
                         accent="bg-gradient-to-br from-amber-500 to-orange-500"
@@ -156,6 +167,8 @@ export default function OfficialLettersIndex({
                 subtitle={`${letters.total} official letter${letters.total === 1 ? '' : 's'} currently saved for this school.`}
             >
                 <DataTable
+                    ajaxUrl={window.location.pathname}
+                    defaultPageLength={25}
                     columns={[
                         { label: 'Title', key: 'title' },
                         {
@@ -173,17 +186,21 @@ export default function OfficialLettersIndex({
                         {
                             label: 'Template',
                             key: 'template_name',
+                            orderable: false,
                             render: (letter: LetterRow) =>
                                 letter.template_name || 'Custom',
                         },
                         {
                             label: 'Issued',
                             key: 'issued_on',
-                            render: (letter: LetterRow) => letter.issued_on || 'Draft',
+                            render: (letter: LetterRow) =>
+                                letter.issued_on || 'Draft',
                         },
                         {
                             label: 'Actions',
                             key: 'show_url',
+                            orderable: false,
+                            searchable: false,
                             render: (letter: LetterRow) => (
                                 <div className="flex flex-wrap gap-2">
                                     <Link
@@ -225,7 +242,9 @@ export default function OfficialLettersIndex({
                                                         letter.delete_url;
 
                                                     if (deleteUrl) {
-                                                        router.delete(deleteUrl);
+                                                        router.delete(
+                                                            deleteUrl,
+                                                        );
                                                     }
                                                 }
                                             }}
@@ -265,7 +284,8 @@ export default function OfficialLettersIndex({
                                         templateForm.data.id &&
                                         currentTemplate?.edit_url
                                     ) {
-                                        const editUrl = currentTemplate.edit_url;
+                                        const editUrl =
+                                            currentTemplate.edit_url;
 
                                         templateForm.transform((data) => ({
                                             ...data,
@@ -275,7 +295,9 @@ export default function OfficialLettersIndex({
                                             preserveScroll: true,
                                             onSuccess: () =>
                                                 templateForm.reset(
-                                                    ...Object.keys(blankTemplate()),
+                                                    ...Object.keys(
+                                                        blankTemplate(),
+                                                    ),
                                                 ),
                                         });
 
@@ -324,7 +346,9 @@ export default function OfficialLettersIndex({
                                         </label>
                                         <select
                                             className={inputClassName}
-                                            value={templateForm.data.language_mode}
+                                            value={
+                                                templateForm.data.language_mode
+                                            }
                                             onChange={(event) =>
                                                 templateForm.setData(
                                                     'language_mode',
@@ -343,7 +367,8 @@ export default function OfficialLettersIndex({
                                         <InputError
                                             className="mt-2"
                                             message={
-                                                templateForm.errors.language_mode
+                                                templateForm.errors
+                                                    .language_mode
                                             }
                                         />
                                     </div>
@@ -382,16 +407,24 @@ export default function OfficialLettersIndex({
                                     krutiValue={
                                         templateForm.data.content_hi_kruti
                                     }
-                                    englishError={templateForm.errors.content_en}
+                                    englishError={
+                                        templateForm.errors.content_en
+                                    }
                                     hindiError={templateForm.errors.content_hi}
                                     krutiError={
                                         templateForm.errors.content_hi_kruti
                                     }
                                     onEnglishChange={(value) =>
-                                        templateForm.setData('content_en', value)
+                                        templateForm.setData(
+                                            'content_en',
+                                            value,
+                                        )
                                     }
                                     onHindiChange={(value) =>
-                                        templateForm.setData('content_hi', value)
+                                        templateForm.setData(
+                                            'content_hi',
+                                            value,
+                                        )
                                     }
                                     onKrutiChange={(value) =>
                                         templateForm.setData(
@@ -442,7 +475,9 @@ export default function OfficialLettersIndex({
                                         type="button"
                                         className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-heading)]"
                                         onClick={() =>
-                                            templateForm.setData(blankTemplate())
+                                            templateForm.setData(
+                                                blankTemplate(),
+                                            )
                                         }
                                     >
                                         Reset
@@ -463,14 +498,18 @@ export default function OfficialLettersIndex({
                                                 {template.name}
                                             </div>
                                             <div className="mt-1 text-xs font-bold tracking-[0.18em] text-[var(--dashboard-muted)] uppercase">
-                                                {labelize(template.language_mode)}
+                                                {labelize(
+                                                    template.language_mode,
+                                                )}
                                             </div>
                                         </div>
                                         <div className="flex gap-2">
                                             <button
                                                 type="button"
                                                 className="inline-flex items-center rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)]"
-                                                onClick={() => startEdit(template)}
+                                                onClick={() =>
+                                                    startEdit(template)
+                                                }
                                             >
                                                 <Pencil className="mr-1 size-3.5" />
                                                 Edit

@@ -1,8 +1,8 @@
-import DataTable from '@/Components/DataTable';
-import TenantLayout from '@/Layouts/TenantLayout';
 import { Link, router } from '@inertiajs/react';
 import { Merge, Plus, Trash2, Unplug } from 'lucide-react';
 import React from 'react';
+import DataTable from '@/Components/DataTable';
+import TenantLayout from '@/Layouts/TenantLayout';
 
 type ClassRow = {
     id: number;
@@ -58,7 +58,9 @@ export default function ClassesIndex({
 
     const toggleSelected = (id: number) =>
         setSelectedIds((current) =>
-            current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
+            current.includes(id)
+                ? current.filter((item) => item !== id)
+                : [...current, id],
         );
 
     return (
@@ -81,12 +83,27 @@ export default function ClassesIndex({
                 </div>
                 {can_manage && routes.create ? (
                     <div className="flex flex-wrap gap-2">
-                        <button type="button" disabled={selectedIds.length < 2}
-                            onClick={() => router.post(routes.merge!, { class_ids: selectedIds }, { preserveScroll: true, onSuccess: () => setSelectedIds([]) })}
-                            className="inline-flex items-center justify-center rounded-[16px] bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-lg disabled:cursor-not-allowed disabled:opacity-50">
+                        <button
+                            type="button"
+                            disabled={selectedIds.length < 2}
+                            onClick={() =>
+                                router.post(
+                                    routes.merge!,
+                                    { class_ids: selectedIds },
+                                    {
+                                        preserveScroll: true,
+                                        onSuccess: () => setSelectedIds([]),
+                                    },
+                                )
+                            }
+                            className="inline-flex items-center justify-center rounded-[16px] bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
+                        >
                             <Merge className="mr-2 size-4" /> Merge selected
                         </button>
-                        <Link href={routes.create} className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-lg">
+                        <Link
+                            href={routes.create}
+                            className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-lg"
+                        >
                             <Plus className="mr-2 size-4" /> Create class
                         </Link>
                     </div>
@@ -94,34 +111,85 @@ export default function ClassesIndex({
             </div>
 
             <DataTable
+                ajaxUrl={window.location.pathname}
+                defaultPageLength={25}
                 columns={[
-                    ...(can_manage ? [{
-                        label: 'Select',
-                        key: 'id',
-                        render: (row: ClassRow) => <input type="checkbox" checked={selectedIds.includes(row.id)} onChange={() => toggleSelected(row.id)} aria-label="Select class for merging" />,
-                    }] : []),
-                    { label: 'Name', key: 'display_name' },
-                    { label: 'Section', key: 'display_section' },
-                    { label: 'Grade', key: 'display_grade' },
-                    { label: 'Students', key: 'students_count' },
+                    ...(can_manage
+                        ? [
+                              {
+                                  label: 'Select',
+                                  key: 'id',
+                                  orderable: false,
+                                  searchable: false,
+                                  render: (row: ClassRow) => (
+                                      <input
+                                          type="checkbox"
+                                          checked={selectedIds.includes(row.id)}
+                                          onChange={() =>
+                                              toggleSelected(row.id)
+                                          }
+                                          aria-label="Select class for merging"
+                                      />
+                                  ),
+                              },
+                          ]
+                        : []),
+                    { label: 'Name', key: 'display_name', name: 'name' },
+                    {
+                        label: 'Section',
+                        key: 'display_section',
+                        name: 'section',
+                    },
+                    { label: 'Grade', key: 'display_grade', name: 'grade' },
+                    {
+                        label: 'Students',
+                        key: 'students_count',
+                        searchable: false,
+                    },
                     {
                         label: 'Sitting',
                         key: 'merge_group_id',
-                        render: (row: ClassRow) => row.merge_group_id ? (
-                            <div className="flex items-center gap-2">
-                                <span className="rounded-full bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-700">Merged</span>
-                                {can_manage && row.unmerge_url ? <button type="button" onClick={() => router.post(row.unmerge_url!, {}, { preserveScroll: true })} className="text-xs font-semibold text-rose-600"><Unplug className="mr-1 inline size-3.5" />Unmerge</button> : null}
-                            </div>
-                        ) : 'Separate',
+                        filterType: 'select',
+                        filterOptions: ['Merged', 'Separate'],
+                        render: (row: ClassRow) =>
+                            row.merge_group_id ? (
+                                <div className="flex items-center gap-2">
+                                    <span className="rounded-full bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-700">
+                                        Merged
+                                    </span>
+                                    {can_manage && row.unmerge_url ? (
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                router.post(
+                                                    row.unmerge_url!,
+                                                    {},
+                                                    { preserveScroll: true },
+                                                )
+                                            }
+                                            className="text-xs font-semibold text-rose-600"
+                                        >
+                                            <Unplug className="mr-1 inline size-3.5" />
+                                            Unmerge
+                                        </button>
+                                    ) : null}
+                                </div>
+                            ) : (
+                                'Separate'
+                            ),
                     },
                     {
                         label: 'Action',
                         key: 'destroy_url',
-                        render: (row: ClassRow & {
-                            display_name: string;
-                            display_section: string | null;
-                            display_grade: string | null;
-                        }) => {
+                        orderable: false,
+                        searchable: false,
+                        render: (
+                            row: ClassRow & {
+                                display_name: string;
+                                display_section: string | null;
+                                display_grade: string | null;
+                            },
+                        ) => {
                             if (!can_manage || !row.destroy_url) {
                                 return 'NA';
                             }

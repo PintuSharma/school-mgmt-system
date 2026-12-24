@@ -1,7 +1,3 @@
-import DataTable from '@/Components/DataTable';
-import { DashboardSection } from '@/Components/DashboardPrimitives';
-import TenantLayout from '@/Layouts/TenantLayout';
-import InputError from '@/components/input-error';
 import { Link, useForm } from '@inertiajs/react';
 import {
     ExternalLink,
@@ -12,6 +8,10 @@ import {
     Trophy,
 } from 'lucide-react';
 import React from 'react';
+import { DashboardSection } from '@/Components/DashboardPrimitives';
+import DataTable from '@/Components/DataTable';
+import InputError from '@/components/input-error';
+import TenantLayout from '@/Layouts/TenantLayout';
 
 type RecordRow = {
     id: number;
@@ -158,6 +158,7 @@ export default function BoardResultsIndex({
                                 className="space-y-4"
                                 onSubmit={(event) => {
                                     event.preventDefault();
+
                                     if (fetch_url) {
                                         rangeForm.post(fetch_url, {
                                             preserveScroll: true,
@@ -388,9 +389,11 @@ export default function BoardResultsIndex({
             >
                 <div className="space-y-4">
                     <DataTable
+                        ajaxUrl={window.location.pathname}
+                        defaultPageLength={25}
                         columns={[
                             { label: 'Board', key: 'board' },
-                            { label: 'Year', key: 'year' },
+                            { label: 'Year', key: 'year', name: 'result_year' },
                             { label: 'Class', key: 'class_name' },
                             {
                                 label: 'School',

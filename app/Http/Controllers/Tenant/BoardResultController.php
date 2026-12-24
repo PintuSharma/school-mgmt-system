@@ -11,6 +11,7 @@ use App\Support\RbseLiveResultService;
 use App\Support\SchoolThemeCatalog;
 use App\Support\SchoolWebsiteData;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
@@ -27,6 +28,7 @@ use Mpdf\Mpdf;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Process\Process;
+use Yajra\DataTables\Facades\DataTables;
 
 class BoardResultController extends Controller
 {
@@ -36,11 +38,18 @@ class BoardResultController extends Controller
         protected SchoolWebsiteData $schoolWebsiteData,
     ) {}
 
-    public function index(Request $request): Response
+    public function index(Request $request): Response|JsonResponse
     {
         $canManage = $this->canManage($request);
+        $baseQuery = BoardResult::query();
 
-        $records = BoardResult::query()
+        if ($request->has('draw')) {
+            return DataTables::eloquent($baseQuery)
+                ->setTransformer(fn (BoardResult $result): array => $this->adminRecordPayload($result))
+                ->toJson();
+        }
+
+        $records = (clone $baseQuery)
             ->latest('updated_at')
             ->paginate(15)
             ->through(fn (BoardResult $result) => $this->adminRecordPayload($result));

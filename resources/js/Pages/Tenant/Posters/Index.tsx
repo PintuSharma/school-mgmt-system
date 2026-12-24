@@ -114,10 +114,13 @@ export default function PosterIndex({
                 subtitle={`${posters.total} poster${posters.total === 1 ? '' : 's'} created for this school.`}
             >
                 <DataTable
+                    ajaxUrl={window.location.pathname}
+                    defaultPageLength={25}
                     columns={[
                         {
                             label: 'Poster',
-                            key: 'background_image_url',
+                            key: 'title',
+                            name: 'title_en',
                             render: (poster: PosterRow) => (
                                 <Link
                                     href={poster.show_url}

@@ -9,6 +9,7 @@ use App\Models\Tenant\User;
 use App\Support\SchoolClassCatalog;
 use App\Support\StaffSpreadsheetImporter;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -22,6 +23,7 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use RuntimeException;
+use Yajra\DataTables\Facades\DataTables;
 
 class StaffController extends Controller
 {
@@ -45,10 +47,29 @@ class StaffController extends Controller
     ) {
     }
 
-    public function index(): Response
+    public function index(Request $request): Response|JsonResponse
     {
-        $staff = Staff::query()
-            ->with(['user:id,email', 'classTeacherClasses:id,name,name_en,section,section_en'])
+        $query = Staff::query()
+            ->with(['user:id,email', 'classTeacherClasses:id,name,name_en,section,section_en']);
+
+        if ($request->has('draw')) {
+            return DataTables::eloquent($query)
+                ->filterColumn('has_login', function ($q, string $keyword): void {
+                    $normalized = strtolower(trim($keyword));
+
+                    if ($normalized === 'linked' || $normalized === 'yes') {
+                        $q->whereNotNull('user_id');
+                    } elseif ($normalized === 'no login' || $normalized === 'no') {
+                        $q->whereNull('user_id');
+                    } else {
+                        $q->whereHas('user', fn ($u) => $u->where('email', 'like', "%{$keyword}%"));
+                    }
+                })
+                ->setTransformer(fn (Staff $member): array => $this->staffPayload($member))
+                ->toJson();
+        }
+
+        $staff = (clone $query)
             ->orderBy('name')
             ->paginate(12)
             ->through(fn (Staff $member) => $this->staffPayload($member));
