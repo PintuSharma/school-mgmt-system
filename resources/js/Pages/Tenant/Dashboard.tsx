@@ -155,15 +155,15 @@ export default function TenantDashboard({
 
     return (
         <div className="space-y-6">
-            {/* Editorial Top Header */}
-            <section className="dashboard-animate-in relative overflow-hidden rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-5 shadow-[var(--dashboard-shadow)] sm:p-6">
+            {/* Editorial 3D Top Header */}
+            <section className="dashboard-animate-in dashboard-3d-card relative overflow-hidden rounded-2xl p-5 sm:p-6">
                 <div className="pointer-events-none absolute -top-24 -right-20 h-60 w-60 rounded-full bg-[var(--dashboard-brand-soft)] blur-3xl" />
                 <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-center">
                     <div className="min-w-0">
                         <div className="inline-flex items-center gap-2 rounded-full border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-[var(--dashboard-muted)] uppercase">
                             <span className="size-1.5 rounded-full bg-emerald-500" />
                             <Sparkles className="size-3 text-[var(--dashboard-accent-start)]" />
-                            Live School Overview
+                            Live 3D School Overview
                         </div>
                         <h1 className="dashboard-display mt-3 text-2xl font-semibold tracking-tight text-[var(--dashboard-heading)] sm:text-3xl">
                             School Operations Command Center
@@ -176,27 +176,27 @@ export default function TenantDashboard({
                         <div className="mt-5 flex flex-wrap items-center gap-2.5">
                             <Link
                                 href="/attendance"
-                                className="brand-gradient-bg inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:opacity-95"
+                                className="brand-gradient-bg dashboard-3d-button inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold text-white"
                             >
                                 Mark Attendance
                                 <ArrowUpRight className="size-3.5" />
                             </Link>
                             <Link
                                 href="/students"
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/70 px-4 py-2.5 text-xs font-semibold text-[var(--dashboard-heading)] transition hover:bg-[var(--dashboard-chip)]"
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/70 px-4 py-2.5 text-xs font-semibold text-[var(--dashboard-heading)] shadow-2xs transition hover:bg-[var(--dashboard-chip)]"
                             >
                                 Students
                             </Link>
                             <Link
                                 href="/fees"
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/70 px-4 py-2.5 text-xs font-semibold text-[var(--dashboard-heading)] transition hover:bg-[var(--dashboard-chip)]"
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/70 px-4 py-2.5 text-xs font-semibold text-[var(--dashboard-heading)] shadow-2xs transition hover:bg-[var(--dashboard-chip)]"
                             >
                                 Fee Ledger
                             </Link>
                         </div>
                     </div>
 
-                    <div className="group relative hidden overflow-hidden rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] lg:block">
+                    <div className="group relative hidden overflow-hidden rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] shadow-xl lg:block">
                         <img
                             src="/images/dashboard/admin-campus-art.jpg"
                             alt="School command center visual"

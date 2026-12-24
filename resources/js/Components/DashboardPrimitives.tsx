@@ -33,7 +33,7 @@ export function DashboardSection({
     return (
         <section
             className={clsx(
-                'dashboard-animate-in relative overflow-hidden rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-5 shadow-[var(--dashboard-shadow)] transition-all duration-300 xl:p-6',
+                'dashboard-animate-in dashboard-3d-card relative overflow-hidden rounded-2xl p-5 xl:p-6',
                 className,
             )}
         >
@@ -113,7 +113,7 @@ export function MetricCard({
     const max = Math.max(...bars, 1);
 
     return (
-        <div className="dashboard-animate-in group relative overflow-hidden rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-5 shadow-[var(--dashboard-shadow)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--dashboard-accent-start)]/35">
+        <div className="dashboard-animate-in dashboard-3d-card group relative overflow-hidden rounded-2xl p-5 hover:-translate-y-1 hover:border-[var(--dashboard-accent-start)]/40">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[var(--dashboard-accent-start)] via-[var(--dashboard-accent-mid)] to-[var(--dashboard-accent-end)] opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
             <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0 flex-1">
@@ -129,7 +129,7 @@ export function MetricCard({
                 </div>
                 <div
                     className={clsx(
-                        'flex size-10 shrink-0 items-center justify-center rounded-xl text-white shadow-sm transition-transform duration-300 group-hover:scale-105',
+                        'dashboard-3d-icon flex size-11 shrink-0 items-center justify-center rounded-xl text-white transition-transform duration-300 group-hover:scale-105',
                         accent ?? 'brand-gradient-bg',
                     )}
                 >

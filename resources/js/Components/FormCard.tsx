@@ -12,18 +12,22 @@ export default function FormCard({
     children,
 }: FormCardProps) {
     return (
-        <div className="mb-4 overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.97),rgba(246,240,255,0.92))] shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(19,31,51,0.94))]">
-            <div className="border-b border-[var(--dashboard-line)]/80 px-5 py-4 sm:px-6">
-                <h5 className="mb-0 text-lg font-semibold text-[var(--dashboard-heading)]">
-                    {title}
-                </h5>
+        <div className="dashboard-animate-in dashboard-3d-card relative mb-6 overflow-hidden rounded-2xl">
+            <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[var(--dashboard-accent-start)]/45 to-transparent" />
+            <div className="border-b border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/35 px-5 py-4 sm:px-6 sm:py-5">
+                <div className="flex items-center gap-2.5">
+                    <span className="brand-gradient-bg dashboard-3d-icon inline-block size-2.5 rounded-full" />
+                    <h5 className="dashboard-display mb-0 text-base font-semibold tracking-tight text-[var(--dashboard-heading)] sm:text-lg">
+                        {title}
+                    </h5>
+                </div>
                 {description && (
-                    <p className="mt-2 mb-0 text-sm text-[var(--dashboard-muted)]">
+                    <p className="mt-1.5 mb-0 max-w-3xl text-xs leading-5 text-[var(--dashboard-muted)] sm:text-sm">
                         {description}
                     </p>
                 )}
             </div>
-            <div className="px-5 py-5 sm:px-6">{children}</div>
+            <div className="px-5 py-5 sm:px-6 sm:py-6">{children}</div>
         </div>
     );
 }
