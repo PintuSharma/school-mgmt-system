@@ -1,11 +1,15 @@
 @include('tenant.students.id-cards.templates._front-shared', [
     'card' => $card,
     'layoutMode' => 'landscape',
-    'headerBg' => '#d97706',
+    'layoutStyle' => 'dual-band',
+    'headerBg' => '#ea580c',
     'headerText' => '#ffffff',
-    'accent' => '#f59e0b',
+    'accent' => '#ea580c',
+    'subAccent' => '#fbbf24',
     'accentSoft' => '#fffbeb',
     'accentText' => '#b45309',
     'cardBg' => '#fffdf8',
     'photoBorder' => '#f59e0b',
+    'badgeBg' => '#fef3c7',
+    'badgeText' => '#92400e',
 ])
