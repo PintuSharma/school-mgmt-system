@@ -57,7 +57,7 @@ export default function DataTable<T extends Record<string, unknown>>({
                                 <th
                                     scope="col"
                                     key={String(column.key)}
-                                    className="px-5 py-3.5 text-left text-[11px] font-semibold tracking-[0.14em] text-[var(--dashboard-muted)] uppercase"
+                                    className="px-3.5 py-3 text-left text-[11px] font-semibold tracking-[0.12em] whitespace-nowrap text-[var(--dashboard-muted)] uppercase lg:px-4"
                                 >
                                     {column.header ?? column.label}
                                 </th>
@@ -69,7 +69,7 @@ export default function DataTable<T extends Record<string, unknown>>({
                             <tr>
                                 <td
                                     colSpan={columns.length}
-                                    className="px-5 py-10 text-center text-sm text-[var(--dashboard-muted)]"
+                                    className="px-4 py-10 text-center text-sm text-[var(--dashboard-muted)]"
                                 >
                                     No records available right now.
                                 </td>
@@ -83,7 +83,7 @@ export default function DataTable<T extends Record<string, unknown>>({
                                     {columns.map((column) => (
                                         <td
                                             key={String(column.key)}
-                                            className="px-5 py-3.5 text-sm text-[var(--dashboard-heading)]"
+                                            className="px-3.5 py-3 text-sm text-[var(--dashboard-heading)] lg:px-4"
                                         >
                                             {renderCell(row, column)}
                                         </td>

@@ -171,27 +171,27 @@ a {
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(0.269 0 0);
     --sidebar-ring: oklch(0.439 0 0);
-    --dashboard-page: #0b1120;
-    --dashboard-panel: #111827;
-    --dashboard-card: #162033;
-    --dashboard-chip: #1e293b;
-    --dashboard-line: rgba(148, 163, 184, 0.14);
-    --dashboard-heading: #f8fafc;
-    --dashboard-muted: #94a3b8;
-    --dashboard-button: #6366f1;
+    --dashboard-page: #111113;
+    --dashboard-panel: #161619;
+    --dashboard-card: #18181b;
+    --dashboard-chip: #27272a;
+    --dashboard-line: rgba(255, 255, 255, 0.08);
+    --dashboard-heading: #f4f4f5;
+    --dashboard-muted: #a1a1aa;
+    --dashboard-button: #3b82f6;
     --dashboard-button-foreground: #ffffff;
-    --dashboard-accent-start: #6366f1;
-    --dashboard-accent-mid: #818cf8;
+    --dashboard-accent-start: #3b82f6;
+    --dashboard-accent-mid: #2563eb;
     --dashboard-accent-end: #0ea5e9;
-    --dashboard-brand-soft: rgba(99, 102, 241, 0.16);
-    --dashboard-brand-glow: rgba(99, 102, 241, 0.28);
-    --dashboard-sidebar: #0f172a;
-    --dashboard-sidebar-foreground: #cbd5e1;
-    --dashboard-sidebar-muted: #64748b;
-    --dashboard-topbar: rgba(15, 23, 42, 0.88);
-    --dashboard-topbar-foreground: #f8fafc;
+    --dashboard-brand-soft: rgba(59, 130, 246, 0.16);
+    --dashboard-brand-glow: rgba(59, 130, 246, 0.28);
+    --dashboard-sidebar: #141416;
+    --dashboard-sidebar-foreground: #d4d4d8;
+    --dashboard-sidebar-muted: #71717a;
+    --dashboard-topbar: rgba(20, 20, 22, 0.92);
+    --dashboard-topbar-foreground: #f4f4f5;
     --dashboard-shadow:
-        0 1px 3px rgba(0, 0, 0, 0.4), 0 16px 36px -12px rgba(0, 0, 0, 0.6);
+        0 1px 3px rgba(0, 0, 0, 0.45), 0 16px 36px -12px rgba(0, 0, 0, 0.65);
 }
 
 .eye-protection {
@@ -288,6 +288,19 @@ a {
 
 .dashboard-shell-root a:not([class*='text-']) {
     color: inherit;
+}
+
+.dashboard-sidebar-nav a,
+.dashboard-sidebar-nav button {
+    font-size: 0.84375rem;
+    line-height: 1.25rem;
+    color: var(--dashboard-sidebar-foreground);
+    text-decoration: none;
+}
+
+.dashboard-sidebar-nav a:hover,
+.dashboard-sidebar-nav button:hover {
+    color: var(--dashboard-heading);
 }
 
 @keyframes dashboard-fade-up {

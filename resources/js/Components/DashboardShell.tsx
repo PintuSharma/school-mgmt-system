@@ -473,7 +473,7 @@ export default function DashboardShell({
             <div className="flex min-h-screen">
                 <aside
                     className={clsx(
-                        'sticky top-0 hidden h-screen shrink-0 flex-col border-r border-[var(--dashboard-line)] bg-[var(--dashboard-sidebar)] transition-all duration-300 ease-out lg:flex',
+                        'sticky top-0 z-40 hidden h-screen shrink-0 flex-col border-r border-[var(--dashboard-line)] bg-[var(--dashboard-sidebar)] transition-all duration-300 ease-out lg:flex',
                         collapsed ? 'w-[74px]' : 'w-[252px]',
                     )}
                 >
@@ -508,10 +508,15 @@ export default function DashboardShell({
                         <button
                             type="button"
                             onClick={() => setCollapsed((value) => !value)}
+                            style={
+                                collapsed
+                                    ? { borderRadius: '9999px' }
+                                    : undefined
+                            }
                             className={clsx(
                                 'inline-flex size-7 shrink-0 items-center justify-center border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] text-[var(--dashboard-muted)] transition hover:bg-[var(--dashboard-chip)] hover:text-[var(--dashboard-heading)]',
                                 collapsed
-                                    ? 'absolute top-1/2 -right-3.5 z-20 -translate-y-1/2 rounded-full shadow-sm'
+                                    ? 'absolute top-1/2 -right-3.5 z-40 -translate-y-1/2 rounded-full shadow-md'
                                     : 'rounded-lg',
                             )}
                             aria-label={
@@ -526,7 +531,7 @@ export default function DashboardShell({
                         </button>
                     </div>
 
-                    <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-4">
+                    <nav className="dashboard-sidebar-nav min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-4">
                         {!collapsed && (
                             <div className="px-3 pb-2 text-[10px] font-bold tracking-[0.16em] text-[var(--dashboard-muted)] uppercase">
                                 Menu
@@ -772,7 +777,7 @@ export default function DashboardShell({
                         </div>
                     </header>
 
-                    <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
+                    <main className="mx-auto w-full max-w-[1600px] min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
                         {showHeaderBanner && (
                             <div className="dashboard-animate-in dashboard-3d-card relative mb-6 overflow-hidden rounded-2xl px-5 py-5 sm:px-6">
                                 <div className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-[var(--dashboard-brand-soft)] blur-3xl" />
@@ -924,7 +929,7 @@ export default function DashboardShell({
                     </SheetHeader>
 
                     <div className="flex-1 overflow-y-auto px-3 py-4 pb-8">
-                        <nav className="space-y-1">
+                        <nav className="dashboard-sidebar-nav space-y-1">
                             {visibleNavLinks.map((link) =>
                                 renderNavItem(link, true),
                             )}

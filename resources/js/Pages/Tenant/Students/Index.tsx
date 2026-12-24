@@ -1,11 +1,22 @@
-import DataTable from '@/Components/DataTable';
+import { Link, router, useForm } from '@inertiajs/react';
+import {
+    ArrowDown,
+    ArrowUp,
+    ChevronsUpDown,
+    FileSpreadsheet,
+    IdCard,
+    Pencil,
+    Plus,
+    Search,
+    Trash2,
+    X,
+} from 'lucide-react';
+import React from 'react';
 import { DashboardSection } from '@/Components/DashboardPrimitives';
-import TenantLayout from '@/Layouts/TenantLayout';
+import DataTable from '@/Components/DataTable';
 import InputError from '@/components/input-error';
 import { Spinner as CircleLoader } from '@/components/ui/spinner';
-import { Link, router, useForm } from '@inertiajs/react';
-import { ArrowDown, ArrowUp, ChevronsUpDown, FileSpreadsheet, IdCard, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
-import React from 'react';
+import TenantLayout from '@/Layouts/TenantLayout';
 
 type Student = {
     id: number;
@@ -103,6 +114,7 @@ export default function StudentIndex({
         return [...class_options].sort((a, b) => {
             const numA = parseInt(a.value.match(/\d+/)?.[0] || '999', 10);
             const numB = parseInt(b.value.match(/\d+/)?.[0] || '999', 10);
+
             return numA - numB;
         });
     }, [class_options]);
@@ -143,7 +155,9 @@ export default function StudentIndex({
 
     const toggleSort = (key: SortKey) => {
         const direction =
-            filters.sort === key && filters.direction === 'asc' ? 'desc' : 'asc';
+            filters.sort === key && filters.direction === 'asc'
+                ? 'desc'
+                : 'asc';
 
         const payload: Record<string, string> = {
             sort: key,
@@ -292,13 +306,13 @@ export default function StudentIndex({
                             applyFilters();
                         }}
                     >
-                        <div className="relative flex-1 min-w-xs">
+                        <div className="relative min-w-xs flex-1">
                             <Search
                                 className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[var(--dashboard-muted)]"
                                 strokeWidth={2.25}
                             />
                             <input
-                                className={`${inputClassName} pr-11 pl-11 w-full`}
+                                className={`${inputClassName} w-full pr-11 pl-11`}
                                 type="search"
                                 value={search}
                                 onChange={(event) =>
@@ -321,7 +335,10 @@ export default function StudentIndex({
                                     type="submit"
                                     className="absolute top-1/2 right-3 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-[var(--dashboard-muted)] transition hover:bg-[var(--dashboard-chip)] hover:text-[var(--dashboard-heading)]"
                                 >
-                                    <Search className="size-4" strokeWidth={2.25} />
+                                    <Search
+                                        className="size-4"
+                                        strokeWidth={2.25}
+                                    />
                                 </button>
                             )}
                         </div>
@@ -337,14 +354,27 @@ export default function StudentIndex({
                             >
                                 <option value="">All classes</option>
                                 {sortedClassOptions.map((option) => (
-                                    <option key={option.value} value={option.value}>
+                                    <option
+                                        key={option.value}
+                                        value={option.value}
+                                    >
                                         {option.label}
                                     </option>
                                 ))}
                             </select>
                             <div className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2">
-                                <svg className="size-5 text-[var(--dashboard-muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                                <svg
+                                    className="size-5 text-[var(--dashboard-muted)]"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M19 14l-7 7m0 0l-7-7m7 7V3"
+                                    />
                                 </svg>
                             </div>
                         </div>
@@ -353,35 +383,54 @@ export default function StudentIndex({
                             <select
                                 className={`${inputClassName} appearance-none pr-10`}
                                 value={section}
-                                onChange={(event) => setSection(event.target.value)}
+                                onChange={(event) =>
+                                    setSection(event.target.value)
+                                }
                                 disabled={!className}
                             >
                                 <option value="">All sections</option>
                                 {availableSectionOptions.map((option) => (
-                                    <option key={option.value} value={option.value}>
+                                    <option
+                                        key={option.value}
+                                        value={option.value}
+                                    >
                                         {option.label}
                                     </option>
                                 ))}
                             </select>
                             <div className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2">
-                                <svg className="size-5 text-[var(--dashboard-muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                                <svg
+                                    className="size-5 text-[var(--dashboard-muted)]"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M19 14l-7 7m0 0l-7-7m7 7V3"
+                                    />
                                 </svg>
                             </div>
                         </div>
 
                         <button
                             type="button"
-                            className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-heading)] transition hover:bg-[var(--dashboard-chip)]/90 active:scale-95 disabled:opacity-40 whitespace-nowrap"
+                            className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-5 py-3 text-sm font-semibold whitespace-nowrap text-[var(--dashboard-heading)] transition hover:bg-[var(--dashboard-chip)]/90 active:scale-95 disabled:opacity-40"
                             onClick={() => {
                                 setSearch('');
                                 setClassName('');
                                 setSection('');
-                                router.get(window.location.pathname, {}, {
-                                    preserveState: true,
-                                    preserveScroll: true,
-                                    replace: true,
-                                });
+                                router.get(
+                                    window.location.pathname,
+                                    {},
+                                    {
+                                        preserveState: true,
+                                        preserveScroll: true,
+                                        replace: true,
+                                    },
+                                );
                             }}
                             disabled={!search && !className && !section}
                         >
@@ -390,14 +439,15 @@ export default function StudentIndex({
 
                         <button
                             type="submit"
-                            className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-6 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:shadow-xl hover:opacity-95 active:scale-95 whitespace-nowrap"
+                            className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-6 py-3 text-sm font-semibold whitespace-nowrap text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 hover:shadow-xl active:scale-95"
                         >
                             Filter
                         </button>
                     </form>
 
                     <div className="rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-4 py-4 text-sm text-[var(--dashboard-muted)]">
-                        Use the search box or class/section filters to refine the list, or clear filters to show all students.
+                        Use the search box or class/section filters to refine
+                        the list, or clear filters to show all students.
                     </div>
 
                     <DataTable
@@ -405,8 +455,11 @@ export default function StudentIndex({
                             {
                                 label: 'S.No.',
                                 key: 'serial_number',
-                                render: (student: Student & { serial_number: number }) =>
-                                    student.serial_number,
+                                render: (
+                                    student: Student & {
+                                        serial_number: number;
+                                    },
+                                ) => student.serial_number,
                             },
                             {
                                 label: 'Student',
@@ -429,7 +482,10 @@ export default function StudentIndex({
                             },
                             {
                                 label: 'Adm No',
-                                header: sortableHeader('Adm No', 'admission_number'),
+                                header: sortableHeader(
+                                    'Adm No',
+                                    'admission_number',
+                                ),
                                 key: 'admission_number',
                                 render: (student: Student) =>
                                     student.admission_number || 'NA',
@@ -457,26 +513,29 @@ export default function StudentIndex({
                                 label: 'Action',
                                 key: 'edit_url',
                                 render: (student: Student) => (
-                                    <div className="flex flex-wrap items-center gap-2">
+                                    <div className="flex items-center gap-1.5 whitespace-nowrap">
                                         <Link
                                             href={student.edit_url}
-                                            className="inline-flex items-center gap-2 rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
+                                            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-2.5 py-1.5 text-xs font-semibold text-[var(--dashboard-heading)] no-underline transition hover:bg-[var(--dashboard-card)]"
                                         >
                                             <Pencil className="size-3.5" />
                                             Edit
                                         </Link>
                                         <button
                                             type="button"
-                                            className="inline-flex items-center gap-2 rounded-[12px] border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
+                                            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/25 bg-rose-500/10 px-2.5 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-500/20 dark:text-rose-400"
                                             onClick={() => {
                                                 if (
                                                     window.confirm(
                                                         `Delete ${student.name}? This will soft delete the student and disable their portal login.`,
                                                     )
                                                 ) {
-                                                    router.delete(student.delete_url, {
-                                                        preserveScroll: true,
-                                                    });
+                                                    router.delete(
+                                                        student.delete_url,
+                                                        {
+                                                            preserveScroll: true,
+                                                        },
+                                                    );
                                                 }
                                             }}
                                         >
