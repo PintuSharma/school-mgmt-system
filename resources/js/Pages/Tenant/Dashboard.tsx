@@ -152,7 +152,7 @@ export default function TenantDashboard({
         },
         {
             label: 'Pending Fees',
-            value: `$${feesDue.toLocaleString()}`,
+            value: `₹${feesDue.toLocaleString('en-IN')}`,
             delta: `${feeCollectionTarget}% target`,
             positive: feesDue === 0,
             icon: CreditCard,
@@ -169,7 +169,7 @@ export default function TenantDashboard({
         },
         {
             title: 'Fee reminder batch ready',
-            detail: `$${feesDue.toLocaleString()} pending across guardian accounts`,
+            detail: `₹${feesDue.toLocaleString('en-IN')} pending across guardian accounts`,
             time: '12 mins ago',
             dotClass: 'bg-orange-500',
         },
@@ -206,7 +206,7 @@ export default function TenantDashboard({
             code: '#FEE-02',
             area: 'Fee Reminder Batches',
             detail: 'Guardian outreach for pending balances',
-            volume: `$${feesDue.toLocaleString()}`,
+            volume: `₹${feesDue.toLocaleString('en-IN')}`,
             status: feesDue > 0 ? 'Action Needed' : 'On Track',
             href: '/fees',
         },
@@ -503,7 +503,7 @@ export default function TenantDashboard({
                             <DonutRingChart
                                 percent={feeCollectionTarget}
                                 label="Collection"
-                                sublabel={`$${feesDue.toLocaleString()} pending balance`}
+                                sublabel={`₹${feesDue.toLocaleString('en-IN')} pending balance`}
                             />
                         </div>
 
