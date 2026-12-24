@@ -312,7 +312,7 @@ class StudentIdCardController extends Controller
                     'useKashida' => 75,
                 ],
             ],
-            'default_font' => 'lohitdevanagari',
+            'default_font' => 'freesans',
             'autoScriptToLang' => true,
             'autoLangToFont' => true,
         ]);

@@ -19,8 +19,8 @@
 
         body {
             color: #0f172a;
-            font-family: 'Lohit Devanagari', DejaVu Sans, sans-serif;
-            font-size: 7.8px;
+            font-family: freesans, dejavusans, 'Lohit Devanagari', sans-serif;
+            font-size: 8px;
             margin: 0;
             padding: 0;
         }
