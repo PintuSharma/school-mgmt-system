@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tenant;
 use App\Http\Controllers\Controller;
 use App\Models\Tenant\GalleryEvent;
 use App\Models\Tenant\GalleryEventMedia;
+use App\Support\YajraDataTableResponder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -31,9 +32,10 @@ class GalleryController extends Controller
             ]);
 
         if ($request->has('draw')) {
-            return DataTables::eloquent($baseQuery)
-                ->setTransformer(fn (GalleryEvent $event): array => $this->eventPayload($event))
-                ->toJson();
+            return YajraDataTableResponder::make(
+                DataTables::eloquent($baseQuery),
+                fn (GalleryEvent $event): array => $this->eventPayload($event),
+            );
         }
 
         $events = (clone $baseQuery)

@@ -43,12 +43,12 @@ class OfficialLetterController extends Controller
         ];
 
         if ($request->has('draw')) {
-            return DataTables::eloquent($baseQuery)
+            $dataTable = DataTables::eloquent($baseQuery)
                 ->filterColumn('template_name', function ($q, string $keyword): void {
                     $q->whereHas('template', fn ($t) => $t->where('name', 'like', "%{$keyword}%"));
-                })
-                ->setTransformer($transformLetter)
-                ->toJson();
+                });
+
+            return \App\Support\YajraDataTableResponder::make($dataTable, $transformLetter);
         }
 
         $letters = (clone $baseQuery)

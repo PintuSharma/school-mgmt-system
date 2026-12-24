@@ -163,7 +163,21 @@ export default function DataTable<T extends Record<string, unknown>>({
         [columns],
     );
 
+    const columnsRef = React.useRef(normalizedColumns);
+    columnsRef.current = normalizedColumns;
+
+    const ajaxParamsRef = React.useRef(ajaxParams);
+    ajaxParamsRef.current = ajaxParams;
+
     const serializedAjaxParams = JSON.stringify(ajaxParams ?? {});
+    const serializedColumnFilters = JSON.stringify(debouncedColumnFilters);
+    const columnSchemaKey = normalizedColumns
+        .map(
+            (col) =>
+                `${String(col.key)}:${col.name ?? ''}:${col.isSearchable}:${col.isOrderable}`,
+        )
+        .join('|');
+    const sortStateKey = sortState ? `${sortState.key}:${sortState.dir}` : '';
 
     React.useEffect(() => {
         if (!ajaxUrl) {
@@ -173,6 +187,8 @@ export default function DataTable<T extends Record<string, unknown>>({
         const controller = new AbortController();
         drawRef.current += 1;
         const currentDraw = drawRef.current;
+        const cols = columnsRef.current;
+        const extraParams = ajaxParamsRef.current;
 
         const params = new URLSearchParams();
         params.set('draw', String(currentDraw));
@@ -181,7 +197,7 @@ export default function DataTable<T extends Record<string, unknown>>({
         params.set('search[value]', debouncedGlobalSearch);
         params.set('search[regex]', 'false');
 
-        normalizedColumns.forEach((col, index) => {
+        cols.forEach((col, index) => {
             const colKey = String(col.key);
             const colName = col.name ?? colKey;
             params.set(`columns[${index}][data]`, colKey);
@@ -202,7 +218,7 @@ export default function DataTable<T extends Record<string, unknown>>({
         });
 
         if (sortState) {
-            const orderColIndex = normalizedColumns.findIndex(
+            const orderColIndex = cols.findIndex(
                 (col) => String(col.key) === sortState.key,
             );
 
@@ -212,8 +228,8 @@ export default function DataTable<T extends Record<string, unknown>>({
             }
         }
 
-        if (ajaxParams) {
-            Object.entries(ajaxParams).forEach(([k, v]) => {
+        if (extraParams) {
+            Object.entries(extraParams).forEach(([k, v]) => {
                 if (v !== null && v !== undefined && v !== '') {
                     params.set(k, String(v));
                 }
@@ -258,17 +274,17 @@ export default function DataTable<T extends Record<string, unknown>>({
             });
 
         return () => controller.abort();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [
         ajaxUrl,
         currentPage,
         pageLength,
         debouncedGlobalSearch,
-        debouncedColumnFilters,
-        sortState,
+        serializedColumnFilters,
+        sortStateKey,
         serializedAjaxParams,
+        columnSchemaKey,
         reloadKey,
-        normalizedColumns,
-        ajaxParams,
     ]);
 
     const clientFilteredAndSorted = React.useMemo(() => {
@@ -555,7 +571,7 @@ export default function DataTable<T extends Record<string, unknown>>({
                             color: 'var(--dashboard-table-header-foreground)',
                         }}
                     >
-                        <tr className="border-b border-white/15">
+                        <tr className="border-b-2 border-[var(--dashboard-line)]">
                             {normalizedColumns.map((column) => {
                                 const colKey = String(column.key);
                                 const isSorted = sortState?.key === colKey;

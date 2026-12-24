@@ -44,9 +44,10 @@ class BoardResultController extends Controller
         $baseQuery = BoardResult::query();
 
         if ($request->has('draw')) {
-            return DataTables::eloquent($baseQuery)
-                ->setTransformer(fn (BoardResult $result): array => $this->adminRecordPayload($result))
-                ->toJson();
+            return \App\Support\YajraDataTableResponder::make(
+                DataTables::eloquent($baseQuery),
+                fn (BoardResult $result): array => $this->adminRecordPayload($result),
+            );
         }
 
         $records = (clone $baseQuery)

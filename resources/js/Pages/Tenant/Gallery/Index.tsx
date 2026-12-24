@@ -104,6 +104,8 @@ export default function GalleryIndex({
         {
             label: 'Public page',
             key: 'public_url',
+            orderable: false,
+            searchable: false,
             render: (event: GalleryEvent) => (
                 <a
                     href={event.public_url}

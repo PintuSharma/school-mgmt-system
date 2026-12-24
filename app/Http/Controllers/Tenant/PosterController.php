@@ -52,15 +52,15 @@ class PosterController extends Controller
         ];
 
         if ($request->has('draw')) {
-            return DataTables::eloquent($baseQuery)
+            $dataTable = DataTables::eloquent($baseQuery)
                 ->filterColumn('title', function ($q, string $keyword): void {
                     $q->where('title_en', 'like', "%{$keyword}%");
                 })
                 ->orderColumn('title', function ($q, string $order): void {
                     $q->orderBy('title_en', $order);
-                })
-                ->setTransformer($transformPoster)
-                ->toJson();
+                });
+
+            return \App\Support\YajraDataTableResponder::make($dataTable, $transformPoster);
         }
 
         $posters = (clone $baseQuery)

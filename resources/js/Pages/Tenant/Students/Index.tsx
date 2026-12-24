@@ -397,7 +397,7 @@ export default function StudentIndex({
                     <DataTable
                         ajaxUrl={window.location.pathname}
                         ajaxParams={{
-                            search,
+                            filter_search: search,
                             class_name: className,
                             section,
                         }}
@@ -417,7 +417,6 @@ export default function StudentIndex({
                             {
                                 label: 'Student',
                                 key: 'name',
-                                name: 'students.first_name',
                             },
                             {
                                 label: 'Email',
@@ -427,7 +426,6 @@ export default function StudentIndex({
                             {
                                 label: 'Class',
                                 key: 'class_name',
-                                name: 'classes.name',
                                 render: (student: Student) =>
                                     [student.class_name, student.section]
                                         .filter(Boolean)
@@ -457,7 +455,6 @@ export default function StudentIndex({
                             {
                                 label: 'Status',
                                 key: 'is_active',
-                                name: 'students.is_active',
                                 filterType: 'select',
                                 filterOptions: ['Active', 'Inactive'],
                                 render: (student: Student) =>

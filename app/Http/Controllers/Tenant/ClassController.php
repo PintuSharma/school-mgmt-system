@@ -39,7 +39,7 @@ class ClassController extends Controller
         ];
 
         if ($request->has('draw')) {
-            return DataTables::eloquent($baseQuery)
+            $dataTable = DataTables::eloquent($baseQuery)
                 ->filterColumn('merge_group_id', function ($q, string $keyword): void {
                     $normalized = strtolower(trim($keyword));
 
@@ -48,9 +48,9 @@ class ClassController extends Controller
                     } elseif ($normalized === 'separate') {
                         $q->whereNull('merge_group_id');
                     }
-                })
-                ->setTransformer($transformClass)
-                ->toJson();
+                });
+
+            return \App\Support\YajraDataTableResponder::make($dataTable, $transformClass);
         }
 
         $classes = (clone $baseQuery)

@@ -52,15 +52,15 @@ class QuestionPaperController extends Controller
         ];
 
         if ($request->has('draw')) {
-            return DataTables::eloquent($baseQuery)
+            $dataTable = DataTables::eloquent($baseQuery)
                 ->filterColumn('class_name', function ($q, string $keyword): void {
                     $q->whereHas('schoolClass', fn ($c) => $c->where('name', 'like', "%{$keyword}%"));
                 })
                 ->filterColumn('subject_name', function ($q, string $keyword): void {
                     $q->whereHas('subject', fn ($s) => $s->where('name', 'like', "%{$keyword}%"));
-                })
-                ->setTransformer($transformPaper)
-                ->toJson();
+                });
+
+            return \App\Support\YajraDataTableResponder::make($dataTable, $transformPaper);
         }
 
         $papers = (clone $baseQuery)

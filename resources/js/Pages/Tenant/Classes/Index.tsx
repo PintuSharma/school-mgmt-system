@@ -134,13 +134,41 @@ export default function ClassesIndex({
                               },
                           ]
                         : []),
-                    { label: 'Name', key: 'display_name', name: 'name' },
+                    {
+                        label: 'Name',
+                        key: 'name',
+                        render: (row: ClassRow & { display_name?: string }) =>
+                            row.display_name ??
+                            (language === 'hi'
+                                ? row.name_hi || row.name_en || row.name
+                                : row.name_en || row.name),
+                    },
                     {
                         label: 'Section',
-                        key: 'display_section',
-                        name: 'section',
+                        key: 'section',
+                        render: (
+                            row: ClassRow & { display_section?: string | null },
+                        ) =>
+                            row.display_section ??
+                            (language === 'hi'
+                                ? row.section_hi ||
+                                  row.section_en ||
+                                  row.section
+                                : row.section_en || row.section) ??
+                            '—',
                     },
-                    { label: 'Grade', key: 'display_grade', name: 'grade' },
+                    {
+                        label: 'Grade',
+                        key: 'grade',
+                        render: (
+                            row: ClassRow & { display_grade?: string | null },
+                        ) =>
+                            row.display_grade ??
+                            (language === 'hi'
+                                ? row.grade_hi || row.grade_en || row.grade
+                                : row.grade_en || row.grade) ??
+                            '—',
+                    },
                     {
                         label: 'Students',
                         key: 'students_count',

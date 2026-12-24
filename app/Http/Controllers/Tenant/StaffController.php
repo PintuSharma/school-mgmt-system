@@ -53,7 +53,7 @@ class StaffController extends Controller
             ->with(['user:id,email', 'classTeacherClasses:id,name,name_en,section,section_en']);
 
         if ($request->has('draw')) {
-            return DataTables::eloquent($query)
+            $dataTable = DataTables::eloquent($query)
                 ->filterColumn('has_login', function ($q, string $keyword): void {
                     $normalized = strtolower(trim($keyword));
 
@@ -64,9 +64,12 @@ class StaffController extends Controller
                     } else {
                         $q->whereHas('user', fn ($u) => $u->where('email', 'like', "%{$keyword}%"));
                     }
-                })
-                ->setTransformer(fn (Staff $member): array => $this->staffPayload($member))
-                ->toJson();
+                });
+
+            return \App\Support\YajraDataTableResponder::make(
+                $dataTable,
+                fn (Staff $member): array => $this->staffPayload($member),
+            );
         }
 
         $staff = (clone $query)

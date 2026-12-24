@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tenant;
 use App\Http\Controllers\Controller;
 use App\Models\Tenant\Facility;
 use App\Models\Tenant\FacilityImage;
+use App\Support\YajraDataTableResponder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Http\RedirectResponse;
@@ -25,9 +26,10 @@ class FacilityController extends Controller
         $baseQuery = Facility::query()->with('images');
 
         if ($request->has('draw')) {
-            return DataTables::eloquent($baseQuery)
-                ->setTransformer(fn (Facility $facility): array => $this->facilityPayload($facility))
-                ->toJson();
+            return YajraDataTableResponder::make(
+                DataTables::eloquent($baseQuery),
+                fn (Facility $facility): array => $this->facilityPayload($facility),
+            );
         }
 
         $facilities = (clone $baseQuery)

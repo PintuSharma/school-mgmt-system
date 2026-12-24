@@ -50,15 +50,15 @@ class TimetableController extends Controller
         ];
 
         if ($request->has('draw')) {
-            return DataTables::eloquent($baseQuery)
+            $dataTable = DataTables::eloquent($baseQuery)
                 ->filterColumn('title', function ($q, string $keyword): void {
                     $q->where(function ($sub) use ($keyword): void {
                         $sub->where('title_en', 'like', "%{$keyword}%")
                             ->orWhere('title', 'like', "%{$keyword}%");
                     });
-                })
-                ->setTransformer($transformTimetable)
-                ->toJson();
+                });
+
+            return \App\Support\YajraDataTableResponder::make($dataTable, $transformTimetable);
         }
 
         $timetables = (clone $baseQuery)

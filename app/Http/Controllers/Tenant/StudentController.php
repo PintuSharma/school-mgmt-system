@@ -38,11 +38,20 @@ class StudentController extends Controller
     public function index(Request $request): Response|JsonResponse
     {
         $canManage = $this->canManageStudents($request);
-        $search = $this->cleanString($request->string('search')->toString());
-        $className = $this->cleanString($request->string('class_name')->toString());
-        $section = $this->cleanString($request->string('section')->toString());
-        $sort = $this->normalizeStudentSort($request->string('sort')->toString());
-        $direction = $this->normalizeSortDirection($request->string('direction')->toString());
+        $rawSearch = $request->input('filter_search', $request->input('search'));
+        $search = is_string($rawSearch) ? $this->cleanString($rawSearch) : null;
+        $className = is_string($request->input('class_name'))
+            ? $this->cleanString($request->input('class_name'))
+            : null;
+        $section = is_string($request->input('section'))
+            ? $this->cleanString($request->input('section'))
+            : null;
+        $sort = $this->normalizeStudentSort(
+            is_string($request->input('sort')) ? $request->input('sort') : '',
+        );
+        $direction = $this->normalizeSortDirection(
+            is_string($request->input('direction')) ? $request->input('direction') : '',
+        );
         $hasActiveFilters = $search !== null || $className !== null || $section !== null;
 
         $baseQuery = Student::query()
@@ -69,7 +78,7 @@ class StudentController extends Controller
         if ($request->has('draw')) {
             $rowIndex = (int) $request->integer('start', 0);
 
-            return DataTables::eloquent($baseQuery)
+            $dataTable = DataTables::eloquent($baseQuery)
                 ->filterColumn('name', function (Builder $query, string $keyword): void {
                     $query->whereRaw(
                         "CONCAT(COALESCE(students.first_name, ''), ' ', COALESCE(students.last_name, '')) LIKE ?",
@@ -96,16 +105,19 @@ class StudentController extends Controller
                     } elseif ($normalized === 'inactive') {
                         $query->where('students.is_active', false);
                     }
-                })
-                ->setTransformer(function (Student $student) use (&$rowIndex): array {
+                });
+
+            return \App\Support\YajraDataTableResponder::make(
+                $dataTable,
+                function (Student $student) use (&$rowIndex): array {
                     $rowIndex += 1;
 
                     return [
                         ...$this->studentPayload($student),
                         'serial_number' => $rowIndex,
                     ];
-                })
-                ->toJson();
+                },
+            );
         }
 
         $students = (clone $baseQuery)

@@ -93,8 +93,8 @@ async function cropImage(source: string, area: Area): Promise<File> {
     const context = canvas.getContext('2d');
 
     if (!context) {
-throw new Error('Canvas is not supported.');
-}
+        throw new Error('Canvas is not supported.');
+    }
 
     context.drawImage(
         image,
@@ -112,8 +112,8 @@ throw new Error('Canvas is not supported.');
     );
 
     if (!blob) {
-throw new Error('Unable to crop image.');
-}
+        throw new Error('Unable to crop image.');
+    }
 
     return new File([blob], 'staff-photo.jpg', { type: 'image/jpeg' });
 }
@@ -140,8 +140,8 @@ export default function StaffIndex({
 
     const closeCropper = () => {
         if (cropSource) {
-URL.revokeObjectURL(cropSource);
-}
+            URL.revokeObjectURL(cropSource);
+        }
 
         setCropSource(null);
         setCropMember(null);
@@ -283,8 +283,8 @@ URL.revokeObjectURL(cropSource);
                                                         event.target.files?.[0];
 
                                                     if (!file) {
-return;
-}
+                                                        return;
+                                                    }
 
                                                     setCropMember(member);
                                                     setCropSource(
@@ -365,6 +365,7 @@ return;
                             {
                                 label: 'Login',
                                 key: 'has_login',
+                                orderable: false,
                                 filterType: 'select',
                                 filterOptions: ['Linked', 'No login'],
                                 render: (member: StaffMember) =>
@@ -510,8 +511,8 @@ return;
                             disabled={savingPhoto || !cropArea}
                             onClick={async () => {
                                 if (!cropSource || !cropArea || !cropMember) {
-return;
-}
+                                    return;
+                                }
 
                                 setSavingPhoto(true);
 

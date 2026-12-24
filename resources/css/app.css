@@ -138,8 +138,8 @@ a {
     --dashboard-topbar-muted: rgba(255, 255, 255, 0.72);
     --dashboard-topbar-chip: rgba(255, 255, 255, 0.14);
     --dashboard-topbar-line: rgba(255, 255, 255, 0.18);
-    --dashboard-table-header: #000000;
-    --dashboard-table-header-foreground: #ffffff;
+    --dashboard-table-header: #ffffff;
+    --dashboard-table-header-foreground: #0f172a;
     --dashboard-story-gradient: linear-gradient(
         140deg,
         #000000 0%,
@@ -211,7 +211,7 @@ a {
     --dashboard-topbar-muted: #a1a1aa;
     --dashboard-topbar-chip: #27272a;
     --dashboard-topbar-line: rgba(255, 255, 255, 0.1);
-    --dashboard-table-header: #09090b;
+    --dashboard-table-header: #18181b;
     --dashboard-table-header-foreground: #f4f4f5;
     --dashboard-story-gradient: linear-gradient(
         140deg,
@@ -282,8 +282,8 @@ a {
     --dashboard-topbar-muted: #735d38;
     --dashboard-topbar-chip: #efe4c4;
     --dashboard-topbar-line: rgba(120, 92, 42, 0.18);
-    --dashboard-table-header: #3d2e14;
-    --dashboard-table-header-foreground: #fffdf7;
+    --dashboard-table-header: #fcf6e5;
+    --dashboard-table-header-foreground: #3d2e14;
     --dashboard-story-gradient: linear-gradient(
         140deg,
         #2b2110 0%,
@@ -381,13 +381,13 @@ a {
     color: var(--dashboard-heading);
 }
 
-/* Mode-aware dark table headings with crisp light text across all pages */
+/* Mode-aware clean table headings matching DataTables reference across all modes */
 .dashboard-shell-root table thead,
 .dashboard-shell-root table thead tr,
 .dashboard-shell-root table thead th {
     background-color: var(--dashboard-table-header) !important;
     color: var(--dashboard-table-header-foreground) !important;
-    border-color: rgba(255, 255, 255, 0.14) !important;
+    border-color: var(--dashboard-line) !important;
 }
 
 .dashboard-shell-root table thead th button,
