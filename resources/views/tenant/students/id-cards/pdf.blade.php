@@ -27,20 +27,16 @@
 
         .page {
             box-sizing: border-box;
-            height: {{ $page['height_mm'] }}mm;
-            overflow: hidden;
             position: relative;
             width: {{ $page['width_mm'] }}mm;
         }
 
         .card {
-            border: 0.35mm solid #c7d3e0;
-            border-radius: 3.2mm;
+            border: none;
+            border-radius: 0;
             box-sizing: border-box;
-            height: 100%;
-            overflow: hidden;
             position: relative;
-            width: 100%;
+            width: {{ $page['width_mm'] }}mm;
         }
 
         .watermark {
