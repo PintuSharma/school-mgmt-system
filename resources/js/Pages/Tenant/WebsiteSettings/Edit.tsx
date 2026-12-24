@@ -1,6 +1,6 @@
 import { Link, useForm } from '@inertiajs/react';
-import TenantLayout from '@/Layouts/TenantLayout';
 import React from 'react';
+import TenantLayout from '@/Layouts/TenantLayout';
 
 type CommunicationSettings = {
     sender_name: string;
@@ -144,8 +144,10 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
                 <div className="card shadow-sm">
                     <div className="card-body">
                         <div className="mb-4">
-                            <h1 className="h3 mb-1">Website settings</h1>
-                            <p className="mb-0 text-muted">
+                            <h1 className="dashboard-display mb-1 text-lg font-semibold tracking-tight text-[var(--dashboard-heading)]">
+                                Website settings
+                            </h1>
+                            <p className="mb-0 text-sm text-[var(--dashboard-muted)]">
                                 Update your school website content and manage
                                 communication credentials for single or bulk
                                 outreach.
@@ -230,7 +232,7 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
                                             form.setData(
                                                 'slogan',
                                                 event.target.value,
-                                        )
+                                            )
                                         }
                                     />
                                 </div>
@@ -259,7 +261,7 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
                                             form.setData(
                                                 'board',
                                                 event.target.value,
-                                        )
+                                            )
                                         }
                                     />
                                 </div>
@@ -293,8 +295,8 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
                                             )
                                         }
                                         placeholder="Near Main Bus Stand, Mandar, Sirohi, Rajasthan"
-                                        />
-                                    </div>
+                                    />
+                                </div>
                                 <div className="col-md-6">
                                     <label className="form-label">
                                         Location (Hindi)
@@ -360,7 +362,7 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
                                                 event.target.value,
                                             )
                                         }
-                                        />
+                                    />
                                 </div>
                                 <div className="col-md-6">
                                     <label className="form-label">
@@ -431,7 +433,7 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
                                             form.setData(
                                                 'hero_title',
                                                 event.target.value,
-                                        )
+                                            )
                                         }
                                     />
                                 </div>
@@ -462,7 +464,7 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
                                             form.setData(
                                                 'hero_description',
                                                 event.target.value,
-                                        )
+                                            )
                                         }
                                     />
                                 </div>
@@ -496,7 +498,7 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
                                                 event.target.value,
                                             )
                                         }
-                                        />
+                                    />
                                 </div>
                                 <div className="col-12">
                                     <label className="form-label">
@@ -529,7 +531,7 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
                                                 event.target.value,
                                             )
                                         }
-                                        />
+                                    />
                                 </div>
                                 <div className="col-12">
                                     <label className="form-label">
@@ -553,10 +555,10 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
                             <hr className="my-4" />
 
                             <div className="mb-4">
-                                <h2 className="h4 mb-1">
+                                <h2 className="dashboard-display mb-1 text-base font-semibold tracking-tight text-[var(--dashboard-heading)]">
                                     Communication credentials
                                 </h2>
-                                <p className="mb-0 text-muted">
+                                <p className="mb-0 text-sm text-[var(--dashboard-muted)]">
                                     Save the provider credentials your school
                                     team will use for WhatsApp, email, and
                                     Twilio-based messages.
@@ -669,10 +671,10 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
                                 <div className="card-body">
                                     <div className="d-flex justify-content-between align-items-start mb-3">
                                         <div>
-                                            <h3 className="h5 mb-1">
+                                            <h3 className="dashboard-display mb-1 text-sm font-semibold tracking-tight text-[var(--dashboard-heading)]">
                                                 WhatsApp settings
                                             </h3>
-                                            <p className="small mb-0 text-muted">
+                                            <p className="mb-0 text-xs text-[var(--dashboard-muted)]">
                                                 Use your school business number
                                                 and API credentials for direct
                                                 WhatsApp delivery.
@@ -827,10 +829,10 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
                                 <div className="card-body">
                                     <div className="d-flex justify-content-between align-items-start mb-3">
                                         <div>
-                                            <h3 className="h5 mb-1">
+                                            <h3 className="dashboard-display mb-1 text-sm font-semibold tracking-tight text-[var(--dashboard-heading)]">
                                                 Email settings
                                             </h3>
-                                            <p className="small mb-0 text-muted">
+                                            <p className="mb-0 text-xs text-[var(--dashboard-muted)]">
                                                 Add the sending mailbox and SMTP
                                                 credentials used for notices,
                                                 reminders, and outreach.
@@ -1052,10 +1054,10 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
                                 <div className="card-body">
                                     <div className="d-flex justify-content-between align-items-start mb-3">
                                         <div>
-                                            <h3 className="h5 mb-1">
+                                            <h3 className="dashboard-display mb-1 text-sm font-semibold tracking-tight text-[var(--dashboard-heading)]">
                                                 Twilio settings
                                             </h3>
-                                            <p className="small mb-0 text-muted">
+                                            <p className="mb-0 text-xs text-[var(--dashboard-muted)]">
                                                 Save Twilio details for SMS or
                                                 WhatsApp delivery where your
                                                 school uses Twilio as the
@@ -1191,10 +1193,10 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
                                 <div className="card-body">
                                     <div className="d-flex justify-content-between align-items-start mb-3">
                                         <div>
-                                            <h3 className="h5 mb-1">
+                                            <h3 className="dashboard-display mb-1 text-sm font-semibold tracking-tight text-[var(--dashboard-heading)]">
                                                 Social media advertising
                                             </h3>
-                                            <p className="small mb-0 text-muted">
+                                            <p className="mb-0 text-xs text-[var(--dashboard-muted)]">
                                                 Keep your campaign links and ad
                                                 identifiers in one tenant
                                                 settings record for Facebook,
@@ -1391,15 +1393,17 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
             <div className="col-lg-4">
                 <div className="card shadow-sm">
                     <div className="card-body">
-                        <h2 className="h5 mb-1">Website theme</h2>
-                        <p className="small mb-3 text-muted">
+                        <h2 className="dashboard-display mb-1 text-base font-semibold tracking-tight text-[var(--dashboard-heading)]">
+                            Website theme
+                        </h2>
+                        <p className="mb-3 text-xs leading-relaxed text-[var(--dashboard-muted)]">
                             Theme selection now lives in its own menu so you can
                             preview designs in a new window before making them
                             live.
                         </p>
                         <Link
                             href="/website-theme"
-                            className="btn btn-outline-primary"
+                            className="btn btn-outline-primary btn-sm"
                         >
                             Open theme settings
                         </Link>
@@ -1408,57 +1412,73 @@ export default function WebsiteSettingsEdit({ settings }: Props) {
 
                 <div className="card mt-4 shadow-sm">
                     <div className="card-body">
-                        <h2 className="h5 mb-3">Messaging readiness</h2>
-                        <div className="d-grid gap-2">
-                            <div className="d-flex justify-content-between">
-                                <span>Single recipient</span>
-                                <strong>
+                        <h2 className="dashboard-display mb-3 text-base font-semibold tracking-tight text-[var(--dashboard-heading)]">
+                            Messaging readiness
+                        </h2>
+                        <div className="d-grid gap-2.5 text-sm">
+                            <div className="d-flex justify-content-between align-items-center">
+                                <span className="text-[var(--dashboard-muted)]">
+                                    Single recipient
+                                </span>
+                                <strong className="font-semibold text-[var(--dashboard-heading)]">
                                     {form.data.communication.allow_single
                                         ? 'Enabled'
                                         : 'Disabled'}
                                 </strong>
                             </div>
-                            <div className="d-flex justify-content-between">
-                                <span>Bulk delivery</span>
-                                <strong>
+                            <div className="d-flex justify-content-between align-items-center">
+                                <span className="text-[var(--dashboard-muted)]">
+                                    Bulk delivery
+                                </span>
+                                <strong className="font-semibold text-[var(--dashboard-heading)]">
                                     {form.data.communication.allow_bulk
                                         ? 'Enabled'
                                         : 'Disabled'}
                                 </strong>
                             </div>
-                            <div className="d-flex justify-content-between">
-                                <span>Preferred channel</span>
-                                <strong className="text-capitalize">
+                            <div className="d-flex justify-content-between align-items-center">
+                                <span className="text-[var(--dashboard-muted)]">
+                                    Preferred channel
+                                </span>
+                                <strong className="text-capitalize font-semibold text-[var(--dashboard-heading)]">
                                     {form.data.communication.preferred_channel}
                                 </strong>
                             </div>
-                            <div className="d-flex justify-content-between">
-                                <span>WhatsApp</span>
-                                <strong>
+                            <div className="d-flex justify-content-between align-items-center">
+                                <span className="text-[var(--dashboard-muted)]">
+                                    WhatsApp
+                                </span>
+                                <strong className="font-semibold text-[var(--dashboard-heading)]">
                                     {form.data.communication.whatsapp.enabled
                                         ? 'Connected'
                                         : 'Off'}
                                 </strong>
                             </div>
-                            <div className="d-flex justify-content-between">
-                                <span>Email</span>
-                                <strong>
+                            <div className="d-flex justify-content-between align-items-center">
+                                <span className="text-[var(--dashboard-muted)]">
+                                    Email
+                                </span>
+                                <strong className="font-semibold text-[var(--dashboard-heading)]">
                                     {form.data.communication.email.enabled
                                         ? 'Connected'
                                         : 'Off'}
                                 </strong>
                             </div>
-                            <div className="d-flex justify-content-between">
-                                <span>Twilio</span>
-                                <strong>
+                            <div className="d-flex justify-content-between align-items-center">
+                                <span className="text-[var(--dashboard-muted)]">
+                                    Twilio
+                                </span>
+                                <strong className="font-semibold text-[var(--dashboard-heading)]">
                                     {form.data.communication.twilio.enabled
                                         ? 'Connected'
                                         : 'Off'}
                                 </strong>
                             </div>
-                            <div className="d-flex justify-content-between">
-                                <span>Social ads</span>
-                                <strong>
+                            <div className="d-flex justify-content-between align-items-center">
+                                <span className="text-[var(--dashboard-muted)]">
+                                    Social ads
+                                </span>
+                                <strong className="font-semibold text-[var(--dashboard-heading)]">
                                     {form.data.communication.social_media_ads
                                         .enabled
                                         ? 'Configured'

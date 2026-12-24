@@ -367,7 +367,7 @@ export default function DashboardShell({
                                           activeItemIconClassName,
                                           'text-white shadow-sm',
                                       )
-                                    : 'bg-[var(--dashboard-chip)] text-[var(--dashboard-muted)] group-hover:text-[var(--dashboard-heading)]',
+                                    : 'border border-[var(--dashboard-line)]/50 bg-[var(--dashboard-sidebar-icon-bg)] text-[var(--dashboard-sidebar-icon-fg)] shadow-sm group-hover:opacity-90',
                             )}
                         >
                             <link.icon
@@ -450,7 +450,7 @@ export default function DashboardShell({
                                       activeItemIconClassName,
                                       'text-white shadow-sm',
                                   )
-                                : 'bg-[var(--dashboard-chip)] text-[var(--dashboard-muted)] group-hover:text-[var(--dashboard-heading)]',
+                                : 'border border-[var(--dashboard-line)]/50 bg-[var(--dashboard-sidebar-icon-bg)] text-[var(--dashboard-sidebar-icon-fg)] shadow-sm group-hover:opacity-90',
                         )}
                     >
                         <link.icon className="size-4" />
@@ -479,11 +479,12 @@ export default function DashboardShell({
                 >
                     <div
                         className={clsx(
-                            'relative flex h-16 items-center border-b border-[var(--dashboard-line)]',
+                            'relative flex h-16 items-center border-b border-[var(--dashboard-topbar-line)]',
                             collapsed
                                 ? 'justify-center px-3'
                                 : 'justify-between px-4',
                         )}
+                        style={{ background: 'var(--dashboard-topbar)' }}
                     >
                         <div className="flex min-w-0 items-center gap-3">
                             <div
@@ -496,10 +497,10 @@ export default function DashboardShell({
                             </div>
                             {!collapsed && (
                                 <div className="min-w-0">
-                                    <div className="dashboard-display truncate text-sm font-bold tracking-tight text-[var(--dashboard-heading)]">
+                                    <div className="dashboard-display truncate text-sm font-bold tracking-tight text-[var(--dashboard-topbar-foreground)]">
                                         {panelLabel}
                                     </div>
-                                    <div className="truncate text-[11px] font-medium text-[var(--dashboard-muted)]">
+                                    <div className="truncate text-[11px] font-medium text-[var(--dashboard-topbar-muted)]">
                                         Campus Workspace
                                     </div>
                                 </div>
@@ -514,10 +515,10 @@ export default function DashboardShell({
                                     : undefined
                             }
                             className={clsx(
-                                'inline-flex size-7 shrink-0 items-center justify-center border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] text-[var(--dashboard-muted)] transition hover:bg-[var(--dashboard-chip)] hover:text-[var(--dashboard-heading)]',
+                                'inline-flex size-7 shrink-0 items-center justify-center border transition',
                                 collapsed
-                                    ? 'absolute top-1/2 -right-3.5 z-40 -translate-y-1/2 rounded-full shadow-md'
-                                    : 'rounded-lg',
+                                    ? 'absolute top-1/2 -right-3.5 z-40 -translate-y-1/2 rounded-full border-[var(--dashboard-line)] bg-[var(--dashboard-card)] text-[var(--dashboard-muted)] shadow-md hover:bg-[var(--dashboard-chip)] hover:text-[var(--dashboard-heading)]'
+                                    : 'rounded-lg border-[var(--dashboard-topbar-line)] bg-[var(--dashboard-topbar-chip)] text-[var(--dashboard-topbar-foreground)] hover:opacity-90',
                             )}
                             aria-label={
                                 collapsed ? 'Open sidebar' : 'Collapse sidebar'
@@ -907,7 +908,10 @@ export default function DashboardShell({
                     side="left"
                     className="flex h-full w-[86vw] max-w-[330px] flex-col overflow-hidden border-r border-[var(--dashboard-line)] bg-[var(--dashboard-sidebar)] p-0 text-[var(--dashboard-heading)]"
                 >
-                    <SheetHeader className="shrink-0 border-b border-[var(--dashboard-line)] px-5 py-4 text-left">
+                    <SheetHeader
+                        className="shrink-0 border-b border-[var(--dashboard-topbar-line)] px-5 py-4 text-left"
+                        style={{ background: 'var(--dashboard-topbar)' }}
+                    >
                         <div className="flex items-center gap-3">
                             <div
                                 className={clsx(
@@ -918,10 +922,10 @@ export default function DashboardShell({
                                 <Sparkles className="size-4" />
                             </div>
                             <div>
-                                <SheetTitle className="dashboard-display text-base font-semibold text-[var(--dashboard-heading)]">
+                                <SheetTitle className="dashboard-display text-base font-semibold text-[var(--dashboard-topbar-foreground)]">
                                     {panelLabel}
                                 </SheetTitle>
-                                <SheetDescription className="text-xs text-[var(--dashboard-muted)]">
+                                <SheetDescription className="text-xs text-[var(--dashboard-topbar-muted)]">
                                     Navigate your workspace
                                 </SheetDescription>
                             </div>

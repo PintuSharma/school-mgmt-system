@@ -1,8 +1,8 @@
 import { Head, useForm } from '@inertiajs/react';
-import TenantLayout from '@/Layouts/TenantLayout';
-import { cn } from '@/lib/utils';
 import { Star } from 'lucide-react';
 import React from 'react';
+import TenantLayout from '@/Layouts/TenantLayout';
+import { cn } from '@/lib/utils';
 
 type ReviewStatus = 'not_submitted' | 'pending' | 'approved' | 'rejected';
 
@@ -85,7 +85,13 @@ export default function TenantSchoolTestimonialEdit({ school, review }: Props) {
 
             <div className="space-y-6">
                 <div className="grid gap-6 xl:grid-cols-[0.92fr_1.08fr]">
-                    <section className="overflow-hidden rounded-[30px] border border-[var(--dashboard-line)] bg-[linear-gradient(140deg,#0f172a_0%,#1d4ed8_44%,#ea580c_100%)] px-5 py-6 text-white shadow-[0_28px_70px_rgba(30,64,175,0.32)] sm:px-6 lg:px-7">
+                    <section
+                        className="overflow-hidden rounded-[30px] border border-[var(--dashboard-line)] px-5 py-6 text-white sm:px-6 lg:px-7"
+                        style={{
+                            background: 'var(--dashboard-story-gradient)',
+                            boxShadow: 'var(--dashboard-story-shadow)',
+                        }}
+                    >
                         <div className="inline-flex rounded-full border border-white/14 bg-white/10 px-3 py-1 text-[11px] font-bold tracking-[0.24em] text-white/72 uppercase">
                             School Story
                         </div>
@@ -115,19 +121,31 @@ export default function TenantSchoolTestimonialEdit({ school, review }: Props) {
                         </div>
 
                         <div className="mt-8 grid gap-4 sm:grid-cols-2">
-                            <div className="rounded-[22px] border border-white/12 bg-white/10 px-4 py-4 backdrop-blur">
-                                <div className="text-[11px] font-bold tracking-[0.22em] text-white/60 uppercase">
+                            <div
+                                className="rounded-[22px] border border-white/12 px-4 py-4 backdrop-blur"
+                                style={{
+                                    background:
+                                        'var(--dashboard-story-card-bg)',
+                                }}
+                            >
+                                <div className="text-[11px] font-bold tracking-[0.22em] text-white/70 uppercase">
                                     Review status
                                 </div>
-                                <p className="mt-3 text-sm leading-7 text-white/78">
+                                <p className="mt-3 text-sm leading-7 text-white/85">
                                     {currentStatus.description}
                                 </p>
                             </div>
-                            <div className="rounded-[22px] border border-white/12 bg-white/10 px-4 py-4 backdrop-blur">
-                                <div className="text-[11px] font-bold tracking-[0.22em] text-white/60 uppercase">
+                            <div
+                                className="rounded-[22px] border border-white/12 px-4 py-4 backdrop-blur"
+                                style={{
+                                    background:
+                                        'var(--dashboard-story-card-bg)',
+                                }}
+                            >
+                                <div className="text-[11px] font-bold tracking-[0.22em] text-white/70 uppercase">
                                     Important note
                                 </div>
-                                <p className="mt-3 text-sm leading-7 text-white/78">
+                                <p className="mt-3 text-sm leading-7 text-white/85">
                                     Any content change sends the review back to
                                     pending approval so the homepage only shows
                                     reviewed feedback.

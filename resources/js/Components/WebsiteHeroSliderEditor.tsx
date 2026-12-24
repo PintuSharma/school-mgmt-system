@@ -82,8 +82,7 @@ export function normalizeHeroSlides(
             alt_text_hi: image.alt_text_hi ?? '',
             image_file: null,
         })),
-        image_url:
-            slide.images?.[0]?.image_url ?? slide.image_url ?? '',
+        image_url: slide.images?.[0]?.image_url ?? slide.image_url ?? '',
         tone: slide.tone ?? 'ad',
         is_active: slide.is_active ?? true,
     }));
@@ -228,11 +227,16 @@ export default function WebsiteHeroSliderEditor({
     };
 
     return (
-        <div className="bg-light rounded border p-3">
-            <div className="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
+        <div className="dashboard-3d-card overflow-hidden rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-3 sm:p-4">
+            <div
+                className="-mx-3 -mt-3 mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-[var(--dashboard-topbar-line)] px-4 py-3.5 sm:-mx-4 sm:-mt-4 sm:px-5"
+                style={{ background: 'var(--dashboard-topbar)' }}
+            >
                 <div>
-                    <h2 className="h5 mb-1">Homepage hero slider</h2>
-                    <p className="mb-0 text-muted">
+                    <h2 className="dashboard-display h5 mb-1 font-semibold text-[var(--dashboard-topbar-foreground)]">
+                        Homepage hero slider
+                    </h2>
+                    <p className="mb-0 text-sm text-[var(--dashboard-topbar-muted)]">
                         Add English and Hindi slide content for admissions,
                         announcements, and homepage campaigns.
                     </p>
@@ -240,7 +244,7 @@ export default function WebsiteHeroSliderEditor({
                 <div className="d-flex align-items-center gap-2">
                     <button
                         type="button"
-                        className="btn btn-outline-primary btn-sm"
+                        className="inline-flex items-center rounded-lg border border-[var(--dashboard-topbar-line)] bg-[var(--dashboard-topbar-chip)] px-3 py-1.5 text-xs font-semibold text-[var(--dashboard-topbar-foreground)] transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                         onClick={addSlide}
                         disabled={slides.length >= 6}
                     >
@@ -876,7 +880,7 @@ function ImagePreview({ image }: { image: HeroSlideImageFormData }) {
 
     if (!previewUrl) {
         return (
-            <div className="rounded border bg-light px-3 py-4 text-center small text-muted">
+            <div className="bg-light small rounded border px-3 py-4 text-center text-muted">
                 No image preview yet.
             </div>
         );

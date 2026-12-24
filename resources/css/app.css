@@ -131,6 +131,8 @@ a {
     --dashboard-sidebar: #ffffff;
     --dashboard-sidebar-foreground: #334155;
     --dashboard-sidebar-muted: #64748b;
+    --dashboard-sidebar-icon-bg: #000000;
+    --dashboard-sidebar-icon-fg: #ffffff;
     --dashboard-topbar: #000000;
     --dashboard-topbar-foreground: #ffffff;
     --dashboard-topbar-muted: rgba(255, 255, 255, 0.72);
@@ -138,6 +140,15 @@ a {
     --dashboard-topbar-line: rgba(255, 255, 255, 0.18);
     --dashboard-table-header: #000000;
     --dashboard-table-header-foreground: #ffffff;
+    --dashboard-story-gradient: linear-gradient(
+        140deg,
+        #000000 0%,
+        #18181b 45%,
+        #52525b 78%,
+        #e4e4e7 100%
+    );
+    --dashboard-story-shadow: 0 28px 70px rgba(0, 0, 0, 0.24);
+    --dashboard-story-card-bg: rgba(0, 0, 0, 0.62);
     --dashboard-shadow:
         0 1px 3px rgba(15, 23, 42, 0.05),
         0 10px 25px -10px rgba(15, 23, 42, 0.08);
@@ -193,6 +204,8 @@ a {
     --dashboard-sidebar: #141416;
     --dashboard-sidebar-foreground: #d4d4d8;
     --dashboard-sidebar-muted: #71717a;
+    --dashboard-sidebar-icon-bg: #27272a;
+    --dashboard-sidebar-icon-fg: #d4d4d8;
     --dashboard-topbar: rgba(20, 20, 22, 0.94);
     --dashboard-topbar-foreground: #f4f4f5;
     --dashboard-topbar-muted: #a1a1aa;
@@ -200,6 +213,14 @@ a {
     --dashboard-topbar-line: rgba(255, 255, 255, 0.1);
     --dashboard-table-header: #09090b;
     --dashboard-table-header-foreground: #f4f4f5;
+    --dashboard-story-gradient: linear-gradient(
+        140deg,
+        #0f172a 0%,
+        #1d4ed8 44%,
+        #ea580c 100%
+    );
+    --dashboard-story-shadow: 0 28px 70px rgba(30, 64, 175, 0.32);
+    --dashboard-story-card-bg: rgba(255, 255, 255, 0.1);
     --dashboard-shadow:
         0 1px 3px rgba(0, 0, 0, 0.45), 0 16px 36px -12px rgba(0, 0, 0, 0.65);
 }
@@ -254,6 +275,8 @@ a {
     --dashboard-sidebar: #f8f0d8;
     --dashboard-sidebar-foreground: #4c3a1b;
     --dashboard-sidebar-muted: #7b643d;
+    --dashboard-sidebar-icon-bg: #efe4c4;
+    --dashboard-sidebar-icon-fg: #4c3a1b;
     --dashboard-topbar: rgba(248, 240, 216, 0.94);
     --dashboard-topbar-foreground: #3d2e14;
     --dashboard-topbar-muted: #735d38;
@@ -261,6 +284,14 @@ a {
     --dashboard-topbar-line: rgba(120, 92, 42, 0.18);
     --dashboard-table-header: #3d2e14;
     --dashboard-table-header-foreground: #fffdf7;
+    --dashboard-story-gradient: linear-gradient(
+        140deg,
+        #2b2110 0%,
+        #5b4522 52%,
+        #8b6a35 100%
+    );
+    --dashboard-story-shadow: 0 24px 60px rgba(61, 46, 20, 0.22);
+    --dashboard-story-card-bg: rgba(255, 255, 255, 0.1);
     --dashboard-shadow:
         0 1px 2px rgba(100, 75, 30, 0.06),
         0 14px 32px -12px rgba(100, 75, 30, 0.12);
