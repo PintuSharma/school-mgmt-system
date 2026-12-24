@@ -343,9 +343,11 @@ export default function DashboardShell({
                             toggleGroup(linkKey);
                         }}
                         className={clsx(
-                            'group flex w-full items-center rounded-xl px-3 py-2 text-left text-[13.5px] transition-all duration-200',
+                            'group flex w-full items-center rounded-xl border-0 bg-transparent px-3 py-2 text-left text-[13.5px] transition-all duration-200',
                             !isMobile && collapsed ? 'justify-center' : 'gap-3',
-                            level > 0 && !collapsed && 'pl-6',
+                            level > 0 &&
+                                !collapsed &&
+                                'px-2.5 py-1.5 text-[12.5px]',
                             isActive
                                 ? clsx(
                                       activeItemClassName,
@@ -358,7 +360,8 @@ export default function DashboardShell({
                     >
                         <span
                             className={clsx(
-                                'flex size-8 shrink-0 items-center justify-center rounded-lg transition-all duration-200',
+                                'flex shrink-0 items-center justify-center rounded-lg transition-all duration-200',
+                                level > 0 ? 'size-6' : 'size-8',
                                 isActive
                                     ? clsx(
                                           activeItemIconClassName,
@@ -367,7 +370,9 @@ export default function DashboardShell({
                                     : 'bg-[var(--dashboard-chip)] text-[var(--dashboard-muted)] group-hover:text-[var(--dashboard-heading)]',
                             )}
                         >
-                            <link.icon className="size-4" />
+                            <link.icon
+                                className={level > 0 ? 'size-3.5' : 'size-4'}
+                            />
                         </span>
                         {(isMobile || !collapsed) && (
                             <>
@@ -385,7 +390,7 @@ export default function DashboardShell({
                     </button>
 
                     {(isMobile || !collapsed) && isGroupOpen && (
-                        <div className="ml-4 space-y-1 border-l border-[var(--dashboard-line)] pl-3">
+                        <div className="ml-3.5 space-y-0.5 border-l border-[var(--dashboard-line)] py-0.5 pl-2.5">
                             {link.children?.map((child) =>
                                 renderNavItem(child, isMobile, level + 1),
                             )}
@@ -394,6 +399,8 @@ export default function DashboardShell({
                 </div>
             );
         }
+
+        const isSubmenuItem = level > 0;
 
         return (
             <Link
@@ -407,37 +414,54 @@ export default function DashboardShell({
                     }
                 }}
                 className={clsx(
-                    'group relative flex items-center rounded-xl px-3 py-2 text-[13.5px] transition-all duration-200',
-                    !isMobile && collapsed ? 'justify-center' : 'gap-3',
+                    'group relative flex items-center transition-all duration-200',
+                    isSubmenuItem
+                        ? 'gap-2.5 rounded-lg px-2.5 py-1.5 text-[12.5px]'
+                        : 'rounded-xl px-3 py-2 text-[13.5px]',
+                    !isSubmenuItem &&
+                        (!isMobile && collapsed ? 'justify-center' : 'gap-3'),
                     isActive
                         ? clsx(
                               activeItemClassName,
                               activeItemTextClassName,
-                              'font-semibold ring-1 ring-[var(--dashboard-line)]',
+                              'font-semibold',
+                              !isSubmenuItem &&
+                                  'ring-1 ring-[var(--dashboard-line)]',
                           )
                         : 'font-medium text-[var(--dashboard-sidebar-foreground)] hover:bg-[var(--dashboard-chip)]/80 hover:text-[var(--dashboard-heading)]',
                 )}
                 title={!isMobile && collapsed ? link.label : undefined}
             >
-                <span
-                    className={clsx(
-                        'flex size-8 shrink-0 items-center justify-center rounded-lg transition-all duration-200',
-                        isActive
-                            ? clsx(
-                                  activeItemIconClassName,
-                                  'text-white shadow-sm',
-                              )
-                            : 'bg-[var(--dashboard-chip)] text-[var(--dashboard-muted)] group-hover:text-[var(--dashboard-heading)]',
-                    )}
-                >
-                    <link.icon className="size-4" />
-                </span>
+                {isSubmenuItem ? (
+                    <span
+                        className={clsx(
+                            'size-1.5 shrink-0 rounded-full transition-colors',
+                            isActive
+                                ? 'bg-[var(--dashboard-accent-start)]'
+                                : 'bg-[var(--dashboard-muted)]/45 group-hover:bg-[var(--dashboard-heading)]',
+                        )}
+                    />
+                ) : (
+                    <span
+                        className={clsx(
+                            'flex size-8 shrink-0 items-center justify-center rounded-lg transition-all duration-200',
+                            isActive
+                                ? clsx(
+                                      activeItemIconClassName,
+                                      'text-white shadow-sm',
+                                  )
+                                : 'bg-[var(--dashboard-chip)] text-[var(--dashboard-muted)] group-hover:text-[var(--dashboard-heading)]',
+                        )}
+                    >
+                        <link.icon className="size-4" />
+                    </span>
+                )}
                 {(isMobile || !collapsed) && (
                     <span className="min-w-0 flex-1 truncate">
                         {link.label}
                     </span>
                 )}
-                {isActive && (isMobile || !collapsed) && (
+                {!isSubmenuItem && isActive && (isMobile || !collapsed) && (
                     <span className="size-1.5 shrink-0 rounded-full bg-gradient-to-r from-[var(--dashboard-accent-start)] to-[var(--dashboard-accent-mid)]" />
                 )}
             </Link>
@@ -453,7 +477,14 @@ export default function DashboardShell({
                         collapsed ? 'w-[74px]' : 'w-[252px]',
                     )}
                 >
-                    <div className="flex h-16 items-center justify-between border-b border-[var(--dashboard-line)] px-4">
+                    <div
+                        className={clsx(
+                            'relative flex h-16 items-center border-b border-[var(--dashboard-line)]',
+                            collapsed
+                                ? 'justify-center px-3'
+                                : 'justify-between px-4',
+                        )}
+                    >
                         <div className="flex min-w-0 items-center gap-3">
                             <div
                                 className={clsx(
@@ -477,7 +508,12 @@ export default function DashboardShell({
                         <button
                             type="button"
                             onClick={() => setCollapsed((value) => !value)}
-                            className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] text-[var(--dashboard-muted)] transition hover:bg-[var(--dashboard-chip)] hover:text-[var(--dashboard-heading)]"
+                            className={clsx(
+                                'inline-flex size-7 shrink-0 items-center justify-center border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] text-[var(--dashboard-muted)] transition hover:bg-[var(--dashboard-chip)] hover:text-[var(--dashboard-heading)]',
+                                collapsed
+                                    ? 'absolute top-1/2 -right-3.5 z-20 -translate-y-1/2 rounded-full shadow-sm'
+                                    : 'rounded-lg',
+                            )}
                             aria-label={
                                 collapsed ? 'Open sidebar' : 'Collapse sidebar'
                             }
@@ -628,17 +664,17 @@ export default function DashboardShell({
                                                     title={`${label} mode`}
                                                     aria-label={`${label} mode`}
                                                     aria-pressed={active}
+                                                    style={{
+                                                        borderRadius: '9999px',
+                                                    }}
                                                     className={clsx(
-                                                        'inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold transition-all duration-200',
+                                                        'inline-flex size-7 items-center justify-center rounded-full border-0 transition-all duration-200',
                                                         active
                                                             ? 'brand-gradient-bg dashboard-3d-icon text-white'
-                                                            : 'text-[var(--dashboard-muted)] hover:text-[var(--dashboard-heading)]',
+                                                            : 'bg-transparent text-[var(--dashboard-muted)] hover:bg-[var(--dashboard-card)] hover:text-[var(--dashboard-heading)]',
                                                     )}
                                                 >
                                                     <Icon className="size-3.5" />
-                                                    <span className="hidden md:inline">
-                                                        {label}
-                                                    </span>
                                                 </button>
                                             );
                                         },

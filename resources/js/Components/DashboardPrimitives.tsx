@@ -78,10 +78,10 @@ export function FilterTabs({
                         type="button"
                         onClick={() => onChange?.(item)}
                         className={clsx(
-                            'flex-1 rounded-lg px-3 py-1.5 text-center text-xs font-semibold transition-all duration-200 sm:flex-none',
+                            'flex-1 rounded-lg border-0 px-3 py-1.5 text-center text-xs font-semibold transition-all duration-200 sm:flex-none',
                             isActive
-                                ? 'bg-[var(--dashboard-card)] text-[var(--dashboard-heading)] shadow-xs ring-1 ring-[var(--dashboard-line)]'
-                                : 'text-[var(--dashboard-muted)] hover:text-[var(--dashboard-heading)]',
+                                ? 'brand-gradient-bg text-white shadow-sm'
+                                : 'bg-transparent text-[var(--dashboard-muted)] hover:bg-[var(--dashboard-card)] hover:text-[var(--dashboard-heading)]',
                         )}
                     >
                         {item}
