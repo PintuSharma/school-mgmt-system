@@ -418,46 +418,6 @@ export default function StaffIndex({
                         ]}
                         rows={staff.data}
                     />
-
-                    {staff.last_page > 1 ? (
-                        <div className="flex flex-col gap-3 rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                            <p className="text-sm text-[var(--dashboard-muted)]">
-                                Showing {staff.from ?? 0} to {staff.to ?? 0} of{' '}
-                                {staff.total} staff records
-                            </p>
-
-                            <div className="flex flex-wrap items-center gap-2">
-                                <Link
-                                    href={staff.prev_page_url || '#'}
-                                    preserveScroll
-                                    className={`inline-flex items-center justify-center rounded-[12px] px-4 py-2 text-sm font-semibold no-underline ${
-                                        staff.prev_page_url
-                                            ? 'border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)]'
-                                            : 'pointer-events-none cursor-not-allowed border border-[var(--dashboard-line)]/60 bg-[var(--dashboard-chip)]/40 text-[var(--dashboard-muted)]'
-                                    }`}
-                                >
-                                    Previous
-                                </Link>
-
-                                <div className="rounded-[12px] border border-[var(--dashboard-line)] bg-white/70 px-4 py-2 text-center text-sm font-semibold text-[var(--dashboard-heading)] dark:bg-white/5">
-                                    Page {staff.current_page} of{' '}
-                                    {staff.last_page}
-                                </div>
-
-                                <Link
-                                    href={staff.next_page_url || '#'}
-                                    preserveScroll
-                                    className={`inline-flex items-center justify-center rounded-[12px] px-4 py-2 text-sm font-semibold no-underline ${
-                                        staff.next_page_url
-                                            ? 'border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)]'
-                                            : 'pointer-events-none cursor-not-allowed border border-[var(--dashboard-line)]/60 bg-[var(--dashboard-chip)]/40 text-[var(--dashboard-muted)]'
-                                    }`}
-                                >
-                                    Next
-                                </Link>
-                            </div>
-                        </div>
-                    ) : null}
                 </div>
             </DashboardSection>
 

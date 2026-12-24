@@ -397,6 +397,27 @@ a {
     color: var(--dashboard-table-header-foreground) !important;
 }
 
+/* DataTables Base style - stripe & Base style - hover */
+.dashboard-shell-root table.dataTable.stripe tbody tr:nth-child(odd) {
+    background-color: var(--dashboard-card);
+}
+
+.dashboard-shell-root table.dataTable.stripe tbody tr:nth-child(even) {
+    background-color: color-mix(
+        in srgb,
+        var(--dashboard-chip) 45%,
+        var(--dashboard-card)
+    );
+}
+
+.dashboard-shell-root table.dataTable.hover tbody tr:hover {
+    background-color: color-mix(
+        in srgb,
+        var(--dashboard-chip) 85%,
+        var(--dashboard-card)
+    ) !important;
+}
+
 /* Bootstrap .table / .card / .bg-white compatibility across Light, Dark, and Read modes */
 .dashboard-shell-root .table {
     --bs-table-bg: var(--dashboard-card);

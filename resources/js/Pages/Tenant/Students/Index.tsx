@@ -1,13 +1,5 @@
 import { Link, router, useForm } from '@inertiajs/react';
-import {
-    FileSpreadsheet,
-    IdCard,
-    Pencil,
-    Plus,
-    Search,
-    Trash2,
-    X,
-} from 'lucide-react';
+import { FileSpreadsheet, IdCard, Pencil, Plus, Trash2 } from 'lucide-react';
 import React from 'react';
 import { DashboardSection } from '@/Components/DashboardPrimitives';
 import DataTable from '@/Components/DataTable';
@@ -83,38 +75,11 @@ export default function StudentIndex({
     students,
     routes,
     can_manage,
-    filters,
-    class_options,
-    section_options,
-    section_map,
     expected_headers,
 }: StudentsProps) {
     const importForm = useForm<{ student_file: File | null }>({
         student_file: null,
     });
-    const [search, setSearch] = React.useState(filters.search);
-    const [className, setClassName] = React.useState(filters.class_name);
-    const [section, setSection] = React.useState(filters.section);
-
-    React.useEffect(() => {
-        setSearch(filters.search);
-        setClassName(filters.class_name);
-        setSection(filters.section);
-    }, [filters.class_name, filters.search, filters.section]);
-
-    const availableSectionOptions = React.useMemo(
-        () => section_map[className] ?? section_options,
-        [className, section_map, section_options],
-    );
-
-    const sortedClassOptions = React.useMemo(() => {
-        return [...class_options].sort((a, b) => {
-            const numA = parseInt(a.value.match(/\d+/)?.[0] || '999', 10);
-            const numB = parseInt(b.value.match(/\d+/)?.[0] || '999', 10);
-
-            return numA - numB;
-        });
-    }, [class_options]);
 
     const tableRows = React.useMemo(() => {
         const startNumber = students.from ?? 1;
@@ -124,31 +89,6 @@ export default function StudentIndex({
             serial_number: startNumber + index,
         }));
     }, [students.data, students.from]);
-
-    const applyFilters = () => {
-        const payload: Record<string, string> = {};
-
-        if (className.trim()) {
-            payload.class_name = className.trim();
-        }
-
-        if (section.trim()) {
-            payload.section = section.trim();
-        }
-
-        if (search.trim()) {
-            payload.search = search.trim();
-        }
-
-        payload.sort = filters.sort;
-        payload.direction = filters.direction;
-
-        router.get(window.location.pathname, payload, {
-            preserveState: true,
-            preserveScroll: true,
-            replace: true,
-        });
-    };
 
     return (
         <div className="space-y-6">
@@ -240,167 +180,11 @@ export default function StudentIndex({
 
             <DashboardSection
                 title="Student Records"
-                subtitle={`${students.total} student record${students.total === 1 ? '' : 's'} found${filters.has_active_filters ? ' for the selected filter.' : ''}`}
+                subtitle={`${students.total} student record${students.total === 1 ? '' : 's'} currently available for this school.`}
             >
                 <div className="space-y-4">
-                    <form
-                        className="flex flex-wrap items-end gap-3"
-                        onSubmit={(event) => {
-                            event.preventDefault();
-                            applyFilters();
-                        }}
-                    >
-                        <div className="relative min-w-xs flex-1">
-                            <Search
-                                className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[var(--dashboard-muted)]"
-                                strokeWidth={2.25}
-                            />
-                            <input
-                                className={`${inputClassName} w-full pr-11 pl-11`}
-                                type="search"
-                                value={search}
-                                onChange={(event) =>
-                                    setSearch(event.target.value)
-                                }
-                                placeholder="Search by student name, admission number, email, father name, or mother name"
-                            />
-                            {search ? (
-                                <button
-                                    type="button"
-                                    className="absolute top-1/2 right-3 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-[var(--dashboard-muted)] transition hover:bg-[var(--dashboard-chip)] hover:text-[var(--dashboard-heading)]"
-                                    onClick={() => {
-                                        setSearch('');
-                                    }}
-                                >
-                                    <X className="size-4" strokeWidth={2.25} />
-                                </button>
-                            ) : (
-                                <button
-                                    type="submit"
-                                    className="absolute top-1/2 right-3 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-[var(--dashboard-muted)] transition hover:bg-[var(--dashboard-chip)] hover:text-[var(--dashboard-heading)]"
-                                >
-                                    <Search
-                                        className="size-4"
-                                        strokeWidth={2.25}
-                                    />
-                                </button>
-                            )}
-                        </div>
-
-                        <div className="relative w-52">
-                            <select
-                                className={`${inputClassName} appearance-none pr-10`}
-                                value={className}
-                                onChange={(event) => {
-                                    setClassName(event.target.value);
-                                    setSection('');
-                                }}
-                            >
-                                <option value="">All classes</option>
-                                {sortedClassOptions.map((option) => (
-                                    <option
-                                        key={option.value}
-                                        value={option.value}
-                                    >
-                                        {option.label}
-                                    </option>
-                                ))}
-                            </select>
-                            <div className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2">
-                                <svg
-                                    className="size-5 text-[var(--dashboard-muted)]"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth={2}
-                                        d="M19 14l-7 7m0 0l-7-7m7 7V3"
-                                    />
-                                </svg>
-                            </div>
-                        </div>
-
-                        <div className="relative w-52">
-                            <select
-                                className={`${inputClassName} appearance-none pr-10`}
-                                value={section}
-                                onChange={(event) =>
-                                    setSection(event.target.value)
-                                }
-                                disabled={!className}
-                            >
-                                <option value="">All sections</option>
-                                {availableSectionOptions.map((option) => (
-                                    <option
-                                        key={option.value}
-                                        value={option.value}
-                                    >
-                                        {option.label}
-                                    </option>
-                                ))}
-                            </select>
-                            <div className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2">
-                                <svg
-                                    className="size-5 text-[var(--dashboard-muted)]"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth={2}
-                                        d="M19 14l-7 7m0 0l-7-7m7 7V3"
-                                    />
-                                </svg>
-                            </div>
-                        </div>
-
-                        <button
-                            type="button"
-                            className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-5 py-3 text-sm font-semibold whitespace-nowrap text-[var(--dashboard-heading)] transition hover:bg-[var(--dashboard-chip)]/90 active:scale-95 disabled:opacity-40"
-                            onClick={() => {
-                                setSearch('');
-                                setClassName('');
-                                setSection('');
-                                router.get(
-                                    window.location.pathname,
-                                    {},
-                                    {
-                                        preserveState: true,
-                                        preserveScroll: true,
-                                        replace: true,
-                                    },
-                                );
-                            }}
-                            disabled={!search && !className && !section}
-                        >
-                            Reset
-                        </button>
-
-                        <button
-                            type="submit"
-                            className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-6 py-3 text-sm font-semibold whitespace-nowrap text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 hover:shadow-xl active:scale-95"
-                        >
-                            Filter
-                        </button>
-                    </form>
-
-                    <div className="rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-4 py-4 text-sm text-[var(--dashboard-muted)]">
-                        Use the search box or class/section filters to refine
-                        the list, or clear filters to show all students.
-                    </div>
-
                     <DataTable
                         ajaxUrl={window.location.pathname}
-                        ajaxParams={{
-                            filter_search: search,
-                            class_name: className,
-                            section,
-                        }}
                         defaultPageLength={25}
                         columns={[
                             {
@@ -501,46 +285,6 @@ export default function StudentIndex({
                         ]}
                         rows={tableRows}
                     />
-
-                    {students.last_page > 1 ? (
-                        <div className="flex flex-col gap-3 rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-                            <p className="text-sm text-[var(--dashboard-muted)]">
-                                Showing {students.from ?? 0} to{' '}
-                                {students.to ?? 0} of {students.total} students
-                            </p>
-
-                            <div className="flex flex-wrap items-center gap-2">
-                                <Link
-                                    href={students.prev_page_url || '#'}
-                                    preserveScroll
-                                    className={`inline-flex items-center justify-center rounded-[12px] px-4 py-2 text-sm font-semibold no-underline ${
-                                        students.prev_page_url
-                                            ? 'border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)]'
-                                            : 'pointer-events-none cursor-not-allowed border border-[var(--dashboard-line)]/60 bg-[var(--dashboard-chip)]/40 text-[var(--dashboard-muted)]'
-                                    }`}
-                                >
-                                    Previous
-                                </Link>
-
-                                <div className="rounded-[12px] border border-[var(--dashboard-line)] bg-white/70 px-4 py-2 text-center text-sm font-semibold text-[var(--dashboard-heading)] dark:bg-white/5">
-                                    Page {students.current_page} of{' '}
-                                    {students.last_page}
-                                </div>
-
-                                <Link
-                                    href={students.next_page_url || '#'}
-                                    preserveScroll
-                                    className={`inline-flex items-center justify-center rounded-[12px] px-4 py-2 text-sm font-semibold no-underline ${
-                                        students.next_page_url
-                                            ? 'border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)]'
-                                            : 'pointer-events-none cursor-not-allowed border border-[var(--dashboard-line)]/60 bg-[var(--dashboard-chip)]/40 text-[var(--dashboard-muted)]'
-                                    }`}
-                                >
-                                    Next
-                                </Link>
-                            </div>
-                        </div>
-                    ) : null}
                 </div>
             </DashboardSection>
         </div>

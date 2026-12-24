@@ -564,7 +564,7 @@ export default function DataTable<T extends Record<string, unknown>>({
             </div>
 
             <div className="hidden overflow-x-auto md:block">
-                <table className="mb-0 min-w-full align-middle">
+                <table className="dataTable stripe hover mb-0 min-w-full align-middle">
                     <thead
                         style={{
                             background: 'var(--dashboard-table-header)',
@@ -692,7 +692,7 @@ export default function DataTable<T extends Record<string, unknown>>({
                             displayRows.map((row, index) => (
                                 <tr
                                     key={index}
-                                    className="transition-colors hover:bg-[var(--dashboard-chip)]/45"
+                                    className="transition-colors odd:bg-[var(--dashboard-card)] even:bg-[var(--dashboard-chip)]/35 hover:bg-[var(--dashboard-chip)]/75"
                                 >
                                     {normalizedColumns.map((column) => (
                                         <td
