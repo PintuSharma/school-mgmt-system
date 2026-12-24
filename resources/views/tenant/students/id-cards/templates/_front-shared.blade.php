@@ -215,7 +215,7 @@
 
         {{-- Row 2: Body (Unique Layout Per Theme) --}}
         <tr>
-            <td style="height: {{ $isLandscape ? '28.5mm' : '52mm' }}; vertical-align: top; padding: 0;">
+            <td style="height: {{ $isLandscape ? '30.5mm' : '55mm' }}; vertical-align: top; padding: 0;">
                 <div style="padding: {{ $isLandscape ? '1.3mm 2.6mm 0.5mm' : '1.6mm 2.8mm 0.6mm' }};">
                     @if($isLandscape)
                         <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
@@ -328,14 +328,18 @@
                                     </td>
                                 </tr>
                             </table>
-                            <div style="text-align: center; margin-bottom: 1mm;">
-                                <div style="font-size: 2.5mm; font-weight: bold; color: {{ $accentText }}; line-height: 1.1;">{{ $card['name'] }}</div>
-                                @if($layoutStyle !== 'classic-crest' && (!empty($card['class_name']) || !empty($card['session'])))
-                                    <div style="font-size: 1.65mm; font-weight: bold; color: #475569; margin-top: 0.25mm;">
-                                        {{ collect([$card['class_name'] ?? null, !empty($card['session']) ? $card['labels']['session'].': '.$card['session'] : null])->filter()->join(' · ') }}
-                                    </div>
-                                @endif
-                            </div>
+                            <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; margin-bottom: 1mm;">
+                                <tr>
+                                    <td style="text-align: center;">
+                                        <div style="font-size: 2.5mm; font-weight: bold; color: {{ $accentText }}; line-height: 1.1;">{{ $card['name'] }}</div>
+                                        @if($layoutStyle !== 'classic-crest' && (!empty($card['class_name']) || !empty($card['session'])))
+                                            <div style="font-size: 1.65mm; font-weight: bold; color: #475569; margin-top: 0.25mm;">
+                                                {{ collect([$card['class_name'] ?? null, !empty($card['session']) ? $card['labels']['session'].': '.$card['session'] : null])->filter()->join(' · ') }}
+                                            </div>
+                                        @endif
+                                    </td>
+                                </tr>
+                            </table>
                             @include('tenant.students.id-cards.templates._front-details', ['card' => $card, 'accentText' => $accentText])
                         @endif
                     @endif
@@ -354,7 +358,7 @@
 
         {{-- Row 4: Bottom Accent Bar --}}
         <tr>
-            <td style="height: {{ $isLandscape ? '2.2mm' : '2.5mm' }}; background-color: {{ $accent }}; padding: 0; font-size: 0; line-height: 0;">&nbsp;</td>
+            <td style="height: {{ $isLandscape ? '2.6mm' : '4mm' }}; background-color: {{ $accent }}; padding: 0; font-size: 0; line-height: 0;">&nbsp;</td>
         </tr>
     </table>
 @endif

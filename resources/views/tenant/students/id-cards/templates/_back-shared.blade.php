@@ -71,7 +71,7 @@
 
         {{-- Row 2: Main Content --}}
         <tr>
-            <td style="height: {{ $isLandscape ? '46.5mm' : '61.5mm' }}; vertical-align: top; padding: 0;">
+            <td style="height: {{ $isLandscape ? '48.6mm' : '64mm' }}; vertical-align: top; padding: 0;">
                 <div style="padding: {{ $isLandscape ? '1.6mm 2.6mm 0.6mm' : '2.2mm 2.8mm 1mm' }};">
                     <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; border-bottom: 0.25mm solid #cbd5e1; padding-bottom: {{ $isLandscape ? '1mm' : '1.3mm' }};">
                         <tr>
@@ -124,7 +124,7 @@
 
         {{-- Bottom Accent Bar --}}
         <tr>
-            <td style="height: {{ $isLandscape ? '2.2mm' : '2.5mm' }}; background-color: {{ $bottomBarBg }}; padding: 0; font-size: 0; line-height: 0;">&nbsp;</td>
+            <td style="height: {{ $isLandscape ? '2.6mm' : '3.5mm' }}; background-color: {{ $bottomBarBg }}; padding: 0; font-size: 0; line-height: 0;">&nbsp;</td>
         </tr>
     @endif
 </table>
