@@ -1,0 +1,176 @@
+@php
+    $isLandscape = ($layoutMode ?? 'portrait') === 'landscape';
+    $primary = $primary ?? '#0755a5';
+    $secondary = $secondary ?? '#2389dc';
+    $accent = $accent ?? '#f9bd31';
+    $light = $light ?? '#eaf5ff';
+
+    $backHeaderSvg = base64_encode(<<<SVG
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 135" preserveAspectRatio="none">
+  <rect width="540" height="135" fill="#ffffff"/>
+  <rect width="540" height="108" fill="{$primary}"/>
+  <path d="M-30,96 C120,66 350,72 570,104 L570,135 L-30,135 Z" fill="{$secondary}"/>
+  <path d="M-20,114 C140,86 390,86 560,114 L560,135 L-20,135 Z" fill="#ffffff"/>
+</svg>
+SVG);
+
+    $bottomWaveSvg = base64_encode(<<<SVG
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 52" preserveAspectRatio="none">
+  <rect width="540" height="52" fill="{$light}"/>
+  <path d="M-20,24 C140,4 390,4 560,24 L560,52 L-20,52 Z" fill="{$secondary}"/>
+  <polygon points="0,38 180,18 540,38 540,52 0,52" fill="{$accent}"/>
+  <rect x="0" y="34" width="540" height="18" fill="{$primary}"/>
+</svg>
+SVG);
+@endphp
+
+@if($isLandscape)
+    <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; background-color: #ffffff;">
+        {{-- Row 1: Curved Back Header --}}
+        <tr>
+            <td style="height: 11.8mm; padding: 1.2mm 3mm 1.8mm; vertical-align: middle; text-align: center; background: #ffffff url('data:image/svg+xml;base64,{{ $backHeaderSvg }}') no-repeat center top; background-size: 100% 100%;">
+                <div style="font-size: 2.2mm; font-weight: bold; color: #ffffff; line-height: 1.15; text-transform: uppercase;">
+                    {{ $card['school_name'] }}
+                </div>
+                <div style="font-size: 1.42mm; color: #f8fafc; line-height: 1.15; margin-top: 0.25mm;">
+                    {{ collect([\Illuminate\Support\Str::limit($card['school_address'] ?? '', 44), !empty($card['school_contact']) ? $card['labels']['contact_number'].': '.$card['school_contact'] : null])->filter()->join(' • ') }}
+                </div>
+            </td>
+        </tr>
+
+        {{-- Row 2: 2-Column Back Content --}}
+        <tr>
+            <td style="height: 36.8mm; vertical-align: top; padding: 1mm 3.2mm 0.4mm; background-color: #ffffff;">
+                <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
+                    <tr>
+                        <td style="width: 67%; vertical-align: top; padding-right: 2.5mm;">
+                            <div style="background-color: {{ $light }}; border: 0.25mm solid {{ $secondary }}; border-radius: 1.8mm; padding: 1mm 1.8mm; margin-bottom: 1.4mm;">
+                                <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
+                                    <tr>
+                                        <td style="font-size: 1.68mm; font-weight: bold; color: {{ $primary }}; padding: 0.25mm 0;">{{ $card['labels']['issue_date'] }}</td>
+                                        <td style="font-size: 1.68mm; font-weight: bold; color: #111827; text-align: right; padding: 0.25mm 0;">{{ $card['issue_date'] }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-size: 1.68mm; font-weight: bold; color: {{ $primary }}; padding: 0.25mm 0;">{{ $card['labels']['expiry_date'] }}</td>
+                                        <td style="font-size: 1.68mm; font-weight: bold; color: #111827; text-align: right; padding: 0.25mm 0;">{{ $card['expiry_date'] }}</td>
+                                    </tr>
+                                    @if(!empty($card['admission_number']))
+                                        <tr>
+                                            <td style="font-size: 1.68mm; font-weight: bold; color: {{ $primary }}; padding: 0.25mm 0;">{{ $card['labels']['admission_number'] }}</td>
+                                            <td style="font-size: 1.68mm; font-weight: bold; color: #111827; text-align: right; padding: 0.25mm 0;">{{ $card['admission_number'] }}</td>
+                                        </tr>
+                                    @endif
+                                </table>
+                            </div>
+
+                            <div style="background-color: {{ $primary }}; color: #ffffff; font-size: 1.8mm; font-weight: bold; text-transform: uppercase; padding: 0.7mm 2mm; border-radius: 3mm; text-align: center; margin-bottom: 1.1mm;">
+                                {{ $card['labels']['terms_conditions'] }}
+                            </div>
+
+                            <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
+                                @foreach($card['terms'] as $term)
+                                    <tr>
+                                        <td style="width: 2.5mm; vertical-align: top; font-size: 1.7mm; color: {{ $secondary }}; font-weight: bold; line-height: 1.25;">&#9679;</td>
+                                        <td style="vertical-align: top; font-size: 1.58mm; color: #202938; line-height: 1.25; padding-bottom: 0.55mm;">{{ $term }}</td>
+                                    </tr>
+                                @endforeach
+                            </table>
+                        </td>
+
+                        <td style="width: 33%; vertical-align: middle; text-align: center;">
+                            @if(!empty($card['qr_code']))
+                                <div style="display: inline-block; background-color: #ffffff; border: 0.22mm solid {{ $secondary }}; border-radius: 1.6mm; padding: 0.8mm;">
+                                    <img src="{{ $card['qr_code'] }}" alt="QR Code" style="width: 18.5mm; height: 18.5mm; display: block;">
+                                </div>
+                            @endif
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+
+        {{-- Row 3: Layered Bottom Wave --}}
+        <tr>
+            <td style="height: 5mm; padding: 0; font-size: 0; line-height: 0; background: {{ $light }} url('data:image/svg+xml;base64,{{ $bottomWaveSvg }}') no-repeat center bottom; background-size: 100% 100%;">&nbsp;</td>
+        </tr>
+    </table>
+@else
+    <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; background-color: #ffffff;">
+        {{-- Row 1: Curved Back Header --}}
+        <tr>
+            <td style="height: 15mm; padding: 1.4mm 2.6mm 2.2mm; vertical-align: middle; text-align: center; background: #ffffff url('data:image/svg+xml;base64,{{ $backHeaderSvg }}') no-repeat center top; background-size: 100% 100%;">
+                <div style="font-size: 2.15mm; font-weight: bold; color: #ffffff; line-height: 1.15; text-transform: uppercase;">
+                    {{ $card['school_name'] }}
+                </div>
+                @if(!empty($card['school_address']))
+                    <div style="font-size: 1.45mm; color: #f8fafc; line-height: 1.15; margin-top: 0.45mm;">
+                        {{ \Illuminate\Support\Str::limit($card['school_address'], 42) }}
+                    </div>
+                @endif
+                @if(!empty($card['school_contact']))
+                    <div style="font-size: 1.45mm; color: #f8fafc; line-height: 1.15;">
+                        {{ $card['labels']['contact_number'] }}: {{ $card['school_contact'] }}
+                    </div>
+                @endif
+            </td>
+        </tr>
+
+        {{-- Row 2: Back Content --}}
+        <tr>
+            <td style="height: 65mm; vertical-align: top; padding: 1mm 2.8mm 0.4mm; background-color: #ffffff;">
+                {{-- Rounded Details Box --}}
+                <div style="background-color: {{ $light }}; border: 0.25mm solid {{ $secondary }}; border-radius: 2mm; padding: 1.2mm 2mm; margin-bottom: 2.2mm;">
+                    <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
+                        <tr>
+                            <td style="font-size: 1.82mm; font-weight: bold; color: {{ $primary }}; padding: 0.42mm 0;">{{ $card['labels']['issue_date'] }}</td>
+                            <td style="font-size: 1.82mm; font-weight: bold; color: #111827; text-align: right; padding: 0.42mm 0;">{{ $card['issue_date'] }}</td>
+                        </tr>
+                        <tr>
+                            <td style="font-size: 1.82mm; font-weight: bold; color: {{ $primary }}; padding: 0.42mm 0;">{{ $card['labels']['expiry_date'] }}</td>
+                            <td style="font-size: 1.82mm; font-weight: bold; color: #111827; text-align: right; padding: 0.42mm 0;">{{ $card['expiry_date'] }}</td>
+                        </tr>
+                        @if(!empty($card['admission_number']))
+                            <tr>
+                                <td style="font-size: 1.82mm; font-weight: bold; color: {{ $primary }}; padding: 0.42mm 0;">{{ $card['labels']['admission_number'] }}</td>
+                                <td style="font-size: 1.82mm; font-weight: bold; color: #111827; text-align: right; padding: 0.42mm 0;">{{ $card['admission_number'] }}</td>
+                            </tr>
+                        @endif
+                    </table>
+                </div>
+
+                {{-- Centered QR Code --}}
+                @if(!empty($card['qr_code']))
+                    <table align="center" cellspacing="0" cellpadding="0" style="border-collapse: collapse; margin: 0 auto 2.4mm;">
+                        <tr>
+                            <td style="text-align: center;">
+                                <div style="display: inline-block; background-color: #ffffff; border: 0.22mm solid {{ $secondary }}; border-radius: 1.6mm; padding: 0.8mm;">
+                                    <img src="{{ $card['qr_code'] }}" alt="QR Code" style="width: 17.5mm; height: 17.5mm; display: block; margin: 0 auto;">
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                @endif
+
+                {{-- TERMS & CONDITIONS Pill --}}
+                <div style="background-color: {{ $primary }}; color: #ffffff; font-size: 2mm; font-weight: bold; text-transform: uppercase; padding: 0.85mm 2mm; border-radius: 3mm; text-align: center; margin-bottom: 1.8mm; letter-spacing: 0.08mm;">
+                    {{ $card['labels']['terms_conditions'] }}
+                </div>
+
+                {{-- Terms List --}}
+                <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
+                    @foreach($card['terms'] as $term)
+                        <tr>
+                            <td style="width: 2.8mm; vertical-align: top; font-size: 1.85mm; color: {{ $secondary }}; font-weight: bold; line-height: 1.3;">&#9679;</td>
+                            <td style="vertical-align: top; font-size: 1.75mm; color: #202938; line-height: 1.32; padding-bottom: 1.1mm;">{{ $term }}</td>
+                        </tr>
+                    @endforeach
+                </table>
+            </td>
+        </tr>
+
+        {{-- Row 3: Layered Bottom Wave --}}
+        <tr>
+            <td style="height: 5.5mm; padding: 0; font-size: 0; line-height: 0; background: {{ $light }} url('data:image/svg+xml;base64,{{ $bottomWaveSvg }}') no-repeat center bottom; background-size: 100% 100%;">&nbsp;</td>
+        </tr>
+    </table>
+@endif

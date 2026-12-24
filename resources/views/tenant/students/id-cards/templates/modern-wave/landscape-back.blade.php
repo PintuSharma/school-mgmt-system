@@ -1,4 +1,7 @@
+@include('tenant.students.id-cards.templates.modern-wave._helpers')
 @php
+    $roundedLogo = mw_rounded_image_uri($card['school_logo_path'] ?? null, 120, 120, 60);
+
     $headerSvg = base64_encode(<<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 125" preserveAspectRatio="none">
   <rect width="860" height="125" fill="#ffffff"/>
@@ -38,7 +41,9 @@ SVG);
             <table cellspacing="0" cellpadding="0" style="width: 88%; border-collapse: collapse;">
                 <tr>
                     <td style="width: 10mm; vertical-align: middle; text-align: center; padding-right: 1.8mm; border-right: 0.25mm solid rgba(255,255,255,0.65);">
-                        @if(!empty($card['school_logo_path']))
+                        @if($roundedLogo)
+                            <img src="{{ $roundedLogo }}" alt="Logo" style="width: 7.8mm; height: 7.8mm; display: block; margin: 0 auto;">
+                        @elseif(!empty($card['school_logo_path']))
                             <img src="{{ $card['school_logo_path'] }}" alt="Logo" style="width: 7.8mm; height: 7.8mm; border-radius: 50%; background: #ffffff; display: block; margin: 0 auto;">
                         @else
                             <img src="data:image/svg+xml;base64,{{ $fallbackCrestSvg }}" alt="Crest" style="width: 7.8mm; height: 7.8mm; display: block; margin: 0 auto;">
@@ -105,13 +110,9 @@ SVG);
                             </tr>
                         </table>
 
-                        <table cellspacing="0" cellpadding="0" style="border-collapse: collapse; margin-bottom: 1.2mm;">
-                            <tr>
-                                <td style="background-color: #0E63A8; color: #ffffff; font-size: 1.85mm; font-weight: bold; text-transform: uppercase; padding: 0.65mm 3.4mm; border-radius: 3mm; text-align: center;">
-                                    {{ $card['labels']['terms_conditions'] }}
-                                </td>
-                            </tr>
-                        </table>
+                        <div style="width: 30mm; margin-bottom: 1.2mm; background-color: #0E63A8; color: #ffffff; font-size: 1.85mm; font-weight: bold; text-transform: uppercase; padding: 0.65mm 2mm; border-radius: 3mm; text-align: center;">
+                            {{ $card['labels']['terms_conditions'] }}
+                        </div>
 
                         <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
                             @foreach($card['terms'] as $term)

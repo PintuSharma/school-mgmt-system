@@ -1,4 +1,8 @@
+@include('tenant.students.id-cards.templates.modern-wave._helpers')
 @php
+    $roundedLogo = mw_rounded_image_uri($card['school_logo_path'] ?? null, 120, 120, 60);
+    $roundedPhoto = mw_rounded_image_uri($card['student_photo_path'] ?? null, 215, 258, 22, '#cbd5e1');
+
     $headerSvg = base64_encode(<<<'SVG'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 155" preserveAspectRatio="none">
   <rect width="540" height="155" fill="#ffffff"/>
@@ -35,7 +39,9 @@ SVG);
             <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
                 <tr>
                     <td style="width: 9.5mm; vertical-align: middle; text-align: center; padding-right: 1.5mm; border-right: 0.25mm solid rgba(255,255,255,0.65);">
-                        @if(!empty($card['school_logo_path']))
+                        @if($roundedLogo)
+                            <img src="{{ $roundedLogo }}" alt="Logo" style="width: 8mm; height: 8mm; display: block; margin: 0 auto;">
+                        @elseif(!empty($card['school_logo_path']))
                             <img src="{{ $card['school_logo_path'] }}" alt="Logo" style="width: 8mm; height: 8mm; border-radius: 50%; background: #ffffff; display: block; margin: 0 auto;">
                         @else
                             <img src="data:image/svg+xml;base64,{{ $fallbackCrestSvg }}" alt="Crest" style="width: 8mm; height: 8mm; display: block; margin: 0 auto;">
@@ -65,32 +71,28 @@ SVG);
             <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
                 <tr>
                     <td style="width: 19.5mm; vertical-align: top;">
-                        <div style="width: 18.2mm; height: 21.8mm; border-radius: 1.8mm; border: 0.35mm solid #cbd5e1; background-color: #f1f5f9; overflow: hidden; text-align: center;">
-                            @if(!empty($card['student_photo_path']))
-                                <img src="{{ $card['student_photo_path'] }}" alt="{{ $card['name'] }}" style="width: 18.2mm; height: 21.8mm; border-radius: 1.6mm; display: block;">
-                            @else
+                        @if($roundedPhoto)
+                            <img src="{{ $roundedPhoto }}" alt="{{ $card['name'] }}" style="width: 18.2mm; height: 21.8mm; display: block;">
+                        @elseif(!empty($card['student_photo_path']))
+                            <div style="width: 18.2mm; height: 21.8mm; border-radius: 2mm; border: 0.35mm solid #cbd5e1; background-color: #f1f5f9; overflow: hidden;">
+                                <img src="{{ $card['student_photo_path'] }}" alt="{{ $card['name'] }}" style="width: 18.2mm; height: 21.8mm; display: block;">
+                            </div>
+                        @else
+                            <div style="width: 18.2mm; height: 21.8mm; border-radius: 2mm; border: 0.35mm solid #cbd5e1; background-color: #f1f5f9; text-align: center;">
                                 <div style="padding-top: 9.5mm; font-size: 1.5mm; font-weight: bold; color: #64748b; text-transform: uppercase;">{{ $card['labels']['photo'] }}</div>
-                            @endif
-                        </div>
+                            </div>
+                        @endif
                     </td>
                     <td style="vertical-align: middle; padding-left: 2.2mm;">
                         @if(!empty($card['session'] ?? $card['academic_session']))
-                            <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; margin-bottom: 1.4mm;">
-                                <tr>
-                                    <td style="background-color: #BDE4FA; color: #05336B; font-size: 1.85mm; font-weight: bold; text-align: center; padding: 0.85mm 1.2mm; border-radius: 1.6mm;">
-                                        {{ $card['labels']['session'] }}: {{ $card['session'] ?? $card['academic_session'] }}
-                                    </td>
-                                </tr>
-                            </table>
+                            <div style="background-color: #BDE4FA; color: #05336B; font-size: 1.85mm; font-weight: bold; text-align: center; padding: 0.9mm 1.2mm; border-radius: 1.8mm; margin-bottom: 1.4mm;">
+                                {{ $card['labels']['session'] }}: {{ $card['session'] ?? $card['academic_session'] }}
+                            </div>
                         @endif
                         @if(!empty($card['class_name']))
-                            <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
-                                <tr>
-                                    <td style="background-color: #C9EE7B; color: #05336B; font-size: 1.85mm; font-weight: bold; text-align: center; padding: 0.85mm 1.2mm; border-radius: 1.6mm;">
-                                        {{ $card['labels']['class_name'] }}: {{ $card['class_name'] }}
-                                    </td>
-                                </tr>
-                            </table>
+                            <div style="background-color: #C9EE7B; color: #05336B; font-size: 1.85mm; font-weight: bold; text-align: center; padding: 0.9mm 1.2mm; border-radius: 1.8mm;">
+                                {{ $card['labels']['class_name'] }}: {{ $card['class_name'] }}
+                            </div>
                         @endif
                     </td>
                 </tr>

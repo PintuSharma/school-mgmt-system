@@ -418,6 +418,10 @@ class StudentIdCardController extends Controller
             ['key' => 'premium', 'name' => 'Premium'],
             ['key' => 'modern-wave', 'name' => 'Modern Wave'],
             ['key' => 'girlsid', 'name' => 'Girls ID'],
+            ['key' => 'royal-blue', 'name' => 'Royal Blue'],
+            ['key' => 'purple', 'name' => 'Purple'],
+            ['key' => 'forest-green', 'name' => 'Forest Green'],
+            ['key' => 'navy-orange', 'name' => 'Navy & Orange'],
         ];
     }
 
