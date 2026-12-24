@@ -182,27 +182,27 @@
     <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; background-color: {{ $cardBg }}; {{ $outerBorder }}">
         {{-- Row 1: Header Band (Centered Heading) --}}
         <tr>
-            <td style="height: {{ $isLandscape ? '11mm' : '14.5mm' }}; background-color: {{ $headerBg }}; color: {{ $headerText }}; padding: 0; vertical-align: middle; text-align: center; @if($layoutStyle === 'dual-band') border-bottom: 0.9mm solid {{ $subAccent }}; @endif @if($layoutStyle === 'dark-sidebar') border-bottom: 0.9mm solid #db1f26; @endif">
-                <div style="padding: {{ $isLandscape ? '1mm 2.8mm' : '1.4mm 2.8mm' }};">
+            <td style="height: {{ $isLandscape ? '10mm' : '13mm' }}; background-color: {{ $headerBg }}; color: {{ $headerText }}; padding: 0; vertical-align: middle; text-align: center; @if($layoutStyle === 'dual-band') border-bottom: 0.9mm solid {{ $subAccent }}; @endif @if($layoutStyle === 'dark-sidebar') border-bottom: 0.9mm solid #db1f26; @endif">
+                <div style="padding: {{ $isLandscape ? '0.8mm 2.6mm' : '1.1mm 2.6mm' }};">
                     <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
                         <tr>
                             @if(!empty($card['school_logo_path']))
-                                <td style="width: {{ $isLandscape ? '8.5mm' : '9mm' }}; vertical-align: middle; padding-right: 1.4mm;">
-                                    <img src="{{ $card['school_logo_path'] }}" alt="Logo" style="width: {{ $isLandscape ? '7mm' : '7.8mm' }}; height: {{ $isLandscape ? '7mm' : '7.8mm' }}; border-radius: 50%; background: #ffffff; border: 0.25mm solid #ffffff;">
+                                <td style="width: {{ $isLandscape ? '8mm' : '8.5mm' }}; vertical-align: middle; padding-right: 1.4mm;">
+                                    <img src="{{ $card['school_logo_path'] }}" alt="Logo" style="width: {{ $isLandscape ? '6.8mm' : '7.4mm' }}; height: {{ $isLandscape ? '6.8mm' : '7.4mm' }}; border-radius: 50%; background: #ffffff; border: 0.25mm solid #ffffff;">
                                 </td>
                             @endif
                             <td style="vertical-align: middle; text-align: center;">
-                                <div style="font-size: {{ $isLandscape ? '2.3mm' : '2.5mm' }}; font-weight: bold; color: {{ $headerText }}; line-height: 1.12; text-transform: uppercase;">{{ $card['school_name'] }}</div>
+                                <div style="font-size: {{ $isLandscape ? '2.2mm' : '2.4mm' }}; font-weight: bold; color: {{ $headerText }}; line-height: 1.1; text-transform: uppercase;">{{ $card['school_name'] }}</div>
                                 @if(!empty($card['school_address']) || !empty($card['school_contact']))
-                                    <div style="font-size: {{ $isLandscape ? '1.38mm' : '1.45mm' }}; color: {{ $headerText }}; line-height: 1.18; margin-top: 0.3mm;">
+                                    <div style="font-size: {{ $isLandscape ? '1.35mm' : '1.4mm' }}; color: {{ $headerText }}; line-height: 1.15; margin-top: 0.25mm;">
                                         {{ $card['school_address'] }}
                                         @if(!empty($card['school_contact'])) {{ !empty($card['school_address']) ? ' · ' : '' }}{{ $card['school_contact'] }} @endif
                                     </div>
                                 @endif
                             </td>
                             @if($layoutStyle !== 'classic-crest')
-                                <td style="width: {{ $isLandscape ? '21mm' : '15mm' }}; text-align: right; vertical-align: middle;">
-                                    <span style="display: inline-block; background-color: {{ $badgeBg }}; color: {{ $badgeText }}; font-size: {{ $isLandscape ? '1.5mm' : '1.42mm' }}; font-weight: bold; padding: 0.5mm 1.1mm; text-transform: uppercase;">
+                                <td style="width: {{ $isLandscape ? '20mm' : '14.5mm' }}; text-align: right; vertical-align: middle;">
+                                    <span style="display: inline-block; background-color: {{ $badgeBg }}; color: {{ $badgeText }}; font-size: {{ $isLandscape ? '1.45mm' : '1.38mm' }}; font-weight: bold; padding: 0.45mm 1mm; text-transform: uppercase;">
                                         {{ $card['labels']['identity_card'] }}
                                     </span>
                                 </td>
@@ -215,8 +215,8 @@
 
         {{-- Row 2: Body (Unique Layout Per Theme) --}}
         <tr>
-            <td style="height: {{ $isLandscape ? '29mm' : '54.4mm' }}; vertical-align: top; padding: 0;">
-                <div style="padding: {{ $isLandscape ? '1.5mm 2.8mm 0.6mm' : '2mm 3mm 0.8mm' }};">
+            <td style="height: {{ $isLandscape ? '28.5mm' : '52mm' }}; vertical-align: top; padding: 0;">
+                <div style="padding: {{ $isLandscape ? '1.3mm 2.6mm 0.5mm' : '1.6mm 2.8mm 0.6mm' }};">
                     @if($isLandscape)
                         <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
                             <tr>
@@ -317,21 +317,21 @@
                                     </tr>
                                 </table>
                             @endif
-                            <table align="center" cellspacing="0" cellpadding="0" style="border-collapse: collapse; margin: 0 auto 1.4mm;">
+                            <table align="center" cellspacing="0" cellpadding="0" style="border-collapse: collapse; margin: 0 auto 1mm;">
                                 <tr>
-                                    <td style="width: 16mm; height: 19.5mm; border: {{ $layoutStyle === 'dark-sidebar' ? '0.6mm solid #db1f26' : '0.5mm solid '.$photoBorder }}; background-color: {{ $accentSoft }}; text-align: center; vertical-align: middle; padding: 0;">
+                                    <td style="width: 15mm; height: 18mm; border: {{ $layoutStyle === 'dark-sidebar' ? '0.6mm solid #db1f26' : '0.5mm solid '.$photoBorder }}; background-color: {{ $accentSoft }}; text-align: center; vertical-align: middle; padding: 0;">
                                         @if(!empty($card['student_photo_path']))
-                                            <img src="{{ $card['student_photo_path'] }}" alt="{{ $card['name'] }}" style="width: 16mm; height: 19.5mm; display: block;">
+                                            <img src="{{ $card['student_photo_path'] }}" alt="{{ $card['name'] }}" style="width: 15mm; height: 18mm; display: block;">
                                         @else
-                                            <span style="font-size: 1.6mm; color: #64748b; text-transform: uppercase;">{{ $card['labels']['photo'] }}</span>
+                                            <span style="font-size: 1.5mm; color: #64748b; text-transform: uppercase;">{{ $card['labels']['photo'] }}</span>
                                         @endif
                                     </td>
                                 </tr>
                             </table>
-                            <div style="text-align: center; margin-bottom: 1.4mm;">
-                                <div style="font-size: 2.65mm; font-weight: bold; color: {{ $accentText }}; line-height: 1.12;">{{ $card['name'] }}</div>
+                            <div style="text-align: center; margin-bottom: 1mm;">
+                                <div style="font-size: 2.5mm; font-weight: bold; color: {{ $accentText }}; line-height: 1.1;">{{ $card['name'] }}</div>
                                 @if($layoutStyle !== 'classic-crest' && (!empty($card['class_name']) || !empty($card['session'])))
-                                    <div style="font-size: 1.7mm; font-weight: bold; color: #475569; margin-top: 0.3mm;">
+                                    <div style="font-size: 1.65mm; font-weight: bold; color: #475569; margin-top: 0.25mm;">
                                         {{ collect([$card['class_name'] ?? null, !empty($card['session']) ? $card['labels']['session'].': '.$card['session'] : null])->filter()->join(' · ') }}
                                     </div>
                                 @endif
@@ -345,8 +345,8 @@
 
         {{-- Row 3: Footer (QR Code + Principal Signature) --}}
         <tr>
-            <td style="height: {{ $isLandscape ? '11mm' : '13.5mm' }}; padding: 0; vertical-align: bottom; border-top: 0.2mm solid #cbd5e1; background-color: {{ $accentSoft }};">
-                <div style="padding: {{ $isLandscape ? '0.6mm 2.8mm' : '0.9mm 3mm' }};">
+            <td style="height: {{ $isLandscape ? '10.5mm' : '12.5mm' }}; padding: 0; vertical-align: bottom; border-top: 0.2mm solid #cbd5e1; background-color: {{ $accentSoft }};">
+                <div style="padding: {{ $isLandscape ? '0.5mm 2.6mm' : '0.7mm 2.8mm' }};">
                     @include('tenant.students.id-cards.templates._front-footer', ['card' => $card, 'accentText' => $accentText, 'isLandscape' => $isLandscape])
                 </div>
             </td>
@@ -354,7 +354,7 @@
 
         {{-- Row 4: Bottom Accent Bar --}}
         <tr>
-            <td style="height: {{ $isLandscape ? '2.4mm' : '3mm' }}; background-color: {{ $accent }}; padding: 0; font-size: 0; line-height: 0;">&nbsp;</td>
+            <td style="height: {{ $isLandscape ? '2.2mm' : '2.5mm' }}; background-color: {{ $accent }}; padding: 0; font-size: 0; line-height: 0;">&nbsp;</td>
         </tr>
     </table>
 @endif

@@ -1,8 +1,8 @@
 @php
     $compact = $compact ?? false;
     $keyWidth = $keyWidth ?? ($compact ? '20mm' : '19.5mm');
-    $fontSize = $fontSize ?? ($compact ? '1.78mm' : '1.92mm');
-    $rowPad = $rowPad ?? ($compact ? '0.45mm 0.4mm' : '0.62mm 0.5mm');
+    $fontSize = $fontSize ?? ($compact ? '1.7mm' : '1.82mm');
+    $rowPad = $rowPad ?? ($compact ? '0.38mm 0.4mm' : '0.45mm 0.5mm');
     $borderRow = $borderRow ?? 'border-bottom: 0.18mm solid #e2e8f0;';
 @endphp
 <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
