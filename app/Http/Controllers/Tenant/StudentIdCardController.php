@@ -415,6 +415,9 @@ class StudentIdCardController extends Controller
             ['key' => 'sunrise-band', 'name' => 'Sunrise Band'],
             ['key' => 'royal-frame', 'name' => 'Royal Frame'],
             ['key' => 'maroon-crest', 'name' => 'Maroon Crest'],
+            ['key' => 'premium', 'name' => 'Premium'],
+            ['key' => 'modern-wave', 'name' => 'Modern Wave'],
+            ['key' => 'girlsid', 'name' => 'Girls ID'],
         ];
     }
 
@@ -473,6 +476,8 @@ class StudentIdCardController extends Controller
             'school_address_label' => ['School Address', 'विद्यालय पता'],
             'student_details_verification' => ['Scan for Student Details / Verification', 'विद्यार्थी विवरण / सत्यापन हेतु स्कैन करें'],
             'sr_no' => ['SR No.', 'क्रमांक'],
+            'emergency_contact' => ['Emergency Contact', 'आपातकालीन संपर्क'],
+            'important_instructions' => ['Important Instructions', 'महत्वपूर्ण निर्देश'],
         ];
 
         return collect($labels)
