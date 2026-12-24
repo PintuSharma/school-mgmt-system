@@ -146,20 +146,27 @@ export default function StudentIdCards({
     const settingsForm = useForm<SettingsForm>(settings);
     const { setData: setSettingsData } = settingsForm;
     const [selectedIds, setSelectedIds] = React.useState<number[]>([]);
-    const [templateKey, setTemplateKey] = React.useState(templates[0]?.key ?? 'classic-wave');
-    const [languageMode, setLanguageMode] = React.useState(language_modes[0]?.key ?? 'english');
-    const [layoutMode, setLayoutMode] = React.useState(layout_modes[0]?.key ?? 'portrait');
+    const [templateKey, setTemplateKey] = React.useState(
+        templates[0]?.key ?? 'classic-wave',
+    );
+    const [languageMode, setLanguageMode] = React.useState(
+        language_modes[0]?.key ?? 'english',
+    );
+    const [layoutMode, setLayoutMode] = React.useState(
+        layout_modes[0]?.key ?? 'portrait',
+    );
     const [showClass, setShowClass] = React.useState(true);
     const [showSession, setShowSession] = React.useState(true);
     const [showRollNumber, setShowRollNumber] = React.useState(true);
-    const [previewStudent, setPreviewStudent] = React.useState<StudentRow | null>(
+    const [previewStudent, setPreviewStudent] =
+        React.useState<StudentRow | null>(null);
+    const [previewPdfUrl, setPreviewPdfUrl] = React.useState<string | null>(
         null,
     );
-    const [previewPdfUrl, setPreviewPdfUrl] = React.useState<string | null>(null);
     const [previewError, setPreviewError] = React.useState<string | null>(null);
-    const [previewLoadingId, setPreviewLoadingId] = React.useState<number | null>(
-        null,
-    );
+    const [previewLoadingId, setPreviewLoadingId] = React.useState<
+        number | null
+    >(null);
     const [currentPage, setCurrentPage] = React.useState(1);
     const [itemsPerPage, setItemsPerPage] = React.useState(100);
 
@@ -167,8 +174,12 @@ export default function StudentIdCards({
     const sortedStudents = React.useMemo(() => {
         return [...students].sort((a, b) => {
             // Extract class number from class_name (e.g., "Class 1" -> 1)
-            const classA = a.class_name ? parseInt(a.class_name.match(/\d+/)?.[0] ?? '0', 10) : 0;
-            const classB = b.class_name ? parseInt(b.class_name.match(/\d+/)?.[0] ?? '0', 10) : 0;
+            const classA = a.class_name
+                ? parseInt(a.class_name.match(/\d+/)?.[0] ?? '0', 10)
+                : 0;
+            const classB = b.class_name
+                ? parseInt(b.class_name.match(/\d+/)?.[0] ?? '0', 10)
+                : 0;
 
             // Sort by class numerically first
             if (classA !== classB) {
@@ -191,7 +202,8 @@ export default function StudentIdCards({
         setCurrentPage(1);
     }, [itemsPerPage]);
 
-    const allSelected = students.length > 0 && selectedIds.length === students.length;
+    const allSelected =
+        students.length > 0 && selectedIds.length === students.length;
     const previewCardStudent = sortedStudents[0] ?? null;
     const canDownloadPreview = !payment.is_unlocked && selectedIds.length === 1;
 
@@ -394,25 +406,32 @@ export default function StudentIdCards({
                                 {payment.currency} {payment.price}
                             </div>
                             <div className="mt-2 text-sm text-white/72">
-                                Separate from school plans and reusable with the common payment system.
+                                Separate from school plans and reusable with the
+                                common payment system.
                             </div>
                         </div>
                         <div className="mt-5 flex flex-wrap gap-2">
-                            {['Debit cards', 'Credit cards', 'UPI', 'Net banking', 'UPI apps', 'QR'].map(
-                                (method) => (
-                                    <span
-                                        key={method}
-                                        className="rounded-full border border-white/15 bg-black/10 px-3 py-1 text-xs font-semibold text-white/88"
-                                    >
-                                        {method}
-                                    </span>
-                                ),
-                            )}
+                            {[
+                                'Debit cards',
+                                'Credit cards',
+                                'UPI',
+                                'Net banking',
+                                'UPI apps',
+                                'QR',
+                            ].map((method) => (
+                                <span
+                                    key={method}
+                                    className="rounded-full border border-white/15 bg-black/10 px-3 py-1 text-xs font-semibold text-white/88"
+                                >
+                                    {method}
+                                </span>
+                            ))}
                         </div>
                         <div className="mt-6">
                             {payment.is_unlocked ? (
                                 <div className="rounded-[18px] border border-emerald-300/30 bg-emerald-500/15 px-4 py-4 text-sm text-emerald-100">
-                                    Payment completed. Your school can download all selected student ID cards now.
+                                    Payment completed. Your school can download
+                                    all selected student ID cards now.
                                 </div>
                             ) : (
                                 <Link
@@ -425,7 +444,9 @@ export default function StudentIdCards({
                             )}
                             {!payment.gateway_configured ? (
                                 <div className="mt-3 rounded-[16px] border border-amber-300/35 bg-amber-400/15 px-4 py-3 text-xs text-amber-100">
-                                    Razorpay keys are not configured yet, so checkout will stay unavailable until the gateway is connected.
+                                    Razorpay keys are not configured yet, so
+                                    checkout will stay unavailable until the
+                                    gateway is connected.
                                 </div>
                             ) : null}
                         </div>
@@ -491,10 +512,7 @@ export default function StudentIdCards({
                             label="Principal name (Hindi)"
                             value={settingsForm.data.principal_name_hi ?? ''}
                             onChange={(value) =>
-                                settingsForm.setData(
-                                    'principal_name_hi',
-                                    value,
-                                )
+                                settingsForm.setData('principal_name_hi', value)
                             }
                             error={settingsForm.errors.principal_name_hi}
                         />
@@ -517,7 +535,9 @@ export default function StudentIdCards({
 
                         <FileField
                             label="School logo"
-                            existingUrl={settingsForm.data.existing_school_logo_url}
+                            existingUrl={
+                                settingsForm.data.existing_school_logo_url
+                            }
                             onChange={(file) =>
                                 settingsForm.setData('school_logo', file)
                             }
@@ -537,7 +557,10 @@ export default function StudentIdCards({
                                     .existing_principal_signature_url
                             }
                             onChange={(file) =>
-                                settingsForm.setData('principal_signature', file)
+                                settingsForm.setData(
+                                    'principal_signature',
+                                    file,
+                                )
                             }
                             onRemove={() => {
                                 settingsForm.setData(
@@ -616,7 +639,9 @@ export default function StudentIdCards({
                                 setSelectedIds(
                                     allSelected
                                         ? []
-                                        : sortedStudents.map((student) => student.id),
+                                        : sortedStudents.map(
+                                              (student) => student.id,
+                                          ),
                                 )
                             }
                         >
@@ -627,7 +652,9 @@ export default function StudentIdCards({
                         <button
                             type="button"
                             className="inline-flex items-center justify-center gap-2 rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:opacity-60"
-                            disabled={payment.is_unlocked && selectedIds.length === 0}
+                            disabled={
+                                payment.is_unlocked && selectedIds.length === 0
+                            }
                             onClick={handleGenerateAction}
                         >
                             {payment.is_unlocked || canDownloadPreview ? (
@@ -644,7 +671,10 @@ export default function StudentIdCards({
                     </div>
                     {!payment.is_unlocked ? (
                         <div className="rounded-[18px] border border-amber-300/60 bg-amber-50 px-4 py-4 text-sm text-amber-900 dark:border-amber-400/30 dark:bg-amber-500/10 dark:text-amber-100">
-                            Select exactly one student to download a watermarked preview before payment. Bulk PDF export for multiple students unlocks after the module payment is completed.
+                            Select exactly one student to download a watermarked
+                            preview before payment. Bulk PDF export for multiple
+                            students unlocks after the module payment is
+                            completed.
                         </div>
                     ) : null}
 
@@ -680,7 +710,10 @@ export default function StudentIdCards({
                                     const selected = selectedIds.includes(
                                         student.id,
                                     );
-                                    const serialNumber = (currentPage - 1) * itemsPerPage + index + 1;
+                                    const serialNumber =
+                                        (currentPage - 1) * itemsPerPage +
+                                        index +
+                                        1;
 
                                     return (
                                         <tr key={student.id}>
@@ -720,9 +753,13 @@ export default function StudentIdCards({
                                                 </div>
                                             </td>
                                             <td className="px-4 py-3 text-[var(--dashboard-heading)]">
-                                                {[student.class_name, student.section]
+                                                {[
+                                                    student.class_name,
+                                                    student.section,
+                                                ]
                                                     .filter(Boolean)
-                                                    .join(' - ') || 'Unassigned'}
+                                                    .join(' - ') ||
+                                                    'Unassigned'}
                                             </td>
                                             <td className="px-4 py-3 text-[var(--dashboard-heading)]">
                                                 {student.admission_number ||
@@ -767,11 +804,15 @@ export default function StudentIdCards({
                     {/* Pagination Controls */}
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex items-center gap-2">
-                            <label className="text-sm font-medium text-[var(--dashboard-heading)]">Items per page:</label>
+                            <label className="text-sm font-medium text-[var(--dashboard-heading)]">
+                                Items per page:
+                            </label>
                             <select
                                 value={itemsPerPage}
-                                onChange={(e) => setItemsPerPage(Number(e.target.value))}
-                                className="rounded-[12px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-violet-400 dark:bg-white/5"
+                                onChange={(e) =>
+                                    setItemsPerPage(Number(e.target.value))
+                                }
+                                className="rounded-[12px] border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-sm text-[var(--dashboard-heading)] transition outline-none focus:border-violet-400 dark:bg-white/5"
                             >
                                 <option value={100}>100</option>
                                 <option value={200}>200</option>
@@ -782,13 +823,17 @@ export default function StudentIdCards({
                         </div>
 
                         <div className="text-sm text-[var(--dashboard-muted)]">
-                            Showing {startIndex + 1} to {Math.min(endIndex, sortedStudents.length)} of {sortedStudents.length} students
+                            Showing {startIndex + 1} to{' '}
+                            {Math.min(endIndex, sortedStudents.length)} of{' '}
+                            {sortedStudents.length} students
                         </div>
 
                         <div className="flex items-center gap-2">
                             <button
                                 type="button"
-                                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                                onClick={() =>
+                                    setCurrentPage((p) => Math.max(1, p - 1))
+                                }
                                 disabled={currentPage === 1}
                                 className="inline-flex items-center justify-center rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-sm font-semibold text-[var(--dashboard-heading)] transition hover:opacity-90 disabled:opacity-50"
                             >
@@ -799,7 +844,11 @@ export default function StudentIdCards({
                             </span>
                             <button
                                 type="button"
-                                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                                onClick={() =>
+                                    setCurrentPage((p) =>
+                                        Math.min(totalPages, p + 1),
+                                    )
+                                }
                                 disabled={currentPage === totalPages}
                                 className="inline-flex items-center justify-center rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-sm font-semibold text-[var(--dashboard-heading)] transition hover:opacity-90 disabled:opacity-50"
                             >
@@ -818,14 +867,16 @@ export default function StudentIdCards({
                     }
                 }}
             >
-                <DialogContent className="max-w-5xl rounded-[28px] p-0 sm:max-w-5xl [&>button]:right-5 [&>button]:top-5">
+                <DialogContent className="max-w-5xl rounded-[28px] p-0 sm:max-w-5xl [&>button]:top-5 [&>button]:right-5">
                     <div className="overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-slate-950 text-white">
                         <DialogHeader className="border-b border-white/10 px-6 py-5 text-left">
                             <DialogTitle className="text-xl font-semibold text-white">
-                                {previewStudent?.name || 'Student'} ID Card Preview
+                                {previewStudent?.name || 'Student'} ID Card
+                                Preview
                             </DialogTitle>
                             <DialogDescription className="text-sm leading-6 text-slate-300">
-                                Showing the same PDF card preview for the current template, language, and layout settings.
+                                Showing the same PDF card preview for the
+                                current template, language, and layout settings.
                             </DialogDescription>
                         </DialogHeader>
 
@@ -891,7 +942,7 @@ function PreviewCard({
     return (
         <div className="relative overflow-hidden rounded-[32px] border border-[var(--dashboard-line)] bg-[radial-gradient(circle_at_top,#e0f2fe,transparent_45%),linear-gradient(145deg,#083344_0%,#164e63_45%,#f8fafc_46%,#f8fafc_100%)] p-6 shadow-[0_25px_70px_rgba(8,51,68,0.16)]">
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                <div className="rotate-[-24deg] rounded-full border border-rose-400/40 bg-white/70 px-8 py-3 text-2xl font-black uppercase tracking-[0.28em] text-rose-500/75 backdrop-blur">
+                <div className="rotate-[-24deg] rounded-full border border-rose-400/40 bg-white/70 px-8 py-3 text-2xl font-black tracking-[0.28em] text-rose-500/75 uppercase backdrop-blur">
                     {watermarkText}
                 </div>
             </div>
@@ -926,13 +977,13 @@ function PreviewCard({
                     </div>
                 </div>
 
-                <div className="rounded-[28px] border border-slate-200/80 bg-white/90 p-5 shadow-sm">
+                <div className="rounded-[28px] border border-slate-200/80 bg-white/95 p-5 shadow-sm">
                     <div className="flex items-start justify-between gap-4">
                         <div>
                             <div className="text-[11px] font-bold tracking-[0.22em] text-slate-500 uppercase">
-                                School identity card
+                                Front & Back Identity Card Data
                             </div>
-                            <div className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-slate-900">
+                            <div className="mt-1.5 text-xl font-semibold tracking-[-0.03em] text-slate-900">
                                 {schoolName}
                             </div>
                         </div>
@@ -940,14 +991,46 @@ function PreviewCard({
                             QR enabled
                         </div>
                     </div>
-                    <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                        <InfoTile label="Contact" value={schoolContact || 'School phone'} />
-                        <InfoTile label="NIC / APAAR" value={student?.student_nic_code || student?.apaar_id || 'Auto-generated'} />
-                        <InfoTile label="Roll no." value={student?.class_roll_no || 'Optional'} />
-                        <InfoTile label="Student phone" value={student?.contact_number || 'Optional'} />
+                    <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                        <InfoTile
+                            label="Contact"
+                            value={schoolContact || 'School phone'}
+                        />
+                        <InfoTile
+                            label="NIC / APAAR"
+                            value={
+                                student?.student_nic_code ||
+                                student?.apaar_id ||
+                                'Auto-generated'
+                            }
+                        />
+                        <InfoTile
+                            label="Roll no."
+                            value={student?.class_roll_no || 'Optional'}
+                        />
+                        <InfoTile
+                            label="Student phone"
+                            value={student?.contact_number || 'Optional'}
+                        />
                     </div>
-                    <div className="mt-5 rounded-[24px] border border-dashed border-slate-300 bg-slate-50 px-5 py-4 text-sm leading-6 text-slate-600">
-                        This live preview stays visible before purchase. The exported all-student PDF becomes available after payment, and the final cards are generated without this watermark.
+                    <div className="mt-4 rounded-[20px] border border-slate-200 bg-slate-50 p-4">
+                        <div className="text-[11px] font-bold tracking-[0.2em] text-slate-500 uppercase">
+                            Back preview · Validity & Terms
+                        </div>
+                        <ul className="mt-2 space-y-1 text-xs text-slate-700">
+                            <li>
+                                • Issue &amp; Expiry dates printed with school
+                                address &amp; contact
+                            </li>
+                            <li>
+                                • Carry this card during school hours;
+                                non-transferable
+                            </li>
+                            <li>
+                                • QR verification badge &amp; Authorised
+                                Principal Signature
+                            </li>
+                        </ul>
                     </div>
                 </div>
             </div>
@@ -1212,7 +1295,8 @@ function StudentPhotoUploader({
                     ? selectedFile.type
                     : 'image/jpeg';
             const outputType =
-                normalizedType === 'image/png' || normalizedType === 'image/webp'
+                normalizedType === 'image/png' ||
+                normalizedType === 'image/webp'
                     ? normalizedType
                     : 'image/jpeg';
             const croppedFile = await getCroppedImageFile(
@@ -1270,18 +1354,19 @@ function StudentPhotoUploader({
                     }
                 }}
             >
-                <DialogContent className="max-w-3xl rounded-[28px] p-0 sm:max-w-3xl [&>button]:right-5 [&>button]:top-5">
+                <DialogContent className="max-w-3xl rounded-[28px] p-0 sm:max-w-3xl [&>button]:top-5 [&>button]:right-5">
                     <div className="overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-slate-950 text-white">
                         <DialogHeader className="px-6 pt-6 text-left">
                             <DialogTitle className="text-xl font-semibold text-white">
                                 Crop Student Photo
                             </DialogTitle>
                             <DialogDescription className="text-sm leading-6 text-slate-300">
-                                Position the student portrait inside the frame, then save the cropped image for the ID card.
+                                Position the student portrait inside the frame,
+                                then save the cropped image for the ID card.
                             </DialogDescription>
                         </DialogHeader>
 
-                        <div className="px-6 pb-6 pt-4">
+                        <div className="px-6 pt-4 pb-6">
                             <div className="relative h-[380px] overflow-hidden rounded-[24px] border border-white/10 bg-slate-900">
                                 {cropSource ? (
                                     <Cropper
@@ -1346,7 +1431,9 @@ function StudentPhotoUploader({
                                 disabled={!croppedAreaPixels || isCropping}
                                 onClick={confirmCrop}
                             >
-                                {isCropping ? 'Uploading...' : 'Crop and upload'}
+                                {isCropping
+                                    ? 'Uploading...'
+                                    : 'Crop and upload'}
                             </button>
                         </DialogFooter>
                     </div>

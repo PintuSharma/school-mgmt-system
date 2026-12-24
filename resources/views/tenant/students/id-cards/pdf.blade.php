@@ -115,11 +115,11 @@
         }
 
         .portrait .top-band {
-            height: 18mm;
+            height: 15mm;
         }
 
         .landscape .top-band {
-            height: 14mm;
+            height: 11.5mm;
         }
 
         .classic-wave .top-band {
@@ -562,17 +562,19 @@
         }
 
         .portrait .detail-line {
-            font-size: 2.45mm;
-            line-height: 1.14;
+            font-size: 2.05mm;
+            line-height: 1.1;
+            margin-bottom: 0.45mm;
         }
 
         .studio-red-black.portrait .detail-line {
-            margin-bottom: 1mm;
+            margin-bottom: 0.55mm;
         }
 
         .landscape .detail-line {
-            font-size: 2.18mm;
-            line-height: 1.12;
+            font-size: 1.82mm;
+            line-height: 1.06;
+            margin-bottom: 0.32mm;
         }
 
         .studio-red-black .details-cell {
@@ -745,7 +747,7 @@
         }
 
         .school-pride .signature-label {
-            color: #ffe66c;
+            color: #0d57e1;
         }
 
         .studio-red-black .signature-label {
