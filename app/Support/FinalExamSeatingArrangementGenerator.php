@@ -27,15 +27,43 @@ class FinalExamSeatingArrangementGenerator
             foreach ($room['ranges'] as $columnIndex => $range) {
                 $start = (string) $range['start_roll_number'];
                 $end = (string) $range['end_roll_number'];
+                $arrangementMode = (string) ($range['arrangement_mode'] ?? 'sequential');
                 $secondStart = trim((string) ($range['second_start_roll_number'] ?? ''));
                 $secondEnd = trim((string) ($range['second_end_roll_number'] ?? ''));
                 $hasSecondRange = $seatMultiplier === 2 && $secondStart !== '' && $secondEnd !== '';
                 $rollNumbers = $this->buildRollNumberSequence($start, $end, $skipLookup);
+                $primaryValues = $rollNumbers['values'];
+                $primarySkippedCount = $rollNumbers['skipped_count'];
+                $primaryLabel = $start.' - '.$end;
+
+                if ($arrangementMode === 'interleaved') {
+                    $extraRanges = collect($range['interleaved_ranges'] ?? [])
+                        ->filter(static fn (array $extra) => trim((string) ($extra['start_roll_number'] ?? '')) !== '' && trim((string) ($extra['end_roll_number'] ?? '')) !== '')
+                        ->values();
+
+                    if ($extraRanges->isNotEmpty()) {
+                        $sequences = [$primaryValues];
+                        $labels = [$primaryLabel];
+
+                        foreach ($extraRanges as $extra) {
+                            $extraStart = trim((string) $extra['start_roll_number']);
+                            $extraEnd = trim((string) $extra['end_roll_number']);
+                            $extraSeq = $this->buildRollNumberSequence($extraStart, $extraEnd, $skipLookup);
+                            $sequences[] = $extraSeq['values'];
+                            $primarySkippedCount += $extraSeq['skipped_count'];
+                            $labels[] = $extraStart.' - '.$extraEnd;
+                        }
+
+                        $primaryValues = $this->interleaveSequences($sequences);
+                        $primaryLabel = implode(', ', $labels).' (Mixed)';
+                    }
+                }
+
                 $capacity = $rows * $seatMultiplier;
 
                 if ($hasSecondRange) {
                     $secondRollNumbers = $this->buildRollNumberSequence($secondStart, $secondEnd, $skipLookup);
-                    $firstAssigned = array_slice($rollNumbers['values'], 0, $rows);
+                    $firstAssigned = array_slice($primaryValues, 0, $rows);
                     $secondAssigned = array_slice($secondRollNumbers['values'], 0, $rows);
 
                     for ($rowIndex = 0; $rowIndex < $rows; $rowIndex++) {
@@ -46,12 +74,12 @@ class FinalExamSeatingArrangementGenerator
                     }
 
                     $assignedCount = count($firstAssigned) + count($secondAssigned);
-                    $overflowCount = max(0, count($rollNumbers['values']) - $rows) + max(0, count($secondRollNumbers['values']) - $rows);
-                    $skippedCount = $rollNumbers['skipped_count'] + $secondRollNumbers['skipped_count'];
-                    $rangeLabel = $start.' - '.$end.' | '.$secondStart.' - '.$secondEnd;
+                    $overflowCount = max(0, count($primaryValues) - $rows) + max(0, count($secondRollNumbers['values']) - $rows);
+                    $skippedCount = $primarySkippedCount + $secondRollNumbers['skipped_count'];
+                    $rangeLabel = $primaryLabel.' | '.$secondStart.' - '.$secondEnd;
                 } else {
-                    $assigned = array_slice($rollNumbers['values'], 0, $capacity);
-                    $overflow = array_slice($rollNumbers['values'], $capacity);
+                    $assigned = array_slice($primaryValues, 0, $capacity);
+                    $overflow = array_slice($primaryValues, $capacity);
 
                     for ($rowIndex = 0; $rowIndex < $rows; $rowIndex++) {
                         $offset = $rowIndex * $seatMultiplier;
@@ -63,8 +91,8 @@ class FinalExamSeatingArrangementGenerator
 
                     $assignedCount = count($assigned);
                     $overflowCount = count($overflow);
-                    $skippedCount = $rollNumbers['skipped_count'];
-                    $rangeLabel = $start.' - '.$end;
+                    $skippedCount = $primarySkippedCount;
+                    $rangeLabel = $primaryLabel;
                 }
 
                 $roomFilledSeats += $assignedCount;
@@ -113,6 +141,31 @@ class FinalExamSeatingArrangementGenerator
             'filled_seats' => $filledSeats,
             'rooms' => $rooms,
         ];
+    }
+
+    /**
+     * @param  list<list<string>>  $sequences
+     * @return list<string>
+     */
+    protected function interleaveSequences(array $sequences): array
+    {
+        $maxLen = 0;
+
+        foreach ($sequences as $seq) {
+            $maxLen = max($maxLen, count($seq));
+        }
+
+        $result = [];
+
+        for ($index = 0; $index < $maxLen; $index++) {
+            foreach ($sequences as $seq) {
+                if (isset($seq[$index])) {
+                    $result[] = $seq[$index];
+                }
+            }
+        }
+
+        return $result;
     }
 
     /**

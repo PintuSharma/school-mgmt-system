@@ -392,10 +392,14 @@ class ExamController extends Controller
             'rooms.*.desk_mode' => ['required', 'in:single,double'],
             'rooms.*.ranges' => ['required', 'array', 'min:1', 'max:20'],
             'rooms.*.ranges.*.label' => ['nullable', 'string', 'max:100'],
+            'rooms.*.ranges.*.arrangement_mode' => ['nullable', 'in:sequential,interleaved'],
             'rooms.*.ranges.*.start_roll_number' => ['required', 'regex:/^\d+$/'],
             'rooms.*.ranges.*.end_roll_number' => ['required', 'regex:/^\d+$/'],
             'rooms.*.ranges.*.second_start_roll_number' => ['nullable', 'regex:/^\d+$/'],
             'rooms.*.ranges.*.second_end_roll_number' => ['nullable', 'regex:/^\d+$/'],
+            'rooms.*.ranges.*.interleaved_ranges' => ['nullable', 'array', 'max:10'],
+            'rooms.*.ranges.*.interleaved_ranges.*.start_roll_number' => ['nullable', 'regex:/^\d+$/'],
+            'rooms.*.ranges.*.interleaved_ranges.*.end_roll_number' => ['nullable', 'regex:/^\d+$/'],
         ]);
 
         validator($validated, [])->after(function (Validator $validator) use ($validated): void {
@@ -441,6 +445,36 @@ class ExamController extends Controller
                             }
                         }
                     }
+
+                    foreach (($range['interleaved_ranges'] ?? []) as $extraIndex => $extraRange) {
+                        $extraStartRaw = trim((string) ($extraRange['start_roll_number'] ?? ''));
+                        $extraEndRaw = trim((string) ($extraRange['end_roll_number'] ?? ''));
+
+                        if ($extraStartRaw === '' && $extraEndRaw === '') {
+                            continue;
+                        }
+
+                        if ($extraStartRaw === '') {
+                            $validator->errors()->add("rooms.{$roomIndex}.ranges.{$rangeIndex}.interleaved_ranges.{$extraIndex}.start_roll_number", 'Enter start roll number.');
+                        }
+
+                        if ($extraEndRaw === '') {
+                            $validator->errors()->add("rooms.{$roomIndex}.ranges.{$rangeIndex}.interleaved_ranges.{$extraIndex}.end_roll_number", 'Enter end roll number.');
+                        }
+
+                        if ($extraStartRaw !== '' && $extraEndRaw !== '') {
+                            $extraStart = (int) $extraStartRaw;
+                            $extraEnd = (int) $extraEndRaw;
+
+                            if ($extraStart > $extraEnd) {
+                                $validator->errors()->add("rooms.{$roomIndex}.ranges.{$rangeIndex}.interleaved_ranges.{$extraIndex}.end_roll_number", 'End roll number must be >= start roll number.');
+                            }
+
+                            if (($extraEnd - $extraStart) > 5000) {
+                                $validator->errors()->add("rooms.{$roomIndex}.ranges.{$rangeIndex}.interleaved_ranges.{$extraIndex}.end_roll_number", 'A single range cannot exceed 5001 roll numbers.');
+                            }
+                        }
+                    }
                 }
             }
         })->validate();
@@ -464,10 +498,10 @@ class ExamController extends Controller
                     'columns' => '4',
                     'desk_mode' => 'single',
                     'ranges' => [
-                        ['label' => 'Column 1', 'start_roll_number' => '', 'end_roll_number' => '', 'second_start_roll_number' => '', 'second_end_roll_number' => ''],
-                        ['label' => 'Column 2', 'start_roll_number' => '', 'end_roll_number' => '', 'second_start_roll_number' => '', 'second_end_roll_number' => ''],
-                        ['label' => 'Column 3', 'start_roll_number' => '', 'end_roll_number' => '', 'second_start_roll_number' => '', 'second_end_roll_number' => ''],
-                        ['label' => 'Column 4', 'start_roll_number' => '', 'end_roll_number' => '', 'second_start_roll_number' => '', 'second_end_roll_number' => ''],
+                        ['label' => 'Column 1', 'arrangement_mode' => 'sequential', 'start_roll_number' => '', 'end_roll_number' => '', 'second_start_roll_number' => '', 'second_end_roll_number' => '', 'interleaved_ranges' => []],
+                        ['label' => 'Column 2', 'arrangement_mode' => 'sequential', 'start_roll_number' => '', 'end_roll_number' => '', 'second_start_roll_number' => '', 'second_end_roll_number' => '', 'interleaved_ranges' => []],
+                        ['label' => 'Column 3', 'arrangement_mode' => 'sequential', 'start_roll_number' => '', 'end_roll_number' => '', 'second_start_roll_number' => '', 'second_end_roll_number' => '', 'interleaved_ranges' => []],
+                        ['label' => 'Column 4', 'arrangement_mode' => 'sequential', 'start_roll_number' => '', 'end_roll_number' => '', 'second_start_roll_number' => '', 'second_end_roll_number' => '', 'interleaved_ranges' => []],
                     ],
                 ],
             ],
@@ -493,10 +527,18 @@ class ExamController extends Controller
                     'ranges' => collect($room['ranges'])
                         ->map(fn (array $range, int $index) => [
                             'label' => (string) ($range['label'] ?? 'Column '.($index + 1)),
+                            'arrangement_mode' => (string) ($range['arrangement_mode'] ?? 'sequential'),
                             'start_roll_number' => (string) $range['start_roll_number'],
                             'end_roll_number' => (string) $range['end_roll_number'],
                             'second_start_roll_number' => (string) ($range['second_start_roll_number'] ?? ''),
                             'second_end_roll_number' => (string) ($range['second_end_roll_number'] ?? ''),
+                            'interleaved_ranges' => collect($range['interleaved_ranges'] ?? [])
+                                ->map(fn (array $extra) => [
+                                    'start_roll_number' => (string) ($extra['start_roll_number'] ?? ''),
+                                    'end_roll_number' => (string) ($extra['end_roll_number'] ?? ''),
+                                ])
+                                ->values()
+                                ->all(),
                         ])
                         ->values()
                         ->all(),
@@ -521,10 +563,19 @@ class ExamController extends Controller
                 'ranges' => collect($room['ranges'])
                     ->map(fn (array $range, int $index) => [
                         'label' => trim((string) ($range['label'] ?? 'Column '.($index + 1))),
+                        'arrangement_mode' => (string) ($range['arrangement_mode'] ?? 'sequential'),
                         'start_roll_number' => trim((string) $range['start_roll_number']),
                         'end_roll_number' => trim((string) $range['end_roll_number']),
                         'second_start_roll_number' => trim((string) ($range['second_start_roll_number'] ?? '')),
                         'second_end_roll_number' => trim((string) ($range['second_end_roll_number'] ?? '')),
+                        'interleaved_ranges' => collect($range['interleaved_ranges'] ?? [])
+                            ->map(fn (array $extra) => [
+                                'start_roll_number' => trim((string) ($extra['start_roll_number'] ?? '')),
+                                'end_roll_number' => trim((string) ($extra['end_roll_number'] ?? '')),
+                            ])
+                            ->filter(fn (array $extra) => $extra['start_roll_number'] !== '' && $extra['end_roll_number'] !== '')
+                            ->values()
+                            ->all(),
                     ])
                     ->values()
                     ->all(),

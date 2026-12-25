@@ -5,12 +5,19 @@ import { DashboardSection } from '@/Components/DashboardPrimitives';
 import InputError from '@/components/input-error';
 import TenantLayout from '@/Layouts/TenantLayout';
 
+type ExtraRangeDraft = {
+    start_roll_number: string;
+    end_roll_number: string;
+};
+
 type RangeDraft = {
     label: string;
+    arrangement_mode?: 'sequential' | 'interleaved';
     start_roll_number: string;
     end_roll_number: string;
     second_start_roll_number?: string;
     second_end_roll_number?: string;
+    interleaved_ranges?: ExtraRangeDraft[];
 };
 
 type RoomDraft = {
@@ -86,10 +93,12 @@ const inputClassName =
 function createRange(columnNumber: number): RangeDraft {
     return {
         label: `Column ${columnNumber}`,
+        arrangement_mode: 'sequential',
         start_roll_number: '',
         end_roll_number: '',
         second_start_roll_number: '',
         second_end_roll_number: '',
+        interleaved_ranges: [],
     };
 }
 
@@ -139,12 +148,16 @@ export default function SeatingArrangement({
         const nextColumns = Math.max(1, Number(nextColumnsValue) || 1);
         const nextRanges = Array.from({ length: nextColumns }, (_, index) => ({
             label: `Column ${index + 1}`,
+            arrangement_mode:
+                room.ranges[index]?.arrangement_mode ?? 'sequential',
             start_roll_number: room.ranges[index]?.start_roll_number ?? '',
             end_roll_number: room.ranges[index]?.end_roll_number ?? '',
             second_start_roll_number:
                 room.ranges[index]?.second_start_roll_number ?? '',
             second_end_roll_number:
                 room.ranges[index]?.second_end_roll_number ?? '',
+            interleaved_ranges:
+                room.ranges[index]?.interleaved_ranges ?? [],
         }));
 
         return {
@@ -443,18 +456,105 @@ export default function SeatingArrangement({
                                                 key={`room-${roomIndex}-range-${rangeIndex}`}
                                                 className="space-y-2 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/25 p-3"
                                             >
-                                                <div className="flex items-center justify-between">
+                                                <div className="flex items-center justify-between gap-2">
                                                     <span className="text-xs font-bold text-[var(--dashboard-heading)]">
                                                         {range.label}
                                                     </span>
-                                                    <span className="text-[11px] font-medium text-[var(--dashboard-muted)]">
-                                                        {rowCount} benches
-                                                    </span>
+                                                    <div className="inline-flex rounded-lg border border-[var(--dashboard-line)] bg-white/80 p-0.5 text-[10px] font-semibold dark:bg-white/5">
+                                                        {(
+                                                            [
+                                                                {
+                                                                    value: 'sequential',
+                                                                    label: 'Sequential',
+                                                                },
+                                                                {
+                                                                    value: 'interleaved',
+                                                                    label: 'Mix (6,7,8)',
+                                                                },
+                                                            ] as const
+                                                        ).map((modeOpt) => {
+                                                            const active =
+                                                                (range.arrangement_mode ??
+                                                                    'sequential') ===
+                                                                modeOpt.value;
+
+                                                            return (
+                                                                <button
+                                                                    key={
+                                                                        modeOpt.value
+                                                                    }
+                                                                    type="button"
+                                                                    className={`rounded-md px-2 py-0.5 transition ${
+                                                                        active
+                                                                            ? 'bg-violet-600 text-white'
+                                                                            : 'text-[var(--dashboard-muted)] hover:text-[var(--dashboard-heading)]'
+                                                                    }`}
+                                                                    onClick={() =>
+                                                                        updateRoom(
+                                                                            roomIndex,
+                                                                            (
+                                                                                item,
+                                                                            ) => ({
+                                                                                ...item,
+                                                                                ranges: item.ranges.map(
+                                                                                    (
+                                                                                        currentRange,
+                                                                                        currentRangeIndex,
+                                                                                    ) =>
+                                                                                        currentRangeIndex ===
+                                                                                        rangeIndex
+                                                                                            ? {
+                                                                                                  ...currentRange,
+                                                                                                  arrangement_mode:
+                                                                                                      modeOpt.value,
+                                                                                                  interleaved_ranges:
+                                                                                                      modeOpt.value ===
+                                                                                                          'interleaved' &&
+                                                                                                      (currentRange
+                                                                                                          .interleaved_ranges
+                                                                                                          ?.length ??
+                                                                                                          0) ===
+                                                                                                          0
+                                                                                                          ? [
+                                                                                                                {
+                                                                                                                    start_roll_number:
+                                                                                                                        '',
+                                                                                                                    end_roll_number:
+                                                                                                                        '',
+                                                                                                                },
+                                                                                                                {
+                                                                                                                    start_roll_number:
+                                                                                                                        '',
+                                                                                                                    end_roll_number:
+                                                                                                                        '',
+                                                                                                                },
+                                                                                                            ]
+                                                                                                          : currentRange.interleaved_ranges,
+                                                                                              }
+                                                                                            : currentRange,
+                                                                                ),
+                                                                            }),
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    {
+                                                                        modeOpt.label
+                                                                    }
+                                                                </button>
+                                                            );
+                                                        })}
+                                                    </div>
                                                 </div>
 
                                                 <div>
-                                                    {room.desk_mode ===
-                                                    'double' ? (
+                                                    {(range.arrangement_mode ??
+                                                        'sequential') ===
+                                                    'interleaved' ? (
+                                                        <div className="mb-1 text-[11px] font-semibold text-violet-600 dark:text-violet-300">
+                                                            Class 1 (e.g. 601)
+                                                        </div>
+                                                    ) : room.desk_mode ===
+                                                      'double' ? (
                                                         <div className="mb-1 text-[11px] font-semibold text-violet-600 dark:text-violet-300">
                                                             Seat 1 (Left)
                                                         </div>
@@ -560,6 +660,235 @@ export default function SeatingArrangement({
                                                         </div>
                                                     </div>
                                                 </div>
+
+                                                {(range.arrangement_mode ??
+                                                    'sequential') ===
+                                                'interleaved' ? (
+                                                    <div className="space-y-2 border-t border-dashed border-[var(--dashboard-line)] pt-2">
+                                                        {(
+                                                            range.interleaved_ranges ??
+                                                            []
+                                                        ).map(
+                                                            (
+                                                                extra,
+                                                                extraIndex,
+                                                            ) => (
+                                                                <div
+                                                                    key={`extra-${extraIndex}`}
+                                                                    className="space-y-1"
+                                                                >
+                                                                    <div className="flex items-center justify-between">
+                                                                        <span className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-300">
+                                                                            Class{' '}
+                                                                            {extraIndex +
+                                                                                2}{' '}
+                                                                            (e.g.{' '}
+                                                                            {extraIndex ===
+                                                                            0
+                                                                                ? '701'
+                                                                                : '801'}
+                                                                            )
+                                                                        </span>
+                                                                        {(range
+                                                                            .interleaved_ranges
+                                                                            ?.length ??
+                                                                            0) >
+                                                                        1 ? (
+                                                                            <button
+                                                                                type="button"
+                                                                                className="text-[10px] font-semibold text-rose-600 hover:underline"
+                                                                                onClick={() =>
+                                                                                    updateRoom(
+                                                                                        roomIndex,
+                                                                                        (
+                                                                                            item,
+                                                                                        ) => ({
+                                                                                            ...item,
+                                                                                            ranges: item.ranges.map(
+                                                                                                (
+                                                                                                    currentRange,
+                                                                                                    currentRangeIndex,
+                                                                                                ) =>
+                                                                                                    currentRangeIndex ===
+                                                                                                    rangeIndex
+                                                                                                        ? {
+                                                                                                              ...currentRange,
+                                                                                                              interleaved_ranges:
+                                                                                                                  (
+                                                                                                                      currentRange.interleaved_ranges ??
+                                                                                                                      []
+                                                                                                                  ).filter(
+                                                                                                                      (
+                                                                                                                          _,
+                                                                                                                          idx,
+                                                                                                                      ) =>
+                                                                                                                          idx !==
+                                                                                                                          extraIndex,
+                                                                                                                  ),
+                                                                                                          }
+                                                                                                        : currentRange,
+                                                                                            ),
+                                                                                        }),
+                                                                                    )
+                                                                                }
+                                                                            >
+                                                                                Remove
+                                                                            </button>
+                                                                        ) : null}
+                                                                    </div>
+                                                                    <div className="grid grid-cols-2 gap-1.5">
+                                                                        <input
+                                                                            className={
+                                                                                inputClassName
+                                                                            }
+                                                                            inputMode="numeric"
+                                                                            placeholder={`From (${extraIndex === 0 ? '701' : '801'})`}
+                                                                            value={
+                                                                                extra.start_roll_number
+                                                                            }
+                                                                            onChange={(
+                                                                                event,
+                                                                            ) =>
+                                                                                updateRoom(
+                                                                                    roomIndex,
+                                                                                    (
+                                                                                        item,
+                                                                                    ) => ({
+                                                                                        ...item,
+                                                                                        ranges: item.ranges.map(
+                                                                                            (
+                                                                                                currentRange,
+                                                                                                currentRangeIndex,
+                                                                                            ) =>
+                                                                                                currentRangeIndex ===
+                                                                                                rangeIndex
+                                                                                                    ? {
+                                                                                                          ...currentRange,
+                                                                                                          interleaved_ranges:
+                                                                                                              (
+                                                                                                                  currentRange.interleaved_ranges ??
+                                                                                                                  []
+                                                                                                              ).map(
+                                                                                                                  (
+                                                                                                                      ex,
+                                                                                                                      exIdx,
+                                                                                                                  ) =>
+                                                                                                                      exIdx ===
+                                                                                                                      extraIndex
+                                                                                                                          ? {
+                                                                                                                                ...ex,
+                                                                                                                                start_roll_number:
+                                                                                                                                    event
+                                                                                                                                        .target
+                                                                                                                                        .value,
+                                                                                                                            }
+                                                                                                                          : ex,
+                                                                                                              ),
+                                                                                                      }
+                                                                                                    : currentRange,
+                                                                                        ),
+                                                                                    }),
+                                                                                )
+                                                                            }
+                                                                        />
+                                                                        <input
+                                                                            className={
+                                                                                inputClassName
+                                                                            }
+                                                                            inputMode="numeric"
+                                                                            placeholder={`To (${extraIndex === 0 ? '720' : '820'})`}
+                                                                            value={
+                                                                                extra.end_roll_number
+                                                                            }
+                                                                            onChange={(
+                                                                                event,
+                                                                            ) =>
+                                                                                updateRoom(
+                                                                                    roomIndex,
+                                                                                    (
+                                                                                        item,
+                                                                                    ) => ({
+                                                                                        ...item,
+                                                                                        ranges: item.ranges.map(
+                                                                                            (
+                                                                                                currentRange,
+                                                                                                currentRangeIndex,
+                                                                                            ) =>
+                                                                                                currentRangeIndex ===
+                                                                                                rangeIndex
+                                                                                                    ? {
+                                                                                                          ...currentRange,
+                                                                                                          interleaved_ranges:
+                                                                                                              (
+                                                                                                                  currentRange.interleaved_ranges ??
+                                                                                                                  []
+                                                                                                              ).map(
+                                                                                                                  (
+                                                                                                                      ex,
+                                                                                                                      exIdx,
+                                                                                                                  ) =>
+                                                                                                                      exIdx ===
+                                                                                                                      extraIndex
+                                                                                                                          ? {
+                                                                                                                                ...ex,
+                                                                                                                                end_roll_number:
+                                                                                                                                    event
+                                                                                                                                        .target
+                                                                                                                                        .value,
+                                                                                                                            }
+                                                                                                                          : ex,
+                                                                                                              ),
+                                                                                                      }
+                                                                                                    : currentRange,
+                                                                                        ),
+                                                                                    }),
+                                                                                )
+                                                                            }
+                                                                        />
+                                                                    </div>
+                                                                </div>
+                                                            ),
+                                                        )}
+                                                        <button
+                                                            type="button"
+                                                            className="inline-flex items-center text-[11px] font-semibold text-violet-600 hover:underline dark:text-violet-300"
+                                                            onClick={() =>
+                                                                updateRoom(
+                                                                    roomIndex,
+                                                                    (item) => ({
+                                                                        ...item,
+                                                                        ranges: item.ranges.map(
+                                                                            (
+                                                                                currentRange,
+                                                                                currentRangeIndex,
+                                                                            ) =>
+                                                                                currentRangeIndex ===
+                                                                                rangeIndex
+                                                                                    ? {
+                                                                                          ...currentRange,
+                                                                                          interleaved_ranges:
+                                                                                              [
+                                                                                                  ...(currentRange.interleaved_ranges ??
+                                                                                                      []),
+                                                                                                  {
+                                                                                                      start_roll_number:
+                                                                                                          '',
+                                                                                                      end_roll_number:
+                                                                                                          '',
+                                                                                                  },
+                                                                                              ],
+                                                                                      }
+                                                                                    : currentRange,
+                                                                        ),
+                                                                    }),
+                                                                )
+                                                            }
+                                                        >
+                                                            <Plus className="mr-1 size-3" />
+                                                            Add class range
+                                                        </button>
+                                                    </div>
+                                                ) : null}
 
                                                 {room.desk_mode === 'double' ? (
                                                     <div>
