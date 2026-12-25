@@ -101,8 +101,8 @@ export default function PosterIndex({
                     />
                     <MetricCard
                         label="Downloads"
-                        value="PDF"
-                        helper="Every poster includes a printable download view."
+                        value="PDF / PNG / JPG"
+                        helper="Every poster includes printable PDF and image downloads."
                         accent="bg-gradient-to-br from-sky-500 to-cyan-600"
                         icon={Download}
                     />
@@ -199,14 +199,18 @@ export default function PosterIndex({
                                     </a>
                                     <a
                                         href={poster.png_url}
+                                        download
                                         className="inline-flex items-center rounded-[12px] border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 no-underline"
                                     >
+                                        <Download className="mr-1 size-3.5" />
                                         PNG
                                     </a>
                                     <a
                                         href={poster.jpg_url}
+                                        download
                                         className="inline-flex items-center rounded-[12px] border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700 no-underline"
                                     >
+                                        <Download className="mr-1 size-3.5" />
                                         JPG
                                     </a>
                                     {can_manage && poster.edit_url ? (

@@ -231,37 +231,84 @@ class PosterController extends Controller
 
         file_put_contents($pdfPath, $pdfBinary);
 
-        $command = [
-            '/usr/bin/pdftoppm',
-            '-singlefile',
-            '-r',
-            '220',
-            $format === 'png' ? '-png' : '-jpeg',
-        ];
-
-        if ($format === 'jpg') {
-            $command[] = '-jpegopt';
-            $command[] = 'quality=92,optimize=y,progressive=y';
-        }
-
-        $command[] = $pdfPath;
-        $command[] = $outputPrefix;
-
-        $process = new Process($command);
-        $process->run();
-
         try {
-            if (! $process->isSuccessful() || ! is_file($outputPath)) {
-                throw new \RuntimeException('Unable to render poster image export.');
+            $pdftoppmBin = trim((string) shell_exec('command -v pdftoppm 2>/dev/null')) ?: (is_executable('/usr/bin/pdftoppm') ? '/usr/bin/pdftoppm' : '');
+
+            if ($pdftoppmBin !== '') {
+                $command = [
+                    $pdftoppmBin,
+                    '-singlefile',
+                    '-r',
+                    '220',
+                    $format === 'png' ? '-png' : '-jpeg',
+                ];
+
+                if ($format === 'jpg') {
+                    $command[] = '-jpegopt';
+                    $command[] = 'quality=92,optimize=y,progressive=y';
+                }
+
+                $command[] = $pdfPath;
+                $command[] = $outputPrefix;
+
+                $process = new Process($command);
+                $process->run();
+
+                if ($process->isSuccessful() && is_file($outputPath)) {
+                    $contents = file_get_contents($outputPath);
+
+                    if ($contents !== false) {
+                        return $contents;
+                    }
+                }
             }
 
-            $contents = file_get_contents($outputPath);
+            $gsBin = trim((string) shell_exec('command -v gs 2>/dev/null')) ?: (is_executable('/usr/bin/gs') ? '/usr/bin/gs' : '');
 
-            if ($contents === false) {
-                throw new \RuntimeException('Unable to read poster image export.');
+            if ($gsBin !== '') {
+                $gsCommand = [
+                    $gsBin,
+                    '-dSAFER',
+                    '-dBATCH',
+                    '-dNOPAUSE',
+                    '-dFirstPage=1',
+                    '-dLastPage=1',
+                    '-r200',
+                    $format === 'png' ? '-sDEVICE=png16m' : '-sDEVICE=jpeg',
+                    '-sOutputFile='.$outputPath,
+                    $pdfPath,
+                ];
+
+                $gsProcess = new Process($gsCommand);
+                $gsProcess->run();
+
+                if ($gsProcess->isSuccessful() && is_file($outputPath)) {
+                    $contents = file_get_contents($outputPath);
+
+                    if ($contents !== false) {
+                        return $contents;
+                    }
+                }
             }
 
-            return $contents;
+            if (extension_loaded('imagick')) {
+                $imagick = new \Imagick();
+                $imagick->setResolution(200, 200);
+                $imagick->readImage($pdfPath.'[0]');
+                $imagick->setImageFormat($format === 'png' ? 'png' : 'jpeg');
+
+                if ($format === 'jpg') {
+                    $imagick->setImageCompressionQuality(92);
+                }
+
+                $blob = $imagick->getImageBlob();
+                $imagick->clear();
+                $imagick->destroy();
+
+                return $blob;
+            }
+
+            throw new \RuntimeException('Unable to render poster image export. Install poppler-utils (pdftoppm), ghostscript, or php-imagick.');
         } finally {
             @unlink($pdfPath);
             @unlink($outputPrefix.'.png');

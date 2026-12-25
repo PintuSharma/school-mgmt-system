@@ -118,6 +118,7 @@ export default function PostersShow({
                     </Link>
                     <a
                         href={png_url}
+                        download
                         className="inline-flex items-center justify-center rounded-[16px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700 no-underline"
                     >
                         <Download className="mr-2 size-4" />
@@ -125,6 +126,7 @@ export default function PostersShow({
                     </a>
                     <a
                         href={jpg_url}
+                        download
                         className="inline-flex items-center justify-center rounded-[16px] border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-700 no-underline"
                     >
                         <Download className="mr-2 size-4" />

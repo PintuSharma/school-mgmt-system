@@ -9,57 +9,49 @@
     $theme = match ($themeStyle) {
         'spotlight' => [
             'accent' => '#7dd3fc',
-            'accentSoft' => 'rgba(125, 211, 252, 0.20)',
-            'overlayStart' => 'rgba(8, 47, 73, 0.96)',
-            'overlayMiddle' => 'rgba(37, 99, 235, 0.80)',
-            'overlayEnd' => 'rgba(15, 23, 42, 0.92)',
+            'accentBg' => '#0c4a6e',
+            'panelBg' => '#0f3554',
+            'panelBorder' => '#38bdf8',
+            'bgSolid' => '#082f49',
+            'bgGradient' => 'linear-gradient(145deg, #082f49, #1d4ed8)',
         ],
         'celebration' => [
             'accent' => '#fda4af',
-            'accentSoft' => 'rgba(251, 113, 133, 0.20)',
-            'overlayStart' => 'rgba(76, 5, 25, 0.96)',
-            'overlayMiddle' => 'rgba(190, 24, 93, 0.78)',
-            'overlayEnd' => 'rgba(30, 27, 75, 0.90)',
+            'accentBg' => '#881337',
+            'panelBg' => '#5c0b29',
+            'panelBorder' => '#fb7185',
+            'bgSolid' => '#4c0519',
+            'bgGradient' => 'linear-gradient(145deg, #4c0519, #be185d)',
         ],
         'scholastic' => [
             'accent' => '#86efac',
-            'accentSoft' => 'rgba(52, 211, 153, 0.18)',
-            'overlayStart' => 'rgba(6, 78, 59, 0.96)',
-            'overlayMiddle' => 'rgba(5, 150, 105, 0.78)',
-            'overlayEnd' => 'rgba(17, 24, 39, 0.92)',
+            'accentBg' => '#065f46',
+            'panelBg' => '#0a4a38',
+            'panelBorder' => '#34d399',
+            'bgSolid' => '#064e3b',
+            'bgGradient' => 'linear-gradient(145deg, #064e3b, #059669)',
         ],
         default => [
             'accent' => '#fcd34d',
-            'accentSoft' => 'rgba(252, 211, 77, 0.18)',
-            'overlayStart' => 'rgba(15, 23, 42, 0.96)',
-            'overlayMiddle' => 'rgba(124, 58, 237, 0.74)',
-            'overlayEnd' => 'rgba(244, 114, 182, 0.46)',
+            'accentBg' => '#4c1d95',
+            'panelBg' => '#1e1b4b',
+            'panelBorder' => '#a78bfa',
+            'bgSolid' => '#0f172a',
+            'bgGradient' => 'linear-gradient(145deg, #0f172a, #6d28d9)',
         ],
     };
     $frame = match ($frameStyle) {
         'gold' => [
-            'display' => 'block',
-            'border' => '1.3mm solid rgba(252, 211, 77, 0.90)',
-            'shadow' => '0 0 0 1mm rgba(245, 158, 11, 0.18)',
-            'background' => 'transparent',
+            'border' => '1.2mm solid #fcd34d',
         ],
         'neon' => [
-            'display' => 'block',
-            'border' => '1.1mm solid rgba(103, 232, 249, 0.95)',
-            'shadow' => '0 0 0 1mm rgba(34, 211, 238, 0.18)',
-            'background' => 'transparent',
+            'border' => '1.2mm solid #67e8f9',
         ],
         'none' => [
-            'display' => 'none',
             'border' => 'none',
-            'shadow' => 'none',
-            'background' => 'transparent',
         ],
         default => [
-            'display' => 'block',
-            'border' => '0.8mm solid rgba(255,255,255,0.22)',
-            'shadow' => 'inset 0 0 0 0.8mm rgba(255,255,255,0.08)',
-            'background' => 'rgba(255,255,255,0.02)',
+            'border' => '0.8mm solid #64748b',
         ],
     };
     $pdfImagePath = function (?string $imageUrl): ?string {
@@ -69,13 +61,28 @@
             return null;
         }
 
-        if (str_starts_with($imageUrl, '/storage/')) {
-            $storedPath = storage_path('app/public/'.ltrim(\Illuminate\Support\Str::after($imageUrl, '/storage/'), '/'));
+        $path = parse_url($imageUrl, PHP_URL_PATH);
+        $candidate = is_string($path) && $path !== '' ? $path : $imageUrl;
 
-            return is_file($storedPath) ? $storedPath : null;
+        if (str_contains($candidate, '/storage/')) {
+            $relative = ltrim(\Illuminate\Support\Str::after($candidate, '/storage/'), '/');
+            $storedPath = storage_path('app/public/'.$relative);
+
+            if (is_file($storedPath)) {
+                return $storedPath;
+            }
         }
 
-        $publicPath = public_path(ltrim($imageUrl, '/'));
+        if (str_contains($candidate, '/tenancy/assets/')) {
+            $relative = ltrim(\Illuminate\Support\Str::after($candidate, '/tenancy/assets/'), '/');
+            $storedPath = storage_path('app/public/'.$relative);
+
+            if (is_file($storedPath)) {
+                return $storedPath;
+            }
+        }
+
+        $publicPath = public_path(ltrim($candidate, '/'));
 
         return is_file($publicPath) ? $publicPath : null;
     };
@@ -93,20 +100,13 @@
 
         return collect([$hindi, $english])->filter()->join(' / ');
     };
+    $pdfBackgroundPath = $pdfImagePath($poster['background_image_url'] ?? null);
 @endphp
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $poster['title_en'] }}</title>
     <style>
-        :root {
-            --accent: {{ $theme['accent'] }};
-            --accent-soft: {{ $theme['accentSoft'] }};
-            --overlay-start: {{ $theme['overlayStart'] }};
-            --overlay-middle: {{ $theme['overlayMiddle'] }};
-            --overlay-end: {{ $theme['overlayEnd'] }};
-        }
-
         @font-face {
             font-family: 'Lohit Devanagari';
             font-style: normal;
@@ -119,56 +119,41 @@
         }
 
         body {
-            color: #fff;
+            background-color: {{ ($poster['template_key'] ?? null) === 'result-school-showcase' ? '#fdeaf4' : $theme['bgSolid'] }};
+            color: #ffffff;
             font-family: 'Lohit Devanagari', DejaVu Sans, sans-serif;
             margin: 0;
             padding: 0;
         }
 
         .poster {
-            background: {!! ! empty($pdfBackgroundPath = $pdfImagePath($poster['background_image_url'] ?? null))
-                ? "'linear-gradient(145deg, var(--overlay-start), var(--overlay-middle), var(--overlay-end)), url(\"".$pdfBackgroundPath."\") center/cover no-repeat'"
-                : "'linear-gradient(145deg, var(--overlay-start), var(--overlay-middle), var(--overlay-end))'" !!};
-            min-height: 420mm;
-            padding: 20mm 18mm;
-            position: relative;
-        }
-
-        .poster:before {
-            background: radial-gradient(circle at top, rgba(255,255,255,0.20), transparent 26%);
-            content: '';
-            inset: 0;
-            position: absolute;
-        }
-
-        .content {
-            position: relative;
-            z-index: 2;
+            background-color: {{ $theme['bgSolid'] }};
+            background: {{ $theme['bgGradient'] }};
+            padding: 12mm;
         }
 
         .poster-frame {
-            background: {{ $frame['background'] }};
             border: {{ $frame['border'] }};
-            border-radius: 10mm;
-            box-shadow: {{ $frame['shadow'] }};
-            display: {{ $frame['display'] }};
-            inset: 5mm;
-            position: absolute;
-            z-index: 1;
+            border-radius: 8mm;
+            padding: 10mm;
+        }
+
+        .content {
+            width: 100%;
         }
 
         .topbar {
-            margin-bottom: 18mm;
+            margin-bottom: 10mm;
             width: 100%;
         }
 
         .school-mark {
-            background: rgba(255,255,255,0.08);
-            border: 1px solid rgba(255,255,255,0.16);
-            border-radius: 10mm;
-            padding: 4mm;
+            background: #ffffff;
+            border: 0.6mm solid {{ $theme['panelBorder'] }};
+            border-radius: 6mm;
+            padding: 3mm;
             text-align: center;
-            width: 26mm;
+            width: 24mm;
         }
 
         .school-mark img {
@@ -177,35 +162,37 @@
         }
 
         .school-name {
-            color: rgba(255,255,255,0.78);
+            color: #e2e8f0;
             font-size: 11px;
             font-weight: 700;
-            letter-spacing: 1.7px;
+            letter-spacing: 1.5px;
             text-transform: uppercase;
         }
 
         .title {
-            font-size: 31px;
+            color: #ffffff;
+            font-size: 30px;
             font-weight: 700;
             line-height: 1.15;
-            margin: 6mm 0 0;
+            margin: 4mm 0 0;
         }
 
         .subtitle {
-            color: rgba(255,255,255,0.82);
+            color: #e2e8f0;
             font-size: 14px;
-            margin-top: 4mm;
+            margin-top: 3mm;
             max-width: 150mm;
         }
 
         .body-copy {
-            background: rgba(255,255,255,0.08);
-            border: 1px solid rgba(255,255,255,0.12);
-            border-radius: 8mm;
+            background: {{ $theme['panelBg'] }};
+            border: 0.4mm solid {{ $theme['panelBorder'] }};
+            border-radius: 6mm;
+            color: #f8fafc;
             font-size: 13px;
-            line-height: 1.7;
-            margin-bottom: 8mm;
-            padding: 5mm 6mm;
+            line-height: 1.65;
+            margin-bottom: 6mm;
+            padding: 4mm 5mm;
         }
 
         .main-grid {
@@ -217,7 +204,7 @@
         }
 
         .left-col {
-            padding-right: 8mm;
+            padding-right: 6mm;
             width: 68%;
         }
 
@@ -226,19 +213,19 @@
         }
 
         .panel {
-            background: rgba(255,255,255,0.10);
-            border: 1px solid rgba(255,255,255,0.14);
-            border-radius: 8mm;
-            margin-bottom: 6mm;
-            padding: 5mm;
+            background: {{ $theme['panelBg'] }};
+            border: 0.4mm solid {{ $theme['panelBorder'] }};
+            border-radius: 6mm;
+            margin-bottom: 5mm;
+            padding: 4.5mm;
         }
 
         .panel-title {
-            color: var(--accent);
+            color: {{ $theme['accent'] }};
             font-size: 10px;
             font-weight: 700;
-            letter-spacing: 1.4px;
-            margin-bottom: 4mm;
+            letter-spacing: 1.3px;
+            margin-bottom: 3mm;
             text-transform: uppercase;
         }
 
@@ -247,12 +234,10 @@
         }
 
         .winner-card {
-            background: rgba(255,255,255,0.10);
-            border: 1px solid rgba(255,255,255,0.14);
-            border-radius: 7mm;
-            box-shadow: 0 6mm 18mm rgba(15, 23, 42, 0.12);
-            margin-right: 4mm;
-            overflow: hidden;
+            background: {{ $theme['panelBg'] }};
+            border: 0.4mm solid {{ $theme['panelBorder'] }};
+            border-radius: 5mm;
+            margin-right: 3mm;
             width: 32%;
         }
 
@@ -263,63 +248,64 @@
         .winner-card img,
         .hero-card img {
             display: block;
-            height: 58mm;
-            object-fit: cover;
+            height: 54mm;
             width: 100%;
         }
 
         .winner-copy {
-            padding: 4mm;
+            padding: 3.5mm;
         }
 
         .position {
-            color: var(--accent);
+            color: {{ $theme['accent'] }};
             font-size: 10px;
             font-weight: 700;
-            letter-spacing: 1.4px;
+            letter-spacing: 1.3px;
             text-transform: uppercase;
         }
 
         .winner-name,
         .hero-name {
-            font-size: 18px;
+            color: #ffffff;
+            font-size: 17px;
             font-weight: 700;
             margin-top: 2mm;
         }
 
         .winner-parent,
         .hero-meta {
-            color: rgba(255,255,255,0.74);
+            color: #cbd5e1;
             font-size: 11px;
-            margin-top: 2mm;
+            margin-top: 1.5mm;
         }
 
         .winner-score {
+            color: {{ $theme['accent'] }};
             font-size: 12px;
             font-weight: 700;
-            margin-top: 3mm;
+            margin-top: 2.5mm;
         }
 
         .hero-card {
-            background: rgba(255,255,255,0.10);
-            border: 1px solid rgba(255,255,255,0.14);
-            border-radius: 8mm;
-            box-shadow: 0 6mm 18mm rgba(15, 23, 42, 0.12);
-            overflow: hidden;
+            background: {{ $theme['panelBg'] }};
+            border: 0.4mm solid {{ $theme['panelBorder'] }};
+            border-radius: 6mm;
         }
 
         .hero-copy {
-            padding: 5mm;
+            padding: 4.5mm;
         }
 
         .chips span {
-            background: var(--accent-soft);
-            border-radius: 999px;
+            background: {{ $theme['accentBg'] }};
+            border: 0.3mm solid {{ $theme['accent'] }};
+            border-radius: 4mm;
+            color: #ffffff;
             display: inline-block;
             font-size: 11px;
             font-weight: 700;
             margin: 0 2mm 2mm 0;
-            padding: 2.2mm 4mm;
+            padding: 1.8mm 3.5mm;
         }
 
         ul {
@@ -328,19 +314,18 @@
         }
 
         li {
-            margin-bottom: 2.3mm;
+            margin-bottom: 2mm;
         }
 
         .meta-line {
             font-size: 12px;
-            margin-bottom: 2.4mm;
+            margin-bottom: 2mm;
         }
 
         .showcase-page {
             background: #fdeaf4;
             color: #24151c;
-            min-height: 420mm;
-            padding: 6mm;
+            padding: 5mm;
         }
 
         .showcase-shell {
@@ -712,7 +697,7 @@
 </div>
 @else
 <div class="poster">
-    <div class="poster-frame"></div>
+    <div class="poster-frame">
     <div class="content">
         <table class="topbar">
             <tr>
@@ -833,6 +818,7 @@
                 </td>
             </tr>
         </table>
+    </div>
     </div>
 </div>
 @endif
