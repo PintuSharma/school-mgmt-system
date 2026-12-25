@@ -14,6 +14,8 @@ use App\Models\Tenant\User;
 use App\Services\Payments\PaymentService;
 use App\Support\MpdfHtmlWriter;
 use App\Support\SchoolClassCatalog;
+use App\Support\YajraDataTableResponder;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,6 +27,7 @@ use Mpdf\Config\ConfigVariables;
 use Mpdf\Config\FontVariables;
 use Mpdf\Mpdf;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
+use Yajra\DataTables\Facades\DataTables;
 
 class FeeController extends Controller
 {
@@ -32,7 +35,7 @@ class FeeController extends Controller
     {
     }
 
-    public function index(Request $request): Response
+    public function index(Request $request): Response|JsonResponse
     {
         $user = $request->user('tenant');
         abort_unless($user instanceof User, HttpResponse::HTTP_FORBIDDEN);
@@ -49,11 +52,11 @@ class FeeController extends Controller
 
         abort_if(! $canViewAll && ! $scopeStudent, HttpResponse::HTTP_FORBIDDEN, 'Student account is not linked to a student record.');
 
-        $search = trim((string) $request->string('search'));
-        $status = trim((string) $request->string('status'));
-        $classId = $request->integer('class_id');
-
-        $feesQuery = Fee::query()
+        $feesBaseQuery = Fee::query()
+            ->leftJoin('students', 'fees.student_id', '=', 'students.id')
+            ->leftJoin('classes', 'fees.class_id', '=', 'classes.id')
+            ->leftJoin('fee_structures', 'fees.fee_structure_id', '=', 'fee_structures.id')
+            ->select('fees.*')
             ->with([
                 'student.schoolClass:id,name,section',
                 'feeStructure:id,title',
@@ -61,61 +64,74 @@ class FeeController extends Controller
                 'academicSession:id,name',
                 'collector:id,name',
             ])
-            ->when($scopeStudent, fn ($query) => $query->where('student_id', $scopeStudent->id))
-            ->when($status !== '', fn ($query) => $query->where('status', $status))
-            ->when($classId > 0, fn ($query) => $query->where('class_id', $classId))
-            ->when($search !== '', function ($query) use ($search): void {
-                $query->whereHas('student', function ($studentQuery) use ($search): void {
-                    $studentQuery
-                        ->where('first_name', 'like', "%{$search}%")
-                        ->orWhere('last_name', 'like', "%{$search}%")
-                        ->orWhere('admission_number', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
-                });
-            });
+            ->when($scopeStudent, fn (Builder $query) => $query->where('fees.student_id', $scopeStudent->id));
 
-        $fees = $feesQuery
-            ->latest('due_date')
-            ->latest('id')
-            ->paginate($canManage ? 20 : 12)
-            ->withQueryString()
-            ->through(fn (Fee $fee) => $this->feePayload($fee, $scopeStudent !== null));
-
-        $selectedClassStudents = [];
-
-        if ($canViewAll && $status === '') {
-            $selectedClassStudents = Student::query()
-                ->with('schoolClass:id,name,section')
-                ->where('is_active', true)
-                ->when($classId > 0, fn ($query) => $query->where('class_id', $classId))
-                ->when($search !== '', function ($query) use ($search): void {
-                    $query->where(function ($studentQuery) use ($search): void {
-                        $studentQuery
-                            ->where('first_name', 'like', "%{$search}%")
-                            ->orWhere('last_name', 'like', "%{$search}%")
-                            ->orWhere('admission_number', 'like', "%{$search}%")
-                            ->orWhere('email', 'like', "%{$search}%");
+        if ($request->has('draw')) {
+            $dataTable = DataTables::eloquent($feesBaseQuery)
+                ->filterColumn('title', function (Builder $query, string $keyword): void {
+                    $query->where(function (Builder $sub) use ($keyword): void {
+                        $sub->where('fee_structures.title', 'like', "%{$keyword}%")
+                            ->orWhere('fees.receipt_number', 'like', "%{$keyword}%");
                     });
                 })
-                ->leftJoin('classes', 'students.class_id', '=', 'classes.id')
-                ->select('students.*')
-                ->orderByRaw(SchoolClassCatalog::numericOrderCase('classes'))
-                ->orderByRaw(SchoolClassCatalog::displayOrderColumn('classes'))
-                ->orderByRaw(SchoolClassCatalog::sectionOrderColumn('classes'))
-                ->orderBy('class_roll_no')
-                ->orderBy('admission_number')
-                ->orderBy('first_name')
-                ->orderBy('last_name')
-                ->get()
-                ->map(fn (Student $student) => [
-                    'id' => $student->id,
-                    'name' => trim($student->first_name.' '.$student->last_name),
-                    'admission_number' => $student->admission_number,
-                    'email' => $student->email,
-                    'class_name' => $this->classLabel($student->schoolClass),
-                ])
-                ->values()
-                ->all();
+                ->orderColumn('title', function (Builder $query, string $order): void {
+                    $query->orderBy('fee_structures.title', $order);
+                })
+                ->filterColumn('student_name', function (Builder $query, string $keyword): void {
+                    $query->where(function (Builder $sub) use ($keyword): void {
+                        $sub->whereRaw(
+                            "CONCAT(COALESCE(students.first_name, ''), ' ', COALESCE(students.last_name, '')) LIKE ?",
+                            ["%{$keyword}%"],
+                        )
+                            ->orWhere('students.admission_number', 'like', "%{$keyword}%")
+                            ->orWhere('students.email', 'like', "%{$keyword}%");
+                    });
+                })
+                ->orderColumn('student_name', function (Builder $query, string $order): void {
+                    $query->orderBy('students.first_name', $order)->orderBy('students.last_name', $order);
+                })
+                ->filterColumn('class_name', function (Builder $query, string $keyword): void {
+                    $query->where(function (Builder $sub) use ($keyword): void {
+                        $sub->whereRaw(
+                            "TRIM(CONCAT(COALESCE(classes.name, ''), ' ', COALESCE(classes.section, ''))) LIKE ?",
+                            ["%{$keyword}%"],
+                        )
+                            ->orWhere('classes.name', 'like', "%{$keyword}%")
+                            ->orWhere('classes.section', 'like', "%{$keyword}%");
+                    });
+                })
+                ->orderColumn('class_name', function (Builder $query, string $order): void {
+                    $query->orderBy('classes.name', $order)->orderBy('classes.section', $order);
+                })
+                ->filterColumn('status', function (Builder $query, string $keyword): void {
+                    $query->where('fees.status', 'like', "%{$keyword}%");
+                })
+                ->filter(function (Builder $query) use ($request): void {
+                    $search = trim((string) $request->input('search.value', ''));
+
+                    if ($search === '') {
+                        return;
+                    }
+
+                    $query->where(function (Builder $sub) use ($search): void {
+                        $sub->where('fee_structures.title', 'like', "%{$search}%")
+                            ->orWhere('fees.receipt_number', 'like', "%{$search}%")
+                            ->orWhere('fees.status', 'like', "%{$search}%")
+                            ->orWhereRaw(
+                                "CONCAT(COALESCE(students.first_name, ''), ' ', COALESCE(students.last_name, '')) LIKE ?",
+                                ["%{$search}%"],
+                            )
+                            ->orWhere('students.admission_number', 'like', "%{$search}%")
+                            ->orWhere('students.email', 'like', "%{$search}%")
+                            ->orWhere('classes.name', 'like', "%{$search}%")
+                            ->orWhere('classes.section', 'like', "%{$search}%");
+                    });
+                }, true);
+
+            return YajraDataTableResponder::make(
+                $dataTable,
+                fn (Fee $fee): array => $this->feePayload($fee, $scopeStudent !== null),
+            );
         }
 
         $summaryQuery = Fee::query()
@@ -172,8 +188,6 @@ class FeeController extends Controller
             ],
             'student' => $scopeStudent ? $this->studentSummary($scopeStudent) : null,
             'structures' => $structures,
-            'fees' => $fees,
-            'selected_class_students' => $selectedClassStudents,
             'classes' => SchoolClass::query()
                 ->orderByRaw(SchoolClassCatalog::numericOrderCase())
                 ->orderByRaw(SchoolClassCatalog::displayOrderColumn())
@@ -186,11 +200,6 @@ class FeeController extends Controller
                     'label' => $this->classLabel($class),
                 ])
                 ->all(),
-            'filters' => [
-                'search' => $search,
-                'status' => $status,
-                'class_id' => $classId > 0 ? (string) $classId : '',
-            ],
             'permissions' => [
                 'can_manage' => $canManage,
                 'can_view_all' => $canViewAll,

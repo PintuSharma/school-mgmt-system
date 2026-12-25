@@ -1,4 +1,4 @@
-import { router, useForm } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import {
     BadgeIndianRupee,
     CreditCard,
@@ -8,6 +8,8 @@ import {
     Wallet,
 } from 'lucide-react';
 import React from 'react';
+import DataTable from '@/Components/DataTable';
+import type {DataTableColumn} from '@/Components/DataTable';
 import {
     Dialog,
     DialogContent,
@@ -54,15 +56,6 @@ type FeeStructure = {
     exempted_count: number;
 };
 
-type PaginatedFees = {
-    data: FeeRow[];
-    links: Array<{
-        url: string | null;
-        label: string;
-        active: boolean;
-    }>;
-};
-
 type Props = {
     mode: 'manage' | 'student';
     module_enabled: boolean;
@@ -98,25 +91,12 @@ type Props = {
         class_name: string | null;
     } | null;
     structures: FeeStructure[];
-    fees: PaginatedFees;
-    selected_class_students: Array<{
-        id: number;
-        name: string;
-        admission_number: string | null;
-        email: string;
-        class_name: string | null;
-    }>;
     classes: Array<{
         id: number;
         name: string;
         section: string;
         label: string;
     }>;
-    filters: {
-        search: string;
-        status: string;
-        class_id: string;
-    };
     permissions: {
         can_manage: boolean;
         can_view_all: boolean;
@@ -150,10 +130,7 @@ export default function FeesIndex(props: Props) {
         current_session,
         student,
         structures,
-        fees,
-        selected_class_students,
         classes,
-        filters,
         permissions,
         routes,
     } = props;
@@ -161,12 +138,11 @@ export default function FeesIndex(props: Props) {
     const [activeTab, setActiveTab] = React.useState<
         'records' | 'plans' | 'settings'
     >('records');
-    const [selectedManualFeeId, setSelectedManualFeeId] = React.useState<
-        number | null
-    >(null);
-    const [selectedExemptFeeId, setSelectedExemptFeeId] = React.useState<
-        number | null
-    >(null);
+    const [activeManualFee, setActiveManualFee] =
+        React.useState<FeeRow | null>(null);
+    const [activeExemptFee, setActiveExemptFee] =
+        React.useState<FeeRow | null>(null);
+    const [tableReloadKey, setTableReloadKey] = React.useState(0);
     const [paymentMessage, setPaymentMessage] = React.useState<string | null>(
         null,
     );
@@ -191,12 +167,6 @@ export default function FeesIndex(props: Props) {
         due_date: '',
         description: '',
     });
-    const [selectedFilterClassName, setSelectedFilterClassName] =
-        React.useState('');
-    const [selectedFilterSection, setSelectedFilterSection] =
-        React.useState('');
-    const [searchTerm, setSearchTerm] = React.useState(filters.search);
-    const [selectedStatus, setSelectedStatus] = React.useState(filters.status);
     const classNames = React.useMemo(
         () =>
             Array.from(new Set(classes.map((item) => item.name)))
@@ -229,57 +199,14 @@ export default function FeesIndex(props: Props) {
         reason: '',
     });
 
-    const activeManualFee = fees.data.find((fee) => fee.id === selectedManualFeeId);
-    const activeExemptFee = fees.data.find((fee) => fee.id === selectedExemptFeeId);
-
-    React.useEffect(() => {
-        const selectedClass = classes.find(
-            (item) => String(item.id) === filters.class_id,
-        );
-
-        setSearchTerm(filters.search);
-        setSelectedStatus(filters.status);
-        setSelectedFilterClassName(selectedClass?.name ?? '');
-        setSelectedFilterSection(selectedClass?.section ?? '');
-    }, [classes, filters.class_id, filters.search, filters.status]);
-
     const closeManualModal = () => {
-        setSelectedManualFeeId(null);
+        setActiveManualFee(null);
         manualForm.reset();
     };
 
     const closeExemptModal = () => {
-        setSelectedExemptFeeId(null);
+        setActiveExemptFee(null);
         exemptionForm.reset();
-    };
-
-    const applyFilters = (next: Partial<typeof filters>) => {
-        router.get(
-            routes.index,
-            {
-                ...filters,
-                ...next,
-            },
-            {
-                preserveScroll: true,
-                preserveState: true,
-                replace: true,
-            },
-        );
-    };
-
-    const fetchStudents = () => {
-        const matchedClass = classes.find(
-            (schoolClass) =>
-                schoolClass.name === selectedFilterClassName &&
-                schoolClass.section === selectedFilterSection,
-        );
-
-        applyFilters({
-            search: searchTerm,
-            status: selectedStatus,
-            class_id: matchedClass ? String(matchedClass.id) : '',
-        });
     };
 
     const launchCheckout = async (feeId: number) => {
@@ -609,280 +536,187 @@ export default function FeesIndex(props: Props) {
 
             {!permissions.can_manage || activeTab === 'records' ? (
                 <section className="rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-panel)] p-5 shadow-sm">
-                    <div className="flex flex-wrap items-end gap-3 border-b border-[var(--dashboard-line)] pb-4">
-                        <div className="min-w-[200px] flex-1">
-                            <label className="mb-1 block text-xs font-semibold text-[var(--dashboard-heading)]">
-                                Search student
-                            </label>
-                            <input
-                                className="w-full rounded-xl border border-[var(--dashboard-line)] bg-white px-3 py-2 text-sm"
-                                value={searchTerm}
-                                onChange={(event) => setSearchTerm(event.target.value)}
-                                placeholder="Name, admission no., or email"
-                            />
-                        </div>
-                        <div className="min-w-[140px]">
-                            <label className="mb-1 block text-xs font-semibold text-[var(--dashboard-heading)]">
-                                Status
-                            </label>
-                            <select
-                                className="w-full rounded-xl border border-[var(--dashboard-line)] bg-white px-3 py-2 text-sm"
-                                value={selectedStatus}
-                                onChange={(event) => setSelectedStatus(event.target.value)}
-                            >
-                                <option value="">All</option>
-                                <option value="pending">Pending</option>
-                                <option value="paid">Paid</option>
-                                <option value="exempted">Exempted</option>
-                            </select>
-                        </div>
-                        {permissions.can_view_all ? (
-                            <div className="min-w-[150px]">
-                                <label className="mb-1 block text-xs font-semibold text-[var(--dashboard-heading)]">
-                                    Class
-                                </label>
-                                <select
-                                    className="w-full rounded-xl border border-[var(--dashboard-line)] bg-white px-3 py-2 text-sm"
-                                    value={selectedFilterClassName}
-                                    onChange={(event) => {
-                                        const nextClassName = event.target.value;
-                                        setSelectedFilterClassName(nextClassName);
-                                        setSelectedFilterSection('');
-                                    }}
-                                >
-                                    <option value="">All classes</option>
-                                    {classNames.map((name) => (
-                                        <option key={name} value={name}>
-                                            {name}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                        ) : null}
-                        {permissions.can_view_all ? (
-                            <div className="min-w-[140px]">
-                                <label className="mb-1 block text-xs font-semibold text-[var(--dashboard-heading)]">
-                                    Section
-                                </label>
-                                <select
-                                    className="w-full rounded-xl border border-[var(--dashboard-line)] bg-white px-3 py-2 text-sm"
-                                    value={selectedFilterSection}
-                                    onChange={(event) => {
-                                        const nextSection = event.target.value;
-                                        setSelectedFilterSection(nextSection);
-                                    }}
-                                    disabled={!selectedFilterClassName}
-                                >
-                                    <option value="">All sections</option>
-                                    {classes
-                                        .filter(
-                                            (schoolClass) =>
-                                                schoolClass.name ===
-                                                selectedFilterClassName,
-                                        )
-                                        .map((schoolClass) => (
-                                            <option
-                                                key={`${schoolClass.name}-${schoolClass.section}-${schoolClass.id}`}
-                                                value={schoolClass.section}
-                                            >
-                                                {schoolClass.section}
-                                            </option>
-                                        ))}
-                                </select>
-                            </div>
-                        ) : null}
-                        <div>
-                            <button
-                                type="button"
-                                className="rounded-xl bg-[var(--dashboard-button)] px-4 py-2 text-xs font-semibold text-[var(--dashboard-button-foreground)] shadow-sm"
-                                onClick={fetchStudents}
-                            >
-                                Fetch students
-                            </button>
-                        </div>
-                    </div>
-
-                    <div className="mt-4 overflow-x-auto">
-                        {fees.data.length > 0 ? (
-                            <table className="min-w-full text-left text-sm">
-                                <thead>
-                                    <tr className="border-b border-[var(--dashboard-line)] text-xs uppercase tracking-wider text-[var(--dashboard-muted)]">
-                                        <th className="px-3 py-2.5 font-semibold">Fee</th>
-                                        {permissions.can_view_all ? (
-                                            <th className="px-3 py-2.5 font-semibold">Student</th>
-                                        ) : null}
-                                        <th className="px-3 py-2.5 font-semibold">Class</th>
-                                        <th className="px-3 py-2.5 font-semibold">Amount</th>
-                                        <th className="px-3 py-2.5 font-semibold">Status</th>
-                                        <th className="px-3 py-2.5 font-semibold">Due</th>
-                                        <th className="px-3 py-2.5 font-semibold">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {fees.data.map((fee) => (
-                                        <tr key={fee.id} className="border-b border-[var(--dashboard-line)]/70 hover:bg-[var(--dashboard-chip)]/25">
-                                            <td className="px-3 py-3">
-                                                <div className="font-medium text-[var(--dashboard-heading)]">
-                                                    {fee.title}
+                    <DataTable<FeeRow>
+                        ajaxUrl={routes.index}
+                        defaultPageLength={25}
+                        defaultOrder={{ key: 'due_date', dir: 'desc' }}
+                        reloadKey={tableReloadKey}
+                        columns={
+                            [
+                                {
+                                    label: 'Fee',
+                                    key: 'title',
+                                    render: (fee: FeeRow) => (
+                                        <div>
+                                            <div className="font-medium text-[var(--dashboard-heading)]">
+                                                {fee.title}
+                                            </div>
+                                            {fee.receipt_number ? (
+                                                <div className="mt-0.5 text-xs text-[var(--dashboard-muted)]">
+                                                    Receipt {fee.receipt_number}
                                                 </div>
-                                                {fee.receipt_number ? (
-                                                    <div className="mt-0.5 text-xs text-[var(--dashboard-muted)]">
-                                                        Receipt {fee.receipt_number}
-                                                    </div>
-                                                ) : null}
-                                                {fee.exemption_reason ? (
-                                                    <div className="mt-0.5 text-xs text-amber-700">
-                                                        {fee.exemption_reason}
-                                                    </div>
-                                                ) : null}
-                                            </td>
-                                            {permissions.can_view_all ? (
-                                                <td className="px-3 py-3">
-                                                    <div className="font-medium text-[var(--dashboard-heading)]">
-                                                        {fee.student_name}
-                                                    </div>
-                                                    <div className="mt-0.5 text-xs text-[var(--dashboard-muted)]">
-                                                        {fee.admission_number || 'No admission no.'}
-                                                    </div>
-                                                </td>
                                             ) : null}
-                                            <td className="px-3 py-3 text-[var(--dashboard-muted)]">
-                                                {fee.class_name || 'Not assigned'}
-                                            </td>
-                                            <td className="px-3 py-3">
-                                                <div className="font-semibold text-[var(--dashboard-heading)]">
-                                                    INR {fee.amount}
+                                            {fee.exemption_reason ? (
+                                                <div className="mt-0.5 text-xs text-amber-700">
+                                                    {fee.exemption_reason}
                                                 </div>
-                                                {Number(fee.exempted_amount) > 0 ? (
-                                                    <div className="mt-0.5 text-xs text-[var(--dashboard-muted)]">
-                                                        Base INR {fee.base_amount} • Exempted INR {fee.exempted_amount}
-                                                    </div>
-                                                ) : null}
-                                            </td>
-                                            <td className="px-3 py-3">
-                                                <StatusPill status={fee.status} />
-                                            </td>
-                                            <td className="px-3 py-3 text-[var(--dashboard-muted)]">
-                                                {fee.due_date || '-'}
-                                            </td>
-                                            <td className="px-3 py-3">
-                                                <div className="flex flex-wrap gap-1.5">
-                                                    {fee.status !== 'paid' && fee.status !== 'exempted' && module_enabled ? (
-                                                        <ActionButton
-                                                            icon={CreditCard}
-                                                            onClick={() => launchCheckout(fee.id)}
-                                                            disabled={!gateway.configured || payingFeeId === fee.id}
-                                                        >
-                                                            {payingFeeId === fee.id ? 'Opening...' : 'Pay online'}
-                                                        </ActionButton>
-                                                    ) : null}
-                                                    {permissions.can_manage && fee.status !== 'paid' ? (
-                                                        <ActionButton
-                                                            icon={BadgeIndianRupee}
-                                                            onClick={() => {
-                                                                setSelectedManualFeeId(fee.id);
-                                                                manualForm.setData({
-                                                                    fee_id: String(fee.id),
-                                                                    paid_at: '',
-                                                                    payment_reference: '',
-                                                                    notes: '',
-                                                                });
-                                                            }}
-                                                        >
-                                                            Manual collect
-                                                        </ActionButton>
-                                                    ) : null}
-                                                    {permissions.can_manage && fee.status !== 'paid' ? (
-                                                        <ActionButton
-                                                            icon={ShieldCheck}
-                                                            onClick={() => {
-                                                                setSelectedExemptFeeId(fee.id);
-                                                                exemptionForm.setData({
-                                                                    fee_id: String(fee.id),
-                                                                    exempted_amount: fee.amount,
-                                                                    reason: fee.exemption_reason || '',
-                                                                });
-                                                            }}
-                                                        >
-                                                            Exempt
-                                                        </ActionButton>
-                                                    ) : null}
-                                                    {fee.receipt_url ? (
-                                                        <a
-                                                            href={fee.receipt_url}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--dashboard-line)] px-2.5 py-1.5 text-xs font-semibold text-[var(--dashboard-heading)] no-underline hover:bg-[var(--dashboard-chip)]"
-                                                        >
-                                                            <FileText className="size-3.5" />
-                                                            Receipt
-                                                        </a>
-                                                    ) : null}
+                                            ) : null}
+                                        </div>
+                                    ),
+                                },
+                                ...(permissions.can_view_all
+                                    ? [
+                                          {
+                                              label: 'Student',
+                                              key: 'student_name',
+                                              render: (fee: FeeRow) => (
+                                                  <div>
+                                                      <div className="font-medium text-[var(--dashboard-heading)]">
+                                                          {fee.student_name}
+                                                      </div>
+                                                      <div className="mt-0.5 text-xs text-[var(--dashboard-muted)]">
+                                                          {fee.admission_number ||
+                                                              'No admission no.'}
+                                                      </div>
+                                                  </div>
+                                              ),
+                                          } as DataTableColumn<FeeRow>,
+                                      ]
+                                    : []),
+                                {
+                                    label: 'Class',
+                                    key: 'class_name',
+                                    filterType: 'select',
+                                    filterOptions: classes.map((c) => c.label),
+                                    render: (fee: FeeRow) => (
+                                        <span className="text-[var(--dashboard-muted)]">
+                                            {fee.class_name || 'Not assigned'}
+                                        </span>
+                                    ),
+                                },
+                                {
+                                    label: 'Amount',
+                                    key: 'amount',
+                                    render: (fee: FeeRow) => (
+                                        <div>
+                                            <div className="font-semibold text-[var(--dashboard-heading)]">
+                                                INR {fee.amount}
+                                            </div>
+                                            {Number(fee.exempted_amount) > 0 ? (
+                                                <div className="mt-0.5 text-xs text-[var(--dashboard-muted)]">
+                                                    Base INR {fee.base_amount} •
+                                                    Exempted INR{' '}
+                                                    {fee.exempted_amount}
                                                 </div>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        ) : selected_class_students.length > 0 ? (
-                            <div className="space-y-3">
-                                <div className="rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/45 px-4 py-3 text-xs text-[var(--dashboard-muted)]">
-                                    {filters.class_id
-                                        ? 'Students were found in this class, but no fee records are assigned yet. Create a fee plan for this class to generate fee rows.'
-                                        : 'No fee records matched the current filters, so the student roster is shown instead.'}
-                                </div>
-                                <table className="min-w-full text-left text-sm">
-                                    <thead>
-                                        <tr className="border-b border-[var(--dashboard-line)] text-xs uppercase tracking-wider text-[var(--dashboard-muted)]">
-                                            <th className="px-3 py-2.5 font-semibold">Student</th>
-                                            <th className="px-3 py-2.5 font-semibold">Admission No</th>
-                                            <th className="px-3 py-2.5 font-semibold">Email</th>
-                                            <th className="px-3 py-2.5 font-semibold">Class</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {selected_class_students.map((studentItem) => (
-                                            <tr key={studentItem.id} className="border-b border-[var(--dashboard-line)]/70">
-                                                <td className="px-3 py-3 font-medium text-[var(--dashboard-heading)]">
-                                                    {studentItem.name}
-                                                </td>
-                                                <td className="px-3 py-3 text-[var(--dashboard-muted)]">
-                                                    {studentItem.admission_number || 'No admission no.'}
-                                                </td>
-                                                <td className="px-3 py-3 text-[var(--dashboard-muted)]">
-                                                    {studentItem.email || '-'}
-                                                </td>
-                                                <td className="px-3 py-3 text-[var(--dashboard-muted)]">
-                                                    {studentItem.class_name || '-'}
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        ) : (
-                            <div className="rounded-xl border border-dashed border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/35 px-4 py-6 text-center text-xs text-[var(--dashboard-muted)]">
-                                No fee records or students matched the selected filters.
-                            </div>
-                        )}
-                    </div>
-
-                    <div className="mt-4 flex flex-wrap gap-1.5">
-                        {fees.links.map((link, index) => (
-                            <button
-                                key={`${link.label}-${index}`}
-                                type="button"
-                                className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
-                                    link.active
-                                        ? 'bg-[var(--dashboard-button)] text-[var(--dashboard-button-foreground)]'
-                                        : 'border border-[var(--dashboard-line)] text-[var(--dashboard-heading)]'
-                                }`}
-                                disabled={!link.url}
-                                onClick={() => link.url && router.visit(link.url, { preserveScroll: true })}
-                                dangerouslySetInnerHTML={{ __html: link.label }}
-                            />
-                        ))}
-                    </div>
+                                            ) : null}
+                                        </div>
+                                    ),
+                                },
+                                {
+                                    label: 'Status',
+                                    key: 'status',
+                                    filterType: 'select',
+                                    filterOptions: [
+                                        'pending',
+                                        'paid',
+                                        'exempted',
+                                    ],
+                                    render: (fee: FeeRow) => (
+                                        <StatusPill status={fee.status} />
+                                    ),
+                                },
+                                {
+                                    label: 'Due',
+                                    key: 'due_date',
+                                    render: (fee: FeeRow) => (
+                                        <span className="text-[var(--dashboard-muted)]">
+                                            {fee.due_date || '-'}
+                                        </span>
+                                    ),
+                                },
+                                {
+                                    label: 'Actions',
+                                    key: 'actions',
+                                    orderable: false,
+                                    searchable: false,
+                                    render: (fee: FeeRow) => (
+                                        <div className="flex flex-wrap gap-1.5">
+                                            {fee.status !== 'paid' &&
+                                            fee.status !== 'exempted' &&
+                                            module_enabled ? (
+                                                <ActionButton
+                                                    icon={CreditCard}
+                                                    onClick={() =>
+                                                        launchCheckout(fee.id)
+                                                    }
+                                                    disabled={
+                                                        !gateway.configured ||
+                                                        payingFeeId === fee.id
+                                                    }
+                                                >
+                                                    {payingFeeId === fee.id
+                                                        ? 'Opening...'
+                                                        : 'Pay online'}
+                                                </ActionButton>
+                                            ) : null}
+                                            {permissions.can_manage &&
+                                            fee.status !== 'paid' ? (
+                                                <ActionButton
+                                                    icon={BadgeIndianRupee}
+                                                    onClick={() => {
+                                                        setActiveManualFee(fee);
+                                                        manualForm.setData({
+                                                            fee_id: String(
+                                                                fee.id,
+                                                            ),
+                                                            paid_at: '',
+                                                            payment_reference:
+                                                                '',
+                                                            notes: '',
+                                                        });
+                                                    }}
+                                                >
+                                                    Manual collect
+                                                </ActionButton>
+                                            ) : null}
+                                            {permissions.can_manage &&
+                                            fee.status !== 'paid' ? (
+                                                <ActionButton
+                                                    icon={ShieldCheck}
+                                                    onClick={() => {
+                                                        setActiveExemptFee(fee);
+                                                        exemptionForm.setData({
+                                                            fee_id: String(
+                                                                fee.id,
+                                                            ),
+                                                            exempted_amount:
+                                                                fee.amount,
+                                                            reason:
+                                                                fee.exemption_reason ||
+                                                                '',
+                                                        });
+                                                    }}
+                                                >
+                                                    Exempt
+                                                </ActionButton>
+                                            ) : null}
+                                            {fee.receipt_url ? (
+                                                <a
+                                                    href={fee.receipt_url}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--dashboard-line)] px-2.5 py-1.5 text-xs font-semibold text-[var(--dashboard-heading)] no-underline hover:bg-[var(--dashboard-chip)]"
+                                                >
+                                                    <FileText className="size-3.5" />
+                                                    Receipt
+                                                </a>
+                                            ) : null}
+                                        </div>
+                                    ),
+                                },
+                            ] satisfies DataTableColumn<FeeRow>[]
+                        }
+                    />
                 </section>
             ) : null}
 
@@ -914,7 +748,10 @@ export default function FeesIndex(props: Props) {
                                 onSubmit={(event) => {
                                     event.preventDefault();
                                     manualForm.post(routes.manual_collect, {
-                                        onSuccess: () => closeManualModal(),
+                                        onSuccess: () => {
+                                            closeManualModal();
+                                            setTableReloadKey((k) => k + 1);
+                                        },
                                     });
                                 }}
                             >
@@ -964,7 +801,10 @@ export default function FeesIndex(props: Props) {
                                 onSubmit={(event) => {
                                     event.preventDefault();
                                     exemptionForm.post(routes.exempt, {
-                                        onSuccess: () => closeExemptModal(),
+                                        onSuccess: () => {
+                                            closeExemptModal();
+                                            setTableReloadKey((k) => k + 1);
+                                        },
                                     });
                                 }}
                             >
