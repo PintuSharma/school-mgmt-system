@@ -188,9 +188,13 @@ Route::middleware([
             Route::get('board-results/manage/export/{format}', [BoardResultController::class, 'exportSet'])->middleware('permission:tenant.board-results.view,tenant')->name('tenant.board-results.export-set');
         });
         Route::middleware(['tenant.feature:final-exam-seating-arrangement'])->group(function () {
-            Route::get('seating-arrangement', [ExamController::class, 'seatingArrangement'])->middleware('role_or_permission:admin|tenant.final-exam-seating.view,tenant')->name('tenant.exams.seating-arrangement');
+            Route::get('seating-arrangement', [ExamController::class, 'seatingArrangementIndex'])->middleware('role_or_permission:admin|tenant.final-exam-seating.view,tenant')->name('tenant.exams.seating-arrangement');
+            Route::get('seating-arrangement/create', [ExamController::class, 'createSeatingArrangement'])->middleware('role_or_permission:admin|tenant.final-exam-seating.view,tenant')->name('tenant.exams.seating-arrangement.create');
             Route::post('seating-arrangement', [ExamController::class, 'generateSeatingArrangement'])->middleware('role_or_permission:admin|tenant.final-exam-seating.view,tenant')->name('tenant.exams.seating-arrangement.generate');
             Route::get('seating-arrangement/{seatingArrangement}', [ExamController::class, 'showSeatingArrangement'])->middleware('role_or_permission:admin|tenant.final-exam-seating.view,tenant')->name('tenant.exams.seating-arrangement.show');
+            Route::get('seating-arrangement/{seatingArrangement}/edit', [ExamController::class, 'editSeatingArrangement'])->middleware('role_or_permission:admin|tenant.final-exam-seating.view,tenant')->name('tenant.exams.seating-arrangement.edit');
+            Route::patch('seating-arrangement/{seatingArrangement}', [ExamController::class, 'updateSeatingArrangement'])->middleware('role_or_permission:admin|tenant.final-exam-seating.view,tenant')->name('tenant.exams.seating-arrangement.update');
+            Route::delete('seating-arrangement/{seatingArrangement}', [ExamController::class, 'destroySeatingArrangement'])->middleware('role_or_permission:admin|tenant.final-exam-seating.view,tenant')->name('tenant.exams.seating-arrangement.destroy');
         });
         Route::middleware(['tenant.feature:question-paper-generator'])->group(function () {
             Route::get('question-papers', [QuestionPaperController::class, 'index'])->middleware('permission:tenant.question-papers.view,tenant')->name('tenant.question-papers.index');

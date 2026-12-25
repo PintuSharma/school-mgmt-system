@@ -1,5 +1,5 @@
-import { Link, useForm } from '@inertiajs/react';
-import { Plus, Printer, Trash2 } from 'lucide-react';
+import { Link, router, useForm } from '@inertiajs/react';
+import { Pencil, Plus, Printer, Trash2 } from 'lucide-react';
 import React from 'react';
 import { DashboardSection } from '@/Components/DashboardPrimitives';
 import InputError from '@/components/input-error';
@@ -58,6 +58,7 @@ type PreviewPayload = {
 };
 
 type Props = {
+    mode?: 'create' | 'edit' | 'show';
     form: SeatingForm;
     preview: PreviewPayload | null;
     saved_arrangement: {
@@ -74,6 +75,9 @@ type Props = {
     }[];
     submit_url: string;
     index_url: string;
+    create_url?: string | null;
+    edit_url?: string | null;
+    delete_url?: string | null;
 };
 
 const inputClassName =
@@ -105,12 +109,15 @@ function createRoom(roomNumber: number): RoomDraft {
 }
 
 export default function SeatingArrangement({
+    mode = 'create',
     form: initialForm,
     preview,
     saved_arrangement,
     recent_arrangements,
     submit_url,
     index_url,
+    edit_url,
+    delete_url,
 }: Props) {
     const form = useForm<SeatingForm>(initialForm);
 
@@ -181,28 +188,72 @@ export default function SeatingArrangement({
                         Exam Seating Studio
                     </div>
                     <h1 className="mt-1 text-xl font-semibold text-[var(--dashboard-heading)]">
-                        Final exam seating arrangement
+                        {mode === 'edit'
+                            ? 'Edit seating arrangement'
+                            : mode === 'show'
+                              ? (preview?.exam_name ??
+                                'Seating arrangement preview')
+                              : 'Create seating arrangement'}
                     </h1>
                     <p className="mt-0.5 text-xs text-[var(--dashboard-muted)]">
-                        Configure rooms, bench seating mode, per-column roll ranges, and skipped roll numbers for A4 printing.
+                        {mode === 'show'
+                            ? `${preview?.school_name ?? ''} • Review and print A4 room-wise seating sheets.`
+                            : 'Configure rooms, bench seating mode, per-column roll ranges, and skipped roll numbers for A4 printing.'}
                     </p>
                 </div>
-                <Link
-                    href={index_url}
-                    className="inline-flex items-center justify-center rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3.5 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
-                >
-                    Back to exams
-                </Link>
+                <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                        href={index_url}
+                        className="inline-flex items-center justify-center rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3.5 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
+                    >
+                        Back to listing
+                    </Link>
+                    {mode === 'show' && edit_url ? (
+                        <Link
+                            href={edit_url}
+                            className="inline-flex items-center justify-center rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-semibold text-sky-700 no-underline hover:bg-sky-100"
+                        >
+                            <Pencil className="mr-1.5 size-3.5" />
+                            Edit
+                        </Link>
+                    ) : null}
+                    {mode === 'show' && delete_url ? (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                if (
+                                    window.confirm(
+                                        'Delete this seating arrangement?',
+                                    )
+                                ) {
+                                    router.delete(delete_url);
+                                }
+                            }}
+                            className="inline-flex items-center justify-center rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                        >
+                            <Trash2 className="mr-1.5 size-3.5" />
+                            Delete
+                        </button>
+                    ) : null}
+                </div>
             </div>
 
-            <div className="print-hidden grid gap-4 xl:grid-cols-[1fr_320px] xl:items-start">
-                <form
-                    className="space-y-4"
-                    onSubmit={(event) => {
-                        event.preventDefault();
-                        form.post(submit_url);
-                    }}
-                >
+            {mode !== 'show' ? (
+                <div className="print-hidden grid gap-4 xl:grid-cols-[1fr_320px] xl:items-start">
+                    <form
+                        className="space-y-4"
+                        onSubmit={(event) => {
+                            event.preventDefault();
+
+                            if (mode === 'edit') {
+                                form.patch(submit_url);
+
+                                return;
+                            }
+
+                            form.post(submit_url);
+                        }}
+                    >
                     <div className="rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-panel)] p-4 shadow-sm">
                         <div className="grid gap-3 md:grid-cols-3">
                             <Field
@@ -698,7 +749,9 @@ export default function SeatingArrangement({
                             disabled={form.processing}
                             className="inline-flex items-center justify-center rounded-xl bg-[var(--dashboard-button)] px-5 py-2.5 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-md transition hover:opacity-95 disabled:opacity-60"
                         >
-                            Save & generate A4 format
+                            {mode === 'edit'
+                                ? 'Update & generate A4 format'
+                                : 'Save & generate A4 format'}
                         </button>
                     </div>
                 </form>
@@ -744,7 +797,8 @@ export default function SeatingArrangement({
                         )}
                     </div>
                 </div>
-            </div>
+                </div>
+            ) : null}
 
             {preview ? (
                 <>

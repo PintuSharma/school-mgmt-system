@@ -218,9 +218,149 @@ class ExamController extends Controller
         return trim(($language === 'hi' ? 'कक्षा ' : 'Class ').$label);
     }
 
-    public function seatingArrangement(): Response
+    public function seatingArrangementIndex(): Response
     {
-        $recentArrangements = FinalExamSeatingArrangement::query()
+        $arrangements = FinalExamSeatingArrangement::query()
+            ->latest()
+            ->get()
+            ->map(fn (FinalExamSeatingArrangement $arrangement) => [
+                'id' => $arrangement->id,
+                'school_name' => $arrangement->school_name,
+                'exam_name' => $arrangement->exam_name,
+                'rooms_count' => count($arrangement->generated_layout['rooms'] ?? []),
+                'total_seats' => (int) ($arrangement->generated_layout['total_seats'] ?? 0),
+                'filled_seats' => (int) ($arrangement->generated_layout['filled_seats'] ?? 0),
+                'created_at' => $arrangement->created_at?->format('d M Y h:i A'),
+                'show_url' => route('tenant.exams.seating-arrangement.show', $arrangement),
+                'edit_url' => route('tenant.exams.seating-arrangement.edit', $arrangement),
+                'delete_url' => route('tenant.exams.seating-arrangement.destroy', $arrangement),
+            ])
+            ->values();
+
+        return Inertia::render('Tenant/Exams/SeatingArrangementIndex', [
+            'arrangements' => $arrangements,
+            'create_url' => route('tenant.exams.seating-arrangement.create'),
+        ]);
+    }
+
+    public function createSeatingArrangement(): Response
+    {
+        return Inertia::render('Tenant/Exams/SeatingArrangement', [
+            'mode' => 'create',
+            'form' => $this->blankSeatingForm(),
+            'preview' => null,
+            'saved_arrangement' => null,
+            'recent_arrangements' => $this->recentSeatingArrangements(),
+            'submit_url' => route('tenant.exams.seating-arrangement.generate'),
+            'index_url' => route('tenant.exams.seating-arrangement'),
+            'create_url' => route('tenant.exams.seating-arrangement.create'),
+            'edit_url' => null,
+            'delete_url' => null,
+        ]);
+    }
+
+    public function generateSeatingArrangement(Request $request, FinalExamSeatingArrangementGenerator $generator): RedirectResponse
+    {
+        $validated = $this->validateSeatingArrangementRequest($request);
+        $generatedLayout = $generator->generate($validated);
+
+        $arrangement = FinalExamSeatingArrangement::create([
+            'school_name' => trim((string) $validated['school_name']),
+            'exam_name' => trim((string) $validated['exam_name']),
+            'skipped_roll_numbers' => $generatedLayout['skipped_roll_numbers'],
+            'rooms' => $this->normalizeRoomsForStorage($validated['rooms']),
+            'generated_layout' => $generatedLayout,
+            'created_by' => $request->user('tenant')?->id,
+            'updated_by' => $request->user('tenant')?->id,
+        ]);
+
+        return Redirect::route('tenant.exams.seating-arrangement.show', $arrangement)
+            ->with('success', 'Final exam seating arrangement saved successfully.');
+    }
+
+    public function showSeatingArrangement(FinalExamSeatingArrangement $seatingArrangement): Response
+    {
+        return Inertia::render('Tenant/Exams/SeatingArrangement', [
+            'mode' => 'show',
+            'form' => $this->normalizeSeatingForm([
+                'school_name' => $seatingArrangement->school_name,
+                'exam_name' => $seatingArrangement->exam_name,
+                'skipped_roll_numbers' => implode(', ', $seatingArrangement->skipped_roll_numbers ?? []),
+                'rooms' => $seatingArrangement->rooms ?? [],
+            ]),
+            'preview' => $seatingArrangement->generated_layout,
+            'saved_arrangement' => [
+                'id' => $seatingArrangement->id,
+                'created_at' => $seatingArrangement->created_at?->format('d M Y h:i A'),
+            ],
+            'recent_arrangements' => $this->recentSeatingArrangements(),
+            'submit_url' => route('tenant.exams.seating-arrangement.update', $seatingArrangement),
+            'index_url' => route('tenant.exams.seating-arrangement'),
+            'create_url' => route('tenant.exams.seating-arrangement.create'),
+            'edit_url' => route('tenant.exams.seating-arrangement.edit', $seatingArrangement),
+            'delete_url' => route('tenant.exams.seating-arrangement.destroy', $seatingArrangement),
+        ]);
+    }
+
+    public function editSeatingArrangement(FinalExamSeatingArrangement $seatingArrangement): Response
+    {
+        return Inertia::render('Tenant/Exams/SeatingArrangement', [
+            'mode' => 'edit',
+            'form' => $this->normalizeSeatingForm([
+                'school_name' => $seatingArrangement->school_name,
+                'exam_name' => $seatingArrangement->exam_name,
+                'skipped_roll_numbers' => implode(', ', $seatingArrangement->skipped_roll_numbers ?? []),
+                'rooms' => $seatingArrangement->rooms ?? [],
+            ]),
+            'preview' => $seatingArrangement->generated_layout,
+            'saved_arrangement' => [
+                'id' => $seatingArrangement->id,
+                'created_at' => $seatingArrangement->created_at?->format('d M Y h:i A'),
+            ],
+            'recent_arrangements' => $this->recentSeatingArrangements(),
+            'submit_url' => route('tenant.exams.seating-arrangement.update', $seatingArrangement),
+            'index_url' => route('tenant.exams.seating-arrangement'),
+            'create_url' => route('tenant.exams.seating-arrangement.create'),
+            'edit_url' => route('tenant.exams.seating-arrangement.edit', $seatingArrangement),
+            'delete_url' => route('tenant.exams.seating-arrangement.destroy', $seatingArrangement),
+        ]);
+    }
+
+    public function updateSeatingArrangement(
+        Request $request,
+        FinalExamSeatingArrangement $seatingArrangement,
+        FinalExamSeatingArrangementGenerator $generator,
+    ): RedirectResponse {
+        $validated = $this->validateSeatingArrangementRequest($request);
+        $generatedLayout = $generator->generate($validated);
+
+        $seatingArrangement->update([
+            'school_name' => trim((string) $validated['school_name']),
+            'exam_name' => trim((string) $validated['exam_name']),
+            'skipped_roll_numbers' => $generatedLayout['skipped_roll_numbers'],
+            'rooms' => $this->normalizeRoomsForStorage($validated['rooms']),
+            'generated_layout' => $generatedLayout,
+            'updated_by' => $request->user('tenant')?->id,
+        ]);
+
+        return Redirect::route('tenant.exams.seating-arrangement.show', $seatingArrangement)
+            ->with('success', 'Final exam seating arrangement updated successfully.');
+    }
+
+    public function destroySeatingArrangement(FinalExamSeatingArrangement $seatingArrangement): RedirectResponse
+    {
+        $seatingArrangement->delete();
+
+        return Redirect::route('tenant.exams.seating-arrangement')
+            ->with('success', 'Final exam seating arrangement deleted successfully.');
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    protected function recentSeatingArrangements(): array
+    {
+        return FinalExamSeatingArrangement::query()
             ->latest()
             ->take(10)
             ->get()
@@ -232,19 +372,14 @@ class ExamController extends Controller
                 'created_at' => $arrangement->created_at?->format('d M Y h:i A'),
                 'show_url' => route('tenant.exams.seating-arrangement.show', $arrangement),
             ])
-            ->values();
-
-        return Inertia::render('Tenant/Exams/SeatingArrangement', [
-            'form' => $this->blankSeatingForm(),
-            'preview' => null,
-            'saved_arrangement' => null,
-            'recent_arrangements' => $recentArrangements,
-            'submit_url' => route('tenant.exams.seating-arrangement.generate'),
-            'index_url' => route('tenant.exams.index'),
-        ]);
+            ->values()
+            ->all();
     }
 
-    public function generateSeatingArrangement(Request $request, FinalExamSeatingArrangementGenerator $generator): RedirectResponse
+    /**
+     * @return array<string, mixed>
+     */
+    protected function validateSeatingArrangementRequest(Request $request): array
     {
         $validated = $request->validate([
             'school_name' => ['required', 'string', 'max:255'],
@@ -310,53 +445,7 @@ class ExamController extends Controller
             }
         })->validate();
 
-        $generatedLayout = $generator->generate($validated);
-        $arrangement = FinalExamSeatingArrangement::create([
-            'school_name' => trim((string) $validated['school_name']),
-            'exam_name' => trim((string) $validated['exam_name']),
-            'skipped_roll_numbers' => $generatedLayout['skipped_roll_numbers'],
-            'rooms' => $this->normalizeRoomsForStorage($validated['rooms']),
-            'generated_layout' => $generatedLayout,
-            'created_by' => $request->user('tenant')?->id,
-            'updated_by' => $request->user('tenant')?->id,
-        ]);
-
-        return Redirect::route('tenant.exams.seating-arrangement.show', $arrangement)
-            ->with('success', 'Final exam seating arrangement saved successfully.');
-    }
-
-    public function showSeatingArrangement(FinalExamSeatingArrangement $seatingArrangement): Response
-    {
-        $recentArrangements = FinalExamSeatingArrangement::query()
-            ->latest()
-            ->take(10)
-            ->get()
-            ->map(fn (FinalExamSeatingArrangement $arrangement) => [
-                'id' => $arrangement->id,
-                'school_name' => $arrangement->school_name,
-                'exam_name' => $arrangement->exam_name,
-                'rooms_count' => count($arrangement->generated_layout['rooms'] ?? []),
-                'created_at' => $arrangement->created_at?->format('d M Y h:i A'),
-                'show_url' => route('tenant.exams.seating-arrangement.show', $arrangement),
-            ])
-            ->values();
-
-        return Inertia::render('Tenant/Exams/SeatingArrangement', [
-            'form' => $this->normalizeSeatingForm([
-                'school_name' => $seatingArrangement->school_name,
-                'exam_name' => $seatingArrangement->exam_name,
-                'skipped_roll_numbers' => implode(', ', $seatingArrangement->skipped_roll_numbers ?? []),
-                'rooms' => $seatingArrangement->rooms ?? [],
-            ]),
-            'preview' => $seatingArrangement->generated_layout,
-            'saved_arrangement' => [
-                'id' => $seatingArrangement->id,
-                'created_at' => $seatingArrangement->created_at?->format('d M Y h:i A'),
-            ],
-            'recent_arrangements' => $recentArrangements,
-            'submit_url' => route('tenant.exams.seating-arrangement.generate'),
-            'index_url' => route('tenant.exams.index'),
-        ]);
+        return $validated;
     }
 
     /**
