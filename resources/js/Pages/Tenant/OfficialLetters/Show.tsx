@@ -275,7 +275,10 @@ export default function OfficialLettersShow({
                             : letter.reference_no || 'NA'}
                     </div>
                     <div className="text-right">
-                        {dateLabel} {letter.issued_on || 'NA'}
+                        {dateLabel}{' '}
+                        {useKruti && isHindiMode
+                            ? toKrutiDevCompatibility(letter.issued_on || 'NA')
+                            : letter.issued_on || 'NA'}
                     </div>
                 </div>
 

@@ -26,6 +26,23 @@
 
         .kruti {
             font-family: 'krutidev010', serif;
+            font-size: 13.5px;
+            line-height: 1.45;
+        }
+
+        .heading .kruti {
+            font-size: 16px;
+            line-height: 1.35;
+        }
+
+        .meta .kruti,
+        .meta.kruti td {
+            font-size: 13px;
+        }
+
+        .content .kruti table td,
+        .content .kruti table th {
+            font-size: 12.5px;
         }
 
         .english-sub {
@@ -200,34 +217,67 @@
         </div>
     </div>
 
-    <table class="meta unicode">
+    <table class="meta {{ $useKrutiFont && $isHindiMode ? 'kruti' : 'unicode' }}">
         <tr>
-            <td><strong>{{ $isHindiMode ? 'क्रमांक.' : ($isEnglishMode ? 'Ref:' : 'क्रमांक. / Ref:') }}</strong> {{ $letter['reference_no'] ?: 'NA' }}</td>
-            <td style="text-align: right;"><strong>{{ $isHindiMode ? 'दिनांक' : ($isEnglishMode ? 'Date:' : 'दिनांक / Date:') }}</strong> {{ $letter['issued_on'] ?: 'NA' }}</td>
+            <td>
+                @if($isHindiMode && $useKrutiFont)
+                    <strong>Øekad-</strong> {{ $letter['reference_no_kruti'] ?? $letter['reference_no'] ?? 'NA' }}
+                @else
+                    <strong>{{ $isHindiMode ? 'क्रमांक.' : ($isEnglishMode ? 'Ref:' : 'क्रमांक. / Ref:') }}</strong> {{ $letter['reference_no'] ?: 'NA' }}
+                @endif
+            </td>
+            <td style="text-align: right;">
+                @if($isHindiMode && $useKrutiFont)
+                    <strong>fnukad</strong> {{ $letter['issued_on'] ? str_replace('/', '@', $letter['issued_on']) : 'NA' }}
+                @else
+                    <strong>{{ $isHindiMode ? 'दिनांक' : ($isEnglishMode ? 'Date:' : 'दिनांक / Date:') }}</strong> {{ $letter['issued_on'] ?: 'NA' }}
+                @endif
+            </td>
         </tr>
     </table>
 
     @if($hasRecipient)
-        <div class="recipient unicode">
+        <div class="recipient">
             @if($isEnglishMode)
-                {!! $resolve($letter['recipient_en']) !!}
+                <div class="unicode">{!! $resolve($letter['recipient_en']) !!}</div>
             @elseif($isHindiMode)
-                {!! $resolve($letter['recipient_hi']) ?: $resolve($letter['recipient_en']) !!}
+                @if($useKrutiFont && ! empty($letter['recipient_hi_kruti']))
+                    <div class="kruti">{!! $resolve($letter['recipient_hi_kruti']) !!}</div>
+                @else
+                    <div class="unicode">{!! $resolve($letter['recipient_hi']) ?: $resolve($letter['recipient_en']) !!}</div>
+                @endif
             @else
-                {!! trim(implode('<br><br>', array_filter([$resolve($letter['recipient_hi']), $resolve($letter['recipient_en'])]))) !!}
+                @if($useKrutiFont && ! empty($letter['recipient_hi_kruti']))
+                    <div class="kruti">{!! $resolve($letter['recipient_hi_kruti']) !!}</div>
+                @elseif(! empty($letter['recipient_hi']))
+                    <div class="unicode">{!! $resolve($letter['recipient_hi']) !!}</div>
+                @endif
+                @if(! empty($letter['recipient_en']))
+                    <div class="english-sub">{!! $resolve($letter['recipient_en']) !!}</div>
+                @endif
             @endif
         </div>
     @endif
 
     @if($hasSubject)
-        <div class="subject unicode">
-            {{ $isHindiMode ? 'विषय :' : ($isEnglishMode ? 'Subject:' : 'विषय / Subject:') }}
+        <div class="subject">
             @if($isEnglishMode)
-                {!! $resolve($letter['subject_en']) !!}
+                <div class="unicode">Subject: {!! $resolve($letter['subject_en']) !!}</div>
             @elseif($isHindiMode)
-                {!! $resolve($letter['subject_hi']) ?: $resolve($letter['subject_en']) !!}
+                @if($useKrutiFont && ! empty($letter['subject_hi_kruti']))
+                    <div class="kruti">fo"k; % {!! $resolve($letter['subject_hi_kruti']) !!}</div>
+                @else
+                    <div class="unicode">विषय : {!! $resolve($letter['subject_hi']) ?: $resolve($letter['subject_en']) !!}</div>
+                @endif
             @else
-                {!! trim(implode('<br>', array_filter([$resolve($letter['subject_hi']), $resolve($letter['subject_en'])]))) !!}
+                @if($useKrutiFont && ! empty($letter['subject_hi_kruti']))
+                    <div class="kruti">fo"k; % {!! $resolve($letter['subject_hi_kruti']) !!}</div>
+                @elseif(! empty($letter['subject_hi']))
+                    <div class="unicode">विषय : {!! $resolve($letter['subject_hi']) !!}</div>
+                @endif
+                @if(! empty($letter['subject_en']))
+                    <div class="english-sub">Subject: {!! $resolve($letter['subject_en']) !!}</div>
+                @endif
             @endif
         </div>
     @endif

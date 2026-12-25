@@ -1,5 +1,5 @@
 import { Link, router, useForm } from '@inertiajs/react';
-import { BookmarkPlus, Printer, RotateCcw, Save } from 'lucide-react';
+import { BookmarkPlus, ImagePlus, Printer, RotateCcw, Save, X } from 'lucide-react';
 import React from 'react';
 import FormCard from '@/Components/FormCard';
 import InputError from '@/components/input-error';
@@ -277,6 +277,9 @@ export default function OfficialLetterForm({
         form.setData({
             ...form.data,
             ...SAMPLE_OFFICE_ORDER_HINDI,
+            school_logo_url: null,
+            logo_file: null,
+            remove_logo: true,
             header_hi_kruti: toKrutiDevCompatibility(
                 SAMPLE_OFFICE_ORDER_HINDI.header_hi,
             ),
@@ -292,6 +295,27 @@ export default function OfficialLetterForm({
             setPreviewMode('kruti');
         }
     };
+
+    const [uploadedLogoPreview, setUploadedLogoPreview] = React.useState<
+        string | null
+    >(null);
+
+    React.useEffect(() => {
+        if (!(form.data.logo_file instanceof File)) {
+            setUploadedLogoPreview(null);
+
+            return;
+        }
+
+        const objectUrl = URL.createObjectURL(form.data.logo_file);
+        setUploadedLogoPreview(objectUrl);
+
+        return () => URL.revokeObjectURL(objectUrl);
+    }, [form.data.logo_file]);
+
+    const logoPreviewUrl = form.data.remove_logo
+        ? null
+        : uploadedLogoPreview || form.data.school_logo_url || null;
 
     const sharedSectionProps = {
         placeholders: placeholderTokens,
@@ -355,6 +379,7 @@ export default function OfficialLetterForm({
                     event.preventDefault();
 
                     const submitOptions = {
+                        forceFormData: true,
                         onSuccess: () => clearSavedDraft(),
                     };
 
@@ -497,6 +522,73 @@ export default function OfficialLetterForm({
                                             })}
                                         </select>
                                     </div>
+                                </div>
+
+                                <div className="mt-4 flex flex-wrap items-center gap-4 rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/40 p-3.5">
+                                    {logoPreviewUrl ? (
+                                        <img
+                                            src={logoPreviewUrl}
+                                            alt="Letter logo"
+                                            className="h-12 w-12 rounded-lg border border-[var(--dashboard-line)] bg-white object-contain p-1"
+                                        />
+                                    ) : (
+                                        <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-dashed border-[var(--dashboard-line)] bg-white text-[10px] font-semibold text-[var(--dashboard-muted)]">
+                                            No Logo
+                                        </div>
+                                    )}
+                                    <div className="flex flex-1 flex-wrap items-center gap-2">
+                                        <label className="inline-flex cursor-pointer items-center justify-center rounded-[12px] border border-[var(--dashboard-line)] bg-white px-3.5 py-2 text-xs font-semibold text-[var(--dashboard-heading)] shadow-sm hover:bg-slate-50">
+                                            <ImagePlus className="mr-1.5 size-3.5" />
+                                            Upload Logo
+                                            <input
+                                                type="file"
+                                                accept="image/*"
+                                                className="hidden"
+                                                onChange={(event) => {
+                                                    const file =
+                                                        event.target.files?.[0] ??
+                                                        null;
+
+                                                    if (file) {
+                                                        form.setData(
+                                                            'logo_file',
+                                                            file,
+                                                        );
+                                                        form.setData(
+                                                            'remove_logo',
+                                                            false,
+                                                        );
+                                                    }
+                                                }}
+                                            />
+                                        </label>
+                                        {logoPreviewUrl ? (
+                                            <button
+                                                type="button"
+                                                className="inline-flex items-center justify-center rounded-[12px] border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700"
+                                                onClick={() => {
+                                                    form.setData(
+                                                        'logo_file',
+                                                        null,
+                                                    );
+                                                    form.setData(
+                                                        'school_logo_url',
+                                                        null,
+                                                    );
+                                                    form.setData(
+                                                        'remove_logo',
+                                                        true,
+                                                    );
+                                                }}
+                                            >
+                                                <X className="mr-1 size-3.5" />
+                                                Remove Logo
+                                            </button>
+                                        ) : null}
+                                    </div>
+                                    <InputError
+                                        message={form.errors.logo_file}
+                                    />
                                 </div>
 
                                 <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -862,6 +954,15 @@ export default function OfficialLetterForm({
                                 </div>
 
                                 <div className="official-letter-print-shell letter-rich rounded-[16px] border border-slate-300 bg-white p-6 text-slate-900 shadow-sm">
+                                    {logoPreviewUrl ? (
+                                        <div className="mb-2 text-center">
+                                            <img
+                                                src={logoPreviewUrl}
+                                                alt="Logo"
+                                                className="mx-auto h-14 w-14 object-contain"
+                                            />
+                                        </div>
+                                    ) : null}
                                     <div
                                         className={`text-center text-base leading-snug text-slate-900 ${
                                             useKrutiPreview
@@ -905,9 +1006,15 @@ export default function OfficialLetterForm({
                                         </div>
                                         <div className="text-right">
                                             {dateLabel}{' '}
-                                            {formatDisplayDate(
-                                                form.data.issued_on,
-                                            )}
+                                            {useKrutiPreview && isHindiMode
+                                                ? toKrutiDevCompatibility(
+                                                      formatDisplayDate(
+                                                          form.data.issued_on,
+                                                      ),
+                                                  )
+                                                : formatDisplayDate(
+                                                      form.data.issued_on,
+                                                  )}
                                         </div>
                                     </div>
 

@@ -6,12 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Central\Tenant as CentralTenant;
 use App\Models\Tenant\OfficialLetter;
 use App\Models\Tenant\OfficialLetterTemplate;
+use App\Support\KrutiDevConverter;
 use App\Support\MpdfHtmlWriter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -166,6 +168,35 @@ class OfficialLetterController extends Controller
     {
         $payload = $this->letterPayload($officialLetter);
         $useKrutiFont = $this->hasKrutiFontSupport();
+
+        if ($useKrutiFont) {
+            foreach (['header', 'content', 'footer'] as $section) {
+                $krutiKey = "{$section}_hi_kruti";
+                $unicodeKey = "{$section}_hi";
+                $currentKruti = (string) ($payload[$krutiKey] ?? '');
+
+                if (trim(strip_tags($currentKruti)) === '' || KrutiDevConverter::containsUnicodeDevanagari($currentKruti)) {
+                    $payload[$krutiKey] = KrutiDevConverter::toKrutiDev($payload[$unicodeKey] ?? null);
+                }
+            }
+
+            $payload['reference_no_kruti'] = KrutiDevConverter::toKrutiDev($payload['reference_no'] ?? null);
+            $payload['subject_hi_kruti'] = KrutiDevConverter::toKrutiDev($payload['subject_hi'] ?? null);
+            $payload['recipient_hi_kruti'] = KrutiDevConverter::toKrutiDev($payload['recipient_hi'] ?? null);
+        }
+
+        if (! empty($payload['school_logo_url']) && is_string($payload['school_logo_url'])) {
+            $parsedPath = parse_url($payload['school_logo_url'], PHP_URL_PATH);
+
+            if (is_string($parsedPath) && str_starts_with($parsedPath, '/storage/')) {
+                $localFile = public_path(ltrim($parsedPath, '/'));
+
+                if (is_file($localFile)) {
+                    $payload['school_logo_url'] = $localFile;
+                }
+            }
+        }
+
         $fileName = str($officialLetter->title)->slug('-')->append('.pdf')->toString();
         $html = view('tenant.official-letters.pdf', [
             'letter' => $payload,
@@ -197,6 +228,7 @@ class OfficialLetterController extends Controller
         if ($useKrutiFont && $this->krutiFontFileName() !== null) {
             $fontDataConfig['krutidev010'] = [
                 'R' => $this->krutiFontFileName(),
+                'B' => $this->krutiFontFileName(),
             ];
         }
 
@@ -273,6 +305,8 @@ class OfficialLetterController extends Controller
             'footer_en' => ['nullable', 'string'],
             'footer_hi' => ['nullable', 'string'],
             'footer_hi_kruti' => ['nullable', 'string'],
+            'logo_file' => ['nullable', 'image', 'max:2048'],
+            'remove_logo' => ['nullable', 'boolean'],
         ];
     }
 
@@ -298,6 +332,23 @@ class OfficialLetterController extends Controller
         $languageMode = $validated['language_mode'];
         $now = now();
 
+        $logoUrl = $letter
+            ? data_get($letter->meta, 'school_logo_url', $this->tenantLogoUrl())
+            : $this->tenantLogoUrl();
+
+        if ($request->boolean('remove_logo')) {
+            $logoUrl = null;
+        }
+
+        if ($request->hasFile('logo_file')) {
+            $storedPath = $request->file('logo_file')->store('official-letters/logos', 'public');
+            $logoUrl = Storage::disk('public')->url($storedPath);
+        }
+
+        $headerHi = $this->normalizeBlock($validated['header_hi'] ?? null);
+        $contentHi = $this->normalizeBlock($validated['content_hi'] ?? null);
+        $footerHi = $this->normalizeBlock($validated['footer_hi'] ?? null);
+
         return [
             'template_id' => $validated['template_id'] ?? null,
             'title' => trim((string) $validated['title']),
@@ -312,17 +363,17 @@ class OfficialLetterController extends Controller
             'recipient_en' => $this->nullableTrim($validated['recipient_en'] ?? null),
             'recipient_hi' => $this->nullableTrim($validated['recipient_hi'] ?? null),
             'header_en' => $this->normalizeBlock($validated['header_en'] ?? null),
-            'header_hi' => $this->normalizeBlock($validated['header_hi'] ?? null),
-            'header_hi_kruti' => $this->normalizeBlock($validated['header_hi_kruti'] ?? null),
+            'header_hi' => $headerHi,
+            'header_hi_kruti' => $this->normalizeBlock($validated['header_hi_kruti'] ?? null) ?? ($headerHi ? KrutiDevConverter::toKrutiDev($headerHi) : null),
             'content_en' => $this->normalizeBlock($validated['content_en'] ?? null),
-            'content_hi' => $this->normalizeBlock($validated['content_hi'] ?? null),
-            'content_hi_kruti' => $this->normalizeBlock($validated['content_hi_kruti'] ?? null),
+            'content_hi' => $contentHi,
+            'content_hi_kruti' => $this->normalizeBlock($validated['content_hi_kruti'] ?? null) ?? ($contentHi ? KrutiDevConverter::toKrutiDev($contentHi) : null),
             'footer_en' => $this->normalizeBlock($validated['footer_en'] ?? null),
-            'footer_hi' => $this->normalizeBlock($validated['footer_hi'] ?? null),
-            'footer_hi_kruti' => $this->normalizeBlock($validated['footer_hi_kruti'] ?? null),
+            'footer_hi' => $footerHi,
+            'footer_hi_kruti' => $this->normalizeBlock($validated['footer_hi_kruti'] ?? null) ?? ($footerHi ? KrutiDevConverter::toKrutiDev($footerHi) : null),
             'meta' => [
                 'school_name' => $this->tenantName(),
-                'school_logo_url' => $this->tenantLogoUrl(),
+                'school_logo_url' => $logoUrl,
             ],
             'created_by' => $letter?->created_by ?? $request->user('tenant')?->id,
             'updated_by' => $request->user('tenant')?->id,
@@ -372,6 +423,9 @@ class OfficialLetterController extends Controller
             'footer_en' => '',
             'footer_hi' => '',
             'footer_hi_kruti' => '',
+            'school_logo_url' => $this->tenantLogoUrl(),
+            'logo_file' => null,
+            'remove_logo' => false,
         ];
     }
 
@@ -398,6 +452,9 @@ class OfficialLetterController extends Controller
             'footer_en' => $letter->footer_en ?? '',
             'footer_hi' => $letter->footer_hi ?? '',
             'footer_hi_kruti' => $letter->footer_hi_kruti ?? '',
+            'school_logo_url' => data_get($letter->meta, 'school_logo_url', $this->tenantLogoUrl()),
+            'logo_file' => null,
+            'remove_logo' => false,
         ];
     }
 
@@ -411,7 +468,7 @@ class OfficialLetterController extends Controller
             'language_mode' => $letter->language_mode,
             'status' => $letter->status,
             'reference_no' => $letter->reference_no,
-            'issued_on' => $letter->issued_on?->format('d.m.Y'),
+            'issued_on' => $letter->issued_on?->format('d/m/Y'),
             'subject_en' => $letter->subject_en,
             'subject_hi' => $letter->subject_hi,
             'recipient_en' => $letter->recipient_en,
