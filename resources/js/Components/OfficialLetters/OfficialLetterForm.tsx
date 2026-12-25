@@ -1,5 +1,5 @@
 import { Link, router, useForm } from '@inertiajs/react';
-import { BookmarkPlus, ImagePlus, Printer, RotateCcw, Save, X } from 'lucide-react';
+import { BookmarkPlus, ImagePlus, RotateCcw, Save, X } from 'lucide-react';
 import React from 'react';
 import FormCard from '@/Components/FormCard';
 import InputError from '@/components/input-error';
@@ -11,9 +11,6 @@ import {
     transliterateHindiPhonetic,
 } from '@/lib/hindi-input';
 import {
-    localizedBlock,
-    previewHtml,
-    resolveOfficialLetterPlaceholders,
     SAMPLE_OFFICE_ORDER_HINDI,
     stripHtml,
 } from '@/lib/official-letter';
@@ -54,44 +51,6 @@ const placeholderTokens = [
     { label: 'Recipient Name', value: '{{recipient_name}}' },
 ];
 
-function formatDisplayDate(value?: string | null) {
-    if (!value) {
-        return '...';
-    }
-
-    const isoMatch = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-
-    if (isoMatch) {
-        return `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`;
-    }
-
-    return value;
-}
-
-function previewSectionHtml({
-    languageMode,
-    englishValue,
-    hindiValue,
-    hindiKrutiValue,
-    previewMode,
-    context,
-}: {
-    languageMode: string;
-    englishValue?: string;
-    hindiValue?: string;
-    hindiKrutiValue?: string;
-    previewMode: 'unicode' | 'kruti';
-    context: any;
-}) {
-    const useKruti = previewMode === 'kruti';
-    const resolvedHindi = useKruti
-        ? hindiKrutiValue || toKrutiDevCompatibility(hindiValue || '')
-        : hindiValue;
-    const resolved = localizedBlock(languageMode, englishValue, resolvedHindi);
-
-    return previewHtml(resolveOfficialLetterPlaceholders(resolved, context));
-}
-
 export default function OfficialLetterForm({
     title,
     description,
@@ -101,17 +60,9 @@ export default function OfficialLetterForm({
     indexUrl,
     templatesStoreUrl,
     method = 'post',
-    supportsKrutiFont = false,
 }: Props) {
     const form = useForm<any>(letter);
     const hasLoadedDraftRef = React.useRef(false);
-    const [previewMode, setPreviewMode] = React.useState<'unicode' | 'kruti'>(
-        supportsKrutiFont &&
-            (letter?.language_mode === 'hindi' ||
-                letter?.language_mode === 'bilingual')
-            ? 'kruti'
-            : 'unicode',
-    );
     const [showSaveTemplateBox, setShowSaveTemplateBox] = React.useState(false);
     const [newTemplateName, setNewTemplateName] = React.useState('');
     const [savingTemplate, setSavingTemplate] = React.useState(false);
@@ -290,10 +241,6 @@ export default function OfficialLetterForm({
                 SAMPLE_OFFICE_ORDER_HINDI.footer_hi,
             ),
         });
-
-        if (supportsKrutiFont) {
-            setPreviewMode('kruti');
-        }
     };
 
     const [uploadedLogoPreview, setUploadedLogoPreview] = React.useState<
@@ -322,38 +269,9 @@ export default function OfficialLetterForm({
         placeholderContext: form.data,
     };
 
-    const hasRecipient =
-        (showEnglishFields && stripHtml(form.data.recipient_en) !== '') ||
-        (showHindiFields && stripHtml(form.data.recipient_hi) !== '');
-    const hasSubject =
-        (showEnglishFields && stripHtml(form.data.subject_en) !== '') ||
-        (showHindiFields && stripHtml(form.data.subject_hi) !== '');
-    const useKrutiPreview = previewMode === 'kruti';
-    const refLabel = isHindiMode
-        ? useKrutiPreview
-            ? toKrutiDevCompatibility('क्रमांक.')
-            : 'क्रमांक.'
-        : isEnglishMode
-          ? 'Ref:'
-          : 'क्रमांक. / Ref:';
-    const dateLabel = isHindiMode
-        ? useKrutiPreview
-            ? toKrutiDevCompatibility('दिनांक')
-            : 'दिनांक'
-        : isEnglishMode
-          ? 'Date:'
-          : 'दिनांक / Date:';
-    const subjectLabel = isHindiMode
-        ? useKrutiPreview
-            ? toKrutiDevCompatibility('विषय :')
-            : 'विषय :'
-        : isEnglishMode
-          ? 'Subject:'
-          : 'विषय / Subject:';
-
     return (
         <div className="space-y-6">
-            <div className="official-letter-print-hidden flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="max-w-3xl">
                     <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
                         Official Letters
@@ -403,22 +321,17 @@ export default function OfficialLetterForm({
                                 title="English"
                                 body="Open the letter form with English subject, recipient, header, content, and footer editors."
                                 badge="Language"
-                                onClick={() => {
-                                    setPreviewMode('unicode');
-                                    form.setData('language_mode', 'english');
-                                }}
+                                onClick={() =>
+                                    form.setData('language_mode', 'english')
+                                }
                             />
                             <LanguageChoiceCard
                                 title="Hindi"
-                                body="Type in Google Hindi Input or Hinglish with automatic Kruti Dev 010 conversion and live preview."
+                                body="Type in Google Hindi Input or Hinglish with automatic Kruti Dev 010 conversion."
                                 badge="भाषा"
-                                onClick={() => {
-                                    if (supportsKrutiFont) {
-                                        setPreviewMode('kruti');
-                                    }
-
-                                    form.setData('language_mode', 'hindi');
-                                }}
+                                onClick={() =>
+                                    form.setData('language_mode', 'hindi')
+                                }
                             />
                             <LanguageChoiceCard
                                 title="English + Hindi"
@@ -433,8 +346,7 @@ export default function OfficialLetterForm({
                 ) : null}
 
                 {isLanguageChosen ? (
-                    <div className="grid gap-6 xl:grid-cols-12 xl:items-start">
-                        <div className="official-letter-print-hidden space-y-6 xl:col-span-7">
+                    <div className="space-y-6">
                             <FormCard
                                 title="Letter Setup & Header/Footer Template"
                                 description="Set the title, language, status, or apply a reusable Header & Footer template."
@@ -920,228 +832,6 @@ export default function OfficialLetterForm({
                                 </button>
                             </div>
                         </div>
-
-                        <div className="xl:col-span-5 xl:sticky xl:top-4">
-                            <FormCard
-                                title="Live Letter Preview"
-                                description="Updates automatically while you type."
-                            >
-                                <div className="official-letter-print-hidden mb-4 flex flex-wrap items-center justify-between gap-2">
-                                    <div className="flex gap-2">
-                                        <PreviewToggle
-                                            active={previewMode === 'unicode'}
-                                            onClick={() =>
-                                                setPreviewMode('unicode')
-                                            }
-                                            label="Unicode"
-                                        />
-                                        <PreviewToggle
-                                            active={previewMode === 'kruti'}
-                                            onClick={() =>
-                                                setPreviewMode('kruti')
-                                            }
-                                            label="Kruti Dev"
-                                        />
-                                    </div>
-                                    <button
-                                        type="button"
-                                        className="inline-flex items-center justify-center rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)]"
-                                        onClick={() => window.print()}
-                                    >
-                                        <Printer className="mr-1.5 size-3.5" />
-                                        Print
-                                    </button>
-                                </div>
-
-                                <div className="official-letter-print-shell letter-rich rounded-[16px] border border-slate-300 bg-white p-6 text-slate-900 shadow-sm">
-                                    {logoPreviewUrl ? (
-                                        <div className="mb-2 text-center">
-                                            <img
-                                                src={logoPreviewUrl}
-                                                alt="Logo"
-                                                className="mx-auto h-14 w-14 object-contain"
-                                            />
-                                        </div>
-                                    ) : null}
-                                    <div
-                                        className={`text-center text-base leading-snug text-slate-900 ${
-                                            useKrutiPreview
-                                                ? 'official-letter-kruti'
-                                                : ''
-                                        }`}
-                                        dangerouslySetInnerHTML={{
-                                            __html:
-                                                previewSectionHtml({
-                                                    languageMode:
-                                                        form.data.language_mode,
-                                                    englishValue:
-                                                        form.data.header_en,
-                                                    hindiValue:
-                                                        form.data.header_hi,
-                                                    hindiKrutiValue:
-                                                        form.data
-                                                            .header_hi_kruti,
-                                                    previewMode,
-                                                    context: form.data,
-                                                }) || 'Letter header preview',
-                                        }}
-                                    />
-
-                                    <div
-                                        className={`official-letter-divider mt-4 flex items-start justify-between gap-4 pb-2 text-xs text-slate-900 ${
-                                            useKrutiPreview && isHindiMode
-                                                ? 'official-letter-kruti'
-                                                : ''
-                                        }`}
-                                    >
-                                        <div>
-                                            {refLabel}{' '}
-                                            {useKrutiPreview && isHindiMode
-                                                ? toKrutiDevCompatibility(
-                                                      form.data.reference_no ||
-                                                          '...',
-                                                  )
-                                                : form.data.reference_no ||
-                                                  '...'}
-                                        </div>
-                                        <div className="text-right">
-                                            {dateLabel}{' '}
-                                            {useKrutiPreview && isHindiMode
-                                                ? toKrutiDevCompatibility(
-                                                      formatDisplayDate(
-                                                          form.data.issued_on,
-                                                      ),
-                                                  )
-                                                : formatDisplayDate(
-                                                      form.data.issued_on,
-                                                  )}
-                                        </div>
-                                    </div>
-
-                                    {hasRecipient ? (
-                                        <div
-                                            className={`mt-4 text-xs leading-6 text-slate-900 ${
-                                                useKrutiPreview
-                                                    ? 'official-letter-kruti'
-                                                    : ''
-                                            }`}
-                                            dangerouslySetInnerHTML={{
-                                                __html: previewHtml(
-                                                    resolveOfficialLetterPlaceholders(
-                                                        localizedBlock(
-                                                            form.data
-                                                                .language_mode,
-                                                            form.data
-                                                                .recipient_en,
-                                                            useKrutiPreview
-                                                                ? toKrutiDevCompatibility(
-                                                                      form.data
-                                                                          .recipient_hi ||
-                                                                          '',
-                                                                  )
-                                                                : form.data
-                                                                      .recipient_hi,
-                                                        ),
-                                                        form.data,
-                                                    ),
-                                                ),
-                                            }}
-                                        />
-                                    ) : null}
-
-                                    {hasSubject ? (
-                                        <div
-                                            className={`mt-3 text-xs font-semibold text-slate-900 ${
-                                                useKrutiPreview
-                                                    ? 'official-letter-kruti'
-                                                    : ''
-                                            }`}
-                                        >
-                                            <span>{subjectLabel} </span>
-                                            <span
-                                                dangerouslySetInnerHTML={{
-                                                    __html: previewHtml(
-                                                        resolveOfficialLetterPlaceholders(
-                                                            localizedBlock(
-                                                                form.data
-                                                                    .language_mode,
-                                                                form.data
-                                                                    .subject_en,
-                                                                useKrutiPreview
-                                                                    ? toKrutiDevCompatibility(
-                                                                          form
-                                                                              .data
-                                                                              .subject_hi ||
-                                                                              '',
-                                                                      )
-                                                                    : form.data
-                                                                          .subject_hi,
-                                                            ),
-                                                            form.data,
-                                                        ),
-                                                    ),
-                                                }}
-                                            />
-                                        </div>
-                                    ) : null}
-
-                                    <div
-                                        className={`mt-4 min-h-36 text-xs leading-6 text-slate-900 ${
-                                            useKrutiPreview
-                                                ? 'official-letter-kruti'
-                                                : ''
-                                        }`}
-                                        dangerouslySetInnerHTML={{
-                                            __html:
-                                                previewSectionHtml({
-                                                    languageMode:
-                                                        form.data.language_mode,
-                                                    englishValue:
-                                                        form.data.content_en,
-                                                    hindiValue:
-                                                        form.data.content_hi,
-                                                    hindiKrutiValue:
-                                                        form.data
-                                                            .content_hi_kruti,
-                                                    previewMode,
-                                                    context: form.data,
-                                                }) || 'Letter content preview',
-                                        }}
-                                    />
-
-                                    <div
-                                        className={`mt-6 w-full text-xs leading-6 text-slate-900 ${
-                                            useKrutiPreview
-                                                ? 'official-letter-kruti'
-                                                : ''
-                                        }`}
-                                        dangerouslySetInnerHTML={{
-                                            __html:
-                                                previewSectionHtml({
-                                                    languageMode:
-                                                        form.data.language_mode,
-                                                    englishValue:
-                                                        form.data.footer_en,
-                                                    hindiValue:
-                                                        form.data.footer_hi,
-                                                    hindiKrutiValue:
-                                                        form.data
-                                                            .footer_hi_kruti,
-                                                    previewMode,
-                                                    context: form.data,
-                                                }) || 'Footer/signature preview',
-                                        }}
-                                    />
-                                </div>
-
-                                <div className="official-letter-print-hidden mt-3 text-[11px] text-[var(--dashboard-muted)]">
-                                    {supportsKrutiFont
-                                        ? 'Kruti Dev 010 font loaded for live preview & PDF export.'
-                                        : 'Add KrutiDev010.ttf to public/fonts for exact browser/PDF glyph rendering.'}
-                                </div>
-                            </FormCard>
-                        </div>
-                    </div>
                 ) : null}
             </form>
         </div>
@@ -1201,30 +891,6 @@ function SectionEditorOnly({
             language={language}
             placeholders={placeholderTokens}
         />
-    );
-}
-
-function PreviewToggle({
-    active,
-    onClick,
-    label,
-}: {
-    active: boolean;
-    onClick: () => void;
-    label: string;
-}) {
-    return (
-        <button
-            type="button"
-            className={`rounded-[14px] px-4 py-2.5 text-sm font-semibold ${
-                active
-                    ? 'bg-[var(--dashboard-button)] text-[var(--dashboard-button-foreground)]'
-                    : 'border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)]'
-            }`}
-            onClick={onClick}
-        >
-            {label}
-        </button>
     );
 }
 
