@@ -214,31 +214,44 @@ class KrutiDevConverter
             ? (Normalizer::normalize($text, Normalizer::FORM_C) ?: $text)
             : $text;
 
-        // 1. Convert ASCII punctuation first before Kruti mapping introduces '.', '-', '/', etc.
+        // 1. Protect email addresses so they stay in readable sans-serif
+        $emailPlaceholders = [];
+        $output = preg_replace_callback(
+            '/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/u',
+            static function (array $m) use (&$emailPlaceholders): string {
+                $token = "\u{E010}" . count($emailPlaceholders) . "\u{E011}";
+                $emailPlaceholders[$token] = '<span class="unicode" style="font-family: DejaVu Sans, sans-serif;">' . $m[0] . '</span>';
+
+                return $token;
+            },
+            $output,
+        ) ?? $output;
+
+        // 2. Convert ASCII punctuation first before Kruti mapping introduces '.', '-', '/', etc.
         $output = preg_replace_callback(
             '/[,\-.\/()]/u',
             static fn (array $m): string => self::CHAR_MAP[$m[0]] ?? $m[0],
             $output,
         ) ?? $output;
 
-        // 2. Move reph (र्) to the end of the following syllable cluster
+        // 3. Move reph (र्) to the end of the following syllable cluster
         $output = preg_replace(
             '/र्((?:[क-हक़-य़][़]?(?:्[क-हक़-य़][़]?)*)[ािीुूृेैोौंःँॅ]*)/u',
             "$1\u{E002}",
             $output,
         ) ?? $output;
 
-        // 3. Move short-i matra (ि) before its Unicode consonant cluster
+        // 4. Move short-i matra (ि) before its Unicode consonant cluster
         $output = preg_replace(
             '/((?:[क-हक़-य़][़]?्)*[क-हक़-य़][़]?)ि/u',
             "\u{E001}$1",
             $output,
         ) ?? $output;
 
-        // 4. Replace multi-character conjuncts
+        // 5. Replace multi-character conjuncts
         $output = strtr($output, self::CONJUNCT_MAP);
 
-        // 5. Replace half-consonants preceding another consonant
+        // 6. Replace half-consonants preceding another consonant
         $halfKeys = implode('|', array_map(static fn (string $k): string => preg_quote($k, '/'), array_keys(self::HALF_CONSONANT_MAP)));
         $output = preg_replace_callback(
             "/({$halfKeys})(?=[क-ह\x{0958}-\x{095F}])/u",
@@ -246,14 +259,24 @@ class KrutiDevConverter
             $output,
         ) ?? $output;
 
-        // 6. Replace remaining Devanagari characters and Hindi danda
+        // 7. Replace remaining Devanagari characters and Hindi danda
         $output = preg_replace_callback(
             '/[\x{0900}-\x{097F}।॥]/u',
             static fn (array $m): string => self::CHAR_MAP[$m[0]] ?? $m[0],
             $output,
         ) ?? $output;
 
-        // 7. Replace temporary markers with Kruti 'f' and 'Z'
-        return str_replace(["\u{E001}", "\u{E002}"], ['f', 'Z'], $output);
+        // 8. Wrap colons so they render as ':' instead of Kruti 'रू'
+        $output = str_replace(':', '<span class="unicode" style="font-family: DejaVu Sans, sans-serif;">:</span>', $output);
+
+        // 9. Replace temporary markers with Kruti 'f' and 'Z'
+        $output = str_replace(["\u{E001}", "\u{E002}"], ['f', 'Z'], $output);
+
+        // 10. Restore protected email addresses
+        if ($emailPlaceholders !== []) {
+            $output = strtr($output, $emailPlaceholders);
+        }
+
+        return $output;
     }
 }

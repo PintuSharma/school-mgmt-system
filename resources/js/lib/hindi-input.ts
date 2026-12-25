@@ -468,41 +468,62 @@ const halfConsonantRegex = new RegExp(
 
 function convertUnicodePlainTextToKruti(text: string) {
     let output = text.normalize('NFC');
+    const emailPlaceholders: Record<string, string> = {};
 
-    // 1. Convert ASCII punctuation first before Kruti mapping introduces '.', '-', '/', etc.
+    // 1. Protect email addresses so they render in sans-serif instead of Kruti glyphs
+    output = output.replace(
+        /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,
+        (email) => {
+            const token = `\uE010${Object.keys(emailPlaceholders).length}\uE011`;
+            emailPlaceholders[token] =
+                `<span style="font-family: sans-serif;">${email}</span>`;
+
+            return token;
+        },
+    );
+
+    // 2. Convert ASCII punctuation first before Kruti mapping introduces '.', '-', '/', etc.
     output = output.replace(/[,\-./()]/g, (char) => krutiCharMap[char] ?? char);
 
-    // 2. Move reph (र्) to the end of the following syllable cluster using a temporary marker
+    // 3. Move reph (र्) to the end of the following syllable cluster using a temporary marker
     output = output.replace(
         /र्((?:[क-हक़-य़][़]?(?:्[क-हक़-य़][़]?)*)[ािीुूृेैोौंःँॅ]*)/g,
         (_, cluster: string) => `${cluster}\uE002`,
     );
 
-    // 3. Move short-i matra (ि) before its Unicode consonant cluster (including half-consonants)
+    // 4. Move short-i matra (ि) before its Unicode consonant cluster (including half-consonants)
     output = output.replace(
         /((?:[क-हक़-य़][़]?्)*[क-हक़-य़][़]?)ि/g,
         '\uE001$1',
     );
 
-    // 4. Replace multi-character conjuncts
+    // 5. Replace multi-character conjuncts
     for (const [unicode, kruti] of krutiConjunctMap) {
         output = output.replaceAll(unicode, kruti);
     }
 
-    // 5. Replace half-consonants that precede another consonant
+    // 6. Replace half-consonants that precede another consonant
     output = output.replace(
         halfConsonantRegex,
         (match) => krutiHalfConsonantMap[match] ?? match,
     );
 
-    // 6. Replace remaining Devanagari characters and Hindi danda
+    // 7. Replace remaining Devanagari characters and Hindi danda
     output = output.replace(/[\u0900-\u097F।॥]/g, (char) => {
         return krutiCharMap[char] ?? char;
     });
 
-    // 7. Replace temporary markers with Kruti 'f' and 'Z'
+    // 8. Wrap colons so they render as ':' instead of Kruti 'रू'
+    output = output.replaceAll(':', '<span style="font-family: sans-serif;">:</span>');
+
+    // 9. Replace temporary markers with Kruti 'f' and 'Z'
     output = output.replaceAll('\uE001', 'f');
     output = output.replaceAll('\uE002', 'Z');
+
+    // 10. Restore protected email addresses
+    for (const [token, html] of Object.entries(emailPlaceholders)) {
+        output = output.replaceAll(token, html);
+    }
 
     return output;
 }

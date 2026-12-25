@@ -907,9 +907,21 @@ a {
     font-display: swap;
 }
 
-    .official-letter-kruti {
+    .official-letter-kruti,
+    .official-letter-kruti p,
+    .official-letter-kruti td,
+    .official-letter-kruti th,
+    .official-letter-kruti li {
         font-family:
             'Kruti Dev 010', 'Kruti Dev 010 Regular', 'Lohit Devanagari', serif;
+        font-size: 14px;
+        line-height: 1.42;
+    }
+
+    .official-letter-kruti strong,
+    .official-letter-kruti b,
+    .official-letter-kruti th {
+        font-weight: 700;
     }
 
     .official-letter-divider {

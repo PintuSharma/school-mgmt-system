@@ -173,10 +173,15 @@ class OfficialLetterController extends Controller
             foreach (['header', 'content', 'footer'] as $section) {
                 $krutiKey = "{$section}_hi_kruti";
                 $unicodeKey = "{$section}_hi";
-                $currentKruti = (string) ($payload[$krutiKey] ?? '');
+                $unicodeVal = (string) ($payload[$unicodeKey] ?? '');
 
-                if (trim(strip_tags($currentKruti)) === '' || KrutiDevConverter::containsUnicodeDevanagari($currentKruti)) {
-                    $payload[$krutiKey] = KrutiDevConverter::toKrutiDev($payload[$unicodeKey] ?? null);
+                if (trim(strip_tags($unicodeVal)) !== '') {
+                    $payload[$krutiKey] = KrutiDevConverter::toKrutiDev($unicodeVal);
+                } else {
+                    $currentKruti = (string) ($payload[$krutiKey] ?? '');
+                    if (KrutiDevConverter::containsUnicodeDevanagari($currentKruti)) {
+                        $payload[$krutiKey] = KrutiDevConverter::toKrutiDev($currentKruti);
+                    }
                 }
             }
 
@@ -191,9 +196,9 @@ class OfficialLetterController extends Controller
             if (is_string($parsedPath) && str_starts_with($parsedPath, '/storage/')) {
                 $localFile = public_path(ltrim($parsedPath, '/'));
 
-                if (is_file($localFile)) {
-                    $payload['school_logo_url'] = $localFile;
-                }
+                $payload['school_logo_url'] = is_file($localFile) ? $localFile : null;
+            } else {
+                $payload['school_logo_url'] = null;
             }
         }
 
@@ -228,7 +233,6 @@ class OfficialLetterController extends Controller
         if ($useKrutiFont && $this->krutiFontFileName() !== null) {
             $fontDataConfig['krutidev010'] = [
                 'R' => $this->krutiFontFileName(),
-                'B' => $this->krutiFontFileName(),
             ];
         }
 
@@ -237,8 +241,8 @@ class OfficialLetterController extends Controller
             'format' => 'A4',
             'margin_left' => 12,
             'margin_right' => 12,
-            'margin_top' => 10,
-            'margin_bottom' => 10,
+            'margin_top' => 8,
+            'margin_bottom' => 8,
             'tempDir' => storage_path('app/mpdf'),
             'fontDir' => array_merge($fontDirs, $customFontDirs),
             'fontdata' => $fontData + $fontDataConfig,
@@ -333,8 +337,8 @@ class OfficialLetterController extends Controller
         $now = now();
 
         $logoUrl = $letter
-            ? data_get($letter->meta, 'school_logo_url', $this->tenantLogoUrl())
-            : $this->tenantLogoUrl();
+            ? data_get($letter->meta, 'school_logo_url')
+            : null;
 
         if ($request->boolean('remove_logo')) {
             $logoUrl = null;
@@ -423,7 +427,7 @@ class OfficialLetterController extends Controller
             'footer_en' => '',
             'footer_hi' => '',
             'footer_hi_kruti' => '',
-            'school_logo_url' => $this->tenantLogoUrl(),
+            'school_logo_url' => null,
             'logo_file' => null,
             'remove_logo' => false,
         ];
@@ -452,7 +456,7 @@ class OfficialLetterController extends Controller
             'footer_en' => $letter->footer_en ?? '',
             'footer_hi' => $letter->footer_hi ?? '',
             'footer_hi_kruti' => $letter->footer_hi_kruti ?? '',
-            'school_logo_url' => data_get($letter->meta, 'school_logo_url', $this->tenantLogoUrl()),
+            'school_logo_url' => data_get($letter->meta, 'school_logo_url'),
             'logo_file' => null,
             'remove_logo' => false,
         ];
@@ -484,7 +488,7 @@ class OfficialLetterController extends Controller
             'footer_hi_kruti' => $letter->footer_hi_kruti,
             'template_name' => $letter->template?->name,
             'school_name' => data_get($letter->meta, 'school_name', $this->tenantName()),
-            'school_logo_url' => data_get($letter->meta, 'school_logo_url', $this->tenantLogoUrl()),
+            'school_logo_url' => data_get($letter->meta, 'school_logo_url'),
         ];
     }
 

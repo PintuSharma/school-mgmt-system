@@ -13,36 +13,54 @@
         }
 
         @page {
-            margin: 10mm 12mm;
+            margin: 8mm 12mm;
         }
 
         body {
             color: #111827;
             font-family: 'Lohit Devanagari', DejaVu Sans, sans-serif;
-            font-size: 11px;
-            line-height: 1.45;
+            font-size: 12px;
+            line-height: 1.4;
             margin: 0;
         }
 
-        .kruti {
+        .kruti,
+        .kruti p,
+        .kruti div,
+        .kruti ol,
+        .kruti li,
+        .kruti table,
+        .kruti td,
+        .kruti th,
+        .kruti strong,
+        .kruti b {
             font-family: 'krutidev010', serif;
-            font-size: 13.5px;
-            line-height: 1.45;
+            font-size: 14px;
+            line-height: 1.38;
         }
 
-        .heading .kruti {
+        .kruti strong,
+        .kruti b,
+        .kruti th {
+            font-weight: bold;
+        }
+
+        .heading .kruti,
+        .heading .kruti p {
             font-size: 16px;
-            line-height: 1.35;
+            line-height: 1.32;
         }
 
         .meta .kruti,
         .meta.kruti td {
-            font-size: 13px;
+            font-family: 'krutidev010', serif;
+            font-size: 13.5px;
         }
 
-        .content .kruti table td,
-        .content .kruti table th {
-            font-size: 12.5px;
+        .kruti table td,
+        .kruti table th {
+            font-family: 'krutidev010', serif;
+            font-size: 13px;
         }
 
         .english-sub {
