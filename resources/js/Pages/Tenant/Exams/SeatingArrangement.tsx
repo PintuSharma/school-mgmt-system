@@ -113,7 +113,6 @@ export default function SeatingArrangement({
     form: initialForm,
     preview,
     saved_arrangement,
-    recent_arrangements,
     submit_url,
     index_url,
     edit_url,
@@ -239,9 +238,8 @@ export default function SeatingArrangement({
             </div>
 
             {mode !== 'show' ? (
-                <div className="print-hidden grid gap-4 xl:grid-cols-[1fr_320px] xl:items-start">
-                    <form
-                        className="space-y-4"
+                <form
+                    className="print-hidden space-y-4"
                         onSubmit={(event) => {
                             event.preventDefault();
 
@@ -755,52 +753,9 @@ export default function SeatingArrangement({
                         </button>
                     </div>
                 </form>
-
-                <div className="space-y-4 xl:sticky xl:top-4">
-                    <div className="rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-panel)] p-4 shadow-sm">
-                        <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
-                            Saved Arrangements
-                        </div>
-                        <p className="mt-0.5 text-xs text-[var(--dashboard-muted)]">
-                            Open a previously generated seating plan.
-                        </p>
-                        {recent_arrangements.length === 0 ? (
-                            <div className="mt-3 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/40 px-3 py-4 text-xs text-[var(--dashboard-muted)]">
-                                No seating arrangement saved yet.
-                            </div>
-                        ) : (
-                            <div className="mt-3 space-y-2">
-                                {recent_arrangements.map((arrangement) => (
-                                    <Link
-                                        key={arrangement.id}
-                                        href={arrangement.show_url}
-                                        className="block rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/35 px-3 py-2.5 text-xs no-underline transition hover:bg-[var(--dashboard-chip)]"
-                                    >
-                                        <div className="flex items-center justify-between gap-2">
-                                            <span className="truncate font-semibold text-[var(--dashboard-heading)]">
-                                                {arrangement.exam_name}
-                                            </span>
-                                            <span className="shrink-0 rounded-full bg-[var(--dashboard-chip)] px-2 py-0.5 text-[10px] font-bold text-[var(--dashboard-muted)]">
-                                                {arrangement.rooms_count} rm
-                                            </span>
-                                        </div>
-                                        <div className="mt-0.5 truncate text-[var(--dashboard-muted)]">
-                                            {arrangement.school_name}
-                                        </div>
-                                        <div className="mt-1 text-[11px] text-[var(--dashboard-muted)]">
-                                            {arrangement.created_at ??
-                                                'Saved record'}
-                                        </div>
-                                    </Link>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-                </div>
-                </div>
             ) : null}
 
-            {preview ? (
+            {mode === 'show' && preview ? (
                 <>
                     <DashboardSection
                         title="Print Preview"
