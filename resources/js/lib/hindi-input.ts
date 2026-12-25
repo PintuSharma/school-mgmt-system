@@ -5,7 +5,14 @@ const phraseOverrides: Array<[string, string]> = [
     ['jila collector', 'जिला कलेक्टर'],
     ['rajasthan sarkar', 'राजस्थान सरकार'],
     ['karyalay jila', 'कार्यालय जिला'],
+    ['karyalay adesh', 'कार्यालय आदेश'],
     ['prati lipi', 'प्रतिलिपि'],
+    ['nagar palika', 'नगर पालिका'],
+    ['adhishashi adhikari', 'अधिशाषी अधिकारी'],
+    ['jan ganana', 'जनगणना'],
+    ['prashikshan sthal', 'प्रशिक्षण स्थल'],
+    ['tatkal prabhav se', 'तत्काल प्रभाव से'],
+    ['agrim karyavahi', 'अग्रिम कार्यवाही'],
 ];
 
 const wordOverrides: Record<string, string> = {
@@ -14,6 +21,14 @@ const wordOverrides: Record<string, string> = {
     sarkar: 'सरकार',
     karyalay: 'कार्यालय',
     karyalaya: 'कार्यालय',
+    nagar: 'नगर',
+    palika: 'पालिका',
+    nagarpalika: 'नगरपालिका',
+    janganna: 'जनगणना',
+    adhishashi: 'अधिशाषी',
+    jila: 'जिला',
+    sirohi: 'सिरोही',
+    mandar: 'मण्डार',
     pradhanacharya: 'प्रधानाचार्य',
     vidyalay: 'विद्यालय',
     vidyalaya: 'विद्यालय',
@@ -26,11 +41,14 @@ const wordOverrides: Record<string, string> = {
     karyavahi: 'कार्यवाही',
     sambandhit: 'संबंधित',
     karmachari: 'कर्मचारी',
+    karmik: 'कार्मिक',
+    karmikon: 'कार्मिकों',
     shikshak: 'शिक्षक',
     vidyarthi: 'विद्यार्थी',
     baithak: 'बैठक',
     karyakram: 'कार्यक्रम',
     nirdesh: 'निर्देश',
+    nirdeshit: 'निर्देशित',
     tatkal: 'तत्काल',
     palanarth: 'पालनार्थ',
     suchanarth: 'सूचनार्थ',
@@ -38,6 +56,22 @@ const wordOverrides: Record<string, string> = {
     collector: 'कलेक्टर',
     prastut: 'प्रस्तुत',
     avashyak: 'आवश्यक',
+    kramank: 'क्रमांक',
+    dinank: 'दिनांक',
+    vishay: 'विषय',
+    shriman: 'श्रीमान्',
+    mahoday: 'महोदय',
+    samay: 'समय',
+    sthal: 'स्थल',
+    sanlagn: 'संलग्न',
+    suchi: 'सूची',
+    sunishchit: 'सुनिश्चित',
+    anupasthit: 'अनुपस्थित',
+    prabhav: 'प्रभाव',
+    agrim: 'अग्रिम',
+    bhag: 'भाग',
+    hetu: 'हेतु',
+    prati: 'प्रति',
 };
 
 const independentVowels: Record<string, string> = {
@@ -171,6 +205,7 @@ function transliterateToken(token: string) {
     if (source in wordOverrides) {
         return wordOverrides[source];
     }
+
     const transliterated = Sanscript.t(source, 'itrans', 'devanagari', {
         syncope: true,
     });
@@ -273,26 +308,68 @@ export function transliterateHindiPhonetic(input: string) {
     );
 }
 
-const krutiPhraseMap: Array<[string, string]> = [
+const krutiConjunctMap: Array<[string, string]> = [
+    ['क्ष्', '{'],
     ['क्ष', '{k'],
     ['ज्ञ', 'K'],
     ['श्र', 'J'],
+    ['त्र्', '«'],
     ['त्र', '='],
+    ['त्त्', 'Ù'],
     ['त्त', 'Ùk'],
     ['क्त', 'ä'],
     ['क्र', 'Ø'],
     ['प्र', 'ç'],
     ['ग्र', 'xz'],
+    ['ब्र', 'cz'],
+    ['भ्र', 'Hkz'],
+    ['म्र', 'ez'],
+    ['स्र', 'lz'],
+    ['व्र', 'oz'],
+    ['फ्र', 'Qz'],
+    ['ट्र', 'Vª'],
+    ['ड्र', 'Mª'],
+    ['ढ्र', '<ª'],
     ['द्र', 'æ'],
+    ['द्व', 'n~o'],
+    ['द्य', '|'],
     ['द्द', 'í'],
+    ['द्ध', '}'],
     ['ट्ट', 'ê'],
     ['ट्ठ', 'ë'],
     ['ड्ड', 'ì'],
     ['ड्ढ', 'ï'],
     ['हृ', 'â'],
+    ['ह्म', 'ã'],
+    ['ह्य', 'á'],
     ['रु', '#'],
     ['रू', ':'],
 ];
+
+const krutiHalfConsonantMap: Record<string, string> = {
+    'क्': 'D',
+    'ख्': '[',
+    'ग्': 'X',
+    'घ्': '?',
+    'च्': 'P',
+    'ज्': 'T',
+    'ण्': '.',
+    'त्': 'R',
+    'थ्': 'F',
+    'ध्': '/',
+    'न्': 'U',
+    'प्': 'I',
+    'फ्': '¶',
+    'ब्': 'C',
+    'भ्': 'H',
+    'म्': 'E',
+    'य्': '¸',
+    'ल्': 'Y',
+    'व्': 'O',
+    'श्': '\'',
+    'ष्': '"',
+    'स्': 'L',
+};
 
 const krutiCharMap: Record<string, string> = {
     'अ': 'v',
@@ -349,7 +426,7 @@ const krutiCharMap: Record<string, string> = {
     'फ़': 'Q+',
     'य़': ';+',
     'ा': 'k',
-    'ि': 'f',
+    'ि': '\uE001',
     'ी': 'h',
     'ु': 'q',
     'ू': 'w',
@@ -363,57 +440,78 @@ const krutiCharMap: Record<string, string> = {
     'ँ': '¡',
     'ॅ': 'W',
     '्': '~',
+    '़': '+',
     '।': 'A',
+    '॥': 'AA',
     ',': ']',
     '.': '-',
     '-': '&',
     '/': '@',
-    '०': 'å',
-    '१': 'ƒ',
-    '२': '„',
-    '३': '…',
-    '४': '†',
-    '५': '‡',
-    '६': 'ˆ',
-    '७': '‰',
-    '८': 'Š',
-    '९': '‹',
+    '(': '¼',
+    ')': '½',
+    '०': '0',
+    '१': '1',
+    '२': '2',
+    '३': '3',
+    '४': '4',
+    '५': '5',
+    '६': '6',
+    '७': '7',
+    '८': '8',
+    '९': '9',
 };
+
+const halfConsonantRegex = new RegExp(
+    `(${Object.keys(krutiHalfConsonantMap).join('|')})(?=[क-ह\u0958-\u095F])`,
+    'g',
+);
 
 function convertUnicodePlainTextToKruti(text: string) {
     let output = text.normalize('NFC');
 
-    for (const [unicode, kruti] of krutiPhraseMap) {
+    // 1. Convert ASCII punctuation first before Kruti mapping introduces '.', '-', '/', etc.
+    output = output.replace(/[,\-./()]/g, (char) => krutiCharMap[char] ?? char);
+
+    // 2. Move reph (र्) to the end of the following syllable cluster using a temporary marker
+    output = output.replace(
+        /र्((?:[क-हक़-य़][़]?(?:्[क-हक़-य़][़]?)*)[ािीुूृेैोौंःँॅ]*)/g,
+        (_, cluster: string) => `${cluster}\uE002`,
+    );
+
+    // 3. Move short-i matra (ि) before its Unicode consonant cluster (including half-consonants)
+    output = output.replace(
+        /((?:[क-हक़-य़][़]?्)*[क-हक़-य़][़]?)ि/g,
+        '\uE001$1',
+    );
+
+    // 4. Replace multi-character conjuncts
+    for (const [unicode, kruti] of krutiConjunctMap) {
         output = output.replaceAll(unicode, kruti);
     }
 
+    // 5. Replace half-consonants that precede another consonant
     output = output.replace(
-        /र्((?:[क-हक़-य़][़]?(?:्[क-हक़-य़][़]?)*)[ािीुूृेैोौंःँॅ]*)/g,
-        (_, cluster: string) => `${cluster}Z`,
+        halfConsonantRegex,
+        (match) => krutiHalfConsonantMap[match] ?? match,
     );
 
-    output = output.replace(/[\u0900-\u097F]|।/g, (char) => {
+    // 6. Replace remaining Devanagari characters and Hindi danda
+    output = output.replace(/[\u0900-\u097F।॥]/g, (char) => {
         return krutiCharMap[char] ?? char;
     });
 
-    output = output.replace(
-        /((?:[A-Za-zÀ-ÿ+?@[\]{};"'=<>\\/|`~\-]+))f/g,
-        'f$1',
-    );
-
-    output = output.replace(
-        /((?:[A-Za-zÀ-ÿ+?@[\]{};"'=<>\\/|`~\-]+))(ks|kS|k|h|q|w|`|s|S|W|a|%|¡)Z/g,
-        '$1Z$2',
-    );
+    // 7. Replace temporary markers with Kruti 'f' and 'Z'
+    output = output.replaceAll('\uE001', 'f');
+    output = output.replaceAll('\uE002', 'Z');
 
     return output;
 }
 
 export function toKrutiDevCompatibility(input: string) {
     return input
-        .split(/(<[^>]+>)/g)
+        .split(/(<[^>]+>|&[a-zA-Z0-9#]+;)/g)
         .map((segment) =>
-            segment.startsWith('<')
+            segment.startsWith('<') || segment.startsWith('&')
                 ? segment
                 : convertUnicodePlainTextToKruti(segment),
         )

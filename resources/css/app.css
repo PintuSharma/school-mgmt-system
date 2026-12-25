@@ -883,9 +883,21 @@ a {
         margin-bottom: 0.75rem;
     }
 
+@font-face {
+    font-family: 'Kruti Dev 010';
+    src: url('/fonts/KrutiDev010.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
     .official-letter-kruti {
         font-family:
             'Kruti Dev 010', 'Kruti Dev 010 Regular', 'Lohit Devanagari', serif;
+    }
+
+    .official-letter-divider {
+        border-bottom: 1.5px dashed #334155;
     }
 
     .official-letter-editor [contenteditable='true']:empty::before {

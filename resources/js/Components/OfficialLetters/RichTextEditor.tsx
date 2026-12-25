@@ -1,33 +1,22 @@
+import { Editor } from '@tinymce/tinymce-react';
+import { Mic, MicOff } from 'lucide-react';
+import React from 'react';
 import InputError from '@/components/input-error';
 import TypingSuggestions from '@/Components/OfficialLetters/TypingSuggestions';
+import {
+    transliterateHindiExact,
+    transliterateHindiPhonetic,
+} from '@/lib/hindi-input';
 import {
     englishLetterSuggestions,
     hindiLetterSuggestions,
     matchHindiInputSuggestions,
     matchWordSuggestions,
 } from '@/lib/letter-suggestions';
-import {
-    transliterateHindiExact,
-    transliterateHindiPhonetic,
-} from '@/lib/hindi-input';
-import {
-    AlignCenter,
-    AlignLeft,
-    AlignRight,
-    Bold,
-    Italic,
-    List,
-    ListOrdered,
-    Mic,
-    MicOff,
-    RemoveFormatting,
-    Table2,
-    Underline,
-} from 'lucide-react';
-import React from 'react';
 
-const editorClassName =
-    'min-h-[180px] rounded-b-[16px] border border-t-0 border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5';
+type TinyMCEEditor = Parameters<
+    NonNullable<React.ComponentProps<typeof Editor>['onInit']>
+>[1];
 
 type Props = {
     label: string;
@@ -44,28 +33,16 @@ type SpeechRecognitionConstructor = new () => {
     continuous: boolean;
     interimResults: boolean;
     lang: string;
-    onresult: ((event: {
-        resultIndex: number;
-        results: ArrayLike<ArrayLike<{ transcript: string }>>;
-    }) => void) | null;
+    onresult:
+        | ((event: {
+              resultIndex: number;
+              results: ArrayLike<ArrayLike<{ transcript: string }>>;
+          }) => void)
+        | null;
     onend: (() => void) | null;
     start: () => void;
     stop: () => void;
 };
-
-const actions = [
-    { command: 'bold', icon: Bold, label: 'Bold' },
-    { command: 'italic', icon: Italic, label: 'Italic' },
-    { command: 'underline', icon: Underline, label: 'Underline' },
-    { command: 'insertUnorderedList', icon: List, label: 'Bullet list' },
-    { command: 'insertOrderedList', icon: ListOrdered, label: 'Number list' },
-];
-
-const alignmentActions = [
-    { command: 'justifyLeft', icon: AlignLeft, label: 'Align left' },
-    { command: 'justifyCenter', icon: AlignCenter, label: 'Align center' },
-    { command: 'justifyRight', icon: AlignRight, label: 'Align right' },
-];
 
 export default function RichTextEditor({
     label,
@@ -77,7 +54,7 @@ export default function RichTextEditor({
     language = 'english',
     placeholders = [],
 }: Props) {
-    const editorRef = React.useRef<HTMLDivElement | null>(null);
+    const editorRef = React.useRef<TinyMCEEditor | null>(null);
     const [suggestions, setSuggestions] = React.useState<string[]>([]);
     const [selectedSuggestionIndex, setSelectedSuggestionIndex] =
         React.useState(0);
@@ -87,136 +64,95 @@ export default function RichTextEditor({
         stop: () => void;
     } | null>(null);
 
+    const suggestionsRef = React.useRef<string[]>(suggestions);
+    const selectedIndexRef = React.useRef<number>(selectedSuggestionIndex);
+    const languageRef = React.useRef<'english' | 'hindi'>(language);
+    const onChangeRef = React.useRef(onChange);
+
     React.useEffect(() => {
-        if (!editorRef.current) {
-            return;
-        }
+        suggestionsRef.current = suggestions;
+    }, [suggestions]);
 
-        if (editorRef.current.innerHTML !== value) {
-            editorRef.current.innerHTML = value || '';
-        }
-    }, [value]);
+    React.useEffect(() => {
+        selectedIndexRef.current = selectedSuggestionIndex;
+    }, [selectedSuggestionIndex]);
 
-    const runCommand = (command: string) => {
-        editorRef.current?.focus();
-        document.execCommand(command);
-        onChange(editorRef.current?.innerHTML ?? '');
-    };
-
-    const insertPlainTextAtCursor = React.useCallback(
-        (text: string) => {
-            editorRef.current?.focus();
-            document.execCommand('insertText', false, text);
-            onChange(editorRef.current?.innerHTML ?? '');
-        },
-        [onChange],
-    );
-
-    const insertHtmlAtCursor = React.useCallback(
-        (html: string) => {
-            editorRef.current?.focus();
-            document.execCommand('insertHTML', false, html);
-            onChange(editorRef.current?.innerHTML ?? '');
-        },
-        [onChange],
-    );
-
-    const insertTable = React.useCallback(() => {
-        const rowInput = window.prompt('Number of rows', '3');
-        const columnInput = window.prompt('Number of columns', '4');
-        const rows = Math.max(1, Number(rowInput || '3'));
-        const columns = Math.max(1, Number(columnInput || '4'));
-
-        if (!Number.isFinite(rows) || !Number.isFinite(columns)) {
-            return;
-        }
-
-        const bodyRows = Array.from({ length: rows }, () =>
-            `<tr>${Array.from({ length: columns }, () => '<td>&nbsp;</td>').join('')}</tr>`,
-        ).join('');
-
-        insertHtmlAtCursor(
-            `<table class="official-letter-table"><tbody>${bodyRows}</tbody></table><p></p>`,
-        );
-    }, [insertHtmlAtCursor]);
-
-    const applyLineHeight = React.useCallback(
-        (lineHeight: string) => {
-            const selection = window.getSelection();
-            const anchorNode = selection?.anchorNode ?? null;
-            const anchorElement =
-                anchorNode instanceof Element
-                    ? anchorNode
-                    : anchorNode?.parentElement ?? null;
-            const block = anchorElement?.closest('p, div, li, td, th');
-
-            if (block && editorRef.current?.contains(block)) {
-                (block as HTMLElement).style.lineHeight = lineHeight;
-            } else if (editorRef.current) {
-                editorRef.current.style.lineHeight = lineHeight;
-            }
-
-            onChange(editorRef.current?.innerHTML ?? '');
-        },
-        [onChange],
-    );
-
-    const updateSuggestionsFromSelection = React.useCallback(() => {
-        const selection = window.getSelection();
-
-        if (!selection || selection.rangeCount === 0) {
-            setSuggestions([]);
-            return;
-        }
-
-        const anchorNode = selection.anchorNode;
-
-        if (!anchorNode || anchorNode.nodeType !== Node.TEXT_NODE) {
-            setSuggestions([]);
-            return;
-        }
-
-        const text = anchorNode.textContent ?? '';
-        const offset = selection.anchorOffset;
-        const left = text.slice(0, offset);
-        const normalizedLeft = left.replace(/\s+/g, ' ').trimStart();
-        const latinWord = left.match(/([A-Za-z]{2,})$/)?.[1] ?? '';
-        const devanagariWord =
-            left.match(/([\u0900-\u097F]{2,})$/)?.[1] ?? '';
-        const romanPhrase =
-            normalizedLeft.match(/([A-Za-z]+(?:\s+[A-Za-z]+){0,3})$/)?.[1] ??
-            '';
-        let nextSuggestions: string[] = [];
-
-        if (language === 'hindi') {
-            if (romanPhrase) {
-                nextSuggestions = matchHindiInputSuggestions(romanPhrase);
-            } else if (devanagariWord) {
-                nextSuggestions = matchWordSuggestions(
-                    devanagariWord,
-                    hindiLetterSuggestions,
-                );
-            }
-        } else {
-            nextSuggestions = matchWordSuggestions(
-                latinWord,
-                englishLetterSuggestions,
-            );
-        }
-
-        setSuggestions(nextSuggestions);
-        setSelectedSuggestionIndex(0);
+    React.useEffect(() => {
+        languageRef.current = language;
     }, [language]);
 
-    const insertSuggestion = React.useCallback(
-        (suggestion: string) => {
-            const selection = window.getSelection();
+    React.useEffect(() => {
+        onChangeRef.current = onChange;
+    }, [onChange]);
 
-            if (!selection || selection.rangeCount === 0) {
+    const editorHeight = minHeightClassName.includes('240')
+        ? 320
+        : minHeightClassName.includes('140')
+          ? 200
+          : 260;
+
+    const updateSuggestionsFromEditor = React.useCallback(
+        (editor: TinyMCEEditor | null) => {
+            if (!editor) {
+                setSuggestions([]);
+
                 return;
             }
 
-            const anchorNode = selection.anchorNode;
+            const rng = editor.selection?.getRng();
+            const anchorNode = rng?.startContainer;
+
+            if (!anchorNode || anchorNode.nodeType !== Node.TEXT_NODE) {
+                setSuggestions([]);
+
+                return;
+            }
+
+            const text = anchorNode.textContent ?? '';
+            const offset = rng.startOffset;
+            const left = text.slice(0, offset);
+            const normalizedLeft = left.replace(/\s+/g, ' ').trimStart();
+            const latinWord = left.match(/([A-Za-z]{2,})$/)?.[1] ?? '';
+            const devanagariWord =
+                left.match(/([\u0900-\u097F]{2,})$/)?.[1] ?? '';
+            const romanPhrase =
+                normalizedLeft.match(
+                    /([A-Za-z]+(?:\s+[A-Za-z]+){0,3})$/,
+                )?.[1] ?? '';
+            let nextSuggestions: string[] = [];
+
+            if (languageRef.current === 'hindi') {
+                if (romanPhrase) {
+                    nextSuggestions = matchHindiInputSuggestions(romanPhrase);
+                } else if (devanagariWord) {
+                    nextSuggestions = matchWordSuggestions(
+                        devanagariWord,
+                        hindiLetterSuggestions,
+                    );
+                }
+            } else {
+                nextSuggestions = matchWordSuggestions(
+                    latinWord,
+                    englishLetterSuggestions,
+                );
+            }
+
+            setSuggestions(nextSuggestions);
+            setSelectedSuggestionIndex(0);
+        },
+        [],
+    );
+
+    const insertSuggestion = React.useCallback(
+        (suggestion: string) => {
+            const editor = editorRef.current;
+
+            if (!editor) {
+                return;
+            }
+
+            const rng = editor.selection?.getRng();
+            const anchorNode = rng?.startContainer;
 
             if (!anchorNode || anchorNode.nodeType !== Node.TEXT_NODE) {
                 return;
@@ -224,12 +160,14 @@ export default function RichTextEditor({
 
             const textNode = anchorNode as Text;
             const text = textNode.textContent ?? '';
-            const offset = selection.anchorOffset;
+            const offset = rng.startOffset;
             const left = text.slice(0, offset);
             const right = text.slice(offset);
-            const pattern = language === 'hindi'
-                ? /([A-Za-z\u0900-\u097F]+(?:\s+[A-Za-z\u0900-\u097F]+){0,3})$/
-                : /([A-Za-z]+)$/;
+            const pattern =
+                languageRef.current === 'hindi'
+                    ? // eslint-disable-next-line no-misleading-character-class
+                      /([A-Za-z\u0900-\u097F]+(?:\s+[A-Za-z\u0900-\u097F]+){0,3})$/
+                    : /([A-Za-z]+)$/;
             const match = left.match(pattern);
 
             if (!match) {
@@ -238,127 +176,137 @@ export default function RichTextEditor({
 
             const start = offset - match[1].length;
             const finalSuggestion =
-                language === 'hindi' && /[A-Za-z]/.test(suggestion)
+                languageRef.current === 'hindi' && /[A-Za-z]/.test(suggestion)
                     ? transliterateHindiPhonetic(suggestion)
                     : suggestion;
+
             textNode.textContent =
                 text.slice(0, start) + finalSuggestion + right;
 
-            const range = document.createRange();
-            range.setStart(textNode, start + finalSuggestion.length);
-            range.collapse(true);
-            selection.removeAllRanges();
-            selection.addRange(range);
+            const newRng = editor.dom.createRng();
+            newRng.setStart(textNode, start + finalSuggestion.length);
+            newRng.collapse(true);
+            editor.selection.setRng(newRng);
 
             setSuggestions([]);
             setSelectedSuggestionIndex(0);
-            onChange(editorRef.current?.innerHTML ?? '');
+            onChangeRef.current(editor.getContent());
         },
-        [language, onChange],
+        [],
     );
 
-    const convertTrailingRomanWord = React.useCallback(() => {
-        if (language !== 'hindi') {
-            return false;
-        }
+    const convertTrailingRomanWord = React.useCallback(
+        (editor: TinyMCEEditor) => {
+            if (languageRef.current !== 'hindi') {
+                return false;
+            }
 
-        const selection = window.getSelection();
+            const rng = editor.selection?.getRng();
+            const anchorNode = rng?.startContainer;
 
-        if (!selection || selection.rangeCount === 0) {
-            return false;
-        }
+            if (!anchorNode || anchorNode.nodeType !== Node.TEXT_NODE) {
+                return false;
+            }
 
-        const anchorNode = selection.anchorNode;
+            const textNode = anchorNode as Text;
+            const text = textNode.textContent ?? '';
+            const offset = rng.startOffset;
+            const left = text.slice(0, offset);
+            const right = text.slice(offset);
+            const match = left.match(/([A-Za-z]+(?:\s+[A-Za-z]+){0,3})$/);
 
-        if (!anchorNode || anchorNode.nodeType !== Node.TEXT_NODE) {
-            return false;
-        }
+            if (!match) {
+                return false;
+            }
 
-        const textNode = anchorNode as Text;
-        const text = textNode.textContent ?? '';
-        const offset = selection.anchorOffset;
-        const left = text.slice(0, offset);
-        const right = text.slice(offset);
-        const match = left.match(/([A-Za-z]+(?:\s+[A-Za-z]+){0,3})$/);
+            const converted = transliterateHindiPhonetic(match[1]);
+            const start = offset - match[1].length;
+            textNode.textContent = text.slice(0, start) + converted + right;
 
-        if (!match) {
-            return false;
-        }
+            const newRng = editor.dom.createRng();
+            newRng.setStart(textNode, start + converted.length);
+            newRng.collapse(true);
+            editor.selection.setRng(newRng);
 
-        const converted = transliterateHindiPhonetic(match[1]);
-        const start = offset - match[1].length;
-        textNode.textContent = text.slice(0, start) + converted + right;
+            setSuggestions([]);
+            setSelectedSuggestionIndex(0);
+            onChangeRef.current(editor.getContent());
 
-        const range = document.createRange();
-        range.setStart(textNode, start + converted.length);
-        range.collapse(true);
-        selection.removeAllRanges();
-        selection.addRange(range);
+            return true;
+        },
+        [],
+    );
 
-        onChange(editorRef.current?.innerHTML ?? '');
-        setSuggestions([]);
-        setSelectedSuggestionIndex(0);
+    const convertExactRomanInputAtCursor = React.useCallback(
+        (editor: TinyMCEEditor) => {
+            if (languageRef.current !== 'hindi') {
+                return false;
+            }
 
-        return true;
-    }, [language, onChange]);
+            const rng = editor.selection?.getRng();
+            const anchorNode = rng?.startContainer;
 
-    const convertExactRomanInputAtCursor = React.useCallback(() => {
-        if (language !== 'hindi') {
-            return false;
-        }
+            if (!anchorNode || anchorNode.nodeType !== Node.TEXT_NODE) {
+                return false;
+            }
 
-        const selection = window.getSelection();
+            const textNode = anchorNode as Text;
+            const text = textNode.textContent ?? '';
+            const offset = rng.startOffset;
+            const left = text.slice(0, offset);
+            const right = text.slice(offset);
+            const match = left.match(/([A-Za-z]+(?:\s+[A-Za-z]+){0,3})$/);
 
-        if (!selection || selection.rangeCount === 0) {
-            return false;
-        }
+            if (!match) {
+                return false;
+            }
 
-        const anchorNode = selection.anchorNode;
+            const converted = transliterateHindiExact(match[1]);
 
-        if (!anchorNode || anchorNode.nodeType !== Node.TEXT_NODE) {
-            return false;
-        }
+            if (!converted) {
+                return false;
+            }
 
-        const textNode = anchorNode as Text;
-        const text = textNode.textContent ?? '';
-        const offset = selection.anchorOffset;
-        const left = text.slice(0, offset);
-        const right = text.slice(offset);
-        const match = left.match(/([A-Za-z]+(?:\s+[A-Za-z]+){0,3})$/);
+            const start = offset - match[1].length;
+            textNode.textContent = text.slice(0, start) + converted + right;
 
-        if (!match) {
-            return false;
-        }
+            const newRng = editor.dom.createRng();
+            newRng.setStart(textNode, start + converted.length);
+            newRng.collapse(true);
+            editor.selection.setRng(newRng);
 
-        const converted = transliterateHindiExact(match[1]);
+            onChangeRef.current(editor.getContent());
+            updateSuggestionsFromEditor(editor);
 
-        if (!converted) {
-            return false;
-        }
+            return true;
+        },
+        [updateSuggestionsFromEditor],
+    );
 
-        const start = offset - match[1].length;
-        textNode.textContent = text.slice(0, start) + converted + right;
+    const insertPlainTextAtCursor = React.useCallback(
+        (text: string) => {
+            const editor = editorRef.current;
 
-        const range = document.createRange();
-        range.setStart(textNode, start + converted.length);
-        range.collapse(true);
-        selection.removeAllRanges();
-        selection.addRange(range);
+            if (!editor) {
+                return;
+            }
 
-        onChange(editorRef.current?.innerHTML ?? '');
-        updateSuggestionsFromSelection();
-
-        return true;
-    }, [language, onChange, updateSuggestionsFromSelection]);
+            editor.focus();
+            editor.insertContent(text);
+            onChangeRef.current(editor.getContent());
+        },
+        [],
+    );
 
     const toggleSpeechToText = React.useCallback(() => {
-        const SpeechRecognitionApi = (
-            window as Window & {
-                SpeechRecognition?: SpeechRecognitionConstructor;
-                webkitSpeechRecognition?: SpeechRecognitionConstructor;
-            }
-        ).SpeechRecognition
-            ?? (
+        const SpeechRecognitionApi =
+            (
+                window as Window & {
+                    SpeechRecognition?: SpeechRecognitionConstructor;
+                    webkitSpeechRecognition?: SpeechRecognitionConstructor;
+                }
+            ).SpeechRecognition ??
+            (
                 window as Window & {
                     webkitSpeechRecognition?: SpeechRecognitionConstructor;
                 }
@@ -366,12 +314,14 @@ export default function RichTextEditor({
 
         if (!SpeechRecognitionApi) {
             window.alert('Speech to text is not supported in this browser.');
+
             return;
         }
 
         if (isListening) {
             recognitionRef.current?.stop();
             setIsListening(false);
+
             return;
         }
 
@@ -403,65 +353,15 @@ export default function RichTextEditor({
 
     return (
         <div>
-            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
-                {label}
-            </label>
-            <div className="official-letter-editor rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/35">
-                <div className="flex flex-wrap gap-2 rounded-t-[16px] border-b border-[var(--dashboard-line)] px-3 py-3">
-                    {actions.map((action) => {
-                        const Icon = action.icon;
-
-                        return (
-                            <button
-                                key={action.command}
-                                type="button"
-                                className="inline-flex items-center justify-center rounded-[12px] border border-[var(--dashboard-line)] bg-white px-3 py-2 text-[var(--dashboard-heading)] shadow-sm"
-                                onClick={() => runCommand(action.command)}
-                                title={action.label}
-                            >
-                                <Icon className="size-4" />
-                            </button>
-                        );
-                    })}
-                    {alignmentActions.map((action) => {
-                        const Icon = action.icon;
-
-                        return (
-                            <button
-                                key={action.command}
-                                type="button"
-                                className="inline-flex items-center justify-center rounded-[12px] border border-[var(--dashboard-line)] bg-white px-3 py-2 text-[var(--dashboard-heading)] shadow-sm"
-                                onClick={() => runCommand(action.command)}
-                                title={action.label}
-                            >
-                                <Icon className="size-4" />
-                            </button>
-                        );
-                    })}
-                    <button
-                        type="button"
-                        className="inline-flex items-center justify-center rounded-[12px] border border-[var(--dashboard-line)] bg-white px-3 py-2 text-[var(--dashboard-heading)] shadow-sm"
-                        onClick={insertTable}
-                        title="Insert table"
-                    >
-                        <Table2 className="size-4" />
-                    </button>
-                    <button
-                        type="button"
-                        className="inline-flex items-center justify-center rounded-[12px] border border-[var(--dashboard-line)] bg-white px-3 py-2 text-[var(--dashboard-heading)] shadow-sm"
-                        onClick={() => {
-                            editorRef.current?.focus();
-                            document.execCommand('removeFormat');
-                            onChange(editorRef.current?.innerHTML ?? '');
-                        }}
-                        title="Clear formatting"
-                    >
-                        <RemoveFormatting className="size-4" />
-                    </button>
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <label className="block text-sm font-semibold text-[var(--dashboard-heading)]">
+                    {label}
+                </label>
+                <div className="flex flex-wrap items-center gap-1.5">
                     {language === 'hindi' ? (
                         <button
                             type="button"
-                            className="inline-flex items-center justify-center rounded-[12px] border border-[var(--dashboard-line)] bg-white px-3 py-2 text-[var(--dashboard-heading)] shadow-sm"
+                            className="inline-flex items-center gap-1 rounded-[10px] border border-[var(--dashboard-line)] bg-white px-2.5 py-1 text-xs font-semibold text-[var(--dashboard-heading)] shadow-sm"
                             onClick={toggleSpeechToText}
                             title={
                                 isListening
@@ -470,118 +370,190 @@ export default function RichTextEditor({
                             }
                         >
                             {isListening ? (
-                                <MicOff className="size-4 text-rose-600" />
+                                <>
+                                    <MicOff className="size-3.5 text-rose-600" />
+                                    Stop Voice
+                                </>
                             ) : (
-                                <Mic className="size-4" />
+                                <>
+                                    <Mic className="size-3.5" />
+                                    Voice Type
+                                </>
                             )}
                         </button>
                     ) : null}
-                    <select
-                        className="rounded-[12px] border border-[var(--dashboard-line)] bg-white px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] shadow-sm outline-none"
-                        defaultValue="1.7"
-                        onChange={(event) =>
-                            applyLineHeight(event.target.value)
-                        }
-                        title="Line spacing"
-                    >
-                        <option value="1.4">Line 1.4</option>
-                        <option value="1.7">Line 1.7</option>
-                        <option value="2">Line 2.0</option>
-                    </select>
                     {placeholders.map((token) => (
                         <button
                             key={token.value}
                             type="button"
-                            className="rounded-[12px] border border-dashed border-[var(--dashboard-line)] bg-white px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] shadow-sm"
+                            className="rounded-[10px] border border-dashed border-[var(--dashboard-line)] bg-white px-2.5 py-1 text-xs font-semibold text-[var(--dashboard-heading)] shadow-sm hover:bg-slate-50"
                             onClick={() => insertPlainTextAtCursor(token.value)}
                             title={`Insert ${token.label}`}
                         >
-                            {token.label}
+                            +{token.label}
                         </button>
                     ))}
                 </div>
+            </div>
 
-                <div
-                    ref={editorRef}
-                    contentEditable
-                    suppressContentEditableWarning
-                    className={`${editorClassName} ${minHeightClassName}`}
-                    style={{ lineHeight: 1.7 }}
-                    data-placeholder={placeholder}
-                    onInput={(event) => {
-                        const target = event.currentTarget as HTMLDivElement;
-
-                        if (!convertExactRomanInputAtCursor()) {
-                            onChange(target.innerHTML);
-                        }
-
-                        updateSuggestionsFromSelection();
+            <div className="official-letter-tinymce overflow-hidden rounded-[16px] border border-[var(--dashboard-line)] bg-white">
+                <Editor
+                    apiKey={
+                        import.meta.env.VITE_TINYMCE_API_KEY || 'no-api-key'
+                    }
+                    onInit={(_evt, editor) => {
+                        editorRef.current = editor;
                     }}
-                    onKeyUp={() => updateSuggestionsFromSelection()}
-                    onClick={() => updateSuggestionsFromSelection()}
-                    onBlur={() => {
-                        window.setTimeout(() => {
-                            setSuggestions([]);
-                            setSelectedSuggestionIndex(0);
-                        }, 120);
+                    value={value || ''}
+                    onEditorChange={(content) => {
+                        onChange(content);
                     }}
-                    onKeyDown={(event) => {
-                        if (suggestions.length === 0) {
-                            return;
-                        }
-
-                        if (
-                            event.key === 'ArrowRight' ||
-                            event.key === 'ArrowDown'
-                        ) {
-                            event.preventDefault();
-                            setSelectedSuggestionIndex((current) =>
-                                (current + 1) % suggestions.length,
-                            );
-                        }
-
-                        if (
-                            event.key === 'ArrowLeft' ||
-                            event.key === 'ArrowUp'
-                        ) {
-                            event.preventDefault();
-                            setSelectedSuggestionIndex((current) =>
-                                current === 0
-                                    ? suggestions.length - 1
-                                    : current - 1,
-                            );
-                        }
-
-                        if (event.key === 'Tab' || event.key === 'Enter') {
-                            event.preventDefault();
-                            insertSuggestion(
-                                suggestions[selectedSuggestionIndex],
-                            );
-                            return;
-                        }
-
-                        if (
-                            language === 'hindi' &&
-                            (event.key === ' ' ||
-                                event.key === 'Spacebar' ||
-                                event.key === 'Enter')
-                        ) {
-                            const converted = convertTrailingRomanWord();
-
-                            if (converted && event.key !== 'Enter') {
-                                window.setTimeout(() => {
-                                    insertPlainTextAtCursor(' ');
-                                }, 0);
+                    init={{
+                        height: editorHeight,
+                        menubar: false,
+                        branding: false,
+                        promotion: false,
+                        placeholder:
+                            placeholder ??
+                            (language === 'hindi'
+                                ? 'Type in Google Hindi Input or Hinglish (auto-converts to Kruti Dev)...'
+                                : 'Type here...'),
+                        plugins: [
+                            'lists',
+                            'table',
+                            'link',
+                            'autolink',
+                            'searchreplace',
+                            'visualblocks',
+                            'wordcount',
+                        ],
+                        toolbar:
+                            'undo redo | blocks fontsize | bold italic underline | alignleft aligncenter alignright alignjustify | bullist numlist | table | lineheight removeformat',
+                        line_height_formats: '1.2 1.4 1.5 1.7 2.0',
+                        table_default_attributes: {
+                            class: 'official-letter-table',
+                            border: '1',
+                        },
+                        table_default_styles: {
+                            'border-collapse': 'collapse',
+                            width: '100%',
+                        },
+                        content_style: `
+                            body {
+                                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", "Lohit Devanagari", sans-serif;
+                                font-size: 14px;
+                                line-height: 1.7;
+                                color: #0f172a;
+                                margin: 12px 14px;
                             }
-                        }
+                            table.official-letter-table, table {
+                                border-collapse: collapse;
+                                width: 100%;
+                                margin: 10px 0;
+                            }
+                            table td, table th {
+                                border: 1px solid #334155;
+                                padding: 6px 8px;
+                                vertical-align: top;
+                            }
+                            p {
+                                margin: 0 0 8px;
+                            }
+                        `,
+                        setup: (editor: TinyMCEEditor) => {
+                            editor.on('input', () => {
+                                if (!convertExactRomanInputAtCursor(editor)) {
+                                    onChangeRef.current(editor.getContent());
+                                }
 
-                        if (event.key === 'Escape') {
-                            setSuggestions([]);
-                            setSelectedSuggestionIndex(0);
-                        }
+                                updateSuggestionsFromEditor(editor);
+                            });
+
+                            editor.on('compositionend', () => {
+                                onChangeRef.current(editor.getContent());
+                                updateSuggestionsFromEditor(editor);
+                            });
+
+                            editor.on('keyup click', () => {
+                                updateSuggestionsFromEditor(editor);
+                            });
+
+                            editor.on('blur', () => {
+                                window.setTimeout(() => {
+                                    setSuggestions([]);
+                                    setSelectedSuggestionIndex(0);
+                                }, 120);
+                            });
+
+                            editor.on('keydown', (event: KeyboardEvent) => {
+                                const currentSuggestions =
+                                    suggestionsRef.current;
+
+                                if (currentSuggestions.length > 0) {
+                                    if (
+                                        event.key === 'ArrowRight' ||
+                                        event.key === 'ArrowDown'
+                                    ) {
+                                        event.preventDefault();
+                                        setSelectedSuggestionIndex(
+                                            (current) =>
+                                                (current + 1) %
+                                                currentSuggestions.length,
+                                        );
+
+                                        return;
+                                    }
+
+                                    if (
+                                        event.key === 'ArrowLeft' ||
+                                        event.key === 'ArrowUp'
+                                    ) {
+                                        event.preventDefault();
+                                        setSelectedSuggestionIndex((current) =>
+                                            current === 0
+                                                ? currentSuggestions.length - 1
+                                                : current - 1,
+                                        );
+
+                                        return;
+                                    }
+
+                                    if (
+                                        event.key === 'Tab' ||
+                                        event.key === 'Enter'
+                                    ) {
+                                        event.preventDefault();
+                                        insertSuggestion(
+                                            currentSuggestions[
+                                                selectedIndexRef.current
+                                            ],
+                                        );
+
+                                        return;
+                                    }
+
+                                    if (event.key === 'Escape') {
+                                        setSuggestions([]);
+                                        setSelectedSuggestionIndex(0);
+
+                                        return;
+                                    }
+                                }
+
+                                if (
+                                    languageRef.current === 'hindi' &&
+                                    (event.key === ' ' ||
+                                        event.key === 'Spacebar' ||
+                                        event.key === 'Enter')
+                                ) {
+                                    convertTrailingRomanWord(editor);
+                                }
+                            });
+                        },
                     }}
                 />
             </div>
+
             <div className="mt-3">
                 <TypingSuggestions
                     title={

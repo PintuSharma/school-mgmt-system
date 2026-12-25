@@ -11,6 +11,7 @@ export default function OfficialLettersEdit(props: any) {
             supportsKrutiFont={props.supports_kruti_font}
             submitUrl={props.submit_url}
             indexUrl={props.index_url}
+            templatesStoreUrl={props.templates_store_url}
             method="patch"
         />
     );

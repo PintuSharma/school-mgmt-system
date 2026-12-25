@@ -100,6 +100,16 @@ class TenantDemoOfficialLetterSeeder extends Seeder
                 'footer_en' => '<p>[Edit signatory name]</p><p>[Edit designation]</p><p>[Edit office / district]</p>',
                 'footer_hi' => '<p>[हस्ताक्षरकर्ता का नाम लिखें]</p><p>[पदनाम लिखें]</p><p>[कार्यालय / जिला लिखें]</p>',
             ],
+            [
+                'name' => 'Office Order Header & Footer (कार्यालय आदेश प्रारूप)',
+                'language_mode' => 'hindi',
+                'header_en' => '',
+                'header_hi' => '<p style="text-align: right;">ई-मेल:- npmandar25@gmail.com</p><p style="text-align: center;"><strong>कार्यालय नगर जनगणना अधिकारी/अधिशाषी अधिकारी</strong></p><p style="text-align: center;">नगर पालिका मण्डार, जिला - सिरोही (राज.)</p><p style="text-align: center;">उप-तहसील कार्यालय के सामने, मण्डार</p>',
+                'content_en' => '',
+                'content_hi' => '',
+                'footer_en' => '',
+                'footer_hi' => '<p style="text-align: right;"><strong>नगर जनगणना अधिकारी</strong><br>(जनगणना-2027)<br><strong>अधिशाषी अधिकारी</strong><br><strong>नगरपालिका मण्डार (राज.)</strong></p><p>प्रतिलिपि आवश्यक कार्यवाही एवं सूचनार्थ हेतु :-</p><ol><li>श्रीमान् प्रमुख जनगणना अधिकारी एवं जिला कलेक्टर महोदय, सिरोही।</li><li>श्रीमान् उपखण्ड चार्ज जनगणना अधिकारी (उपखण्ड अधिकारी) महोदय, रेवदर।</li><li>सम्बंधित कार्यालयाध्यक्ष ....................................... को पालनार्थ।</li><li>कार्यालय प्रति।</li></ol><p style="text-align: right;"><strong>नगर जनगणना अधिकारी</strong><br>(जनगणना-2027)<br><strong>अधिशाषी अधिकारी</strong><br><strong>नगरपालिका मण्डार (राज.)</strong></p>',
+            ],
         ];
     }
 

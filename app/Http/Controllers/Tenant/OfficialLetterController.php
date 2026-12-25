@@ -86,6 +86,7 @@ class OfficialLetterController extends Controller
             'supports_kruti_font' => $this->hasKrutiFontSupport(),
             'submit_url' => route('tenant.official-letters.store'),
             'index_url' => route('tenant.official-letters.index'),
+            'templates_store_url' => route('tenant.official-letters.templates.store'),
         ]);
     }
 
@@ -111,6 +112,7 @@ class OfficialLetterController extends Controller
             'supports_kruti_font' => $this->hasKrutiFontSupport(),
             'submit_url' => route('tenant.official-letters.update', $officialLetter),
             'index_url' => route('tenant.official-letters.index'),
+            'templates_store_url' => route('tenant.official-letters.templates.store'),
         ]);
     }
 
@@ -213,6 +215,11 @@ class OfficialLetterController extends Controller
         $validated = $request->validate($this->templateRules());
 
         OfficialLetterTemplate::create($this->templateAttributes($validated, $request));
+
+        if ($request->boolean('stay_on_page')) {
+            return Redirect::back()
+                ->with('success', 'Header & Footer template saved successfully.');
+        }
 
         return Redirect::route('tenant.official-letters.index')
             ->with('success', 'Reusable letter section template saved successfully.');

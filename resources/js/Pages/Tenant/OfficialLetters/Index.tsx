@@ -386,6 +386,18 @@ export default function OfficialLettersIndex({
                                     krutiError={
                                         templateForm.errors.header_hi_kruti
                                     }
+                                    showEnglish={
+                                        templateForm.data.language_mode ===
+                                            'english' ||
+                                        templateForm.data.language_mode ===
+                                            'bilingual'
+                                    }
+                                    showHindi={
+                                        templateForm.data.language_mode ===
+                                            'hindi' ||
+                                        templateForm.data.language_mode ===
+                                            'bilingual'
+                                    }
                                     onEnglishChange={(value) =>
                                         templateForm.setData('header_en', value)
                                     }
@@ -401,7 +413,7 @@ export default function OfficialLettersIndex({
                                 />
 
                                 <SectionLanguageFields
-                                    label="Content"
+                                    label="Content (Optional — leave blank for Header & Footer template)"
                                     englishValue={templateForm.data.content_en}
                                     hindiValue={templateForm.data.content_hi}
                                     krutiValue={
@@ -413,6 +425,18 @@ export default function OfficialLettersIndex({
                                     hindiError={templateForm.errors.content_hi}
                                     krutiError={
                                         templateForm.errors.content_hi_kruti
+                                    }
+                                    showEnglish={
+                                        templateForm.data.language_mode ===
+                                            'english' ||
+                                        templateForm.data.language_mode ===
+                                            'bilingual'
+                                    }
+                                    showHindi={
+                                        templateForm.data.language_mode ===
+                                            'hindi' ||
+                                        templateForm.data.language_mode ===
+                                            'bilingual'
                                     }
                                     onEnglishChange={(value) =>
                                         templateForm.setData(
@@ -446,6 +470,18 @@ export default function OfficialLettersIndex({
                                     hindiError={templateForm.errors.footer_hi}
                                     krutiError={
                                         templateForm.errors.footer_hi_kruti
+                                    }
+                                    showEnglish={
+                                        templateForm.data.language_mode ===
+                                            'english' ||
+                                        templateForm.data.language_mode ===
+                                            'bilingual'
+                                    }
+                                    showHindi={
+                                        templateForm.data.language_mode ===
+                                            'hindi' ||
+                                        templateForm.data.language_mode ===
+                                            'bilingual'
                                     }
                                     onEnglishChange={(value) =>
                                         templateForm.setData('footer_en', value)

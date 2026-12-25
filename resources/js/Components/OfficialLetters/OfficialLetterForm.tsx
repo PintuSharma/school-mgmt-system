@@ -1,17 +1,21 @@
+import { Link, router, useForm } from '@inertiajs/react';
+import { BookmarkPlus, Printer, RotateCcw, Save } from 'lucide-react';
+import React from 'react';
 import FormCard from '@/Components/FormCard';
+import InputError from '@/components/input-error';
 import RichTextEditor from '@/Components/OfficialLetters/RichTextEditor';
 import SectionLanguageFields from '@/Components/OfficialLetters/SectionLanguageFields';
 import TenantLayout from '@/Layouts/TenantLayout';
-import InputError from '@/components/input-error';
-import { toKrutiDevCompatibility } from '@/lib/hindi-input';
+import {
+    toKrutiDevCompatibility,
+    transliterateHindiPhonetic,
+} from '@/lib/hindi-input';
 import {
     localizedBlock,
     previewHtml,
     resolveOfficialLetterPlaceholders,
+    stripHtml,
 } from '@/lib/official-letter';
-import { Link, useForm } from '@inertiajs/react';
-import { Printer, RotateCcw, Save } from 'lucide-react';
-import React from 'react';
 
 const inputClassName =
     'block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-violet-400 dark:bg-white/5';
@@ -38,6 +42,7 @@ type Props = {
     templates: Template[];
     submitUrl: string;
     indexUrl: string;
+    templatesStoreUrl?: string;
     method?: 'post' | 'patch';
     supportsKrutiFont?: boolean;
 };
@@ -47,6 +52,20 @@ const placeholderTokens = [
     { label: 'Subject', value: '{{subject}}' },
     { label: 'Recipient Name', value: '{{recipient_name}}' },
 ];
+
+function formatDisplayDate(value?: string | null) {
+    if (!value) {
+        return '...';
+    }
+
+    const isoMatch = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+
+    if (isoMatch) {
+        return `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`;
+    }
+
+    return value;
+}
 
 function previewSectionHtml({
     languageMode,
@@ -64,11 +83,10 @@ function previewSectionHtml({
     context: any;
 }) {
     const useKruti = previewMode === 'kruti';
-    const resolved = localizedBlock(
-        languageMode,
-        englishValue,
-        useKruti ? hindiKrutiValue || hindiValue : hindiValue,
-    );
+    const resolvedHindi = useKruti
+        ? hindiKrutiValue || toKrutiDevCompatibility(hindiValue || '')
+        : hindiValue;
+    const resolved = localizedBlock(languageMode, englishValue, resolvedHindi);
 
     return previewHtml(resolveOfficialLetterPlaceholders(resolved, context));
 }
@@ -80,17 +98,25 @@ export default function OfficialLetterForm({
     templates,
     submitUrl,
     indexUrl,
+    templatesStoreUrl,
     method = 'post',
     supportsKrutiFont = false,
 }: Props) {
     const form = useForm<any>(letter);
     const hasLoadedDraftRef = React.useRef(false);
     const [previewMode, setPreviewMode] = React.useState<'unicode' | 'kruti'>(
-        'unicode',
+        supportsKrutiFont &&
+            (letter?.language_mode === 'hindi' ||
+                letter?.language_mode === 'bilingual')
+            ? 'kruti'
+            : 'unicode',
     );
+    const [showSaveTemplateBox, setShowSaveTemplateBox] = React.useState(false);
+    const [newTemplateName, setNewTemplateName] = React.useState('');
+    const [savingTemplate, setSavingTemplate] = React.useState(false);
     const isLanguageChosen =
-        method === 'patch'
-        || ['english', 'hindi', 'bilingual'].includes(form.data.language_mode);
+        method === 'patch' ||
+        ['english', 'hindi', 'bilingual'].includes(form.data.language_mode);
     const isHindiMode = form.data.language_mode === 'hindi';
     const isEnglishMode = form.data.language_mode === 'english';
     const isBilingualMode = form.data.language_mode === 'bilingual';
@@ -146,26 +172,98 @@ export default function OfficialLetterForm({
         return () => window.clearTimeout(timeout);
     }, [draftStorageKey, form.data, isLanguageChosen]);
 
-    const applyTemplate = (templateId: string) => {
+    const applyTemplate = (
+        templateId: string,
+        applyMode: 'auto' | 'header_footer' | 'full' = 'auto',
+    ) => {
         const nextTemplate =
             templates.find((template) => template.id === Number(templateId)) ??
             null;
 
         form.setData('template_id', nextTemplate?.id ?? null);
 
-        if (nextTemplate?.language_mode && nextTemplate.language_mode !== 'bilingual') {
+        if (!nextTemplate) {
+            return;
+        }
+
+        if (
+            nextTemplate.language_mode &&
+            nextTemplate.language_mode !== 'bilingual'
+        ) {
             form.setData('language_mode', nextTemplate.language_mode);
         }
 
-        form.setData('header_en', nextTemplate?.header_en ?? '');
-        form.setData('header_hi', nextTemplate?.header_hi ?? '');
-        form.setData('header_hi_kruti', nextTemplate?.header_hi_kruti ?? '');
-        form.setData('content_en', nextTemplate?.content_en ?? '');
-        form.setData('content_hi', nextTemplate?.content_hi ?? '');
-        form.setData('content_hi_kruti', nextTemplate?.content_hi_kruti ?? '');
-        form.setData('footer_en', nextTemplate?.footer_en ?? '');
-        form.setData('footer_hi', nextTemplate?.footer_hi ?? '');
-        form.setData('footer_hi_kruti', nextTemplate?.footer_hi_kruti ?? '');
+        form.setData('header_en', nextTemplate.header_en ?? '');
+        form.setData('header_hi', nextTemplate.header_hi ?? '');
+        form.setData(
+            'header_hi_kruti',
+            nextTemplate.header_hi_kruti ||
+                toKrutiDevCompatibility(nextTemplate.header_hi ?? ''),
+        );
+        form.setData('footer_en', nextTemplate.footer_en ?? '');
+        form.setData('footer_hi', nextTemplate.footer_hi ?? '');
+        form.setData(
+            'footer_hi_kruti',
+            nextTemplate.footer_hi_kruti ||
+                toKrutiDevCompatibility(nextTemplate.footer_hi ?? ''),
+        );
+
+        const hasTemplateContent =
+            stripHtml(nextTemplate.content_en) !== '' ||
+            stripHtml(nextTemplate.content_hi) !== '';
+
+        if (
+            applyMode === 'full' ||
+            (applyMode === 'auto' && hasTemplateContent)
+        ) {
+            form.setData('content_en', nextTemplate.content_en ?? '');
+            form.setData('content_hi', nextTemplate.content_hi ?? '');
+            form.setData(
+                'content_hi_kruti',
+                nextTemplate.content_hi_kruti ||
+                    toKrutiDevCompatibility(nextTemplate.content_hi ?? ''),
+            );
+        }
+    };
+
+    const saveHeaderFooterTemplate = () => {
+        const trimmedName = newTemplateName.trim();
+
+        if (!trimmedName || !templatesStoreUrl) {
+            return;
+        }
+
+        setSavingTemplate(true);
+        router.post(
+            templatesStoreUrl,
+            {
+                name: trimmedName,
+                language_mode: form.data.language_mode || 'hindi',
+                header_en: form.data.header_en || '',
+                header_hi: form.data.header_hi || '',
+                header_hi_kruti:
+                    form.data.header_hi_kruti ||
+                    toKrutiDevCompatibility(form.data.header_hi || ''),
+                content_en: '',
+                content_hi: '',
+                content_hi_kruti: '',
+                footer_en: form.data.footer_en || '',
+                footer_hi: form.data.footer_hi || '',
+                footer_hi_kruti:
+                    form.data.footer_hi_kruti ||
+                    toKrutiDevCompatibility(form.data.footer_hi || ''),
+                stay_on_page: true,
+            },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onSuccess: () => {
+                    setNewTemplateName('');
+                    setShowSaveTemplateBox(false);
+                },
+                onFinish: () => setSavingTemplate(false),
+            },
+        );
     };
 
     const clearSavedDraft = () => {
@@ -179,9 +277,38 @@ export default function OfficialLetterForm({
         placeholderContext: form.data,
     };
 
+    const hasRecipient =
+        (showEnglishFields && stripHtml(form.data.recipient_en) !== '') ||
+        (showHindiFields && stripHtml(form.data.recipient_hi) !== '');
+    const hasSubject =
+        (showEnglishFields && stripHtml(form.data.subject_en) !== '') ||
+        (showHindiFields && stripHtml(form.data.subject_hi) !== '');
+    const useKrutiPreview = previewMode === 'kruti';
+    const refLabel = isHindiMode
+        ? useKrutiPreview
+            ? toKrutiDevCompatibility('क्रमांक :')
+            : 'क्रमांक :'
+        : isEnglishMode
+          ? 'Ref:'
+          : 'क्रमांक / Ref:';
+    const dateLabel = isHindiMode
+        ? useKrutiPreview
+            ? toKrutiDevCompatibility('दिनांक :')
+            : 'दिनांक :'
+        : isEnglishMode
+          ? 'Date:'
+          : 'दिनांक / Date:';
+    const subjectLabel = isHindiMode
+        ? useKrutiPreview
+            ? toKrutiDevCompatibility('विषय :')
+            : 'विषय :'
+        : isEnglishMode
+          ? 'Subject:'
+          : 'विषय / Subject:';
+
     return (
         <div className="space-y-6">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="official-letter-print-hidden flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="max-w-3xl">
                     <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
                         Official Letters
@@ -230,19 +357,26 @@ export default function OfficialLetterForm({
                                 title="English"
                                 body="Open the letter form with English subject, recipient, header, content, and footer editors."
                                 badge="Language"
-                                onClick={() =>
-                                    form.setData('language_mode', 'english')
-                                }
+                                onClick={() => {
+                                    setPreviewMode('unicode');
+                                    form.setData('language_mode', 'english');
+                                }}
                             />
                             <LanguageChoiceCard
                                 title="Hindi"
-                                body="Open the letter form with Hindi-focused editors, Hinglish typing, and Kruti conversion preview."
+                                body="Type in Google Hindi Input or Hinglish with automatic Kruti Dev 010 conversion and live preview."
                                 badge="भाषा"
-                                onClick={() => form.setData('language_mode', 'hindi')}
+                                onClick={() => {
+                                    if (supportsKrutiFont) {
+                                        setPreviewMode('kruti');
+                                    }
+
+                                    form.setData('language_mode', 'hindi');
+                                }}
                             />
                             <LanguageChoiceCard
                                 title="English + Hindi"
-                                body="Create one official letter with both language blocks and reusable section templates."
+                                body="Create one official letter with both language blocks and reusable header/footer templates."
                                 badge="Both"
                                 onClick={() =>
                                     form.setData('language_mode', 'bilingual')
@@ -253,434 +387,625 @@ export default function OfficialLetterForm({
                 ) : null}
 
                 {isLanguageChosen ? (
-                    <>
-                        <FormCard
-                            title="Letter Setup"
-                            description="Set the internal title, selected language, status, and reusable format."
-                        >
-                            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                                <Field
-                                    label="Internal title"
-                                    value={form.data.title}
-                                    onChange={(value) => form.setData('title', value)}
-                                    error={form.errors.title}
-                                />
-
-                                <SelectField
-                                    label="Language"
-                                    value={form.data.language_mode}
-                                    options={[
-                                        { value: 'english', label: 'English' },
-                                        { value: 'hindi', label: 'Hindi' },
-                                        {
-                                            value: 'bilingual',
-                                            label: 'English + Hindi',
-                                        },
-                                    ]}
-                                    onChange={(value) =>
-                                        form.setData('language_mode', value)
-                                    }
-                                    error={form.errors.language_mode}
-                                />
-
-                                <SelectField
-                                    label="Status"
-                                    value={form.data.status}
-                                    options={[
-                                        { value: 'draft', label: 'Draft' },
-                                        { value: 'published', label: 'Published' },
-                                    ]}
-                                    onChange={(value) => form.setData('status', value)}
-                                    error={form.errors.status}
-                                />
-
-                                <div>
-                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
-                                        Official format template
-                                    </label>
-                                    <select
-                                        className={inputClassName}
-                                        value={form.data.template_id ?? ''}
-                                        onChange={(event) =>
-                                            applyTemplate(event.target.value)
+                    <div className="grid gap-6 xl:grid-cols-12 xl:items-start">
+                        <div className="official-letter-print-hidden space-y-6 xl:col-span-7">
+                            <FormCard
+                                title="Letter Setup & Header/Footer Template"
+                                description="Set the title, language, status, or apply a reusable Header & Footer template."
+                            >
+                                <div className="grid gap-4 md:grid-cols-2">
+                                    <Field
+                                        label="Internal title"
+                                        value={form.data.title}
+                                        onChange={(value) =>
+                                            form.setData('title', value)
                                         }
-                                    >
-                                        <option value="">Custom letter</option>
-                                        {templates.map((template) => (
-                                            <option
-                                                key={template.id}
-                                                value={template.id}
-                                            >
-                                                {template.name}
+                                        error={form.errors.title}
+                                    />
+
+                                    <SelectField
+                                        label="Language"
+                                        value={form.data.language_mode}
+                                        options={[
+                                            { value: 'english', label: 'English' },
+                                            { value: 'hindi', label: 'Hindi' },
+                                            {
+                                                value: 'bilingual',
+                                                label: 'English + Hindi',
+                                            },
+                                        ]}
+                                        onChange={(value) =>
+                                            form.setData('language_mode', value)
+                                        }
+                                        error={form.errors.language_mode}
+                                    />
+
+                                    <SelectField
+                                        label="Status"
+                                        value={form.data.status}
+                                        options={[
+                                            { value: 'draft', label: 'Draft' },
+                                            {
+                                                value: 'published',
+                                                label: 'Published',
+                                            },
+                                        ]}
+                                        onChange={(value) =>
+                                            form.setData('status', value)
+                                        }
+                                        error={form.errors.status}
+                                    />
+
+                                    <div>
+                                        <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                                            Header / Footer / Format Template
+                                        </label>
+                                        <select
+                                            className={inputClassName}
+                                            value={form.data.template_id ?? ''}
+                                            onChange={(event) =>
+                                                applyTemplate(
+                                                    event.target.value,
+                                                    'auto',
+                                                )
+                                            }
+                                        >
+                                            <option value="">
+                                                Custom letter
                                             </option>
-                                        ))}
-                                    </select>
+                                            {templates.map((template) => {
+                                                const isHeaderFooterOnly =
+                                                    stripHtml(
+                                                        template.content_en,
+                                                    ) === '' &&
+                                                    stripHtml(
+                                                        template.content_hi,
+                                                    ) === '';
+
+                                                return (
+                                                    <option
+                                                        key={template.id}
+                                                        value={template.id}
+                                                    >
+                                                        {template.name}
+                                                        {isHeaderFooterOnly
+                                                            ? ' (Header & Footer)'
+                                                            : ''}
+                                                    </option>
+                                                );
+                                            })}
+                                        </select>
+                                    </div>
                                 </div>
-                            </div>
-                            <div className="mt-4 flex flex-wrap gap-3">
-                                <button
-                                    type="button"
-                                    className="inline-flex items-center justify-center rounded-[14px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-2.5 text-sm font-semibold text-[var(--dashboard-heading)]"
-                                    onClick={clearSavedDraft}
-                                >
-                                    <RotateCcw className="mr-2 size-4" />
-                                    Clear auto-saved draft
-                                </button>
-                                <div className="inline-flex items-center rounded-[14px] border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-700">
-                                    <Save className="mr-2 size-4" />
-                                    Draft auto-save is active in this browser
-                                </div>
-                            </div>
-                        </FormCard>
 
-                        <FormCard
-                            title="Dispatch Details"
-                            description="These fields appear in the official letter meta row and subject block."
-                        >
-                            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                                <Field
-                                    label="Reference No."
-                                    value={form.data.reference_no}
-                                    onChange={(value) =>
-                                        form.setData('reference_no', value)
-                                    }
-                                    error={form.errors.reference_no}
-                                />
-                                <div>
-                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
-                                        Issue date
-                                    </label>
-                                    <input
-                                        className={inputClassName}
-                                        type="date"
-                                        value={form.data.issued_on}
-                                        onChange={(event) =>
-                                            form.setData('issued_on', event.target.value)
-                                        }
-                                    />
-                                    <InputError
-                                        className="mt-2"
-                                        message={form.errors.issued_on}
-                                    />
-                                </div>
-                                {showEnglishFields ? (
-                                    <Field
-                                        label={
-                                            isBilingualMode
-                                                ? 'Subject (English)'
-                                                : 'Subject'
-                                        }
-                                        value={form.data.subject_en}
-                                        onChange={(value) =>
-                                            form.setData('subject_en', value)
-                                        }
-                                        error={form.errors.subject_en}
-                                    />
-                                ) : null}
-                                {showHindiFields ? (
-                                    <Field
-                                        label={
-                                            isBilingualMode
-                                                ? 'विषय (Hindi)'
-                                                : 'विषय'
-                                        }
-                                        value={form.data.subject_hi}
-                                        onChange={(value) =>
-                                            form.setData('subject_hi', value)
-                                        }
-                                        error={form.errors.subject_hi}
-                                    />
-                                ) : null}
-                            </div>
-                            <div className="mt-4">
-                                {showEnglishFields ? (
-                                    <SectionEditorOnly
-                                        label={
-                                            isBilingualMode
-                                                ? 'Recipient (English)'
-                                                : 'Recipient'
-                                        }
-                                        value={form.data.recipient_en}
-                                        onChange={(value) =>
-                                            form.setData('recipient_en', value)
-                                        }
-                                        error={form.errors.recipient_en}
-                                    />
-                                ) : null}
-                                {showHindiFields ? (
-                                    <SectionEditorOnly
-                                        label={
-                                            isBilingualMode
-                                                ? 'प्राप्तकर्ता (Hindi)'
-                                                : 'प्राप्तकर्ता'
-                                        }
-                                        value={form.data.recipient_hi}
-                                        onChange={(value) =>
-                                            form.setData('recipient_hi', value)
-                                        }
-                                        error={form.errors.recipient_hi}
-                                        language="hindi"
-                                    />
-                                ) : null}
-                            </div>
-                        </FormCard>
+                                <div className="mt-4 flex flex-wrap items-center gap-3">
+                                    {form.data.template_id ? (
+                                        <button
+                                            type="button"
+                                            className="inline-flex items-center justify-center rounded-[14px] border border-sky-200 bg-sky-50 px-4 py-2.5 text-sm font-semibold text-sky-800"
+                                            onClick={() =>
+                                                applyTemplate(
+                                                    String(form.data.template_id),
+                                                    'header_footer',
+                                                )
+                                            }
+                                        >
+                                            Re-apply Header &amp; Footer Only
+                                        </button>
+                                    ) : null}
 
-                        <FormCard
-                            title="Header Section"
-                            description="Set the office heading or fixed opening block that should appear above the letter body."
-                        >
-                            <SectionLanguageFields
-                                label="Header"
-                                englishValue={form.data.header_en}
-                                hindiValue={form.data.header_hi}
-                                krutiValue={form.data.header_hi_kruti}
-                                englishError={form.errors.header_en}
-                                hindiError={form.errors.header_hi}
-                                krutiError={form.errors.header_hi_kruti}
-                                onEnglishChange={(value) =>
-                                    form.setData('header_en', value)
-                                }
-                                onHindiChange={(value) =>
-                                    form.setData('header_hi', value)
-                                }
-                                onKrutiChange={(value) =>
-                                    form.setData('header_hi_kruti', value)
-                                }
-                                rows={8}
-                                showEnglish={showEnglishFields}
-                                showHindi={showHindiFields}
-                                {...sharedSectionProps}
-                            />
-                        </FormCard>
+                                    {templatesStoreUrl ? (
+                                        <button
+                                            type="button"
+                                            className="inline-flex items-center justify-center rounded-[14px] border border-violet-200 bg-violet-50 px-4 py-2.5 text-sm font-semibold text-violet-800"
+                                            onClick={() =>
+                                                setShowSaveTemplateBox(
+                                                    (current) => !current,
+                                                )
+                                            }
+                                        >
+                                            <BookmarkPlus className="mr-2 size-4" />
+                                            Save Header &amp; Footer as Template
+                                        </button>
+                                    ) : null}
 
-                        <FormCard
-                            title="Content Section"
-                            description="Write the main order, notice, appointment, or circular content here."
-                        >
-                            <SectionLanguageFields
-                                label="Content"
-                                englishValue={form.data.content_en}
-                                hindiValue={form.data.content_hi}
-                                krutiValue={form.data.content_hi_kruti}
-                                englishError={form.errors.content_en}
-                                hindiError={form.errors.content_hi}
-                                krutiError={form.errors.content_hi_kruti}
-                                onEnglishChange={(value) =>
-                                    form.setData('content_en', value)
-                                }
-                                onHindiChange={(value) =>
-                                    form.setData('content_hi', value)
-                                }
-                                onKrutiChange={(value) =>
-                                    form.setData('content_hi_kruti', value)
-                                }
-                                rows={10}
-                                showEnglish={showEnglishFields}
-                                showHindi={showHindiFields}
-                                {...sharedSectionProps}
-                            />
-                        </FormCard>
-
-                        <FormCard
-                            title="Footer Section"
-                            description="Use this for signatory details, endorsement, copy-to, and closing blocks."
-                        >
-                            <SectionLanguageFields
-                                label="Footer"
-                                englishValue={form.data.footer_en}
-                                hindiValue={form.data.footer_hi}
-                                krutiValue={form.data.footer_hi_kruti}
-                                englishError={form.errors.footer_en}
-                                hindiError={form.errors.footer_hi}
-                                krutiError={form.errors.footer_hi_kruti}
-                                onEnglishChange={(value) =>
-                                    form.setData('footer_en', value)
-                                }
-                                onHindiChange={(value) =>
-                                    form.setData('footer_hi', value)
-                                }
-                                onKrutiChange={(value) =>
-                                    form.setData('footer_hi_kruti', value)
-                                }
-                                rows={8}
-                                showEnglish={showEnglishFields}
-                                showHindi={showHindiFields}
-                                {...sharedSectionProps}
-                            />
-                        </FormCard>
-
-                        <FormCard
-                            title="Live Preview"
-                            description="Switch between Unicode and Kruti Dev preview while drafting. Print uses this same layout."
-                        >
-                            <div className="official-letter-print-hidden mb-4 flex flex-wrap items-center justify-between gap-3">
-                                <div className="flex gap-2">
-                                    <PreviewToggle
-                                        active={previewMode === 'unicode'}
-                                        onClick={() => setPreviewMode('unicode')}
-                                        label="Unicode Preview"
-                                    />
-                                    <PreviewToggle
-                                        active={previewMode === 'kruti'}
-                                        onClick={() => setPreviewMode('kruti')}
-                                        label="Kruti Preview"
-                                    />
-                                </div>
-                                <div className="flex items-center gap-3">
                                     <button
                                         type="button"
                                         className="inline-flex items-center justify-center rounded-[14px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-2.5 text-sm font-semibold text-[var(--dashboard-heading)]"
-                                        onClick={() => window.print()}
+                                        onClick={clearSavedDraft}
                                     >
-                                        <Printer className="mr-2 size-4" />
-                                        Print preview
+                                        <RotateCcw className="mr-2 size-4" />
+                                        Clear auto-saved draft
                                     </button>
-                                    <div className="text-xs text-[var(--dashboard-muted)]">
-                                        {supportsKrutiFont
-                                            ? 'Kruti font asset detected for exact preview/export.'
-                                            : 'Kruti encoding preview is ready. Add a Kruti Dev font file to enable exact browser/PDF glyph rendering.'}
+                                    <div className="inline-flex items-center rounded-[14px] border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-700">
+                                        <Save className="mr-2 size-4" />
+                                        Draft auto-save active
                                     </div>
                                 </div>
-                            </div>
 
-                            <div className="official-letter-print-shell letter-rich rounded-[24px] border border-[var(--dashboard-line)] bg-white p-6 shadow-sm">
-                                <div className="text-center">
+                                {showSaveTemplateBox && templatesStoreUrl ? (
+                                    <div className="mt-4 flex flex-col gap-3 rounded-[16px] border border-violet-200 bg-violet-50/60 p-4 sm:flex-row sm:items-end">
+                                        <div className="flex-1">
+                                            <label className="mb-1.5 block text-xs font-semibold text-violet-900">
+                                                New Header &amp; Footer Template Name
+                                            </label>
+                                            <input
+                                                className={inputClassName}
+                                                placeholder="e.g. Nagar Palika Mandar Letterhead"
+                                                value={newTemplateName}
+                                                onChange={(event) =>
+                                                    setNewTemplateName(
+                                                        event.target.value,
+                                                    )
+                                                }
+                                            />
+                                        </div>
+                                        <button
+                                            type="button"
+                                            disabled={
+                                                savingTemplate ||
+                                                !newTemplateName.trim()
+                                            }
+                                            className="inline-flex items-center justify-center rounded-[14px] bg-violet-700 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50"
+                                            onClick={saveHeaderFooterTemplate}
+                                        >
+                                            {savingTemplate
+                                                ? 'Saving...'
+                                                : 'Save Template'}
+                                        </button>
+                                    </div>
+                                ) : null}
+                            </FormCard>
+
+                            <FormCard
+                                title="Dispatch Details"
+                                description="Reference No. (क्रमांक), Issue date (दिनांक), and optional Subject / Recipient."
+                            >
+                                <div className="grid gap-4 md:grid-cols-2">
+                                    <Field
+                                        label={
+                                            isHindiMode
+                                                ? 'क्रमांक / Reference No.'
+                                                : 'Reference No.'
+                                        }
+                                        value={form.data.reference_no}
+                                        onChange={(value) =>
+                                            form.setData('reference_no', value)
+                                        }
+                                        error={form.errors.reference_no}
+                                    />
+                                    <div>
+                                        <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                                            {isHindiMode
+                                                ? 'दिनांक / Issue date'
+                                                : 'Issue date'}
+                                        </label>
+                                        <input
+                                            className={inputClassName}
+                                            type="date"
+                                            value={form.data.issued_on}
+                                            onChange={(event) =>
+                                                form.setData(
+                                                    'issued_on',
+                                                    event.target.value,
+                                                )
+                                            }
+                                        />
+                                        <InputError
+                                            className="mt-2"
+                                            message={form.errors.issued_on}
+                                        />
+                                    </div>
+                                    {showEnglishFields ? (
+                                        <Field
+                                            label={
+                                                isBilingualMode
+                                                    ? 'Subject (English - optional)'
+                                                    : 'Subject (optional)'
+                                            }
+                                            value={form.data.subject_en}
+                                            onChange={(value) =>
+                                                form.setData(
+                                                    'subject_en',
+                                                    value,
+                                                )
+                                            }
+                                            error={form.errors.subject_en}
+                                        />
+                                    ) : null}
+                                    {showHindiFields ? (
+                                        <div>
+                                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+                                                {isBilingualMode
+                                                    ? 'विषय (Hindi - optional)'
+                                                    : 'विषय (optional)'}
+                                            </label>
+                                            <input
+                                                className={inputClassName}
+                                                placeholder="Type in Google Hindi or Hinglish + Space"
+                                                value={form.data.subject_hi}
+                                                onChange={(event) =>
+                                                    form.setData(
+                                                        'subject_hi',
+                                                        event.target.value,
+                                                    )
+                                                }
+                                                onKeyDown={(event) => {
+                                                    if (
+                                                        event.key === ' ' &&
+                                                        /[A-Za-z]+$/.test(
+                                                            form.data
+                                                                .subject_hi ||
+                                                                '',
+                                                        )
+                                                    ) {
+                                                        const updated = (
+                                                            form.data
+                                                                .subject_hi ||
+                                                            ''
+                                                        ).replace(
+                                                            /([A-Za-z]+)$/,
+                                                            (word: string) =>
+                                                                transliterateHindiPhonetic(
+                                                                    word,
+                                                                ),
+                                                        );
+                                                        form.setData(
+                                                            'subject_hi',
+                                                            updated,
+                                                        );
+                                                    }
+                                                }}
+                                            />
+                                            <InputError
+                                                className="mt-2"
+                                                message={form.errors.subject_hi}
+                                            />
+                                        </div>
+                                    ) : null}
+                                </div>
+                                <div className="mt-4 space-y-4">
+                                    {showEnglishFields ? (
+                                        <SectionEditorOnly
+                                            label={
+                                                isBilingualMode
+                                                    ? 'Recipient (English - optional)'
+                                                    : 'Recipient (optional)'
+                                            }
+                                            value={form.data.recipient_en}
+                                            onChange={(value) =>
+                                                form.setData(
+                                                    'recipient_en',
+                                                    value,
+                                                )
+                                            }
+                                            error={form.errors.recipient_en}
+                                        />
+                                    ) : null}
+                                    {showHindiFields ? (
+                                        <SectionEditorOnly
+                                            label={
+                                                isBilingualMode
+                                                    ? 'प्राप्तकर्ता (Hindi - optional)'
+                                                    : 'प्राप्तकर्ता (optional)'
+                                            }
+                                            value={form.data.recipient_hi}
+                                            onChange={(value) =>
+                                                form.setData(
+                                                    'recipient_hi',
+                                                    value,
+                                                )
+                                            }
+                                            error={form.errors.recipient_hi}
+                                            language="hindi"
+                                        />
+                                    ) : null}
+                                </div>
+                            </FormCard>
+
+                            <FormCard
+                                title="Header Section"
+                                description="Set the office heading, email line, and address that appear at the top of the letter."
+                            >
+                                <SectionLanguageFields
+                                    label="Header"
+                                    englishValue={form.data.header_en}
+                                    hindiValue={form.data.header_hi}
+                                    krutiValue={form.data.header_hi_kruti}
+                                    englishError={form.errors.header_en}
+                                    hindiError={form.errors.header_hi}
+                                    krutiError={form.errors.header_hi_kruti}
+                                    onEnglishChange={(value) =>
+                                        form.setData('header_en', value)
+                                    }
+                                    onHindiChange={(value) =>
+                                        form.setData('header_hi', value)
+                                    }
+                                    onKrutiChange={(value) =>
+                                        form.setData('header_hi_kruti', value)
+                                    }
+                                    rows={6}
+                                    showEnglish={showEnglishFields}
+                                    showHindi={showHindiFields}
+                                    {...sharedSectionProps}
+                                />
+                            </FormCard>
+
+                            <FormCard
+                                title="Content Section"
+                                description="Write the main order (e.g. ।।कार्यालय आदेश।।), notice, table, or circular content."
+                            >
+                                <SectionLanguageFields
+                                    label="Content"
+                                    englishValue={form.data.content_en}
+                                    hindiValue={form.data.content_hi}
+                                    krutiValue={form.data.content_hi_kruti}
+                                    englishError={form.errors.content_en}
+                                    hindiError={form.errors.content_hi}
+                                    krutiError={form.errors.content_hi_kruti}
+                                    onEnglishChange={(value) =>
+                                        form.setData('content_en', value)
+                                    }
+                                    onHindiChange={(value) =>
+                                        form.setData('content_hi', value)
+                                    }
+                                    onKrutiChange={(value) =>
+                                        form.setData('content_hi_kruti', value)
+                                    }
+                                    rows={10}
+                                    showEnglish={showEnglishFields}
+                                    showHindi={showHindiFields}
+                                    {...sharedSectionProps}
+                                />
+                            </FormCard>
+
+                            <FormCard
+                                title="Footer Section"
+                                description="Signatory block, प्रतिलिपि (copy-to) list, and closing signature blocks."
+                            >
+                                <SectionLanguageFields
+                                    label="Footer"
+                                    englishValue={form.data.footer_en}
+                                    hindiValue={form.data.footer_hi}
+                                    krutiValue={form.data.footer_hi_kruti}
+                                    englishError={form.errors.footer_en}
+                                    hindiError={form.errors.footer_hi}
+                                    krutiError={form.errors.footer_hi_kruti}
+                                    onEnglishChange={(value) =>
+                                        form.setData('footer_en', value)
+                                    }
+                                    onHindiChange={(value) =>
+                                        form.setData('footer_hi', value)
+                                    }
+                                    onKrutiChange={(value) =>
+                                        form.setData('footer_hi_kruti', value)
+                                    }
+                                    rows={8}
+                                    showEnglish={showEnglishFields}
+                                    showHindi={showHindiFields}
+                                    {...sharedSectionProps}
+                                />
+                            </FormCard>
+
+                            <div className="flex flex-col gap-3 sm:flex-row">
+                                <button
+                                    type="submit"
+                                    className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:opacity-60"
+                                    disabled={form.processing}
+                                >
+                                    {method === 'patch'
+                                        ? 'Update letter'
+                                        : 'Create letter'}
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="xl:col-span-5 xl:sticky xl:top-4">
+                            <FormCard
+                                title="Live Letter Preview"
+                                description="Updates automatically while you type."
+                            >
+                                <div className="official-letter-print-hidden mb-4 flex flex-wrap items-center justify-between gap-2">
+                                    <div className="flex gap-2">
+                                        <PreviewToggle
+                                            active={previewMode === 'unicode'}
+                                            onClick={() =>
+                                                setPreviewMode('unicode')
+                                            }
+                                            label="Unicode"
+                                        />
+                                        <PreviewToggle
+                                            active={previewMode === 'kruti'}
+                                            onClick={() =>
+                                                setPreviewMode('kruti')
+                                            }
+                                            label="Kruti Dev"
+                                        />
+                                    </div>
+                                    <button
+                                        type="button"
+                                        className="inline-flex items-center justify-center rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)]"
+                                        onClick={() => window.print()}
+                                    >
+                                        <Printer className="mr-1.5 size-3.5" />
+                                        Print
+                                    </button>
+                                </div>
+
+                                <div className="official-letter-print-shell letter-rich rounded-[16px] border border-slate-300 bg-white p-6 text-slate-900 shadow-sm">
                                     <div
-                                        className={`text-lg font-bold text-[var(--dashboard-heading)] ${
-                                            previewMode === 'kruti'
+                                        className={`text-center text-base leading-snug text-slate-900 ${
+                                            useKrutiPreview
                                                 ? 'official-letter-kruti'
                                                 : ''
                                         }`}
                                         dangerouslySetInnerHTML={{
                                             __html:
-                                            previewSectionHtml({
-                                                languageMode:
-                                                    form.data.language_mode,
-                                                    englishValue: form.data.header_en,
-                                                    hindiValue: form.data.header_hi,
+                                                previewSectionHtml({
+                                                    languageMode:
+                                                        form.data.language_mode,
+                                                    englishValue:
+                                                        form.data.header_en,
+                                                    hindiValue:
+                                                        form.data.header_hi,
                                                     hindiKrutiValue:
-                                                        form.data.header_hi_kruti,
+                                                        form.data
+                                                            .header_hi_kruti,
                                                     previewMode,
                                                     context: form.data,
                                                 }) || 'Letter header preview',
                                         }}
                                     />
-                                </div>
 
-                                <div className="mt-6 flex items-start justify-between gap-6 text-sm text-[var(--dashboard-muted)]">
-                                    <div>Ref: {form.data.reference_no || '...'}</div>
-                                    <div>Date: {form.data.issued_on || '...'}</div>
-                                </div>
-
-                                <div
-                                    className={`mt-5 text-sm leading-7 text-[var(--dashboard-heading)] ${
-                                        previewMode === 'kruti'
-                                            ? 'official-letter-kruti'
-                                            : ''
-                                    }`}
-                                    dangerouslySetInnerHTML={{
-                                        __html:
-                                            previewHtml(
-                                                resolveOfficialLetterPlaceholders(
-                                                    localizedBlock(
-                                                        form.data.language_mode,
-                                                        form.data.recipient_en,
-                                                        previewMode === 'kruti'
-                                                            ? toKrutiDevCompatibility(
-                                                                  form.data.recipient_hi,
-                                                              )
-                                                            : form.data.recipient_hi,
-                                                    ),
-                                                    form.data,
-                                                ),
-                                            ) || 'Recipient block',
-                                    }}
-                                />
-
-                                <div className="mt-4 text-sm font-semibold text-[var(--dashboard-heading)]">
-                                    Subject:
                                     <div
-                                        className={`mt-2 ${
-                                            previewMode === 'kruti'
+                                        className={`official-letter-divider mt-4 flex items-start justify-between gap-4 pb-2 text-xs text-slate-900 ${
+                                            useKrutiPreview && isHindiMode
                                                 ? 'official-letter-kruti'
                                                 : ''
                                         }`}
-                                        dangerouslySetInnerHTML={{
-                                            __html:
-                                                previewHtml(
+                                    >
+                                        <div>
+                                            {refLabel}{' '}
+                                            {useKrutiPreview && isHindiMode
+                                                ? toKrutiDevCompatibility(
+                                                      form.data.reference_no ||
+                                                          '...',
+                                                  )
+                                                : form.data.reference_no ||
+                                                  '...'}
+                                        </div>
+                                        <div className="text-right">
+                                            {dateLabel}{' '}
+                                            {formatDisplayDate(
+                                                form.data.issued_on,
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    {hasRecipient ? (
+                                        <div
+                                            className={`mt-4 text-xs leading-6 text-slate-900 ${
+                                                useKrutiPreview
+                                                    ? 'official-letter-kruti'
+                                                    : ''
+                                            }`}
+                                            dangerouslySetInnerHTML={{
+                                                __html: previewHtml(
                                                     resolveOfficialLetterPlaceholders(
                                                         localizedBlock(
-                                                            form.data.language_mode,
-                                                            form.data.subject_en,
-                                                            previewMode === 'kruti'
+                                                            form.data
+                                                                .language_mode,
+                                                            form.data
+                                                                .recipient_en,
+                                                            useKrutiPreview
                                                                 ? toKrutiDevCompatibility(
-                                                                      form.data.subject_hi,
+                                                                      form.data
+                                                                          .recipient_hi ||
+                                                                          '',
                                                                   )
-                                                                : form.data.subject_hi,
+                                                                : form.data
+                                                                      .recipient_hi,
                                                         ),
                                                         form.data,
                                                     ),
-                                                ) || 'Subject line',
-                                        }}
-                                    />
-                                </div>
+                                                ),
+                                            }}
+                                        />
+                                    ) : null}
 
-                                <div
-                                    className={`mt-6 min-h-44 text-sm leading-7 text-[var(--dashboard-heading)] ${
-                                        previewMode === 'kruti'
-                                            ? 'official-letter-kruti'
-                                            : ''
-                                    }`}
-                                    dangerouslySetInnerHTML={{
-                                        __html:
-                                            previewSectionHtml({
-                                                languageMode:
-                                                    form.data.language_mode,
-                                                englishValue: form.data.content_en,
-                                                hindiValue: form.data.content_hi,
-                                                hindiKrutiValue:
-                                                    form.data.content_hi_kruti,
-                                                previewMode,
-                                                context: form.data,
-                                            }) || 'Letter content preview',
-                                    }}
-                                />
+                                    {hasSubject ? (
+                                        <div
+                                            className={`mt-3 text-xs font-semibold text-slate-900 ${
+                                                useKrutiPreview
+                                                    ? 'official-letter-kruti'
+                                                    : ''
+                                            }`}
+                                        >
+                                            <span>{subjectLabel} </span>
+                                            <span
+                                                dangerouslySetInnerHTML={{
+                                                    __html: previewHtml(
+                                                        resolveOfficialLetterPlaceholders(
+                                                            localizedBlock(
+                                                                form.data
+                                                                    .language_mode,
+                                                                form.data
+                                                                    .subject_en,
+                                                                useKrutiPreview
+                                                                    ? toKrutiDevCompatibility(
+                                                                          form
+                                                                              .data
+                                                                              .subject_hi ||
+                                                                              '',
+                                                                      )
+                                                                    : form.data
+                                                                          .subject_hi,
+                                                            ),
+                                                            form.data,
+                                                        ),
+                                                    ),
+                                                }}
+                                            />
+                                        </div>
+                                    ) : null}
 
-                                <div className="mt-8 flex justify-end">
                                     <div
-                                        className={`max-w-sm text-right text-sm leading-7 text-[var(--dashboard-heading)] ${
-                                            previewMode === 'kruti'
+                                        className={`mt-4 min-h-36 text-xs leading-6 text-slate-900 ${
+                                            useKrutiPreview
                                                 ? 'official-letter-kruti'
                                                 : ''
                                         }`}
                                         dangerouslySetInnerHTML={{
                                             __html:
-                                            previewSectionHtml({
-                                                languageMode:
-                                                    form.data.language_mode,
-                                                    englishValue: form.data.footer_en,
-                                                    hindiValue: form.data.footer_hi,
+                                                previewSectionHtml({
+                                                    languageMode:
+                                                        form.data.language_mode,
+                                                    englishValue:
+                                                        form.data.content_en,
+                                                    hindiValue:
+                                                        form.data.content_hi,
                                                     hindiKrutiValue:
-                                                        form.data.footer_hi_kruti,
+                                                        form.data
+                                                            .content_hi_kruti,
+                                                    previewMode,
+                                                    context: form.data,
+                                                }) || 'Letter content preview',
+                                        }}
+                                    />
+
+                                    <div
+                                        className={`mt-6 w-full text-xs leading-6 text-slate-900 ${
+                                            useKrutiPreview
+                                                ? 'official-letter-kruti'
+                                                : ''
+                                        }`}
+                                        dangerouslySetInnerHTML={{
+                                            __html:
+                                                previewSectionHtml({
+                                                    languageMode:
+                                                        form.data.language_mode,
+                                                    englishValue:
+                                                        form.data.footer_en,
+                                                    hindiValue:
+                                                        form.data.footer_hi,
+                                                    hindiKrutiValue:
+                                                        form.data
+                                                            .footer_hi_kruti,
                                                     previewMode,
                                                     context: form.data,
                                                 }) || 'Footer/signature preview',
                                         }}
                                     />
                                 </div>
-                            </div>
-                        </FormCard>
 
-                        <div className="flex flex-col gap-3 sm:flex-row">
-                            <button
-                                type="submit"
-                                className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:opacity-60"
-                                disabled={form.processing}
-                            >
-                                {method === 'patch' ? 'Update letter' : 'Create letter'}
-                            </button>
+                                <div className="official-letter-print-hidden mt-3 text-[11px] text-[var(--dashboard-muted)]">
+                                    {supportsKrutiFont
+                                        ? 'Kruti Dev 010 font loaded for live preview & PDF export.'
+                                        : 'Add KrutiDev010.ttf to public/fonts for exact browser/PDF glyph rendering.'}
+                                </div>
+                            </FormCard>
                         </div>
-                    </>
+                    </div>
                 ) : null}
             </form>
         </div>
