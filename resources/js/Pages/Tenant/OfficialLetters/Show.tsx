@@ -281,6 +281,7 @@ export default function OfficialLettersShow({
                             : letter.issued_on || 'NA'}
                     </div>
                 </div>
+                <div className="official-letter-dash-dot mb-2" />
 
                 {hasRecipient ? (
                     <div className="mt-5">

@@ -90,9 +90,13 @@
         }
 
         .meta {
-            border-bottom: 1.5px dashed #111827;
             margin-top: 8px;
-            padding-bottom: 4px;
+            padding-bottom: 2px;
+            width: 100%;
+        }
+
+        .dash-dot-divider {
+            margin: 2px 0 8px;
             width: 100%;
         }
 
@@ -253,6 +257,11 @@
             </td>
         </tr>
     </table>
+    <div class="dash-dot-divider">
+        <svg viewBox="0 0 700 4" width="100%" height="4" xmlns="http://www.w3.org/2000/svg">
+            <line x1="0" y1="2" x2="700" y2="2" stroke="#111827" stroke-width="1.3" stroke-dasharray="7,3,2,3" />
+        </svg>
+    </div>
 
     @if($hasRecipient)
         <div class="recipient">
