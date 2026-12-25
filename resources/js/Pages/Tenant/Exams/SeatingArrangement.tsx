@@ -10,6 +10,8 @@ type RangeDraft = {
     label: string;
     start_roll_number: string;
     end_roll_number: string;
+    second_start_roll_number?: string;
+    second_end_roll_number?: string;
 };
 
 type RoomDraft = {
@@ -85,6 +87,8 @@ function createRange(columnNumber: number): RangeDraft {
         label: `Column ${columnNumber}`,
         start_roll_number: '',
         end_roll_number: '',
+        second_start_roll_number: '',
+        second_end_roll_number: '',
     };
 }
 
@@ -134,6 +138,10 @@ export default function SeatingArrangement({
             label: `Column ${index + 1}`,
             start_roll_number: room.ranges[index]?.start_roll_number ?? '',
             end_roll_number: room.ranges[index]?.end_roll_number ?? '',
+            second_start_roll_number:
+                room.ranges[index]?.second_start_roll_number ?? '',
+            second_end_roll_number:
+                room.ranges[index]?.second_end_roll_number ?? '',
         }));
 
         return {
@@ -382,13 +390,17 @@ export default function SeatingArrangement({
                                     {room.ranges.map((range, rangeIndex) => (
                                         <div
                                             key={`room-${roomIndex}-range-${rangeIndex}`}
-                                            className="rounded-[18px] border border-[var(--dashboard-line)] bg-white/75 p-4 dark:bg-white/5"
+                                            className="space-y-3 rounded-[18px] border border-[var(--dashboard-line)] bg-white/75 p-4 dark:bg-white/5"
                                         >
-                                            <div className="mb-3 text-sm font-semibold text-[var(--dashboard-heading)]">
+                                            <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
                                                 {range.label}
                                             </div>
                                             <Field
-                                                label="Start roll number"
+                                                label={
+                                                    room.desk_mode === 'double'
+                                                        ? 'Seat 1 start roll number'
+                                                        : 'Start roll number'
+                                                }
                                                 error={
                                                     form.errors[
                                                         `rooms.${roomIndex}.ranges.${rangeIndex}.start_roll_number`
@@ -398,6 +410,7 @@ export default function SeatingArrangement({
                                                 <input
                                                     className={inputClassName}
                                                     inputMode="numeric"
+                                                    placeholder="e.g. 901"
                                                     value={
                                                         range.start_roll_number
                                                     }
@@ -428,7 +441,11 @@ export default function SeatingArrangement({
                                                 />
                                             </Field>
                                             <Field
-                                                label="End roll number"
+                                                label={
+                                                    room.desk_mode === 'double'
+                                                        ? 'Seat 1 end roll number'
+                                                        : 'End roll number'
+                                                }
                                                 error={
                                                     form.errors[
                                                         `rooms.${roomIndex}.ranges.${rangeIndex}.end_roll_number`
@@ -438,6 +455,7 @@ export default function SeatingArrangement({
                                                 <input
                                                     className={inputClassName}
                                                     inputMode="numeric"
+                                                    placeholder="e.g. 920"
                                                     value={
                                                         range.end_roll_number
                                                     }
@@ -467,6 +485,98 @@ export default function SeatingArrangement({
                                                     }
                                                 />
                                             </Field>
+                                            {room.desk_mode === 'double' ? (
+                                                <>
+                                                    <Field
+                                                        label="Seat 2 start roll number"
+                                                        error={
+                                                            form.errors[
+                                                                `rooms.${roomIndex}.ranges.${rangeIndex}.second_start_roll_number`
+                                                            ]
+                                                        }
+                                                    >
+                                                        <input
+                                                            className={
+                                                                inputClassName
+                                                            }
+                                                            inputMode="numeric"
+                                                            placeholder="Optional (e.g. 1001)"
+                                                            value={
+                                                                range.second_start_roll_number ??
+                                                                ''
+                                                            }
+                                                            onChange={(event) =>
+                                                                updateRoom(
+                                                                    roomIndex,
+                                                                    (item) => ({
+                                                                        ...item,
+                                                                        ranges: item.ranges.map(
+                                                                            (
+                                                                                currentRange,
+                                                                                currentRangeIndex,
+                                                                            ) =>
+                                                                                currentRangeIndex ===
+                                                                                rangeIndex
+                                                                                    ? {
+                                                                                          ...currentRange,
+                                                                                          second_start_roll_number:
+                                                                                              event
+                                                                                                  .target
+                                                                                                  .value,
+                                                                                      }
+                                                                                    : currentRange,
+                                                                        ),
+                                                                    }),
+                                                                )
+                                                            }
+                                                        />
+                                                    </Field>
+                                                    <Field
+                                                        label="Seat 2 end roll number"
+                                                        error={
+                                                            form.errors[
+                                                                `rooms.${roomIndex}.ranges.${rangeIndex}.second_end_roll_number`
+                                                            ]
+                                                        }
+                                                    >
+                                                        <input
+                                                            className={
+                                                                inputClassName
+                                                            }
+                                                            inputMode="numeric"
+                                                            placeholder="Optional (e.g. 1020)"
+                                                            value={
+                                                                range.second_end_roll_number ??
+                                                                ''
+                                                            }
+                                                            onChange={(event) =>
+                                                                updateRoom(
+                                                                    roomIndex,
+                                                                    (item) => ({
+                                                                        ...item,
+                                                                        ranges: item.ranges.map(
+                                                                            (
+                                                                                currentRange,
+                                                                                currentRangeIndex,
+                                                                            ) =>
+                                                                                currentRangeIndex ===
+                                                                                rangeIndex
+                                                                                    ? {
+                                                                                          ...currentRange,
+                                                                                          second_end_roll_number:
+                                                                                              event
+                                                                                                  .target
+                                                                                                  .value,
+                                                                                      }
+                                                                                    : currentRange,
+                                                                        ),
+                                                                    }),
+                                                                )
+                                                            }
+                                                        />
+                                                    </Field>
+                                                </>
+                                            ) : null}
                                         </div>
                                     ))}
                                 </div>
@@ -638,7 +748,14 @@ export default function SeatingArrangement({
                                                             >
                                                                 {cell.length >
                                                                 0 ? (
-                                                                    <div className="space-y-1">
+                                                                    <div
+                                                                        className={
+                                                                            cell.length >
+                                                                            1
+                                                                                ? 'grid grid-cols-2 gap-1.5'
+                                                                                : 'space-y-1'
+                                                                        }
+                                                                    >
                                                                         {cell.map(
                                                                             (
                                                                                 rollNumber,

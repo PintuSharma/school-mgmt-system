@@ -259,6 +259,8 @@ class ExamController extends Controller
             'rooms.*.ranges.*.label' => ['nullable', 'string', 'max:100'],
             'rooms.*.ranges.*.start_roll_number' => ['required', 'regex:/^\d+$/'],
             'rooms.*.ranges.*.end_roll_number' => ['required', 'regex:/^\d+$/'],
+            'rooms.*.ranges.*.second_start_roll_number' => ['nullable', 'regex:/^\d+$/'],
+            'rooms.*.ranges.*.second_end_roll_number' => ['nullable', 'regex:/^\d+$/'],
         ]);
 
         validator($validated, [])->after(function (Validator $validator) use ($validated): void {
@@ -277,6 +279,32 @@ class ExamController extends Controller
 
                     if (($end - $start) > 5000) {
                         $validator->errors()->add("rooms.{$roomIndex}.ranges.{$rangeIndex}.end_roll_number", 'A single range cannot exceed 5001 roll numbers.');
+                    }
+
+                    $secondStartRaw = trim((string) ($range['second_start_roll_number'] ?? ''));
+                    $secondEndRaw = trim((string) ($range['second_end_roll_number'] ?? ''));
+
+                    if ($secondStartRaw !== '' || $secondEndRaw !== '') {
+                        if ($secondStartRaw === '') {
+                            $validator->errors()->add("rooms.{$roomIndex}.ranges.{$rangeIndex}.second_start_roll_number", 'Enter the Seat 2 start roll number.');
+                        }
+
+                        if ($secondEndRaw === '') {
+                            $validator->errors()->add("rooms.{$roomIndex}.ranges.{$rangeIndex}.second_end_roll_number", 'Enter the Seat 2 end roll number.');
+                        }
+
+                        if ($secondStartRaw !== '' && $secondEndRaw !== '') {
+                            $secondStart = (int) $secondStartRaw;
+                            $secondEnd = (int) $secondEndRaw;
+
+                            if ($secondStart > $secondEnd) {
+                                $validator->errors()->add("rooms.{$roomIndex}.ranges.{$rangeIndex}.second_end_roll_number", 'The Seat 2 end roll number must be greater than or equal to the start roll number.');
+                            }
+
+                            if (($secondEnd - $secondStart) > 5000) {
+                                $validator->errors()->add("rooms.{$roomIndex}.ranges.{$rangeIndex}.second_end_roll_number", 'A single range cannot exceed 5001 roll numbers.');
+                            }
+                        }
                     }
                 }
             }
@@ -347,10 +375,10 @@ class ExamController extends Controller
                     'columns' => '4',
                     'desk_mode' => 'single',
                     'ranges' => [
-                        ['label' => 'Column 1', 'start_roll_number' => '', 'end_roll_number' => ''],
-                        ['label' => 'Column 2', 'start_roll_number' => '', 'end_roll_number' => ''],
-                        ['label' => 'Column 3', 'start_roll_number' => '', 'end_roll_number' => ''],
-                        ['label' => 'Column 4', 'start_roll_number' => '', 'end_roll_number' => ''],
+                        ['label' => 'Column 1', 'start_roll_number' => '', 'end_roll_number' => '', 'second_start_roll_number' => '', 'second_end_roll_number' => ''],
+                        ['label' => 'Column 2', 'start_roll_number' => '', 'end_roll_number' => '', 'second_start_roll_number' => '', 'second_end_roll_number' => ''],
+                        ['label' => 'Column 3', 'start_roll_number' => '', 'end_roll_number' => '', 'second_start_roll_number' => '', 'second_end_roll_number' => ''],
+                        ['label' => 'Column 4', 'start_roll_number' => '', 'end_roll_number' => '', 'second_start_roll_number' => '', 'second_end_roll_number' => ''],
                     ],
                 ],
             ],
@@ -378,6 +406,8 @@ class ExamController extends Controller
                             'label' => (string) ($range['label'] ?? 'Column '.($index + 1)),
                             'start_roll_number' => (string) $range['start_roll_number'],
                             'end_roll_number' => (string) $range['end_roll_number'],
+                            'second_start_roll_number' => (string) ($range['second_start_roll_number'] ?? ''),
+                            'second_end_roll_number' => (string) ($range['second_end_roll_number'] ?? ''),
                         ])
                         ->values()
                         ->all(),
@@ -404,6 +434,8 @@ class ExamController extends Controller
                         'label' => trim((string) ($range['label'] ?? 'Column '.($index + 1))),
                         'start_roll_number' => trim((string) $range['start_roll_number']),
                         'end_roll_number' => trim((string) $range['end_roll_number']),
+                        'second_start_roll_number' => trim((string) ($range['second_start_roll_number'] ?? '')),
+                        'second_end_roll_number' => trim((string) ($range['second_end_roll_number'] ?? '')),
                     ])
                     ->values()
                     ->all(),

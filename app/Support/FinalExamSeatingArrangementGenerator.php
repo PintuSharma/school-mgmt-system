@@ -27,20 +27,46 @@ class FinalExamSeatingArrangementGenerator
             foreach ($room['ranges'] as $columnIndex => $range) {
                 $start = (string) $range['start_roll_number'];
                 $end = (string) $range['end_roll_number'];
+                $secondStart = trim((string) ($range['second_start_roll_number'] ?? ''));
+                $secondEnd = trim((string) ($range['second_end_roll_number'] ?? ''));
+                $hasSecondRange = $seatMultiplier === 2 && $secondStart !== '' && $secondEnd !== '';
                 $rollNumbers = $this->buildRollNumberSequence($start, $end, $skipLookup);
                 $capacity = $rows * $seatMultiplier;
-                $assigned = array_slice($rollNumbers['values'], 0, $capacity);
-                $overflow = array_slice($rollNumbers['values'], $capacity);
 
-                for ($rowIndex = 0; $rowIndex < $rows; $rowIndex++) {
-                    $offset = $rowIndex * $seatMultiplier;
-                    $roomGrid[$rowIndex][$columnIndex] = array_values(array_filter(
-                        array_slice($assigned, $offset, $seatMultiplier),
-                        static fn (?string $value) => filled($value),
-                    ));
+                if ($hasSecondRange) {
+                    $secondRollNumbers = $this->buildRollNumberSequence($secondStart, $secondEnd, $skipLookup);
+                    $firstAssigned = array_slice($rollNumbers['values'], 0, $rows);
+                    $secondAssigned = array_slice($secondRollNumbers['values'], 0, $rows);
+
+                    for ($rowIndex = 0; $rowIndex < $rows; $rowIndex++) {
+                        $roomGrid[$rowIndex][$columnIndex] = array_values(array_filter(
+                            [$firstAssigned[$rowIndex] ?? null, $secondAssigned[$rowIndex] ?? null],
+                            static fn (?string $value) => filled($value),
+                        ));
+                    }
+
+                    $assignedCount = count($firstAssigned) + count($secondAssigned);
+                    $overflowCount = max(0, count($rollNumbers['values']) - $rows) + max(0, count($secondRollNumbers['values']) - $rows);
+                    $skippedCount = $rollNumbers['skipped_count'] + $secondRollNumbers['skipped_count'];
+                    $rangeLabel = $start.' - '.$end.' | '.$secondStart.' - '.$secondEnd;
+                } else {
+                    $assigned = array_slice($rollNumbers['values'], 0, $capacity);
+                    $overflow = array_slice($rollNumbers['values'], $capacity);
+
+                    for ($rowIndex = 0; $rowIndex < $rows; $rowIndex++) {
+                        $offset = $rowIndex * $seatMultiplier;
+                        $roomGrid[$rowIndex][$columnIndex] = array_values(array_filter(
+                            array_slice($assigned, $offset, $seatMultiplier),
+                            static fn (?string $value) => filled($value),
+                        ));
+                    }
+
+                    $assignedCount = count($assigned);
+                    $overflowCount = count($overflow);
+                    $skippedCount = $rollNumbers['skipped_count'];
+                    $rangeLabel = $start.' - '.$end;
                 }
 
-                $assignedCount = count($assigned);
                 $roomFilledSeats += $assignedCount;
 
                 $rangeSummaries[] = [
@@ -48,10 +74,12 @@ class FinalExamSeatingArrangementGenerator
                     'label' => $range['label'] ?? 'Column '.($columnIndex + 1),
                     'start_roll_number' => $start,
                     'end_roll_number' => $end,
-                    'range_label' => $start.' - '.$end,
+                    'second_start_roll_number' => $secondStart,
+                    'second_end_roll_number' => $secondEnd,
+                    'range_label' => $rangeLabel,
                     'assigned_count' => $assignedCount,
-                    'overflow_count' => count($overflow),
-                    'skipped_count' => $rollNumbers['skipped_count'],
+                    'overflow_count' => $overflowCount,
+                    'skipped_count' => $skippedCount,
                     'empty_seats' => max(0, $capacity - $assignedCount),
                 ];
             }
