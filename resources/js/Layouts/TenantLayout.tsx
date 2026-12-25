@@ -182,7 +182,7 @@ const navLinks = [
         feature: 'board-result-live-fetch',
     },
     {
-        href: '/exams/final-seating-arrangement',
+        href: '/seating-arrangement',
         label: 'Seating Arrangement',
         icon: Armchair,
         roles: ['admin'],

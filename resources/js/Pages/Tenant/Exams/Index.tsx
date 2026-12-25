@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { ArrowRight, Armchair, Printer } from 'lucide-react';
+import { ArrowRight, Printer } from 'lucide-react';
 import React, { useState } from 'react';
 import { DashboardSection } from '@/Components/DashboardPrimitives';
 import DataTable from '@/Components/DataTable';
@@ -295,30 +295,6 @@ export default function ExamsIndex({
 
     return (
         <div className="space-y-6">
-            {routes.seating_arrangement ? (
-                <div className="print:hidden">
-                    <DashboardSection
-                        title="Seating Arrangement"
-                        subtitle="Build room-wise seating arrangements with row, column, single-seat, double-seat, and skipped roll-number handling, then print each room in a clean exam format."
-                        action={
-                            <Link
-                                href={routes.seating_arrangement}
-                                className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-lg"
-                            >
-                                <Armchair className="mr-2 size-4" />
-                                Open seating arrangement
-                            </Link>
-                        }
-                    >
-                        <div className="rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/45 p-5 text-sm leading-6 text-[var(--dashboard-muted)]">
-                            Set school name, exam name, room number, rows,
-                            columns, and per-column roll ranges. The preview
-                            prints each room with a seating table on top and
-                            range description below.
-                        </div>
-                    </DashboardSection>
-                </div>
-            ) : null}
 
             <DashboardSection
                 title="Exam Datesheet"
