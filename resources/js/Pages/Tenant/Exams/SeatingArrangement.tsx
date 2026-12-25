@@ -181,78 +181,40 @@ export default function SeatingArrangement({
                 }
             `}</style>
 
-            <div className="print-hidden flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <div className="text-[11px] font-bold tracking-[0.2em] text-[var(--dashboard-muted)] uppercase">
-                        Exam Seating Studio
-                    </div>
-                    <h1 className="mt-1 text-xl font-semibold text-[var(--dashboard-heading)]">
-                        {mode === 'edit'
-                            ? 'Edit seating arrangement'
-                            : mode === 'show'
-                              ? (preview?.exam_name ??
-                                'Seating arrangement preview')
-                              : 'Create seating arrangement'}
-                    </h1>
-                    <p className="mt-0.5 text-xs text-[var(--dashboard-muted)]">
-                        {mode === 'show'
-                            ? `${preview?.school_name ?? ''} • Review and print A4 room-wise seating sheets.`
-                            : 'Configure rooms, bench seating mode, per-column roll ranges, and skipped roll numbers for A4 printing.'}
-                    </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                    <Link
-                        href={index_url}
-                        className="inline-flex items-center justify-center rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3.5 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
-                    >
-                        Back to listing
-                    </Link>
-                    {mode === 'show' && edit_url ? (
-                        <Link
-                            href={edit_url}
-                            className="inline-flex items-center justify-center rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-semibold text-sky-700 no-underline hover:bg-sky-100"
-                        >
-                            <Pencil className="mr-1.5 size-3.5" />
-                            Edit
-                        </Link>
-                    ) : null}
-                    {mode === 'show' && delete_url ? (
-                        <button
-                            type="button"
-                            onClick={() => {
-                                if (
-                                    window.confirm(
-                                        'Delete this seating arrangement?',
-                                    )
-                                ) {
-                                    router.delete(delete_url);
-                                }
-                            }}
-                            className="inline-flex items-center justify-center rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100"
-                        >
-                            <Trash2 className="mr-1.5 size-3.5" />
-                            Delete
-                        </button>
-                    ) : null}
-                </div>
-            </div>
-
             {mode !== 'show' ? (
                 <form
                     className="print-hidden space-y-4"
-                        onSubmit={(event) => {
-                            event.preventDefault();
+                    onSubmit={(event) => {
+                        event.preventDefault();
 
-                            if (mode === 'edit') {
-                                form.patch(submit_url);
+                        if (mode === 'edit') {
+                            form.patch(submit_url);
 
-                                return;
-                            }
+                            return;
+                        }
 
-                            form.post(submit_url);
-                        }}
-                    >
+                        form.post(submit_url);
+                    }}
+                >
                     <div className="rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-panel)] p-4 shadow-sm">
+                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--dashboard-line)] pb-3">
+                            <div>
+                                <h2 className="text-sm font-semibold text-[var(--dashboard-heading)]">
+                                    {mode === 'edit'
+                                        ? 'Edit seating arrangement'
+                                        : 'Create seating arrangement'}
+                                </h2>
+                                <p className="text-xs text-[var(--dashboard-muted)]">
+                                    Configure school, exam, rooms, bench mode, and roll ranges for A4 printing.
+                                </p>
+                            </div>
+                            <Link
+                                href={index_url}
+                                className="inline-flex items-center justify-center rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3.5 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
+                            >
+                                Back to listing
+                            </Link>
+                        </div>
                         <div className="grid gap-3 md:grid-cols-3">
                             <Field
                                 label="School name"
@@ -761,14 +723,49 @@ export default function SeatingArrangement({
                         title="Print Preview"
                         subtitle={`${preview.total_rooms} room${preview.total_rooms === 1 ? '' : 's'}, ${preview.filled_seats} roll number${preview.filled_seats === 1 ? '' : 's'} placed, ${preview.total_seats} total seats available.`}
                         action={
-                            <button
-                                type="button"
-                                className="print-hidden inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg"
-                                onClick={() => window.print()}
-                            >
-                                <Printer className="mr-2 size-4" />
-                                Print now
-                            </button>
+                            <div className="print-hidden flex flex-wrap items-center gap-2">
+                                <Link
+                                    href={index_url}
+                                    className="inline-flex items-center justify-center rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3.5 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
+                                >
+                                    Back to listing
+                                </Link>
+                                {edit_url ? (
+                                    <Link
+                                        href={edit_url}
+                                        className="inline-flex items-center justify-center rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-semibold text-sky-700 no-underline hover:bg-sky-100"
+                                    >
+                                        <Pencil className="mr-1.5 size-3.5" />
+                                        Edit
+                                    </Link>
+                                ) : null}
+                                {delete_url ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            if (
+                                                window.confirm(
+                                                    'Delete this seating arrangement?',
+                                                )
+                                            ) {
+                                                router.delete(delete_url);
+                                            }
+                                        }}
+                                        className="inline-flex items-center justify-center rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                                    >
+                                        <Trash2 className="mr-1.5 size-3.5" />
+                                        Delete
+                                    </button>
+                                ) : null}
+                                <button
+                                    type="button"
+                                    className="inline-flex items-center justify-center rounded-xl bg-[var(--dashboard-button)] px-4 py-2 text-xs font-semibold text-[var(--dashboard-button-foreground)] shadow-md"
+                                    onClick={() => window.print()}
+                                >
+                                    <Printer className="mr-1.5 size-3.5" />
+                                    Print now
+                                </button>
+                            </div>
                         }
                     >
                         <div className="space-y-3">

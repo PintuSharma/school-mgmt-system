@@ -41,30 +41,18 @@ export default function SeatingArrangementIndex({
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <div className="text-[11px] font-bold tracking-[0.2em] text-[var(--dashboard-muted)] uppercase">
-                        Exam Seating Studio
-                    </div>
-                    <h1 className="mt-1 text-2xl font-semibold text-[var(--dashboard-heading)]">
-                        Seating Arrangements
-                    </h1>
-                    <p className="mt-1 text-sm text-[var(--dashboard-muted)]">
-                        Manage saved exam seating plans, open A4 print previews, edit room layouts, or remove old plans.
-                    </p>
-                </div>
-                <Link
-                    href={create_url}
-                    className="inline-flex items-center justify-center rounded-xl bg-[var(--dashboard-button)] px-4 py-2.5 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-md"
-                >
-                    <Plus className="mr-2 size-4" />
-                    Create Seating Arrangement
-                </Link>
-            </div>
-
             <DashboardSection
                 title="Saved Seating Arrangements"
                 subtitle={`${arrangements.length} arrangement${arrangements.length === 1 ? '' : 's'} saved.`}
+                action={
+                    <Link
+                        href={create_url}
+                        className="inline-flex items-center justify-center rounded-xl bg-[var(--dashboard-button)] px-4 py-2.5 text-sm font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-md"
+                    >
+                        <Plus className="mr-2 size-4" />
+                        Create Seating Arrangement
+                    </Link>
+                }
             >
                 {arrangements.length === 0 ? (
                     <div className="rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/40 px-5 py-8 text-center text-sm text-[var(--dashboard-muted)]">
