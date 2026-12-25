@@ -28,35 +28,86 @@ function localizedValue(
     return [hindiValue, englishValue].filter(Boolean).join(' / ');
 }
 
-function posterTheme(themeStyle?: string) {
-    switch (themeStyle) {
+function posterTheme(themeStyle?: string, category?: string) {
+    const resolved =
+        themeStyle && themeStyle !== 'aurora'
+            ? themeStyle
+            : category === 'achievement'
+              ? 'celebration'
+              : category === 'event'
+                ? 'spotlight'
+                : category === 'meeting'
+                  ? 'scholastic'
+                  : 'aurora';
+
+    switch (resolved) {
         case 'spotlight':
             return {
-                overlay:
-                    'bg-[radial-gradient(circle_at_top,rgba(186,230,253,0.22),transparent_28%),linear-gradient(145deg,rgba(8,47,73,0.96),rgba(37,99,235,0.80),rgba(15,23,42,0.92))]',
-                chip: 'text-sky-200',
-                badge: 'text-cyan-200',
+                outerBg:
+                    'bg-[linear-gradient(155deg,#e0f2fe_0%,#eff6ff_50%,#dbeafe_100%)]',
+                outerBorder: 'border-[#0369a1]',
+                innerBorder: 'border-[#38bdf8]',
+                headerBg:
+                    'bg-[linear-gradient(135deg,#0c4a6e_0%,#1d4ed8_55%,#0284c7_100%)]',
+                ribbonPrimary: 'bg-[linear-gradient(90deg,#0284c7,#0ea5e9)]',
+                ribbonSecondary: 'bg-[linear-gradient(90deg,#0f766e,#14b8a6)]',
+                cardBorder: 'border-sky-300',
+                cardHeader: 'bg-[#0c4a6e] text-white',
+                pillColors: ['bg-[#0c4a6e]', 'bg-[#0369a1]', 'bg-[#0f766e]'],
+                footerBg: 'bg-[linear-gradient(90deg,#0c4a6e,#1d4ed8,#0284c7)]',
+                accentText: 'text-[#0c4a6e]',
+                badgeText: 'text-amber-300',
             };
         case 'celebration':
             return {
-                overlay:
-                    'bg-[radial-gradient(circle_at_top,rgba(254,205,211,0.20),transparent_28%),linear-gradient(145deg,rgba(76,5,25,0.96),rgba(190,24,93,0.78),rgba(30,27,75,0.90))]',
-                chip: 'text-rose-200',
-                badge: 'text-pink-200',
+                outerBg:
+                    'bg-[linear-gradient(155deg,#fff1f2_0%,#fff7ed_50%,#fef3c7_100%)]',
+                outerBorder: 'border-[#be123c]',
+                innerBorder: 'border-[#fb7185]',
+                headerBg:
+                    'bg-[linear-gradient(135deg,#881337_0%,#be123c_55%,#ea580c_100%)]',
+                ribbonPrimary: 'bg-[linear-gradient(90deg,#be123c,#e11d48)]',
+                ribbonSecondary: 'bg-[linear-gradient(90deg,#b45309,#d97706)]',
+                cardBorder: 'border-rose-300',
+                cardHeader: 'bg-[#9f1239] text-white',
+                pillColors: ['bg-[#9f1239]', 'bg-[#b45309]', 'bg-[#be123c]'],
+                footerBg: 'bg-[linear-gradient(90deg,#881337,#be123c,#ea580c)]',
+                accentText: 'text-[#9f1239]',
+                badgeText: 'text-amber-200',
             };
         case 'scholastic':
             return {
-                overlay:
-                    'bg-[radial-gradient(circle_at_top,rgba(187,247,208,0.20),transparent_28%),linear-gradient(145deg,rgba(6,78,59,0.96),rgba(5,150,105,0.78),rgba(17,24,39,0.92))]',
-                chip: 'text-emerald-200',
-                badge: 'text-lime-200',
+                outerBg:
+                    'bg-[linear-gradient(155deg,#ecfdf5_0%,#f0fdf4_50%,#fefce8_100%)]',
+                outerBorder: 'border-[#047857]',
+                innerBorder: 'border-[#34d399]',
+                headerBg:
+                    'bg-[linear-gradient(135deg,#064e3b_0%,#047857_55%,#0d9488_100%)]',
+                ribbonPrimary: 'bg-[linear-gradient(90deg,#15803d,#16a34a)]',
+                ribbonSecondary: 'bg-[linear-gradient(90deg,#b45309,#d97706)]',
+                cardBorder: 'border-emerald-300',
+                cardHeader: 'bg-[#065f46] text-white',
+                pillColors: ['bg-[#065f46]', 'bg-[#047857]', 'bg-[#1e3a8a]'],
+                footerBg: 'bg-[linear-gradient(90deg,#064e3b,#047857,#0f766e)]',
+                accentText: 'text-[#065f46]',
+                badgeText: 'text-amber-300',
             };
         default:
             return {
-                overlay:
-                    'bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.16),transparent_28%),linear-gradient(145deg,rgba(15,23,42,0.96),rgba(124,58,237,0.74),rgba(244,114,182,0.46))]',
-                chip: 'text-amber-200',
-                badge: 'text-emerald-200',
+                outerBg:
+                    'bg-[linear-gradient(155deg,#f5f3ff_0%,#fdf4ff_50%,#fffbeb_100%)]',
+                outerBorder: 'border-[#6d28d9]',
+                innerBorder: 'border-[#c084fc]',
+                headerBg:
+                    'bg-[linear-gradient(135deg,#312e81_0%,#6d28d9_55%,#a21caf_100%)]',
+                ribbonPrimary: 'bg-[linear-gradient(90deg,#15803d,#16a34a)]',
+                ribbonSecondary: 'bg-[linear-gradient(90deg,#6d28d9,#9333ea)]',
+                cardBorder: 'border-violet-300',
+                cardHeader: 'bg-[#4c1d95] text-white',
+                pillColors: ['bg-[#1e3a8a]', 'bg-[#991b1b]', 'bg-[#14532d]'],
+                footerBg: 'bg-[linear-gradient(90deg,#4c1d95,#7e22ce,#a21caf)]',
+                accentText: 'text-[#4c1d95]',
+                badgeText: 'text-amber-300',
             };
     }
 }
@@ -64,13 +115,13 @@ function posterTheme(themeStyle?: string) {
 function posterFrame(frameStyle?: string) {
     switch (frameStyle) {
         case 'gold':
-            return 'before:pointer-events-none before:absolute before:inset-4 before:rounded-[28px] before:border before:border-amber-200/80 before:shadow-[0_0_0_2px_rgba(251,191,36,0.24),0_0_80px_rgba(245,158,11,0.22)]';
+            return 'ring-4 ring-amber-400/70';
         case 'neon':
-            return 'before:pointer-events-none before:absolute before:inset-4 before:rounded-[28px] before:border before:border-cyan-300/90 before:shadow-[0_0_0_2px_rgba(34,211,238,0.24),0_0_80px_rgba(56,189,248,0.28)]';
+            return 'ring-4 ring-cyan-400/70';
         case 'none':
             return '';
         default:
-            return 'before:pointer-events-none before:absolute before:inset-4 before:rounded-[28px] before:border before:border-white/20 before:bg-white/[0.03] before:shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_24px_80px_rgba(15,23,42,0.28)]';
+            return '';
     }
 }
 
@@ -82,7 +133,7 @@ export default function PostersShow({
     jpg_url,
     edit_url,
 }: Props) {
-    const theme = posterTheme(poster.settings?.theme_style);
+    const theme = posterTheme(poster.settings?.theme_style, poster.category);
     const frameClass = posterFrame(poster.settings?.frame_style);
     const isShowcasePoster = poster.template_key === 'result-school-showcase';
     const isCompactResultBanner = poster.template_key === 'result-compact-banner';
@@ -174,137 +225,205 @@ function GenericPosterPreview({
     theme: ReturnType<typeof posterTheme>;
     frameClass: string;
 }) {
+    const validWinners = (poster.details.winners ?? []).filter(
+        (w: any) =>
+            Boolean(
+                w?.name_en ||
+                    w?.name_hi ||
+                    w?.image_url ||
+                    w?.percentage ||
+                    w?.marks,
+            ),
+    );
+    const resultStats =
+        (poster.details.result_stats_hi?.length
+            ? poster.details.result_stats_hi
+            : poster.details.result_stats_en) ?? [];
+    const achievementHighlights =
+        (poster.details.achievement_highlights_hi?.length
+            ? poster.details.achievement_highlights_hi
+            : poster.details.achievement_highlights_en) ?? [];
+    const honourRoll =
+        (poster.details.honour_roll_hi?.length
+            ? poster.details.honour_roll_hi
+            : poster.details.honour_roll_en) ?? [];
+    const bulletPoints =
+        (poster.details.bullet_points_hi?.length
+            ? poster.details.bullet_points_hi
+            : poster.details.bullet_points_en) ?? [];
+    const hasSchedule = Boolean(
+        poster.details.schedule_date ||
+            poster.details.schedule_time ||
+            poster.details.venue_en ||
+            poster.details.venue_hi ||
+            poster.details.audience_en ||
+            poster.details.audience_hi,
+    );
+
+    const listSections = [
+        { title: 'Result Stats', items: resultStats },
+        { title: 'Achievement Highlights', items: achievementHighlights },
+        { title: 'Honour Roll', items: honourRoll },
+        { title: 'Key Highlights', items: bulletPoints },
+    ].filter((s) => s.items.length > 0);
+
     return (
-        <div
-            className={`relative min-h-[720px] overflow-hidden bg-slate-950 text-white ${frameClass}`}
-        >
-            {poster.background_image_url ? (
-                <img
-                    src={poster.background_image_url}
-                    alt={poster.title_en}
-                    className="absolute inset-0 h-full w-full object-cover opacity-40"
-                />
-            ) : null}
-            <div className={`absolute inset-0 ${theme.overlay}`} />
-            <div className="absolute inset-x-0 top-0 h-40 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.18),transparent_70%)]" />
-            <div className="relative z-10 flex min-h-[720px] flex-col justify-between p-8 md:p-12">
-                <div className="flex items-start justify-between gap-5">
-                    <div>
-                        <div className="text-xs font-bold tracking-[0.32em] text-white/70 uppercase">
-                            {poster.school.name}
+        <div className={`${theme.outerBg} p-3 md:p-5`}>
+            <div
+                className={`overflow-hidden rounded-[24px] border-[6px] ${theme.outerBorder} bg-white/90 shadow-xl ${frameClass}`}
+            >
+                <div className={`border-[3px] ${theme.innerBorder} p-4 md:p-6`}>
+                    {/* Hero Banner Header */}
+                    <div
+                        className={`relative overflow-hidden rounded-[20px] ${theme.headerBg} p-5 text-white shadow-lg md:p-7`}
+                    >
+                        {poster.background_image_url ? (
+                            <img
+                                src={poster.background_image_url}
+                                alt={poster.title_en}
+                                className="absolute inset-0 h-full w-full object-cover opacity-20"
+                            />
+                        ) : null}
+                        <div className="relative z-10 flex flex-col items-center gap-4 text-center md:flex-row md:text-left">
+                            {poster.school_logo_url ? (
+                                <div className="shrink-0 overflow-hidden rounded-full border-4 border-amber-300 bg-white p-1.5 shadow-lg">
+                                    <img
+                                        src={poster.school_logo_url}
+                                        alt={poster.school.name}
+                                        className="h-20 w-20 rounded-full object-contain md:h-24 md:w-24"
+                                    />
+                                </div>
+                            ) : null}
+                            <div className="flex-1">
+                                <div className="inline-block rounded-full bg-white/15 px-3.5 py-1 text-xs font-black tracking-[0.2em] text-amber-200 uppercase">
+                                    {poster.school.name}
+                                </div>
+                                <h2 className="mt-2 text-2xl leading-tight font-black text-white md:text-4xl">
+                                    {localizedValue(
+                                        poster.language_mode,
+                                        poster.title_en,
+                                        poster.title_hi,
+                                    )}
+                                </h2>
+                                {poster.subtitle_en || poster.subtitle_hi ? (
+                                    <p className="mt-2 text-sm font-semibold text-white/90 md:text-base">
+                                        {localizedValue(
+                                            poster.language_mode,
+                                            poster.subtitle_en,
+                                            poster.subtitle_hi,
+                                        )}
+                                    </p>
+                                ) : null}
+                            </div>
                         </div>
-                        <div className="mt-3 max-w-3xl text-4xl leading-tight font-black md:text-6xl">
+                    </div>
+
+                    {/* Body Quote / Message Ribbon */}
+                    {poster.body_en || poster.body_hi ? (
+                        <div
+                            className={`mt-4 rounded-[18px] border-2 ${theme.cardBorder} bg-white px-5 py-3.5 text-center text-sm font-bold leading-6 ${theme.accentText} shadow-sm md:text-base`}
+                        >
                             {localizedValue(
                                 poster.language_mode,
-                                poster.title_en,
-                                poster.title_hi,
+                                poster.body_en,
+                                poster.body_hi,
                             )}
                         </div>
-                        {poster.subtitle_en || poster.subtitle_hi ? (
-                            <div className="mt-4 max-w-2xl text-base text-white/80 md:text-xl">
-                                {localizedValue(
-                                    poster.language_mode,
-                                    poster.subtitle_en,
-                                    poster.subtitle_hi,
-                                )}
-                            </div>
-                        ) : null}
-                    </div>
-                    {poster.school_logo_url ? (
-                        <div className="overflow-hidden rounded-[24px] border border-white/15 bg-white/95 p-3">
-                            <img
-                                src={poster.school_logo_url}
-                                alt={poster.school.name}
-                                className="h-20 w-20 object-contain"
-                            />
-                        </div>
                     ) : null}
-                </div>
 
-                <div className="grid gap-6 xl:grid-cols-[1.4fr_0.9fr]">
-                    <div className="space-y-5">
-                        {poster.body_en || poster.body_hi ? (
-                            <div className="rounded-[24px] border border-white/15 bg-white/10 p-5 text-sm leading-7 text-white/85 shadow-[0_20px_40px_rgba(15,23,42,0.16)] backdrop-blur">
-                                {localizedValue(
-                                    poster.language_mode,
-                                    poster.body_en,
-                                    poster.body_hi,
-                                )}
+                    {/* Winners Row */}
+                    {validWinners.length > 0 ? (
+                        <div className="mt-5">
+                            <div
+                                className={`mb-3 inline-block rounded-full ${theme.ribbonPrimary} px-5 py-1.5 text-sm font-black text-white shadow`}
+                            >
+                                {poster.template.name}
                             </div>
-                        ) : null}
-
-                        {poster.details.winners?.length ? (
                             <div className="grid gap-4 md:grid-cols-3">
-                                {poster.details.winners.map(
+                                {validWinners.map(
                                     (winner: any, index: number) => (
                                         <div
                                             key={`winner-card-${index}`}
-                                            className="overflow-hidden rounded-[24px] border border-white/15 bg-white/10 backdrop-blur"
+                                            className={`overflow-hidden rounded-[18px] border-2 ${theme.cardBorder} bg-white shadow-md`}
                                         >
                                             {winner.image_url ? (
                                                 <img
                                                     src={winner.image_url}
                                                     alt={winner.name_en}
-                                                    className="h-48 w-full object-cover"
+                                                    className="h-44 w-full object-cover"
                                                 />
                                             ) : null}
-                                            <div className="p-5">
-                                                <div
-                                                    className={`text-xs font-bold tracking-[0.2em] uppercase ${theme.chip}`}
-                                                >
+                                            <div className="bg-[linear-gradient(180deg,#1e293b,#0f172a)] p-4 text-center text-white">
+                                                <div className="text-xs font-black tracking-[0.18em] text-amber-300 uppercase">
                                                     {winner.position}
                                                 </div>
-                                                <div className="mt-3 text-2xl font-bold">
+                                                <div className="mt-1 text-lg font-black">
                                                     {localizedValue(
                                                         poster.language_mode,
                                                         winner.name_en,
                                                         winner.name_hi,
                                                     )}
                                                 </div>
-                                                <div className="mt-2 text-sm text-white/75">
-                                                    {localizedValue(
-                                                        poster.language_mode,
-                                                        winner.father_name_en,
-                                                        winner.father_name_hi,
-                                                    )}
-                                                </div>
-                                                <div className="mt-4 flex items-center justify-between text-sm font-semibold">
-                                                    <span>
-                                                        {winner.percentage}%
-                                                    </span>
-                                                    <span>{winner.marks}</span>
-                                                </div>
+                                                {winner.father_name_en ||
+                                                winner.father_name_hi ? (
+                                                    <div className="mt-1 text-xs text-white/75">
+                                                        {localizedValue(
+                                                            poster.language_mode,
+                                                            winner.father_name_en,
+                                                            winner.father_name_hi,
+                                                        )}
+                                                    </div>
+                                                ) : null}
+                                                {(winner.percentage ||
+                                                    winner.marks) && (
+                                                    <div className="mt-2 inline-block rounded-full bg-amber-400 px-3 py-0.5 text-xs font-black text-slate-950">
+                                                        {winner.percentage
+                                                            ? `${winner.percentage}%`
+                                                            : ''}{' '}
+                                                        {winner.marks
+                                                            ? `• ${winner.marks}`
+                                                            : ''}
+                                                    </div>
+                                                )}
                                             </div>
                                         </div>
                                     ),
                                 )}
                             </div>
-                        ) : null}
+                        </div>
+                    ) : null}
 
-                        {poster.details.hero_student?.name_en ||
-                        poster.details.hero_student?.name_hi ? (
-                            <div className="flex flex-col gap-5 rounded-[26px] border border-white/15 bg-white/10 p-5 backdrop-blur md:flex-row">
-                                {poster.details.hero_student.image_url ? (
-                                    <img
-                                        src={poster.details.hero_student.image_url}
-                                        alt={poster.details.hero_student.name_en}
-                                        className="h-64 w-full rounded-[22px] object-cover md:w-56"
-                                    />
-                                ) : null}
-                                <div className="flex-1">
-                                    <div
-                                        className={`text-xs font-bold tracking-[0.22em] uppercase ${theme.badge}`}
-                                    >
-                                        {poster.template.name}
-                                    </div>
-                                    <div className="mt-3 text-3xl font-bold">
-                                        {localizedValue(
-                                            poster.language_mode,
-                                            poster.details.hero_student.name_en,
-                                            poster.details.hero_student.name_hi,
-                                        )}
-                                    </div>
-                                    <div className="mt-2 text-white/75">
+                    {/* Hero Student Spotlight */}
+                    {poster.details.hero_student?.name_en ||
+                    poster.details.hero_student?.name_hi ? (
+                        <div
+                            className={`mt-5 flex flex-col gap-5 rounded-[20px] border-2 ${theme.cardBorder} bg-white p-5 shadow-md md:flex-row`}
+                        >
+                            {poster.details.hero_student.image_url ? (
+                                <img
+                                    src={poster.details.hero_student.image_url}
+                                    alt={poster.details.hero_student.name_en}
+                                    className="h-56 w-full rounded-[16px] object-cover md:w-48"
+                                />
+                            ) : null}
+                            <div className="flex-1">
+                                <div
+                                    className={`inline-block rounded-full ${theme.ribbonSecondary} px-4 py-1 text-xs font-black text-white uppercase`}
+                                >
+                                    {poster.template.name}
+                                </div>
+                                <div
+                                    className={`mt-3 text-2xl font-black ${theme.accentText} md:text-3xl`}
+                                >
+                                    {localizedValue(
+                                        poster.language_mode,
+                                        poster.details.hero_student.name_en,
+                                        poster.details.hero_student.name_hi,
+                                    )}
+                                </div>
+                                {poster.details.hero_student.class_name_en ||
+                                poster.details.hero_student.class_name_hi ? (
+                                    <div className="mt-1 text-sm font-semibold text-slate-600">
                                         {localizedValue(
                                             poster.language_mode,
                                             poster.details.hero_student
@@ -313,79 +432,105 @@ function GenericPosterPreview({
                                                 .class_name_hi,
                                         )}
                                     </div>
-                                </div>
+                                ) : null}
+                                {(poster.details.hero_student.percentage ||
+                                    poster.details.hero_student.marks) && (
+                                    <div className="mt-3 flex flex-wrap gap-2">
+                                        {poster.details.hero_student
+                                            .percentage && (
+                                            <span className="rounded-full bg-amber-400 px-3 py-1 text-xs font-black text-slate-950">
+                                                {
+                                                    poster.details.hero_student
+                                                        .percentage
+                                                }
+                                                %
+                                            </span>
+                                        )}
+                                        {poster.details.hero_student.marks && (
+                                            <span className="rounded-full bg-slate-900 px-3 py-1 text-xs font-black text-white">
+                                                {
+                                                    poster.details.hero_student
+                                                        .marks
+                                                }
+                                            </span>
+                                        )}
+                                    </div>
+                                )}
                             </div>
-                        ) : null}
-                    </div>
+                        </div>
+                    ) : null}
 
-                    <div className="space-y-5">
-                        <MetaCard
-                            title="Poster details"
-                            lines={[
-                                `Category: ${poster.category}`,
-                                `Template: ${poster.template.name}`,
-                                `Language: ${poster.language_mode}`,
-                                `Status: ${poster.status}`,
-                                `Updated: ${poster.updated_at ?? 'Just now'}`,
-                            ]}
-                        />
-                        {poster.details.schedule_date ||
-                        poster.details.schedule_time ||
-                        poster.details.venue_en ||
-                        poster.details.venue_hi ? (
-                            <MetaCard
-                                title="Schedule"
-                                lines={[
-                                    poster.details.schedule_date
-                                        ? `Date: ${poster.details.schedule_date}`
-                                        : '',
-                                    poster.details.schedule_time
-                                        ? `Time: ${poster.details.schedule_time}`
-                                        : '',
-                                    localizedValue(
+                    {/* Schedule Ribbon */}
+                    {hasSchedule ? (
+                        <div className="mt-5 flex flex-wrap items-center justify-center gap-3 rounded-[18px] border-2 border-amber-300 bg-[#fef3c7] px-4 py-3 text-sm font-bold text-slate-900">
+                            {poster.details.schedule_date && (
+                                <span className="rounded-full bg-red-700 px-3 py-1 text-white">
+                                    दिनांक: {poster.details.schedule_date}
+                                </span>
+                            )}
+                            {poster.details.schedule_time && (
+                                <span className="rounded-full bg-slate-900 px-3 py-1 text-white">
+                                    समय: {poster.details.schedule_time}
+                                </span>
+                            )}
+                            {(poster.details.venue_en ||
+                                poster.details.venue_hi) && (
+                                <span>
+                                    {localizedValue(
                                         poster.language_mode,
                                         poster.details.venue_en,
                                         poster.details.venue_hi,
-                                    ),
-                                ].filter(Boolean)}
-                            />
-                        ) : null}
-                        {poster.details.result_stats_en?.length ||
-                        poster.details.result_stats_hi?.length ? (
-                            <MetaCard
-                                title="Result stats"
-                                lines={
-                                    (poster.details.result_stats_hi?.length
-                                        ? poster.details.result_stats_hi
-                                        : poster.details.result_stats_en) ?? []
-                                }
-                            />
-                        ) : null}
-                        {poster.details.achievement_highlights_en?.length ||
-                        poster.details.achievement_highlights_hi?.length ? (
-                            <MetaCard
-                                title="Highlights"
-                                lines={
-                                    (poster.details.achievement_highlights_hi
-                                        ?.length
-                                        ? poster.details
-                                              .achievement_highlights_hi
-                                        : poster.details
-                                              .achievement_highlights_en) ?? []
-                                }
-                            />
-                        ) : null}
-                        {poster.details.bullet_points_en?.length ||
-                        poster.details.bullet_points_hi?.length ? (
-                            <MetaCard
-                                title="Bullet points"
-                                lines={
-                                    (poster.details.bullet_points_hi?.length
-                                        ? poster.details.bullet_points_hi
-                                        : poster.details.bullet_points_en) ?? []
-                                }
-                            />
-                        ) : null}
+                                    )}
+                                </span>
+                            )}
+                            {(poster.details.audience_en ||
+                                poster.details.audience_hi) && (
+                                <span>
+                                    {localizedValue(
+                                        poster.language_mode,
+                                        poster.details.audience_en,
+                                        poster.details.audience_hi,
+                                    )}
+                                </span>
+                            )}
+                        </div>
+                    ) : null}
+
+                    {/* Structured Info Cards (Stats, Highlights, Honour Roll, Bullets) */}
+                    {listSections.length > 0 ? (
+                        <div className="mt-5 grid gap-4 md:grid-cols-2">
+                            {listSections.map((section, sIdx) => (
+                                <div
+                                    key={section.title}
+                                    className={`overflow-hidden rounded-[18px] border-2 ${theme.cardBorder} bg-white shadow-sm`}
+                                >
+                                    <div
+                                        className={`${theme.cardHeader} px-4 py-2.5 text-center text-sm font-black tracking-wide uppercase`}
+                                    >
+                                        {section.title}
+                                    </div>
+                                    <div className="space-y-2 p-3.5">
+                                        {section.items.map(
+                                            (item: string, idx: number) => (
+                                                <div
+                                                    key={`${section.title}-${idx}`}
+                                                    className={`${theme.pillColors[(sIdx + idx) % theme.pillColors.length]} rounded-xl px-3.5 py-2 text-center text-sm font-bold text-white shadow-sm`}
+                                                >
+                                                    {item}
+                                                </div>
+                                            ),
+                                        )}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    ) : null}
+
+                    {/* Footer Banner */}
+                    <div
+                        className={`mt-5 rounded-[14px] ${theme.footerBg} px-4 py-3 text-center text-sm font-black text-white shadow-md md:text-base`}
+                    >
+                        {poster.school.name} • {poster.template.name}
                     </div>
                 </div>
             </div>
@@ -665,25 +810,6 @@ function PreviewPanel({
     );
 }
 
-function MetaCard({ title, lines }: { title: string; lines: string[] }) {
-    return (
-        <div className="rounded-[24px] border border-white/15 bg-white/10 p-5 backdrop-blur">
-            <div className="text-xs font-bold tracking-[0.22em] text-white/60 uppercase">
-                {title}
-            </div>
-            <div className="mt-4 space-y-2">
-                {lines.map((line) => (
-                    <div
-                        key={`${title}-${line}`}
-                        className="text-sm text-white/85"
-                    >
-                        {line}
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
-}
 
 function CompactResultBannerPreview({ poster }: { poster: any }) {
     const showcase = poster.details?.showcase ?? {};
