@@ -1,13 +1,3 @@
-import StudentLayout from '@/Layouts/StudentLayout';
-import TenantLayout from '@/Layouts/TenantLayout';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
 import { router, useForm } from '@inertiajs/react';
 import {
     BadgeIndianRupee,
@@ -18,6 +8,16 @@ import {
     Wallet,
 } from 'lucide-react';
 import React from 'react';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import StudentLayout from '@/Layouts/StudentLayout';
+import TenantLayout from '@/Layouts/TenantLayout';
 
 type FeeRow = {
     id: number;
@@ -143,7 +143,6 @@ declare global {
 
 export default function FeesIndex(props: Props) {
     const {
-        mode,
         module_enabled,
         settings,
         gateway,
@@ -159,6 +158,9 @@ export default function FeesIndex(props: Props) {
         routes,
     } = props;
 
+    const [activeTab, setActiveTab] = React.useState<
+        'records' | 'plans' | 'settings'
+    >('records');
     const [selectedManualFeeId, setSelectedManualFeeId] = React.useState<
         number | null
     >(null);
@@ -339,23 +341,22 @@ export default function FeesIndex(props: Props) {
     };
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-4">
             {!module_enabled ? (
-                <section className="rounded-[24px] border border-amber-300/70 bg-amber-50 px-5 py-4 text-sm text-amber-900">
-                    The fees module is currently disabled. Students cannot pay online until
-                    the school enables it again.
+                <section className="rounded-2xl border border-amber-300/70 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900">
+                    The fees module is currently disabled. Students cannot pay online until the school enables it again.
                 </section>
             ) : null}
 
             {paymentMessage ? (
-                <section className="rounded-[24px] border border-rose-300/70 bg-rose-50 px-5 py-4 text-sm text-rose-700">
+                <section className="rounded-2xl border border-rose-300/70 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
                     {paymentMessage}
                 </section>
             ) : null}
 
             {student ? (
-                <section className="rounded-[28px] border border-[var(--dashboard-line)] bg-white/85 p-6 shadow-sm dark:bg-white/5">
-                    <div className="grid gap-4 md:grid-cols-3">
+                <section className="rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-panel)] p-4 shadow-sm">
+                    <div className="grid gap-3 md:grid-cols-3">
                         <InfoCard label="Student" value={student.name} />
                         <InfoCard label="Admission no." value={student.admission_number || 'Not set'} />
                         <InfoCard label="Class" value={student.class_name || 'Not assigned'} />
@@ -363,125 +364,321 @@ export default function FeesIndex(props: Props) {
                 </section>
             ) : null}
 
-            <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 <StatCard icon={Receipt} label="Total records" value={String(stats.total)} />
-                <StatCard icon={ShieldCheck} label="Paid" value={String(stats.paid)} />
-                <StatCard icon={Wallet} label="Pending amount" value={`INR ${stats.pending_amount}`} />
-                <StatCard icon={CreditCard} label="Collected amount" value={`INR ${stats.collected_amount}`} />
+                <StatCard icon={ShieldCheck} label="Paid" value={String(stats.paid)} tone="emerald" />
+                <StatCard icon={Wallet} label="Pending amount" value={`INR ${stats.pending_amount}`} tone="amber" />
+                <StatCard icon={CreditCard} label="Collected amount" value={`INR ${stats.collected_amount}`} tone="violet" />
             </section>
 
             {permissions.can_manage ? (
-                <section className="grid gap-6 xl:grid-cols-2">
-                    <div className="rounded-[28px] border border-[var(--dashboard-line)] bg-white/85 p-6 shadow-sm dark:bg-white/5">
-                        <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-panel)] px-4 py-3 shadow-sm">
+                    <div className="inline-flex flex-wrap gap-1.5 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/60 p-1">
+                        {[
+                            { id: 'records', label: 'Fee Records' },
+                            {
+                                id: 'plans',
+                                label: `Class Fee Plans (${structures.length})`,
+                            },
+                            { id: 'settings', label: 'Bank & Settings' },
+                        ].map((tab) => (
+                            <button
+                                key={tab.id}
+                                type="button"
+                                onClick={() =>
+                                    setActiveTab(
+                                        tab.id as 'records' | 'plans' | 'settings',
+                                    )
+                                }
+                                className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+                                    activeTab === tab.id
+                                        ? 'bg-violet-600 text-white shadow-sm'
+                                        : 'text-[var(--dashboard-muted)] hover:text-[var(--dashboard-heading)]'
+                                }`}
+                            >
+                                {tab.label}
+                            </button>
+                        ))}
+                    </div>
+                    {current_session?.name ? (
+                        <span className="rounded-full bg-[var(--dashboard-chip)] px-3 py-1 text-xs font-semibold text-[var(--dashboard-muted)]">
+                            Session: {current_session.name}
+                        </span>
+                    ) : null}
+                </div>
+            ) : null}
+
+            {permissions.can_manage && activeTab === 'settings' ? (
+                <section className="rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-panel)] p-5 shadow-sm">
+                    <div className="mb-4 border-b border-[var(--dashboard-line)] pb-3">
+                        <div className="text-[11px] font-bold tracking-[0.18em] text-[var(--dashboard-muted)] uppercase">
                             Module settings
                         </div>
-                        <h2 className="mt-2 text-xl font-semibold text-[var(--dashboard-heading)]">
-                            Enable fees and set the school account
+                        <h2 className="mt-1 text-base font-semibold text-[var(--dashboard-heading)]">
+                            Enable fees and configure school bank account
                         </h2>
-                        <form
-                            className="mt-5 grid gap-4"
-                            onSubmit={(event) => {
-                                event.preventDefault();
-                                settingsForm.patch(routes.settings);
-                            }}
-                        >
-                            <label className="flex items-center gap-3 rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/60 px-4 py-3">
-                                <input
-                                    type="checkbox"
-                                    checked={settingsForm.data.enabled}
-                                    onChange={(event) =>
-                                        settingsForm.setData('enabled', event.target.checked)
-                                    }
-                                />
-                                <span className="text-sm font-medium text-[var(--dashboard-heading)]">
-                                    Enable fees module for this school
-                                </span>
-                            </label>
-                            <FormInput label="Account holder" value={settingsForm.data.account_name} onChange={(value) => settingsForm.setData('account_name', value)} />
-                            <FormInput label="Bank name" value={settingsForm.data.bank_name} onChange={(value) => settingsForm.setData('bank_name', value)} />
-                            <FormInput label="Account number" value={settingsForm.data.account_number} onChange={(value) => settingsForm.setData('account_number', value)} />
-                            <FormInput label="IFSC code" value={settingsForm.data.ifsc_code} onChange={(value) => settingsForm.setData('ifsc_code', value)} />
-                            <FormInput label="UPI id" value={settingsForm.data.upi_id} onChange={(value) => settingsForm.setData('upi_id', value)} />
+                    </div>
+                    <form
+                        className="grid gap-3 md:grid-cols-2"
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            settingsForm.patch(routes.settings);
+                        }}
+                    >
+                        <label className="md:col-span-2 flex items-center gap-3 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-3.5 py-2.5">
+                            <input
+                                type="checkbox"
+                                checked={settingsForm.data.enabled}
+                                onChange={(event) =>
+                                    settingsForm.setData('enabled', event.target.checked)
+                                }
+                            />
+                            <span className="text-sm font-medium text-[var(--dashboard-heading)]">
+                                Enable fees module for this school
+                            </span>
+                        </label>
+                        <FormInput label="Account holder" value={settingsForm.data.account_name} onChange={(value) => settingsForm.setData('account_name', value)} />
+                        <FormInput label="Bank name" value={settingsForm.data.bank_name} onChange={(value) => settingsForm.setData('bank_name', value)} />
+                        <FormInput label="Account number" value={settingsForm.data.account_number} onChange={(value) => settingsForm.setData('account_number', value)} />
+                        <FormInput label="IFSC code" value={settingsForm.data.ifsc_code} onChange={(value) => settingsForm.setData('ifsc_code', value)} />
+                        <FormInput label="UPI id" value={settingsForm.data.upi_id} onChange={(value) => settingsForm.setData('upi_id', value)} />
+                        <div className="md:col-span-2">
                             <FormTextarea label="Notes" value={settingsForm.data.notes} onChange={(value) => settingsForm.setData('notes', value)} />
+                        </div>
+                        <div className="md:col-span-2 flex justify-end">
                             <PrimaryButton type="submit" disabled={settingsForm.processing}>
                                 {settingsForm.processing ? 'Saving...' : 'Save fee settings'}
                             </PrimaryButton>
-                        </form>
-                    </div>
-
-                    <div className="rounded-[28px] border border-[var(--dashboard-line)] bg-white/85 p-6 shadow-sm dark:bg-white/5">
-                        <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
-                            New class fee plan
                         </div>
-                        <h2 className="mt-2 text-xl font-semibold text-[var(--dashboard-heading)]">
-                            Assign fees at the start of the session
-                        </h2>
+                    </form>
+                </section>
+            ) : null}
+
+            {permissions.can_manage && activeTab === 'plans' ? (
+                <section className="grid gap-4 xl:grid-cols-[400px_1fr] xl:items-start">
+                    <div className="rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-panel)] p-5 shadow-sm">
+                        <div className="mb-4 border-b border-[var(--dashboard-line)] pb-3">
+                            <div className="text-[11px] font-bold tracking-[0.18em] text-[var(--dashboard-muted)] uppercase">
+                                New class fee plan
+                            </div>
+                            <h2 className="mt-1 text-base font-semibold text-[var(--dashboard-heading)]">
+                                Assign fees to a class
+                            </h2>
+                        </div>
                         <form
-                            className="mt-5 grid gap-4"
+                            className="grid gap-3"
                             onSubmit={(event) => {
                                 event.preventDefault();
                                 structureForm.post(routes.structures);
                             }}
                         >
-                            <label className="grid gap-2 text-sm">
-                                <span className="font-medium text-[var(--dashboard-heading)]">
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                <label className="grid gap-1.5 text-xs">
+                                    <span className="font-semibold text-[var(--dashboard-heading)]">
+                                        Class
+                                    </span>
+                                    <select
+                                        className="rounded-xl border border-[var(--dashboard-line)] bg-white px-3 py-2 text-sm"
+                                        value={structureForm.data.class_name}
+                                        onChange={(event) =>
+                                            structureForm.setData({
+                                                ...structureForm.data,
+                                                class_name: event.target.value,
+                                                section: '',
+                                                class_id: '',
+                                            })
+                                        }
+                                    >
+                                        <option value="">Select class</option>
+                                        {classNames.map((name) => (
+                                            <option key={name} value={name}>
+                                                {name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </label>
+                                <label className="grid gap-1.5 text-xs">
+                                    <span className="font-semibold text-[var(--dashboard-heading)]">
+                                        Section
+                                    </span>
+                                    <select
+                                        className="rounded-xl border border-[var(--dashboard-line)] bg-white px-3 py-2 text-sm"
+                                        value={structureForm.data.section}
+                                        onChange={(event) => {
+                                            const nextSection = event.target.value;
+                                            const matchedClass = classes.find(
+                                                (schoolClass) =>
+                                                    schoolClass.name ===
+                                                        structureForm.data
+                                                            .class_name &&
+                                                    schoolClass.section ===
+                                                        nextSection,
+                                            );
+
+                                            structureForm.setData({
+                                                ...structureForm.data,
+                                                section: nextSection,
+                                                class_id: matchedClass
+                                                    ? String(matchedClass.id)
+                                                    : '',
+                                            });
+                                        }}
+                                        disabled={!structureForm.data.class_name}
+                                    >
+                                        <option value="">Select section</option>
+                                        {classes
+                                            .filter(
+                                                (schoolClass) =>
+                                                    schoolClass.name ===
+                                                    structureForm.data.class_name,
+                                            )
+                                            .map((schoolClass) => (
+                                                <option
+                                                    key={`${schoolClass.name}-${schoolClass.section}-${schoolClass.id}`}
+                                                    value={schoolClass.section}
+                                                >
+                                                    {schoolClass.section}
+                                                </option>
+                                            ))}
+                                    </select>
+                                </label>
+                            </div>
+                            <FormInput label="Fee title" value={structureForm.data.title} onChange={(value) => structureForm.setData('title', value)} placeholder="Annual fee 2026-27" />
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                <FormInput label="Amount (INR)" type="number" value={structureForm.data.amount} onChange={(value) => structureForm.setData('amount', value)} />
+                                <FormInput label="Due date" type="date" value={structureForm.data.due_date} onChange={(value) => structureForm.setData('due_date', value)} />
+                            </div>
+                            <FormTextarea label="Description" value={structureForm.data.description} onChange={(value) => structureForm.setData('description', value)} />
+                            <PrimaryButton type="submit" disabled={structureForm.processing}>
+                                {structureForm.processing ? 'Creating...' : 'Create & assign fee plan'}
+                            </PrimaryButton>
+                        </form>
+                    </div>
+
+                    <div className="rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-panel)] p-5 shadow-sm">
+                        <div className="mb-4 border-b border-[var(--dashboard-line)] pb-3">
+                            <div className="text-[11px] font-bold tracking-[0.18em] text-[var(--dashboard-muted)] uppercase">
+                                Current session structures
+                            </div>
+                            <h2 className="mt-1 text-base font-semibold text-[var(--dashboard-heading)]">
+                                Assigned class fee plans ({structures.length})
+                            </h2>
+                        </div>
+                        {structures.length === 0 ? (
+                            <div className="rounded-xl border border-dashed border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/35 px-4 py-6 text-center text-xs text-[var(--dashboard-muted)]">
+                                No class fee plans created for this session yet.
+                            </div>
+                        ) : (
+                            <div className="grid gap-3 md:grid-cols-2">
+                                {structures.map((structure) => (
+                                    <div
+                                        key={structure.id}
+                                        className="rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/40 p-4"
+                                    >
+                                        <div className="flex items-start justify-between gap-3">
+                                            <div>
+                                                <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
+                                                    {structure.title}
+                                                </div>
+                                                <div className="mt-0.5 text-xs text-[var(--dashboard-muted)]">
+                                                    {structure.class_name} • {structure.session_name}
+                                                </div>
+                                            </div>
+                                            <span className="shrink-0 rounded-full bg-violet-100 px-2.5 py-0.5 text-xs font-bold text-violet-800">
+                                                INR {structure.amount}
+                                            </span>
+                                        </div>
+                                        <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                                            <span className="rounded-md bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-700">
+                                                Paid: {structure.paid_count}
+                                            </span>
+                                            <span className="rounded-md bg-amber-100 px-2 py-0.5 font-semibold text-amber-700">
+                                                Pending: {structure.pending_count}
+                                            </span>
+                                            <span className="rounded-md bg-sky-100 px-2 py-0.5 font-semibold text-sky-700">
+                                                Exempted: {structure.exempted_count}
+                                            </span>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </section>
+            ) : null}
+
+            {!permissions.can_manage || activeTab === 'records' ? (
+                <section className="rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-panel)] p-5 shadow-sm">
+                    <div className="flex flex-wrap items-end gap-3 border-b border-[var(--dashboard-line)] pb-4">
+                        <div className="min-w-[200px] flex-1">
+                            <label className="mb-1 block text-xs font-semibold text-[var(--dashboard-heading)]">
+                                Search student
+                            </label>
+                            <input
+                                className="w-full rounded-xl border border-[var(--dashboard-line)] bg-white px-3 py-2 text-sm"
+                                value={searchTerm}
+                                onChange={(event) => setSearchTerm(event.target.value)}
+                                placeholder="Name, admission no., or email"
+                            />
+                        </div>
+                        <div className="min-w-[140px]">
+                            <label className="mb-1 block text-xs font-semibold text-[var(--dashboard-heading)]">
+                                Status
+                            </label>
+                            <select
+                                className="w-full rounded-xl border border-[var(--dashboard-line)] bg-white px-3 py-2 text-sm"
+                                value={selectedStatus}
+                                onChange={(event) => setSelectedStatus(event.target.value)}
+                            >
+                                <option value="">All</option>
+                                <option value="pending">Pending</option>
+                                <option value="paid">Paid</option>
+                                <option value="exempted">Exempted</option>
+                            </select>
+                        </div>
+                        {permissions.can_view_all ? (
+                            <div className="min-w-[150px]">
+                                <label className="mb-1 block text-xs font-semibold text-[var(--dashboard-heading)]">
                                     Class
-                                </span>
+                                </label>
                                 <select
-                                    className="rounded-[16px] border border-[var(--dashboard-line)] bg-white px-4 py-3 text-sm"
-                                    value={structureForm.data.class_name}
-                                    onChange={(event) =>
-                                        structureForm.setData({
-                                            ...structureForm.data,
-                                            class_name: event.target.value,
-                                            section: '',
-                                            class_id: '',
-                                        })
-                                    }
+                                    className="w-full rounded-xl border border-[var(--dashboard-line)] bg-white px-3 py-2 text-sm"
+                                    value={selectedFilterClassName}
+                                    onChange={(event) => {
+                                        const nextClassName = event.target.value;
+                                        setSelectedFilterClassName(nextClassName);
+                                        setSelectedFilterSection('');
+                                    }}
                                 >
-                                    <option value="">Select class</option>
+                                    <option value="">All classes</option>
                                     {classNames.map((name) => (
                                         <option key={name} value={name}>
                                             {name}
                                         </option>
                                     ))}
                                 </select>
-                            </label>
-                            <label className="grid gap-2 text-sm">
-                                <span className="font-medium text-[var(--dashboard-heading)]">
+                            </div>
+                        ) : null}
+                        {permissions.can_view_all ? (
+                            <div className="min-w-[140px]">
+                                <label className="mb-1 block text-xs font-semibold text-[var(--dashboard-heading)]">
                                     Section
-                                </span>
+                                </label>
                                 <select
-                                    className="rounded-[16px] border border-[var(--dashboard-line)] bg-white px-4 py-3 text-sm"
-                                    value={structureForm.data.section}
+                                    className="w-full rounded-xl border border-[var(--dashboard-line)] bg-white px-3 py-2 text-sm"
+                                    value={selectedFilterSection}
                                     onChange={(event) => {
                                         const nextSection = event.target.value;
-                                        const matchedClass = classes.find(
-                                            (schoolClass) =>
-                                                schoolClass.name ===
-                                                    structureForm.data
-                                                        .class_name &&
-                                                schoolClass.section ===
-                                                    nextSection,
-                                        );
-
-                                        structureForm.setData({
-                                            ...structureForm.data,
-                                            section: nextSection,
-                                            class_id: matchedClass
-                                                ? String(matchedClass.id)
-                                                : '',
-                                        });
+                                        setSelectedFilterSection(nextSection);
                                     }}
-                                    disabled={!structureForm.data.class_name}
+                                    disabled={!selectedFilterClassName}
                                 >
-                                    <option value="">Select section</option>
+                                    <option value="">All sections</option>
                                     {classes
                                         .filter(
                                             (schoolClass) =>
                                                 schoolClass.name ===
-                                                structureForm.data.class_name,
+                                                selectedFilterClassName,
                                         )
                                         .map((schoolClass) => (
                                             <option
@@ -492,337 +689,202 @@ export default function FeesIndex(props: Props) {
                                             </option>
                                         ))}
                                 </select>
-                            </label>
-                            <FormInput label="Fee title" value={structureForm.data.title} onChange={(value) => structureForm.setData('title', value)} placeholder="Annual fee 2026-27" />
-                            <FormInput label="Amount" type="number" value={structureForm.data.amount} onChange={(value) => structureForm.setData('amount', value)} />
-                            <FormInput label="Due date" type="date" value={structureForm.data.due_date} onChange={(value) => structureForm.setData('due_date', value)} />
-                            <FormTextarea label="Description" value={structureForm.data.description} onChange={(value) => structureForm.setData('description', value)} />
-                            <PrimaryButton type="submit" disabled={structureForm.processing}>
-                                {structureForm.processing ? 'Creating...' : 'Create and assign fee plan'}
-                            </PrimaryButton>
-                        </form>
-                    </div>
-                </section>
-            ) : null}
-
-            {permissions.can_manage && structures.length > 0 ? (
-                <section className="rounded-[28px] border border-[var(--dashboard-line)] bg-white/85 p-6 shadow-sm dark:bg-white/5">
-                    <div className="mb-5 flex items-center justify-between gap-4">
+                            </div>
+                        ) : null}
                         <div>
-                            <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
-                                Class fee plans
-                            </div>
-                            <h2 className="mt-2 text-xl font-semibold text-[var(--dashboard-heading)]">
-                                Current session structures
-                            </h2>
+                            <button
+                                type="button"
+                                className="rounded-xl bg-[var(--dashboard-button)] px-4 py-2 text-xs font-semibold text-[var(--dashboard-button-foreground)] shadow-sm"
+                                onClick={fetchStudents}
+                            >
+                                Fetch students
+                            </button>
                         </div>
                     </div>
-                    <div className="grid gap-4 lg:grid-cols-2">
-                        {structures.map((structure) => (
-                            <div
-                                key={structure.id}
-                                className="rounded-[22px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/60 p-5"
-                            >
-                                <div className="flex items-start justify-between gap-4">
-                                    <div>
-                                        <div className="text-lg font-semibold text-[var(--dashboard-heading)]">
-                                            {structure.title}
-                                        </div>
-                                        <div className="mt-1 text-sm text-[var(--dashboard-muted)]">
-                                            {structure.class_name} • {structure.session_name}
-                                        </div>
-                                    </div>
-                                    <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
-                                        INR {structure.amount}
-                                    </div>
-                                </div>
-                                <div className="mt-4 grid gap-2 text-sm text-[var(--dashboard-muted)] sm:grid-cols-3">
-                                    <div>Paid: {structure.paid_count}</div>
-                                    <div>Pending: {structure.pending_count}</div>
-                                    <div>Exempted: {structure.exempted_count}</div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </section>
-            ) : null}
 
-            <section className="rounded-[28px] border border-[var(--dashboard-line)] bg-white/85 p-6 shadow-sm dark:bg-white/5">
-                <div className="flex flex-wrap items-end gap-4">
-                    <div className="min-w-[220px] flex-1">
-                        <label className="mb-2 block text-sm font-medium text-[var(--dashboard-heading)]">
-                            Search student
-                        </label>
-                        <input
-                            className="w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white px-4 py-3 text-sm"
-                            value={searchTerm}
-                            onChange={(event) => setSearchTerm(event.target.value)}
-                            placeholder="Search by name, admission number, or email"
-                        />
-                    </div>
-                    <div className="min-w-[160px]">
-                        <label className="mb-2 block text-sm font-medium text-[var(--dashboard-heading)]">
-                            Status
-                        </label>
-                        <select
-                            className="w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white px-4 py-3 text-sm"
-                            value={selectedStatus}
-                            onChange={(event) => setSelectedStatus(event.target.value)}
-                        >
-                            <option value="">All</option>
-                            <option value="pending">Pending</option>
-                            <option value="paid">Paid</option>
-                            <option value="exempted">Exempted</option>
-                        </select>
-                    </div>
-                    {permissions.can_view_all ? (
-                        <div className="min-w-[180px]">
-                            <label className="mb-2 block text-sm font-medium text-[var(--dashboard-heading)]">
-                                Class
-                            </label>
-                            <select
-                                className="w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white px-4 py-3 text-sm"
-                                value={selectedFilterClassName}
-                                onChange={(event) => {
-                                    const nextClassName = event.target.value;
-                                    setSelectedFilterClassName(nextClassName);
-                                    setSelectedFilterSection('');
-                                }}
-                            >
-                                <option value="">All classes</option>
-                                {classNames.map((name) => (
-                                    <option key={name} value={name}>
-                                        {name}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-                    ) : null}
-                    {permissions.can_view_all ? (
-                        <div className="min-w-[180px]">
-                            <label className="mb-2 block text-sm font-medium text-[var(--dashboard-heading)]">
-                                Section
-                            </label>
-                            <select
-                                className="w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white px-4 py-3 text-sm"
-                                value={selectedFilterSection}
-                                onChange={(event) => {
-                                    const nextSection = event.target.value;
-                                    setSelectedFilterSection(nextSection);
-                                }}
-                                disabled={!selectedFilterClassName}
-                            >
-                                <option value="">All sections</option>
-                                {classes
-                                    .filter(
-                                        (schoolClass) =>
-                                            schoolClass.name ===
-                                            selectedFilterClassName,
-                                    )
-                                    .map((schoolClass) => (
-                                        <option
-                                            key={`${schoolClass.name}-${schoolClass.section}-${schoolClass.id}`}
-                                            value={schoolClass.section}
-                                        >
-                                            {schoolClass.section}
-                                        </option>
-                                    ))}
-                            </select>
-                        </div>
-                    ) : null}
-                    <div className="min-w-[180px]">
-                        <button
-                            type="button"
-                            className="w-full rounded-[16px] bg-[var(--dashboard-button)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg"
-                            onClick={fetchStudents}
-                        >
-                            Fetch students
-                        </button>
-                    </div>
-                </div>
-
-                <div className="mt-6 overflow-x-auto">
-                    {fees.data.length > 0 ? (
-                        <table className="min-w-full text-left text-sm">
-                            <thead>
-                                <tr className="border-b border-[var(--dashboard-line)] text-[var(--dashboard-muted)]">
-                                    <th className="px-3 py-3 font-medium">Fee</th>
-                                    {permissions.can_view_all ? (
-                                        <th className="px-3 py-3 font-medium">Student</th>
-                                    ) : null}
-                                    <th className="px-3 py-3 font-medium">Class</th>
-                                    <th className="px-3 py-3 font-medium">Amount</th>
-                                    <th className="px-3 py-3 font-medium">Status</th>
-                                    <th className="px-3 py-3 font-medium">Due</th>
-                                    <th className="px-3 py-3 font-medium">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {fees.data.map((fee) => (
-                                    <tr key={fee.id} className="border-b border-[var(--dashboard-line)]/70">
-                                        <td className="px-3 py-4">
-                                            <div className="font-medium text-[var(--dashboard-heading)]">
-                                                {fee.title}
-                                            </div>
-                                            {fee.receipt_number ? (
-                                                <div className="mt-1 text-xs text-[var(--dashboard-muted)]">
-                                                    Receipt {fee.receipt_number}
-                                                </div>
-                                            ) : null}
-                                            {fee.exemption_reason ? (
-                                                <div className="mt-1 text-xs text-amber-700">
-                                                    {fee.exemption_reason}
-                                                </div>
-                                            ) : null}
-                                        </td>
-                                        {permissions.can_view_all ? (
-                                            <td className="px-3 py-4">
-                                                <div className="font-medium text-[var(--dashboard-heading)]">
-                                                    {fee.student_name}
-                                                </div>
-                                                <div className="mt-1 text-xs text-[var(--dashboard-muted)]">
-                                                    {fee.admission_number || 'No admission no.'}
-                                                </div>
-                                            </td>
-                                        ) : null}
-                                        <td className="px-3 py-4 text-[var(--dashboard-muted)]">
-                                            {fee.class_name || 'Not assigned'}
-                                        </td>
-                                        <td className="px-3 py-4">
-                                            <div className="font-medium text-[var(--dashboard-heading)]">
-                                                INR {fee.amount}
-                                            </div>
-                                            {Number(fee.exempted_amount) > 0 ? (
-                                                <div className="mt-1 text-xs text-[var(--dashboard-muted)]">
-                                                    Base INR {fee.base_amount} • Exempted INR {fee.exempted_amount}
-                                                </div>
-                                            ) : null}
-                                        </td>
-                                        <td className="px-3 py-4">
-                                            <StatusPill status={fee.status} />
-                                        </td>
-                                        <td className="px-3 py-4 text-[var(--dashboard-muted)]">
-                                            {fee.due_date || '-'}
-                                        </td>
-                                        <td className="px-3 py-4">
-                                            <div className="flex flex-wrap gap-2">
-                                                {fee.status !== 'paid' && fee.status !== 'exempted' && module_enabled ? (
-                                                    <ActionButton
-                                                        icon={CreditCard}
-                                                        onClick={() => launchCheckout(fee.id)}
-                                                        disabled={!gateway.configured || payingFeeId === fee.id}
-                                                    >
-                                                        {payingFeeId === fee.id ? 'Opening...' : 'Pay online'}
-                                                    </ActionButton>
-                                                ) : null}
-                                                {permissions.can_manage && fee.status !== 'paid' ? (
-                                                    <ActionButton
-                                                        icon={BadgeIndianRupee}
-                                                        onClick={() => {
-                                                            setSelectedManualFeeId(fee.id);
-                                                            manualForm.setData({
-                                                                fee_id: String(fee.id),
-                                                                paid_at: '',
-                                                                payment_reference: '',
-                                                                notes: '',
-                                                            });
-                                                        }}
-                                                    >
-                                                        Manual collect
-                                                    </ActionButton>
-                                                ) : null}
-                                                {permissions.can_manage && fee.status !== 'paid' ? (
-                                                    <ActionButton
-                                                        icon={ShieldCheck}
-                                                        onClick={() => {
-                                                            setSelectedExemptFeeId(fee.id);
-                                                            exemptionForm.setData({
-                                                                fee_id: String(fee.id),
-                                                                exempted_amount: fee.amount,
-                                                                reason: fee.exemption_reason || '',
-                                                            });
-                                                        }}
-                                                    >
-                                                        Exempt
-                                                    </ActionButton>
-                                                ) : null}
-                                                {fee.receipt_url ? (
-                                                    <a
-                                                        href={fee.receipt_url}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="inline-flex items-center gap-2 rounded-full border border-[var(--dashboard-line)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
-                                                    >
-                                                        <FileText className="size-3.5" />
-                                                        Receipt
-                                                    </a>
-                                                ) : null}
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    ) : selected_class_students.length > 0 ? (
-                        <div className="space-y-4">
-                            <div className="rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/45 px-4 py-4 text-sm text-[var(--dashboard-muted)]">
-                                {filters.class_id
-                                    ? 'Students were found in this class, but no fee records are assigned yet. Create a fee plan for this class to generate fee rows.'
-                                    : 'No fee records matched the current filters, so the student roster is shown instead.'}
-                            </div>
+                    <div className="mt-4 overflow-x-auto">
+                        {fees.data.length > 0 ? (
                             <table className="min-w-full text-left text-sm">
                                 <thead>
-                                    <tr className="border-b border-[var(--dashboard-line)] text-[var(--dashboard-muted)]">
-                                        <th className="px-3 py-3 font-medium">Student</th>
-                                        <th className="px-3 py-3 font-medium">Admission No</th>
-                                        <th className="px-3 py-3 font-medium">Email</th>
-                                        <th className="px-3 py-3 font-medium">Class</th>
+                                    <tr className="border-b border-[var(--dashboard-line)] text-xs uppercase tracking-wider text-[var(--dashboard-muted)]">
+                                        <th className="px-3 py-2.5 font-semibold">Fee</th>
+                                        {permissions.can_view_all ? (
+                                            <th className="px-3 py-2.5 font-semibold">Student</th>
+                                        ) : null}
+                                        <th className="px-3 py-2.5 font-semibold">Class</th>
+                                        <th className="px-3 py-2.5 font-semibold">Amount</th>
+                                        <th className="px-3 py-2.5 font-semibold">Status</th>
+                                        <th className="px-3 py-2.5 font-semibold">Due</th>
+                                        <th className="px-3 py-2.5 font-semibold">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {selected_class_students.map((student) => (
-                                        <tr key={student.id} className="border-b border-[var(--dashboard-line)]/70">
-                                            <td className="px-3 py-4 font-medium text-[var(--dashboard-heading)]">
-                                                {student.name}
+                                    {fees.data.map((fee) => (
+                                        <tr key={fee.id} className="border-b border-[var(--dashboard-line)]/70 hover:bg-[var(--dashboard-chip)]/25">
+                                            <td className="px-3 py-3">
+                                                <div className="font-medium text-[var(--dashboard-heading)]">
+                                                    {fee.title}
+                                                </div>
+                                                {fee.receipt_number ? (
+                                                    <div className="mt-0.5 text-xs text-[var(--dashboard-muted)]">
+                                                        Receipt {fee.receipt_number}
+                                                    </div>
+                                                ) : null}
+                                                {fee.exemption_reason ? (
+                                                    <div className="mt-0.5 text-xs text-amber-700">
+                                                        {fee.exemption_reason}
+                                                    </div>
+                                                ) : null}
                                             </td>
-                                            <td className="px-3 py-4 text-[var(--dashboard-muted)]">
-                                                {student.admission_number || 'No admission no.'}
+                                            {permissions.can_view_all ? (
+                                                <td className="px-3 py-3">
+                                                    <div className="font-medium text-[var(--dashboard-heading)]">
+                                                        {fee.student_name}
+                                                    </div>
+                                                    <div className="mt-0.5 text-xs text-[var(--dashboard-muted)]">
+                                                        {fee.admission_number || 'No admission no.'}
+                                                    </div>
+                                                </td>
+                                            ) : null}
+                                            <td className="px-3 py-3 text-[var(--dashboard-muted)]">
+                                                {fee.class_name || 'Not assigned'}
                                             </td>
-                                            <td className="px-3 py-4 text-[var(--dashboard-muted)]">
-                                                {student.email || '-'}
+                                            <td className="px-3 py-3">
+                                                <div className="font-semibold text-[var(--dashboard-heading)]">
+                                                    INR {fee.amount}
+                                                </div>
+                                                {Number(fee.exempted_amount) > 0 ? (
+                                                    <div className="mt-0.5 text-xs text-[var(--dashboard-muted)]">
+                                                        Base INR {fee.base_amount} • Exempted INR {fee.exempted_amount}
+                                                    </div>
+                                                ) : null}
                                             </td>
-                                            <td className="px-3 py-4 text-[var(--dashboard-muted)]">
-                                                {student.class_name || '-'}
+                                            <td className="px-3 py-3">
+                                                <StatusPill status={fee.status} />
+                                            </td>
+                                            <td className="px-3 py-3 text-[var(--dashboard-muted)]">
+                                                {fee.due_date || '-'}
+                                            </td>
+                                            <td className="px-3 py-3">
+                                                <div className="flex flex-wrap gap-1.5">
+                                                    {fee.status !== 'paid' && fee.status !== 'exempted' && module_enabled ? (
+                                                        <ActionButton
+                                                            icon={CreditCard}
+                                                            onClick={() => launchCheckout(fee.id)}
+                                                            disabled={!gateway.configured || payingFeeId === fee.id}
+                                                        >
+                                                            {payingFeeId === fee.id ? 'Opening...' : 'Pay online'}
+                                                        </ActionButton>
+                                                    ) : null}
+                                                    {permissions.can_manage && fee.status !== 'paid' ? (
+                                                        <ActionButton
+                                                            icon={BadgeIndianRupee}
+                                                            onClick={() => {
+                                                                setSelectedManualFeeId(fee.id);
+                                                                manualForm.setData({
+                                                                    fee_id: String(fee.id),
+                                                                    paid_at: '',
+                                                                    payment_reference: '',
+                                                                    notes: '',
+                                                                });
+                                                            }}
+                                                        >
+                                                            Manual collect
+                                                        </ActionButton>
+                                                    ) : null}
+                                                    {permissions.can_manage && fee.status !== 'paid' ? (
+                                                        <ActionButton
+                                                            icon={ShieldCheck}
+                                                            onClick={() => {
+                                                                setSelectedExemptFeeId(fee.id);
+                                                                exemptionForm.setData({
+                                                                    fee_id: String(fee.id),
+                                                                    exempted_amount: fee.amount,
+                                                                    reason: fee.exemption_reason || '',
+                                                                });
+                                                            }}
+                                                        >
+                                                            Exempt
+                                                        </ActionButton>
+                                                    ) : null}
+                                                    {fee.receipt_url ? (
+                                                        <a
+                                                            href={fee.receipt_url}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--dashboard-line)] px-2.5 py-1.5 text-xs font-semibold text-[var(--dashboard-heading)] no-underline hover:bg-[var(--dashboard-chip)]"
+                                                        >
+                                                            <FileText className="size-3.5" />
+                                                            Receipt
+                                                        </a>
+                                                    ) : null}
+                                                </div>
                                             </td>
                                         </tr>
                                     ))}
                                 </tbody>
                             </table>
-                        </div>
-                    ) : (
-                        <div className="rounded-[18px] border border-dashed border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/35 px-4 py-5 text-sm text-[var(--dashboard-muted)]">
-                            No fee records or students matched the selected filters.
-                        </div>
-                    )}
-                </div>
+                        ) : selected_class_students.length > 0 ? (
+                            <div className="space-y-3">
+                                <div className="rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/45 px-4 py-3 text-xs text-[var(--dashboard-muted)]">
+                                    {filters.class_id
+                                        ? 'Students were found in this class, but no fee records are assigned yet. Create a fee plan for this class to generate fee rows.'
+                                        : 'No fee records matched the current filters, so the student roster is shown instead.'}
+                                </div>
+                                <table className="min-w-full text-left text-sm">
+                                    <thead>
+                                        <tr className="border-b border-[var(--dashboard-line)] text-xs uppercase tracking-wider text-[var(--dashboard-muted)]">
+                                            <th className="px-3 py-2.5 font-semibold">Student</th>
+                                            <th className="px-3 py-2.5 font-semibold">Admission No</th>
+                                            <th className="px-3 py-2.5 font-semibold">Email</th>
+                                            <th className="px-3 py-2.5 font-semibold">Class</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {selected_class_students.map((studentItem) => (
+                                            <tr key={studentItem.id} className="border-b border-[var(--dashboard-line)]/70">
+                                                <td className="px-3 py-3 font-medium text-[var(--dashboard-heading)]">
+                                                    {studentItem.name}
+                                                </td>
+                                                <td className="px-3 py-3 text-[var(--dashboard-muted)]">
+                                                    {studentItem.admission_number || 'No admission no.'}
+                                                </td>
+                                                <td className="px-3 py-3 text-[var(--dashboard-muted)]">
+                                                    {studentItem.email || '-'}
+                                                </td>
+                                                <td className="px-3 py-3 text-[var(--dashboard-muted)]">
+                                                    {studentItem.class_name || '-'}
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        ) : (
+                            <div className="rounded-xl border border-dashed border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/35 px-4 py-6 text-center text-xs text-[var(--dashboard-muted)]">
+                                No fee records or students matched the selected filters.
+                            </div>
+                        )}
+                    </div>
 
-                <div className="mt-5 flex flex-wrap gap-2">
-                    {fees.links.map((link, index) => (
-                        <button
-                            key={`${link.label}-${index}`}
-                            type="button"
-                            className={`rounded-full px-4 py-2 text-xs font-semibold ${
-                                link.active
-                                    ? 'bg-[var(--dashboard-button)] text-[var(--dashboard-button-foreground)]'
-                                    : 'border border-[var(--dashboard-line)] text-[var(--dashboard-heading)]'
-                            }`}
-                            disabled={!link.url}
-                            onClick={() => link.url && router.visit(link.url, { preserveScroll: true })}
-                            dangerouslySetInnerHTML={{ __html: link.label }}
-                        />
-                    ))}
-                </div>
-            </section>
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                        {fees.links.map((link, index) => (
+                            <button
+                                key={`${link.label}-${index}`}
+                                type="button"
+                                className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                                    link.active
+                                        ? 'bg-[var(--dashboard-button)] text-[var(--dashboard-button-foreground)]'
+                                        : 'border border-[var(--dashboard-line)] text-[var(--dashboard-heading)]'
+                                }`}
+                                disabled={!link.url}
+                                onClick={() => link.url && router.visit(link.url, { preserveScroll: true })}
+                                dangerouslySetInnerHTML={{ __html: link.label }}
+                            />
+                        ))}
+                    </div>
+                </section>
+            ) : null}
 
             <Dialog
                 open={permissions.can_manage && Boolean(activeManualFee)}
@@ -949,22 +1011,33 @@ function StatCard({
     icon: Icon,
     label,
     value,
+    tone = 'default',
 }: {
     icon: React.ComponentType<{ className?: string }>;
     label: string;
     value: string;
+    tone?: 'default' | 'emerald' | 'amber' | 'violet';
 }) {
+    const iconWrap =
+        tone === 'emerald'
+            ? 'bg-emerald-100 text-emerald-700'
+            : tone === 'amber'
+              ? 'bg-amber-100 text-amber-700'
+              : tone === 'violet'
+                ? 'bg-violet-100 text-violet-700'
+                : 'bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)]';
+
     return (
-        <div className="rounded-[24px] border border-[var(--dashboard-line)] bg-white/85 p-5 shadow-sm dark:bg-white/5">
+        <div className="rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-panel)] p-4 shadow-sm">
             <div className="flex items-center gap-3">
-                <div className="rounded-2xl bg-[var(--dashboard-chip)] p-3">
-                    <Icon className="size-5 text-[var(--dashboard-heading)]" />
+                <div className={`rounded-xl p-2.5 ${iconWrap}`}>
+                    <Icon className="size-4" />
                 </div>
-                <div>
-                    <div className="text-xs font-medium uppercase tracking-[0.18em] text-[var(--dashboard-muted)]">
+                <div className="min-w-0">
+                    <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--dashboard-muted)]">
                         {label}
                     </div>
-                    <div className="mt-1 text-2xl font-semibold text-[var(--dashboard-heading)]">
+                    <div className="mt-0.5 truncate text-xl font-bold text-[var(--dashboard-heading)]">
                         {value}
                     </div>
                 </div>
@@ -975,11 +1048,11 @@ function StatCard({
 
 function InfoCard({ label, value }: { label: string; value: string }) {
     return (
-        <div className="rounded-[22px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/60 p-4">
-            <div className="text-xs font-medium uppercase tracking-[0.18em] text-[var(--dashboard-muted)]">
+        <div className="rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 p-3">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--dashboard-muted)]">
                 {label}
             </div>
-            <div className="mt-2 text-base font-semibold text-[var(--dashboard-heading)]">
+            <div className="mt-1 text-sm font-semibold text-[var(--dashboard-heading)]">
                 {value}
             </div>
         </div>
@@ -1002,7 +1075,7 @@ function ActionButton({
             type="button"
             onClick={onClick}
             disabled={disabled}
-            className="inline-flex items-center gap-2 rounded-full border border-[var(--dashboard-line)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--dashboard-line)] px-2.5 py-1.5 text-xs font-semibold text-[var(--dashboard-heading)] hover:bg-[var(--dashboard-chip)] disabled:opacity-60"
         >
             <Icon className="size-3.5" />
             {children}
@@ -1023,7 +1096,7 @@ function PrimaryButton({
         <button
             type={type}
             disabled={disabled}
-            className="inline-flex items-center justify-center rounded-[18px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] disabled:opacity-60"
+            className="inline-flex items-center justify-center rounded-xl bg-[var(--dashboard-button)] px-4 py-2 text-xs font-semibold text-[var(--dashboard-button-foreground)] shadow-sm disabled:opacity-60"
         >
             {children}
         </button>
@@ -1041,7 +1114,7 @@ function SecondaryButton({
         <button
             type="button"
             onClick={onClick}
-            className="inline-flex items-center justify-center rounded-[18px] border border-[var(--dashboard-line)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-heading)]"
+            className="inline-flex items-center justify-center rounded-xl border border-[var(--dashboard-line)] px-4 py-2 text-xs font-semibold text-[var(--dashboard-heading)]"
         >
             {children}
         </button>
@@ -1064,15 +1137,15 @@ function FormInput({
     disabled?: boolean;
 }) {
     return (
-        <label className="grid gap-2 text-sm">
-            <span className="font-medium text-[var(--dashboard-heading)]">{label}</span>
+        <label className="grid gap-1.5 text-xs">
+            <span className="font-semibold text-[var(--dashboard-heading)]">{label}</span>
             <input
                 type={type}
                 value={value}
                 disabled={disabled}
                 placeholder={placeholder}
                 onChange={(event) => onChange(event.target.value)}
-                className="rounded-[16px] border border-[var(--dashboard-line)] bg-white px-4 py-3 text-sm disabled:bg-slate-100"
+                className="rounded-xl border border-[var(--dashboard-line)] bg-white px-3 py-2 text-sm disabled:bg-slate-100"
             />
         </label>
     );
@@ -1088,13 +1161,13 @@ function FormTextarea({
     onChange: (value: string) => void;
 }) {
     return (
-        <label className="grid gap-2 text-sm">
-            <span className="font-medium text-[var(--dashboard-heading)]">{label}</span>
+        <label className="grid gap-1.5 text-xs">
+            <span className="font-semibold text-[var(--dashboard-heading)]">{label}</span>
             <textarea
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
-                rows={4}
-                className="rounded-[16px] border border-[var(--dashboard-line)] bg-white px-4 py-3 text-sm"
+                rows={3}
+                className="rounded-xl border border-[var(--dashboard-line)] bg-white px-3 py-2 text-sm"
             />
         </label>
     );
