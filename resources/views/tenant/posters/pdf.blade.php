@@ -119,7 +119,12 @@
         }
 
         body {
-            background-color: {{ ($poster['template_key'] ?? null) === 'result-school-showcase' ? '#fdeaf4' : $theme['bgSolid'] }};
+            background-color: {{ match ($poster['template_key'] ?? null) {
+                'result-school-showcase' => '#fdeaf4',
+                'result-compact-banner' => '#fce7f3',
+                'event-school-notice-banner' => '#fffbeb',
+                default => $theme['bgSolid'],
+            } }};
             color: #ffffff;
             font-family: 'Lohit Devanagari', DejaVu Sans, sans-serif;
             margin: 0;
@@ -513,7 +518,186 @@
     </style>
 </head>
 <body>
-@if(($poster['template_key'] ?? null) === 'result-school-showcase')
+@if(($poster['template_key'] ?? null) === 'result-compact-banner')
+@php
+    $showcase = $details['showcase'] ?? [];
+    $campusPath = $pdfImagePath($showcase['campus_image_url'] ?? $poster['background_image_url'] ?? null);
+    $schoolLogoPath = $pdfImagePath($poster['school_logo_url'] ?? null);
+    $leftToppers = $showcase['left_toppers'] ?? [];
+    $rightToppers = $showcase['right_toppers'] ?? [];
+    $statBoxes = $showcase['stat_boxes'] ?? [];
+    $pillColors = ['#1e3a8a', '#991b1b', '#14532d', '#6b21a8'];
+@endphp
+<div style="background: linear-gradient(135deg, #fce7f3, #e0f2fe); border: 1mm solid #0f172a; color: #0f172a; padding: 4mm;">
+    <table style="width: 100%; border-collapse: collapse; background: #1e293b; border-bottom: 0.6mm solid #0f172a;">
+        <tr>
+            @if($schoolLogoPath)
+                <td style="width: 26mm; padding: 3mm; vertical-align: middle;">
+                    <img src="{{ $schoolLogoPath }}" alt="{{ $poster['school']['name'] }}" style="width: 22mm; height: 22mm; border-radius: 50%; border: 0.8mm solid #fcd34d; background: #fff;">
+                </td>
+            @endif
+            <td style="padding: 4mm; text-align: center; vertical-align: middle;">
+                <div style="color: #fde047; font-size: 26px; font-weight: 700;">{{ $localize($poster['title_en'], $poster['title_hi']) ?: $poster['school']['name'] }}</div>
+                @if(! empty($poster['subtitle_en']) || ! empty($poster['subtitle_hi']))
+                    <div style="color: #ffffff; font-size: 13px; margin-top: 2mm;">{{ $localize($poster['subtitle_en'], $poster['subtitle_hi']) }}</div>
+                @endif
+            </td>
+        </tr>
+    </table>
+    @if($campusPath)
+        <div style="margin-top: 2mm;">
+            <img src="{{ $campusPath }}" alt="Campus" style="width: 100%; height: 42mm; object-fit: cover;">
+        </div>
+    @endif
+
+    <table style="width: 100%; margin-top: 4mm;">
+        <tr>
+            <td style="width: 68%; vertical-align: top; padding-right: 4mm;">
+                <div style="background: #14532d; color: #ffffff; font-size: 15px; font-weight: 700; padding: 2.5mm 4mm; border-radius: 3mm; display: inline-block;">
+                    {{ $showcase['class_12_title'] ?? 'कक्षा:- 12 परीक्षा परिणाम' }}
+                </div>
+                @if(! empty($poster['body_en']) || ! empty($poster['body_hi']))
+                    <span style="background: #15803d; color: #ffffff; font-size: 14px; font-weight: 700; padding: 2.5mm 4mm; border-radius: 3mm; margin-left: 3mm;">
+                        {{ $localize($poster['body_en'], $poster['body_hi']) }}
+                    </span>
+                @endif
+
+                <table style="width: 100%; margin-top: 3mm;">
+                    <tr>
+                        @foreach($leftToppers as $topper)
+                            <td style="width: 25%; padding-right: 2mm; vertical-align: top; text-align: center;">
+                                <div style="border: 0.5mm solid #0f172a; background: #fef3c7; border-radius: 3mm;">
+                                    @if($tImg = $pdfImagePath($topper['image_url'] ?? null))
+                                        <img src="{{ $tImg }}" alt="{{ $topper['name'] ?? '' }}" style="width: 100%; height: 38mm; display: block;">
+                                    @endif
+                                    <div style="background: #1e293b; color: #fde047; font-size: 13px; font-weight: 700; padding: 1.5mm;">{{ $topper['score'] ?? '' }}</div>
+                                </div>
+                                <div style="color: #1e1b4b; font-size: 11px; font-weight: 700; margin-top: 1.5mm;">{{ $topper['name'] ?? '' }}</div>
+                                @if(! empty($topper['parent']))
+                                    <div style="color: #334155; font-size: 9px;">{{ $topper['parent'] }}</div>
+                                @endif
+                            </td>
+                        @endforeach
+                    </tr>
+                </table>
+
+                <div style="background: #14532d; color: #ffffff; font-size: 15px; font-weight: 700; padding: 2.5mm 4mm; border-radius: 3mm; margin-top: 4mm; display: inline-block;">
+                    {{ $showcase['class_10_title'] ?? 'कक्षा:- 10 परीक्षा परिणाम' }}
+                </div>
+
+                <table style="width: 100%; margin-top: 3mm;">
+                    <tr>
+                        @foreach($rightToppers as $topper)
+                            <td style="width: 33.33%; padding-right: 2mm; vertical-align: top; text-align: center;">
+                                <div style="border: 0.5mm solid #0f172a; background: #fef3c7; border-radius: 3mm;">
+                                    @if($tImg = $pdfImagePath($topper['image_url'] ?? null))
+                                        <img src="{{ $tImg }}" alt="{{ $topper['name'] ?? '' }}" style="width: 100%; height: 38mm; display: block;">
+                                    @endif
+                                    <div style="background: #1e293b; color: #fde047; font-size: 13px; font-weight: 700; padding: 1.5mm;">{{ $topper['score'] ?? '' }}</div>
+                                </div>
+                                <div style="color: #1e1b4b; font-size: 11px; font-weight: 700; margin-top: 1.5mm;">{{ $topper['name'] ?? '' }}</div>
+                                @if(! empty($topper['parent']))
+                                    <div style="color: #334155; font-size: 9px;">{{ $topper['parent'] }}</div>
+                                @endif
+                            </td>
+                        @endforeach
+                    </tr>
+                </table>
+            </td>
+
+            <td style="width: 32%; vertical-align: top;">
+                <div style="background: linear-gradient(180deg, #db2777, #6d28d9); border: 0.8mm dashed #ffffff; border-radius: 6mm; color: #ffffff; padding: 5mm; text-align: center;">
+                    <div style="font-size: 24px; font-weight: 700;">{{ $showcase['admission_title'] ?? 'प्रवेश प्रारंभ' }}</div>
+                    <div style="color: #fde047; font-size: 12px; font-weight: 700; margin-top: 2mm;">{{ $showcase['admission_session'] ?? '1 अप्रैल 2026 से कक्षा 1 से 12 सत्र 2026-27' }}</div>
+                </div>
+
+                @if(! empty($statBoxes))
+                    <table style="width: 100%; margin-top: 4mm;">
+                        <tr>
+                            @foreach($statBoxes as $box)
+                                <td style="width: 50%; padding: 0 1mm; vertical-align: top;">
+                                    <div style="background: #db2777; color: #ffffff; font-size: 11px; font-weight: 700; padding: 2mm; border-radius: 3mm; text-align: center; margin-bottom: 2mm;">{{ $box['title'] ?? '' }}</div>
+                                    @foreach($box['lines'] ?? [] as $lineIdx => $line)
+                                        <div style="background: {{ $pillColors[$lineIdx % count($pillColors)] }}; color: #ffffff; font-size: 11px; font-weight: 700; padding: 2mm; border-radius: 2mm; text-align: center; margin-bottom: 1.5mm;">{{ $line }}</div>
+                                    @endforeach
+                                </td>
+                            @endforeach
+                        </tr>
+                    </table>
+                @endif
+            </td>
+        </tr>
+    </table>
+
+    <div style="background: linear-gradient(90deg, #a21caf, #7e22ce); color: #ffffff; font-size: 16px; font-weight: 700; padding: 3.5mm; text-align: center; margin-top: 4mm;">
+        {{ $showcase['footer_text'] ?? ('निवेदक:- प्राचार्य, SDMC/SMC सदस्य एवं विद्यालय परिवार '.$poster['school']['name']) }}
+    </div>
+</div>
+@elseif(($poster['template_key'] ?? null) === 'event-school-notice-banner')
+@php
+    $schoolLogoPath = $pdfImagePath($poster['school_logo_url'] ?? null);
+    $noteItems = ($languageMode === 'hindi' ? ($details['bullet_points_hi'] ?? []) : ($details['bullet_points_en'] ?? [])) ?: ($details['bullet_points_hi'] ?? $details['bullet_points_en'] ?? []);
+    $noteText = collect($noteItems)->filter()->join(' • ');
+    $audience = $localize($details['audience_en'] ?? null, $details['audience_hi'] ?? null);
+    $venue = $localize($details['venue_en'] ?? null, $details['venue_hi'] ?? null);
+@endphp
+<div style="background: linear-gradient(180deg, #e0f2fe, #fffbeb, #fef9c3); border: 1.2mm solid #0f2c7b; color: #0f172a; padding: 8mm;">
+    <div style="text-align: center;">
+        <div style="background: #0f2c7b; color: #ffffff; font-size: 24px; font-weight: 700; padding: 3.5mm 8mm; border-radius: 8mm; display: inline-block;">
+            {{ $localize($poster['title_en'], $poster['title_hi']) ?: $poster['school']['name'] }}
+        </div>
+        @if(! empty($poster['subtitle_en']) || ! empty($poster['subtitle_hi']))
+            <div style="margin-top: 4mm;">
+                <span style="background: #b91c1c; color: #ffffff; font-size: 20px; font-weight: 700; padding: 2.5mm 8mm; border-radius: 3mm; display: inline-block;">
+                    {{ $localize($poster['subtitle_en'], $poster['subtitle_hi']) }}
+                </span>
+            </div>
+        @endif
+        @if($audience !== '')
+            <div style="margin-top: 3mm;">
+                <span style="background: #fde047; color: #0f2c7b; font-size: 18px; font-weight: 700; padding: 2mm 8mm; border-radius: 6mm; display: inline-block;">
+                    {{ $audience }}
+                </span>
+            </div>
+        @endif
+    </div>
+
+    <div style="background: #ffffff; border: 0.8mm solid #ec4899; border-radius: 6mm; margin-top: 6mm; padding: 7mm; text-align: center;">
+        @if(! empty($details['schedule_date']))
+            <div style="color: #dc2626; font-size: 19px; font-weight: 700; margin-bottom: 3mm;">दिनांक: {{ $details['schedule_date'] }}</div>
+        @endif
+        @if(! empty($poster['body_en']) || ! empty($poster['body_hi']))
+            <div style="color: #0f172a; font-size: 17px; font-weight: 700; line-height: 1.55;">{!! nl2br(e($localize($poster['body_en'], $poster['body_hi']))) !!}</div>
+        @endif
+        @if(! empty($details['schedule_time']))
+            <div style="margin-top: 4mm;">
+                <span style="background: #b91c1c; color: #ffffff; font-size: 18px; font-weight: 700; padding: 2mm 6mm; border-radius: 3mm; display: inline-block;">
+                    {{ $details['schedule_time'] }}
+                </span>
+            </div>
+        @endif
+    </div>
+
+    <table style="width: 100%; margin-top: 6mm;">
+        <tr>
+            <td style="width: 62%; vertical-align: middle; padding-right: 4mm;">
+                <div style="background: #fef08a; border: 0.6mm solid #f59e0b; border-radius: 4mm; padding: 3.5mm;">
+                    <span style="background: #dc2626; color: #ffffff; font-size: 15px; font-weight: 700; padding: 1.5mm 3.5mm; border-radius: 2mm;">नोट:-</span>
+                    <span style="color: #0f172a; font-size: 14px; font-weight: 700; margin-left: 2mm;">{{ $noteText ?: 'कृपया निर्धारित समय पर उपस्थिति सुनिश्चित करें।' }}</span>
+                </div>
+            </td>
+            <td style="width: 38%; text-align: center; vertical-align: middle;">
+                <div style="color: #b91c1c; font-size: 15px; font-weight: 700;">— आज्ञा से —</div>
+                <div style="background: #0f2c7b; color: #ffffff; font-size: 17px; font-weight: 700; padding: 2.5mm 6mm; border-radius: 6mm; margin-top: 1.5mm; display: inline-block;">
+                    {{ $venue !== '' ? $venue : 'प्राचार्य महोदय' }}
+                </div>
+            </td>
+        </tr>
+    </table>
+
+    <div style="background: linear-gradient(90deg, #ec4899, #f59e0b, #ec4899); height: 4mm; margin-top: 6mm;"></div>
+</div>
+@elseif(($poster['template_key'] ?? null) === 'result-school-showcase')
 @php
     $showcase = $details['showcase'] ?? [];
     $campusPath = $pdfImagePath($showcase['campus_image_url'] ?? $poster['background_image_url'] ?? null);

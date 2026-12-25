@@ -50,6 +50,14 @@ class PosterTemplateCatalog
                 'accent' => 'from-fuchsia-600 via-pink-500 to-amber-400',
                 'fields' => ['school_showcase'],
             ],
+            'result-compact-banner' => [
+                'key' => 'result-compact-banner',
+                'category' => 'result',
+                'name' => 'Compact Result & Admission Banner',
+                'description' => 'Landscape/compact result banner with campus header, Class 12 & 10 topper cards, admission hexagon, and result stat pills.',
+                'accent' => 'from-pink-500 via-purple-600 to-emerald-600',
+                'fields' => ['school_showcase'],
+            ],
             'achievement-student-spotlight' => [
                 'key' => 'achievement-student-spotlight',
                 'category' => 'achievement',
@@ -145,6 +153,14 @@ class PosterTemplateCatalog
                 'description' => 'Simple school closure or public holiday notice poster.',
                 'accent' => 'from-slate-500 to-blue-700',
                 'fields' => ['schedule', 'bullet_points'],
+            ],
+            'event-school-notice-banner' => [
+                'key' => 'event-school-notice-banner',
+                'category' => 'event',
+                'name' => 'School Notice / Reopen Banner',
+                'description' => 'Vibrant parent notice banner with navy school header, red greeting ribbon, yellow note box, and principal signature pill.',
+                'accent' => 'from-blue-800 via-red-600 to-amber-400',
+                'fields' => ['schedule', 'audience', 'bullet_points'],
             ],
             'meeting-notice' => [
                 'key' => 'meeting-notice',

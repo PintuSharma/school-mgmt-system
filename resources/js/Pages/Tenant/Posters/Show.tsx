@@ -85,6 +85,8 @@ export default function PostersShow({
     const theme = posterTheme(poster.settings?.theme_style);
     const frameClass = posterFrame(poster.settings?.frame_style);
     const isShowcasePoster = poster.template_key === 'result-school-showcase';
+    const isCompactResultBanner = poster.template_key === 'result-compact-banner';
+    const isNoticeBanner = poster.template_key === 'event-school-notice-banner';
 
     return (
         <div className="space-y-6">
@@ -147,6 +149,10 @@ export default function PostersShow({
             <div className="overflow-hidden rounded-[32px] border border-[var(--dashboard-line)] bg-white shadow-[var(--dashboard-shadow)]">
                 {isShowcasePoster ? (
                     <SchoolShowcasePreview poster={poster} />
+                ) : isCompactResultBanner ? (
+                    <CompactResultBannerPreview poster={poster} />
+                ) : isNoticeBanner ? (
+                    <SchoolNoticeBannerPreview poster={poster} />
                 ) : (
                     <GenericPosterPreview
                         poster={poster}
@@ -675,6 +681,338 @@ function MetaCard({ title, lines }: { title: string; lines: string[] }) {
                     </div>
                 ))}
             </div>
+        </div>
+    );
+}
+
+function CompactResultBannerPreview({ poster }: { poster: any }) {
+    const showcase = poster.details?.showcase ?? {};
+    const leftToppers = showcase.left_toppers ?? [];
+    const rightToppers = showcase.right_toppers ?? [];
+    const statBoxes = showcase.stat_boxes ?? [];
+    const campusImage =
+        showcase.campus_image_url || poster.background_image_url;
+    const title = localizedValue(
+        poster.language_mode,
+        poster.title_en,
+        poster.title_hi,
+    );
+
+    const pillColors = [
+        'bg-[#1e3a8a]',
+        'bg-[#991b1b]',
+        'bg-[#14532d]',
+        'bg-[#6b21a8]',
+    ];
+
+    return (
+        <div className="border-4 border-slate-900 bg-gradient-to-br from-[#fce7f3] via-[#f3e8ff] to-[#e0f2fe] text-slate-900">
+            <div className="relative h-44 overflow-hidden border-b-2 border-slate-800 bg-slate-200">
+                {campusImage ? (
+                    <img
+                        src={campusImage}
+                        alt={title}
+                        className="h-full w-full object-cover"
+                    />
+                ) : (
+                    <div className="h-full w-full bg-gradient-to-r from-sky-200 via-pink-100 to-amber-100" />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-b from-slate-950/55 via-slate-950/20 to-transparent" />
+                <div className="absolute inset-x-0 top-0 flex items-center gap-4 px-6 py-4">
+                    {poster.school_logo_url ? (
+                        <div className="h-24 w-24 shrink-0 overflow-hidden rounded-full border-4 border-amber-300 bg-white p-1 shadow-lg">
+                            <img
+                                src={poster.school_logo_url}
+                                alt={poster.school.name}
+                                className="h-full w-full rounded-full object-contain"
+                            />
+                        </div>
+                    ) : null}
+                    <div className="flex-1 text-center">
+                        <div className="text-2xl font-black tracking-tight text-amber-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] md:text-4xl">
+                            {title || poster.school.name}
+                        </div>
+                        {poster.subtitle_en || poster.subtitle_hi ? (
+                            <div className="mt-1 text-sm font-bold text-white drop-shadow">
+                                {localizedValue(
+                                    poster.language_mode,
+                                    poster.subtitle_en,
+                                    poster.subtitle_hi,
+                                )}
+                            </div>
+                        ) : null}
+                    </div>
+                </div>
+            </div>
+
+            <div className="grid gap-4 p-5 lg:grid-cols-[1fr_290px]">
+                <div className="space-y-4">
+                    <div className="flex flex-wrap items-center gap-3">
+                        <div className="rounded-xl bg-gradient-to-r from-[#14532d] to-[#15803d] px-5 py-2 text-lg font-black text-white shadow">
+                            {showcase.class_12_title ||
+                                'कक्षा:- 12 परीक्षा परिणाम'}
+                        </div>
+                        {poster.body_en || poster.body_hi ? (
+                            <div className="rounded-xl bg-gradient-to-r from-[#15803d] to-[#166534] px-4 py-2 text-base font-black text-white shadow">
+                                {localizedValue(
+                                    poster.language_mode,
+                                    poster.body_en,
+                                    poster.body_hi,
+                                )}
+                            </div>
+                        ) : null}
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-4">
+                        {leftToppers.map((topper: any, index: number) => (
+                            <div key={`compact-left-${index}`}>
+                                <div className="relative overflow-hidden rounded-xl border-2 border-slate-900 bg-[#fef3c7] shadow-sm">
+                                    {topper.image_url ? (
+                                        <img
+                                            src={topper.image_url}
+                                            alt={topper.name}
+                                            className="h-44 w-full object-cover"
+                                        />
+                                    ) : (
+                                        <div className="flex h-44 w-full items-center justify-center bg-[#fef3c7] text-xs font-semibold text-amber-800">
+                                            Student Photo
+                                        </div>
+                                    )}
+                                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent py-1.5 text-center text-lg font-black text-amber-300">
+                                        {topper.score}
+                                    </div>
+                                </div>
+                                <div className="mt-1.5 text-center">
+                                    <div className="text-xs font-black text-[#1e1b4b]">
+                                        {topper.name || 'Student Name'}
+                                    </div>
+                                    {topper.parent ? (
+                                        <div className="text-[11px] font-semibold text-slate-700">
+                                            {topper.parent}
+                                        </div>
+                                    ) : null}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="inline-block rounded-xl bg-gradient-to-r from-[#14532d] to-[#15803d] px-5 py-2 text-lg font-black text-white shadow">
+                        {showcase.class_10_title || 'कक्षा:- 10 परीक्षा परिणाम'}
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-3">
+                        {rightToppers.map((topper: any, index: number) => (
+                            <div key={`compact-right-${index}`}>
+                                <div className="relative overflow-hidden rounded-xl border-2 border-slate-900 bg-[#fef3c7] shadow-sm">
+                                    {topper.image_url ? (
+                                        <img
+                                            src={topper.image_url}
+                                            alt={topper.name}
+                                            className="h-44 w-full object-cover"
+                                        />
+                                    ) : (
+                                        <div className="flex h-44 w-full items-center justify-center bg-[#fef3c7] text-xs font-semibold text-amber-800">
+                                            Student Photo
+                                        </div>
+                                    )}
+                                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent py-1.5 text-center text-lg font-black text-amber-300">
+                                        {topper.score}
+                                    </div>
+                                </div>
+                                <div className="mt-1.5 text-center">
+                                    <div className="text-xs font-black text-[#1e1b4b]">
+                                        {topper.name || 'Student Name'}
+                                    </div>
+                                    {topper.parent ? (
+                                        <div className="text-[11px] font-semibold text-slate-700">
+                                            {topper.parent}
+                                        </div>
+                                    ) : null}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+                <div className="flex flex-col justify-between gap-4">
+                    <div className="rounded-[28px] border-4 border-dashed border-white bg-gradient-to-b from-[#db2777] via-[#9333ea] to-[#3b0764] px-5 py-6 text-center text-white shadow-xl">
+                        <div className="text-3xl font-black leading-tight">
+                            {showcase.admission_title || 'प्रवेश प्रारंभ'}
+                        </div>
+                        <div className="mt-2 text-sm font-bold text-amber-200">
+                            {showcase.admission_session ||
+                                '1 अप्रैल 2026 से कक्षा 1 से 12 सत्र 2026-27'}
+                        </div>
+                    </div>
+
+                    {(showcase.feature_points ?? []).filter(Boolean).length >
+                    0 ? (
+                        <div className="rounded-2xl border-2 border-slate-700 bg-white/90 p-3 text-center shadow-sm">
+                            <div className="text-xs font-black text-slate-800">
+                                उपलब्ध सुविधाएँ
+                            </div>
+                            <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+                                {(showcase.feature_points ?? [])
+                                    .filter(Boolean)
+                                    .map((point: string, idx: number) => (
+                                        <span
+                                            key={`feat-${idx}`}
+                                            className="rounded-full bg-purple-100 px-2.5 py-0.5 text-[11px] font-bold text-purple-900"
+                                        >
+                                            {point}
+                                        </span>
+                                    ))}
+                            </div>
+                        </div>
+                    ) : null}
+
+                    <div className="grid grid-cols-2 gap-2">
+                        {statBoxes.map((box: any, boxIdx: number) => (
+                            <div key={`stat-box-${boxIdx}`} className="space-y-1.5">
+                                <div className="rounded-xl bg-gradient-to-r from-[#db2777] to-[#7e22ce] px-2 py-1.5 text-center text-xs font-black text-white shadow">
+                                    {box.title}
+                                </div>
+                                {(box.lines ?? [])
+                                    .filter(Boolean)
+                                    .map((line: string, lineIdx: number) => (
+                                        <div
+                                            key={`stat-line-${boxIdx}-${lineIdx}`}
+                                            className={`rounded-lg px-2 py-1.5 text-center text-xs font-black text-white shadow ${
+                                                pillColors[
+                                                    lineIdx % pillColors.length
+                                                ]
+                                            }`}
+                                        >
+                                            {line}
+                                        </div>
+                                    ))}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </div>
+
+            <div className="bg-gradient-to-r from-[#a21caf] via-[#9333ea] to-[#7e22ce] px-6 py-3 text-center text-lg font-black text-white">
+                {showcase.footer_text ||
+                    `निवेदक:- प्राचार्य, SDMC/SMC सदस्य एवं विद्यालय परिवार ${poster.school.name}`}
+            </div>
+        </div>
+    );
+}
+
+function SchoolNoticeBannerPreview({ poster }: { poster: any }) {
+    const details = poster.details ?? {};
+    const title = localizedValue(
+        poster.language_mode,
+        poster.title_en,
+        poster.title_hi,
+    );
+    const subtitle = localizedValue(
+        poster.language_mode,
+        poster.subtitle_en,
+        poster.subtitle_hi,
+    );
+    const audience = localizedValue(
+        poster.language_mode,
+        details.audience_en,
+        details.audience_hi,
+    );
+    const body = localizedValue(
+        poster.language_mode,
+        poster.body_en,
+        poster.body_hi,
+    );
+    const venue = localizedValue(
+        poster.language_mode,
+        details.venue_en,
+        details.venue_hi,
+    );
+    const noteItems =
+        (poster.language_mode === 'hindi'
+            ? details.bullet_points_hi
+            : details.bullet_points_en) ??
+        details.bullet_points_hi ??
+        details.bullet_points_en ??
+        [];
+    const noteText = noteItems.filter(Boolean).join(' • ');
+
+    return (
+        <div className="relative overflow-hidden border-4 border-[#0f2c7b] bg-gradient-to-b from-[#e0f2fe] via-[#fffbeb] to-[#fef9c3] text-slate-900">
+            <div className="px-6 pt-5 pb-4 text-center">
+                <div className="mx-auto inline-flex items-center gap-3 rounded-full bg-[#0f2c7b] px-8 py-3 text-2xl font-black text-white shadow-lg md:text-3xl">
+                    {poster.school_logo_url ? (
+                        <img
+                            src={poster.school_logo_url}
+                            alt={poster.school.name}
+                            className="h-9 w-9 rounded-full bg-white object-contain p-0.5"
+                        />
+                    ) : null}
+                    <span>{title || poster.school.name}</span>
+                </div>
+
+                {subtitle ? (
+                    <div className="mt-4">
+                        <span className="inline-block rounded-xl bg-gradient-to-r from-[#b91c1c] via-[#dc2626] to-[#b91c1c] px-8 py-2 text-2xl font-black text-white shadow-md">
+                            {subtitle}
+                        </span>
+                    </div>
+                ) : null}
+
+                {audience ? (
+                    <div className="mt-3">
+                        <span className="inline-block rounded-full bg-[#fde047] px-8 py-1.5 text-xl font-black text-[#0f2c7b] shadow-sm">
+                            {audience}
+                        </span>
+                    </div>
+                ) : null}
+            </div>
+
+            <div className="px-6 pb-5">
+                <div className="rounded-[28px] border-[3px] border-[#ec4899] bg-white/95 px-6 py-6 text-center shadow-md">
+                    {details.schedule_date ? (
+                        <div className="mb-3 text-xl font-black text-[#dc2626] md:text-2xl">
+                            दिनांक: {details.schedule_date}
+                        </div>
+                    ) : null}
+
+                    {body ? (
+                        <div className="whitespace-pre-line text-lg font-bold leading-relaxed text-[#0f172a] md:text-xl">
+                            {body}
+                        </div>
+                    ) : null}
+
+                    {details.schedule_time ? (
+                        <div className="mt-4">
+                            <span className="inline-block rounded-xl bg-[#b91c1c] px-6 py-1.5 text-xl font-black text-white shadow">
+                                {details.schedule_time}
+                            </span>
+                        </div>
+                    ) : null}
+                </div>
+
+                <div className="mt-5 grid items-center gap-4 md:grid-cols-[1.4fr_0.9fr]">
+                    <div className="flex items-center gap-3 rounded-2xl border-2 border-[#f59e0b] bg-[#fef08a] px-4 py-3 shadow-sm">
+                        <span className="shrink-0 rounded-xl bg-[#dc2626] px-4 py-1.5 text-lg font-black text-white">
+                            नोट:-
+                        </span>
+                        <div className="text-base font-extrabold text-slate-900">
+                            {noteText ||
+                                'कृपया निर्धारित समय पर उपस्थिति सुनिश्चित करें।'}
+                        </div>
+                    </div>
+
+                    <div className="text-center">
+                        <div className="text-lg font-black text-[#b91c1c]">
+                            — आज्ञा से —
+                        </div>
+                        <div className="mt-1 inline-block rounded-full bg-[#0f2c7b] px-7 py-2 text-xl font-black text-white shadow-md">
+                            {venue || 'प्राचार्य महोदय'}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div className="h-5 bg-gradient-to-r from-[#ec4899] via-[#f59e0b] to-[#ec4899]" />
         </div>
     );
 }
