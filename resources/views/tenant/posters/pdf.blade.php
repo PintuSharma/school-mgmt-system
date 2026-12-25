@@ -944,165 +944,184 @@
     $hasSchedule = ! empty($details['schedule_date']) || ! empty($details['schedule_time']) || ! empty($details['venue_en']) || ! empty($details['venue_hi']) || ! empty($details['audience_en']) || ! empty($details['audience_hi']);
 @endphp
 <div style="background: {{ $theme['bgGradient'] }}; padding: 5mm; color: #0f172a;">
-    <div style="border: 1.5mm solid {{ $theme['outerBorder'] }}; border-radius: 5mm; background: #ffffff; padding: 2mm;">
-        <div style="border: 0.8mm solid {{ $theme['innerBorder'] }}; border-radius: 3.5mm; padding: 5mm; background: {{ $theme['bgGradient'] }};">
-            <!-- Hero Header Banner -->
-            <div style="background: {{ $theme['headerBg'] }}; border-radius: 4mm; padding: 5mm 6mm; color: #ffffff;">
-                <table style="width: 100%; border-collapse: collapse;">
-                    <tr>
-                        @if($schoolLogoPath)
-                            <td style="width: 24mm; vertical-align: middle; padding-right: 4mm;">
-                                <div style="width: 21mm; height: 21mm; border-radius: 50%; border: 0.9mm solid #fde047; background: #ffffff; padding: 1mm; text-align: center;">
-                                    <img src="{{ $schoolLogoPath }}" alt="{{ $poster['school']['name'] }}" style="width: 19mm; height: 19mm;">
-                                </div>
-                            </td>
-                        @endif
-                        <td style="vertical-align: middle;">
-                            <div style="color: #fde047; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;">
-                                {{ $poster['school']['name'] }}
-                            </div>
-                            <div style="color: #ffffff; font-size: 24px; font-weight: 700; line-height: 1.2; margin-top: 1.5mm;">
-                                {{ $localize($poster['title_en'], $poster['title_hi']) }}
-                            </div>
-                            @if(! empty($poster['subtitle_en']) || ! empty($poster['subtitle_hi']))
-                                <div style="color: #e2e8f0; font-size: 13px; font-weight: 700; margin-top: 1.5mm;">
-                                    {{ $localize($poster['subtitle_en'], $poster['subtitle_hi']) }}
-                                </div>
-                            @endif
-                        </td>
-                    </tr>
-                </table>
-            </div>
-
-            <!-- Body Message Ribbon -->
-            @if(! empty($poster['body_en']) || ! empty($poster['body_hi']))
-                <div style="background: #ffffff; border: 0.6mm solid {{ $theme['cardBorder'] }}; border-radius: 3.5mm; color: {{ $theme['accentText'] }}; font-size: 13px; font-weight: 700; line-height: 1.55; margin-top: 4mm; padding: 3.5mm 5mm; text-align: center;">
-                    {{ $localize($poster['body_en'], $poster['body_hi']) }}
-                </div>
-            @endif
-
-            <!-- Winners Grid -->
-            @if($validWinners->isNotEmpty())
-                <div style="margin-top: 4mm;">
-                    <span style="background: {{ $theme['ribbonPrimary'] }}; color: #ffffff; font-size: 13px; font-weight: 700; padding: 1.5mm 5mm; border-radius: 4mm; display: inline-block;">
-                        {{ $poster['template']['name'] ?? 'Toppers' }}
-                    </span>
-                </div>
-                <table style="width: 100%; border-collapse: separate; border-spacing: 3mm 0; margin-top: 2.5mm;">
-                    <tr>
-                        @foreach($validWinners as $winner)
-                            <td style="width: {{ round(100 / max(1, $validWinners->count()), 2) }}%; vertical-align: top; border: 0.6mm solid {{ $theme['cardBorder'] }}; border-radius: 3.5mm; background: #1e293b; text-align: center; padding: 0;">
-                                @if($winnerImagePath = $pdfImagePath($winner['image_url'] ?? null))
-                                    <img src="{{ $winnerImagePath }}" alt="{{ $winner['name_en'] ?? 'Winner' }}" style="width: 100%; height: 42mm; display: block;">
+    <div style="border: 1.8mm solid {{ $theme['outerBorder'] }}; border-radius: 6mm; background: #ffffff; padding: 2.5mm;">
+        <table style="width: 100%; height: 398mm; border: 0.9mm solid {{ $theme['innerBorder'] }}; border-radius: 4mm; background: {{ $theme['bgGradient'] }}; border-collapse: separate; border-spacing: 0;">
+            <tr>
+                <td style="vertical-align: top; padding: 7mm 7mm 4mm 7mm;">
+                    <!-- Hero Header Banner -->
+                    <div style="background: {{ $theme['headerBg'] }}; border-radius: 5mm; padding: 7mm 8mm; color: #ffffff;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                                @if($schoolLogoPath)
+                                    <td style="width: 36mm; vertical-align: middle; padding-right: 6mm;">
+                                        <div style="width: 32mm; height: 32mm; border-radius: 50%; border: 1.2mm solid #fde047; background: #ffffff; padding: 1.5mm; text-align: center;">
+                                            <img src="{{ $schoolLogoPath }}" alt="{{ $poster['school']['name'] }}" style="width: 28mm; height: 28mm;">
+                                        </div>
+                                    </td>
                                 @endif
-                                <div style="padding: 3mm; color: #ffffff;">
-                                    <div style="color: #fde047; font-size: 10px; font-weight: 700; text-transform: uppercase;">{{ $winner['position'] ?? 'Rank' }}</div>
-                                    <div style="color: #ffffff; font-size: 14px; font-weight: 700; margin-top: 1mm;">{{ $localize($winner['name_en'] ?? null, $winner['name_hi'] ?? null) }}</div>
-                                    @if(! empty($winner['father_name_en']) || ! empty($winner['father_name_hi']))
-                                        <div style="color: #cbd5e1; font-size: 10px; margin-top: 0.5mm;">{{ $localize($winner['father_name_en'] ?? null, $winner['father_name_hi'] ?? null) }}</div>
-                                    @endif
-                                    @if(($winner['percentage'] ?? '') !== '' || ! empty($winner['marks']))
-                                        <div style="background: #facc15; color: #0f172a; font-size: 11px; font-weight: 700; padding: 1mm 3mm; border-radius: 3mm; margin-top: 2mm; display: inline-block;">
-                                            {{ ($winner['percentage'] ?? '') !== '' ? $winner['percentage'].'%' : '' }}{{ ! empty($winner['marks']) ? ' • '.$winner['marks'] : '' }}
+                                <td style="vertical-align: middle;">
+                                    <div style="color: #fde047; font-size: 14px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;">
+                                        {{ $poster['school']['name'] }}
+                                    </div>
+                                    <div style="color: #ffffff; font-size: 36px; font-weight: 700; line-height: 1.2; margin-top: 2mm;">
+                                        {{ $localize($poster['title_en'], $poster['title_hi']) }}
+                                    </div>
+                                    @if(! empty($poster['subtitle_en']) || ! empty($poster['subtitle_hi']))
+                                        <div style="color: #e2e8f0; font-size: 18px; font-weight: 700; margin-top: 2.5mm;">
+                                            {{ $localize($poster['subtitle_en'], $poster['subtitle_hi']) }}
                                         </div>
                                     @endif
-                                </div>
-                            </td>
-                        @endforeach
-                    </tr>
-                </table>
-            @endif
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
 
-            <!-- Hero Student Spotlight -->
-            @if(! empty($details['hero_student']['name_en']) || ! empty($details['hero_student']['name_hi']))
-                <div style="background: #ffffff; border: 0.6mm solid {{ $theme['cardBorder'] }}; border-radius: 4mm; margin-top: 4mm; padding: 4mm;">
+                    <!-- Body Message Ribbon -->
+                    @if(! empty($poster['body_en']) || ! empty($poster['body_hi']))
+                        <div style="background: #ffffff; border: 0.7mm solid {{ $theme['cardBorder'] }}; border-radius: 4mm; color: {{ $theme['accentText'] }}; font-size: 18px; font-weight: 700; line-height: 1.6; margin-top: 6mm; padding: 5mm 7mm; text-align: center;">
+                            {{ $localize($poster['body_en'], $poster['body_hi']) }}
+                        </div>
+                    @endif
+
+                    <!-- Winners Grid -->
+                    @if($validWinners->isNotEmpty())
+                        <div style="margin-top: 6mm;">
+                            <span style="background: {{ $theme['ribbonPrimary'] }}; color: #ffffff; font-size: 16px; font-weight: 700; padding: 2mm 6mm; border-radius: 4mm; display: inline-block;">
+                                {{ $poster['template']['name'] ?? 'Toppers' }}
+                            </span>
+                        </div>
+                        <table style="width: 100%; border-collapse: separate; border-spacing: 4mm 0; margin-top: 3.5mm;">
+                            <tr>
+                                @foreach($validWinners as $winner)
+                                    <td style="width: {{ round(100 / max(1, $validWinners->count()), 2) }}%; vertical-align: top; border: 0.7mm solid {{ $theme['cardBorder'] }}; border-radius: 4mm; background: #1e293b; text-align: center; padding: 0;">
+                                        @if($winnerImagePath = $pdfImagePath($winner['image_url'] ?? null))
+                                            <img src="{{ $winnerImagePath }}" alt="{{ $winner['name_en'] ?? 'Winner' }}" style="width: 100%; height: 58mm; display: block;">
+                                        @endif
+                                        <div style="padding: 4mm; color: #ffffff;">
+                                            <div style="color: #fde047; font-size: 13px; font-weight: 700; text-transform: uppercase;">{{ $winner['position'] ?? 'Rank' }}</div>
+                                            <div style="color: #ffffff; font-size: 19px; font-weight: 700; margin-top: 1.5mm;">{{ $localize($winner['name_en'] ?? null, $winner['name_hi'] ?? null) }}</div>
+                                            @if(! empty($winner['father_name_en']) || ! empty($winner['father_name_hi']))
+                                                <div style="color: #cbd5e1; font-size: 13px; margin-top: 1mm;">{{ $localize($winner['father_name_en'] ?? null, $winner['father_name_hi'] ?? null) }}</div>
+                                            @endif
+                                            @if(($winner['percentage'] ?? '') !== '' || ! empty($winner['marks']))
+                                                <div style="background: #facc15; color: #0f172a; font-size: 15px; font-weight: 700; padding: 1.5mm 4mm; border-radius: 3mm; margin-top: 2.5mm; display: inline-block;">
+                                                    {{ ($winner['percentage'] ?? '') !== '' ? $winner['percentage'].'%' : '' }}{{ ! empty($winner['marks']) ? ' • '.$winner['marks'] : '' }}
+                                                </div>
+                                            @endif
+                                        </div>
+                                    </td>
+                                @endforeach
+                            </tr>
+                        </table>
+                    @endif
+
+                    <!-- Hero Student Spotlight -->
+                    @if(! empty($details['hero_student']['name_en']) || ! empty($details['hero_student']['name_hi']))
+                        <div style="background: #ffffff; border: 0.7mm solid {{ $theme['cardBorder'] }}; border-radius: 5mm; margin-top: 6mm; padding: 5mm;">
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <tr>
+                                    @if($heroImagePath = $pdfImagePath($details['hero_student']['image_url'] ?? null))
+                                        <td style="width: 56mm; vertical-align: top; padding-right: 6mm;">
+                                            <img src="{{ $heroImagePath }}" alt="{{ $details['hero_student']['name_en'] ?? 'Student' }}" style="width: 54mm; height: 64mm; border-radius: 4mm; display: block;">
+                                        </td>
+                                    @endif
+                                    <td style="vertical-align: top;">
+                                        <span style="background: {{ $theme['ribbonSecondary'] }}; color: #ffffff; font-size: 13px; font-weight: 700; padding: 1.5mm 4.5mm; border-radius: 3mm; display: inline-block;">
+                                            {{ $poster['template']['name'] ?? 'Featured' }}
+                                        </span>
+                                        <div style="color: {{ $theme['accentText'] }}; font-size: 28px; font-weight: 700; margin-top: 2.5mm;">
+                                            {{ $localize($details['hero_student']['name_en'] ?? null, $details['hero_student']['name_hi'] ?? null) }}
+                                        </div>
+                                        @if(! empty($details['hero_student']['class_name_en']) || ! empty($details['hero_student']['class_name_hi']))
+                                            <div style="color: #475569; font-size: 16px; font-weight: 700; margin-top: 1.5mm;">
+                                                {{ $localize($details['hero_student']['class_name_en'] ?? null, $details['hero_student']['class_name_hi'] ?? null) }}
+                                            </div>
+                                        @endif
+                                        @if(! empty($details['hero_student']['percentage']) || ! empty($details['hero_student']['marks']))
+                                            <div style="margin-top: 3.5mm;">
+                                                @if(! empty($details['hero_student']['percentage']))
+                                                    <span style="background: #facc15; color: #0f172a; font-size: 15px; font-weight: 700; padding: 1.5mm 4mm; border-radius: 3mm; display: inline-block; margin-right: 2.5mm;">{{ $details['hero_student']['percentage'] }}%</span>
+                                                @endif
+                                                @if(! empty($details['hero_student']['marks']))
+                                                    <span style="background: #0f172a; color: #ffffff; font-size: 15px; font-weight: 700; padding: 1.5mm 4mm; border-radius: 3mm; display: inline-block;">{{ $details['hero_student']['marks'] }}</span>
+                                                @endif
+                                            </div>
+                                        @endif
+                                        @if(! empty($details['hero_student']['highlight_en']) || ! empty($details['hero_student']['highlight_hi']))
+                                            <div style="color: #334155; font-size: 15px; margin-top: 3.5mm;">
+                                                {{ $localize($details['hero_student']['highlight_en'] ?? null, $details['hero_student']['highlight_hi'] ?? null) }}
+                                            </div>
+                                        @endif
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    @endif
+
+                    <!-- Schedule Ribbon -->
+                    @if($hasSchedule)
+                        <div style="background: #fef3c7; border: 0.7mm solid #f59e0b; border-radius: 4mm; margin-top: 6mm; padding: 4.5mm 5mm; text-align: center;">
+                            @if(! empty($details['schedule_date']))
+                                <span style="background: #b91c1c; color: #ffffff; font-size: 15px; font-weight: 700; padding: 1.5mm 4mm; border-radius: 3mm; display: inline-block; margin: 0 2mm;">दिनांक: {{ $details['schedule_date'] }}</span>
+                            @endif
+                            @if(! empty($details['schedule_time']))
+                                <span style="background: #0f172a; color: #ffffff; font-size: 15px; font-weight: 700; padding: 1.5mm 4mm; border-radius: 3mm; display: inline-block; margin: 0 2mm;">समय: {{ $details['schedule_time'] }}</span>
+                            @endif
+                            @if(! empty($details['venue_en']) || ! empty($details['venue_hi']))
+                                <span style="color: #0f172a; font-size: 15px; font-weight: 700; margin: 0 2.5mm;">{{ $localize($details['venue_en'] ?? null, $details['venue_hi'] ?? null) }}</span>
+                            @endif
+                            @if(! empty($details['audience_en']) || ! empty($details['audience_hi']))
+                                <span style="color: #0f172a; font-size: 15px; font-weight: 700; margin: 0 2.5mm;">{{ $localize($details['audience_en'] ?? null, $details['audience_hi'] ?? null) }}</span>
+                            @endif
+                        </div>
+                    @endif
+
+                    <!-- Structured Info Cards (2-column mPDF table with full-width header & pill rows) -->
+                    @if($listSections->isNotEmpty())
+                        <table style="width: 100%; border-collapse: separate; border-spacing: 4mm 4mm; margin-top: 3mm;">
+                            @foreach($listSections->chunk(2) as $pair)
+                                <tr>
+                                    @foreach($pair as $sIdx => $section)
+                                        <td style="width: {{ $pair->count() === 1 ? '100%' : '50%' }}; vertical-align: top; border: 0.7mm solid {{ $theme['cardBorder'] }}; border-radius: 4mm; background: #ffffff; padding: 0;">
+                                            <table style="width: 100%; border-collapse: collapse;">
+                                                <tr>
+                                                    <td style="background: {{ $theme['cardHeader'] }}; color: #ffffff; font-size: 16px; font-weight: 700; padding: 3.5mm 4mm; text-align: center; text-transform: uppercase;">
+                                                        {{ $section['title'] }}
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                            <div style="padding: 4mm;">
+                                                <table style="width: 100%; border-collapse: separate; border-spacing: 0 2.5mm;">
+                                                    @foreach($section['items'] as $itemIdx => $item)
+                                                        <tr>
+                                                            <td style="background: {{ $theme['pillColors'][($sIdx + $itemIdx) % count($theme['pillColors'])] }}; color: #ffffff; font-size: 15px; font-weight: 700; padding: 3mm 4mm; border-radius: 3mm; text-align: center;">
+                                                                {{ $item }}
+                                                            </td>
+                                                        </tr>
+                                                    @endforeach
+                                                </table>
+                                            </div>
+                                        </td>
+                                    @endforeach
+                                </tr>
+                            @endforeach
+                        </table>
+                    @endif
+                </td>
+            </tr>
+            <tr>
+                <td style="vertical-align: bottom; padding: 0 7mm 7mm 7mm;">
+                    <!-- Footer Bar pinned to bottom of A3 poster -->
                     <table style="width: 100%; border-collapse: collapse;">
                         <tr>
-                            @if($heroImagePath = $pdfImagePath($details['hero_student']['image_url'] ?? null))
-                                <td style="width: 42mm; vertical-align: top; padding-right: 4mm;">
-                                    <img src="{{ $heroImagePath }}" alt="{{ $details['hero_student']['name_en'] ?? 'Student' }}" style="width: 40mm; height: 48mm; border-radius: 3mm; display: block;">
-                                </td>
-                            @endif
-                            <td style="vertical-align: top;">
-                                <span style="background: {{ $theme['ribbonSecondary'] }}; color: #ffffff; font-size: 10px; font-weight: 700; padding: 1mm 3.5mm; border-radius: 3mm; display: inline-block;">
-                                    {{ $poster['template']['name'] ?? 'Featured' }}
-                                </span>
-                                <div style="color: {{ $theme['accentText'] }}; font-size: 20px; font-weight: 700; margin-top: 2mm;">
-                                    {{ $localize($details['hero_student']['name_en'] ?? null, $details['hero_student']['name_hi'] ?? null) }}
-                                </div>
-                                @if(! empty($details['hero_student']['class_name_en']) || ! empty($details['hero_student']['class_name_hi']))
-                                    <div style="color: #475569; font-size: 12px; font-weight: 700; margin-top: 1mm;">
-                                        {{ $localize($details['hero_student']['class_name_en'] ?? null, $details['hero_student']['class_name_hi'] ?? null) }}
-                                    </div>
-                                @endif
-                                @if(! empty($details['hero_student']['percentage']) || ! empty($details['hero_student']['marks']))
-                                    <div style="margin-top: 2.5mm;">
-                                        @if(! empty($details['hero_student']['percentage']))
-                                            <span style="background: #facc15; color: #0f172a; font-size: 11px; font-weight: 700; padding: 1mm 3mm; border-radius: 3mm; display: inline-block; margin-right: 2mm;">{{ $details['hero_student']['percentage'] }}%</span>
-                                        @endif
-                                        @if(! empty($details['hero_student']['marks']))
-                                            <span style="background: #0f172a; color: #ffffff; font-size: 11px; font-weight: 700; padding: 1mm 3mm; border-radius: 3mm; display: inline-block;">{{ $details['hero_student']['marks'] }}</span>
-                                        @endif
-                                    </div>
-                                @endif
-                                @if(! empty($details['hero_student']['highlight_en']) || ! empty($details['hero_student']['highlight_hi']))
-                                    <div style="color: #334155; font-size: 12px; margin-top: 2.5mm;">
-                                        {{ $localize($details['hero_student']['highlight_en'] ?? null, $details['hero_student']['highlight_hi'] ?? null) }}
-                                    </div>
-                                @endif
+                            <td style="background: {{ $theme['footerBg'] }}; border-radius: 4mm; color: #ffffff; font-size: 18px; font-weight: 700; padding: 4.5mm; text-align: center;">
+                                {{ $poster['school']['name'] }} • {{ $poster['template']['name'] ?? 'Poster' }}
                             </td>
                         </tr>
                     </table>
-                </div>
-            @endif
-
-            <!-- Schedule Ribbon -->
-            @if($hasSchedule)
-                <div style="background: #fef3c7; border: 0.6mm solid #f59e0b; border-radius: 3.5mm; margin-top: 4mm; padding: 3mm 4mm; text-align: center;">
-                    @if(! empty($details['schedule_date']))
-                        <span style="background: #b91c1c; color: #ffffff; font-size: 12px; font-weight: 700; padding: 1mm 3mm; border-radius: 3mm; display: inline-block; margin: 0 1.5mm;">दिनांक: {{ $details['schedule_date'] }}</span>
-                    @endif
-                    @if(! empty($details['schedule_time']))
-                        <span style="background: #0f172a; color: #ffffff; font-size: 12px; font-weight: 700; padding: 1mm 3mm; border-radius: 3mm; display: inline-block; margin: 0 1.5mm;">समय: {{ $details['schedule_time'] }}</span>
-                    @endif
-                    @if(! empty($details['venue_en']) || ! empty($details['venue_hi']))
-                        <span style="color: #0f172a; font-size: 12px; font-weight: 700; margin: 0 2mm;">{{ $localize($details['venue_en'] ?? null, $details['venue_hi'] ?? null) }}</span>
-                    @endif
-                    @if(! empty($details['audience_en']) || ! empty($details['audience_hi']))
-                        <span style="color: #0f172a; font-size: 12px; font-weight: 700; margin: 0 2mm;">{{ $localize($details['audience_en'] ?? null, $details['audience_hi'] ?? null) }}</span>
-                    @endif
-                </div>
-            @endif
-
-            <!-- Structured Info Cards (2-column mPDF table) -->
-            @if($listSections->isNotEmpty())
-                <table style="width: 100%; border-collapse: separate; border-spacing: 3mm 3mm; margin-top: 2mm;">
-                    @foreach($listSections->chunk(2) as $pair)
-                        <tr>
-                            @foreach($pair as $sIdx => $section)
-                                <td style="width: {{ $pair->count() === 1 ? '100%' : '50%' }}; vertical-align: top; border: 0.6mm solid {{ $theme['cardBorder'] }}; border-radius: 3.5mm; background: #ffffff; padding: 0;">
-                                    <div style="background: {{ $theme['cardHeader'] }}; color: #ffffff; font-size: 12px; font-weight: 700; padding: 2.5mm 3mm; text-align: center; text-transform: uppercase;">
-                                        {{ $section['title'] }}
-                                    </div>
-                                    <div style="padding: 3mm;">
-                                        @foreach($section['items'] as $itemIdx => $item)
-                                            <div style="background: {{ $theme['pillColors'][($sIdx + $itemIdx) % count($theme['pillColors'])] }}; color: #ffffff; font-size: 12px; font-weight: 700; padding: 2mm 3mm; border-radius: 2.5mm; text-align: center; margin-bottom: {{ $loop->last ? '0' : '2mm' }};">
-                                                {{ $item }}
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                </td>
-                            @endforeach
-                        </tr>
-                    @endforeach
-                </table>
-            @endif
-
-            <!-- Footer Bar -->
-            <div style="background: {{ $theme['footerBg'] }}; border-radius: 3mm; color: #ffffff; font-size: 13px; font-weight: 700; margin-top: 4mm; padding: 3mm; text-align: center;">
-                {{ $poster['school']['name'] }} • {{ $poster['template']['name'] ?? 'Poster' }}
-            </div>
-        </div>
+                </td>
+            </tr>
+        </table>
     </div>
 </div>
 @endif
