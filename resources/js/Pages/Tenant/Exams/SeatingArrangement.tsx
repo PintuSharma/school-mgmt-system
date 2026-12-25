@@ -183,7 +183,7 @@ export default function SeatingArrangement({
 
             {mode !== 'show' ? (
                 <form
-                    className="print-hidden space-y-4"
+                    className="print-hidden rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-panel)] p-5 shadow-sm space-y-5"
                     onSubmit={(event) => {
                         event.preventDefault();
 
@@ -196,10 +196,10 @@ export default function SeatingArrangement({
                         form.post(submit_url);
                     }}
                 >
-                    <div className="rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-panel)] p-4 shadow-sm">
-                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--dashboard-line)] pb-3">
+                    <div>
+                        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--dashboard-line)] pb-3">
                             <div>
-                                <h2 className="text-sm font-semibold text-[var(--dashboard-heading)]">
+                                <h2 className="text-base font-semibold text-[var(--dashboard-heading)]">
                                     {mode === 'edit'
                                         ? 'Edit seating arrangement'
                                         : 'Create seating arrangement'}
@@ -280,7 +280,7 @@ export default function SeatingArrangement({
                             return (
                                 <div
                                     key={`room-${roomIndex}`}
-                                    className="rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-panel)] p-4 shadow-sm"
+                                    className="rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/15 p-4"
                                 >
                                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--dashboard-line)] pb-3">
                                         <div className="flex items-center gap-2.5">
@@ -718,241 +718,265 @@ export default function SeatingArrangement({
             ) : null}
 
             {mode === 'show' && preview ? (
-                <>
-                    <DashboardSection
-                        title="Print Preview"
-                        subtitle={`${preview.total_rooms} room${preview.total_rooms === 1 ? '' : 's'}, ${preview.filled_seats} roll number${preview.filled_seats === 1 ? '' : 's'} placed, ${preview.total_seats} total seats available.`}
-                        action={
-                            <div className="print-hidden flex flex-wrap items-center gap-2">
+                <DashboardSection
+                    title="Print Preview"
+                    subtitle={`${preview.total_rooms} room${preview.total_rooms === 1 ? '' : 's'}, ${preview.filled_seats} roll number${preview.filled_seats === 1 ? '' : 's'} placed, ${preview.total_seats} total seats available.`}
+                    action={
+                        <div className="print-hidden flex flex-wrap items-center gap-2">
+                            <Link
+                                href={index_url}
+                                className="inline-flex items-center justify-center rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3.5 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
+                            >
+                                Back to listing
+                            </Link>
+                            {edit_url ? (
                                 <Link
-                                    href={index_url}
-                                    className="inline-flex items-center justify-center rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3.5 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
+                                    href={edit_url}
+                                    className="inline-flex items-center justify-center rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-semibold text-sky-700 no-underline hover:bg-sky-100"
                                 >
-                                    Back to listing
+                                    <Pencil className="mr-1.5 size-3.5" />
+                                    Edit
                                 </Link>
-                                {edit_url ? (
-                                    <Link
-                                        href={edit_url}
-                                        className="inline-flex items-center justify-center rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-semibold text-sky-700 no-underline hover:bg-sky-100"
-                                    >
-                                        <Pencil className="mr-1.5 size-3.5" />
-                                        Edit
-                                    </Link>
-                                ) : null}
-                                {delete_url ? (
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            if (
-                                                window.confirm(
-                                                    'Delete this seating arrangement?',
-                                                )
-                                            ) {
-                                                router.delete(delete_url);
-                                            }
-                                        }}
-                                        className="inline-flex items-center justify-center rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100"
-                                    >
-                                        <Trash2 className="mr-1.5 size-3.5" />
-                                        Delete
-                                    </button>
-                                ) : null}
+                            ) : null}
+                            {delete_url ? (
                                 <button
                                     type="button"
-                                    className="inline-flex items-center justify-center rounded-xl bg-[var(--dashboard-button)] px-4 py-2 text-xs font-semibold text-[var(--dashboard-button-foreground)] shadow-md"
-                                    onClick={() => window.print()}
+                                    onClick={() => {
+                                        if (
+                                            window.confirm(
+                                                'Delete this seating arrangement?',
+                                            )
+                                        ) {
+                                            router.delete(delete_url);
+                                        }
+                                    }}
+                                    className="inline-flex items-center justify-center rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100"
                                 >
-                                    <Printer className="mr-1.5 size-3.5" />
-                                    Print now
+                                    <Trash2 className="mr-1.5 size-3.5" />
+                                    Delete
                                 </button>
-                            </div>
-                        }
-                    >
-                        <div className="space-y-3">
-                            {saved_arrangement ? (
-                                <div className="print-hidden rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/55 px-4 py-3 text-sm text-[var(--dashboard-muted)]">
-                                    Saved arrangement ID:{' '}
-                                    <span className="font-semibold text-[var(--dashboard-heading)]">
-                                        #{saved_arrangement.id}
-                                    </span>{' '}
-                                    {saved_arrangement.created_at
-                                        ? `| Saved on ${saved_arrangement.created_at}`
-                                        : ''}
-                                </div>
                             ) : null}
-                            {preview.skipped_roll_numbers.length > 0 ? (
-                                <div className="print-hidden rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/55 px-4 py-3 text-sm text-[var(--dashboard-muted)]">
-                                    Skipped roll numbers:{' '}
-                                    {preview.skipped_roll_numbers.join(', ')}
-                                </div>
-                            ) : null}
-                        </div>
-                    </DashboardSection>
-
-                    <div className="space-y-6">
-                        {preview.rooms.map((room, roomIndex) => (
-                            <section
-                                key={`${room.room_number}-${roomIndex}`}
-                                className="print-room print-room-shell rounded-[24px] border border-[var(--dashboard-line)] bg-white p-6 shadow-[var(--dashboard-shadow)]"
+                            <button
+                                type="button"
+                                className="inline-flex items-center justify-center rounded-xl bg-[var(--dashboard-button)] px-4 py-2 text-xs font-semibold text-[var(--dashboard-button-foreground)] shadow-md"
+                                onClick={() => window.print()}
                             >
-                                <div className="border-b border-slate-200 pb-4 text-center">
-                                    <div className="text-2xl font-bold tracking-wide text-slate-900">
-                                        {preview.school_name}
-                                    </div>
-                                    <div className="mt-2 text-lg font-semibold text-slate-700">
-                                        {preview.exam_name}
-                                    </div>
-                                    <div className="mt-2 text-sm font-semibold tracking-[0.22em] text-slate-500 uppercase">
-                                        Room No: {room.room_number}
-                                    </div>
-                                    <div className="mt-2 text-sm text-slate-600">
-                                        {room.seat_label} | Rows: {room.rows} |
-                                        Columns: {room.columns}
-                                    </div>
-                                </div>
+                                <Printer className="mr-1.5 size-3.5" />
+                                Print now
+                            </button>
+                        </div>
+                    }
+                >
+                    <div className="space-y-4">
+                        {saved_arrangement ||
+                        preview.skipped_roll_numbers.length > 0 ? (
+                            <div className="print-hidden flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/45 px-4 py-2.5 text-xs text-[var(--dashboard-muted)]">
+                                {saved_arrangement ? (
+                                    <span>
+                                        Saved arrangement ID:{' '}
+                                        <span className="font-semibold text-[var(--dashboard-heading)]">
+                                            #{saved_arrangement.id}
+                                        </span>
+                                        {saved_arrangement.created_at
+                                            ? ` • Saved on ${saved_arrangement.created_at}`
+                                            : ''}
+                                    </span>
+                                ) : null}
+                                {preview.skipped_roll_numbers.length > 0 ? (
+                                    <span>
+                                        Skipped roll numbers:{' '}
+                                        <span className="font-semibold text-[var(--dashboard-heading)]">
+                                            {preview.skipped_roll_numbers.join(
+                                                ', ',
+                                            )}
+                                        </span>
+                                    </span>
+                                ) : null}
+                            </div>
+                        ) : null}
 
-                                <div className="mt-6 overflow-x-auto">
-                                    <table className="print-table min-w-full border-collapse border border-slate-300 text-center text-sm text-slate-800">
-                                        <thead>
-                                            <tr>
-                                                <th className="border border-slate-300 bg-slate-100 px-3 py-2">
-                                                    Row / Column
-                                                </th>
-                                                {Array.from(
-                                                    { length: room.columns },
-                                                    (_, columnIndex) => (
-                                                        <th
-                                                            key={`room-${roomIndex}-column-${columnIndex}`}
-                                                            className="border border-slate-300 bg-slate-100 px-3 py-2"
-                                                        >
-                                                            C{columnIndex + 1}
-                                                        </th>
-                                                    ),
-                                                )}
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {room.grid.map((row, rowNumber) => (
-                                                <tr
-                                                    key={`room-${roomIndex}-row-${rowNumber}`}
-                                                >
-                                                    <td className="border border-slate-300 bg-slate-50 px-3 py-3 font-semibold">
-                                                        R{rowNumber + 1}
-                                                    </td>
-                                                    {row.map(
-                                                        (cell, cellIndex) => (
-                                                            <td
-                                                                key={`room-${roomIndex}-row-${rowNumber}-cell-${cellIndex}`}
-                                                                className="border border-slate-300 px-3 py-3 align-top"
-                                                            >
-                                                                {cell.length >
-                                                                0 ? (
-                                                                    <div
-                                                                        className={
-                                                                            cell.length >
-                                                                            1
-                                                                                ? 'grid grid-cols-2 gap-1.5'
-                                                                                : 'space-y-1'
-                                                                        }
-                                                                    >
-                                                                        {cell.map(
-                                                                            (
-                                                                                rollNumber,
-                                                                            ) => (
-                                                                                <div
-                                                                                    key={
-                                                                                        rollNumber
-                                                                                    }
-                                                                                    className="rounded-md border border-slate-200 px-2 py-1 font-semibold"
-                                                                                >
-                                                                                    {
-                                                                                        rollNumber
-                                                                                    }
-                                                                                </div>
-                                                                            ),
-                                                                        )}
-                                                                    </div>
-                                                                ) : (
-                                                                    <div className="text-slate-300">
-                                                                        -
-                                                                    </div>
-                                                                )}
-                                                            </td>
-                                                        ),
-                                                    )}
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-
-                                <div className="mt-6">
-                                    <div className="text-sm font-bold tracking-[0.2em] text-slate-500 uppercase">
-                                        Range Description
+                        <div className="space-y-6">
+                            {preview.rooms.map((room, roomIndex) => (
+                                <section
+                                    key={`${room.room_number}-${roomIndex}`}
+                                    className="print-room print-room-shell rounded-xl border border-slate-200 bg-white p-5"
+                                >
+                                    <div className="border-b border-slate-200 pb-4 text-center">
+                                        <div className="text-2xl font-bold tracking-wide text-slate-900">
+                                            {preview.school_name}
+                                        </div>
+                                        <div className="mt-2 text-lg font-semibold text-slate-700">
+                                            {preview.exam_name}
+                                        </div>
+                                        <div className="mt-2 text-sm font-semibold tracking-[0.22em] text-slate-500 uppercase">
+                                            Room No: {room.room_number}
+                                        </div>
+                                        <div className="mt-2 text-sm text-slate-600">
+                                            {room.seat_label} | Rows: {room.rows}{' '}
+                                            | Columns: {room.columns}
+                                        </div>
                                     </div>
-                                    <div className="mt-3 overflow-x-auto">
-                                        <table className="print-table min-w-full border-collapse border border-slate-300 text-left text-sm text-slate-800">
+
+                                    <div className="mt-6 overflow-x-auto">
+                                        <table className="print-table min-w-full border-collapse border border-slate-300 text-center text-sm text-slate-800">
                                             <thead>
                                                 <tr>
                                                     <th className="border border-slate-300 bg-slate-100 px-3 py-2">
-                                                        Column
+                                                        Row / Column
                                                     </th>
-                                                    <th className="border border-slate-300 bg-slate-100 px-3 py-2">
-                                                        Roll Range
-                                                    </th>
-                                                    <th className="border border-slate-300 bg-slate-100 px-3 py-2">
-                                                        Placed
-                                                    </th>
-                                                    <th className="border border-slate-300 bg-slate-100 px-3 py-2">
-                                                        Skipped
-                                                    </th>
-                                                    <th className="border border-slate-300 bg-slate-100 px-3 py-2">
-                                                        Empty Seats
-                                                    </th>
-                                                    <th className="border border-slate-300 bg-slate-100 px-3 py-2">
-                                                        Overflow
-                                                    </th>
+                                                    {Array.from(
+                                                        {
+                                                            length: room.columns,
+                                                        },
+                                                        (_, columnIndex) => (
+                                                            <th
+                                                                key={`room-${roomIndex}-column-${columnIndex}`}
+                                                                className="border border-slate-300 bg-slate-100 px-3 py-2"
+                                                            >
+                                                                C
+                                                                {columnIndex + 1}
+                                                            </th>
+                                                        ),
+                                                    )}
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                {room.ranges.map((range) => (
-                                                    <tr
-                                                        key={`${room.room_number}-${range.column_number}`}
-                                                    >
-                                                        <td className="border border-slate-300 px-3 py-2 font-semibold">
-                                                            {range.label}
-                                                        </td>
-                                                        <td className="border border-slate-300 px-3 py-2">
-                                                            {range.range_label}
-                                                        </td>
-                                                        <td className="border border-slate-300 px-3 py-2">
-                                                            {
-                                                                range.assigned_count
-                                                            }
-                                                        </td>
-                                                        <td className="border border-slate-300 px-3 py-2">
-                                                            {
-                                                                range.skipped_count
-                                                            }
-                                                        </td>
-                                                        <td className="border border-slate-300 px-3 py-2">
-                                                            {range.empty_seats}
-                                                        </td>
-                                                        <td className="border border-slate-300 px-3 py-2">
-                                                            {
-                                                                range.overflow_count
-                                                            }
-                                                        </td>
-                                                    </tr>
-                                                ))}
+                                                {room.grid.map(
+                                                    (row, rowNumber) => (
+                                                        <tr
+                                                            key={`room-${roomIndex}-row-${rowNumber}`}
+                                                        >
+                                                            <td className="border border-slate-300 bg-slate-50 px-3 py-3 font-semibold">
+                                                                R
+                                                                {rowNumber + 1}
+                                                            </td>
+                                                            {row.map(
+                                                                (
+                                                                    cell,
+                                                                    cellIndex,
+                                                                ) => (
+                                                                    <td
+                                                                        key={`room-${roomIndex}-row-${rowNumber}-cell-${cellIndex}`}
+                                                                        className="border border-slate-300 px-3 py-3 align-top"
+                                                                    >
+                                                                        {cell.length >
+                                                                        0 ? (
+                                                                            <div
+                                                                                className={
+                                                                                    cell.length >
+                                                                                    1
+                                                                                        ? 'grid grid-cols-2 gap-1.5'
+                                                                                        : 'space-y-1'
+                                                                                }
+                                                                            >
+                                                                                {cell.map(
+                                                                                    (
+                                                                                        rollNumber,
+                                                                                    ) => (
+                                                                                        <div
+                                                                                            key={
+                                                                                                rollNumber
+                                                                                            }
+                                                                                            className="rounded-md border border-slate-200 px-2 py-1 font-semibold"
+                                                                                        >
+                                                                                            {
+                                                                                                rollNumber
+                                                                                            }
+                                                                                        </div>
+                                                                                    ),
+                                                                                )}
+                                                                            </div>
+                                                                        ) : (
+                                                                            <div className="text-slate-300">
+                                                                                -
+                                                                            </div>
+                                                                        )}
+                                                                    </td>
+                                                                ),
+                                                            )}
+                                                        </tr>
+                                                    ),
+                                                )}
                                             </tbody>
                                         </table>
                                     </div>
-                                </div>
-                            </section>
-                        ))}
+
+                                    <div className="mt-6">
+                                        <div className="text-sm font-bold tracking-[0.2em] text-slate-500 uppercase">
+                                            Range Description
+                                        </div>
+                                        <div className="mt-3 overflow-x-auto">
+                                            <table className="print-table min-w-full border-collapse border border-slate-300 text-left text-sm text-slate-800">
+                                                <thead>
+                                                    <tr>
+                                                        <th className="border border-slate-300 bg-slate-100 px-3 py-2">
+                                                            Column
+                                                        </th>
+                                                        <th className="border border-slate-300 bg-slate-100 px-3 py-2">
+                                                            Roll Range
+                                                        </th>
+                                                        <th className="border border-slate-300 bg-slate-100 px-3 py-2">
+                                                            Placed
+                                                        </th>
+                                                        <th className="border border-slate-300 bg-slate-100 px-3 py-2">
+                                                            Skipped
+                                                        </th>
+                                                        <th className="border border-slate-300 bg-slate-100 px-3 py-2">
+                                                            Empty Seats
+                                                        </th>
+                                                        <th className="border border-slate-300 bg-slate-100 px-3 py-2">
+                                                            Overflow
+                                                        </th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {room.ranges.map(
+                                                        (range) => (
+                                                            <tr
+                                                                key={`${room.room_number}-${range.column_number}`}
+                                                            >
+                                                                <td className="border border-slate-300 px-3 py-2 font-semibold">
+                                                                    {
+                                                                        range.label
+                                                                    }
+                                                                </td>
+                                                                <td className="border border-slate-300 px-3 py-2">
+                                                                    {
+                                                                        range.range_label
+                                                                    }
+                                                                </td>
+                                                                <td className="border border-slate-300 px-3 py-2">
+                                                                    {
+                                                                        range.assigned_count
+                                                                    }
+                                                                </td>
+                                                                <td className="border border-slate-300 px-3 py-2">
+                                                                    {
+                                                                        range.skipped_count
+                                                                    }
+                                                                </td>
+                                                                <td className="border border-slate-300 px-3 py-2">
+                                                                    {
+                                                                        range.empty_seats
+                                                                    }
+                                                                </td>
+                                                                <td className="border border-slate-300 px-3 py-2">
+                                                                    {
+                                                                        range.overflow_count
+                                                                    }
+                                                                </td>
+                                                            </tr>
+                                                        ),
+                                                    )}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </section>
+                            ))}
+                        </div>
                     </div>
-                </>
+                </DashboardSection>
             ) : null}
         </div>
     );
