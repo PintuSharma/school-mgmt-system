@@ -77,6 +77,33 @@ const navLinks = [
         label: 'Blogs',
         icon: BookText,
         permissions: ['tenant.blogs.manage'],
+        children: [
+            {
+                href: '/blogs/manage',
+                label: 'Blog Posts',
+                icon: BookText,
+                permissions: ['tenant.blogs.manage'],
+                exact: true,
+            },
+            {
+                href: '/blogs/manage/categories',
+                label: 'Categories',
+                icon: Palette,
+                permissions: ['tenant.blogs.manage'],
+            },
+            {
+                href: '/blogs/manage/tags',
+                label: 'Tags',
+                icon: Star,
+                permissions: ['tenant.blogs.manage'],
+            },
+            {
+                href: '/blogs/manage/create',
+                label: 'Create Post',
+                icon: FilePlus2,
+                permissions: ['tenant.blogs.manage'],
+            },
+        ],
     },
     {
         href: '/students',
