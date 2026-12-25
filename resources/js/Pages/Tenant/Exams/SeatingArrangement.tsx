@@ -2,7 +2,6 @@ import { Link, useForm } from '@inertiajs/react';
 import { Plus, Printer, Trash2 } from 'lucide-react';
 import React from 'react';
 import { DashboardSection } from '@/Components/DashboardPrimitives';
-import FormCard from '@/Components/FormCard';
 import InputError from '@/components/input-error';
 import TenantLayout from '@/Layouts/TenantLayout';
 
@@ -78,9 +77,7 @@ type Props = {
 };
 
 const inputClassName =
-    'block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-violet-400 dark:bg-white/5';
-
-const textareaClassName = `${inputClassName} min-h-[110px]`;
+    'block w-full rounded-xl border border-[var(--dashboard-line)] bg-white/80 px-3 py-2 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-violet-400 dark:bg-white/5';
 
 function createRange(columnNumber: number): RangeDraft {
     return {
@@ -178,423 +175,513 @@ export default function SeatingArrangement({
                 }
             `}</style>
 
-            <div className="print-hidden flex justify-end">
+            <div className="print-hidden flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <div className="text-[11px] font-bold tracking-[0.2em] text-[var(--dashboard-muted)] uppercase">
+                        Exam Seating Studio
+                    </div>
+                    <h1 className="mt-1 text-xl font-semibold text-[var(--dashboard-heading)]">
+                        Final exam seating arrangement
+                    </h1>
+                    <p className="mt-0.5 text-xs text-[var(--dashboard-muted)]">
+                        Configure rooms, bench seating mode, per-column roll ranges, and skipped roll numbers for A4 printing.
+                    </p>
+                </div>
                 <Link
                     href={index_url}
-                    className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline"
+                    className="inline-flex items-center justify-center rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3.5 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
                 >
                     Back to exams
                 </Link>
             </div>
 
-            <FormCard
-                title="Final exam seating arrangement"
-                description="Enter room details, rows, columns, desk type, per-column roll-number ranges, and any skipped roll numbers. The generated preview is designed for direct browser printing."
-            >
+            <div className="print-hidden grid gap-4 xl:grid-cols-[1fr_320px] xl:items-start">
                 <form
-                    className="print-hidden space-y-6"
+                    className="space-y-4"
                     onSubmit={(event) => {
                         event.preventDefault();
                         form.post(submit_url);
                     }}
                 >
-                    <div className="grid gap-4 md:grid-cols-2">
-                        <Field
-                            label="School name"
-                            error={form.errors.school_name}
-                        >
-                            <input
-                                className={inputClassName}
-                                value={form.data.school_name}
-                                onChange={(event) =>
-                                    form.setData(
-                                        'school_name',
-                                        event.target.value,
-                                    )
-                                }
-                            />
-                        </Field>
-                        <Field label="Exam name" error={form.errors.exam_name}>
-                            <input
-                                className={inputClassName}
-                                value={form.data.exam_name}
-                                onChange={(event) =>
-                                    form.setData(
-                                        'exam_name',
-                                        event.target.value,
-                                    )
-                                }
-                            />
-                        </Field>
-                    </div>
-
-                    <Field
-                        label="Skipped roll numbers"
-                        error={form.errors.skipped_roll_numbers}
-                    >
-                        <textarea
-                            className={textareaClassName}
-                            value={form.data.skipped_roll_numbers}
-                            onChange={(event) =>
-                                form.setData(
-                                    'skipped_roll_numbers',
-                                    event.target.value,
-                                )
-                            }
-                            placeholder="Example: 1005, 1012, 1031"
-                        />
-                    </Field>
-
-                    <div className="space-y-5">
-                        {form.data.rooms.map((room, roomIndex) => (
-                            <div
-                                key={`room-${roomIndex}`}
-                                className="rounded-[24px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.96),rgba(248,244,255,0.92))] p-5 dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.96),rgba(19,31,51,0.92))]"
+                    <div className="rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-panel)] p-4 shadow-sm">
+                        <div className="grid gap-3 md:grid-cols-3">
+                            <Field
+                                label="School name"
+                                error={form.errors.school_name}
                             >
-                                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                                    <div>
-                                        <div className="text-xs font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
-                                            Room {roomIndex + 1}
-                                        </div>
-                                        <div className="mt-1 text-lg font-semibold text-[var(--dashboard-heading)]">
-                                            Room seating setup
-                                        </div>
-                                    </div>
-                                    {form.data.rooms.length > 1 ? (
-                                        <button
-                                            type="button"
-                                            className="inline-flex items-center justify-center rounded-[14px] border border-rose-300/70 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200"
-                                            onClick={() =>
-                                                form.setData(
-                                                    'rooms',
-                                                    form.data.rooms.filter(
-                                                        (_, index) =>
-                                                            index !== roomIndex,
-                                                    ),
-                                                )
-                                            }
-                                        >
-                                            <Trash2 className="mr-2 size-4" />
-                                            Remove room
-                                        </button>
-                                    ) : null}
-                                </div>
-
-                                <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                                    <Field
-                                        label="Room number"
-                                        error={
-                                            form.errors[
-                                                `rooms.${roomIndex}.room_number`
-                                            ]
-                                        }
-                                    >
-                                        <input
-                                            className={inputClassName}
-                                            value={room.room_number}
-                                            onChange={(event) =>
-                                                updateRoom(
-                                                    roomIndex,
-                                                    (item) => ({
-                                                        ...item,
-                                                        room_number:
-                                                            event.target.value,
-                                                    }),
-                                                )
-                                            }
-                                        />
-                                    </Field>
-                                    <Field
-                                        label="Rows"
-                                        error={
-                                            form.errors[
-                                                `rooms.${roomIndex}.rows`
-                                            ]
-                                        }
-                                    >
-                                        <input
-                                            className={inputClassName}
-                                            type="number"
-                                            min="1"
-                                            value={room.rows}
-                                            onChange={(event) =>
-                                                updateRoom(
-                                                    roomIndex,
-                                                    (item) => ({
-                                                        ...item,
-                                                        rows: event.target
-                                                            .value,
-                                                    }),
-                                                )
-                                            }
-                                        />
-                                    </Field>
-                                    <Field
-                                        label="Columns"
-                                        error={
-                                            form.errors[
-                                                `rooms.${roomIndex}.columns`
-                                            ]
-                                        }
-                                    >
-                                        <input
-                                            className={inputClassName}
-                                            type="number"
-                                            min="1"
-                                            value={room.columns}
-                                            onChange={(event) =>
-                                                updateRoom(roomIndex, (item) =>
-                                                    syncRangeCount(
-                                                        item,
-                                                        event.target.value,
-                                                    ),
-                                                )
-                                            }
-                                        />
-                                    </Field>
-                                    <Field
-                                        label="Desk seating"
-                                        error={
-                                            form.errors[
-                                                `rooms.${roomIndex}.desk_mode`
-                                            ]
-                                        }
-                                    >
-                                        <select
-                                            className={inputClassName}
-                                            value={room.desk_mode}
-                                            onChange={(event) =>
-                                                updateRoom(
-                                                    roomIndex,
-                                                    (item) => ({
-                                                        ...item,
-                                                        desk_mode: event.target
-                                                            .value as
-                                                            | 'single'
-                                                            | 'double',
-                                                    }),
-                                                )
-                                            }
-                                        >
-                                            <option value="single">
-                                                Single student per desk
-                                            </option>
-                                            <option value="double">
-                                                Double student per desk
-                                            </option>
-                                        </select>
-                                    </Field>
-                                </div>
-
-                                <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                                    {room.ranges.map((range, rangeIndex) => (
-                                        <div
-                                            key={`room-${roomIndex}-range-${rangeIndex}`}
-                                            className="space-y-3 rounded-[18px] border border-[var(--dashboard-line)] bg-white/75 p-4 dark:bg-white/5"
-                                        >
-                                            <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
-                                                {range.label}
-                                            </div>
-                                            <Field
-                                                label={
-                                                    room.desk_mode === 'double'
-                                                        ? 'Seat 1 start roll number'
-                                                        : 'Start roll number'
-                                                }
-                                                error={
-                                                    form.errors[
-                                                        `rooms.${roomIndex}.ranges.${rangeIndex}.start_roll_number`
-                                                    ]
-                                                }
-                                            >
-                                                <input
-                                                    className={inputClassName}
-                                                    inputMode="numeric"
-                                                    placeholder="e.g. 901"
-                                                    value={
-                                                        range.start_roll_number
-                                                    }
-                                                    onChange={(event) =>
-                                                        updateRoom(
-                                                            roomIndex,
-                                                            (item) => ({
-                                                                ...item,
-                                                                ranges: item.ranges.map(
-                                                                    (
-                                                                        currentRange,
-                                                                        currentRangeIndex,
-                                                                    ) =>
-                                                                        currentRangeIndex ===
-                                                                        rangeIndex
-                                                                            ? {
-                                                                                  ...currentRange,
-                                                                                  start_roll_number:
-                                                                                      event
-                                                                                          .target
-                                                                                          .value,
-                                                                              }
-                                                                            : currentRange,
-                                                                ),
-                                                            }),
-                                                        )
-                                                    }
-                                                />
-                                            </Field>
-                                            <Field
-                                                label={
-                                                    room.desk_mode === 'double'
-                                                        ? 'Seat 1 end roll number'
-                                                        : 'End roll number'
-                                                }
-                                                error={
-                                                    form.errors[
-                                                        `rooms.${roomIndex}.ranges.${rangeIndex}.end_roll_number`
-                                                    ]
-                                                }
-                                            >
-                                                <input
-                                                    className={inputClassName}
-                                                    inputMode="numeric"
-                                                    placeholder="e.g. 920"
-                                                    value={
-                                                        range.end_roll_number
-                                                    }
-                                                    onChange={(event) =>
-                                                        updateRoom(
-                                                            roomIndex,
-                                                            (item) => ({
-                                                                ...item,
-                                                                ranges: item.ranges.map(
-                                                                    (
-                                                                        currentRange,
-                                                                        currentRangeIndex,
-                                                                    ) =>
-                                                                        currentRangeIndex ===
-                                                                        rangeIndex
-                                                                            ? {
-                                                                                  ...currentRange,
-                                                                                  end_roll_number:
-                                                                                      event
-                                                                                          .target
-                                                                                          .value,
-                                                                              }
-                                                                            : currentRange,
-                                                                ),
-                                                            }),
-                                                        )
-                                                    }
-                                                />
-                                            </Field>
-                                            {room.desk_mode === 'double' ? (
-                                                <>
-                                                    <Field
-                                                        label="Seat 2 start roll number"
-                                                        error={
-                                                            form.errors[
-                                                                `rooms.${roomIndex}.ranges.${rangeIndex}.second_start_roll_number`
-                                                            ]
-                                                        }
-                                                    >
-                                                        <input
-                                                            className={
-                                                                inputClassName
-                                                            }
-                                                            inputMode="numeric"
-                                                            placeholder="Optional (e.g. 1001)"
-                                                            value={
-                                                                range.second_start_roll_number ??
-                                                                ''
-                                                            }
-                                                            onChange={(event) =>
-                                                                updateRoom(
-                                                                    roomIndex,
-                                                                    (item) => ({
-                                                                        ...item,
-                                                                        ranges: item.ranges.map(
-                                                                            (
-                                                                                currentRange,
-                                                                                currentRangeIndex,
-                                                                            ) =>
-                                                                                currentRangeIndex ===
-                                                                                rangeIndex
-                                                                                    ? {
-                                                                                          ...currentRange,
-                                                                                          second_start_roll_number:
-                                                                                              event
-                                                                                                  .target
-                                                                                                  .value,
-                                                                                      }
-                                                                                    : currentRange,
-                                                                        ),
-                                                                    }),
-                                                                )
-                                                            }
-                                                        />
-                                                    </Field>
-                                                    <Field
-                                                        label="Seat 2 end roll number"
-                                                        error={
-                                                            form.errors[
-                                                                `rooms.${roomIndex}.ranges.${rangeIndex}.second_end_roll_number`
-                                                            ]
-                                                        }
-                                                    >
-                                                        <input
-                                                            className={
-                                                                inputClassName
-                                                            }
-                                                            inputMode="numeric"
-                                                            placeholder="Optional (e.g. 1020)"
-                                                            value={
-                                                                range.second_end_roll_number ??
-                                                                ''
-                                                            }
-                                                            onChange={(event) =>
-                                                                updateRoom(
-                                                                    roomIndex,
-                                                                    (item) => ({
-                                                                        ...item,
-                                                                        ranges: item.ranges.map(
-                                                                            (
-                                                                                currentRange,
-                                                                                currentRangeIndex,
-                                                                            ) =>
-                                                                                currentRangeIndex ===
-                                                                                rangeIndex
-                                                                                    ? {
-                                                                                          ...currentRange,
-                                                                                          second_end_roll_number:
-                                                                                              event
-                                                                                                  .target
-                                                                                                  .value,
-                                                                                      }
-                                                                                    : currentRange,
-                                                                        ),
-                                                                    }),
-                                                                )
-                                                            }
-                                                        />
-                                                    </Field>
-                                                </>
-                                            ) : null}
-                                        </div>
-                                    ))}
-                                </div>
-
-                                <InputError
-                                    className="mt-3"
-                                    message={
-                                        form.errors[`rooms.${roomIndex}.ranges`]
+                                <input
+                                    className={inputClassName}
+                                    value={form.data.school_name}
+                                    onChange={(event) =>
+                                        form.setData(
+                                            'school_name',
+                                            event.target.value,
+                                        )
                                     }
                                 />
-                            </div>
-                        ))}
+                            </Field>
+                            <Field
+                                label="Exam name"
+                                error={form.errors.exam_name}
+                            >
+                                <input
+                                    className={inputClassName}
+                                    value={form.data.exam_name}
+                                    onChange={(event) =>
+                                        form.setData(
+                                            'exam_name',
+                                            event.target.value,
+                                        )
+                                    }
+                                />
+                            </Field>
+                            <Field
+                                label="Skipped roll numbers"
+                                error={form.errors.skipped_roll_numbers}
+                            >
+                                <input
+                                    className={inputClassName}
+                                    value={form.data.skipped_roll_numbers}
+                                    onChange={(event) =>
+                                        form.setData(
+                                            'skipped_roll_numbers',
+                                            event.target.value,
+                                        )
+                                    }
+                                    placeholder="e.g. 1005, 1012, 1031"
+                                />
+                            </Field>
+                        </div>
                     </div>
 
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="space-y-4">
+                        {form.data.rooms.map((room, roomIndex) => {
+                            const rowCount = Math.max(1, Number(room.rows) || 1);
+                            const colCount = Math.max(
+                                1,
+                                Number(room.columns) || 1,
+                            );
+                            const seatCount =
+                                rowCount *
+                                colCount *
+                                (room.desk_mode === 'double' ? 2 : 1);
+
+                            return (
+                                <div
+                                    key={`room-${roomIndex}`}
+                                    className="rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-panel)] p-4 shadow-sm"
+                                >
+                                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--dashboard-line)] pb-3">
+                                        <div className="flex items-center gap-2.5">
+                                            <span className="rounded-lg bg-violet-600 px-2.5 py-1 text-xs font-bold text-white">
+                                                Room {roomIndex + 1}
+                                            </span>
+                                            <span className="rounded-full bg-[var(--dashboard-chip)] px-2.5 py-0.5 text-xs font-semibold text-[var(--dashboard-muted)]">
+                                                {rowCount * colCount} benches •{' '}
+                                                {seatCount} seats
+                                            </span>
+                                        </div>
+                                        {form.data.rooms.length > 1 ? (
+                                            <button
+                                                type="button"
+                                                className="inline-flex items-center rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200"
+                                                onClick={() =>
+                                                    form.setData(
+                                                        'rooms',
+                                                        form.data.rooms.filter(
+                                                            (_, index) =>
+                                                                index !==
+                                                                roomIndex,
+                                                        ),
+                                                    )
+                                                }
+                                            >
+                                                <Trash2 className="mr-1.5 size-3.5" />
+                                                Remove
+                                            </button>
+                                        ) : null}
+                                    </div>
+
+                                    <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                                        <Field
+                                            label="Room number"
+                                            error={
+                                                form.errors[
+                                                    `rooms.${roomIndex}.room_number`
+                                                ]
+                                            }
+                                        >
+                                            <input
+                                                className={inputClassName}
+                                                value={room.room_number}
+                                                onChange={(event) =>
+                                                    updateRoom(
+                                                        roomIndex,
+                                                        (item) => ({
+                                                            ...item,
+                                                            room_number:
+                                                                event.target
+                                                                    .value,
+                                                        }),
+                                                    )
+                                                }
+                                            />
+                                        </Field>
+                                        <Field
+                                            label="Rows"
+                                            error={
+                                                form.errors[
+                                                    `rooms.${roomIndex}.rows`
+                                                ]
+                                            }
+                                        >
+                                            <input
+                                                className={inputClassName}
+                                                type="number"
+                                                min="1"
+                                                value={room.rows}
+                                                onChange={(event) =>
+                                                    updateRoom(
+                                                        roomIndex,
+                                                        (item) => ({
+                                                            ...item,
+                                                            rows: event.target
+                                                                .value,
+                                                        }),
+                                                    )
+                                                }
+                                            />
+                                        </Field>
+                                        <Field
+                                            label="Columns"
+                                            error={
+                                                form.errors[
+                                                    `rooms.${roomIndex}.columns`
+                                                ]
+                                            }
+                                        >
+                                            <input
+                                                className={inputClassName}
+                                                type="number"
+                                                min="1"
+                                                value={room.columns}
+                                                onChange={(event) =>
+                                                    updateRoom(
+                                                        roomIndex,
+                                                        (item) =>
+                                                            syncRangeCount(
+                                                                item,
+                                                                event.target
+                                                                    .value,
+                                                            ),
+                                                    )
+                                                }
+                                            />
+                                        </Field>
+                                        <Field
+                                            label="Desk seating"
+                                            error={
+                                                form.errors[
+                                                    `rooms.${roomIndex}.desk_mode`
+                                                ]
+                                            }
+                                        >
+                                            <div className="grid grid-cols-2 gap-1 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/60 p-1">
+                                                {(
+                                                    [
+                                                        {
+                                                            value: 'single',
+                                                            label: 'Single',
+                                                        },
+                                                        {
+                                                            value: 'double',
+                                                            label: 'Double',
+                                                        },
+                                                    ] as const
+                                                ).map((opt) => (
+                                                    <button
+                                                        key={opt.value}
+                                                        type="button"
+                                                        className={`rounded-lg py-1.5 text-xs font-semibold transition ${
+                                                            room.desk_mode ===
+                                                            opt.value
+                                                                ? 'bg-violet-600 text-white shadow-sm'
+                                                                : 'text-[var(--dashboard-muted)] hover:text-[var(--dashboard-heading)]'
+                                                        }`}
+                                                        onClick={() =>
+                                                            updateRoom(
+                                                                roomIndex,
+                                                                (item) => ({
+                                                                    ...item,
+                                                                    desk_mode:
+                                                                        opt.value,
+                                                                }),
+                                                            )
+                                                        }
+                                                    >
+                                                        {opt.label}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </Field>
+                                    </div>
+
+                                    <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+                                        {room.ranges.map((range, rangeIndex) => (
+                                            <div
+                                                key={`room-${roomIndex}-range-${rangeIndex}`}
+                                                className="space-y-2 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/25 p-3"
+                                            >
+                                                <div className="flex items-center justify-between">
+                                                    <span className="text-xs font-bold text-[var(--dashboard-heading)]">
+                                                        {range.label}
+                                                    </span>
+                                                    <span className="text-[11px] font-medium text-[var(--dashboard-muted)]">
+                                                        {rowCount} benches
+                                                    </span>
+                                                </div>
+
+                                                <div>
+                                                    {room.desk_mode ===
+                                                    'double' ? (
+                                                        <div className="mb-1 text-[11px] font-semibold text-violet-600 dark:text-violet-300">
+                                                            Seat 1 (Left)
+                                                        </div>
+                                                    ) : null}
+                                                    <div className="grid grid-cols-2 gap-1.5">
+                                                        <div>
+                                                            <input
+                                                                className={
+                                                                    inputClassName
+                                                                }
+                                                                inputMode="numeric"
+                                                                placeholder="From (901)"
+                                                                aria-label={`${range.label} Seat 1 start`}
+                                                                value={
+                                                                    range.start_roll_number
+                                                                }
+                                                                onChange={(
+                                                                    event,
+                                                                ) =>
+                                                                    updateRoom(
+                                                                        roomIndex,
+                                                                        (
+                                                                            item,
+                                                                        ) => ({
+                                                                            ...item,
+                                                                            ranges: item.ranges.map(
+                                                                                (
+                                                                                    currentRange,
+                                                                                    currentRangeIndex,
+                                                                                ) =>
+                                                                                    currentRangeIndex ===
+                                                                                    rangeIndex
+                                                                                        ? {
+                                                                                              ...currentRange,
+                                                                                              start_roll_number:
+                                                                                                  event
+                                                                                                      .target
+                                                                                                      .value,
+                                                                                          }
+                                                                                        : currentRange,
+                                                                            ),
+                                                                        }),
+                                                                    )
+                                                                }
+                                                            />
+                                                            <InputError
+                                                                className="mt-1"
+                                                                message={
+                                                                    form.errors[
+                                                                        `rooms.${roomIndex}.ranges.${rangeIndex}.start_roll_number`
+                                                                    ]
+                                                                }
+                                                            />
+                                                        </div>
+                                                        <div>
+                                                            <input
+                                                                className={
+                                                                    inputClassName
+                                                                }
+                                                                inputMode="numeric"
+                                                                placeholder="To (920)"
+                                                                aria-label={`${range.label} Seat 1 end`}
+                                                                value={
+                                                                    range.end_roll_number
+                                                                }
+                                                                onChange={(
+                                                                    event,
+                                                                ) =>
+                                                                    updateRoom(
+                                                                        roomIndex,
+                                                                        (
+                                                                            item,
+                                                                        ) => ({
+                                                                            ...item,
+                                                                            ranges: item.ranges.map(
+                                                                                (
+                                                                                    currentRange,
+                                                                                    currentRangeIndex,
+                                                                                ) =>
+                                                                                    currentRangeIndex ===
+                                                                                    rangeIndex
+                                                                                        ? {
+                                                                                              ...currentRange,
+                                                                                              end_roll_number:
+                                                                                                  event
+                                                                                                      .target
+                                                                                                      .value,
+                                                                                          }
+                                                                                        : currentRange,
+                                                                            ),
+                                                                        }),
+                                                                    )
+                                                                }
+                                                            />
+                                                            <InputError
+                                                                className="mt-1"
+                                                                message={
+                                                                    form.errors[
+                                                                        `rooms.${roomIndex}.ranges.${rangeIndex}.end_roll_number`
+                                                                    ]
+                                                                }
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                {room.desk_mode === 'double' ? (
+                                                    <div>
+                                                        <div className="mb-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-300">
+                                                            Seat 2 (Right)
+                                                        </div>
+                                                        <div className="grid grid-cols-2 gap-1.5">
+                                                            <div>
+                                                                <input
+                                                                    className={
+                                                                        inputClassName
+                                                                    }
+                                                                    inputMode="numeric"
+                                                                    placeholder="From (1001)"
+                                                                    aria-label={`${range.label} Seat 2 start`}
+                                                                    value={
+                                                                        range.second_start_roll_number ??
+                                                                        ''
+                                                                    }
+                                                                    onChange={(
+                                                                        event,
+                                                                    ) =>
+                                                                        updateRoom(
+                                                                            roomIndex,
+                                                                            (
+                                                                                item,
+                                                                            ) => ({
+                                                                                ...item,
+                                                                                ranges: item.ranges.map(
+                                                                                    (
+                                                                                        currentRange,
+                                                                                        currentRangeIndex,
+                                                                                    ) =>
+                                                                                        currentRangeIndex ===
+                                                                                        rangeIndex
+                                                                                            ? {
+                                                                                                  ...currentRange,
+                                                                                                  second_start_roll_number:
+                                                                                                      event
+                                                                                                          .target
+                                                                                                          .value,
+                                                                                              }
+                                                                                            : currentRange,
+                                                                                ),
+                                                                            }),
+                                                                        )
+                                                                    }
+                                                                />
+                                                                <InputError
+                                                                    className="mt-1"
+                                                                    message={
+                                                                        form
+                                                                            .errors[
+                                                                            `rooms.${roomIndex}.ranges.${rangeIndex}.second_start_roll_number`
+                                                                        ]
+                                                                    }
+                                                                />
+                                                            </div>
+                                                            <div>
+                                                                <input
+                                                                    className={
+                                                                        inputClassName
+                                                                    }
+                                                                    inputMode="numeric"
+                                                                    placeholder="To (1020)"
+                                                                    aria-label={`${range.label} Seat 2 end`}
+                                                                    value={
+                                                                        range.second_end_roll_number ??
+                                                                        ''
+                                                                    }
+                                                                    onChange={(
+                                                                        event,
+                                                                    ) =>
+                                                                        updateRoom(
+                                                                            roomIndex,
+                                                                            (
+                                                                                item,
+                                                                            ) => ({
+                                                                                ...item,
+                                                                                ranges: item.ranges.map(
+                                                                                    (
+                                                                                        currentRange,
+                                                                                        currentRangeIndex,
+                                                                                    ) =>
+                                                                                        currentRangeIndex ===
+                                                                                        rangeIndex
+                                                                                            ? {
+                                                                                                  ...currentRange,
+                                                                                                  second_end_roll_number:
+                                                                                                      event
+                                                                                                          .target
+                                                                                                          .value,
+                                                                                              }
+                                                                                            : currentRange,
+                                                                                ),
+                                                                            }),
+                                                                        )
+                                                                    }
+                                                                />
+                                                                <InputError
+                                                                    className="mt-1"
+                                                                    message={
+                                                                        form
+                                                                            .errors[
+                                                                            `rooms.${roomIndex}.ranges.${rangeIndex}.second_end_roll_number`
+                                                                        ]
+                                                                    }
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                ) : null}
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    <InputError
+                                        className="mt-2"
+                                        message={
+                                            form.errors[
+                                                `rooms.${roomIndex}.ranges`
+                                            ]
+                                        }
+                                    />
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                         <button
                             type="button"
-                            className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)]"
+                            className="inline-flex items-center justify-center rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-2.5 text-xs font-semibold text-[var(--dashboard-heading)]"
                             onClick={() =>
                                 form.setData('rooms', [
                                     ...form.data.rooms,
@@ -602,56 +689,62 @@ export default function SeatingArrangement({
                                 ])
                             }
                         >
-                            <Plus className="mr-2 size-4" />
+                            <Plus className="mr-1.5 size-4" />
                             Add room
                         </button>
 
                         <button
                             type="submit"
                             disabled={form.processing}
-                            className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:opacity-60"
+                            className="inline-flex items-center justify-center rounded-xl bg-[var(--dashboard-button)] px-5 py-2.5 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-md transition hover:opacity-95 disabled:opacity-60"
                         >
-                            Save and generate A4 format
+                            Save & generate A4 format
                         </button>
                     </div>
                 </form>
-            </FormCard>
 
-            <DashboardSection
-                title="Saved Arrangements"
-                subtitle="Recently saved seating arrangements from the tenant database."
-                className="print-hidden"
-            >
-                {recent_arrangements.length === 0 ? (
-                    <div className="rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/45 px-4 py-6 text-sm text-[var(--dashboard-muted)]">
-                        No seating arrangement has been saved yet.
+                <div className="space-y-4 xl:sticky xl:top-4">
+                    <div className="rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-panel)] p-4 shadow-sm">
+                        <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
+                            Saved Arrangements
+                        </div>
+                        <p className="mt-0.5 text-xs text-[var(--dashboard-muted)]">
+                            Open a previously generated seating plan.
+                        </p>
+                        {recent_arrangements.length === 0 ? (
+                            <div className="mt-3 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/40 px-3 py-4 text-xs text-[var(--dashboard-muted)]">
+                                No seating arrangement saved yet.
+                            </div>
+                        ) : (
+                            <div className="mt-3 space-y-2">
+                                {recent_arrangements.map((arrangement) => (
+                                    <Link
+                                        key={arrangement.id}
+                                        href={arrangement.show_url}
+                                        className="block rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/35 px-3 py-2.5 text-xs no-underline transition hover:bg-[var(--dashboard-chip)]"
+                                    >
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="truncate font-semibold text-[var(--dashboard-heading)]">
+                                                {arrangement.exam_name}
+                                            </span>
+                                            <span className="shrink-0 rounded-full bg-[var(--dashboard-chip)] px-2 py-0.5 text-[10px] font-bold text-[var(--dashboard-muted)]">
+                                                {arrangement.rooms_count} rm
+                                            </span>
+                                        </div>
+                                        <div className="mt-0.5 truncate text-[var(--dashboard-muted)]">
+                                            {arrangement.school_name}
+                                        </div>
+                                        <div className="mt-1 text-[11px] text-[var(--dashboard-muted)]">
+                                            {arrangement.created_at ??
+                                                'Saved record'}
+                                        </div>
+                                    </Link>
+                                ))}
+                            </div>
+                        )}
                     </div>
-                ) : (
-                    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                        {recent_arrangements.map((arrangement) => (
-                            <Link
-                                key={arrangement.id}
-                                href={arrangement.show_url}
-                                className="rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/45 px-4 py-4 text-sm no-underline transition hover:bg-[var(--dashboard-chip)]"
-                            >
-                                <div className="font-semibold text-[var(--dashboard-heading)]">
-                                    {arrangement.exam_name}
-                                </div>
-                                <div className="mt-1 text-[var(--dashboard-muted)]">
-                                    {arrangement.school_name}
-                                </div>
-                                <div className="mt-2 text-xs tracking-[0.18em] text-[var(--dashboard-muted)] uppercase">
-                                    {arrangement.rooms_count} room
-                                    {arrangement.rooms_count === 1 ? '' : 's'}
-                                </div>
-                                <div className="mt-2 text-xs text-[var(--dashboard-muted)]">
-                                    {arrangement.created_at ?? 'Saved record'}
-                                </div>
-                            </Link>
-                        ))}
-                    </div>
-                )}
-            </DashboardSection>
+                </div>
+            </div>
 
             {preview ? (
                 <>
