@@ -410,26 +410,45 @@ export default function RichTextEditor({
                     }}
                     init={{
                         height: editorHeight,
-                        menubar: false,
+                        menubar: true,
                         branding: false,
                         promotion: false,
+                        toolbar_mode: 'wrap',
                         placeholder:
                             placeholder ??
                             (language === 'hindi'
                                 ? 'Type in Google Hindi Input or Hinglish (auto-converts to Kruti Dev)...'
                                 : 'Type here...'),
                         plugins: [
-                            'lists',
-                            'table',
-                            'link',
+                            'advlist',
                             'autolink',
+                            'lists',
+                            'link',
+                            'image',
+                            'charmap',
+                            'preview',
+                            'anchor',
                             'searchreplace',
                             'visualblocks',
+                            'visualchars',
+                            'code',
+                            'fullscreen',
+                            'insertdatetime',
+                            'media',
+                            'table',
                             'wordcount',
+                            'help',
+                            'pagebreak',
+                            'nonbreaking',
+                            'directionality',
                         ],
                         toolbar:
-                            'undo redo | blocks fontsize | bold italic underline | alignleft aligncenter alignright alignjustify | bullist numlist | table | lineheight removeformat',
-                        line_height_formats: '1.2 1.4 1.5 1.7 2.0',
+                            'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | forecolor backcolor | alignleft aligncenter alignright alignjustify | lineheight | bullist numlist outdent indent | table link image media charmap hr pagebreak | blockquote removeformat | searchreplace visualblocks code fullscreen preview help',
+                        font_family_formats:
+                            'Default=-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Devanagari","Lohit Devanagari",sans-serif; Kruti Dev 010=Kruti Dev 010,serif; Lohit Devanagari=Lohit Devanagari,sans-serif; Arial=arial,helvetica,sans-serif; Times New Roman=times new roman,times,serif; Georgia=georgia,palatino,serif; Verdana=verdana,geneva,sans-serif; Courier New=courier new,courier,monospace',
+                        font_size_formats:
+                            '8pt 9pt 10pt 11pt 12pt 13pt 14pt 16pt 18pt 20pt 24pt 28pt 36pt',
+                        line_height_formats: '1.0 1.15 1.2 1.4 1.5 1.7 2.0',
                         table_default_attributes: {
                             class: 'official-letter-table',
                             border: '1',
