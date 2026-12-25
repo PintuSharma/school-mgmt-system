@@ -245,6 +245,21 @@ const navLinks = [
         label: 'Official Letters',
         icon: FilePenLine,
         permissions: ['tenant.official-letters.view'],
+        children: [
+            {
+                href: '/official-letters',
+                label: 'Letters',
+                icon: FilePenLine,
+                permissions: ['tenant.official-letters.view'],
+                exact: true,
+            },
+            {
+                href: '/official-letter-templates',
+                label: 'Templates',
+                icon: BookText,
+                permissions: ['tenant.official-letters.manage'],
+            },
+        ],
     },
     {
         href: '/chat',

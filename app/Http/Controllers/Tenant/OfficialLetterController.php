@@ -57,19 +57,34 @@ class OfficialLetterController extends Controller
             ->paginate(10)
             ->through($transformLetter);
 
+        $templatesCount = OfficialLetterTemplate::query()->count();
+
+        return Inertia::render('Tenant/OfficialLetters/Index', [
+            'letters' => $letters,
+            'templates_count' => $templatesCount,
+            'can_manage' => $canManage,
+            'routes' => [
+                'create' => $canManage ? route('tenant.official-letters.create') : null,
+                'templates_index' => $canManage ? route('tenant.official-letters.templates.index') : null,
+            ],
+        ]);
+    }
+
+    public function templatesIndex(Request $request): Response
+    {
         $templates = OfficialLetterTemplate::query()
             ->latest('updated_at')
             ->get()
             ->map(fn (OfficialLetterTemplate $template) => $this->templatePayload($template))
             ->values();
 
-        return Inertia::render('Tenant/OfficialLetters/Index', [
-            'letters' => $letters,
+        return Inertia::render('Tenant/OfficialLetters/Templates', [
             'templates' => $templates,
-            'can_manage' => $canManage,
+            'can_manage' => $this->canManage($request),
             'routes' => [
-                'create' => $canManage ? route('tenant.official-letters.create') : null,
-                'templates_store' => $canManage ? route('tenant.official-letters.templates.store') : null,
+                'letters_index' => route('tenant.official-letters.index'),
+                'create_letter' => route('tenant.official-letters.create'),
+                'templates_store' => route('tenant.official-letters.templates.store'),
             ],
         ]);
     }
@@ -195,9 +210,9 @@ class OfficialLetterController extends Controller
             'tempDir' => storage_path('app/mpdf'),
             'fontDir' => array_merge($fontDirs, $customFontDirs),
             'fontdata' => $fontData + $fontDataConfig,
-            'default_font' => $useKrutiFont ? 'krutidev010' : 'lohitdevanagari',
-            'autoScriptToLang' => ! $useKrutiFont,
-            'autoLangToFont' => ! $useKrutiFont,
+            'default_font' => 'lohitdevanagari',
+            'autoScriptToLang' => true,
+            'autoLangToFont' => true,
         ]);
 
         MpdfHtmlWriter::writeInChunks($mpdf, $html);
@@ -214,13 +229,8 @@ class OfficialLetterController extends Controller
 
         OfficialLetterTemplate::create($this->templateAttributes($validated, $request));
 
-        if ($request->boolean('stay_on_page')) {
-            return Redirect::back()
-                ->with('success', 'Header & Footer template saved successfully.');
-        }
-
-        return Redirect::route('tenant.official-letters.index')
-            ->with('success', 'Reusable letter section template saved successfully.');
+        return Redirect::back()
+            ->with('success', 'Reusable letter template saved successfully.');
     }
 
     public function updateTemplate(Request $request, OfficialLetterTemplate $officialLetterTemplate): RedirectResponse
@@ -229,16 +239,16 @@ class OfficialLetterController extends Controller
 
         $officialLetterTemplate->update($this->templateAttributes($validated, $request, $officialLetterTemplate));
 
-        return Redirect::route('tenant.official-letters.index')
-            ->with('success', 'Reusable letter section template updated successfully.');
+        return Redirect::back()
+            ->with('success', 'Reusable letter template updated successfully.');
     }
 
     public function destroyTemplate(OfficialLetterTemplate $officialLetterTemplate): RedirectResponse
     {
         $officialLetterTemplate->delete();
 
-        return Redirect::route('tenant.official-letters.index')
-            ->with('success', 'Reusable letter section template deleted successfully.');
+        return Redirect::back()
+            ->with('success', 'Reusable letter template deleted successfully.');
     }
 
     protected function letterRules(): array

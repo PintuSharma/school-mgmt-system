@@ -18,14 +18,20 @@
 
         body {
             color: #111827;
-            font-family: {{ $useKrutiFont ? "'krutidev010', 'Lohit Devanagari', serif" : "'Lohit Devanagari', DejaVu Sans, sans-serif" }};
+            font-family: 'Lohit Devanagari', DejaVu Sans, sans-serif;
             font-size: 11px;
             line-height: 1.45;
             margin: 0;
         }
 
         .kruti {
-            font-family: 'krutidev010', 'Lohit Devanagari', serif;
+            font-family: 'krutidev010', serif;
+        }
+
+        .english-sub {
+            color: #374151;
+            font-family: 'Lohit Devanagari', DejaVu Sans, sans-serif;
+            margin-top: 6px;
         }
 
         .header {
@@ -149,16 +155,28 @@
                 html_entity_decode($value ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8'),
             );
         };
-        $headerHindi = $useKrutiFont && ! empty($letter['header_hi_kruti']) ? $letter['header_hi_kruti'] : $letter['header_hi'];
-        $contentHindi = $useKrutiFont && ! empty($letter['content_hi_kruti']) ? $letter['content_hi_kruti'] : $letter['content_hi'];
-        $footerHindi = $useKrutiFont && ! empty($letter['footer_hi_kruti']) ? $letter['footer_hi_kruti'] : $letter['footer_hi'];
+        $hasUnicode = static fn (?string $val): bool => (bool) preg_match('/[\x{0900}-\x{097F}]/u', (string) $val);
+
+        $pickHindi = static function (?string $krutiVal, ?string $unicodeVal) use ($useKrutiFont, $hasUnicode): array {
+            $krutiClean = trim(strip_tags((string) $krutiVal));
+            $isKruti = $useKrutiFont && $krutiClean !== '' && ! $hasUnicode($krutiClean);
+
+            return [
+                'html' => $isKruti ? (string) $krutiVal : (string) $unicodeVal,
+                'class' => $isKruti ? 'kruti' : 'unicode',
+            ];
+        };
+
+        $headerHi = $pickHindi($letter['header_hi_kruti'] ?? null, $letter['header_hi'] ?? null);
+        $contentHi = $pickHindi($letter['content_hi_kruti'] ?? null, $letter['content_hi'] ?? null);
+        $footerHi = $pickHindi($letter['footer_hi_kruti'] ?? null, $letter['footer_hi'] ?? null);
 
         $hasRecipient = trim(strip_tags((string) ($letter['recipient_en'] ?? ''))) !== '' || trim(strip_tags((string) ($letter['recipient_hi'] ?? ''))) !== '';
         $hasSubject = trim(strip_tags((string) ($letter['subject_en'] ?? ''))) !== '' || trim(strip_tags((string) ($letter['subject_hi'] ?? ''))) !== '';
         $isHindiMode = $letter['language_mode'] === 'hindi';
         $isEnglishMode = $letter['language_mode'] === 'english';
     @endphp
-    <div class="header {{ $useKrutiFont && ! empty($letter['header_hi_kruti']) ? 'kruti' : 'unicode' }}">
+    <div class="header">
         @if(! empty($letter['school_logo_url']))
             <div class="logo">
                 <img src="{{ $letter['school_logo_url'] }}" alt="{{ $letter['school_name'] }}">
@@ -166,11 +184,18 @@
         @endif
         <div class="heading">
             @if($isEnglishMode)
-                {!! $resolve($letter['header_en']) ?: e($letter['school_name']) !!}
+                <div class="unicode">{!! $resolve($letter['header_en']) ?: e($letter['school_name']) !!}</div>
             @elseif($isHindiMode)
-                {!! $resolve($headerHindi) ?: ($resolve($letter['header_en']) ?: e($letter['school_name'])) !!}
+                @if(trim(strip_tags($headerHi['html'])) !== '')
+                    <div class="{{ $headerHi['class'] }}">{!! $resolve($headerHi['html']) !!}</div>
+                @else
+                    <div class="unicode">{!! $resolve($letter['header_en']) ?: e($letter['school_name']) !!}</div>
+                @endif
             @else
-                {!! trim(implode('<br><br>', array_filter([$resolve($headerHindi), $resolve($letter['header_en']) ?: e($letter['school_name'])]))) !!}
+                @if(trim(strip_tags($headerHi['html'])) !== '')
+                    <div class="{{ $headerHi['class'] }}">{!! $resolve($headerHi['html']) !!}</div>
+                @endif
+                <div class="english-sub">{!! $resolve($letter['header_en']) ?: e($letter['school_name']) !!}</div>
             @endif
         </div>
     </div>
@@ -207,24 +232,42 @@
         </div>
     @endif
 
-    <div class="content {{ $useKrutiFont && ! empty($letter['content_hi_kruti']) ? 'kruti' : 'unicode' }}">
+    <div class="content">
         @if($isEnglishMode)
-            {!! $resolve($letter['content_en']) !!}
+            <div class="unicode">{!! $resolve($letter['content_en']) !!}</div>
         @elseif($isHindiMode)
-            {!! $resolve($contentHindi) ?: $resolve($letter['content_en']) !!}
+            @if(trim(strip_tags($contentHi['html'])) !== '')
+                <div class="{{ $contentHi['class'] }}">{!! $resolve($contentHi['html']) !!}</div>
+            @else
+                <div class="unicode">{!! $resolve($letter['content_en']) !!}</div>
+            @endif
         @else
-            {!! trim(implode('<br><br>', array_filter([$resolve($contentHindi), $resolve($letter['content_en'])]))) !!}
+            @if(trim(strip_tags($contentHi['html'])) !== '')
+                <div class="{{ $contentHi['class'] }}">{!! $resolve($contentHi['html']) !!}</div>
+            @endif
+            @if(trim(strip_tags((string) ($letter['content_en'] ?? ''))) !== '')
+                <div class="english-sub">{!! $resolve($letter['content_en']) !!}</div>
+            @endif
         @endif
     </div>
 
     <div class="footer-wrap">
-        <div class="footer {{ $useKrutiFont && ! empty($letter['footer_hi_kruti']) ? 'kruti' : 'unicode' }}">
+        <div class="footer">
             @if($isEnglishMode)
-                {!! $resolve($letter['footer_en']) !!}
+                <div class="unicode">{!! $resolve($letter['footer_en']) !!}</div>
             @elseif($isHindiMode)
-                {!! $resolve($footerHindi) ?: $resolve($letter['footer_en']) !!}
+                @if(trim(strip_tags($footerHi['html'])) !== '')
+                    <div class="{{ $footerHi['class'] }}">{!! $resolve($footerHi['html']) !!}</div>
+                @else
+                    <div class="unicode">{!! $resolve($letter['footer_en']) !!}</div>
+                @endif
             @else
-                {!! trim(implode('<br><br>', array_filter([$resolve($footerHindi), $resolve($letter['footer_en'])]))) !!}
+                @if(trim(strip_tags($footerHi['html'])) !== '')
+                    <div class="{{ $footerHi['class'] }}">{!! $resolve($footerHi['html']) !!}</div>
+                @endif
+                @if(trim(strip_tags((string) ($letter['footer_en'] ?? ''))) !== '')
+                    <div class="english-sub">{!! $resolve($letter['footer_en']) !!}</div>
+                @endif
             @endif
         </div>
     </div>

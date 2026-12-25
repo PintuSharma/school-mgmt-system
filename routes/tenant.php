@@ -239,6 +239,7 @@ Route::middleware([
         Route::delete('official-letters/{officialLetter}', [OfficialLetterController::class, 'destroy'])->middleware('permission:tenant.official-letters.manage,tenant')->name('tenant.official-letters.destroy');
         Route::get('official-letters/{officialLetter}/pdf', [OfficialLetterController::class, 'pdf'])->middleware('permission:tenant.official-letters.view,tenant')->name('tenant.official-letters.pdf');
         Route::get('official-letters/{officialLetter}', [OfficialLetterController::class, 'show'])->middleware('permission:tenant.official-letters.view,tenant')->name('tenant.official-letters.show');
+        Route::get('official-letter-templates', [OfficialLetterController::class, 'templatesIndex'])->middleware('permission:tenant.official-letters.manage,tenant')->name('tenant.official-letters.templates.index');
         Route::post('official-letter-templates', [OfficialLetterController::class, 'storeTemplate'])->middleware('permission:tenant.official-letters.manage,tenant')->name('tenant.official-letters.templates.store');
         Route::patch('official-letter-templates/{officialLetterTemplate}', [OfficialLetterController::class, 'updateTemplate'])->middleware('permission:tenant.official-letters.manage,tenant')->name('tenant.official-letters.templates.update');
         Route::delete('official-letter-templates/{officialLetterTemplate}', [OfficialLetterController::class, 'destroyTemplate'])->middleware('permission:tenant.official-letters.manage,tenant')->name('tenant.official-letters.templates.destroy');
