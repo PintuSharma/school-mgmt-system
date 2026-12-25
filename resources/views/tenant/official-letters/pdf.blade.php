@@ -13,14 +13,14 @@
         }
 
         @page {
-            margin: 14mm;
+            margin: 10mm 12mm;
         }
 
         body {
             color: #111827;
             font-family: {{ $useKrutiFont ? "'krutidev010', 'Lohit Devanagari', serif" : "'Lohit Devanagari', DejaVu Sans, sans-serif" }};
-            font-size: 12px;
-            line-height: 1.7;
+            font-size: 11px;
+            line-height: 1.45;
             margin: 0;
         }
 
@@ -33,30 +33,30 @@
         }
 
         .logo {
-            margin-bottom: 10px;
+            margin-bottom: 6px;
             text-align: center;
         }
 
         .logo img {
-            height: 64px;
-            width: 64px;
+            height: 52px;
+            width: 52px;
         }
 
         .heading {
-            font-size: 16px;
+            font-size: 14px;
             font-weight: normal;
-            line-height: 1.45;
+            line-height: 1.35;
         }
 
         .meta {
             border-bottom: 1.5px dashed #111827;
-            margin-top: 14px;
-            padding-bottom: 6px;
+            margin-top: 8px;
+            padding-bottom: 4px;
             width: 100%;
         }
 
         .meta td {
-            font-size: 12px;
+            font-size: 11px;
             vertical-align: top;
         }
 
@@ -65,17 +65,16 @@
         }
 
         .recipient {
-            margin-top: 14px;
+            margin-top: 10px;
         }
 
         .subject {
             font-weight: 700;
-            margin-top: 12px;
+            margin-top: 8px;
         }
 
         .content {
-            margin-top: 16px;
-            min-height: 220px;
+            margin-top: 10px;
         }
 
         .content table,
@@ -84,7 +83,7 @@
         .heading table,
         .footer table {
             border-collapse: collapse;
-            margin: 12px 0;
+            margin: 8px 0;
             width: 100%;
         }
 
@@ -99,7 +98,8 @@
         .footer td,
         .footer th {
             border: 1px solid #111827;
-            padding: 6px 8px;
+            padding: 4px 6px;
+            font-size: 10.5px;
             vertical-align: top;
         }
 
@@ -108,11 +108,22 @@
         .subject p,
         .heading p,
         .footer p {
-            margin: 0 0 8px;
+            margin: 0 0 5px;
+        }
+
+        .content ol,
+        .footer ol {
+            margin: 4px 0 6px 18px;
+            padding-left: 4px;
+        }
+
+        .content li,
+        .footer li {
+            margin-bottom: 2px;
         }
 
         .footer-wrap {
-            margin-top: 24px;
+            margin-top: 14px;
             width: 100%;
         }
 
@@ -166,8 +177,8 @@
 
     <table class="meta unicode">
         <tr>
-            <td><strong>{{ $isHindiMode ? 'क्रमांक :' : ($isEnglishMode ? 'Ref:' : 'क्रमांक / Ref:') }}</strong> {{ $letter['reference_no'] ?: 'NA' }}</td>
-            <td style="text-align: right;"><strong>{{ $isHindiMode ? 'दिनांक :' : ($isEnglishMode ? 'Date:' : 'दिनांक / Date:') }}</strong> {{ $letter['issued_on'] ?: 'NA' }}</td>
+            <td><strong>{{ $isHindiMode ? 'क्रमांक.' : ($isEnglishMode ? 'Ref:' : 'क्रमांक. / Ref:') }}</strong> {{ $letter['reference_no'] ?: 'NA' }}</td>
+            <td style="text-align: right;"><strong>{{ $isHindiMode ? 'दिनांक' : ($isEnglishMode ? 'Date:' : 'दिनांक / Date:') }}</strong> {{ $letter['issued_on'] ?: 'NA' }}</td>
         </tr>
     </table>
 

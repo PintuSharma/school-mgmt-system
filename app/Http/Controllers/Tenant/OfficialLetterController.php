@@ -182,24 +182,22 @@ class OfficialLetterController extends Controller
         if ($useKrutiFont && $this->krutiFontFileName() !== null) {
             $fontDataConfig['krutidev010'] = [
                 'R' => $this->krutiFontFileName(),
-                'useOTL' => 0xFF,
-                'useKashida' => 75,
             ];
         }
 
         $mpdf = new Mpdf([
             'mode' => 'utf-8',
             'format' => 'A4',
-            'margin_left' => 14,
-            'margin_right' => 14,
-            'margin_top' => 16,
-            'margin_bottom' => 16,
+            'margin_left' => 12,
+            'margin_right' => 12,
+            'margin_top' => 10,
+            'margin_bottom' => 10,
             'tempDir' => storage_path('app/mpdf'),
             'fontDir' => array_merge($fontDirs, $customFontDirs),
             'fontdata' => $fontData + $fontDataConfig,
             'default_font' => $useKrutiFont ? 'krutidev010' : 'lohitdevanagari',
-            'autoScriptToLang' => true,
-            'autoLangToFont' => true,
+            'autoScriptToLang' => ! $useKrutiFont,
+            'autoLangToFont' => ! $useKrutiFont,
         ]);
 
         MpdfHtmlWriter::writeInChunks($mpdf, $html);

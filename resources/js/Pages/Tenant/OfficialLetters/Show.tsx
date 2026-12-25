@@ -131,15 +131,15 @@ export default function OfficialLettersShow({
 
     const refLabel = isHindiMode
         ? useKruti
-            ? toKrutiDevCompatibility('क्रमांक :')
-            : 'क्रमांक :'
+            ? toKrutiDevCompatibility('क्रमांक.')
+            : 'क्रमांक.'
         : isEnglishMode
           ? 'Ref:'
-          : 'क्रमांक / Ref:';
+          : 'क्रमांक. / Ref:';
     const dateLabel = isHindiMode
         ? useKruti
-            ? toKrutiDevCompatibility('दिनांक :')
-            : 'दिनांक :'
+            ? toKrutiDevCompatibility('दिनांक')
+            : 'दिनांक'
         : isEnglishMode
           ? 'Date:'
           : 'दिनांक / Date:';

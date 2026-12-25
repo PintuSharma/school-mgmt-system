@@ -14,6 +14,7 @@ import {
     localizedBlock,
     previewHtml,
     resolveOfficialLetterPlaceholders,
+    SAMPLE_OFFICE_ORDER_HINDI,
     stripHtml,
 } from '@/lib/official-letter';
 
@@ -272,6 +273,26 @@ export default function OfficialLetterForm({
         }
     };
 
+    const loadImageSample = () => {
+        form.setData({
+            ...form.data,
+            ...SAMPLE_OFFICE_ORDER_HINDI,
+            header_hi_kruti: toKrutiDevCompatibility(
+                SAMPLE_OFFICE_ORDER_HINDI.header_hi,
+            ),
+            content_hi_kruti: toKrutiDevCompatibility(
+                SAMPLE_OFFICE_ORDER_HINDI.content_hi,
+            ),
+            footer_hi_kruti: toKrutiDevCompatibility(
+                SAMPLE_OFFICE_ORDER_HINDI.footer_hi,
+            ),
+        });
+
+        if (supportsKrutiFont) {
+            setPreviewMode('kruti');
+        }
+    };
+
     const sharedSectionProps = {
         placeholders: placeholderTokens,
         placeholderContext: form.data,
@@ -286,15 +307,15 @@ export default function OfficialLetterForm({
     const useKrutiPreview = previewMode === 'kruti';
     const refLabel = isHindiMode
         ? useKrutiPreview
-            ? toKrutiDevCompatibility('क्रमांक :')
-            : 'क्रमांक :'
+            ? toKrutiDevCompatibility('क्रमांक.')
+            : 'क्रमांक.'
         : isEnglishMode
           ? 'Ref:'
-          : 'क्रमांक / Ref:';
+          : 'क्रमांक. / Ref:';
     const dateLabel = isHindiMode
         ? useKrutiPreview
-            ? toKrutiDevCompatibility('दिनांक :')
-            : 'दिनांक :'
+            ? toKrutiDevCompatibility('दिनांक')
+            : 'दिनांक'
         : isEnglishMode
           ? 'Date:'
           : 'दिनांक / Date:';
@@ -493,6 +514,14 @@ export default function OfficialLetterForm({
                                             Re-apply Header &amp; Footer Only
                                         </button>
                                     ) : null}
+
+                                    <button
+                                        type="button"
+                                        className="inline-flex items-center justify-center rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-800"
+                                        onClick={loadImageSample}
+                                    >
+                                        Load Image Format Sample
+                                    </button>
 
                                     {templatesStoreUrl ? (
                                         <button
