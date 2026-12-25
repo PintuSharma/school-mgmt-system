@@ -27,7 +27,7 @@ type Props = {
 };
 
 const inputClassName =
-    'block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-violet-400 dark:bg-white/5';
+    'block w-full rounded-xl border border-[var(--dashboard-line)] bg-white/80 px-3.5 py-2 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-violet-400 dark:bg-white/5';
 
 const categories = ['result', 'achievement', 'event', 'meeting'];
 const themeOptions = [
@@ -203,29 +203,29 @@ export default function PosterForm({
     };
 
     return (
-        <div className="space-y-6">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="max-w-3xl">
-                    <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
+        <div className="space-y-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <div className="text-[11px] font-bold tracking-[0.2em] text-[var(--dashboard-muted)] uppercase">
                         Poster Studio
                     </div>
-                    <h1 className="mt-2 text-2xl font-semibold text-[var(--dashboard-heading)]">
+                    <h1 className="mt-1 text-xl font-semibold text-[var(--dashboard-heading)]">
                         {title}
                     </h1>
-                    <p className="mt-2 text-sm leading-6 text-[var(--dashboard-muted)]">
+                    <p className="mt-0.5 text-xs text-[var(--dashboard-muted)]">
                         {description}
                     </p>
                 </div>
                 <Link
                     href={indexUrl}
-                    className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline"
+                    className="inline-flex items-center justify-center rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3.5 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
                 >
                     Back to posters
                 </Link>
             </div>
 
             <form
-                className="space-y-6"
+                className="space-y-4"
                 onSubmit={(event) => {
                     event.preventDefault();
 
@@ -243,21 +243,26 @@ export default function PosterForm({
                     form.post(submitUrl, { forceFormData: true });
                 }}
             >
-                <FormCard
-                    title="Template selection"
-                    description="Choose the poster category first, then pick the design template that fits that school communication."
-                >
-                    <div className="space-y-5">
-                        <div className="grid gap-3 md:grid-cols-4">
+                <div className="rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-panel)] p-4 shadow-sm">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h2 className="text-sm font-semibold text-[var(--dashboard-heading)]">
+                                Category & Template
+                            </h2>
+                            <p className="text-xs text-[var(--dashboard-muted)]">
+                                Pick a category tab and select a compact template.
+                            </p>
+                        </div>
+                        <div className="inline-flex flex-wrap gap-1.5 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/60 p-1">
                             {categories.map((category) => (
                                 <button
                                     key={category}
                                     type="button"
                                     className={clsx(
-                                        'rounded-[18px] border px-4 py-4 text-left transition',
+                                        'rounded-lg px-3 py-1.5 text-xs font-semibold transition',
                                         form.data.category === category
-                                            ? 'border-violet-500 bg-violet-50 text-violet-950'
-                                            : 'border-[var(--dashboard-line)] bg-white/80 text-[var(--dashboard-heading)]',
+                                            ? 'bg-violet-600 text-white shadow-sm'
+                                            : 'text-[var(--dashboard-muted)] hover:text-[var(--dashboard-heading)]',
                                     )}
                                     onClick={() => {
                                         const nextTemplates =
@@ -271,26 +276,26 @@ export default function PosterForm({
                                         });
                                     }}
                                 >
-                                    <div className="text-xs font-bold tracking-[0.18em] uppercase opacity-70">
-                                        {category}
-                                    </div>
-                                    <div className="mt-2 text-sm font-semibold">
-                                        {labelize(category)} Posters
-                                    </div>
+                                    {labelize(category)}
                                 </button>
                             ))}
                         </div>
+                    </div>
 
-                        <div className="grid gap-4 xl:grid-cols-2">
-                            {categoryTemplates.map((template) => (
+                    <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                        {categoryTemplates.map((template) => {
+                            const selected =
+                                form.data.template_key === template.key;
+
+                            return (
                                 <button
                                     key={template.key}
                                     type="button"
                                     className={clsx(
-                                        'overflow-hidden rounded-[24px] border text-left transition',
-                                        form.data.template_key === template.key
-                                            ? 'border-violet-500 shadow-lg shadow-violet-500/10'
-                                            : 'border-[var(--dashboard-line)]',
+                                        'group overflow-hidden rounded-xl border text-left transition',
+                                        selected
+                                            ? 'border-violet-500 bg-violet-50/70 ring-2 ring-violet-500/20 dark:bg-violet-950/30'
+                                            : 'border-[var(--dashboard-line)] bg-white/70 hover:border-violet-300 dark:bg-white/5',
                                     )}
                                     onClick={() =>
                                         form.setData(
@@ -300,178 +305,97 @@ export default function PosterForm({
                                     }
                                 >
                                     <div
-                                        className={`h-2 bg-gradient-to-r ${template.accent}`}
+                                        className={`h-1.5 bg-gradient-to-r ${template.accent}`}
                                     />
-                                    <div className="p-5">
-                                        <div className="flex items-start justify-between gap-3">
-                                            <div>
-                                                <div className="text-lg font-semibold text-[var(--dashboard-heading)]">
-                                                    {template.name}
-                                                </div>
-                                                <p className="mt-2 text-sm leading-6 text-[var(--dashboard-muted)]">
-                                                    {template.description}
-                                                </p>
-                                            </div>
-                                            <span className="rounded-full bg-[var(--dashboard-chip)] px-3 py-1 text-[11px] font-bold tracking-[0.18em] text-[var(--dashboard-muted)] uppercase">
-                                                {labelize(template.category)}
+                                    <div className="p-3">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="truncate text-sm font-semibold text-[var(--dashboard-heading)]">
+                                                {template.name}
                                             </span>
+                                            {selected ? (
+                                                <span className="shrink-0 rounded-full bg-violet-600 px-2 py-0.5 text-[10px] font-bold text-white">
+                                                    Selected
+                                                </span>
+                                            ) : null}
                                         </div>
+                                        <p className="mt-1 line-clamp-2 text-xs leading-4 text-[var(--dashboard-muted)]">
+                                            {template.description}
+                                        </p>
                                     </div>
                                 </button>
-                            ))}
+                            );
+                        })}
+                    </div>
+                    <InputError
+                        className="mt-2"
+                        message={
+                            form.errors.category || form.errors.template_key
+                        }
+                    />
+                </div>
+
+                <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr] xl:items-start">
+                    <div className="space-y-4">
+                        <div className="rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-panel)] p-4 shadow-sm">
+                            <div className="mb-3">
+                                <h2 className="text-sm font-semibold text-[var(--dashboard-heading)]">
+                                    Poster Content
+                                </h2>
+                                <p className="text-xs text-[var(--dashboard-muted)]">
+                                    Use English and Hindi together for multilingual school posters.
+                                </p>
+                            </div>
+                            <div className="grid gap-3 md:grid-cols-2">
+                                <Field
+                                    label="Title (English)"
+                                    value={form.data.title_en}
+                                    onChange={(value) =>
+                                        form.setData('title_en', value)
+                                    }
+                                    error={form.errors.title_en}
+                                />
+                                <Field
+                                    label="Title (Hindi)"
+                                    value={form.data.title_hi}
+                                    onChange={(value) =>
+                                        form.setData('title_hi', value)
+                                    }
+                                    error={form.errors.title_hi}
+                                />
+                                <Field
+                                    label="Subtitle (English)"
+                                    value={form.data.subtitle_en}
+                                    onChange={(value) =>
+                                        form.setData('subtitle_en', value)
+                                    }
+                                    error={form.errors.subtitle_en}
+                                />
+                                <Field
+                                    label="Subtitle (Hindi)"
+                                    value={form.data.subtitle_hi}
+                                    onChange={(value) =>
+                                        form.setData('subtitle_hi', value)
+                                    }
+                                    error={form.errors.subtitle_hi}
+                                />
+                                <TextAreaField
+                                    label="Body (English)"
+                                    value={form.data.body_en}
+                                    onChange={(value) =>
+                                        form.setData('body_en', value)
+                                    }
+                                    error={form.errors.body_en}
+                                />
+                                <TextAreaField
+                                    label="Body (Hindi)"
+                                    value={form.data.body_hi}
+                                    onChange={(value) =>
+                                        form.setData('body_hi', value)
+                                    }
+                                    error={form.errors.body_hi}
+                                />
+                            </div>
                         </div>
-                        <InputError
-                            className="mt-2"
-                            message={
-                                form.errors.category || form.errors.template_key
-                            }
-                        />
-                    </div>
-                </FormCard>
-
-                <FormCard
-                    title="Poster content"
-                    description="Use English and Hindi together so the poster can work in multilingual school communication."
-                >
-                    <div className="grid gap-4 md:grid-cols-2">
-                        <SelectField
-                            label="Language Mode"
-                            value={form.data.language_mode}
-                            options={[
-                                { value: 'bilingual', label: 'Bilingual' },
-                                { value: 'english', label: 'English' },
-                                { value: 'hindi', label: 'Hindi' },
-                            ]}
-                            onChange={(value) =>
-                                form.setData('language_mode', value)
-                            }
-                            error={form.errors.language_mode}
-                        />
-                        <SelectField
-                            label="Status"
-                            value={form.data.status}
-                            options={[
-                                { value: 'draft', label: 'Draft' },
-                                { value: 'published', label: 'Published' },
-                            ]}
-                            onChange={(value) => form.setData('status', value)}
-                            error={form.errors.status}
-                        />
-
-                        <Field
-                            label="Title (English)"
-                            value={form.data.title_en}
-                            onChange={(value) =>
-                                form.setData('title_en', value)
-                            }
-                            error={form.errors.title_en}
-                        />
-                        <Field
-                            label="Title (Hindi)"
-                            value={form.data.title_hi}
-                            onChange={(value) =>
-                                form.setData('title_hi', value)
-                            }
-                            error={form.errors.title_hi}
-                        />
-                        <Field
-                            label="Subtitle (English)"
-                            value={form.data.subtitle_en}
-                            onChange={(value) =>
-                                form.setData('subtitle_en', value)
-                            }
-                            error={form.errors.subtitle_en}
-                        />
-                        <Field
-                            label="Subtitle (Hindi)"
-                            value={form.data.subtitle_hi}
-                            onChange={(value) =>
-                                form.setData('subtitle_hi', value)
-                            }
-                            error={form.errors.subtitle_hi}
-                        />
-
-                        <TextAreaField
-                            label="Body (English)"
-                            value={form.data.body_en}
-                            onChange={(value) => form.setData('body_en', value)}
-                            error={form.errors.body_en}
-                        />
-                        <TextAreaField
-                            label="Body (Hindi)"
-                            value={form.data.body_hi}
-                            onChange={(value) => form.setData('body_hi', value)}
-                            error={form.errors.body_hi}
-                        />
-                    </div>
-                </FormCard>
-
-                <FormCard
-                    title="Poster styling"
-                    description="Choose a visual mood and frame treatment for a more polished AI-poster feel across preview and downloads."
-                >
-                    <div className="grid gap-4 md:grid-cols-2">
-                        <SelectField
-                            label="Theme style"
-                            value={form.data.settings.theme_style}
-                            options={themeOptions}
-                            onChange={(value) =>
-                                form.setData('settings', {
-                                    ...form.data.settings,
-                                    theme_style: value,
-                                })
-                            }
-                            error={form.errors['settings.theme_style']}
-                        />
-                        <SelectField
-                            label="Frame style"
-                            value={form.data.settings.frame_style}
-                            options={frameOptions}
-                            onChange={(value) =>
-                                form.setData('settings', {
-                                    ...form.data.settings,
-                                    frame_style: value,
-                                })
-                            }
-                            error={form.errors['settings.frame_style']}
-                        />
-                    </div>
-                </FormCard>
-
-                <FormCard
-                    title="Brand assets"
-                    description="Add a custom background and school logo for poster downloads. Existing images can be kept or replaced."
-                >
-                    <div className="grid gap-5 md:grid-cols-2">
-                        <ImageField
-                            label="Background image"
-                            existingUrl={
-                                form.data.existing_background_image_url
-                            }
-                            error={form.errors.background_image}
-                            onClear={() =>
-                                form.setData(
-                                    'existing_background_image_url',
-                                    null,
-                                )
-                            }
-                            onChange={(file) =>
-                                form.setData('background_image', file)
-                            }
-                        />
-                        <ImageField
-                            label="School logo"
-                            existingUrl={form.data.existing_school_logo_url}
-                            error={form.errors.school_logo}
-                            onClear={() =>
-                                form.setData('existing_school_logo_url', null)
-                            }
-                            onChange={(file) =>
-                                form.setData('school_logo', file)
-                            }
-                        />
-                    </div>
-                </FormCard>
 
                 {activeTemplate?.fields.includes('school_showcase') ? (
                     <>
@@ -1329,20 +1253,134 @@ export default function PosterForm({
                     />
                 ) : null}
 
-                <div className="flex flex-col gap-3 sm:flex-row">
-                    <button
-                        type="submit"
-                        className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:opacity-60"
-                        disabled={form.processing}
-                    >
-                        {method === 'patch' ? 'Update poster' : 'Create poster'}
-                    </button>
-                    <Link
-                        href={indexUrl}
-                        className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline"
-                    >
-                        Cancel
-                    </Link>
+                    </div>
+
+                    <div className="space-y-4 xl:sticky xl:top-4">
+                        <div className="rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-panel)] p-4 shadow-sm">
+                            <div className="mb-3">
+                                <h2 className="text-sm font-semibold text-[var(--dashboard-heading)]">
+                                    Settings & Styling
+                                </h2>
+                                <p className="text-xs text-[var(--dashboard-muted)]">
+                                    Language, publish state, theme, and frame.
+                                </p>
+                            </div>
+                            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+                                <SelectField
+                                    label="Language Mode"
+                                    value={form.data.language_mode}
+                                    options={[
+                                        { value: 'bilingual', label: 'Bilingual' },
+                                        { value: 'english', label: 'English' },
+                                        { value: 'hindi', label: 'Hindi' },
+                                    ]}
+                                    onChange={(value) =>
+                                        form.setData('language_mode', value)
+                                    }
+                                    error={form.errors.language_mode}
+                                />
+                                <SelectField
+                                    label="Status"
+                                    value={form.data.status}
+                                    options={[
+                                        { value: 'draft', label: 'Draft' },
+                                        { value: 'published', label: 'Published' },
+                                    ]}
+                                    onChange={(value) =>
+                                        form.setData('status', value)
+                                    }
+                                    error={form.errors.status}
+                                />
+                                <SelectField
+                                    label="Theme style"
+                                    value={form.data.settings.theme_style}
+                                    options={themeOptions}
+                                    onChange={(value) =>
+                                        form.setData('settings', {
+                                            ...form.data.settings,
+                                            theme_style: value,
+                                        })
+                                    }
+                                    error={form.errors['settings.theme_style']}
+                                />
+                                <SelectField
+                                    label="Frame style"
+                                    value={form.data.settings.frame_style}
+                                    options={frameOptions}
+                                    onChange={(value) =>
+                                        form.setData('settings', {
+                                            ...form.data.settings,
+                                            frame_style: value,
+                                        })
+                                    }
+                                    error={form.errors['settings.frame_style']}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-panel)] p-4 shadow-sm">
+                            <div className="mb-3">
+                                <h2 className="text-sm font-semibold text-[var(--dashboard-heading)]">
+                                    Brand Assets
+                                </h2>
+                                <p className="text-xs text-[var(--dashboard-muted)]">
+                                    Optional school logo and background image.
+                                </p>
+                            </div>
+                            <div className="space-y-3">
+                                <ImageField
+                                    label="School logo"
+                                    existingUrl={
+                                        form.data.existing_school_logo_url
+                                    }
+                                    error={form.errors.school_logo}
+                                    onClear={() =>
+                                        form.setData(
+                                            'existing_school_logo_url',
+                                            null,
+                                        )
+                                    }
+                                    onChange={(file) =>
+                                        form.setData('school_logo', file)
+                                    }
+                                />
+                                <ImageField
+                                    label="Background image"
+                                    existingUrl={
+                                        form.data.existing_background_image_url
+                                    }
+                                    error={form.errors.background_image}
+                                    onClear={() =>
+                                        form.setData(
+                                            'existing_background_image_url',
+                                            null,
+                                        )
+                                    }
+                                    onChange={(file) =>
+                                        form.setData('background_image', file)
+                                    }
+                                />
+                            </div>
+                        </div>
+
+                        <div className="flex flex-col gap-2.5 rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-panel)] p-4 shadow-sm sm:flex-row xl:flex-col">
+                            <button
+                                type="submit"
+                                className="inline-flex w-full items-center justify-center rounded-xl bg-[var(--dashboard-button)] px-4 py-2.5 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-md transition hover:opacity-95 disabled:opacity-60"
+                                disabled={form.processing}
+                            >
+                                {method === 'patch'
+                                    ? 'Update poster'
+                                    : 'Create poster'}
+                            </button>
+                            <Link
+                                href={indexUrl}
+                                className="inline-flex w-full items-center justify-center rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-2.5 text-sm font-semibold text-[var(--dashboard-heading)] no-underline"
+                            >
+                                Cancel
+                            </Link>
+                        </div>
+                    </div>
                 </div>
             </form>
         </div>
