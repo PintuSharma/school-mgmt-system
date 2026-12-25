@@ -119,6 +119,7 @@ export default function OfficialLettersShow({
             ? 'kruti'
             : 'unicode',
     );
+    const letterRef = React.useRef<HTMLDivElement | null>(null);
     const useKruti = previewMode === 'kruti';
     const isHindiMode = letter.language_mode === 'hindi';
     const isEnglishMode = letter.language_mode === 'english';
@@ -128,6 +129,163 @@ export default function OfficialLettersShow({
     const hasSubject =
         stripHtml(letter.subject_en) !== '' ||
         stripHtml(letter.subject_hi) !== '';
+
+    const handlePrint = () => {
+        if (!letterRef.current) {
+            window.print();
+
+            return;
+        }
+
+        const iframe = document.createElement('iframe');
+        iframe.style.position = 'fixed';
+        iframe.style.right = '0';
+        iframe.style.bottom = '0';
+        iframe.style.width = '0';
+        iframe.style.height = '0';
+        iframe.style.border = '0';
+        document.body.appendChild(iframe);
+
+        const doc = iframe.contentWindow?.document;
+
+        if (!doc) {
+            document.body.removeChild(iframe);
+            window.print();
+
+            return;
+        }
+
+        const origin = window.location.origin;
+
+        doc.open();
+        doc.write(`<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>${letter.title || 'Official Letter'}</title>
+<style>
+@font-face {
+    font-family: 'Kruti Dev 010';
+    src: url('${origin}/fonts/KrutiDev010.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+@page {
+    size: A4 portrait;
+    margin: 10mm 12mm;
+}
+* {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    color: #0f172a;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", "Lohit Devanagari", sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+}
+.official-letter-kruti,
+.official-letter-kruti p,
+.official-letter-kruti td,
+.official-letter-kruti th,
+.official-letter-kruti li {
+    font-family: 'Kruti Dev 010', 'Lohit Devanagari', serif;
+    font-size: 14px;
+    line-height: 1.42;
+}
+.official-letter-kruti strong,
+.official-letter-kruti b,
+.official-letter-kruti th {
+    font-weight: 700;
+}
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+.flex { display: flex; }
+.items-start { align-items: flex-start; }
+.justify-between { justify-content: space-between; }
+.gap-6 { gap: 1.5rem; }
+.w-full { width: 100%; }
+.mx-auto { margin-left: auto; margin-right: auto; }
+.mb-2 { margin-bottom: 0.5rem; }
+.mb-3 { margin-bottom: 0.75rem; }
+.mt-1 { margin-top: 0.25rem; }
+.mt-4 { margin-top: 1rem; }
+.mt-5 { margin-top: 1.25rem; }
+.mt-8 { margin-top: 1.5rem; }
+.pb-2\\.5 { padding-bottom: 0.5rem; }
+.h-16 { height: 4rem; }
+.w-16 { width: 4rem; }
+.object-contain { object-fit: contain; }
+.official-letter-dash-dot {
+    width: 100%;
+    height: 2px;
+    margin: 4px 0 10px;
+    background-image: repeating-linear-gradient(
+        to right,
+        #111827 0px,
+        #111827 7px,
+        transparent 7px,
+        transparent 10px,
+        #111827 10px,
+        #111827 12px,
+        transparent 12px,
+        transparent 15px
+    );
+}
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 10px 0;
+}
+td, th {
+    border: 1px solid #334155;
+    padding: 5px 8px;
+    vertical-align: top;
+}
+p {
+    margin: 0 0 6px;
+}
+ol {
+    list-style-type: decimal;
+    margin: 6px 0 8px 22px;
+    padding-left: 4px;
+}
+ul {
+    list-style-type: disc;
+    margin: 6px 0 8px 22px;
+    padding-left: 4px;
+}
+li {
+    margin-bottom: 3px;
+}
+</style>
+</head>
+<body>${letterRef.current.innerHTML}</body>
+</html>`);
+        doc.close();
+
+        const triggerPrint = () => {
+            iframe.contentWindow?.focus();
+            iframe.contentWindow?.print();
+            window.setTimeout(() => {
+                if (iframe.parentNode) {
+                    iframe.parentNode.removeChild(iframe);
+                }
+            }, 1000);
+        };
+
+        if (iframe.contentWindow?.document.fonts?.ready) {
+            iframe.contentWindow.document.fonts.ready.then(() => {
+                window.setTimeout(triggerPrint, 120);
+            });
+        } else {
+            window.setTimeout(triggerPrint, 250);
+        }
+    };
 
     const refLabel = isHindiMode
         ? useKruti
@@ -195,7 +353,7 @@ export default function OfficialLettersShow({
                     </a>
                     <button
                         type="button"
-                        onClick={() => window.print()}
+                        onClick={handlePrint}
                         className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)]"
                     >
                         <Printer className="mr-2 size-4" />
@@ -236,7 +394,10 @@ export default function OfficialLettersShow({
                 </div>
             </div>
 
-            <div className="official-letter-print-shell letter-rich rounded-[24px] border border-slate-300 bg-white p-6 text-slate-900 shadow-[var(--dashboard-shadow)] sm:p-10">
+            <div
+                ref={letterRef}
+                className="official-letter-print-shell letter-rich rounded-[24px] border border-slate-300 bg-white p-6 text-slate-900 shadow-[var(--dashboard-shadow)] sm:p-10"
+            >
                 <div className="text-center">
                     {letter.school_logo_url ? (
                         <img

@@ -957,23 +957,14 @@ a {
         margin: 10mm 12mm;
     }
 
-    body * {
-        visibility: hidden !important;
-    }
-
+    aside,
+    header,
+    nav,
     .official-letter-print-hidden {
         display: none !important;
     }
 
-    .official-letter-print-shell,
-    .official-letter-print-shell * {
-        visibility: visible !important;
-    }
-
     .official-letter-print-shell {
-        position: absolute !important;
-        left: 0 !important;
-        top: 0 !important;
         width: 100% !important;
         max-width: 100% !important;
         margin: 0 !important;
@@ -982,8 +973,6 @@ a {
         border-radius: 0 !important;
         box-shadow: none !important;
         background: #ffffff !important;
-        font-size: 12px !important;
-        line-height: 1.45 !important;
     }
 }
 
