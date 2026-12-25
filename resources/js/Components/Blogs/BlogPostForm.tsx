@@ -1,40 +1,46 @@
 import { Link, useForm } from '@inertiajs/react';
-import React from 'react';
+import type { FormEvent} from 'react';
+import { useState } from 'react';
+import RichTextEditor from '@/Components/OfficialLetters/RichTextEditor';
 
-type Option = {
-    value: string;
-    label: string;
+export type BlogOption = {
+    id: number;
+    name: string;
+    slug?: string;
+};
+
+export type BlogPostFormData = {
+    id?: number;
+    title_en: string;
+    title_hi: string;
+    slug: string;
+    category_id: string;
+    tag_ids: number[];
+    excerpt_en: string;
+    excerpt_hi: string;
+    content_en: string;
+    content_hi: string;
+    featured_image_path: string;
+    featured_image_alt_en: string;
+    featured_image_alt_hi: string;
+    meta_title_en: string;
+    meta_title_hi: string;
+    meta_description_en: string;
+    meta_description_hi: string;
+    canonical_url: string;
+    status: string;
+    visibility: string;
+    is_featured: boolean;
+    allow_comments: boolean;
+    published_at: string;
 };
 
 type BlogPostFormProps = {
     title: string;
     description: string;
-    post: {
-        title_en: string;
-        title_hi: string;
-        slug: string;
-        category_id: string;
-        tag_ids: string[];
-        excerpt_en: string;
-        excerpt_hi: string;
-        content_en: string;
-        content_hi: string;
-        featured_image_path: string;
-        featured_image_alt_en: string;
-        featured_image_alt_hi: string;
-        meta_title_en: string;
-        meta_title_hi: string;
-        meta_description_en: string;
-        meta_description_hi: string;
-        canonical_url: string;
-        status: string;
-        visibility: string;
-        is_featured: boolean;
-        allow_comments: boolean;
-        published_at: string;
-    };
-    categories: Option[];
-    tags: Option[];
+    post: BlogPostFormData;
+    categories: BlogOption[];
+    tags: BlogOption[];
     submitUrl: string;
     indexUrl: string;
     method?: 'post' | 'patch';
@@ -50,412 +56,482 @@ export default function BlogPostForm({
     indexUrl,
     method = 'post',
 }: BlogPostFormProps) {
-    const form = useForm(post);
+    const [contentTab, setContentTab] = useState<'en' | 'hi'>('en');
+    const [showSeo, setShowSeo] = useState<boolean>(
+        Boolean(
+            post.meta_title_en ||
+                post.meta_title_hi ||
+                post.meta_description_en ||
+                post.meta_description_hi ||
+                post.canonical_url ||
+                post.featured_image_path,
+        ),
+    );
+
+    const form = useForm<BlogPostFormData>({
+        ...post,
+        tag_ids: post.tag_ids ?? [],
+    });
+
+    const errors = form.errors as Record<string, string | undefined>;
+
+    const handleSubmit = (event: FormEvent) => {
+        event.preventDefault();
+
+        if (method === 'patch') {
+            form.patch(submitUrl, { preserveScroll: true });
+
+            return;
+        }
+
+        form.post(submitUrl, { preserveScroll: true });
+    };
+
+    const toggleTag = (tagId: number) => {
+        const exists = form.data.tag_ids.includes(tagId);
+        form.setData(
+            'tag_ids',
+            exists
+                ? form.data.tag_ids.filter((id) => id !== tagId)
+                : [...form.data.tag_ids, tagId],
+        );
+    };
 
     return (
-        <div className="row">
-            <div className="col-lg-9">
-                <div className="overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.97),rgba(246,240,255,0.92))] shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(19,31,51,0.94))]">
-                    <div className="px-4 py-4 sm:px-6 sm:py-5">
-                        <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-                            <div className="max-w-2xl">
-                                <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
-                                    Blog Editor
-                                </div>
-                                <h1 className="mt-2 text-2xl font-semibold text-[var(--dashboard-heading)]">
-                                    {title}
-                                </h1>
-                                <p className="mt-2 mb-0 text-sm leading-6 text-[var(--dashboard-muted)]">
-                                    {description}
-                                </p>
-                            </div>
-                            <Link
-                                href={indexUrl}
-                                className="inline-flex w-full items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline sm:w-auto"
-                            >
-                                Back to blogs
-                            </Link>
-                        </div>
+        <form onSubmit={handleSubmit} className="w-full space-y-5">
+            {/* Top Header */}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
+                <div>
+                    <h2 className="text-lg font-bold tracking-tight text-slate-900">
+                        {title}
+                    </h2>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                        {description}
+                    </p>
+                </div>
+                <div className="flex items-center gap-2.5">
+                    <Link
+                        href={indexUrl}
+                        className="inline-flex items-center rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                    >
+                        Back to Blogs
+                    </Link>
+                    <button
+                        type="submit"
+                        disabled={form.processing}
+                        className="inline-flex items-center rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60"
+                    >
+                        {form.processing
+                            ? 'Saving...'
+                            : method === 'patch'
+                              ? 'Update Post'
+                              : 'Create Post'}
+                    </button>
+                </div>
+            </div>
 
-                        <form
-                            onSubmit={(event) => {
-                                event.preventDefault();
+            {/* Post Details */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <h3 className="mb-4 text-xs font-bold tracking-wider text-slate-500 uppercase">
+                    Post Details
+                </h3>
 
-                                if (method === 'patch') {
-                                    form.patch(submitUrl);
-                                    return;
-                                }
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <InputField
+                        label="Title (English)"
+                        required
+                        value={form.data.title_en}
+                        error={errors.title_en}
+                        placeholder="Enter blog title in English"
+                        onChange={(value) => form.setData('title_en', value)}
+                    />
+                    <InputField
+                        label="Title (Hindi)"
+                        value={form.data.title_hi}
+                        error={errors.title_hi}
+                        placeholder="हिंदी में शीर्षक लिखें (optional)"
+                        onChange={(value) => form.setData('title_hi', value)}
+                    />
+                </div>
 
-                                form.post(submitUrl);
-                            }}
-                        >
-                            <div className="row g-3">
-                                <div className="col-12">
-                                    <div className="rounded-[18px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-4 py-4">
-                                        <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
-                                            Multilingual content
-                                        </div>
-                                        <p className="mt-1 mb-0 text-xs text-[var(--dashboard-muted)]">
-                                            English and Hindi input fields are
-                                            both shown below. Hindi can stay
-                                            empty if needed.
-                                        </p>
-                                    </div>
-                                </div>
+                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <InputField
+                        label="Slug"
+                        value={form.data.slug}
+                        error={errors.slug}
+                        placeholder="auto-generated-from-title"
+                        onChange={(value) => form.setData('slug', value)}
+                    />
+                    <SelectField
+                        label="Category"
+                        value={form.data.category_id}
+                        error={errors.category_id}
+                        options={[
+                            { value: '', label: 'Select category' },
+                            ...categories.map((cat) => ({
+                                value: String(cat.id),
+                                label: cat.name,
+                            })),
+                        ]}
+                        onChange={(value) => form.setData('category_id', value)}
+                    />
+                    <SelectField
+                        label="Status"
+                        value={form.data.status}
+                        error={errors.status}
+                        options={[
+                            { value: 'draft', label: 'Draft' },
+                            { value: 'in_review', label: 'In Review' },
+                            { value: 'published', label: 'Published' },
+                            { value: 'archived', label: 'Archived' },
+                        ]}
+                        onChange={(value) => form.setData('status', value)}
+                    />
+                    <SelectField
+                        label="Visibility"
+                        value={form.data.visibility}
+                        error={errors.visibility}
+                        options={[
+                            { value: 'public', label: 'Public' },
+                            { value: 'authenticated', label: 'Authenticated' },
+                            { value: 'private', label: 'Private' },
+                        ]}
+                        onChange={(value) => form.setData('visibility', value)}
+                    />
+                </div>
 
-                                <div className="col-md-6">
-                                    <Field
-                                        label="Title (English)"
-                                        value={form.data.title_en}
-                                        onChange={(value) =>
-                                            form.setData('title_en', value)
-                                        }
-                                    />
-                                </div>
-                                <div className="col-md-6">
-                                    <Field
-                                        label="Title (Hindi)"
-                                        value={form.data.title_hi}
-                                        onChange={(value) =>
-                                            form.setData('title_hi', value)
-                                        }
-                                    />
-                                </div>
-                                <div className="col-md-4">
-                                    <Field
-                                        label="Slug"
-                                        value={form.data.slug}
-                                        onChange={(value) =>
-                                            form.setData('slug', value)
-                                        }
-                                        placeholder="auto-generated-if-empty"
-                                    />
-                                </div>
-                                <div className="col-md-4">
-                                    <SelectField
-                                        label="Category"
-                                        value={form.data.category_id}
-                                        onChange={(value) =>
-                                            form.setData('category_id', value)
-                                        }
-                                        options={[
-                                            {
-                                                value: '',
-                                                label: 'Uncategorized',
-                                            },
-                                            ...categories,
-                                        ]}
-                                    />
-                                </div>
-                                <div className="col-md-4">
-                                    <SelectField
-                                        label="Status"
-                                        value={form.data.status}
-                                        onChange={(value) =>
-                                            form.setData('status', value)
-                                        }
-                                        options={[
-                                            { value: 'draft', label: 'Draft' },
-                                            {
-                                                value: 'review',
-                                                label: 'Review',
-                                            },
-                                            {
-                                                value: 'published',
-                                                label: 'Published',
-                                            },
-                                            {
-                                                value: 'archived',
-                                                label: 'Archived',
-                                            },
-                                        ]}
-                                    />
-                                </div>
-                                <div className="col-md-4">
-                                    <SelectField
-                                        label="Visibility"
-                                        value={form.data.visibility}
-                                        onChange={(value) =>
-                                            form.setData('visibility', value)
-                                        }
-                                        options={[
-                                            {
-                                                value: 'public',
-                                                label: 'Public',
-                                            },
-                                            {
-                                                value: 'private',
-                                                label: 'Private',
-                                            },
-                                        ]}
-                                    />
-                                </div>
-                                <div className="col-md-6">
-                                    <Field
-                                        label="Featured image path"
-                                        value={form.data.featured_image_path}
-                                        onChange={(value) =>
-                                            form.setData(
-                                                'featured_image_path',
-                                                value,
-                                            )
-                                        }
-                                        placeholder="/storage/blogs/example.jpg"
-                                    />
-                                </div>
-                                <div className="col-md-6">
-                                    <Field
-                                        label="Featured image alt (English)"
-                                        value={form.data.featured_image_alt_en}
-                                        onChange={(value) =>
-                                            form.setData(
-                                                'featured_image_alt_en',
-                                                value,
-                                            )
-                                        }
-                                    />
-                                </div>
-                                <div className="col-md-6">
-                                    <Field
-                                        label="Featured image alt (Hindi)"
-                                        value={form.data.featured_image_alt_hi}
-                                        onChange={(value) =>
-                                            form.setData(
-                                                'featured_image_alt_hi',
-                                                value,
-                                            )
-                                        }
-                                    />
-                                </div>
-                                <div className="col-md-6">
-                                    <Field
-                                        label="Meta title (English)"
-                                        value={form.data.meta_title_en}
-                                        onChange={(value) =>
-                                            form.setData('meta_title_en', value)
-                                        }
-                                    />
-                                </div>
-                                <div className="col-md-6">
-                                    <Field
-                                        label="Meta title (Hindi)"
-                                        value={form.data.meta_title_hi}
-                                        onChange={(value) =>
-                                            form.setData('meta_title_hi', value)
-                                        }
-                                    />
-                                </div>
-                                <div className="col-md-6">
-                                    <Field
-                                        label="Published at"
-                                        type="datetime-local"
-                                        value={form.data.published_at}
-                                        onChange={(value) =>
-                                            form.setData('published_at', value)
-                                        }
-                                    />
-                                </div>
-                                <div className="col-12">
-                                    <TextareaField
-                                        label="Meta description (English)"
-                                        rows={2}
-                                        value={form.data.meta_description_en}
-                                        onChange={(value) =>
-                                            form.setData(
-                                                'meta_description_en',
-                                                value,
-                                            )
-                                        }
-                                    />
-                                </div>
-                                <div className="col-12">
-                                    <TextareaField
-                                        label="Meta description (Hindi)"
-                                        rows={2}
-                                        value={form.data.meta_description_hi}
-                                        onChange={(value) =>
-                                            form.setData(
-                                                'meta_description_hi',
-                                                value,
-                                            )
-                                        }
-                                    />
-                                </div>
-                                <div className="col-12">
-                                    <Field
-                                        label="Canonical URL"
-                                        value={form.data.canonical_url}
-                                        onChange={(value) =>
-                                            form.setData('canonical_url', value)
-                                        }
-                                    />
-                                </div>
-                                <div className="col-12">
-                                    <TextareaField
-                                        label="Excerpt (English)"
-                                        rows={3}
-                                        value={form.data.excerpt_en}
-                                        onChange={(value) =>
-                                            form.setData('excerpt_en', value)
-                                        }
-                                    />
-                                </div>
-                                <div className="col-12">
-                                    <TextareaField
-                                        label="Excerpt (Hindi)"
-                                        rows={3}
-                                        value={form.data.excerpt_hi}
-                                        onChange={(value) =>
-                                            form.setData('excerpt_hi', value)
-                                        }
-                                    />
-                                </div>
-                                <div className="col-12">
-                                    <TextareaField
-                                        label="Content (English)"
-                                        rows={14}
-                                        value={form.data.content_en}
-                                        onChange={(value) =>
-                                            form.setData('content_en', value)
-                                        }
-                                    />
-                                </div>
-                                <div className="col-12">
-                                    <TextareaField
-                                        label="Content (Hindi)"
-                                        rows={14}
-                                        value={form.data.content_hi}
-                                        onChange={(value) =>
-                                            form.setData('content_hi', value)
-                                        }
-                                    />
-                                </div>
-                                <div className="col-12">
-                                    <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
-                                        Tags
-                                    </label>
-                                    <select
-                                        className="block min-h-[150px] w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
-                                        multiple
-                                        value={form.data.tag_ids}
-                                        onChange={(event) => {
-                                            const values = Array.from(
-                                                event.target.selectedOptions,
-                                            ).map((option) => option.value);
-                                            form.setData('tag_ids', values);
-                                        }}
-                                    >
-                                        {tags.map((tag) => (
-                                            <option
-                                                key={tag.value}
-                                                value={tag.value}
-                                            >
-                                                {tag.label}
-                                            </option>
-                                        ))}
-                                    </select>
-                                    <small className="text-[var(--dashboard-muted)]">
-                                        Hold Ctrl or Cmd to select multiple
-                                        tags.
-                                    </small>
-                                </div>
-                                <div className="col-md-6">
-                                    <div className="form-check mt-2 text-[var(--dashboard-heading)]">
-                                        <input
-                                            id="is_featured"
-                                            className="form-check-input"
-                                            type="checkbox"
-                                            checked={form.data.is_featured}
-                                            onChange={(event) =>
-                                                form.setData(
-                                                    'is_featured',
-                                                    event.target.checked,
-                                                )
-                                            }
-                                        />
-                                        <label
-                                            htmlFor="is_featured"
-                                            className="form-check-label"
-                                        >
-                                            Feature this post
-                                        </label>
-                                    </div>
-                                </div>
-                                <div className="col-md-6">
-                                    <div className="form-check mt-2 text-[var(--dashboard-heading)]">
-                                        <input
-                                            id="allow_comments"
-                                            className="form-check-input"
-                                            type="checkbox"
-                                            checked={form.data.allow_comments}
-                                            onChange={(event) =>
-                                                form.setData(
-                                                    'allow_comments',
-                                                    event.target.checked,
-                                                )
-                                            }
-                                        />
-                                        <label
-                                            htmlFor="allow_comments"
-                                            className="form-check-label"
-                                        >
-                                            Allow comments
-                                        </label>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-                                <button
-                                    type="submit"
-                                    className="inline-flex w-full items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:opacity-60 sm:w-auto"
-                                    disabled={form.processing}
-                                >
-                                    {method === 'patch'
-                                        ? 'Update post'
-                                        : 'Create post'}
-                                </button>
-                                <Link
-                                    href={indexUrl}
-                                    className="inline-flex w-full items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline sm:w-auto"
-                                >
-                                    Cancel
-                                </Link>
-                            </div>
-                        </form>
+                <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+                    <div className="md:col-span-1">
+                        <InputField
+                            label="Published At"
+                            type="datetime-local"
+                            value={form.data.published_at}
+                            error={errors.published_at}
+                            onChange={(value) =>
+                                form.setData('published_at', value)
+                            }
+                        />
+                    </div>
+                    <div className="md:col-span-1">
+                        <TextareaField
+                            label="Excerpt (English)"
+                            rows={2}
+                            value={form.data.excerpt_en}
+                            error={errors.excerpt_en}
+                            placeholder="Short summary for blog cards..."
+                            onChange={(value) =>
+                                form.setData('excerpt_en', value)
+                            }
+                        />
+                    </div>
+                    <div className="md:col-span-1">
+                        <TextareaField
+                            label="Excerpt (Hindi)"
+                            rows={2}
+                            value={form.data.excerpt_hi}
+                            error={errors.excerpt_hi}
+                            placeholder="संक्षिप्त विवरण..."
+                            onChange={(value) =>
+                                form.setData('excerpt_hi', value)
+                            }
+                        />
                     </div>
                 </div>
             </div>
-        </div>
+
+            {/* Full-Width TinyMCE Content Editor */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 className="text-xs font-bold tracking-wider text-slate-500 uppercase">
+                            Post Content (TinyMCE Editor)
+                        </h3>
+                        <p className="mt-0.5 text-[11px] text-slate-400">
+                            Full-width rich text editor with formatting, tables,
+                            links, and Hindi typing/voice support.
+                        </p>
+                    </div>
+                    <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
+                        <button
+                            type="button"
+                            onClick={() => setContentTab('en')}
+                            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+                                contentTab === 'en'
+                                    ? 'bg-white text-indigo-700 shadow-sm'
+                                    : 'text-slate-600 hover:text-slate-900'
+                            }`}
+                        >
+                            English Content
+                            {form.data.content_en ? ' •' : ''}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setContentTab('hi')}
+                            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+                                contentTab === 'hi'
+                                    ? 'bg-white text-indigo-700 shadow-sm'
+                                    : 'text-slate-600 hover:text-slate-900'
+                            }`}
+                        >
+                            Hindi Content
+                            {form.data.content_hi ? ' •' : ''}
+                        </button>
+                    </div>
+                </div>
+
+                {contentTab === 'en' ? (
+                    <RichTextEditor
+                        key="blog-content-en"
+                        label="Content (English)"
+                        language="english"
+                        minHeightClassName="min-h-[340px]"
+                        placeholder="Write your English blog article here..."
+                        value={form.data.content_en}
+                        error={errors.content_en}
+                        onChange={(value) => form.setData('content_en', value)}
+                    />
+                ) : (
+                    <RichTextEditor
+                        key="blog-content-hi"
+                        label="Content (Hindi)"
+                        language="hindi"
+                        minHeightClassName="min-h-[340px]"
+                        placeholder="यहाँ हिंदी में ब्लॉग लेख लिखें..."
+                        value={form.data.content_hi}
+                        error={errors.content_hi}
+                        onChange={(value) => form.setData('content_hi', value)}
+                    />
+                )}
+            </div>
+
+            {/* Tags & Publishing Options */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+                    <div className="lg:col-span-2">
+                        <label className="mb-2 block text-xs font-bold tracking-wider text-slate-500 uppercase">
+                            Tags
+                        </label>
+                        {tags.length > 0 ? (
+                            <div className="flex flex-wrap gap-2">
+                                {tags.map((tag) => {
+                                    const active = form.data.tag_ids.includes(
+                                        tag.id,
+                                    );
+
+                                    return (
+                                        <button
+                                            key={tag.id}
+                                            type="button"
+                                            onClick={() => toggleTag(tag.id)}
+                                            className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+                                                active
+                                                    ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm'
+                                                    : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100'
+                                            }`}
+                                        >
+                                            #{tag.name}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        ) : (
+                            <p className="text-xs text-slate-400">
+                                No tags available yet.
+                            </p>
+                        )}
+                        {errors.tag_ids && (
+                            <p className="mt-1.5 text-xs text-rose-600">
+                                {errors.tag_ids}
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="flex flex-col justify-center gap-3 border-t border-slate-100 pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-5">
+                        <label className="flex cursor-pointer items-center gap-2.5 text-xs font-semibold text-slate-700">
+                            <input
+                                type="checkbox"
+                                checked={form.data.is_featured}
+                                onChange={(e) =>
+                                    form.setData('is_featured', e.target.checked)
+                                }
+                                className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                            />
+                            Feature this post on blog homepage
+                        </label>
+                        <label className="flex cursor-pointer items-center gap-2.5 text-xs font-semibold text-slate-700">
+                            <input
+                                type="checkbox"
+                                checked={form.data.allow_comments}
+                                onChange={(e) =>
+                                    form.setData(
+                                        'allow_comments',
+                                        e.target.checked,
+                                    )
+                                }
+                                className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                            />
+                            Allow reader comments
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            {/* Collapsible SEO & Featured Image */}
+            <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <button
+                    type="button"
+                    onClick={() => setShowSeo((prev) => !prev)}
+                    className="flex w-full items-center justify-between px-5 py-3.5 text-left"
+                >
+                    <div>
+                        <span className="text-xs font-bold tracking-wider text-slate-600 uppercase">
+                            Featured Image &amp; SEO Settings
+                        </span>
+                        <span className="ml-2 text-[11px] text-slate-400">
+                            (Optional)
+                        </span>
+                    </div>
+                    <span className="text-xs font-semibold text-indigo-600">
+                        {showSeo ? 'Hide' : 'Expand'}
+                    </span>
+                </button>
+
+                {showSeo && (
+                    <div className="space-y-4 border-t border-slate-100 p-5">
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+                            <InputField
+                                label="Featured Image Path / URL"
+                                value={form.data.featured_image_path}
+                                error={errors.featured_image_path}
+                                placeholder="/storage/blogs/cover.jpg"
+                                onChange={(value) =>
+                                    form.setData('featured_image_path', value)
+                                }
+                            />
+                            <InputField
+                                label="Image Alt (English)"
+                                value={form.data.featured_image_alt_en}
+                                error={errors.featured_image_alt_en}
+                                onChange={(value) =>
+                                    form.setData('featured_image_alt_en', value)
+                                }
+                            />
+                            <InputField
+                                label="Image Alt (Hindi)"
+                                value={form.data.featured_image_alt_hi}
+                                error={errors.featured_image_alt_hi}
+                                onChange={(value) =>
+                                    form.setData('featured_image_alt_hi', value)
+                                }
+                            />
+                            <InputField
+                                label="Canonical URL"
+                                value={form.data.canonical_url}
+                                error={errors.canonical_url}
+                                placeholder="https://..."
+                                onChange={(value) =>
+                                    form.setData('canonical_url', value)
+                                }
+                            />
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                            <InputField
+                                label="Meta Title (English)"
+                                value={form.data.meta_title_en}
+                                error={errors.meta_title_en}
+                                onChange={(value) =>
+                                    form.setData('meta_title_en', value)
+                                }
+                            />
+                            <InputField
+                                label="Meta Title (Hindi)"
+                                value={form.data.meta_title_hi}
+                                error={errors.meta_title_hi}
+                                onChange={(value) =>
+                                    form.setData('meta_title_hi', value)
+                                }
+                            />
+                            <TextareaField
+                                label="Meta Description (English)"
+                                rows={2}
+                                value={form.data.meta_description_en}
+                                error={errors.meta_description_en}
+                                onChange={(value) =>
+                                    form.setData('meta_description_en', value)
+                                }
+                            />
+                            <TextareaField
+                                label="Meta Description (Hindi)"
+                                rows={2}
+                                value={form.data.meta_description_hi}
+                                error={errors.meta_description_hi}
+                                onChange={(value) =>
+                                    form.setData('meta_description_hi', value)
+                                }
+                            />
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            {/* Bottom Submit Bar */}
+            <div className="flex items-center justify-end gap-2.5 pb-4">
+                <Link
+                    href={indexUrl}
+                    className="inline-flex items-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                >
+                    Cancel
+                </Link>
+                <button
+                    type="submit"
+                    disabled={form.processing}
+                    className="inline-flex items-center rounded-xl bg-indigo-600 px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60"
+                >
+                    {form.processing
+                        ? 'Saving...'
+                        : method === 'patch'
+                          ? 'Update Post'
+                          : 'Create Post'}
+                </button>
+            </div>
+        </form>
     );
 }
 
-function Field({
+function InputField({
     label,
     value,
     onChange,
-    placeholder,
+    required,
     type = 'text',
+    placeholder,
+    error,
 }: {
     label: string;
     value: string;
     onChange: (value: string) => void;
-    placeholder?: string;
+    required?: boolean;
     type?: string;
+    placeholder?: string;
+    error?: string;
 }) {
     return (
-        <>
-            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+        <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
                 {label}
+                {required && <span className="ml-0.5 text-rose-500">*</span>}
             </label>
             <input
-                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                 type={type}
+                required={required}
                 value={value}
-                onChange={(event) => onChange(event.target.value)}
                 placeholder={placeholder}
+                onChange={(e) => onChange(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 shadow-xs transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
             />
-        </>
+            {error && <p className="mt-1 text-xs text-rose-600">{error}</p>}
+        </div>
     );
 }
 
@@ -463,25 +539,31 @@ function TextareaField({
     label,
     value,
     onChange,
-    rows,
+    rows = 3,
+    placeholder,
+    error,
 }: {
     label: string;
     value: string;
     onChange: (value: string) => void;
-    rows: number;
+    rows?: number;
+    placeholder?: string;
+    error?: string;
 }) {
     return (
-        <>
-            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+        <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
                 {label}
             </label>
             <textarea
-                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                 rows={rows}
                 value={value}
-                onChange={(event) => onChange(event.target.value)}
+                placeholder={placeholder}
+                onChange={(e) => onChange(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 shadow-xs transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
             />
-        </>
+            {error && <p className="mt-1 text-xs text-rose-600">{error}</p>}
+        </div>
     );
 }
 
@@ -490,28 +572,31 @@ function SelectField({
     value,
     onChange,
     options,
+    error,
 }: {
     label: string;
     value: string;
     onChange: (value: string) => void;
-    options: Option[];
+    options: { value: string; label: string }[];
+    error?: string;
 }) {
     return (
-        <>
-            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+        <div>
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
                 {label}
             </label>
             <select
-                className="block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none dark:bg-white/5"
                 value={value}
-                onChange={(event) => onChange(event.target.value)}
+                onChange={(e) => onChange(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 shadow-xs transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
             >
-                {options.map((option) => (
-                    <option key={option.value} value={option.value}>
-                        {option.label}
+                {options.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                        {opt.label}
                     </option>
                 ))}
             </select>
-        </>
+            {error && <p className="mt-1 text-xs text-rose-600">{error}</p>}
+        </div>
     );
 }
