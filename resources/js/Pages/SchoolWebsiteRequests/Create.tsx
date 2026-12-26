@@ -938,7 +938,7 @@ export default function SchoolWebsiteRequestCreate({
                                             </div>
                                             <button
                                                 type="submit"
-                                                className="inline-flex items-center gap-2 !rounded-full bg-gradient-to-r from-[#6e00b3] to-[#ff4d00] px-6 py-2.5 text-xs font-bold text-white shadow-lg transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
+                                                className="inline-flex items-center gap-2 !rounded-full bg-black px-6 py-2.5 text-xs font-bold text-white shadow-lg transition hover:bg-[#272727] disabled:cursor-not-allowed disabled:opacity-50"
                                                 disabled={
                                                     form.processing ||
                                                     !gateway.configured ||
