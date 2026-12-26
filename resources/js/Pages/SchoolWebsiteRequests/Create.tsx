@@ -633,7 +633,7 @@ export default function SchoolWebsiteRequestCreate({
 
                             {/* STEP 3: CONTACT & SCHOOL DETAILS */}
                             {step === 3 ? (
-                                <div className="flex flex-1 flex-col">
+                                <div className="flex min-h-0 flex-1 flex-col">
                                     <span className="text-[11px] font-bold tracking-[0.14em] text-[#6e00b3] uppercase">
                                         Step 3 of 4
                                     </span>
@@ -641,192 +641,207 @@ export default function SchoolWebsiteRequestCreate({
                                         Contact &amp; school details
                                     </h2>
 
-                                    <div className="mt-3 space-y-3">
-                                        {/* Requester Contact */}
-                                        <div className="rounded-2xl border border-[#ece9f4] bg-[#faf9fc] p-4">
-                                            <div className="mb-3 flex items-center gap-2 text-[11px] font-bold tracking-wider text-[#12101a] uppercase">
-                                                <User className="size-3.5 text-[#6e00b3]" />
-                                                Requester Contact
-                                            </div>
-                                            <div className="grid gap-3 sm:grid-cols-2">
-                                                <Field
-                                                    label="Your full name"
-                                                    value={
-                                                        form.data.requester_name
-                                                    }
-                                                    onChange={(value) =>
-                                                        form.setData(
-                                                            'requester_name',
-                                                            value,
-                                                        )
-                                                    }
-                                                    placeholder="Rajesh Sharma"
-                                                    error={
-                                                        form.errors
-                                                            .requester_name
-                                                    }
-                                                    required
-                                                />
-                                                <Field
-                                                    label="Phone number"
-                                                    value={
-                                                        form.data
-                                                            .requester_phone
-                                                    }
-                                                    onChange={(value) =>
-                                                        form.setData(
-                                                            'requester_phone',
-                                                            value,
-                                                        )
-                                                    }
-                                                    placeholder="+91 98290 12345"
-                                                    error={
-                                                        form.errors
-                                                            .requester_phone
-                                                    }
-                                                />
-                                                <Field
-                                                    label="Your email"
-                                                    type="email"
-                                                    value={
-                                                        form.data
-                                                            .requester_email
-                                                    }
-                                                    onChange={(value) =>
-                                                        form.setData(
-                                                            'requester_email',
-                                                            value,
-                                                        )
-                                                    }
-                                                    placeholder="principal@school.in"
-                                                    error={
-                                                        form.errors
-                                                            .requester_email
-                                                    }
-                                                    required
-                                                />
-                                            </div>
-                                        </div>
-
-                                        {/* School Identity & Branding */}
-                                        <div className="rounded-2xl border border-[#ece9f4] bg-[#faf9fc] p-4">
-                                            <div className="mb-3 flex items-center gap-2 text-[11px] font-bold tracking-wider text-[#12101a] uppercase">
-                                                <Building2 className="size-3.5 text-[#6e00b3]" />
-                                                School Identity
-                                            </div>
-                                            <div className="grid gap-3 sm:grid-cols-2">
-                                                <Field
-                                                    label="School name"
-                                                    value={
-                                                        form.data.school_name
-                                                    }
-                                                    onChange={(value) =>
-                                                        form.setData(
-                                                            'school_name',
-                                                            value,
-                                                        )
-                                                    }
-                                                    placeholder="Sunrise Public Academy"
-                                                    error={
-                                                        form.errors.school_name
-                                                    }
-                                                    required
-                                                />
-                                                <Field
-                                                    label="Board"
-                                                    value={form.data.board}
-                                                    onChange={(value) =>
-                                                        form.setData(
-                                                            'board',
-                                                            value,
-                                                        )
-                                                    }
-                                                    placeholder="CBSE / RBSE / ICSE"
-                                                    error={form.errors.board}
-                                                />
-                                                <Field
-                                                    label="School email"
-                                                    type="email"
-                                                    value={
-                                                        form.data.school_email
-                                                    }
-                                                    onChange={(value) =>
-                                                        form.setData(
-                                                            'school_email',
-                                                            value,
-                                                        )
-                                                    }
-                                                    placeholder="office@school.in"
-                                                    error={
-                                                        form.errors.school_email
-                                                    }
-                                                />
-                                                <Field
-                                                    label="School phone"
-                                                    value={
-                                                        form.data.school_phone
-                                                    }
-                                                    onChange={(value) =>
-                                                        form.setData(
-                                                            'school_phone',
-                                                            value,
-                                                        )
-                                                    }
-                                                    placeholder="+91 98290 00000"
-                                                    error={
-                                                        form.errors.school_phone
-                                                    }
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div className="mt-3 grid gap-4 lg:grid-cols-2">
-                                        <Field
-                                            label="Campus address / location"
-                                            value={form.data.location}
-                                            onChange={(value) =>
-                                                form.setData('location', value)
-                                            }
-                                            placeholder="Near Main Bus Stand, Jaipur, Rajasthan"
-                                            error={form.errors.location}
-                                        />
-
-                                        <div className="flex flex-col">
-                                            <span className="mb-1 block text-xs font-semibold text-[#12101a]">
-                                                School logo (optional)
-                                            </span>
-                                            <label className="!flex h-[38px] w-full cursor-pointer items-center gap-2.5 rounded-xl border border-dashed border-[#cfc7df] bg-[#faf9fc] px-3 transition hover:border-[#6e00b3]">
-                                                {logoPreview ? (
-                                                    <img
-                                                        src={logoPreview}
-                                                        alt="Logo preview"
-                                                        className="size-6 shrink-0 rounded border border-black/10 object-cover"
+                                    <div className="mt-3 min-h-0 flex-1 overflow-y-auto pr-1">
+                                        <div className="grid gap-4 lg:grid-cols-2">
+                                            {/* Requester Contact */}
+                                            <div className="rounded-2xl border border-[#ece9f4] bg-[#faf9fc] p-4">
+                                                <div className="mb-3 flex items-center gap-2 text-[11px] font-bold tracking-wider text-[#12101a] uppercase">
+                                                    <User className="size-3.5 text-[#6e00b3]" />
+                                                    Requester Contact
+                                                </div>
+                                                <div className="space-y-2.5">
+                                                    <Field
+                                                        label="Your full name"
+                                                        value={
+                                                            form.data
+                                                                .requester_name
+                                                        }
+                                                        onChange={(value) =>
+                                                            form.setData(
+                                                                'requester_name',
+                                                                value,
+                                                            )
+                                                        }
+                                                        placeholder="Rajesh Sharma"
+                                                        error={
+                                                            form.errors
+                                                                .requester_name
+                                                        }
+                                                        required
                                                     />
-                                                ) : (
-                                                    <ImagePlus className="size-4 shrink-0 text-[#6e00b3]" />
-                                                )}
-                                                <span className="truncate text-xs font-medium text-[#3f3b4c]">
-                                                    {form.data.logo
-                                                        ? form.data.logo.name
-                                                        : 'Upload PNG, JPG, or WEBP'}
-                                                </span>
-                                                <input
-                                                    type="file"
-                                                    className="hidden"
-                                                    accept="image/png,image/jpeg,image/jpg,image/webp"
-                                                    onChange={(event) =>
-                                                        handleLogoChange(
-                                                            event.target
-                                                                .files?.[0] ??
-                                                                null,
-                                                        )
-                                                    }
-                                                />
-                                            </label>
-                                            <FieldError
-                                                message={form.errors.logo}
+                                                    <Field
+                                                        label="Phone number"
+                                                        value={
+                                                            form.data
+                                                                .requester_phone
+                                                        }
+                                                        onChange={(value) =>
+                                                            form.setData(
+                                                                'requester_phone',
+                                                                value,
+                                                            )
+                                                        }
+                                                        placeholder="+91 98290 12345"
+                                                        error={
+                                                            form.errors
+                                                                .requester_phone
+                                                        }
+                                                    />
+                                                    <Field
+                                                        label="Your email"
+                                                        type="email"
+                                                        value={
+                                                            form.data
+                                                                .requester_email
+                                                        }
+                                                        onChange={(value) =>
+                                                            form.setData(
+                                                                'requester_email',
+                                                                value,
+                                                            )
+                                                        }
+                                                        placeholder="principal@school.in"
+                                                        error={
+                                                            form.errors
+                                                                .requester_email
+                                                        }
+                                                        required
+                                                    />
+                                                </div>
+                                            </div>
+
+                                            {/* School Identity & Branding */}
+                                            <div className="rounded-2xl border border-[#ece9f4] bg-[#faf9fc] p-4">
+                                                <div className="mb-3 flex items-center gap-2 text-[11px] font-bold tracking-wider text-[#12101a] uppercase">
+                                                    <Building2 className="size-3.5 text-[#6e00b3]" />
+                                                    School Identity
+                                                </div>
+                                                <div className="space-y-2.5">
+                                                    <Field
+                                                        label="School name"
+                                                        value={
+                                                            form.data
+                                                                .school_name
+                                                        }
+                                                        onChange={(value) =>
+                                                            form.setData(
+                                                                'school_name',
+                                                                value,
+                                                            )
+                                                        }
+                                                        placeholder="Sunrise Public Academy"
+                                                        error={
+                                                            form.errors
+                                                                .school_name
+                                                        }
+                                                        required
+                                                    />
+                                                    <Field
+                                                        label="Board"
+                                                        value={form.data.board}
+                                                        onChange={(value) =>
+                                                            form.setData(
+                                                                'board',
+                                                                value,
+                                                            )
+                                                        }
+                                                        placeholder="CBSE / RBSE / ICSE"
+                                                        error={
+                                                            form.errors.board
+                                                        }
+                                                    />
+                                                    <Field
+                                                        label="School email"
+                                                        type="email"
+                                                        value={
+                                                            form.data
+                                                                .school_email
+                                                        }
+                                                        onChange={(value) =>
+                                                            form.setData(
+                                                                'school_email',
+                                                                value,
+                                                            )
+                                                        }
+                                                        placeholder="office@school.in"
+                                                        error={
+                                                            form.errors
+                                                                .school_email
+                                                        }
+                                                    />
+                                                    <Field
+                                                        label="School phone"
+                                                        value={
+                                                            form.data
+                                                                .school_phone
+                                                        }
+                                                        onChange={(value) =>
+                                                            form.setData(
+                                                                'school_phone',
+                                                                value,
+                                                            )
+                                                        }
+                                                        placeholder="+91 98290 00000"
+                                                        error={
+                                                            form.errors
+                                                                .school_phone
+                                                        }
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="mt-3 grid gap-4 lg:grid-cols-2">
+                                            <Field
+                                                label="Campus address / location"
+                                                value={form.data.location}
+                                                onChange={(value) =>
+                                                    form.setData(
+                                                        'location',
+                                                        value,
+                                                    )
+                                                }
+                                                placeholder="Near Main Bus Stand, Jaipur, Rajasthan"
+                                                error={form.errors.location}
                                             />
+
+                                            <div className="flex flex-col">
+                                                <span className="mb-1 block text-xs font-semibold text-[#12101a]">
+                                                    School logo (optional)
+                                                </span>
+                                                <label className="!flex h-[38px] w-full cursor-pointer items-center gap-2.5 rounded-xl border border-dashed border-[#cfc7df] bg-[#faf9fc] px-3 transition hover:border-[#6e00b3]">
+                                                    {logoPreview ? (
+                                                        <img
+                                                            src={logoPreview}
+                                                            alt="Logo preview"
+                                                            className="size-6 shrink-0 rounded border border-black/10 object-cover"
+                                                        />
+                                                    ) : (
+                                                        <ImagePlus className="size-4 shrink-0 text-[#6e00b3]" />
+                                                    )}
+                                                    <span className="truncate text-xs font-medium text-[#3f3b4c]">
+                                                        {form.data.logo
+                                                            ? form.data.logo
+                                                                  .name
+                                                            : 'Upload PNG, JPG, or WEBP'}
+                                                    </span>
+                                                    <input
+                                                        type="file"
+                                                        className="hidden"
+                                                        accept="image/png,image/jpeg,image/jpg,image/webp"
+                                                        onChange={(event) =>
+                                                            handleLogoChange(
+                                                                event.target
+                                                                    .files?.[0] ??
+                                                                    null,
+                                                            )
+                                                        }
+                                                    />
+                                                </label>
+                                                <FieldError
+                                                    message={form.errors.logo}
+                                                />
+                                            </div>
                                         </div>
                                     </div>
 
