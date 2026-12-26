@@ -1,7 +1,8 @@
 import { Link, useForm } from '@inertiajs/react';
+import { Upload } from 'lucide-react';
 import React from 'react';
-import FormCard from '@/Components/FormCard';
 import InputError from '@/components/input-error';
+import RichTextEditor from '@/Components/OfficialLetters/RichTextEditor';
 import TenantLayout from '@/Layouts/TenantLayout';
 
 type ExistingMedia = {
@@ -28,20 +29,15 @@ type GalleryEventFormValues = {
 };
 
 type Props = {
-    title: string;
-    description: string;
+    title?: string;
+    description?: string;
     event: GalleryEventFormValues;
     submitUrl: string;
     indexUrl: string;
     method?: 'post' | 'patch';
 };
 
-const inputClassName =
-    'block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-violet-400 dark:bg-white/5';
-
 export default function GalleryEventForm({
-    title,
-    description,
     event,
     submitUrl,
     indexUrl,
@@ -58,65 +54,73 @@ export default function GalleryEventForm({
         };
     }, [previewUrls]);
 
+    const handleSubmit = (eventObject: React.FormEvent) => {
+        eventObject.preventDefault();
+
+        if (method === 'patch') {
+            form.transform((data) => ({
+                ...data,
+                _method: 'patch',
+            }));
+            form.post(submitUrl, { forceFormData: true });
+
+            return;
+        }
+
+        form.post(submitUrl, { forceFormData: true });
+    };
+
     return (
-        <div className="space-y-6">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="max-w-2xl">
-                    <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
-                        School Gallery
-                    </div>
-                    <h1 className="mt-2 text-2xl font-semibold text-[var(--dashboard-heading)]">
-                        {title}
-                    </h1>
-                    <p className="mt-2 text-sm leading-6 text-[var(--dashboard-muted)]">
-                        {description}
-                    </p>
+        <form
+            onSubmit={handleSubmit}
+            className="w-full divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white shadow-sm"
+        >
+            {/* Top Action Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-3.5">
+                <h3 className="text-xs font-bold tracking-wider text-slate-500 uppercase">
+                    Event Details
+                </h3>
+                <div className="flex items-center gap-2.5">
+                    <Link
+                        href={indexUrl}
+                        className="inline-flex items-center rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 no-underline transition hover:bg-slate-50"
+                    >
+                        Back to Gallery
+                    </Link>
+                    <button
+                        type="submit"
+                        disabled={form.processing}
+                        className="inline-flex items-center rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60"
+                    >
+                        {form.processing
+                            ? 'Saving...'
+                            : method === 'patch'
+                              ? 'Update Event'
+                              : 'Save Event'}
+                    </button>
                 </div>
-                <Link
-                    href={indexUrl}
-                    className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline"
-                >
-                    Back to gallery
-                </Link>
             </div>
 
-            <FormCard
-                title="Event details"
-                description="Add a school event with photos or videos so it can appear on the public gallery and recent events section."
-            >
-                <form
-                    className="grid gap-4 md:grid-cols-2"
-                    onSubmit={(eventObject) => {
-                        eventObject.preventDefault();
-
-                        if (method === 'patch') {
-                            form.transform((data) => ({
-                                ...data,
-                                _method: 'patch',
-                            }));
-                            form.post(submitUrl, { forceFormData: true });
-
-                            return;
-                        }
-
-                        form.post(submitUrl, { forceFormData: true });
-                    }}
-                >
+            {/* Event Details */}
+            <div className="space-y-4 p-6">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <Field
-                        label="Event name"
+                        label="Event Name"
+                        required
                         value={form.data.title}
+                        placeholder="e.g. Annual Sports Day"
                         onChange={(value) => form.setData('title', value)}
                         error={form.errors.title}
                     />
                     <Field
                         label="Slug"
                         value={form.data.slug}
+                        placeholder="auto-generated-if-empty"
                         onChange={(value) => form.setData('slug', value)}
                         error={form.errors.slug}
-                        placeholder="auto-generated-if-empty"
                     />
                     <Field
-                        label="Event date"
+                        label="Event Date"
                         type="date"
                         value={form.data.event_date}
                         onChange={(value) => form.setData('event_date', value)}
@@ -125,168 +129,169 @@ export default function GalleryEventForm({
                     <Field
                         label="Location"
                         value={form.data.location}
+                        placeholder="e.g. Main Auditorium"
                         onChange={(value) => form.setData('location', value)}
                         error={form.errors.location}
                     />
+                </div>
 
-                    <div className="md:col-span-2">
-                        <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
-                            Short description
-                        </label>
-                        <textarea
-                            className={inputClassName}
-                            rows={3}
-                            value={form.data.excerpt}
-                            onChange={(eventObject) =>
-                                form.setData('excerpt', eventObject.target.value)
-                            }
-                        />
-                        <InputError
-                            className="mt-2"
-                            message={form.errors.excerpt}
-                        />
+                <div>
+                    <label className="mb-1 block text-xs font-semibold text-slate-700">
+                        Short Description
+                    </label>
+                    <textarea
+                        rows={2}
+                        value={form.data.excerpt}
+                        placeholder="Short summary shown on gallery cards..."
+                        onChange={(eventObject) =>
+                            form.setData('excerpt', eventObject.target.value)
+                        }
+                        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 shadow-xs transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                    />
+                    <InputError className="mt-1.5" message={form.errors.excerpt} />
+                </div>
+            </div>
+
+            {/* Full Description (TinyMCE) */}
+            <div className="p-6">
+                <RichTextEditor
+                    label="Full Description"
+                    language="english"
+                    height={420}
+                    placeholder="Write full event details, highlights, and participants..."
+                    value={form.data.description}
+                    error={form.errors.description}
+                    onChange={(value) => form.setData('description', value)}
+                />
+            </div>
+
+            {/* Media Uploads */}
+            <div className="space-y-4 p-6">
+                <div>
+                    <h3 className="text-xs font-bold tracking-wider text-slate-500 uppercase">
+                        Photos &amp; Videos
+                    </h3>
+                    <p className="mt-0.5 text-[11px] text-slate-400">
+                        Upload school photos and videos together (up to 12 files).
+                        The first image becomes the gallery cover.
+                    </p>
+                </div>
+
+                <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/70 px-4 py-6 text-center transition hover:border-indigo-300 hover:bg-indigo-50/30">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
+                        <Upload className="h-5 w-5" />
                     </div>
-
-                    <div className="md:col-span-2">
-                        <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
-                            Full description
-                        </label>
-                        <textarea
-                            className={inputClassName}
-                            rows={7}
-                            value={form.data.description}
-                            onChange={(eventObject) =>
-                                form.setData(
-                                    'description',
-                                    eventObject.target.value,
-                                )
-                            }
-                        />
-                        <InputError
-                            className="mt-2"
-                            message={form.errors.description}
-                        />
+                    <div className="text-xs font-semibold text-slate-700">
+                        Click to select images or videos
                     </div>
+                    <div className="text-[11px] text-slate-400">
+                        PNG, JPG, WEBP, MP4, WEBM, MOV
+                    </div>
+                    <input
+                        className="sr-only"
+                        type="file"
+                        multiple
+                        accept="image/png,image/jpeg,image/jpg,image/webp,video/mp4,video/webm,video/quicktime"
+                        onChange={(eventObject) => {
+                            previewUrls.forEach((item) =>
+                                URL.revokeObjectURL(item.url),
+                            );
 
-                    <div className="rounded-[22px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/40 p-4 md:col-span-2">
-                        <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
-                            Media uploads
+                            const files = Array.from(
+                                eventObject.target.files ?? [],
+                            ).slice(0, 12);
+                            const nextPreviews: {
+                                url: string;
+                                type: 'image' | 'video';
+                            }[] = files.map((file) => ({
+                                url: URL.createObjectURL(file),
+                                type: file.type.startsWith('video/')
+                                    ? 'video'
+                                    : 'image',
+                            }));
+
+                            setPreviewUrls(nextPreviews);
+                            form.setData('new_media', files);
+                        }}
+                    />
+                </label>
+                <InputError className="mt-1" message={form.errors.new_media} />
+
+                {form.data.existing_media.length > 0 && (
+                    <div>
+                        <div className="mb-2.5 text-xs font-semibold text-slate-700">
+                            Existing Media
                         </div>
-                        <p className="mt-2 text-sm leading-6 text-[var(--dashboard-muted)]">
-                            Upload school photos and videos together. The first
-                            image becomes the gallery cover if one is available.
-                        </p>
-
-                        <div className="mt-4">
-                            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
-                                Upload images or videos
-                            </label>
-                            <input
-                                className={inputClassName}
-                                type="file"
-                                multiple
-                                accept="image/png,image/jpeg,image/jpg,image/webp,video/mp4,video/webm,video/quicktime"
-                                onChange={(eventObject) => {
-                                    previewUrls.forEach((item) =>
-                                        URL.revokeObjectURL(item.url),
-                                    );
-
-                                    const files = Array.from(
-                                        eventObject.target.files ?? [],
-                                    ).slice(0, 12);
-                                    const nextPreviews: {
-                                        url: string;
-                                        type: 'image' | 'video';
-                                    }[] = files.map((file) => ({
-                                        url: URL.createObjectURL(file),
-                                        type: file.type.startsWith('video/')
-                                            ? 'video'
-                                            : 'image',
-                                    }));
-
-                                    setPreviewUrls(nextPreviews);
-                                    form.setData('new_media', files);
-                                }}
-                            />
-                            <InputError
-                                className="mt-2"
-                                message={form.errors.new_media}
-                            />
+                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                            {form.data.existing_media.map((media, index) => (
+                                <MediaCard
+                                    key={`${media.file_url}-${index}`}
+                                    mediaType={media.media_type}
+                                    source={media.file_url}
+                                    label={
+                                        index === 0
+                                            ? 'Cover media'
+                                            : `Media ${index + 1}`
+                                    }
+                                    action={
+                                        <button
+                                            type="button"
+                                            className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 transition hover:bg-rose-100"
+                                            onClick={() => {
+                                                form.setData(
+                                                    'existing_media',
+                                                    form.data.existing_media.filter(
+                                                        (_item, mediaIndex) =>
+                                                            mediaIndex !==
+                                                            index,
+                                                    ),
+                                                );
+                                            }}
+                                        >
+                                            Remove
+                                        </button>
+                                    }
+                                />
+                            ))}
                         </div>
-
-                        {form.data.existing_media.length > 0 && (
-                            <div className="mt-5">
-                                <div className="mb-3 text-sm font-semibold text-[var(--dashboard-heading)]">
-                                    Existing media
-                                </div>
-                                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                                    {form.data.existing_media.map(
-                                        (media, index) => (
-                                            <MediaCard
-                                                key={`${media.file_url}-${index}`}
-                                                mediaType={media.media_type}
-                                                source={media.file_url}
-                                                label={
-                                                    index === 0
-                                                        ? 'Cover media'
-                                                        : `Media ${index + 1}`
-                                                }
-                                                action={
-                                                    <button
-                                                        type="button"
-                                                        className="rounded-[12px] border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700"
-                                                        onClick={() => {
-                                                            form.setData(
-                                                                'existing_media',
-                                                                form.data.existing_media.filter(
-                                                                    (
-                                                                        _item,
-                                                                        mediaIndex,
-                                                                    ) =>
-                                                                        mediaIndex !==
-                                                                        index,
-                                                                ),
-                                                            );
-                                                        }}
-                                                    >
-                                                        Remove
-                                                    </button>
-                                                }
-                                            />
-                                        ),
-                                    )}
-                                </div>
-                            </div>
-                        )}
-
-                        {previewUrls.length > 0 && (
-                            <div className="mt-5">
-                                <div className="mb-3 text-sm font-semibold text-[var(--dashboard-heading)]">
-                                    New uploads
-                                </div>
-                                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                                    {previewUrls.map((media, index) => (
-                                        <MediaCard
-                                            key={`${media.url}-${index}`}
-                                            mediaType={media.type}
-                                            source={media.url}
-                                            label={`Upload ${index + 1}`}
-                                        />
-                                    ))}
-                                </div>
-                            </div>
-                        )}
                     </div>
+                )}
 
+                {previewUrls.length > 0 && (
+                    <div>
+                        <div className="mb-2.5 text-xs font-semibold text-slate-700">
+                            New Uploads ({previewUrls.length})
+                        </div>
+                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                            {previewUrls.map((media, index) => (
+                                <MediaCard
+                                    key={`${media.url}-${index}`}
+                                    mediaType={media.type}
+                                    source={media.url}
+                                    label={`Upload ${index + 1}`}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            {/* Settings & Visibility */}
+            <div className="grid grid-cols-1 gap-5 p-6 lg:grid-cols-4">
+                <div className="lg:col-span-1">
                     <Field
-                        label="Sort order"
+                        label="Sort Order"
                         type="number"
                         value={form.data.sort_order}
                         onChange={(value) => form.setData('sort_order', value)}
                         error={form.errors.sort_order}
                     />
-
-                    <div className="grid gap-3 rounded-[22px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/40 p-4">
+                </div>
+                <div className="lg:col-span-3">
+                    <label className="mb-2 block text-xs font-bold tracking-wider text-slate-500 uppercase">
+                        Visibility &amp; Engagement
+                    </label>
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                         <ToggleRow
                             label="Featured event"
                             checked={form.data.is_featured}
@@ -323,25 +328,30 @@ export default function GalleryEventForm({
                             }
                         />
                     </div>
+                </div>
+            </div>
 
-                    <div className="flex justify-end gap-3 md:col-span-2">
-                        <Link
-                            href={indexUrl}
-                            className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline"
-                        >
-                            Cancel
-                        </Link>
-                        <button
-                            type="submit"
-                            disabled={form.processing}
-                            className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg disabled:cursor-not-allowed disabled:opacity-70"
-                        >
-                            {form.processing ? 'Saving...' : 'Save gallery event'}
-                        </button>
-                    </div>
-                </form>
-            </FormCard>
-        </div>
+            {/* Bottom Submit Bar */}
+            <div className="flex items-center justify-end gap-2.5 rounded-b-2xl bg-slate-50/70 px-6 py-4">
+                <Link
+                    href={indexUrl}
+                    className="inline-flex items-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 no-underline transition hover:bg-slate-50"
+                >
+                    Cancel
+                </Link>
+                <button
+                    type="submit"
+                    disabled={form.processing}
+                    className="inline-flex items-center rounded-xl bg-indigo-600 px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60"
+                >
+                    {form.processing
+                        ? 'Saving...'
+                        : method === 'patch'
+                          ? 'Update Event'
+                          : 'Save Event'}
+                </button>
+            </div>
+        </form>
     );
 }
 
@@ -350,6 +360,7 @@ function Field({
     value,
     onChange,
     error,
+    required,
     type = 'text',
     placeholder,
 }: {
@@ -357,22 +368,25 @@ function Field({
     value: string;
     onChange: (value: string) => void;
     error?: string;
+    required?: boolean;
     type?: string;
     placeholder?: string;
 }) {
     return (
         <div>
-            <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
                 {label}
+                {required && <span className="ml-0.5 text-rose-500">*</span>}
             </label>
             <input
                 type={type}
-                className={inputClassName}
+                required={required}
                 value={value}
                 placeholder={placeholder}
                 onChange={(event) => onChange(event.target.value)}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 shadow-xs transition outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
             />
-            <InputError className="mt-2" message={error} />
+            <InputError className="mt-1" message={error} />
         </div>
     );
 }
@@ -387,13 +401,14 @@ function ToggleRow({
     onChange: (checked: boolean) => void;
 }) {
     return (
-        <label className="flex items-center justify-between gap-3 rounded-[16px] border border-[var(--dashboard-line)] bg-white/70 px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)] dark:bg-white/5">
-            <span>{label}</span>
+        <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100/70">
             <input
                 type="checkbox"
                 checked={checked}
                 onChange={(event) => onChange(event.target.checked)}
+                className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
             />
+            <span>{label}</span>
         </label>
     );
 }
@@ -410,7 +425,7 @@ function MediaCard({
     action?: React.ReactNode;
 }) {
     return (
-        <div className="overflow-hidden rounded-[22px] border border-[var(--dashboard-line)] bg-white/70 shadow-sm">
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs">
             <div className="aspect-[4/3] bg-slate-100">
                 {mediaType === 'video' ? (
                     <video
@@ -426,8 +441,8 @@ function MediaCard({
                     />
                 )}
             </div>
-            <div className="flex items-center justify-between gap-3 px-4 py-3">
-                <span className="text-xs font-semibold tracking-[0.18em] text-[var(--dashboard-muted)] uppercase">
+            <div className="flex items-center justify-between gap-2 px-3 py-2">
+                <span className="text-[11px] font-semibold text-slate-500 uppercase">
                     {label}
                 </span>
                 {action}
