@@ -249,7 +249,7 @@ export default function TenantIndex({
                                     key: 'actions',
                                     render: (tenant: Tenant) => (
                                         <TooltipProvider delayDuration={100}>
-                                            <div className="flex flex-wrap items-center gap-1.5">
+                                            <div className="flex flex-nowrap items-center gap-1.5 whitespace-nowrap">
                                                 {canManageTenants ? (
                                                     <Tooltip>
                                                         <TooltipTrigger asChild>
@@ -263,7 +263,7 @@ export default function TenantIndex({
                                                                 }
                                                                 aria-label="Edit tenant"
                                                                 title="Edit tenant"
-                                                                className="inline-flex size-9 items-center justify-center rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)] no-underline transition hover:border-violet-400 hover:bg-violet-50 hover:text-violet-700 dark:hover:bg-violet-500/20"
+                                                                className="inline-flex size-8 shrink-0 items-center justify-center !rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)] no-underline transition hover:border-violet-400 hover:bg-violet-50 hover:text-violet-700 dark:hover:bg-violet-500/20"
                                                             >
                                                                 <Pencil className="size-4" />
                                                             </Link>
@@ -282,7 +282,7 @@ export default function TenantIndex({
                                                                 rel="noopener noreferrer"
                                                                 aria-label="School login"
                                                                 title="School login"
-                                                                className="inline-flex size-9 items-center justify-center rounded-xl border border-emerald-300/70 bg-emerald-50 text-emerald-700 no-underline transition hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200"
+                                                                className="inline-flex size-8 shrink-0 items-center justify-center !rounded-xl border border-emerald-300/70 bg-emerald-50 text-emerald-700 no-underline transition hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200"
                                                             >
                                                                 <LogIn className="size-4" />
                                                             </a>
@@ -299,7 +299,7 @@ export default function TenantIndex({
                                                                 href={`/admin/tenants/${tenant.id}/home-slider`}
                                                                 aria-label="Manage slider"
                                                                 title="Manage slider"
-                                                                className="inline-flex size-9 items-center justify-center rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)] no-underline transition hover:border-violet-400 hover:bg-violet-50 hover:text-violet-700 dark:hover:bg-violet-500/20"
+                                                                className="inline-flex size-8 shrink-0 items-center justify-center !rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)] no-underline transition hover:border-violet-400 hover:bg-violet-50 hover:text-violet-700 dark:hover:bg-violet-500/20"
                                                             >
                                                                 <Images className="size-4" />
                                                             </Link>
@@ -320,7 +320,7 @@ export default function TenantIndex({
                                                                 type="button"
                                                                 aria-label="Create virtual host"
                                                                 title="Create virtual host"
-                                                                className="inline-flex size-9 items-center justify-center rounded-xl border border-sky-300/70 bg-sky-50 text-sky-700 no-underline transition hover:bg-sky-100 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-200"
+                                                                className="inline-flex size-8 shrink-0 items-center justify-center !rounded-xl border border-sky-300/70 bg-sky-50 text-sky-700 no-underline transition hover:bg-sky-100 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-200"
                                                             >
                                                                 <Server className="size-4" />
                                                             </Link>
@@ -341,7 +341,7 @@ export default function TenantIndex({
                                                                 type="button"
                                                                 aria-label="Domain pointing"
                                                                 title="Domain pointing"
-                                                                className="inline-flex size-9 items-center justify-center rounded-xl border border-amber-300/70 bg-amber-50 text-amber-700 no-underline transition hover:bg-amber-100 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+                                                                className="inline-flex size-8 shrink-0 items-center justify-center !rounded-xl border border-amber-300/70 bg-amber-50 text-amber-700 no-underline transition hover:bg-amber-100 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
                                                             >
                                                                 <Globe className="size-4" />
                                                             </Link>
@@ -366,7 +366,7 @@ export default function TenantIndex({
                                                                 as="button"
                                                                 aria-label="Delete tenant"
                                                                 title="Delete tenant"
-                                                                className="inline-flex size-9 items-center justify-center rounded-xl border border-rose-300/70 bg-rose-50 text-rose-700 no-underline transition hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200"
+                                                                className="inline-flex size-8 shrink-0 items-center justify-center !rounded-xl border border-rose-300/70 bg-rose-50 text-rose-700 no-underline transition hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200"
                                                                 type="button"
                                                                 onClick={(
                                                                     event,
