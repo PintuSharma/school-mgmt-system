@@ -8,6 +8,7 @@ use App\Models\Central\Plan;
 use App\Models\Central\SchoolTestimonial;
 use App\Models\Central\Tenant;
 use App\Support\SchoolThemeCatalog;
+use App\Support\SchoolWebsiteData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -31,6 +32,56 @@ class CentralSiteController extends Controller
                 'themes' => array_values(SchoolThemeCatalog::all()),
             ]
         ));
+    }
+
+    public function themePreview(Request $request, string $themeKey): Response
+    {
+        abort_unless(in_array($themeKey, SchoolThemeCatalog::keys(), true), 404);
+
+        $demoTenant = new Tenant([
+            'name' => 'Sunrise Public School',
+            'theme_key' => $themeKey,
+            'board' => 'CBSE Affiliated',
+            'location' => 'Jaipur, Rajasthan',
+            'established' => '2004',
+            'principal' => 'Dr. Ananya Sharma',
+            'phone' => '+91 98290 12345',
+            'email' => 'admissions@sunriseacademy.edu.in',
+        ]);
+
+        $website = app(SchoolWebsiteData::class)->buildWebsite(
+            'sunriseacademy.edu.in',
+            $demoTenant,
+        );
+        $website['school']['theme'] = SchoolThemeCatalog::resolve($themeKey);
+
+        return Inertia::render('tenant-website/home', [
+            'host' => 'sunriseacademy.edu.in',
+            'authenticated' => false,
+            'links' => [
+                'login' => '#preview-login',
+                'dashboard' => '#preview-dashboard',
+            ],
+            'school' => $website['school'],
+            'sections' => $website['sections'],
+            'page' => [
+                'name' => 'Home',
+                'description' => 'Live tenant theme preview.',
+                'nav' => [
+                    ['label' => 'Home', 'href' => '#home', 'key' => 'Home'],
+                    ['label' => 'About Us', 'href' => '#about', 'key' => 'About Us'],
+                    ['label' => 'Academics', 'href' => '#academics', 'key' => 'Academics'],
+                    ['label' => 'Admissions', 'href' => '#admissions', 'key' => 'Admissions'],
+                    ['label' => 'Facilities', 'href' => '#facilities', 'key' => 'Facilities'],
+                    ['label' => 'Gallery', 'href' => '#gallery', 'key' => 'Gallery'],
+                    ['label' => 'Contact', 'href' => '#contact', 'key' => 'Contact'],
+                ],
+            ],
+            'previous_year_papers' => [
+                'items' => [],
+                'index_url' => '#papers',
+            ],
+        ]);
     }
 
     public function about(Request $request): Response
