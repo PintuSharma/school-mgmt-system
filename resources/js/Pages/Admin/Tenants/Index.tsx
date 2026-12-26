@@ -21,6 +21,7 @@ type Tenant = {
     theme: string;
     database_name: string | null;
     has_approved_request: boolean;
+    uses_custom_domain: boolean;
 };
 
 type WebsiteRequest = {
@@ -310,7 +311,8 @@ export default function TenantIndex({
                                                     </Tooltip>
                                                 ) : null}
                                                 {canManageTenants &&
-                                                tenant.has_approved_request ? (
+                                                tenant.has_approved_request &&
+                                                tenant.uses_custom_domain ? (
                                                     <Tooltip>
                                                         <TooltipTrigger asChild>
                                                             <Link
@@ -331,7 +333,8 @@ export default function TenantIndex({
                                                     </Tooltip>
                                                 ) : null}
                                                 {canManageTenants &&
-                                                tenant.has_approved_request ? (
+                                                tenant.has_approved_request &&
+                                                tenant.uses_custom_domain ? (
                                                     <Tooltip>
                                                         <TooltipTrigger asChild>
                                                             <Link

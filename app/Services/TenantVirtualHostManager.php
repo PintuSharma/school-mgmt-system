@@ -30,8 +30,13 @@ class TenantVirtualHostManager
             return null;
         }
 
+        $resolvedDomain = $this->resolveDomain($tenant, $domain);
+        if ($this->isCentralSubdomain($resolvedDomain)) {
+            return null;
+        }
+
         try {
-            return $this->syncForTenantOrFail($tenant, $domain);
+            return $this->syncForTenantOrFail($tenant, $resolvedDomain);
         } catch (Throwable $exception) {
             if ($this->isStrict()) {
                 throw new RuntimeException(
@@ -56,7 +61,30 @@ class TenantVirtualHostManager
             throw new RuntimeException('Tenant virtual host provisioning is disabled.');
         }
 
-        return $this->writeConfig($this->resolveDomain($tenant, $domain));
+        $resolvedDomain = $this->resolveDomain($tenant, $domain);
+        if ($this->isCentralSubdomain($resolvedDomain)) {
+            throw new RuntimeException("Nginx virtual host is only created for custom domains. Subdomain [{$resolvedDomain}] is served by the central wildcard virtual host.");
+        }
+
+        return $this->writeConfig($resolvedDomain);
+    }
+
+    protected function isCentralSubdomain(string $domain): bool
+    {
+        $normalized = strtolower(trim($domain));
+
+        foreach ((array) config('tenancy.central_domains', []) as $centralDomain) {
+            $base = strtolower(trim((string) $centralDomain));
+            if ($base === '' || $base === 'localhost' || filter_var($base, FILTER_VALIDATE_IP)) {
+                continue;
+            }
+
+            if (str_ends_with($normalized, '.'.$base)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function forgetForTenant(Tenant $tenant, ?string $domain = null): void

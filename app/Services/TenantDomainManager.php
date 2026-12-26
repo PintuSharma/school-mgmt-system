@@ -28,6 +28,10 @@ class TenantDomainManager
         }
 
         $resolvedDomain = $this->resolveDomain($tenant, $domain);
+        if ($this->isCentralSubdomain($resolvedDomain)) {
+            throw new RuntimeException("Subdomain [{$resolvedDomain}] uses the central wildcard host and does not require GoDaddy DNS pointing.");
+        }
+
         $zone = $this->goDaddyDomainService->resolveLookupDomain($resolvedDomain);
 
         if ($zone === null) {
@@ -56,6 +60,24 @@ class TenantDomainManager
     protected function isEnabled(): bool
     {
         return (bool) config('tenant_domain.enabled', true);
+    }
+
+    protected function isCentralSubdomain(string $domain): bool
+    {
+        $normalized = strtolower(trim($domain));
+
+        foreach ((array) config('tenancy.central_domains', []) as $centralDomain) {
+            $base = strtolower(trim((string) $centralDomain));
+            if ($base === '' || $base === 'localhost' || filter_var($base, FILTER_VALIDATE_IP)) {
+                continue;
+            }
+
+            if (str_ends_with($normalized, '.'.$base)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     protected function primaryRecord(string $domain, string $zone): array

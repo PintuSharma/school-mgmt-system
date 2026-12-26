@@ -59,6 +59,7 @@ class TenantController extends Controller
                     ?? ($tenant->plan ?? null),
                 'theme' => $themeLabels[$tenant->theme_key ?? ''] ?? 'Default',
                 'has_approved_request' => $tenant->approvedWebsiteRequest?->status === 'approved',
+                'uses_custom_domain' => ! $this->isCentralSubdomain((string) ($tenant->domains->first()?->domain ?? '')),
             ]),
             'websiteRequests' => $websiteRequests->map(fn (SchoolWebsiteRequest $websiteRequest) => [
                 'id' => $websiteRequest->id,
