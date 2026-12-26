@@ -649,44 +649,21 @@ export default function SchoolWebsiteRequestCreate({
                                                 Requester Contact
                                             </div>
                                             <div className="grid gap-3 sm:grid-cols-2">
-                                                <div className="sm:col-span-2">
-                                                    <Field
-                                                        label="Your full name"
-                                                        value={
-                                                            form.data
-                                                                .requester_name
-                                                        }
-                                                        onChange={(value) =>
-                                                            form.setData(
-                                                                'requester_name',
-                                                                value,
-                                                            )
-                                                        }
-                                                        placeholder="Rajesh Sharma"
-                                                        error={
-                                                            form.errors
-                                                                .requester_name
-                                                        }
-                                                        required
-                                                    />
-                                                </div>
                                                 <Field
-                                                    label="Your email"
-                                                    type="email"
+                                                    label="Your full name"
                                                     value={
-                                                        form.data
-                                                            .requester_email
+                                                        form.data.requester_name
                                                     }
                                                     onChange={(value) =>
                                                         form.setData(
-                                                            'requester_email',
+                                                            'requester_name',
                                                             value,
                                                         )
                                                     }
-                                                    placeholder="principal@school.in"
+                                                    placeholder="Rajesh Sharma"
                                                     error={
                                                         form.errors
-                                                            .requester_email
+                                                            .requester_name
                                                     }
                                                     required
                                                 />
@@ -707,6 +684,26 @@ export default function SchoolWebsiteRequestCreate({
                                                         form.errors
                                                             .requester_phone
                                                     }
+                                                />
+                                                <Field
+                                                    label="Your email"
+                                                    type="email"
+                                                    value={
+                                                        form.data
+                                                            .requester_email
+                                                    }
+                                                    onChange={(value) =>
+                                                        form.setData(
+                                                            'requester_email',
+                                                            value,
+                                                        )
+                                                    }
+                                                    placeholder="principal@school.in"
+                                                    error={
+                                                        form.errors
+                                                            .requester_email
+                                                    }
+                                                    required
                                                 />
                                             </div>
                                         </div>
