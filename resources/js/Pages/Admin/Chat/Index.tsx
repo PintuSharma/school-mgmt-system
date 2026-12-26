@@ -351,7 +351,7 @@ export default function AdminChatIndex({ stats, initialTenant }: Props) {
                             domain: row.tenant_domain,
                         })
                     }
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--dashboard-button)] px-4 py-2 text-xs font-semibold whitespace-nowrap text-[var(--dashboard-button-foreground)] shadow-sm transition hover:opacity-95"
+                    className="inline-flex items-center gap-1.5 !rounded-full bg-[var(--dashboard-button)] px-4 py-2 text-xs font-semibold whitespace-nowrap text-[var(--dashboard-button-foreground)] shadow-sm transition hover:opacity-95"
                 >
                     <MessageSquare className="size-3.5" />
                     Start Chat
