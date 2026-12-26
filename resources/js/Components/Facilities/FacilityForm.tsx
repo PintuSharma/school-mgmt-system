@@ -27,8 +27,8 @@ type FacilityFormValues = {
 };
 
 type Props = {
-    title: string;
-    description: string;
+    title?: string;
+    description?: string;
     facility: FacilityFormValues;
     submitUrl: string;
     indexUrl: string;
@@ -52,8 +52,6 @@ const suggestedIcons = [
 ];
 
 export default function FacilityForm({
-    title,
-    description,
     facility,
     submitUrl,
     indexUrl,
@@ -72,29 +70,17 @@ export default function FacilityForm({
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="max-w-2xl">
-                    <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
-                        Facilities Module
-                    </div>
-                    <h1 className="mt-2 text-2xl font-semibold text-[var(--dashboard-heading)]">
-                        {title}
-                    </h1>
-                    <p className="mt-2 text-sm leading-6 text-[var(--dashboard-muted)]">
-                        {description}
-                    </p>
-                </div>
-                <Link
-                    href={indexUrl}
-                    className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline"
-                >
-                    Back to facilities
-                </Link>
-            </div>
-
             <FormCard
                 title="Facility details"
                 description="Manage separate English and Hindi text for each public facility card."
+                actions={
+                    <Link
+                        href={indexUrl}
+                        className="inline-flex items-center justify-center rounded-xl border border-[var(--dashboard-line)] bg-white px-3.5 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline transition hover:bg-slate-50"
+                    >
+                        Back to facilities
+                    </Link>
+                }
             >
                 <form
                     className="grid gap-4 md:grid-cols-2"
