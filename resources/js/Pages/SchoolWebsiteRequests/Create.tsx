@@ -342,9 +342,9 @@ export default function SchoolWebsiteRequestCreate({
                                                     key={plan.id}
                                                     type="button"
                                                     className={cn(
-                                                        'flex h-full flex-col !rounded-2xl border p-4 text-left transition',
+                                                        'flex h-full min-h-[330px] flex-col !rounded-2xl border p-4 text-left transition',
                                                         selected
-                                                            ? 'border-[#6e00b3] bg-[#faf7ff] shadow-[0_14px_30px_-20px_rgba(110,0,179,0.35)] ring-2 ring-[#6e00b3]/20'
+                                                            ? 'border-2 border-black bg-[#faf9fc] shadow-[0_16px_34px_-20px_rgba(0,0,0,0.35)] ring-2 ring-black/15'
                                                             : 'border-[#e6e2ee] bg-[#faf9fc] hover:border-[#c8bedd] hover:bg-white',
                                                     )}
                                                     onClick={() => {
@@ -373,7 +373,7 @@ export default function SchoolWebsiteRequestCreate({
                                                             </p>
                                                         </div>
                                                         {selected ? (
-                                                            <CheckCircle2 className="size-4.5 shrink-0 text-[#6e00b3]" />
+                                                            <CheckCircle2 className="size-4.5 shrink-0 text-black" />
                                                         ) : null}
                                                     </div>
 
@@ -391,7 +391,7 @@ export default function SchoolWebsiteRequestCreate({
                                                         </span>
                                                     </div>
 
-                                                    <ul className="mt-3 max-h-[160px] space-y-1 overflow-y-auto border-t border-[#ece8f3] pt-2.5 pr-1">
+                                                    <ul className="mt-3 max-h-[220px] flex-1 space-y-1.5 overflow-y-auto border-t border-[#ece8f3] pt-3 pr-1">
                                                         {plan.features.map(
                                                             (feature) => (
                                                                 <li
