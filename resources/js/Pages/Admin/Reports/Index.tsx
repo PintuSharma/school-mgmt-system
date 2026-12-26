@@ -355,79 +355,109 @@ export default function AdminReportsIndex({
                 </DashboardSection>
             </div>
 
-            {/* Row 2: Request Funnel Donut + Plan Adoption Bar + Payment Purpose Split */}
+            {/* Row 2: Request Funnel Donut + Plan Adoption Bar + Checkout Revenue */}
             <div className="grid gap-5 lg:grid-cols-3">
                 <DashboardSection
-                    title="Website Request Funnel"
-                    subtitle="Status distribution across public school applications."
+                    title="Request Funnel"
+                    subtitle="Status distribution across public applications."
                 >
-                    {requestPieData.length === 0 ? (
-                        <div className="flex h-56 items-center justify-center rounded-2xl border border-dashed border-[var(--dashboard-line)] text-sm text-[var(--dashboard-muted)]">
-                            No request records yet.
-                        </div>
-                    ) : (
-                        <div className="space-y-4">
-                            <div className="h-48 w-full">
-                                <ResponsiveContainer width="100%" height="100%">
-                                    <PieChart>
-                                        <Pie
-                                            data={requestPieData}
-                                            dataKey="value"
-                                            nameKey="name"
-                                            cx="50%"
-                                            cy="50%"
-                                            innerRadius={48}
-                                            outerRadius={76}
-                                            paddingAngle={3}
-                                        >
-                                            {requestPieData.map((_, idx) => (
-                                                <Cell
-                                                    key={`req-slice-${idx}`}
-                                                    fill={
-                                                        PIE_COLORS[
-                                                            idx %
-                                                                PIE_COLORS.length
-                                                        ]
-                                                    }
-                                                />
-                                            ))}
-                                        </Pie>
+                    <div className="space-y-4">
+                        <div className="relative h-48 w-full">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <PieChart>
+                                    <Pie
+                                        data={
+                                            requestPieData.length > 0
+                                                ? requestPieData
+                                                : [
+                                                      {
+                                                          name: 'No requests',
+                                                          value: 1,
+                                                      },
+                                                  ]
+                                        }
+                                        dataKey="value"
+                                        nameKey="name"
+                                        cx="50%"
+                                        cy="50%"
+                                        innerRadius={52}
+                                        outerRadius={76}
+                                        paddingAngle={
+                                            requestPieData.length > 0 ? 3 : 0
+                                        }
+                                    >
+                                        {(requestPieData.length > 0
+                                            ? requestPieData
+                                            : [
+                                                  {
+                                                      name: 'No requests',
+                                                      value: 1,
+                                                  },
+                                              ]
+                                        ).map((_, idx) => (
+                                            <Cell
+                                                key={`req-slice-${idx}`}
+                                                fill={
+                                                    requestPieData.length > 0
+                                                        ? PIE_COLORS[
+                                                              idx %
+                                                                  PIE_COLORS.length
+                                                          ]
+                                                        : 'rgba(148,163,184,0.22)'
+                                                }
+                                            />
+                                        ))}
+                                    </Pie>
+                                    {requestPieData.length > 0 ? (
                                         <Tooltip
                                             contentStyle={{
                                                 borderRadius: '12px',
                                                 fontSize: '12px',
                                             }}
                                         />
-                                    </PieChart>
-                                </ResponsiveContainer>
-                            </div>
-                            <div className="grid grid-cols-2 gap-2">
-                                {requestPieData.map((item, idx) => (
-                                    <div
-                                        key={item.name}
-                                        className="flex items-center justify-between rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-3 py-2 text-xs"
-                                    >
-                                        <span className="flex items-center gap-2 font-semibold text-[var(--dashboard-heading)] capitalize">
-                                            <span
-                                                className="size-2.5 rounded-full"
-                                                style={{
-                                                    backgroundColor:
-                                                        PIE_COLORS[
-                                                            idx %
-                                                                PIE_COLORS.length
-                                                        ],
-                                                }}
-                                            />
-                                            {item.name}
-                                        </span>
-                                        <span className="font-bold text-[var(--dashboard-heading)]">
-                                            {item.value}
-                                        </span>
-                                    </div>
-                                ))}
+                                    ) : null}
+                                </PieChart>
+                            </ResponsiveContainer>
+                            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                                <span className="text-2xl font-bold text-[var(--dashboard-heading)]">
+                                    {summary.website_requests}
+                                </span>
+                                <span className="text-[11px] font-medium text-[var(--dashboard-muted)]">
+                                    Requests
+                                </span>
                             </div>
                         </div>
-                    )}
+                        <div className="grid grid-cols-2 gap-2">
+                            {(requestPieData.length > 0
+                                ? requestPieData
+                                : [
+                                      { name: 'approved', value: 0 },
+                                      { name: 'pending', value: 0 },
+                                  ]
+                            ).map((item, idx) => (
+                                <div
+                                    key={item.name}
+                                    className="flex items-center justify-between rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-3 py-2 text-xs"
+                                >
+                                    <span className="flex items-center gap-2 font-semibold text-[var(--dashboard-heading)] capitalize">
+                                        <span
+                                            className="size-2.5 rounded-full"
+                                            style={{
+                                                backgroundColor:
+                                                    PIE_COLORS[
+                                                        idx % PIE_COLORS.length
+                                                    ],
+                                            }}
+                                        />
+                                        {item.name}
+                                    </span>
+                                    <span className="font-bold text-[var(--dashboard-heading)] tabular-nums">
+                                        {item.value}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
                 </DashboardSection>
 
                 <DashboardSection
@@ -446,10 +476,10 @@ export default function AdminReportsIndex({
                                         data={topPlans}
                                         layout="vertical"
                                         margin={{
-                                            top: 4,
-                                            right: 16,
+                                            top: 8,
+                                            right: 20,
                                             left: 8,
-                                            bottom: 4,
+                                            bottom: 8,
                                         }}
                                     >
                                         <CartesianGrid
@@ -469,9 +499,9 @@ export default function AdminReportsIndex({
                                         <YAxis
                                             type="category"
                                             dataKey="name"
-                                            width={92}
+                                            width={88}
                                             tick={{
-                                                fontSize: 11,
+                                                fontSize: 12,
                                                 fill: '#64748b',
                                             }}
                                             axisLine={false}
@@ -487,7 +517,8 @@ export default function AdminReportsIndex({
                                             dataKey="subscriptions"
                                             name="Subscriptions"
                                             fill="#4f46e5"
-                                            radius={[0, 6, 6, 0]}
+                                            barSize={22}
+                                            radius={[0, 8, 8, 0]}
                                         />
                                     </BarChart>
                                 </ResponsiveContainer>
@@ -510,67 +541,79 @@ export default function AdminReportsIndex({
                 </DashboardSection>
 
                 <DashboardSection
-                    title="Revenue by Checkout Purpose"
-                    subtitle="Share of settled revenue across plans and modules."
+                    title="Checkout Revenue"
+                    subtitle="Share of settled revenue across plans & modules."
                 >
-                    {paymentPurposeBreakdown.length === 0 ? (
-                        <div className="flex h-56 items-center justify-center rounded-2xl border border-dashed border-[var(--dashboard-line)] text-sm text-[var(--dashboard-muted)]">
-                            No paid transactions yet.
-                        </div>
-                    ) : (
-                        <div className="space-y-4">
-                            {paymentPurposeBreakdown.map((item, idx) => {
-                                const pct =
-                                    totalPurposeRevenue > 0
-                                        ? Math.round(
-                                              (item.revenue /
-                                                  totalPurposeRevenue) *
-                                                  100,
-                                          )
-                                        : 0;
+                    <div className="space-y-3.5">
+                        {(paymentPurposeBreakdown.length > 0
+                            ? paymentPurposeBreakdown
+                            : [
+                                  {
+                                      purpose: 'school_plan',
+                                      orders: 0,
+                                      revenue: 0,
+                                  },
+                                  {
+                                      purpose: 'paid_module',
+                                      orders: 0,
+                                      revenue: 0,
+                                  },
+                              ]
+                        ).map((item, idx) => {
+                            const pct =
+                                totalPurposeRevenue > 0
+                                    ? Math.round(
+                                          (item.revenue / totalPurposeRevenue) *
+                                              100,
+                                      )
+                                    : 0;
 
-                                return (
-                                    <div
-                                        key={item.purpose}
-                                        className="rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/45 p-3.5"
-                                    >
-                                        <div className="flex items-center justify-between gap-2 text-xs">
-                                            <span className="flex items-center gap-2 font-semibold text-[var(--dashboard-heading)] capitalize">
-                                                <CreditCard className="size-3.5 text-violet-600 dark:text-violet-400" />
-                                                {item.purpose.replaceAll(
-                                                    '_',
-                                                    ' ',
-                                                )}
+                            return (
+                                <div
+                                    key={item.purpose}
+                                    className="rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/45 p-3.5"
+                                >
+                                    <div className="flex items-center justify-between gap-2 text-xs">
+                                        <span className="flex items-center gap-2 font-semibold text-[var(--dashboard-heading)] capitalize">
+                                            <CreditCard className="size-3.5 text-violet-600 dark:text-violet-400" />
+                                            {item.purpose.replaceAll('_', ' ')}
+                                        </span>
+                                        <span className="font-bold text-[var(--dashboard-heading)] tabular-nums">
+                                            {formatCurrency(item.revenue)}{' '}
+                                            <span className="font-medium text-[var(--dashboard-muted)]">
+                                                ({pct}%)
                                             </span>
-                                            <span className="font-bold text-[var(--dashboard-heading)]">
-                                                {formatCurrency(item.revenue)}{' '}
-                                                <span className="font-medium text-[var(--dashboard-muted)]">
-                                                    ({pct}%)
-                                                </span>
-                                            </span>
-                                        </div>
-                                        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white dark:bg-white/10">
-                                            <div
-                                                className="h-full rounded-full transition-all"
-                                                style={{
-                                                    width: `${pct}%`,
-                                                    backgroundColor:
-                                                        PIE_COLORS[
-                                                            idx %
-                                                                PIE_COLORS.length
-                                                        ],
-                                                }}
-                                            />
-                                        </div>
-                                        <div className="mt-1.5 text-[11px] text-[var(--dashboard-muted)]">
-                                            {item.orders} settled order
-                                            {item.orders === 1 ? '' : 's'}
-                                        </div>
+                                        </span>
                                     </div>
-                                );
-                            })}
+                                    <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-white dark:bg-white/10">
+                                        <div
+                                            className="h-full rounded-full transition-all"
+                                            style={{
+                                                width: `${pct}%`,
+                                                backgroundColor:
+                                                    PIE_COLORS[
+                                                        idx % PIE_COLORS.length
+                                                    ],
+                                            }}
+                                        />
+                                    </div>
+                                    <div className="mt-1.5 text-[11px] text-[var(--dashboard-muted)]">
+                                        {item.orders} settled order
+                                        {item.orders === 1 ? '' : 's'}
+                                    </div>
+                                </div>
+                            );
+                        })}
+
+                        <div className="flex items-center justify-between rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/30 px-3.5 py-2.5 text-xs">
+                            <span className="font-semibold text-[var(--dashboard-muted)]">
+                                Total Settled
+                            </span>
+                            <span className="font-bold text-[var(--dashboard-heading)] tabular-nums">
+                                {formatCurrency(totalPurposeRevenue)}
+                            </span>
                         </div>
-                    )}
+                    </div>
                 </DashboardSection>
             </div>
 
@@ -582,11 +625,13 @@ export default function AdminReportsIndex({
                 >
                     <div className="overflow-x-auto rounded-2xl border border-[var(--dashboard-line)]">
                         <table className="min-w-full divide-y divide-[var(--dashboard-line)] text-sm">
-                            <thead className="bg-[var(--dashboard-chip)]/75">
-                                <tr className="text-left text-xs font-bold tracking-wider text-[var(--dashboard-muted)] uppercase">
+                            <thead className="bg-[var(--dashboard-chip)]">
+                                <tr className="text-left text-[11px] font-bold tracking-wider text-[var(--dashboard-muted)] uppercase">
                                     <th className="px-4 py-3">Date</th>
                                     <th className="px-4 py-3">Transactions</th>
-                                    <th className="px-4 py-3">Revenue</th>
+                                    <th className="px-4 py-3 text-right">
+                                        Revenue
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-[var(--dashboard-line)] bg-white/80 dark:bg-transparent">
@@ -594,15 +639,17 @@ export default function AdminReportsIndex({
                                     recentTransactions.map((row) => (
                                         <tr
                                             key={row.date}
-                                            className="transition hover:bg-[var(--dashboard-chip)]/35"
+                                            className="transition hover:bg-[var(--dashboard-chip)]/40"
                                         >
-                                            <td className="px-4 py-3 font-medium text-[var(--dashboard-heading)]">
+                                            <td className="px-4 py-3 text-xs font-semibold text-[var(--dashboard-heading)]">
                                                 {row.date}
                                             </td>
-                                            <td className="px-4 py-3 text-[var(--dashboard-heading)]">
-                                                {row.transactions}
+                                            <td className="px-4 py-3">
+                                                <span className="inline-flex rounded-full border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-2.5 py-0.5 text-xs font-semibold text-[var(--dashboard-heading)] tabular-nums">
+                                                    {row.transactions}
+                                                </span>
                                             </td>
-                                            <td className="px-4 py-3 font-semibold text-[var(--dashboard-heading)]">
+                                            <td className="px-4 py-3 text-right text-xs font-bold text-[var(--dashboard-heading)] tabular-nums">
                                                 {formatCurrency(row.revenue)}
                                             </td>
                                         </tr>
@@ -611,7 +658,7 @@ export default function AdminReportsIndex({
                                     <tr>
                                         <td
                                             colSpan={3}
-                                            className="px-4 py-8 text-center text-[var(--dashboard-muted)]"
+                                            className="px-4 py-8 text-center text-xs text-[var(--dashboard-muted)]"
                                         >
                                             No payment activity recorded yet.
                                         </td>
@@ -628,30 +675,44 @@ export default function AdminReportsIndex({
                 >
                     <div className="space-y-3">
                         {latestSchools.length > 0 ? (
-                            latestSchools.map((school) => (
-                                <div
-                                    key={school.id}
-                                    className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/45 px-4 py-3.5"
-                                >
-                                    <div className="min-w-0">
-                                        <div className="truncate text-sm font-semibold text-[var(--dashboard-heading)]">
-                                            {school.name}
+                            latestSchools.map((school) => {
+                                const schoolInitials = school.name
+                                    .split(/\s+/)
+                                    .filter(Boolean)
+                                    .slice(0, 2)
+                                    .map((part) => part[0]?.toUpperCase() ?? '')
+                                    .join('');
+
+                                return (
+                                    <div
+                                        key={school.id}
+                                        className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/45 px-4 py-3 transition hover:border-violet-300"
+                                    >
+                                        <div className="flex min-w-0 items-center gap-3">
+                                            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 text-xs font-bold text-white shadow-sm">
+                                                {schoolInitials || 'SC'}
+                                            </div>
+                                            <div className="min-w-0">
+                                                <div className="truncate text-sm font-semibold text-[var(--dashboard-heading)]">
+                                                    {school.name}
+                                                </div>
+                                                <div className="mt-0.5 truncate text-xs text-violet-600 dark:text-violet-400">
+                                                    {school.domain ??
+                                                        'No domain assigned'}
+                                                </div>
+                                            </div>
                                         </div>
-                                        <div className="mt-0.5 truncate text-xs text-[var(--dashboard-muted)]">
-                                            {school.domain ??
-                                                'No domain assigned'}
+                                        <div className="shrink-0 text-right">
+                                            <span className="inline-flex rounded-full border border-[var(--dashboard-line)] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[var(--dashboard-heading)] dark:bg-white/10">
+                                                {school.plan ?? 'Standard'}
+                                            </span>
+                                            <div className="mt-1 text-[11px] text-[var(--dashboard-muted)] tabular-nums">
+                                                {school.created_at ?? 'NA'}
+                                            </div>
                                         </div>
                                     </div>
-                                    <div className="shrink-0 text-right">
-                                        <span className="inline-flex rounded-full border border-[var(--dashboard-line)] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[var(--dashboard-heading)] dark:bg-white/10">
-                                            {school.plan ?? 'Standard'}
-                                        </span>
-                                        <div className="mt-1 text-[11px] text-[var(--dashboard-muted)]">
-                                            {school.created_at ?? 'NA'}
-                                        </div>
-                                    </div>
-                                </div>
-                            ))
+                                );
+                            })
                         ) : (
                             <div className="rounded-2xl border border-dashed border-[var(--dashboard-line)] px-4 py-8 text-center text-sm text-[var(--dashboard-muted)]">
                                 No tenant records are available yet.
