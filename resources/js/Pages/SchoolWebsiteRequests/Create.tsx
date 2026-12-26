@@ -8,6 +8,7 @@ import {
     Globe,
     ImagePlus,
     Layers,
+    Loader2,
     Palette,
     Sparkles,
     User,
@@ -113,12 +114,10 @@ export default function SchoolWebsiteRequestCreate({
     const [step, setStep] = React.useState<number>(1);
     const [logoPreview, setLogoPreview] = React.useState<string | null>(null);
 
-    const visibleThemes = React.useMemo(
-        () => themes.filter((theme) => theme.access === 'free'),
-        [themes],
-    );
+    const visibleThemes = React.useMemo(() => themes, [themes]);
     const initialPlan = plans[0] ?? null;
     const initialPlanId = initialPlan ? String(initialPlan.id) : '';
+    const initialThemeKey = resolveThemeKeyForPlan(initialPlan, visibleThemes);
 
     const form = useForm({
         requester_name: '',
@@ -133,14 +132,22 @@ export default function SchoolWebsiteRequestCreate({
         desired_domain: '',
         domain_request_type: 'owned_domain',
         plan_id: initialPlanId,
-        theme_key: resolveThemeKeyForPlan(initialPlan, visibleThemes),
+        theme_key: initialThemeKey,
         message: '',
     });
+
+    const [previewThemeKey, setPreviewThemeKey] =
+        React.useState<string>(initialThemeKey);
 
     const selectedPlan =
         plans.find((plan) => String(plan.id) === form.data.plan_id) ?? null;
     const selectedTheme =
         visibleThemes.find((theme) => theme.key === form.data.theme_key) ??
+        null;
+    const activePreviewTheme =
+        visibleThemes.find((theme) => theme.key === previewThemeKey) ??
+        selectedTheme ??
+        visibleThemes[0] ??
         null;
     const mappableActiveSchools = React.useMemo(
         () => activeSchools.filter(hasActiveSchoolMapEntry),
@@ -445,98 +452,140 @@ export default function SchoolWebsiteRequestCreate({
 
                             {/* STEP 2: THEME */}
                             {step === 2 ? (
-                                <div className="flex flex-1 flex-col">
-                                    <div className="flex flex-wrap items-center justify-between gap-2">
-                                        <div className="flex flex-1 flex-col">
+                                <div className="flex min-h-0 flex-1 flex-col">
+                                    <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
+                                        <div>
                                             <span className="text-[11px] font-bold tracking-[0.14em] text-[#6e00b3] uppercase">
                                                 Step 2 of 4
                                             </span>
                                             <h2 className="text-lg font-bold text-[#12101a]">
-                                                Pick your school website theme
+                                                Preview &amp; pick your school
+                                                website theme
                                             </h2>
                                         </div>
-                                        <span className="text-xs text-[#5c586b]">
-                                            Switchable anytime from your
-                                            dashboard
-                                        </span>
+                                        {activePreviewTheme ? (
+                                            <div className="flex items-center gap-2">
+                                                <span className="text-xs font-bold text-[#12101a]">
+                                                    {activePreviewTheme.name}
+                                                </span>
+                                                <span
+                                                    className={cn(
+                                                        'rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase',
+                                                        activePreviewTheme.access ===
+                                                            'paid'
+                                                            ? 'bg-amber-100 text-amber-800'
+                                                            : 'bg-emerald-100 text-emerald-800',
+                                                    )}
+                                                >
+                                                    {activePreviewTheme.access ===
+                                                    'paid'
+                                                        ? 'Paid'
+                                                        : 'Free'}
+                                                </span>
+                                            </div>
+                                        ) : null}
                                     </div>
 
-                                    <div className="mt-4 grid max-h-[calc(100vh-305px)] gap-3 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                                    {/* Single Actual Live Theme Preview */}
+                                    <div className="mt-3 min-h-[210px] flex-1 overflow-hidden rounded-2xl border border-[#e2dced] bg-[#faf9fc]">
+                                        {activePreviewTheme ? (
+                                            <StepThemeLivePreview
+                                                themeKey={
+                                                    activePreviewTheme.key
+                                                }
+                                                themeName={
+                                                    activePreviewTheme.name
+                                                }
+                                            />
+                                        ) : null}
+                                    </div>
+
+                                    {/* Horizontal Scrollbar Theme Selector */}
+                                    <div className="mt-3 flex shrink-0 flex-nowrap gap-3 overflow-x-auto pb-2">
                                         {visibleThemes.map((theme) => {
-                                            const selected =
+                                            const isSelected =
                                                 theme.key ===
                                                 form.data.theme_key;
+                                            const isPreviewing =
+                                                theme.key ===
+                                                activePreviewTheme?.key;
                                             const accessible =
                                                 themeAccessibleForPlan(
                                                     theme,
                                                     selectedPlan,
                                                 );
+                                            const isPaid =
+                                                theme.access === 'paid';
 
                                             return (
                                                 <button
                                                     key={theme.key}
                                                     type="button"
-                                                    disabled={!accessible}
-                                                    onClick={() =>
-                                                        form.setData(
-                                                            'theme_key',
+                                                    onClick={() => {
+                                                        setPreviewThemeKey(
                                                             theme.key,
-                                                        )
-                                                    }
+                                                        );
+
+                                                        if (accessible) {
+                                                            form.setData(
+                                                                'theme_key',
+                                                                theme.key,
+                                                            );
+                                                        }
+                                                    }}
                                                     className={cn(
-                                                        'group flex flex-col overflow-hidden !rounded-2xl border text-left transition',
-                                                        selected
-                                                            ? 'border-[#6e00b3] bg-[#faf7ff] ring-2 ring-[#6e00b3]/25'
-                                                            : accessible
-                                                              ? 'border-[#e6e2ee] bg-white hover:border-[#c8bedd]'
-                                                              : 'cursor-not-allowed border-[#e6e2ee] bg-[#f4f3f7] opacity-65',
+                                                        'flex w-[205px] shrink-0 flex-col overflow-hidden !rounded-xl border text-left transition',
+                                                        isSelected
+                                                            ? 'border-2 border-black bg-[#faf9fc] shadow-sm'
+                                                            : isPreviewing
+                                                              ? 'border-[#6e00b3] bg-[#faf7ff]'
+                                                              : 'border-[#e6e2ee] bg-white hover:border-[#bdb6cc]',
                                                     )}
                                                 >
                                                     <div
-                                                        className="flex items-center justify-between px-3.5 py-2 text-white"
+                                                        className="flex items-center justify-between px-3 py-1.5 text-white"
                                                         style={{
                                                             background: `linear-gradient(120deg, ${theme.primary} 0%, ${theme.secondary} 100%)`,
                                                         }}
                                                     >
-                                                        <span className="truncate text-xs font-bold">
+                                                        <span className="truncate text-[11px] font-bold">
                                                             {theme.name}
                                                         </span>
-                                                        {selected ? (
+                                                        {isSelected ? (
                                                             <CheckCircle2 className="size-3.5 shrink-0 text-white" />
                                                         ) : null}
                                                     </div>
 
-                                                    <div className="flex flex-1 flex-col justify-between p-3">
-                                                        <p className="line-clamp-2 text-[11px] leading-snug text-[#5c586b]">
-                                                            {theme.description ||
-                                                                'A polished school website theme.'}
-                                                        </p>
-
-                                                        <div className="mt-2.5 flex items-center justify-between">
-                                                            <div className="flex items-center gap-1">
-                                                                {[
-                                                                    theme.primary,
-                                                                    theme.secondary,
-                                                                    theme.accent,
-                                                                ].map(
-                                                                    (color) => (
-                                                                        <span
-                                                                            key={`${theme.key}-${color}`}
-                                                                            className="size-3 rounded-full border border-black/10"
-                                                                            style={{
-                                                                                backgroundColor:
-                                                                                    color,
-                                                                            }}
-                                                                        />
-                                                                    ),
-                                                                )}
-                                                            </div>
-                                                            <span className="text-[10px] font-bold text-[#6e00b3] uppercase">
-                                                                {selected
-                                                                    ? 'Selected'
-                                                                    : 'Select'}
-                                                            </span>
+                                                    <div className="flex items-center justify-between gap-2 px-3 py-2">
+                                                        <div className="flex items-center gap-1">
+                                                            {[
+                                                                theme.primary,
+                                                                theme.secondary,
+                                                                theme.accent,
+                                                            ].map((color) => (
+                                                                <span
+                                                                    key={`${theme.key}-${color}`}
+                                                                    className="size-3 rounded-full border border-black/10"
+                                                                    style={{
+                                                                        backgroundColor:
+                                                                            color,
+                                                                    }}
+                                                                />
+                                                            ))}
                                                         </div>
+
+                                                        <span
+                                                            className={cn(
+                                                                'rounded-full px-2 py-0.5 text-[10px] font-bold uppercase',
+                                                                isPaid
+                                                                    ? 'bg-amber-100 text-amber-800'
+                                                                    : 'bg-emerald-100 text-emerald-800',
+                                                            )}
+                                                        >
+                                                            {isPaid
+                                                                ? 'Paid'
+                                                                : 'Free'}
+                                                        </span>
                                                     </div>
                                                 </button>
                                             );
@@ -555,15 +604,29 @@ export default function SchoolWebsiteRequestCreate({
                                             <ArrowLeft className="size-3.5" />
                                             Back
                                         </button>
-                                        <button
-                                            type="button"
-                                            disabled={!selectedTheme}
-                                            onClick={() => setStep(3)}
-                                            className="inline-flex items-center gap-2 !rounded-full bg-[#12101a] px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-[#2a2638] disabled:opacity-50"
-                                        >
-                                            <span>Next: School Details</span>
-                                            <ArrowRight className="size-3.5" />
-                                        </button>
+                                        <div className="flex items-center gap-3">
+                                            {activePreviewTheme &&
+                                            !themeAccessibleForPlan(
+                                                activePreviewTheme,
+                                                selectedPlan,
+                                            ) ? (
+                                                <span className="text-[11px] font-medium text-amber-700">
+                                                    Paid theme — select a paid
+                                                    plan to use
+                                                </span>
+                                            ) : null}
+                                            <button
+                                                type="button"
+                                                disabled={!selectedTheme}
+                                                onClick={() => setStep(3)}
+                                                className="inline-flex items-center gap-2 !rounded-full bg-[#12101a] px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-[#2a2638] disabled:opacity-50"
+                                            >
+                                                <span>
+                                                    Next: School Details
+                                                </span>
+                                                <ArrowRight className="size-3.5" />
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             ) : null}
@@ -1098,6 +1161,90 @@ function FieldError({ message }: { message?: string }) {
     return (
         <div className="mt-1 text-[11px] font-medium text-rose-600">
             {message}
+        </div>
+    );
+}
+
+function StepThemeLivePreview({
+    themeKey,
+    themeName,
+}: {
+    themeKey: string;
+    themeName: string;
+}) {
+    const containerRef = React.useRef<HTMLDivElement | null>(null);
+    const [box, setBox] = React.useState<{ width: number; height: number }>({
+        width: 960,
+        height: 300,
+    });
+    const [loadedKey, setLoadedKey] = React.useState<string>('');
+
+    const targetWidth = 1280;
+    const previewUrl = `/themes/${encodeURIComponent(themeKey)}/preview`;
+    const isLoading = loadedKey !== themeKey;
+
+    React.useEffect(() => {
+        const el = containerRef.current;
+
+        if (!el) {
+            return;
+        }
+
+        const updateSize = () => {
+            if (!el) {
+                return;
+            }
+
+            setBox({
+                width: Math.max(320, el.clientWidth),
+                height: Math.max(210, el.clientHeight),
+            });
+        };
+
+        updateSize();
+
+        if (typeof ResizeObserver !== 'undefined') {
+            const observer = new ResizeObserver(updateSize);
+            observer.observe(el);
+
+            return () => observer.disconnect();
+        }
+
+        window.addEventListener('resize', updateSize);
+
+        return () => window.removeEventListener('resize', updateSize);
+    }, []);
+
+    const scale = Math.min(1, box.width / targetWidth);
+    const scaledHeight = Math.round(box.height / scale);
+
+    return (
+        <div
+            ref={containerRef}
+            className="relative h-full min-h-[210px] w-full overflow-hidden bg-white"
+        >
+            {isLoading ? (
+                <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center gap-2 bg-white/85 backdrop-blur-xs">
+                    <Loader2 className="size-4 animate-spin text-black" />
+                    <span className="text-xs font-semibold text-[#12101a]">
+                        Loading {themeName}...
+                    </span>
+                </div>
+            ) : null}
+
+            <iframe
+                key={themeKey}
+                src={previewUrl}
+                title={`${themeName} live preview`}
+                onLoad={() => setLoadedKey(themeKey)}
+                style={{
+                    width: `${targetWidth}px`,
+                    height: `${scaledHeight}px`,
+                    transform: `scale(${scale})`,
+                    transformOrigin: 'top left',
+                }}
+                className="border-0 bg-white"
+            />
         </div>
     );
 }
