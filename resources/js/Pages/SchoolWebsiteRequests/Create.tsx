@@ -514,7 +514,13 @@ export default function SchoolWebsiteRequestCreate({
                                                 item.id
                                             )}
                                         </span>
-                                        <span>{item.label}</span>
+                                        <span>
+                                            {item.id === 4
+                                                ? isPaidPlan
+                                                    ? 'Domain & Pay'
+                                                    : 'Domain & Save'
+                                                : item.label}
+                                        </span>
                                     </button>
                                 );
                             })}
@@ -549,6 +555,14 @@ export default function SchoolWebsiteRequestCreate({
 
                                 form.post('/school-website-request', {
                                     forceFormData: true,
+                                    onSuccess: () => {
+                                        if (!isPaidPlan) {
+                                            form.reset();
+                                            setLogoPreview(null);
+                                            setSubdomainEdited(false);
+                                            setStep(1);
+                                        }
+                                    },
                                     onError: (errors) => {
                                         const errKeys = Object.keys(errors);
 
@@ -1474,9 +1488,11 @@ export default function SchoolWebsiteRequestCreate({
                                                 </span>
                                                 <strong className="text-sm text-[#12101a]">
                                                     {selectedPlan
-                                                        ? formatPlanPrice(
-                                                              selectedPlan.price,
-                                                          )
+                                                        ? isPaidPlan
+                                                            ? formatPlanPrice(
+                                                                  selectedPlan.price,
+                                                              )
+                                                            : 'Free (No payment required)'
                                                         : '₹0'}
                                                 </strong>
                                             </div>
