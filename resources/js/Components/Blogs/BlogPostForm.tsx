@@ -100,11 +100,14 @@ export default function BlogPostForm({
     };
 
     return (
-        <form onSubmit={handleSubmit} className="w-full space-y-5">
+        <form
+            onSubmit={handleSubmit}
+            className="w-full divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white shadow-sm"
+        >
             {/* Top Header */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
                 <div>
-                    <h2 className="text-lg font-bold tracking-tight text-slate-900">
+                    <h2 className="text-base font-bold tracking-tight text-slate-900">
                         {title}
                     </h2>
                     <p className="mt-0.5 text-xs text-slate-500">
@@ -133,7 +136,7 @@ export default function BlogPostForm({
             </div>
 
             {/* Post Details */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="p-6">
                 <h3 className="mb-4 text-xs font-bold tracking-wider text-slate-500 uppercase">
                     Post Details
                 </h3>
@@ -242,7 +245,7 @@ export default function BlogPostForm({
             </div>
 
             {/* Full-Width Content Editor */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="p-6">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h3 className="text-xs font-bold tracking-wider text-slate-500 uppercase">
@@ -307,7 +310,7 @@ export default function BlogPostForm({
             </div>
 
             {/* Tags & Publishing Options */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="p-6">
                 <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
                     <div className="lg:col-span-2">
                         <label className="mb-2 block text-xs font-bold tracking-wider text-slate-500 uppercase">
@@ -384,11 +387,11 @@ export default function BlogPostForm({
             </div>
 
             {/* Collapsible SEO & Featured Image */}
-            <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div>
                 <button
                     type="button"
                     onClick={() => setShowSeo((prev) => !prev)}
-                    className="flex w-full items-center justify-between px-5 py-3.5 text-left"
+                    className="flex w-full items-center justify-between px-6 py-4 text-left"
                 >
                     <div>
                         <span className="text-xs font-bold tracking-wider text-slate-600 uppercase">
@@ -404,7 +407,7 @@ export default function BlogPostForm({
                 </button>
 
                 {showSeo && (
-                    <div className="space-y-4 border-t border-slate-100 p-5">
+                    <div className="space-y-4 border-t border-slate-100 p-6">
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
                             <InputField
                                 label="Featured Image Path / URL"
@@ -483,7 +486,7 @@ export default function BlogPostForm({
             </div>
 
             {/* Bottom Submit Bar */}
-            <div className="flex items-center justify-end gap-2.5 pb-4">
+            <div className="flex items-center justify-end gap-2.5 rounded-b-2xl bg-slate-50/70 px-6 py-4">
                 <Link
                     href={indexUrl}
                     className="inline-flex items-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
