@@ -517,7 +517,7 @@ export default function DashboardShell({
                                 'inline-flex size-7 shrink-0 items-center justify-center rounded-full border transition',
                                 collapsed
                                     ? 'absolute top-1/2 -right-3.5 z-40 -translate-y-1/2 border-[var(--dashboard-line)] bg-[var(--dashboard-card)] text-[var(--dashboard-muted)] shadow-md hover:bg-[var(--dashboard-chip)] hover:text-[var(--dashboard-heading)]'
-                                    : 'border-white/10 bg-white/10 text-[var(--dashboard-topbar-foreground)] hover:bg-white/20',
+                                    : 'border-white/30 bg-white/10 text-white hover:border-white/50 hover:bg-white/20',
                             )}
                             aria-label={
                                 collapsed ? 'Open sidebar' : 'Collapse sidebar'
@@ -618,7 +618,7 @@ export default function DashboardShell({
                                     type="button"
                                     onClick={() => setSearchOpen(true)}
                                     style={{ borderRadius: '9999px' }}
-                                    className="hidden h-9 min-w-[220px] items-center justify-between gap-3 rounded-full border border-white/10 bg-white/10 px-3.5 text-xs text-white/75 transition hover:bg-white/15 hover:text-white md:inline-flex"
+                                    className="hidden h-9 min-w-[220px] items-center justify-between gap-3 overflow-hidden rounded-full border border-white/30 bg-white/10 px-3.5 text-xs text-white/85 transition hover:border-white/50 hover:bg-white/15 hover:text-white md:inline-flex"
                                 >
                                     <span className="flex items-center gap-2">
                                         <Search className="size-3.5" />
@@ -626,7 +626,7 @@ export default function DashboardShell({
                                     </span>
                                     <kbd
                                         style={{ borderRadius: '9999px' }}
-                                        className="inline-flex items-center gap-0.5 rounded-full bg-white/10 px-2 py-0.5 font-mono text-[10px] font-medium text-white/90"
+                                        className="inline-flex items-center gap-0.5 rounded-full border border-white/20 bg-white/10 px-2 py-0.5 font-mono text-[10px] font-medium text-white"
                                     >
                                         <Command className="size-2.5" />K
                                     </kbd>
@@ -636,7 +636,7 @@ export default function DashboardShell({
                                     type="button"
                                     onClick={() => setSearchOpen(true)}
                                     style={{ borderRadius: '9999px' }}
-                                    className="inline-flex size-9 items-center justify-center rounded-full border border-white/10 bg-white/10 text-white transition hover:bg-white/15 md:hidden"
+                                    className="inline-flex size-9 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white transition hover:border-white/50 hover:bg-white/15 md:hidden"
                                     aria-label="Quick search"
                                 >
                                     <Search className="size-4" />
@@ -648,7 +648,7 @@ export default function DashboardShell({
                                         setShowNotifications((value) => !value)
                                     }
                                     style={{ borderRadius: '9999px' }}
-                                    className="relative inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/10 text-white transition hover:bg-white/15"
+                                    className="relative inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white transition hover:border-white/50 hover:bg-white/15"
                                     aria-label="Open notifications"
                                 >
                                     <Bell className="size-4" />
@@ -658,7 +658,7 @@ export default function DashboardShell({
                                 </button>
 
                                 <div
-                                    className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/10 p-1"
+                                    className="inline-flex items-center gap-1 overflow-hidden rounded-full border border-white/30 bg-white/10 p-1"
                                     style={{ borderRadius: '9999px' }}
                                     role="group"
                                     aria-label="Theme mode switch"
@@ -685,7 +685,7 @@ export default function DashboardShell({
                                                         'inline-flex size-7 items-center justify-center rounded-full border-0 transition-all duration-200',
                                                         active
                                                             ? 'brand-gradient-bg dashboard-3d-icon text-white'
-                                                            : 'bg-transparent text-[var(--dashboard-topbar-muted)] hover:bg-white/10 hover:text-[var(--dashboard-topbar-foreground)]',
+                                                            : 'bg-transparent text-white/70 hover:bg-white/15 hover:text-white',
                                                     )}
                                                 >
                                                     <Icon className="size-3.5" />
@@ -703,15 +703,15 @@ export default function DashboardShell({
                                                 style={{
                                                     borderRadius: '9999px',
                                                 }}
-                                                className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 p-1 pr-3 text-white transition hover:bg-white/15"
+                                                className="inline-flex items-center gap-2 overflow-hidden rounded-full border border-white/30 bg-white/10 p-1 pr-3 text-white transition hover:border-white/50 hover:bg-white/15"
                                                 aria-label="Open profile menu"
                                             >
-                                                <Avatar className="size-7 ring-1 ring-white/20">
+                                                <Avatar className="size-7 ring-1 ring-white/30">
                                                     <AvatarImage
                                                         src={user.avatar}
                                                         alt={user.name}
                                                     />
-                                                    <AvatarFallback className="bg-white/15 text-[11px] font-semibold text-white">
+                                                    <AvatarFallback className="bg-white/20 text-[11px] font-semibold text-white">
                                                         {getInitials(
                                                             user.name ?? 'U',
                                                         )}
@@ -720,26 +720,33 @@ export default function DashboardShell({
                                                 <span className="hidden max-w-[115px] truncate text-xs font-semibold text-white sm:inline">
                                                     {user.name?.split(' ')[0]}
                                                 </span>
-                                                <ChevronDown className="hidden size-3.5 text-white/70 sm:inline" />
+                                                <ChevronDown className="hidden size-3.5 text-white/80 sm:inline" />
                                             </button>
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent
                                             align="end"
                                             sideOffset={10}
-                                            className="w-72 overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-0 shadow-2xl dark:border-slate-800 dark:bg-slate-950"
+                                            className="w-72 overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
                                         >
                                             {/* School Profile Header */}
                                             <DropdownMenuLabel className="p-0 font-normal">
-                                                <div className="bg-gradient-to-br from-neutral-900 via-black to-neutral-800 px-4 py-4 text-white">
+                                                <div
+                                                    className="px-4 py-4"
+                                                    style={{
+                                                        backgroundColor:
+                                                            '#000000',
+                                                        color: '#ffffff',
+                                                    }}
+                                                >
                                                     <div className="flex items-center gap-3">
-                                                        <Avatar className="size-11 shrink-0 ring-2 ring-white/25">
+                                                        <Avatar className="size-11 shrink-0 ring-2 ring-white/30">
                                                             <AvatarImage
                                                                 src={
                                                                     user.avatar
                                                                 }
                                                                 alt={user.name}
                                                             />
-                                                            <AvatarFallback className="bg-white/15 text-xs font-bold text-white">
+                                                            <AvatarFallback className="bg-white/20 text-xs font-bold text-white">
                                                                 {getInitials(
                                                                     user.name ??
                                                                         'U',
@@ -750,10 +757,10 @@ export default function DashboardShell({
                                                             <div className="truncate text-sm font-bold text-white">
                                                                 {user.name}
                                                             </div>
-                                                            <div className="truncate text-[11px] text-white/70">
+                                                            <div className="truncate text-[11px] text-slate-300">
                                                                 {user.email}
                                                             </div>
-                                                            <span className="mt-1.5 inline-flex items-center rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-white/95 uppercase">
+                                                            <span className="mt-1.5 inline-flex items-center rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-white uppercase">
                                                                 {panelLabel}
                                                             </span>
                                                         </div>
@@ -766,19 +773,19 @@ export default function DashboardShell({
                                                 <DropdownMenuItem asChild>
                                                     <Link
                                                         href={editProfile()}
-                                                        className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 no-underline transition hover:bg-slate-100 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
+                                                        className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold !text-slate-800 no-underline transition hover:bg-slate-100 hover:!text-black dark:!text-slate-100 dark:hover:bg-slate-900 dark:hover:!text-white"
                                                         prefetch
                                                     >
-                                                        <UserCircle2 className="size-4 text-slate-500" />
+                                                        <UserCircle2 className="size-4 text-slate-600 dark:text-slate-300" />
                                                         My Profile
                                                     </Link>
                                                 </DropdownMenuItem>
                                                 <DropdownMenuItem asChild>
                                                     <Link
                                                         href={editProfile()}
-                                                        className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 no-underline transition hover:bg-slate-100 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
+                                                        className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold !text-slate-800 no-underline transition hover:bg-slate-100 hover:!text-black dark:!text-slate-100 dark:hover:bg-slate-900 dark:hover:!text-white"
                                                     >
-                                                        <PencilLine className="size-4 text-slate-500" />
+                                                        <PencilLine className="size-4 text-slate-600 dark:text-slate-300" />
                                                         Account Settings
                                                     </Link>
                                                 </DropdownMenuItem>
@@ -793,9 +800,9 @@ export default function DashboardShell({
                                                         >
                                                             <Link
                                                                 href="/website-settings"
-                                                                className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 no-underline transition hover:bg-slate-100 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
+                                                                className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold !text-slate-800 no-underline transition hover:bg-slate-100 hover:!text-black dark:!text-slate-100 dark:hover:bg-slate-900 dark:hover:!text-white"
                                                             >
-                                                                <Settings2 className="size-4 text-slate-500" />
+                                                                <Settings2 className="size-4 text-slate-600 dark:text-slate-300" />
                                                                 School Website
                                                                 Settings
                                                             </Link>
@@ -805,9 +812,9 @@ export default function DashboardShell({
                                                         >
                                                             <Link
                                                                 href="/website-theme"
-                                                                className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 no-underline transition hover:bg-slate-100 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
+                                                                className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold !text-slate-800 no-underline transition hover:bg-slate-100 hover:!text-black dark:!text-slate-100 dark:hover:bg-slate-900 dark:hover:!text-white"
                                                             >
-                                                                <Palette className="size-4 text-slate-500" />
+                                                                <Palette className="size-4 text-slate-600 dark:text-slate-300" />
                                                                 Website Theme
                                                             </Link>
                                                         </DropdownMenuItem>
@@ -818,10 +825,10 @@ export default function DashboardShell({
                                                                 href="/"
                                                                 target="_blank"
                                                                 rel="noreferrer"
-                                                                className="flex cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 no-underline transition hover:bg-slate-100 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
+                                                                className="flex cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold !text-slate-800 no-underline transition hover:bg-slate-100 hover:!text-black dark:!text-slate-100 dark:hover:bg-slate-900 dark:hover:!text-white"
                                                             >
                                                                 <span className="flex items-center gap-2.5">
-                                                                    <ExternalLink className="size-4 text-slate-500" />
+                                                                    <ExternalLink className="size-4 text-slate-600 dark:text-slate-300" />
                                                                     View Live
                                                                     School
                                                                     Website
@@ -838,7 +845,7 @@ export default function DashboardShell({
                                                     <button
                                                         type="button"
                                                         onClick={handleLogout}
-                                                        className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-rose-600 transition hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                                                        className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold !text-rose-600 transition hover:bg-rose-50 dark:!text-rose-400 dark:hover:bg-rose-950/40"
                                                     >
                                                         <LogOut className="size-4" />
                                                         Logout
