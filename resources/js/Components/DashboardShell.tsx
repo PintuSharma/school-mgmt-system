@@ -7,12 +7,15 @@ import {
     ChevronLeft,
     ChevronRight,
     Command,
+    ExternalLink,
     Eye,
     LogOut,
     Menu,
     Moon,
+    Palette,
     PencilLine,
     Search,
+    Settings2,
     Sparkles,
     SunMedium,
     UserCircle2,
@@ -509,16 +512,12 @@ export default function DashboardShell({
                         <button
                             type="button"
                             onClick={() => setCollapsed((value) => !value)}
-                            style={
-                                collapsed
-                                    ? { borderRadius: '9999px' }
-                                    : undefined
-                            }
+                            style={{ borderRadius: '9999px' }}
                             className={clsx(
-                                'inline-flex size-7 shrink-0 items-center justify-center border transition',
+                                'inline-flex size-7 shrink-0 items-center justify-center rounded-full border transition',
                                 collapsed
-                                    ? 'absolute top-1/2 -right-3.5 z-40 -translate-y-1/2 rounded-full border-[var(--dashboard-line)] bg-[var(--dashboard-card)] text-[var(--dashboard-muted)] shadow-md hover:bg-[var(--dashboard-chip)] hover:text-[var(--dashboard-heading)]'
-                                    : 'rounded-lg border-[var(--dashboard-topbar-line)] bg-[var(--dashboard-topbar-chip)] text-[var(--dashboard-topbar-foreground)] hover:opacity-90',
+                                    ? 'absolute top-1/2 -right-3.5 z-40 -translate-y-1/2 border-[var(--dashboard-line)] bg-[var(--dashboard-card)] text-[var(--dashboard-muted)] shadow-md hover:bg-[var(--dashboard-chip)] hover:text-[var(--dashboard-heading)]'
+                                    : 'border-white/10 bg-white/10 text-[var(--dashboard-topbar-foreground)] hover:bg-white/20',
                             )}
                             aria-label={
                                 collapsed ? 'Open sidebar' : 'Collapse sidebar'
@@ -618,13 +617,17 @@ export default function DashboardShell({
                                 <button
                                     type="button"
                                     onClick={() => setSearchOpen(true)}
-                                    className="hidden h-9 min-w-[220px] items-center justify-between gap-3 rounded-xl border border-[var(--dashboard-topbar-line)] bg-[var(--dashboard-topbar-chip)] px-3 text-xs text-[var(--dashboard-topbar-muted)] transition hover:text-[var(--dashboard-topbar-foreground)] md:inline-flex"
+                                    style={{ borderRadius: '9999px' }}
+                                    className="hidden h-9 min-w-[220px] items-center justify-between gap-3 rounded-full border border-white/10 bg-white/10 px-3.5 text-xs text-white/75 transition hover:bg-white/15 hover:text-white md:inline-flex"
                                 >
                                     <span className="flex items-center gap-2">
                                         <Search className="size-3.5" />
                                         <span>Search...</span>
                                     </span>
-                                    <kbd className="inline-flex items-center gap-0.5 rounded-md border border-[var(--dashboard-topbar-line)] bg-[var(--dashboard-topbar-chip)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--dashboard-topbar-foreground)]">
+                                    <kbd
+                                        style={{ borderRadius: '9999px' }}
+                                        className="inline-flex items-center gap-0.5 rounded-full bg-white/10 px-2 py-0.5 font-mono text-[10px] font-medium text-white/90"
+                                    >
                                         <Command className="size-2.5" />K
                                     </kbd>
                                 </button>
@@ -632,7 +635,8 @@ export default function DashboardShell({
                                 <button
                                     type="button"
                                     onClick={() => setSearchOpen(true)}
-                                    className="inline-flex size-9 items-center justify-center rounded-xl border border-[var(--dashboard-topbar-line)] bg-[var(--dashboard-topbar-chip)] text-[var(--dashboard-topbar-foreground)] transition hover:opacity-90 md:hidden"
+                                    style={{ borderRadius: '9999px' }}
+                                    className="inline-flex size-9 items-center justify-center rounded-full border border-white/10 bg-white/10 text-white transition hover:bg-white/15 md:hidden"
                                     aria-label="Quick search"
                                 >
                                     <Search className="size-4" />
@@ -643,7 +647,8 @@ export default function DashboardShell({
                                     onClick={() =>
                                         setShowNotifications((value) => !value)
                                     }
-                                    className="relative inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-[var(--dashboard-topbar-line)] bg-[var(--dashboard-topbar-chip)] text-[var(--dashboard-topbar-foreground)] transition hover:opacity-90"
+                                    style={{ borderRadius: '9999px' }}
+                                    className="relative inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/10 text-white transition hover:bg-white/15"
                                     aria-label="Open notifications"
                                 >
                                     <Bell className="size-4" />
@@ -653,7 +658,8 @@ export default function DashboardShell({
                                 </button>
 
                                 <div
-                                    className="inline-flex items-center gap-1 rounded-full border border-[var(--dashboard-topbar-line)] bg-[var(--dashboard-topbar-chip)] p-1"
+                                    className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/10 p-1"
+                                    style={{ borderRadius: '9999px' }}
                                     role="group"
                                     aria-label="Theme mode switch"
                                 >
@@ -694,85 +700,151 @@ export default function DashboardShell({
                                         <DropdownMenuTrigger asChild>
                                             <button
                                                 type="button"
-                                                className="inline-flex items-center gap-2 rounded-full border border-[var(--dashboard-topbar-line)] bg-[var(--dashboard-topbar-chip)] p-0.5 pr-2.5 text-[var(--dashboard-topbar-foreground)] transition hover:opacity-90"
+                                                style={{
+                                                    borderRadius: '9999px',
+                                                }}
+                                                className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 p-1 pr-3 text-white transition hover:bg-white/15"
                                                 aria-label="Open profile menu"
                                             >
-                                                <Avatar className="size-8">
+                                                <Avatar className="size-7 ring-1 ring-white/20">
                                                     <AvatarImage
                                                         src={user.avatar}
                                                         alt={user.name}
                                                     />
-                                                    <AvatarFallback className="bg-[var(--dashboard-brand-soft)] text-xs font-semibold text-white">
+                                                    <AvatarFallback className="bg-white/15 text-[11px] font-semibold text-white">
                                                         {getInitials(
                                                             user.name ?? 'U',
                                                         )}
                                                     </AvatarFallback>
                                                 </Avatar>
-                                                <span className="hidden max-w-[110px] truncate text-xs font-medium text-[var(--dashboard-topbar-foreground)] sm:inline">
+                                                <span className="hidden max-w-[115px] truncate text-xs font-semibold text-white sm:inline">
                                                     {user.name?.split(' ')[0]}
                                                 </span>
-                                                <ChevronDown className="hidden size-3.5 text-[var(--dashboard-topbar-muted)] sm:inline" />
+                                                <ChevronDown className="hidden size-3.5 text-white/70 sm:inline" />
                                             </button>
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent
                                             align="end"
-                                            className="w-64 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-1.5 shadow-xl"
+                                            sideOffset={10}
+                                            className="w-72 overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-0 shadow-2xl dark:border-slate-800 dark:bg-slate-950"
                                         >
-                                            <DropdownMenuLabel className="px-2.5 py-2.5">
-                                                <div className="flex items-center gap-3">
-                                                    <Avatar className="size-10">
-                                                        <AvatarImage
-                                                            src={user.avatar}
-                                                            alt={user.name}
-                                                        />
-                                                        <AvatarFallback className="bg-gradient-to-br from-orange-500/20 to-rose-500/20 text-xs font-semibold text-[var(--dashboard-heading)]">
-                                                            {getInitials(
-                                                                user.name ??
-                                                                    'U',
-                                                            )}
-                                                        </AvatarFallback>
-                                                    </Avatar>
-                                                    <div className="min-w-0">
-                                                        <div className="truncate text-sm font-semibold text-[var(--dashboard-heading)]">
-                                                            {user.name}
-                                                        </div>
-                                                        <div className="truncate text-xs text-[var(--dashboard-muted)]">
-                                                            {user.email}
+                                            {/* School Profile Header */}
+                                            <DropdownMenuLabel className="p-0 font-normal">
+                                                <div className="bg-gradient-to-br from-neutral-900 via-black to-neutral-800 px-4 py-4 text-white">
+                                                    <div className="flex items-center gap-3">
+                                                        <Avatar className="size-11 shrink-0 ring-2 ring-white/25">
+                                                            <AvatarImage
+                                                                src={
+                                                                    user.avatar
+                                                                }
+                                                                alt={user.name}
+                                                            />
+                                                            <AvatarFallback className="bg-white/15 text-xs font-bold text-white">
+                                                                {getInitials(
+                                                                    user.name ??
+                                                                        'U',
+                                                                )}
+                                                            </AvatarFallback>
+                                                        </Avatar>
+                                                        <div className="min-w-0 flex-1">
+                                                            <div className="truncate text-sm font-bold text-white">
+                                                                {user.name}
+                                                            </div>
+                                                            <div className="truncate text-[11px] text-white/70">
+                                                                {user.email}
+                                                            </div>
+                                                            <span className="mt-1.5 inline-flex items-center rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-white/95 uppercase">
+                                                                {panelLabel}
+                                                            </span>
                                                         </div>
                                                     </div>
                                                 </div>
                                             </DropdownMenuLabel>
-                                            <DropdownMenuSeparator />
-                                            <DropdownMenuItem asChild>
-                                                <Link
-                                                    href={editProfile()}
-                                                    className="cursor-pointer rounded-lg px-2.5 py-2 text-sm text-[var(--dashboard-heading)]"
-                                                    prefetch
-                                                >
-                                                    <UserCircle2 className="mr-2 size-4" />
-                                                    Show Profile
-                                                </Link>
-                                            </DropdownMenuItem>
-                                            <DropdownMenuItem asChild>
-                                                <Link
-                                                    href={editProfile()}
-                                                    className="cursor-pointer rounded-lg px-2.5 py-2 text-sm text-[var(--dashboard-heading)]"
-                                                >
-                                                    <PencilLine className="mr-2 size-4" />
-                                                    Update Profile
-                                                </Link>
-                                            </DropdownMenuItem>
-                                            <DropdownMenuSeparator />
-                                            <DropdownMenuItem asChild>
-                                                <button
-                                                    type="button"
-                                                    onClick={handleLogout}
-                                                    className="w-full cursor-pointer rounded-lg px-2.5 py-2 text-left text-sm text-rose-600 dark:text-rose-400"
-                                                >
-                                                    <LogOut className="mr-2 size-4" />
-                                                    Logout
-                                                </button>
-                                            </DropdownMenuItem>
+
+                                            {/* Account & School Shortcuts */}
+                                            <div className="space-y-0.5 p-2">
+                                                <DropdownMenuItem asChild>
+                                                    <Link
+                                                        href={editProfile()}
+                                                        className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 no-underline transition hover:bg-slate-100 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
+                                                        prefetch
+                                                    >
+                                                        <UserCircle2 className="size-4 text-slate-500" />
+                                                        My Profile
+                                                    </Link>
+                                                </DropdownMenuItem>
+                                                <DropdownMenuItem asChild>
+                                                    <Link
+                                                        href={editProfile()}
+                                                        className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 no-underline transition hover:bg-slate-100 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
+                                                    >
+                                                        <PencilLine className="size-4 text-slate-500" />
+                                                        Account Settings
+                                                    </Link>
+                                                </DropdownMenuItem>
+
+                                                {userPermissions.includes(
+                                                    'tenant.website-settings.manage',
+                                                ) && (
+                                                    <>
+                                                        <DropdownMenuSeparator className="my-1.5 bg-slate-100 dark:bg-slate-800" />
+                                                        <DropdownMenuItem
+                                                            asChild
+                                                        >
+                                                            <Link
+                                                                href="/website-settings"
+                                                                className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 no-underline transition hover:bg-slate-100 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
+                                                            >
+                                                                <Settings2 className="size-4 text-slate-500" />
+                                                                School Website
+                                                                Settings
+                                                            </Link>
+                                                        </DropdownMenuItem>
+                                                        <DropdownMenuItem
+                                                            asChild
+                                                        >
+                                                            <Link
+                                                                href="/website-theme"
+                                                                className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 no-underline transition hover:bg-slate-100 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
+                                                            >
+                                                                <Palette className="size-4 text-slate-500" />
+                                                                Website Theme
+                                                            </Link>
+                                                        </DropdownMenuItem>
+                                                        <DropdownMenuItem
+                                                            asChild
+                                                        >
+                                                            <a
+                                                                href="/"
+                                                                target="_blank"
+                                                                rel="noreferrer"
+                                                                className="flex cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 no-underline transition hover:bg-slate-100 hover:text-slate-950 dark:text-slate-200 dark:hover:bg-slate-900"
+                                                            >
+                                                                <span className="flex items-center gap-2.5">
+                                                                    <ExternalLink className="size-4 text-slate-500" />
+                                                                    View Live
+                                                                    School
+                                                                    Website
+                                                                </span>
+                                                            </a>
+                                                        </DropdownMenuItem>
+                                                    </>
+                                                )}
+                                            </div>
+
+                                            {/* Logout */}
+                                            <div className="border-t border-slate-100 p-2 dark:border-slate-800">
+                                                <DropdownMenuItem asChild>
+                                                    <button
+                                                        type="button"
+                                                        onClick={handleLogout}
+                                                        className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-rose-600 transition hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                                                    >
+                                                        <LogOut className="size-4" />
+                                                        Logout
+                                                    </button>
+                                                </DropdownMenuItem>
+                                            </div>
                                         </DropdownMenuContent>
                                     </DropdownMenu>
                                 )}
