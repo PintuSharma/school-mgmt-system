@@ -1154,7 +1154,7 @@ function TextAreaField({
                         ? 'border-rose-300 focus:border-rose-400'
                         : 'border-[#e2dced] focus:border-[#6e00b3]',
                 )}
-                rows={2}
+                rows={4}
                 value={value}
                 placeholder={placeholder}
                 onChange={(event) => onChange(event.target.value)}
