@@ -1143,13 +1143,13 @@ function TextAreaField({
     error?: string;
 }) {
     return (
-        <label className="block">
+        <label className="!block w-full">
             <span className="mb-1 block text-xs font-semibold text-[#12101a]">
                 {label}
             </span>
             <textarea
                 className={cn(
-                    'block w-full rounded-xl border bg-white px-3 py-2 text-xs text-[#12101a] transition outline-none placeholder:text-[#9b96aa] focus:ring-2 focus:ring-[#6e00b3]/15',
+                    '!block !w-full rounded-xl border bg-white px-3 py-2 text-xs text-[#12101a] transition outline-none placeholder:text-[#9b96aa] focus:ring-2 focus:ring-[#6e00b3]/15',
                     error
                         ? 'border-rose-300 focus:border-rose-400'
                         : 'border-[#e2dced] focus:border-[#6e00b3]',
