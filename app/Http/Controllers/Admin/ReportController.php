@@ -30,10 +30,10 @@ class ReportController extends Controller
             ->sum('amount');
 
         $recentTransactions = PaymentTransaction::query()
-            ->selectRaw('DATE(created_at) as report_date, COUNT(*) as transaction_count, COALESCE(SUM(amount), 0) as revenue_total')
+            ->selectRaw('DATE(created_at) as report_date, COUNT(*) as transaction_count, COALESCE(SUM(CASE WHEN status = \'paid\' THEN amount ELSE 0 END), 0) as revenue_total')
             ->groupBy('report_date')
             ->orderByDesc('report_date')
-            ->limit(7)
+            ->limit(14)
             ->get()
             ->sortBy('report_date')
             ->values()
@@ -50,15 +50,73 @@ class ReportController extends Controller
             ->map(fn ($total) => (int) $total)
             ->toArray();
 
+        $subscriptionStatuses = Subscription::query()
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status')
+            ->map(fn ($total) => (int) $total)
+            ->toArray();
+
         $topPlans = Plan::query()
             ->orderBy('price')
-            ->get(['id', 'name', 'slug'])
+            ->get(['id', 'name', 'slug', 'price'])
             ->map(fn (Plan $plan) => [
                 'name' => $plan->name,
                 'slug' => $plan->slug,
+                'price' => (float) $plan->price,
                 'subscriptions' => Subscription::query()->where('plan_id', $plan->id)->count(),
             ])
             ->filter(fn (array $plan) => $plan['subscriptions'] > 0)
+            ->values();
+
+        $sixMonthsAgo = now()->subMonths(5)->startOfMonth();
+        $monthBuckets = collect(range(0, 5))->mapWithKeys(function (int $offset) use ($sixMonthsAgo) {
+            $month = $sixMonthsAgo->copy()->addMonths($offset);
+            $key = $month->format('Y-m');
+
+            return [
+                $key => [
+                    'month' => $month->format('M Y'),
+                    'schools' => 0,
+                    'requests' => 0,
+                    'paid_orders' => 0,
+                    'revenue' => 0.0,
+                ],
+            ];
+        })->all();
+
+        foreach (Tenant::query()->where('created_at', '>=', $sixMonthsAgo)->get(['created_at']) as $tenant) {
+            $key = $tenant->created_at?->format('Y-m');
+            if ($key && isset($monthBuckets[$key])) {
+                $monthBuckets[$key]['schools']++;
+            }
+        }
+
+        foreach (SchoolWebsiteRequest::query()->where('created_at', '>=', $sixMonthsAgo)->get(['created_at']) as $req) {
+            $key = $req->created_at?->format('Y-m');
+            if ($key && isset($monthBuckets[$key])) {
+                $monthBuckets[$key]['requests']++;
+            }
+        }
+
+        foreach (PaymentTransaction::query()->where('created_at', '>=', $sixMonthsAgo)->where('status', 'paid')->get(['created_at', 'amount']) as $tx) {
+            $key = $tx->created_at?->format('Y-m');
+            if ($key && isset($monthBuckets[$key])) {
+                $monthBuckets[$key]['paid_orders']++;
+                $monthBuckets[$key]['revenue'] += (float) $tx->amount;
+            }
+        }
+
+        $paymentPurposeBreakdown = PaymentTransaction::query()
+            ->where('status', 'paid')
+            ->selectRaw('purpose_type, COUNT(*) as total_orders, COALESCE(SUM(amount), 0) as total_amount')
+            ->groupBy('purpose_type')
+            ->get()
+            ->map(fn ($row) => [
+                'purpose' => (string) ($row->purpose_type ?: 'other'),
+                'orders' => (int) $row->total_orders,
+                'revenue' => (float) $row->total_amount,
+            ])
             ->values();
 
         $latestSchools = Tenant::query()
@@ -84,7 +142,10 @@ class ReportController extends Controller
                 'total_revenue' => number_format($totalRevenue, 2, '.', ''),
             ],
             'requestStatuses' => $requestStatuses,
+            'subscriptionStatuses' => $subscriptionStatuses,
             'recentTransactions' => $recentTransactions,
+            'monthlyGrowth' => array_values($monthBuckets),
+            'paymentPurposeBreakdown' => $paymentPurposeBreakdown,
             'topPlans' => $topPlans,
             'latestSchools' => $latestSchools,
             'chatSummary' => [
