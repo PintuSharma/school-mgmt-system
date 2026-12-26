@@ -180,11 +180,13 @@ class SchoolWebsiteRequestController extends Controller
             $data['desired_domain'] = $normalizedDomain;
         }
 
+        $isFreePlan = (float) $plan->price <= 0;
+
         $websiteRequest = SchoolWebsiteRequest::create([
             ...$data,
             ...$this->goDaddyDomainService->toPersistenceAttributes($domainStatus),
-            'status' => 'pending-payment',
-            'payment_status' => 'pending',
+            'status' => $isFreePlan ? 'pending' : 'pending-payment',
+            'payment_status' => $isFreePlan ? 'free' : 'pending',
             'theme_key' => $themeKey,
             'logo_url' => $this->replaceStoredImage(
                 $uploadedLogo,
@@ -192,6 +194,11 @@ class SchoolWebsiteRequestController extends Controller
                 'school-website-requests/logos'
             ),
         ]);
+
+        if ($isFreePlan) {
+            return Redirect::route('school-website-request.create')
+                ->with('success', 'Your free school website request has been saved! Our team will review and activate your portal shortly.');
+        }
 
         $transaction = $this->paymentService->createSchoolPlanTransaction(
             $websiteRequest,
@@ -211,6 +218,7 @@ class SchoolWebsiteRequestController extends Controller
         abort_unless($paymentTransaction->purpose_type === PaymentTransaction::PURPOSE_SCHOOL_PLAN, 404);
 
         $paymentTransaction->loadMissing(['plan', 'schoolWebsiteRequest']);
+        $customFeatureLabels = Feature::query()->pluck('name', 'slug')->all();
 
         return Inertia::render('SchoolWebsiteRequests/Checkout', [
             'transaction' => [
@@ -230,7 +238,10 @@ class SchoolWebsiteRequestController extends Controller
                     'slug' => $paymentTransaction->plan?->slug,
                     'description' => $paymentTransaction->plan?->description,
                     'auto_provision_on_payment' => $paymentTransaction->plan?->auto_provision_on_payment,
-                    'features' => $paymentTransaction->plan?->features ?? [],
+                    'features' => PlanFeature::resolveLabels(
+                        $paymentTransaction->plan?->features ?? [],
+                        $customFeatureLabels,
+                    ),
                 ],
             ],
             'gateway' => [

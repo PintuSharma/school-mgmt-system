@@ -1,6 +1,22 @@
-import { Head, Link } from '@inertiajs/react';
-import { CheckCircle2, CreditCard, Globe2, QrCode, Rocket, ShieldCheck } from 'lucide-react';
+import { Link } from '@inertiajs/react';
+import {
+    ArrowLeft,
+    ArrowRight,
+    Building2,
+    Check,
+    CheckCircle2,
+    CreditCard,
+    Globe2,
+    Lock,
+    Mail,
+    Phone,
+    Rocket,
+    ShieldCheck,
+    Sparkles,
+    User,
+} from 'lucide-react';
 import React from 'react';
+import { PremiumShell } from '@/components/central/premium-shell';
 
 type Props = {
     transaction: {
@@ -42,6 +58,12 @@ declare global {
     }
 }
 
+function formatMoney(currency: string, amount: string): string {
+    const symbol = currency.toUpperCase() === 'INR' ? '₹' : `${currency} `;
+
+    return `${symbol}${amount}`;
+}
+
 export default function SchoolWebsiteCheckout({
     transaction,
     gateway,
@@ -49,9 +71,10 @@ export default function SchoolWebsiteCheckout({
 }: Props) {
     const [loading, setLoading] = React.useState(false);
     const [message, setMessage] = React.useState<string | null>(null);
+    const isPaid = transaction.status === 'paid';
 
     const openCheckout = async () => {
-        if (loading || transaction.status === 'paid' || !gateway.configured) {
+        if (loading || isPaid || !gateway.configured) {
             return;
         }
 
@@ -75,15 +98,19 @@ export default function SchoolWebsiteCheckout({
                 name: checkout.name,
                 description: checkout.description,
                 prefill: checkout.prefill,
-                theme: { color: '#0f766e' },
+                theme: { color: '#12101a' },
                 modal: {
                     ondismiss: () => setLoading(false),
                 },
                 handler: async (response: Record<string, string>) => {
-                    const verifyResponse = await postJson(routes.verify, response);
+                    const verifyResponse = await postJson(
+                        routes.verify,
+                        response,
+                    );
 
                     if (verifyResponse.website_url) {
                         window.location.href = verifyResponse.website_url;
+
                         return;
                     }
 
@@ -103,171 +130,299 @@ export default function SchoolWebsiteCheckout({
     };
 
     return (
-        <div className="min-h-screen bg-[radial-gradient(circle_at_top,#dcfce7_0%,transparent_30%),linear-gradient(180deg,#f8fafc_0%,#ecfeff_50%,#f8fafc_100%)] px-4 py-8 sm:px-6 lg:px-8">
-            <Head title="School Website Payment" />
-
-            <div className="mx-auto max-w-7xl space-y-6">
-                <div className="flex items-center justify-between gap-4">
-                    <Link
-                        href={routes.restart}
-                        className="inline-flex items-center rounded-full border border-slate-200 bg-white/85 px-4 py-2 text-sm font-semibold text-slate-700 no-underline shadow-sm"
-                    >
-                        New request
-                    </Link>
-                    <div className="flex flex-wrap gap-2">
-                        {gateway.supported_methods.map((method) => (
-                            <span
-                                key={method}
-                                className="rounded-full border border-teal-200 bg-white/85 px-3 py-1 text-xs font-semibold text-teal-800 shadow-sm"
-                            >
-                                {method}
-                            </span>
-                        ))}
-                    </div>
-                </div>
-
-                <section className="overflow-hidden rounded-[34px] border border-slate-200/80 bg-[linear-gradient(135deg,#042f2e_0%,#0f766e_48%,#0f172a_125%)] px-6 py-8 text-white shadow-[0_30px_80px_rgba(4,47,46,0.24)]">
-                    <div className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_340px]">
-                        <div>
-                            <div className="text-[11px] font-bold tracking-[0.22em] text-white/68 uppercase">
-                                Checkout page
-                            </div>
-                            <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em]">
-                                Finish payment for {transaction.school_name || 'your school website'}
-                            </h1>
-                            <p className="mt-3 max-w-3xl text-sm leading-7 text-white/82">
-                                This reusable platform payment flow supports plan
-                                purchases independently from paid modules.
-                                Schools on eligible plans can launch
-                                automatically right after successful checkout.
-                            </p>
-                            <div className="mt-5 flex flex-wrap gap-2">
-                                {transaction.plan.features.slice(0, 5).map((feature) => (
-                                    <span
-                                        key={feature}
-                                        className="rounded-full border border-white/15 bg-black/10 px-3 py-1 text-xs font-semibold text-white/88"
-                                    >
-                                        {feature}
-                                    </span>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div className="rounded-[24px] border border-white/12 bg-white/10 p-5 backdrop-blur">
-                            <div className="text-[11px] font-bold tracking-[0.22em] text-white/68 uppercase">
-                                Payable now
-                            </div>
-                            <div className="mt-2 text-4xl font-semibold tracking-[-0.04em]">
-                                {transaction.currency} {transaction.amount}
-                            </div>
-                            <div className="mt-2 text-sm text-white/76">
-                                {transaction.plan.name} plan
-                            </div>
-                            <div className="mt-5 space-y-3">
-                                <HeroItem icon={CreditCard} text="Cards, UPI, net banking, UPI apps, QR-ready checkout" />
-                                <HeroItem icon={ShieldCheck} text="Tracked in superadmin payment history" />
-                                <HeroItem
-                                    icon={transaction.plan.auto_provision_on_payment ? Rocket : Globe2}
-                                    text={
-                                        transaction.plan.auto_provision_on_payment
-                                            ? 'Eligible for automatic website provisioning'
-                                            : 'Moves to paid approval queue after checkout'
-                                    }
-                                />
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-                    <div className="rounded-[32px] border border-slate-200/80 bg-white/90 p-6 shadow-[0_25px_60px_rgba(15,23,42,0.08)]">
-                        <div className="text-[11px] font-bold tracking-[0.22em] text-slate-500 uppercase">
-                            Billing summary
-                        </div>
-                        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                            <SummaryTile label="School" value={transaction.school_name || 'NA'} />
-                            <SummaryTile label="Domain" value={transaction.desired_domain || 'NA'} />
-                            <SummaryTile label="Requested by" value={transaction.purchaser_name || 'NA'} />
-                            <SummaryTile label="Email" value={transaction.purchaser_email || 'NA'} />
-                        </div>
-                        {message ? (
-                            <div className="mt-5 rounded-[18px] border border-rose-300/60 bg-rose-50 px-4 py-4 text-sm text-rose-700">
-                                {message}
-                            </div>
-                        ) : null}
-                        {transaction.status === 'paid' ? (
-                            <div className="mt-5 rounded-[20px] border border-emerald-300 bg-emerald-50 px-4 py-4 text-sm text-emerald-800">
-                                Payment has already been received for this order.
-                                Fulfillment status: {transaction.fulfillment_status}.
-                            </div>
-                        ) : null}
-                    </div>
-
-                    <div className="rounded-[32px] border border-slate-200/80 bg-white/90 p-6 shadow-sm">
-                        <div className="text-[11px] font-bold tracking-[0.22em] text-slate-500 uppercase">
-                            Payment page
-                        </div>
-                        <h2 className="mt-3 text-xl font-semibold text-slate-900">
-                            {gateway.configured
-                                ? 'Proceed to secure checkout'
-                                : 'Gateway setup required'}
-                        </h2>
-                        <p className="mt-2 text-sm leading-6 text-slate-600">
-                            {gateway.configured
-                                ? transaction.plan.auto_provision_on_payment
-                                    ? 'After payment, we will try to provision the website automatically using the selected plan and preferred domain.'
-                                    : 'After payment, your request remains visible to the superadmin for manual approval and final provisioning.'
-                                : 'Razorpay credentials are missing, so this payment page cannot open checkout yet.'}
-                        </p>
-                        <div className="mt-6 space-y-3">
-                            <button
-                                type="button"
-                                className="inline-flex w-full items-center justify-center gap-2 rounded-[18px] bg-slate-950 px-6 py-4 text-sm font-semibold text-white shadow-lg transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60"
-                                disabled={loading || transaction.status === 'paid' || !gateway.configured}
-                                onClick={openCheckout}
-                            >
-                                {transaction.status === 'paid' ? (
-                                    <CheckCircle2 className="size-4" />
-                                ) : (
-                                    <CreditCard className="size-4" />
-                                )}
-                                {transaction.status === 'paid'
-                                    ? 'Payment completed'
-                                    : loading
-                                      ? 'Opening checkout...'
-                                      : 'Pay now'}
-                            </button>
+        <PremiumShell
+            currentPath="/school-website-request"
+            title={`Checkout — ${transaction.school_name || 'School Website'} — SchoolMS`}
+            description="Complete payment to activate your school website and portal."
+        >
+            <section className="min-h-[calc(100vh-4.5rem)] bg-[#f8f7fb] py-6 sm:py-8">
+                <div className="ub-container space-y-5">
+                    {/* Top Action & Trust Bar */}
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
                             <Link
                                 href={routes.restart}
-                                className="inline-flex w-full items-center justify-center rounded-[18px] border border-slate-200 bg-slate-50 px-6 py-4 text-sm font-semibold text-slate-700 no-underline"
+                                className="inline-flex items-center gap-1.5 !rounded-full border border-[#e2dced] bg-white px-4 py-2 text-xs font-semibold text-[#12101a] no-underline shadow-sm transition hover:bg-[#faf9fc]"
                             >
-                                Back to request form
+                                <ArrowLeft className="size-3.5" />
+                                <span>Back to request form</span>
                             </Link>
+                            <span className="hidden items-center gap-1.5 rounded-full border border-[#e3dcf2] bg-white px-3 py-1 text-[11px] font-semibold text-[#6e00b3] sm:inline-flex">
+                                <Lock className="size-3" />
+                                Secure Checkout
+                            </span>
                         </div>
-                        <div className="mt-6 flex flex-wrap gap-2">
+
+                        <div className="flex flex-wrap items-center gap-1.5">
                             {gateway.supported_methods.map((method) => (
                                 <span
                                     key={method}
-                                    className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700"
+                                    className="rounded-full border border-[#e6e2ee] bg-white px-2.5 py-1 text-[11px] font-medium text-[#4b455b]"
                                 >
                                     {method}
                                 </span>
                             ))}
                         </div>
-                        <div className="mt-6 rounded-[18px] border border-teal-200 bg-teal-50 px-4 py-4 text-sm text-teal-800">
-                            <div className="flex items-center gap-2 font-semibold">
-                                <QrCode className="size-4" />
-                                Reusable platform payment
+                    </div>
+
+                    {/* Main 2-Column Checkout Grid */}
+                    <div className="grid gap-5 lg:grid-cols-12">
+                        {/* Left Column: Order & School Details */}
+                        <div className="space-y-5 lg:col-span-7">
+                            {/* Header & Plan Card */}
+                            <div className="rounded-3xl border border-[#e6e2ee] bg-white p-5 shadow-[0_20px_54px_-30px_rgba(18,16,26,0.12)] sm:p-6">
+                                <div className="flex flex-wrap items-start justify-between gap-3">
+                                    <div>
+                                        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.14em] text-[#6e00b3] uppercase">
+                                            <Sparkles className="size-3" />
+                                            Order #
+                                            {transaction.uuid.slice(0, 8)}
+                                        </span>
+                                        <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#12101a]">
+                                            Complete setup for{' '}
+                                            <span className="bg-gradient-to-r from-[#6e00b3] to-[#ff4d00] bg-clip-text text-transparent">
+                                                {transaction.school_name ||
+                                                    'your school'}
+                                            </span>
+                                        </h1>
+                                    </div>
+                                    <span
+                                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+                                            isPaid
+                                                ? 'border border-emerald-200 bg-emerald-50 text-emerald-700'
+                                                : 'border border-amber-200 bg-amber-50 text-amber-800'
+                                        }`}
+                                    >
+                                        {isPaid ? (
+                                            <>
+                                                <CheckCircle2 className="size-3.5" />
+                                                Paid
+                                            </>
+                                        ) : (
+                                            <>
+                                                <CreditCard className="size-3.5" />
+                                                Awaiting payment
+                                            </>
+                                        )}
+                                    </span>
+                                </div>
+
+                                {/* Selected Plan Summary */}
+                                <div className="mt-5 rounded-2xl border border-[#e6e2ee] bg-[#faf9fc] p-4">
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <div>
+                                            <div className="text-sm font-bold text-[#12101a]">
+                                                {transaction.plan.name ||
+                                                    transaction.subject_name}{' '}
+                                                Plan
+                                            </div>
+                                            {transaction.plan.description ? (
+                                                <p className="mt-0.5 text-xs text-[#5c586b]">
+                                                    {
+                                                        transaction.plan
+                                                            .description
+                                                    }
+                                                </p>
+                                            ) : null}
+                                        </div>
+                                        <span className="inline-flex items-center gap-1 rounded-full border border-[#e3dcf2] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#3f3b4c]">
+                                            {transaction.plan
+                                                .auto_provision_on_payment ? (
+                                                <>
+                                                    <Rocket className="size-3 text-[#6e00b3]" />
+                                                    Instant provisioning
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <ShieldCheck className="size-3 text-[#6e00b3]" />
+                                                    Approval queue
+                                                </>
+                                            )}
+                                        </span>
+                                    </div>
+
+                                    {transaction.plan.features.length > 0 ? (
+                                        <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#ece9f4] pt-3">
+                                            {transaction.plan.features.map(
+                                                (feature) => (
+                                                    <span
+                                                        key={feature}
+                                                        className="inline-flex items-center gap-1 rounded-full border border-[#e6e2ee] bg-white px-2.5 py-1 text-[11px] font-medium text-[#3f3b4c]"
+                                                    >
+                                                        <Check className="size-3 text-emerald-600" />
+                                                        {feature}
+                                                    </span>
+                                                ),
+                                            )}
+                                        </div>
+                                    ) : null}
+                                </div>
+
+                                {/* School & Contact Details */}
+                                <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                                    <SummaryTile
+                                        icon={Building2}
+                                        label="School name"
+                                        value={transaction.school_name || 'N/A'}
+                                    />
+                                    <SummaryTile
+                                        icon={Globe2}
+                                        label="Website domain"
+                                        value={
+                                            transaction.desired_domain || 'N/A'
+                                        }
+                                    />
+                                    <SummaryTile
+                                        icon={User}
+                                        label="Requested by"
+                                        value={
+                                            transaction.purchaser_name || 'N/A'
+                                        }
+                                    />
+                                    <SummaryTile
+                                        icon={Mail}
+                                        label="Email"
+                                        value={
+                                            transaction.purchaser_email || 'N/A'
+                                        }
+                                    />
+                                    {transaction.purchaser_phone ? (
+                                        <SummaryTile
+                                            icon={Phone}
+                                            label="Phone"
+                                            value={transaction.purchaser_phone}
+                                        />
+                                    ) : null}
+                                </div>
+
+                                {message ? (
+                                    <div className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
+                                        {message}
+                                    </div>
+                                ) : null}
+
+                                {isPaid ? (
+                                    <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800">
+                                        Payment has been received for this
+                                        order. Fulfillment status:{' '}
+                                        <strong className="uppercase">
+                                            {transaction.fulfillment_status}
+                                        </strong>
+                                        .
+                                    </div>
+                                ) : null}
                             </div>
-                            <div className="mt-2 leading-6">
-                                The same billing backbone also powers paid
-                                feature modules like student ID card downloads.
+                        </div>
+
+                        {/* Right Column: Payment Box */}
+                        <div className="lg:col-span-5">
+                            <div className="sticky top-24 rounded-3xl border border-[#e6e2ee] bg-white p-5 shadow-[0_20px_54px_-30px_rgba(18,16,26,0.12)] sm:p-6">
+                                <div className="rounded-2xl bg-[#12101a] p-5 text-white">
+                                    <div className="text-[11px] font-bold tracking-[0.16em] text-white/60 uppercase">
+                                        Total payable
+                                    </div>
+                                    <div className="mt-1.5 text-3xl font-bold tracking-tight tabular-nums">
+                                        {formatMoney(
+                                            transaction.currency,
+                                            transaction.amount,
+                                        )}
+                                    </div>
+                                    <div className="mt-1 text-xs text-white/75">
+                                        {transaction.plan.name ||
+                                            transaction.subject_name}{' '}
+                                        · One-time activation
+                                    </div>
+                                </div>
+
+                                <div className="mt-4 space-y-2.5 border-b border-[#ece9f4] pb-4 text-xs">
+                                    <div className="flex items-center justify-between text-[#5c586b]">
+                                        <span>
+                                            {transaction.plan.name ||
+                                                transaction.subject_name}{' '}
+                                            plan
+                                        </span>
+                                        <span className="font-semibold text-[#12101a] tabular-nums">
+                                            {formatMoney(
+                                                transaction.currency,
+                                                transaction.amount,
+                                            )}
+                                        </span>
+                                    </div>
+                                    <div className="flex items-center justify-between text-[#5c586b]">
+                                        <span>SSL &amp; Portal Setup</span>
+                                        <span className="font-semibold text-emerald-600">
+                                            Included
+                                        </span>
+                                    </div>
+                                    <div className="flex items-center justify-between pt-1 text-sm font-bold text-[#12101a]">
+                                        <span>Total due</span>
+                                        <span className="tabular-nums">
+                                            {formatMoney(
+                                                transaction.currency,
+                                                transaction.amount,
+                                            )}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <p className="mt-4 text-xs leading-5 text-[#5c586b]">
+                                    {gateway.configured
+                                        ? transaction.plan
+                                              .auto_provision_on_payment
+                                            ? 'Once payment succeeds, your school portal and domain will be provisioned automatically.'
+                                            : 'Once payment succeeds, your request moves to our superadmin approval queue for activation.'
+                                        : 'Razorpay credentials are not configured yet, so checkout cannot be opened right now.'}
+                                </p>
+
+                                <div className="mt-5 space-y-2.5">
+                                    <button
+                                        type="button"
+                                        className="inline-flex w-full items-center justify-center gap-2 !rounded-full bg-black px-6 py-3 text-xs font-bold text-white shadow-lg transition hover:bg-[#272727] disabled:cursor-not-allowed disabled:opacity-50"
+                                        disabled={
+                                            loading ||
+                                            isPaid ||
+                                            !gateway.configured
+                                        }
+                                        onClick={openCheckout}
+                                    >
+                                        {isPaid ? (
+                                            <CheckCircle2 className="size-4" />
+                                        ) : (
+                                            <CreditCard className="size-4" />
+                                        )}
+                                        <span>
+                                            {isPaid
+                                                ? 'Payment completed'
+                                                : loading
+                                                  ? 'Opening Razorpay...'
+                                                  : `Pay ${formatMoney(transaction.currency, transaction.amount)} now`}
+                                        </span>
+                                        {!isPaid && !loading ? (
+                                            <ArrowRight className="size-3.5" />
+                                        ) : null}
+                                    </button>
+
+                                    <Link
+                                        href={routes.restart}
+                                        className="inline-flex w-full items-center justify-center gap-1.5 !rounded-full border border-[#e2dced] bg-[#faf9fc] px-6 py-2.5 text-xs font-semibold text-[#12101a] no-underline transition hover:bg-[#f2eef9]"
+                                    >
+                                        Modify request details
+                                    </Link>
+                                </div>
+
+                                <div className="mt-4 flex items-center justify-center gap-2 text-[11px] text-[#6d677e]">
+                                    <ShieldCheck className="size-3.5 text-emerald-600" />
+                                    <span>
+                                        256-bit encrypted checkout powered by
+                                        Razorpay
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
+            </section>
+        </PremiumShell>
     );
 }
 
@@ -297,7 +452,7 @@ async function postJson(url: string, payload: Record<string, unknown>) {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
-            'Accept': 'application/json',
+            Accept: 'application/json',
             'X-CSRF-TOKEN': token,
         },
         body: JSON.stringify(payload),
@@ -312,28 +467,22 @@ async function postJson(url: string, payload: Record<string, unknown>) {
     return data;
 }
 
-function HeroItem({
+function SummaryTile({
     icon: Icon,
-    text,
+    label,
+    value,
 }: {
     icon: React.ComponentType<{ className?: string }>;
-    text: string;
+    label: string;
+    value: string;
 }) {
     return (
-        <div className="flex items-center gap-3 rounded-[16px] border border-white/10 bg-black/10 px-4 py-3 text-sm text-white/88">
-            <Icon className="size-4" />
-            {text}
-        </div>
-    );
-}
-
-function SummaryTile({ label, value }: { label: string; value: string }) {
-    return (
-        <div className="rounded-[18px] border border-slate-200 bg-slate-50 px-4 py-4">
-            <div className="text-[11px] font-bold tracking-[0.22em] text-slate-500 uppercase">
-                {label}
+        <div className="rounded-2xl border border-[#ece9f4] bg-[#faf9fc] px-3.5 py-3">
+            <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] text-[#6d677e] uppercase">
+                <Icon className="size-3 text-[#6e00b3]" />
+                <span>{label}</span>
             </div>
-            <div className="mt-2 text-sm font-semibold text-slate-900">
+            <div className="mt-1 truncate text-xs font-semibold text-[#12101a]">
                 {value}
             </div>
         </div>
