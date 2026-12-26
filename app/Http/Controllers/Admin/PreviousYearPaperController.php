@@ -22,13 +22,6 @@ class PreviousYearPaperController extends Controller
     {
         $baseQuery = PreviousYearPaper::query()->with('uploader:id,name');
 
-        $statusFilter = (string) $request->query('status_filter', 'All');
-        if ($statusFilter === 'Published') {
-            $baseQuery->where('is_published', true);
-        } elseif ($statusFilter === 'Draft') {
-            $baseQuery->where('is_published', false);
-        }
-
         $transformPaper = fn (PreviousYearPaper $paper): array => [
             'id' => $paper->id,
             'title' => $paper->title,
@@ -64,6 +57,14 @@ class PreviousYearPaperController extends Controller
                             ->orWhere('exam_year', 'like', "%{$keyword}%")
                             ->orWhere('exam_session', 'like', "%{$keyword}%");
                     });
+                })
+                ->filterColumn('is_published', function ($q, string $keyword): void {
+                    $normalized = strtolower(trim($keyword));
+                    if ($normalized === 'published' || $normalized === '1') {
+                        $q->where('is_published', true);
+                    } elseif ($normalized === 'draft' || $normalized === '0') {
+                        $q->where('is_published', false);
+                    }
                 });
 
             return YajraDataTableResponder::make($dataTable, $transformPaper);

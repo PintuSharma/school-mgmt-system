@@ -8,11 +8,7 @@ import {
     ScrollText,
 } from 'lucide-react';
 import React from 'react';
-import {
-    DashboardSection,
-    FilterTabs,
-    MetricCard,
-} from '@/Components/DashboardPrimitives';
+import { DashboardSection, MetricCard } from '@/Components/DashboardPrimitives';
 import DataTable from '@/Components/DataTable';
 import type { DataTableColumn } from '@/Components/DataTable';
 import AdminLayout from '@/Layouts/AdminLayout';
@@ -49,8 +45,6 @@ type Props = {
 };
 
 export default function PreviousYearPapersIndex({ stats, routes }: Props) {
-    const [statusFilter, setStatusFilter] = React.useState('All');
-
     const columns: DataTableColumn<Paper>[] = [
         {
             label: 'Paper',
@@ -97,7 +91,7 @@ export default function PreviousYearPapersIndex({ stats, routes }: Props) {
             label: 'Status',
             key: 'is_published',
             filterType: 'select',
-            filterOptions: ['1', '0'],
+            filterOptions: ['Published', 'Draft'],
             render: (paper) => (
                 <span
                     className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
@@ -177,20 +171,13 @@ export default function PreviousYearPapersIndex({ stats, routes }: Props) {
                 title="Uploaded Papers"
                 subtitle="Search, sort, and filter all previous year question papers."
                 action={
-                    <div className="flex flex-wrap items-center gap-3">
-                        <FilterTabs
-                            items={['All', 'Published', 'Draft']}
-                            active={statusFilter}
-                            onChange={setStatusFilter}
-                        />
-                        <Link
-                            href={routes.create}
-                            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--dashboard-button)] px-4 py-2 text-xs font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-sm transition hover:opacity-95"
-                        >
-                            <FilePlus2 className="size-3.5" />
-                            Upload new paper
-                        </Link>
-                    </div>
+                    <Link
+                        href={routes.create}
+                        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--dashboard-button)] px-4 py-2 text-xs font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-sm transition hover:opacity-95"
+                    >
+                        <FilePlus2 className="size-3.5" />
+                        Upload new paper
+                    </Link>
                 }
             >
                 <DataTable
@@ -200,7 +187,6 @@ export default function PreviousYearPapersIndex({ stats, routes }: Props) {
                             ? window.location.pathname
                             : '/admin/previous-year-papers'
                     }
-                    ajaxParams={{ status_filter: statusFilter }}
                     defaultOrder={{ key: 'exam_year', dir: 'desc' }}
                     defaultPageLength={10}
                 />
