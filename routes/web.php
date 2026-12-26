@@ -32,6 +32,7 @@ Route::middleware('central.domain')->group(function () {
     Route::get('domain-check', DomainCheckController::class)->name('domain-check');
     Route::get('school-website-request', [SchoolWebsiteRequestController::class, 'create'])->name('school-website-request.create');
     Route::post('school-website-request', [SchoolWebsiteRequestController::class, 'store'])->name('school-website-request.store');
+    Route::get('school-website-request/submitted/{schoolWebsiteRequest}', [SchoolWebsiteRequestController::class, 'submitted'])->name('school-website-request.submitted');
     Route::get('school-website-request/checkout/{paymentTransaction:uuid}', [SchoolWebsiteRequestController::class, 'checkout'])->name('school-website-request.checkout');
     Route::post('school-website-request/checkout/{paymentTransaction:uuid}/order', [SchoolWebsiteRequestController::class, 'createPaymentOrder'])->name('school-website-request.checkout.order');
     Route::post('school-website-request/checkout/{paymentTransaction:uuid}/verify', [SchoolWebsiteRequestController::class, 'verifyPayment'])->name('school-website-request.checkout.verify');

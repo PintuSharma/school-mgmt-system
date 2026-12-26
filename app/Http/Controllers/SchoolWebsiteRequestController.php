@@ -196,8 +196,9 @@ class SchoolWebsiteRequestController extends Controller
         ]);
 
         if ($isFreePlan) {
-            return Redirect::route('school-website-request.create')
-                ->with('success', 'Your free school website request has been saved! Our team will review and activate your portal shortly.');
+            return Redirect::route('school-website-request.submitted', [
+                'schoolWebsiteRequest' => $websiteRequest->id,
+            ]);
         }
 
         $transaction = $this->paymentService->createSchoolPlanTransaction(
@@ -211,6 +212,29 @@ class SchoolWebsiteRequestController extends Controller
         ]);
 
         return Redirect::route('school-website-request.checkout', ['paymentTransaction' => $transaction->uuid]);
+    }
+
+    public function submitted(SchoolWebsiteRequest $schoolWebsiteRequest): Response
+    {
+        $schoolWebsiteRequest->loadMissing('plan');
+
+        return Inertia::render('SchoolWebsiteRequests/Submitted', [
+            'request' => [
+                'id' => $schoolWebsiteRequest->id,
+                'school_name' => $schoolWebsiteRequest->school_name,
+                'desired_domain' => $schoolWebsiteRequest->desired_domain,
+                'requester_name' => $schoolWebsiteRequest->requester_name,
+                'requester_email' => $schoolWebsiteRequest->requester_email,
+                'plan_name' => $schoolWebsiteRequest->plan?->name,
+                'status' => $schoolWebsiteRequest->status,
+                'payment_status' => $schoolWebsiteRequest->payment_status,
+                'created_at' => $schoolWebsiteRequest->created_at?->toDateTimeString(),
+            ],
+            'routes' => [
+                'create' => route('school-website-request.create'),
+                'home' => url('/'),
+            ],
+        ]);
     }
 
     public function checkout(PaymentTransaction $paymentTransaction): Response
