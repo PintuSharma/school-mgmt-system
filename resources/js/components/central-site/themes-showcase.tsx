@@ -8,10 +8,8 @@ import {
     Calendar,
     Check,
     CheckCircle2,
-    ChevronDown,
     ChevronLeft,
     ChevronRight,
-    ChevronUp,
     FlaskConical,
     GraduationCap,
     Mail,
@@ -596,62 +594,82 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
     const [activeIndex, setActiveIndex] = React.useState<number>(0);
     const [device, setDevice] = React.useState<DeviceMode>('desktop');
     const [slideIndex, setSlideIndex] = React.useState<number>(0);
-    const [listScrollPercent, setListScrollPercent] = React.useState<number>(0);
 
-    const themeListRef = React.useRef<HTMLDivElement | null>(null);
+    const cardRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
     const previewScrollRef = React.useRef<HTMLDivElement | null>(null);
+    const isProgrammaticScrollRef = React.useRef<boolean>(false);
+    const scrollUnlockTimerRef = React.useRef<number | null>(null);
 
     const activeTheme = themes[activeIndex] ?? themes[0];
 
     const handleSelectTheme = (index: number) => {
+        isProgrammaticScrollRef.current = true;
+
+        if (scrollUnlockTimerRef.current !== null) {
+            window.clearTimeout(scrollUnlockTimerRef.current);
+        }
+
+        scrollUnlockTimerRef.current = window.setTimeout(() => {
+            isProgrammaticScrollRef.current = false;
+        }, 700);
+
         setActiveIndex(index);
+
+        const targetCard = cardRefs.current[index];
+
+        if (targetCard) {
+            targetCard.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center',
+            });
+        }
 
         if (previewScrollRef.current) {
             previewScrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
         }
     };
 
-    const handleThemeListScroll = () => {
-        const listEl = themeListRef.current;
-
-        if (!listEl || themes.length === 0) {
+    // Sync active theme preview with the main browser scrollbar on the right
+    React.useEffect(() => {
+        if (themes.length === 0) {
             return;
         }
 
-        const maxScroll = Math.max(
-            1,
-            listEl.scrollHeight - listEl.clientHeight,
-        );
-        const ratio = Math.min(1, Math.max(0, listEl.scrollTop / maxScroll));
-        setListScrollPercent(Math.round(ratio * 100));
+        const handleMainScroll = () => {
+            if (isProgrammaticScrollRef.current) {
+                return;
+            }
 
-        const nextIdx = Math.min(
-            themes.length - 1,
-            Math.floor(ratio * themes.length),
-        );
-        setActiveIndex(nextIdx);
-    };
+            const viewportFocusY = window.innerHeight * 0.42;
+            let closestIdx = 0;
+            let closestDist = Number.POSITIVE_INFINITY;
 
-    const stepTheme = (delta: number) => {
-        const next = Math.min(
-            themes.length - 1,
-            Math.max(0, activeIndex + delta),
-        );
-        handleSelectTheme(next);
+            cardRefs.current.forEach((cardEl, idx) => {
+                if (!cardEl) {
+                    return;
+                }
 
-        const listEl = themeListRef.current;
+                const rect = cardEl.getBoundingClientRect();
+                const cardCenterY = rect.top + rect.height / 2;
+                const dist = Math.abs(cardCenterY - viewportFocusY);
 
-        if (listEl && themes.length > 1) {
-            const maxScroll = Math.max(
-                0,
-                listEl.scrollHeight - listEl.clientHeight,
-            );
-            listEl.scrollTo({
-                top: (next / (themes.length - 1)) * maxScroll,
-                behavior: 'smooth',
+                if (dist < closestDist) {
+                    closestDist = dist;
+                    closestIdx = idx;
+                }
             });
-        }
-    };
+
+            setActiveIndex(closestIdx);
+        };
+
+        window.addEventListener('scroll', handleMainScroll, { passive: true });
+        window.addEventListener('resize', handleMainScroll, { passive: true });
+
+        return () => {
+            window.removeEventListener('scroll', handleMainScroll);
+            window.removeEventListener('resize', handleMainScroll);
+        };
+    }, [themes.length]);
 
     if (!activeTheme) {
         return null;
@@ -660,9 +678,9 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
     const activePalette = resolvePalette(activeTheme);
 
     return (
-        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_400px] xl:grid-cols-[minmax(0,1fr)_430px]">
-            {/* Left Stage: Device Mockup on Studio Pedestal + Device Switcher */}
-            <div className="flex flex-col items-center">
+        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_420px] xl:grid-cols-[minmax(0,1fr)_460px]">
+            {/* Left Stage: Sticky Device Mockup on Studio Pedestal + Device Switcher */}
+            <div className="flex flex-col items-center lg:sticky lg:top-24">
                 <div className="relative flex w-full flex-col items-center justify-center rounded-3xl border border-[#e6e2f0] bg-gradient-to-b from-[#faf8ff] via-[#f3effc] to-[#eae3f8] px-4 pt-8 pb-7 shadow-[0_24px_60px_-28px_rgba(18,16,26,0.22)] sm:px-8">
                     {/* Ambient radial glow */}
                     <div
@@ -680,7 +698,7 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                                     <span className="size-1.5 rounded-full bg-[#363442]" />
                                 </div>
 
-                                {/* Scrollable Live Theme Screen */}
+                                {/* Live Theme Screen */}
                                 <div
                                     ref={previewScrollRef}
                                     className="h-[430px] overflow-y-auto scroll-smooth rounded-[10px] bg-white sm:h-[470px]"
@@ -856,9 +874,9 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                 </div>
             </div>
 
-            {/* Right Sidebar: EXPLORE Website Themes (Scrollable Stack + Progress Rail) */}
-            <aside className="rounded-3xl border border-[#e6e2f0] bg-white/95 p-5 shadow-[0_20px_50px_-24px_rgba(18,16,26,0.16)]">
-                <div className="mb-4">
+            {/* Right Column: EXPLORE Website Themes (Full-height Bigger Cards, synced to main scrollbar) */}
+            <aside className="rounded-3xl border border-[#e6e2f0] bg-white/95 p-5 shadow-[0_20px_50px_-24px_rgba(18,16,26,0.16)] sm:p-6">
+                <div className="mb-5">
                     <div className="text-[11px] font-bold tracking-[0.16em] text-[#6e00b3] uppercase">
                         Explore
                     </div>
@@ -866,123 +884,89 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                         Website Themes
                     </h2>
                     <p className="mt-1 text-xs text-[#645e73]">
-                        Choose or scroll to preview each design for your school
-                        website.
+                        Scroll down the page to preview each theme live in the
+                        frame.
                     </p>
                 </div>
 
-                <div className="flex items-stretch gap-3">
-                    {/* Scrollable Stacked Theme Cards */}
-                    <div
-                        ref={themeListRef}
-                        onScroll={handleThemeListScroll}
-                        className="max-h-[505px] flex-1 space-y-2.5 overflow-y-auto pr-1"
-                    >
-                        {themes.map((theme, idx) => {
-                            const palette = resolvePalette(theme);
-                            const isActive = idx === activeIndex;
-                            const thumbSrc =
-                                HERO_SLIDES[idx % HERO_SLIDES.length].image;
+                <div className="space-y-4">
+                    {themes.map((theme, idx) => {
+                        const palette = resolvePalette(theme);
+                        const isActive = idx === activeIndex;
+                        const thumbSrc =
+                            HERO_SLIDES[idx % HERO_SLIDES.length].image;
 
-                            return (
-                                <button
-                                    key={theme.key}
-                                    type="button"
-                                    onClick={() => handleSelectTheme(idx)}
-                                    className={cn(
-                                        'group flex w-full items-center gap-3 rounded-2xl border p-2.5 text-left transition-all duration-200',
-                                        isActive
-                                            ? 'border-[#6e00b3] bg-[#faf7ff] shadow-[0_12px_28px_-14px_rgba(110,0,179,0.45)] ring-1 ring-[#6e00b3]/25'
-                                            : 'border-[#e8e4f1] bg-white hover:border-[#cbbfe2] hover:bg-[#fcfbfe]',
-                                    )}
-                                >
-                                    {/* Mini Campus Thumbnail */}
-                                    <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-xl border border-black/10">
-                                        <img
-                                            src={thumbSrc}
-                                            alt={theme.name}
-                                            className="h-full w-full object-cover"
-                                        />
-                                        <div
-                                            className="absolute inset-0 opacity-30 mix-blend-multiply"
-                                            style={{
-                                                backgroundColor:
-                                                    palette.primary,
-                                            }}
-                                        />
-                                    </div>
-
-                                    {/* Theme Info + Palette Dots */}
-                                    <div className="min-w-0 flex-1">
-                                        <div className="truncate text-sm font-bold text-[#12101a]">
-                                            {theme.name}
-                                        </div>
-                                        <div className="mt-0.5 truncate text-[11px] text-[#6a647a]">
-                                            {theme.description}
-                                        </div>
-                                        <div className="mt-1.5 flex items-center gap-1.5">
-                                            {[
-                                                palette.primary,
-                                                palette.secondary,
-                                                palette.accent,
-                                            ].map((color, cIdx) => (
-                                                <span
-                                                    key={`${theme.key}-dot-${cIdx}`}
-                                                    className="size-3 rounded-full border border-black/10"
-                                                    style={{
-                                                        backgroundColor: color,
-                                                    }}
-                                                />
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                    {/* Right Action Indicator (Active pill or Arrow) */}
-                                    {isActive ? (
-                                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gradient-to-r from-[#6e00b3] to-[#8a2be2] px-2.5 py-1 text-[10px] font-bold text-white shadow-xs">
-                                            <Check className="size-3" />
-                                            Active
-                                        </span>
-                                    ) : (
-                                        <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-[#e6e2f0] bg-[#f8f7fb] text-[#4b455b] transition group-hover:border-[#6e00b3] group-hover:text-[#6e00b3]">
-                                            <ArrowLeft className="size-3.5 rotate-180" />
-                                        </span>
-                                    )}
-                                </button>
-                            );
-                        })}
-                    </div>
-
-                    {/* Vertical Scroll Rail with Up/Down Buttons */}
-                    <div className="hidden w-7 shrink-0 flex-col items-center justify-between py-1 sm:flex">
-                        <button
-                            type="button"
-                            onClick={() => stepTheme(-1)}
-                            aria-label="Previous theme"
-                            className="flex size-7 items-center justify-center rounded-full border border-[#e6e2f0] bg-white text-[#4b455b] shadow-2xs transition hover:border-[#6e00b3] hover:text-[#6e00b3]"
-                        >
-                            <ChevronUp className="size-3.5" />
-                        </button>
-
-                        <div className="relative my-2 w-1.5 flex-1 overflow-hidden rounded-full bg-[#ede9f6]">
-                            <div
-                                className="w-full rounded-full bg-gradient-to-b from-[#6e00b3] to-[#ff4d00] transition-all duration-200"
-                                style={{
-                                    height: `${Math.max(18, 100 / Math.max(1, themes.length))}%`,
-                                    marginTop: `${Math.min(82, listScrollPercent * 0.82)}%`,
+                        return (
+                            <button
+                                key={theme.key}
+                                ref={(el) => {
+                                    cardRefs.current[idx] = el;
                                 }}
-                            />
-                        </div>
+                                type="button"
+                                onClick={() => handleSelectTheme(idx)}
+                                className={cn(
+                                    'group flex w-full items-center gap-4 rounded-2xl border p-4 text-left transition-all duration-300',
+                                    isActive
+                                        ? 'border-[#6e00b3] bg-[#faf7ff] shadow-[0_18px_36px_-16px_rgba(110,0,179,0.42)] ring-2 ring-[#6e00b3]/25'
+                                        : 'border-[#e8e4f1] bg-white hover:border-[#cbbfe2] hover:bg-[#fcfbfe] hover:shadow-md',
+                                )}
+                            >
+                                {/* Bigger Campus Thumbnail */}
+                                <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-xl border border-black/10 shadow-xs">
+                                    <img
+                                        src={thumbSrc}
+                                        alt={theme.name}
+                                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                    />
+                                    <div
+                                        className="absolute inset-0 opacity-30 mix-blend-multiply"
+                                        style={{
+                                            backgroundColor: palette.primary,
+                                        }}
+                                    />
+                                </div>
 
-                        <button
-                            type="button"
-                            onClick={() => stepTheme(1)}
-                            aria-label="Next theme"
-                            className="flex size-7 items-center justify-center rounded-full border border-[#e6e2f0] bg-white text-[#4b455b] shadow-2xs transition hover:border-[#6e00b3] hover:text-[#6e00b3]"
-                        >
-                            <ChevronDown className="size-3.5" />
-                        </button>
-                    </div>
+                                {/* Bigger Theme Info + Palette Dots */}
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="truncate text-base font-bold text-[#12101a]">
+                                            {theme.name}
+                                        </span>
+                                        {isActive ? (
+                                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-gradient-to-r from-[#6e00b3] to-[#8a2be2] px-2.5 py-1 text-[10px] font-bold text-white shadow-xs">
+                                                <Check className="size-3" />
+                                                Active
+                                            </span>
+                                        ) : (
+                                            <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-[#e6e2f0] bg-[#f8f7fb] text-[#4b455b] transition group-hover:border-[#6e00b3] group-hover:text-[#6e00b3]">
+                                                <ArrowLeft className="size-3.5 rotate-180" />
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#645e73]">
+                                        {theme.description}
+                                    </p>
+
+                                    <div className="mt-2.5 flex items-center gap-2">
+                                        {[
+                                            palette.primary,
+                                            palette.secondary,
+                                            palette.accent,
+                                        ].map((color, cIdx) => (
+                                            <span
+                                                key={`${theme.key}-dot-${cIdx}`}
+                                                className="size-3.5 rounded-full border border-black/10 shadow-2xs"
+                                                style={{
+                                                    backgroundColor: color,
+                                                }}
+                                            />
+                                        ))}
+                                    </div>
+                                </div>
+                            </button>
+                        );
+                    })}
                 </div>
             </aside>
         </div>
