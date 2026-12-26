@@ -641,7 +641,7 @@ export default function SchoolWebsiteRequestCreate({
                                         Contact &amp; school details
                                     </h2>
 
-                                    <div className="mt-3 grid gap-4 lg:grid-cols-2">
+                                    <div className="mt-3 space-y-3">
                                         {/* Requester Contact */}
                                         <div className="rounded-2xl border border-[#ece9f4] bg-[#faf9fc] p-4">
                                             <div className="mb-3 flex items-center gap-2 text-[11px] font-bold tracking-wider text-[#12101a] uppercase">
