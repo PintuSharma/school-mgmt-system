@@ -2,6 +2,7 @@ import { Link, useForm } from '@inertiajs/react';
 import React from 'react';
 import FormCard from '@/Components/FormCard';
 import InputError from '@/components/input-error';
+import RichTextEditor from '@/Components/OfficialLetters/RichTextEditor';
 import TenantLayout from '@/Layouts/TenantLayout';
 
 type FacilityFormValues = {
@@ -313,44 +314,30 @@ export default function FacilityForm({
                     </div>
 
                     <div className="md:col-span-2">
-                        <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
-                            Detailed Description (English)
-                        </label>
-                        <textarea
-                            className={inputClassName}
-                            rows={5}
+                        <RichTextEditor
+                            label="Detailed Description (English)"
+                            language="english"
+                            height={380}
+                            placeholder="Write detailed facility description in English..."
                             value={form.data.description_en}
-                            onChange={(event) =>
-                                form.setData(
-                                    'description_en',
-                                    event.target.value,
-                                )
+                            error={form.errors.description_en}
+                            onChange={(value) =>
+                                form.setData('description_en', value)
                             }
-                        />
-                        <InputError
-                            className="mt-2"
-                            message={form.errors.description_en}
                         />
                     </div>
 
                     <div className="md:col-span-2">
-                        <label className="mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]">
-                            Detailed Description (Hindi)
-                        </label>
-                        <textarea
-                            className={inputClassName}
-                            rows={5}
+                        <RichTextEditor
+                            label="Detailed Description (Hindi)"
+                            language="hindi"
+                            height={380}
+                            placeholder="यहाँ हिंदी में सुविधा का विस्तृत विवरण लिखें..."
                             value={form.data.description_hi}
-                            onChange={(event) =>
-                                form.setData(
-                                    'description_hi',
-                                    event.target.value,
-                                )
+                            error={form.errors.description_hi}
+                            onChange={(value) =>
+                                form.setData('description_hi', value)
                             }
-                        />
-                        <InputError
-                            className="mt-2"
-                            message={form.errors.description_hi}
                         />
                     </div>
 
