@@ -202,11 +202,11 @@ export default function SchoolWebsiteRequestCreate({
             {/* Single-Viewport Full-Width Request Form */}
             <section
                 id="request-form"
-                className="flex scroll-mt-16 flex-col justify-center bg-[#f8f7fb] py-5 sm:py-6 lg:min-h-[calc(100vh-4.5rem)]"
+                className="flex scroll-mt-16 flex-col justify-center bg-[#f8f7fb] py-4 lg:h-[calc(100vh-4.5rem)]"
             >
-                <div className="ub-container w-full">
+                <div className="ub-container flex h-full w-full flex-col">
                     {/* Compact Combined Header + Stepper */}
-                    <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="mb-3 flex shrink-0 flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
                         <div className="flex flex-wrap items-center gap-3">
                             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e3dcf2] bg-white px-3 py-1 text-[11px] font-semibold text-[#6e00b3]">
                                 <Sparkles className="size-3" />
@@ -267,20 +267,20 @@ export default function SchoolWebsiteRequestCreate({
                     </div>
 
                     {/* Full-Width Wizard Card */}
-                    <div className="flex min-w-0 flex-col rounded-3xl border border-[#e6e2ee] bg-white p-4 shadow-[0_20px_54px_-30px_rgba(18,16,26,0.12)] sm:p-6 lg:min-h-[calc(100vh-11.5rem)]">
+                    <div className="flex min-h-0 min-w-0 flex-1 flex-col rounded-3xl border border-[#e6e2ee] bg-white p-4 shadow-[0_20px_54px_-30px_rgba(18,16,26,0.12)] sm:p-5">
                         {flash?.success ? (
-                            <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800">
+                            <div className="mb-3 shrink-0 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-medium text-emerald-800">
                                 {flash.success}
                             </div>
                         ) : null}
                         {flash?.error ? (
-                            <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700">
+                            <div className="mb-3 shrink-0 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-medium text-rose-700">
                                 {flash.error}
                             </div>
                         ) : null}
 
                         <form
-                            className="flex flex-1 flex-col"
+                            className="flex min-h-0 flex-1 flex-col"
                             onSubmit={(event) => {
                                 event.preventDefault();
                                 form.post('/school-website-request', {
@@ -416,7 +416,7 @@ export default function SchoolWebsiteRequestCreate({
                                     </div>
                                     <FieldError message={form.errors.plan_id} />
 
-                                    <div className="mt-auto flex items-center justify-between border-t border-[#ece9f4] pt-5">
+                                    <div className="mt-auto flex shrink-0 items-center justify-between border-t border-[#ece9f4] pt-3.5">
                                         <span className="text-xs text-[#5c586b]">
                                             Selected:{' '}
                                             <strong className="text-[#12101a]">
@@ -546,7 +546,7 @@ export default function SchoolWebsiteRequestCreate({
                                         message={form.errors.theme_key}
                                     />
 
-                                    <div className="mt-auto flex items-center justify-between border-t border-[#ece9f4] pt-5">
+                                    <div className="mt-auto flex shrink-0 items-center justify-between border-t border-[#ece9f4] pt-3.5">
                                         <button
                                             type="button"
                                             onClick={() => setStep(1)}
@@ -770,7 +770,7 @@ export default function SchoolWebsiteRequestCreate({
                                         </div>
                                     </div>
 
-                                    <div className="mt-auto flex items-center justify-between border-t border-[#ece9f4] pt-5">
+                                    <div className="mt-auto flex shrink-0 items-center justify-between border-t border-[#ece9f4] pt-3.5">
                                         <button
                                             type="button"
                                             onClick={() => setStep(2)}
@@ -913,7 +913,7 @@ export default function SchoolWebsiteRequestCreate({
                                         </div>
                                     </div>
 
-                                    <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[#ece9f4] pt-5">
+                                    <div className="mt-auto flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[#ece9f4] pt-3.5">
                                         <button
                                             type="button"
                                             onClick={() => setStep(3)}
