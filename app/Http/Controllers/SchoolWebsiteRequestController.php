@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\PlanFeature;
 use App\Http\Controllers\Concerns\HandlesStoredImages;
 use App\Models\Central\Domain;
+use App\Models\Central\Feature;
 use App\Models\Central\PaymentTransaction;
 use App\Models\Central\Plan;
 use App\Models\Central\SchoolWebsiteRequest;
@@ -36,6 +38,9 @@ class SchoolWebsiteRequestController extends Controller
             ->where('is_active', true)
             ->orderBy('price')
             ->get(['id', 'name', 'slug', 'price', 'description', 'features', 'auto_provision_on_payment', 'default_theme_key']);
+        $customFeatureLabels = Feature::query()
+            ->pluck('name', 'slug')
+            ->all();
         $activeSchools = Tenant::query()
             ->whereHas('subscriptions', function ($query) {
                 $query->where('status', 'active')
@@ -52,7 +57,10 @@ class SchoolWebsiteRequestController extends Controller
                 'slug' => $plan->slug,
                 'price' => $plan->price,
                 'description' => $plan->description,
-                'features' => $plan->features ?? [],
+                'features' => PlanFeature::resolveLabels(
+                    $plan->features ?? [],
+                    $customFeatureLabels,
+                ),
                 'auto_provision_on_payment' => $plan->auto_provision_on_payment,
                 'default_theme_key' => $plan->default_theme_key,
             ]),

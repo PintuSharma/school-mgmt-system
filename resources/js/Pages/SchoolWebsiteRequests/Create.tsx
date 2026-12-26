@@ -391,10 +391,9 @@ export default function SchoolWebsiteRequestCreate({
                                                         </span>
                                                     </div>
 
-                                                    <ul className="mt-3 space-y-1 border-t border-[#ece8f3] pt-2.5">
-                                                        {plan.features
-                                                            .slice(0, 3)
-                                                            .map((feature) => (
+                                                    <ul className="mt-3 max-h-[160px] space-y-1 overflow-y-auto border-t border-[#ece8f3] pt-2.5 pr-1">
+                                                        {plan.features.map(
+                                                            (feature) => (
                                                                 <li
                                                                     key={
                                                                         feature
@@ -402,13 +401,14 @@ export default function SchoolWebsiteRequestCreate({
                                                                     className="flex items-center gap-1.5 text-[11.5px] text-[#3f3b4c]"
                                                                 >
                                                                     <Check className="size-3 shrink-0 text-emerald-600" />
-                                                                    <span className="truncate">
+                                                                    <span>
                                                                         {
                                                                             feature
                                                                         }
                                                                     </span>
                                                                 </li>
-                                                            ))}
+                                                            ),
+                                                        )}
                                                     </ul>
                                                 </button>
                                             );

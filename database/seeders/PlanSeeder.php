@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\PlanFeature;
 use App\Models\Central\Plan;
 use Illuminate\Database\Seeder;
 
@@ -16,9 +17,9 @@ class PlanSeeder extends Seeder
                 'price' => 0,
                 'description' => 'Free plan for schools getting started.',
                 'features' => [
-                    'student-management',
-                    'basic-reporting',
-                    'single-admin',
+                    PlanFeature::STUDENT_MANAGEMENT->value,
+                    PlanFeature::BASIC_REPORTING->value,
+                    PlanFeature::SINGLE_ADMIN->value,
                 ],
             ],
             [
@@ -27,11 +28,11 @@ class PlanSeeder extends Seeder
                 'price' => 49,
                 'description' => 'Starter pack for growing schools.',
                 'features' => [
-                    'student-management',
-                    'basic-reporting',
-                    'attendance-fees-automation',
-                    'marks-entry-system',
-                    'board-result-live-fetch',
+                    PlanFeature::STUDENT_MANAGEMENT->value,
+                    PlanFeature::BASIC_REPORTING->value,
+                    PlanFeature::ATTENDANCE_FEES_AUTOMATION->value,
+                    PlanFeature::MARKS_ENTRY_SYSTEM->value,
+                    PlanFeature::BOARD_RESULT_LIVE_FETCH->value,
                 ],
             ],
             [
@@ -40,15 +41,15 @@ class PlanSeeder extends Seeder
                 'price' => 99,
                 'description' => 'Full-feature plan with unlimited students and staff.',
                 'features' => [
-                    'unlimited-students',
-                    'attendance-fees-automation',
-                    'priority-support',
-                    'question-paper-generator',
-                    'marks-entry-system',
-                    'final-exam-seating-arrangement',
-                    'timetable-generator',
-                    'poster-studio',
-                    'board-result-live-fetch',
+                    PlanFeature::UNLIMITED_STUDENTS->value,
+                    PlanFeature::ATTENDANCE_FEES_AUTOMATION->value,
+                    PlanFeature::PRIORITY_SUPPORT->value,
+                    PlanFeature::QUESTION_PAPER_GENERATOR->value,
+                    PlanFeature::MARKS_ENTRY_SYSTEM->value,
+                    PlanFeature::FINAL_EXAM_SEATING_ARRANGEMENT->value,
+                    PlanFeature::TIMETABLE_GENERATOR->value,
+                    PlanFeature::POSTER_STUDIO->value,
+                    PlanFeature::BOARD_RESULT_LIVE_FETCH->value,
                 ],
             ],
         ];

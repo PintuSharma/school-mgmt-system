@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\PlanFeature;
 use App\Models\Central\BlogPost;
 use App\Models\Central\Domain;
+use App\Models\Central\Feature;
 use App\Models\Central\Plan;
 use App\Models\Central\SchoolTestimonial;
 use App\Models\Central\Tenant;
@@ -167,12 +169,19 @@ class CentralSiteController extends Controller
             ->get(['name', 'slug', 'price', 'description', 'features', 'auto_provision_on_payment']);
 
         if ($plans->isNotEmpty()) {
+            $customFeatureLabels = Feature::query()
+                ->pluck('name', 'slug')
+                ->all();
+
             return $plans->map(fn (Plan $plan) => [
                 'name' => $plan->name,
                 'slug' => $plan->slug,
                 'price' => 'INR '.number_format((float) $plan->price, 0),
                 'description' => $plan->description ?: 'Multi-school platform plan with domain-ready onboarding.',
-                'features' => collect($plan->features ?? [])->take(4)->values()->all(),
+                'features' => PlanFeature::resolveLabels(
+                    $plan->features ?? [],
+                    $customFeatureLabels,
+                ),
                 'autoProvision' => $plan->auto_provision_on_payment,
             ])->all();
         }
