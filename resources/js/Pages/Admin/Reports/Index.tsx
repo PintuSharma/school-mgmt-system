@@ -196,27 +196,12 @@ export default function AdminReportsIndex({
                         </div>
                         <div className="mt-4 space-y-3">
                             <Link
-                                href="/admin/reports/transactions"
-                                className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 p-4 no-underline transition hover:border-violet-400"
-                            >
-                                <div>
-                                    <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
-                                        Refund Desk & School Ledger
-                                    </div>
-                                    <div className="mt-0.5 text-xs text-[var(--dashboard-muted)]">
-                                        Review school-wise payments and process
-                                        refunds
-                                    </div>
-                                </div>
-                                <ArrowUpRight className="size-4 shrink-0 text-violet-600 dark:text-violet-400" />
-                            </Link>
-                            <Link
                                 href="/admin/payments/transactions"
                                 className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 p-4 no-underline transition hover:border-violet-400"
                             >
                                 <div>
                                     <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
-                                        Yajra Payment Transactions
+                                        Payment Transactions
                                     </div>
                                     <div className="mt-0.5 text-xs text-[var(--dashboard-muted)]">
                                         Search and filter all central checkout
