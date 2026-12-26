@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Central\Feature;
 use App\Models\Central\Plan;
 use App\Models\Central\SchoolWebsiteRequest;
+use App\Models\Central\Tenant;
 use App\Services\Domains\GoDaddyDomainService;
 use App\Services\TenantProvisioner;
 use App\Support\DomainRequestType;
@@ -86,7 +87,7 @@ class SchoolWebsiteRequestController extends Controller
             ],
             'defaults' => [
                 'name' => $schoolWebsiteRequest->school_name,
-                'slug' => Str::slug($schoolWebsiteRequest->school_name),
+                'slug' => $this->buildUniqueSlug($schoolWebsiteRequest->school_name),
                 'domain' => $schoolWebsiteRequest->desired_domain,
                 'plan_id' => $schoolWebsiteRequest->plan_id,
                 'theme_key' => $schoolWebsiteRequest->theme_key ?: 'ocean',
@@ -255,5 +256,20 @@ class SchoolWebsiteRequestController extends Controller
         }
 
         return false;
+    }
+
+    protected function buildUniqueSlug(string $schoolName): string
+    {
+        $base = Str::slug($schoolName);
+        $base = $base !== '' ? $base : 'school';
+        $candidate = $base;
+        $counter = 1;
+
+        while (Tenant::query()->where('id', $candidate)->exists()) {
+            $counter++;
+            $candidate = $base.'-'.$counter;
+        }
+
+        return $candidate;
     }
 }

@@ -231,7 +231,8 @@ class TenantProvisioner
                 return;
             }
 
-            $entry = "127.0.0.1 {$cleanDomain}\n";
+            $ip = $this->resolveLocalHostsIp($content);
+            $entry = "{$ip} {$cleanDomain}\n";
 
             if (is_writable($hostsPath)) {
                 @file_put_contents($hostsPath, $entry, FILE_APPEND | LOCK_EX);
@@ -239,13 +240,19 @@ class TenantProvisioner
                 return;
             }
 
-            if ((bool) config('tenant_vhost.use_privileged_commands', false)) {
-                $prefix = trim((string) config('tenant_vhost.privileged_command_prefix', 'sudo -n'));
-                $command = ($prefix !== '' ? "{$prefix} " : '').'tee -a /etc/hosts >/dev/null';
-                $process = Process::fromShellCommandline($command);
-                $process->setInput($entry);
-                $process->setTimeout(10);
-                $process->run();
+            $prefix = trim((string) config('tenant_vhost.privileged_command_prefix', 'sudo -n'));
+            $command = ($prefix !== '' ? "{$prefix} " : '').'tee -a /etc/hosts >/dev/null';
+            $process = Process::fromShellCommandline($command);
+            $process->setInput($entry);
+            $process->setTimeout(10);
+            $process->run();
+
+            if (! $process->isSuccessful()) {
+                Log::warning('Unable to append domain to /etc/hosts.', [
+                    'domain' => $cleanDomain,
+                    'ip' => $ip,
+                    'error' => trim($process->getErrorOutput()),
+                ]);
             }
         } catch (Throwable $exception) {
             Log::warning('Unable to append domain to /etc/hosts.', [
@@ -253,5 +260,38 @@ class TenantProvisioner
                 'error' => $exception->getMessage(),
             ]);
         }
+    }
+
+    protected function resolveLocalHostsIp(string $hostsContent): string
+    {
+        $configuredIp = trim((string) config('tenant_vhost.hosts_ip', ''));
+        if ($configuredIp !== '' && filter_var($configuredIp, FILTER_VALIDATE_IP)) {
+            return $configuredIp;
+        }
+
+        $centralDomains = array_values(array_filter(
+            array_map(
+                static fn ($d): string => strtolower(trim((string) $d)),
+                (array) config('tenancy.central_domains', [])
+            ),
+            static fn (string $d): bool => $d !== '' && $d !== 'localhost' && ! filter_var($d, FILTER_VALIDATE_IP)
+        ));
+
+        if ($hostsContent !== '' && $centralDomains !== []) {
+            foreach ($centralDomains as $centralDomain) {
+                if (preg_match('/^\s*([0-9]+\.[0-9]+\.[0-9]+\.[0-9]+)\s+.*\b'.preg_quote($centralDomain, '/').'\b/mi', $hostsContent, $matches)) {
+                    return $matches[1];
+                }
+            }
+        }
+
+        foreach ($centralDomains as $centralDomain) {
+            $resolved = @gethostbyname($centralDomain);
+            if (is_string($resolved) && str_starts_with($resolved, '127.') && filter_var($resolved, FILTER_VALIDATE_IP)) {
+                return $resolved;
+            }
+        }
+
+        return '127.0.0.1';
     }
 }
