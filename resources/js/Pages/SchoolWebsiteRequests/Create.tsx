@@ -890,7 +890,7 @@ export default function SchoolWebsiteRequestCreate({
                                                     className={cn(
                                                         '!rounded-2xl border px-4 py-3 text-left transition',
                                                         selected
-                                                            ? 'border-[#6e00b3] bg-[#faf7ff] ring-2 ring-[#6e00b3]/20'
+                                                            ? 'border-2 border-black bg-[#faf9fc] ring-2 ring-black/15'
                                                             : 'border-[#e6e2ee] bg-[#faf9fc] hover:border-[#c8bedd]',
                                                     )}
                                                     onClick={() =>
@@ -920,7 +920,7 @@ export default function SchoolWebsiteRequestCreate({
                                     />
 
                                     <div className="mt-3 grid gap-4 lg:grid-cols-2">
-                                        <div className="space-y-3">
+                                        <div>
                                             <Field
                                                 label={
                                                     form.data
@@ -948,19 +948,6 @@ export default function SchoolWebsiteRequestCreate({
                                                 }
                                                 required
                                             />
-
-                                            <TextAreaField
-                                                label="Additional notes (optional)"
-                                                value={form.data.message}
-                                                onChange={(value) =>
-                                                    form.setData(
-                                                        'message',
-                                                        value,
-                                                    )
-                                                }
-                                                placeholder="Branding notes or launch urgency..."
-                                                error={form.errors.message}
-                                            />
                                         </div>
 
                                         <div>
@@ -986,6 +973,18 @@ export default function SchoolWebsiteRequestCreate({
                                                 </div>
                                             ) : null}
                                         </div>
+                                    </div>
+
+                                    <div className="mt-3">
+                                        <TextAreaField
+                                            label="Additional notes (optional)"
+                                            value={form.data.message}
+                                            onChange={(value) =>
+                                                form.setData('message', value)
+                                            }
+                                            placeholder="Branding notes or launch urgency..."
+                                            error={form.errors.message}
+                                        />
                                     </div>
 
                                     <div className="mt-auto flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[#ece9f4] pt-3.5">
