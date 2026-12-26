@@ -11,6 +11,7 @@ import {
     Trash2,
 } from 'lucide-react';
 import React from 'react';
+import RichTextEditor from '@/Components/OfficialLetters/RichTextEditor';
 import AdminLayout from '@/Layouts/AdminLayout';
 
 type Paper = {
@@ -73,9 +74,12 @@ export default function PreviousYearPaperForm({ paper, routes, mode }: Props) {
     };
 
     const wordCount = React.useMemo(() => {
-        const trimmed = form.data.paper_text.trim();
+        const plain = form.data.paper_text
+            .replace(/<[^>]*>/g, ' ')
+            .replace(/&nbsp;/g, ' ')
+            .trim();
 
-        return trimmed ? trimmed.split(/\s+/).length : 0;
+        return plain ? plain.split(/\s+/).length : 0;
     }, [form.data.paper_text]);
 
     return (
@@ -322,23 +326,21 @@ export default function PreviousYearPaperForm({ paper, routes, mode }: Props) {
                                 />
                             </Field>
 
-                            <Field
+                            <RichTextEditor
                                 label="Paper content / questions"
+                                value={form.data.paper_text}
+                                onChange={(value) =>
+                                    form.setData('paper_text', value)
+                                }
                                 error={form.errors.paper_text}
-                            >
-                                <textarea
-                                    className={`${inputClass} font-mono text-xs leading-6`}
-                                    rows={16}
-                                    value={form.data.paper_text}
-                                    onChange={(event) =>
-                                        form.setData(
-                                            'paper_text',
-                                            event.target.value,
-                                        )
-                                    }
-                                    placeholder="Paste the full previous year question paper text here. AI answers will be generated from this content."
-                                />
-                            </Field>
+                                height={420}
+                                language={
+                                    form.data.language === 'hindi'
+                                        ? 'hindi'
+                                        : 'english'
+                                }
+                                placeholder="Paste or compose the full previous year question paper here. AI answers will be generated from this content."
+                            />
                         </div>
                     </section>
                 </div>

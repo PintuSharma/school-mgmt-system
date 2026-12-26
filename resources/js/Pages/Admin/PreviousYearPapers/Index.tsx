@@ -6,7 +6,6 @@ import {
     FileText,
     Pencil,
     ScrollText,
-    Sparkles,
 } from 'lucide-react';
 import React from 'react';
 import {
@@ -143,33 +142,6 @@ export default function PreviousYearPapersIndex({ stats, routes }: Props) {
 
     return (
         <div className="space-y-6 lg:space-y-7">
-            <section className="relative overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(135deg,#24104f_0%,#4f46e5_48%,#7c3aed_100%)] px-6 py-7 text-white shadow-[0_28px_70px_rgba(76,29,149,0.28)]">
-                <div className="pointer-events-none absolute -top-20 -right-16 h-64 w-64 rounded-full bg-fuchsia-400/20 blur-3xl" />
-                <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-                    <div>
-                        <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-bold tracking-[0.22em] text-white/80 uppercase">
-                            <Sparkles className="size-3.5" />
-                            Central Paper Bank
-                        </div>
-                        <h1 className="mt-4 text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">
-                            Previous year paper library
-                        </h1>
-                        <p className="mt-2.5 max-w-2xl text-sm leading-6 text-white/80">
-                            Upload board-wise question papers and publish them
-                            to tenant websites with optional AI-powered student
-                            answer generation.
-                        </p>
-                    </div>
-                    <Link
-                        href={routes.create}
-                        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-slate-900 no-underline shadow-lg transition hover:bg-slate-50"
-                    >
-                        <FilePlus2 className="size-4 text-violet-600" />
-                        Upload new paper
-                    </Link>
-                </div>
-            </section>
-
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <MetricCard
                     label="Total Papers"
@@ -205,11 +177,20 @@ export default function PreviousYearPapersIndex({ stats, routes }: Props) {
                 title="Uploaded Papers"
                 subtitle="Search, sort, and filter all previous year question papers."
                 action={
-                    <FilterTabs
-                        items={['All', 'Published', 'Draft']}
-                        active={statusFilter}
-                        onChange={setStatusFilter}
-                    />
+                    <div className="flex flex-wrap items-center gap-3">
+                        <FilterTabs
+                            items={['All', 'Published', 'Draft']}
+                            active={statusFilter}
+                            onChange={setStatusFilter}
+                        />
+                        <Link
+                            href={routes.create}
+                            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--dashboard-button)] px-4 py-2 text-xs font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-sm transition hover:opacity-95"
+                        >
+                            <FilePlus2 className="size-3.5" />
+                            Upload new paper
+                        </Link>
+                    </div>
                 }
             >
                 <DataTable
