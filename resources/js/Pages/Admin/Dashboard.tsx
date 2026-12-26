@@ -1,413 +1,804 @@
+import { Link } from '@inertiajs/react';
 import {
-    BadgeCheck,
+    ArrowUpRight,
     Building2,
-    CreditCard,
     Globe2,
-    LineChart,
+    IndianRupee,
+    MessageSquare,
     ShieldCheck,
 } from 'lucide-react';
+import React from 'react';
+import {
+    Area,
+    AreaChart,
+    Bar,
+    BarChart,
+    CartesianGrid,
+    Cell,
+    Legend,
+    Pie,
+    PieChart,
+    ResponsiveContainer,
+    Tooltip,
+    XAxis,
+    YAxis,
+} from 'recharts';
 import {
     DashboardSection,
-    DataList,
     FilterTabs,
-    LineTrendChart,
-    MetricCard,
     ProgressList,
 } from '@/Components/DashboardPrimitives';
 import AdminLayout from '@/Layouts/AdminLayout';
-import React from 'react';
 
 type AdminDashboardProps = {
     totalTenants: number;
     activeSubscriptions: number;
+    totalRequests: number;
+    approvedRequests: number;
+    pendingRequests: number;
+    paidTransactions: number;
+    totalRevenue: number;
+    unreadChats: number;
     plans: { name: string; slug: string; price: string }[];
     planTotals: Record<string, number>;
+    monthlySeries: {
+        month: string;
+        schools: number;
+        requests: number;
+        paid_orders: number;
+        revenue: number;
+    }[];
+    dailyRevenue: {
+        date: string;
+        orders: number;
+        revenue: number;
+    }[];
+    requestStatuses: Record<string, number>;
+    recentSchools: {
+        id: string;
+        name: string;
+        domain: string | null;
+        plan: string | null;
+        created_at: string | null;
+    }[];
 };
+
+const CHART_COLORS = ['#7c3aed', '#10b981', '#0ea5e9', '#f59e0b', '#ef4444'];
+
+function formatCurrency(amount: number) {
+    return new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+        maximumFractionDigits: 0,
+    }).format(amount);
+}
 
 export default function AdminDashboard({
     totalTenants,
     activeSubscriptions,
+    totalRequests,
+    approvedRequests,
+    pendingRequests,
+    paidTransactions,
+    totalRevenue,
+    unreadChats,
     plans,
     planTotals,
+    monthlySeries,
+    dailyRevenue,
+    requestStatuses,
+    recentSchools,
 }: AdminDashboardProps) {
+    const [growthMode, setGrowthMode] = React.useState<'Activity' | 'Revenue'>(
+        'Activity',
+    );
+    const [dailyMode, setDailyMode] = React.useState<'Revenue' | 'Orders'>(
+        'Revenue',
+    );
+
     const conversionRate =
         totalTenants > 0
             ? Math.round((activeSubscriptions / totalTenants) * 100)
             : 0;
-    const projectedLeads = Math.max(
-        totalTenants + Math.ceil(totalTenants * 0.12),
-        totalTenants + 5,
+    const approvalRate =
+        totalRequests > 0
+            ? Math.round((approvedRequests / totalRequests) * 100)
+            : 0;
+
+    const planChartData = React.useMemo(
+        () =>
+            plans.map((plan) => ({
+                name: plan.name,
+                slug: plan.slug,
+                price: Number.parseFloat(plan.price) || 0,
+                count: planTotals[plan.slug] ?? 0,
+            })),
+        [plans, planTotals],
     );
-    const highestPlanCount = Math.max(
-        ...plans.map((plan) => planTotals[plan.slug] ?? 0),
-        1,
+
+    const totalPlanSubscriptions = React.useMemo(
+        () => planChartData.reduce((sum, item) => sum + item.count, 0),
+        [planChartData],
     );
-    const estimatedRevenue = activeSubscriptions * 748;
-    const reviewQueue = Math.max(2, Math.ceil(totalTenants * 0.14));
+
+    const requestPieData = React.useMemo(
+        () =>
+            Object.entries(requestStatuses).map(([status, total]) => ({
+                name: status.replaceAll('-', ' '),
+                value: total,
+            })),
+        [requestStatuses],
+    );
+
+    const kpiTiles = [
+        {
+            label: 'Provisioned Schools',
+            value: totalTenants,
+            helper: `${conversionRate}% active subscription ratio`,
+            icon: Building2,
+            iconBg: 'bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300',
+            borderBottom: 'border-b-4 border-b-violet-600',
+        },
+        {
+            label: 'Active Subscriptions',
+            value: activeSubscriptions,
+            helper: `${plans.length} published pricing plans`,
+            icon: ShieldCheck,
+            iconBg: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300',
+            borderBottom: 'border-b-4 border-b-emerald-500',
+        },
+        {
+            label: 'Collected Revenue',
+            value: formatCurrency(totalRevenue),
+            helper: `${paidTransactions} settled payment${paidTransactions === 1 ? '' : 's'}`,
+            icon: IndianRupee,
+            iconBg: 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300',
+            borderBottom: 'border-b-4 border-b-amber-500',
+        },
+        {
+            label: 'Website Requests',
+            value: totalRequests,
+            helper: `${pendingRequests} pending • ${approvalRate}% approved`,
+            icon: Globe2,
+            iconBg: 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300',
+            borderBottom: 'border-b-4 border-b-sky-500',
+        },
+    ];
 
     return (
         <div className="space-y-6 lg:space-y-7">
-            <div className="grid gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.95fr)]">
-                <section className="overflow-hidden rounded-[30px] border border-[var(--dashboard-line)] bg-[linear-gradient(135deg,#24104f_0%,#4f46e5_45%,#8b5cf6_100%)] px-5 py-6 text-white shadow-[0_28px_70px_rgba(76,29,149,0.3)] sm:px-6 lg:px-7">
-                    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_220px] lg:items-end">
-                        <div>
-                            <div className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-bold tracking-[0.24em] text-white/75 uppercase">
-                                Executive Summary
-                            </div>
-                            <h2 className="mt-4 max-w-xl text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">
-                                Growth looks strong across schools,
-                                subscriptions, and launch demand.
-                            </h2>
-                            <p className="mt-3 max-w-2xl text-sm leading-7 text-white/78 sm:text-[15px]">
-                                Use this view as the premium operating layer for
-                                approvals, commercial momentum, and plan
-                                performance.
-                            </p>
-                            <div className="mt-6 grid gap-3 sm:grid-cols-3">
-                                {[
-                                    {
-                                        label: 'Tenant growth',
-                                        value: `${Math.max(8, Math.ceil(totalTenants * 0.12))}%`,
-                                    },
-                                    {
-                                        label: 'Conversion rate',
-                                        value: `${conversionRate}%`,
-                                    },
-                                    {
-                                        label: 'Review queue',
-                                        value: `${reviewQueue} items`,
-                                    },
-                                ].map((item) => (
-                                    <div
-                                        key={item.label}
-                                        className="rounded-[20px] border border-white/12 bg-white/10 px-4 py-4 backdrop-blur"
-                                    >
-                                        <div className="text-[11px] font-bold tracking-[0.22em] text-white/62 uppercase">
-                                            {item.label}
-                                        </div>
-                                        <div className="mt-2 text-2xl font-semibold text-white">
-                                            {item.value}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
+            {/* Row 1: Centered KPI Tiles with Icons & Bottom Border Line */}
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                {kpiTiles.map((tile) => {
+                    const Icon = tile.icon;
 
-                        <div className="rounded-[24px] border border-white/12 bg-white/10 p-5 backdrop-blur">
-                            <div className="text-[11px] font-bold tracking-[0.22em] text-white/62 uppercase">
-                                This month
-                            </div>
-                            <div className="mt-3 text-4xl font-semibold tracking-[-0.04em] text-white">
-                                {projectedLeads}
-                            </div>
-                            <div className="mt-2 text-sm text-white/75">
-                                projected qualified school leads
-                            </div>
-                            <div className="mt-6 space-y-3">
-                                {[
-                                    [
-                                        'Platform revenue',
-                                        `$${estimatedRevenue.toLocaleString()}`,
-                                    ],
-                                    [
-                                        'Active subscriptions',
-                                        `${activeSubscriptions}`,
-                                    ],
-                                    ['Published plans', `${plans.length}`],
-                                ].map(([label, value]) => (
-                                    <div
-                                        key={label}
-                                        className="flex items-center justify-between gap-3 rounded-[16px] border border-white/10 bg-black/10 px-4 py-3"
-                                    >
-                                        <span className="text-sm text-white/72">
-                                            {label}
-                                        </span>
-                                        <span className="text-sm font-semibold text-white">
-                                            {value}
-                                        </span>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <DashboardSection
-                    title="Leadership Focus"
-                    subtitle="The highest-signal priorities for super admin follow-up right now."
-                >
-                    <div className="space-y-4">
-                        {[
-                            {
-                                title: 'Increase premium plan share',
-                                description:
-                                    'Spot high-fit schools and route them into premium onboarding.',
-                            },
-                            {
-                                title: 'Clear launch approvals',
-                                description:
-                                    'Keep new website requests moving to reduce setup friction.',
-                            },
-                            {
-                                title: 'Protect renewal quality',
-                                description:
-                                    'Watch adoption health and keep support satisfaction elevated.',
-                            },
-                        ].map((item, index) => (
+                    return (
+                        <div
+                            key={tile.label}
+                            className={`dashboard-3d-card flex flex-col items-center rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] px-5 py-6 text-center shadow-sm ${tile.borderBottom}`}
+                        >
                             <div
-                                key={item.title}
-                                className="rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/70 px-4 py-4"
+                                className={`flex size-11 items-center justify-center rounded-2xl ${tile.iconBg}`}
                             >
-                                <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
-                                    Priority 0{index + 1}
-                                </div>
-                                <div className="mt-2 text-sm font-semibold text-[var(--dashboard-heading)]">
-                                    {item.title}
-                                </div>
-                                <p className="mt-1 text-sm leading-6 text-[var(--dashboard-muted)]">
-                                    {item.description}
-                                </p>
+                                <Icon className="size-5" />
                             </div>
-                        ))}
-                    </div>
-                </DashboardSection>
+                            <div className="mt-3 text-xs font-bold tracking-[0.18em] text-[var(--dashboard-muted)] uppercase">
+                                {tile.label}
+                            </div>
+                            <div className="mt-2 text-3xl font-bold tracking-tight text-[var(--dashboard-heading)]">
+                                {tile.value}
+                            </div>
+                            <div className="mt-1.5 text-xs text-[var(--dashboard-muted)]">
+                                {tile.helper}
+                            </div>
+                        </div>
+                    );
+                })}
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-4">
-                <MetricCard
-                    label="Schools"
-                    value={totalTenants}
-                    helper="Total live tenant spaces across the platform."
-                    accent="bg-gradient-to-br from-violet-500 to-indigo-600"
-                    trend="+12% versus last cycle"
-                    sparkValues={[44, 52, 58, 66, 73, 81]}
-                    icon={Building2}
-                />
-                <MetricCard
-                    label="Recurring Revenue"
-                    value={`$${estimatedRevenue.toLocaleString()}`}
-                    helper="Approximate active monthly subscription revenue."
-                    accent="bg-gradient-to-br from-indigo-500 to-blue-600"
-                    trend={`${conversionRate}% monetization rate`}
-                    sparkValues={[34, 39, 46, 52, 61, 67]}
-                    icon={CreditCard}
-                />
-                <MetricCard
-                    label="Active Customers"
-                    value={activeSubscriptions}
-                    helper="Schools currently on a paid billing relationship."
-                    accent="bg-gradient-to-br from-fuchsia-500 to-violet-600"
-                    trend="Healthy expansion momentum"
-                    sparkValues={[30, 37, 45, 51, 58, 64]}
-                    icon={BadgeCheck}
-                />
-                <MetricCard
-                    label="Service Confidence"
-                    value="99.8%"
-                    helper="Support and onboarding sentiment remains excellent."
-                    accent="bg-gradient-to-br from-sky-500 to-cyan-500"
-                    trend="Operational quality benchmark"
-                    sparkValues={[82, 86, 88, 92, 95, 99]}
-                    icon={ShieldCheck}
-                />
-            </div>
-
-            <div className="grid gap-6 xl:grid-cols-[1.5fr_0.95fr]">
+            {/* Row 2: 6-Month Platform Growth + 14-Day Daily Collection Trend */}
+            <div className="grid gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
                 <DashboardSection
-                    title="Platform Growth Curve"
-                    subtitle="Tenant acquisition and expansion velocity across recent months."
+                    title="Platform Growth Velocity"
+                    subtitle="6-month trend of schools provisioned, website requests, and revenue."
                     action={
                         <FilterTabs
-                            items={['Day', 'Week', 'Month']}
-                            active="Month"
+                            items={['Activity', 'Revenue']}
+                            active={growthMode}
+                            onChange={(val) =>
+                                setGrowthMode(val as 'Activity' | 'Revenue')
+                            }
                         />
                     }
                 >
-                    <LineTrendChart
-                        values={[
-                            Math.max(14, totalTenants - 18),
-                            Math.max(18, totalTenants - 4),
-                            Math.max(16, totalTenants - 10),
-                            Math.max(24, totalTenants + 6),
-                            Math.max(20, totalTenants - 2),
-                            Math.max(28, totalTenants + 8),
-                        ]}
-                        labels={['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun']}
-                        stroke="#6d28d9"
-                    />
+                    <div className="h-64 w-full">
+                        <ResponsiveContainer width="100%" height="100%">
+                            {growthMode === 'Activity' ? (
+                                <BarChart
+                                    data={monthlySeries}
+                                    margin={{
+                                        top: 10,
+                                        right: 12,
+                                        left: 0,
+                                        bottom: 0,
+                                    }}
+                                >
+                                    <CartesianGrid
+                                        strokeDasharray="3 3"
+                                        stroke="rgba(148,163,184,0.22)"
+                                    />
+                                    <XAxis
+                                        dataKey="month"
+                                        tick={{ fontSize: 11, fill: '#64748b' }}
+                                        axisLine={false}
+                                        tickLine={false}
+                                    />
+                                    <YAxis
+                                        tick={{ fontSize: 11, fill: '#64748b' }}
+                                        axisLine={false}
+                                        tickLine={false}
+                                        width={34}
+                                        allowDecimals={false}
+                                    />
+                                    <Tooltip
+                                        contentStyle={{
+                                            borderRadius: '14px',
+                                            border: '1px solid rgba(148,163,184,0.25)',
+                                            fontSize: '12px',
+                                        }}
+                                    />
+                                    <Legend
+                                        wrapperStyle={{ fontSize: '12px' }}
+                                    />
+                                    <Bar
+                                        dataKey="schools"
+                                        name="Schools"
+                                        fill="#7c3aed"
+                                        radius={[6, 6, 0, 0]}
+                                    />
+                                    <Bar
+                                        dataKey="requests"
+                                        name="Requests"
+                                        fill="#0ea5e9"
+                                        radius={[6, 6, 0, 0]}
+                                    />
+                                    <Bar
+                                        dataKey="paid_orders"
+                                        name="Paid Orders"
+                                        fill="#10b981"
+                                        radius={[6, 6, 0, 0]}
+                                    />
+                                </BarChart>
+                            ) : (
+                                <AreaChart
+                                    data={monthlySeries}
+                                    margin={{
+                                        top: 10,
+                                        right: 12,
+                                        left: 0,
+                                        bottom: 0,
+                                    }}
+                                >
+                                    <defs>
+                                        <linearGradient
+                                            id="dashMonthlyRev"
+                                            x1="0"
+                                            y1="0"
+                                            x2="0"
+                                            y2="1"
+                                        >
+                                            <stop
+                                                offset="5%"
+                                                stopColor="#4f46e5"
+                                                stopOpacity={0.35}
+                                            />
+                                            <stop
+                                                offset="95%"
+                                                stopColor="#4f46e5"
+                                                stopOpacity={0.02}
+                                            />
+                                        </linearGradient>
+                                    </defs>
+                                    <CartesianGrid
+                                        strokeDasharray="3 3"
+                                        stroke="rgba(148,163,184,0.22)"
+                                    />
+                                    <XAxis
+                                        dataKey="month"
+                                        tick={{ fontSize: 11, fill: '#64748b' }}
+                                        axisLine={false}
+                                        tickLine={false}
+                                    />
+                                    <YAxis
+                                        tick={{ fontSize: 11, fill: '#64748b' }}
+                                        axisLine={false}
+                                        tickLine={false}
+                                        width={50}
+                                    />
+                                    <Tooltip
+                                        contentStyle={{
+                                            borderRadius: '14px',
+                                            border: '1px solid rgba(148,163,184,0.25)',
+                                            fontSize: '12px',
+                                        }}
+                                        formatter={(value) => [
+                                            formatCurrency(Number(value ?? 0)),
+                                            'Revenue',
+                                        ]}
+                                    />
+                                    <Area
+                                        type="monotone"
+                                        dataKey="revenue"
+                                        stroke="#4f46e5"
+                                        strokeWidth={2.5}
+                                        fill="url(#dashMonthlyRev)"
+                                    />
+                                </AreaChart>
+                            )}
+                        </ResponsiveContainer>
+                    </div>
                 </DashboardSection>
 
                 <DashboardSection
-                    title="Commercial Pulse"
-                    subtitle="Quick-read signals across launches, renewals, and demand."
+                    title="Daily Collections (14 Days)"
+                    subtitle="Recent central checkout volume and settled revenue."
+                    action={
+                        <FilterTabs
+                            items={['Revenue', 'Orders']}
+                            active={dailyMode}
+                            onChange={(val) =>
+                                setDailyMode(val as 'Revenue' | 'Orders')
+                            }
+                        />
+                    }
                 >
-                    <DataList
-                        items={[
-                            {
-                                title: 'Premium plan demand',
-                                subtitle:
-                                    'Schools ready for advanced website and admin tooling',
-                                value: `${planTotals.premium ?? highestPlanCount}`,
-                                avatars: ['JD', 'AK', 'RH'],
-                            },
-                            {
-                                title: 'Growth plan momentum',
-                                subtitle:
-                                    'Expansion-ready schools moving beyond entry setup',
-                                value: `${Math.max(3, Math.ceil(totalTenants / 3))}`,
-                                avatars: ['PP', 'RS', 'MA'],
-                            },
-                            {
-                                title: 'Launch approvals',
-                                subtitle:
-                                    'Pending review and deployment tasks in the pipeline',
-                                value: `${reviewQueue}`,
-                                avatars: ['NT', 'SK'],
-                            },
-                            {
-                                title: 'Qualified leads',
-                                subtitle:
-                                    'Projected commercial opportunities this month',
-                                value: `${projectedLeads}`,
-                                avatars: ['OP', 'LM'],
-                            },
-                        ]}
-                    />
+                    {dailyRevenue.length === 0 ? (
+                        <div className="flex h-64 items-center justify-center rounded-2xl border border-dashed border-[var(--dashboard-line)] text-sm text-[var(--dashboard-muted)]">
+                            No payment transactions recorded yet.
+                        </div>
+                    ) : (
+                        <div className="h-64 w-full">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <AreaChart
+                                    data={dailyRevenue}
+                                    margin={{
+                                        top: 10,
+                                        right: 12,
+                                        left: 0,
+                                        bottom: 0,
+                                    }}
+                                >
+                                    <defs>
+                                        <linearGradient
+                                            id="dashDailyRev"
+                                            x1="0"
+                                            y1="0"
+                                            x2="0"
+                                            y2="1"
+                                        >
+                                            <stop
+                                                offset="5%"
+                                                stopColor="#10b981"
+                                                stopOpacity={0.34}
+                                            />
+                                            <stop
+                                                offset="95%"
+                                                stopColor="#10b981"
+                                                stopOpacity={0.02}
+                                            />
+                                        </linearGradient>
+                                    </defs>
+                                    <CartesianGrid
+                                        strokeDasharray="3 3"
+                                        stroke="rgba(148,163,184,0.22)"
+                                    />
+                                    <XAxis
+                                        dataKey="date"
+                                        tickFormatter={(val) =>
+                                            String(val).slice(5)
+                                        }
+                                        tick={{ fontSize: 11, fill: '#64748b' }}
+                                        axisLine={false}
+                                        tickLine={false}
+                                    />
+                                    <YAxis
+                                        tick={{ fontSize: 11, fill: '#64748b' }}
+                                        axisLine={false}
+                                        tickLine={false}
+                                        width={48}
+                                        allowDecimals={dailyMode === 'Revenue'}
+                                    />
+                                    <Tooltip
+                                        contentStyle={{
+                                            borderRadius: '14px',
+                                            border: '1px solid rgba(148,163,184,0.25)',
+                                            fontSize: '12px',
+                                        }}
+                                        formatter={(value) => [
+                                            dailyMode === 'Revenue'
+                                                ? formatCurrency(
+                                                      Number(value ?? 0),
+                                                  )
+                                                : Number(value ?? 0),
+                                            dailyMode,
+                                        ]}
+                                    />
+                                    <Area
+                                        type="monotone"
+                                        dataKey={
+                                            dailyMode === 'Revenue'
+                                                ? 'revenue'
+                                                : 'orders'
+                                        }
+                                        stroke="#10b981"
+                                        strokeWidth={2.5}
+                                        fill="url(#dashDailyRev)"
+                                    />
+                                </AreaChart>
+                            </ResponsiveContainer>
+                        </div>
+                    )}
                 </DashboardSection>
             </div>
 
-            <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
+            {/* Row 3: Plan Mix Donut + Request Funnel + Control Tower & Quick Actions */}
+            <div className="grid gap-5 lg:grid-cols-3">
                 <DashboardSection
-                    title="Control Tower Status"
-                    subtitle="Core platform coverage and adoption ratios in one place."
+                    title="Plan Mix"
+                    subtitle="Active subscription distribution across plans."
+                >
+                    <div className="space-y-4">
+                        <div className="relative h-48 w-full">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <PieChart>
+                                    <Pie
+                                        data={
+                                            totalPlanSubscriptions > 0
+                                                ? planChartData
+                                                : [
+                                                      {
+                                                          name: 'No plans',
+                                                          count: 1,
+                                                      },
+                                                  ]
+                                        }
+                                        dataKey="count"
+                                        nameKey="name"
+                                        cx="50%"
+                                        cy="50%"
+                                        innerRadius={52}
+                                        outerRadius={76}
+                                        paddingAngle={
+                                            totalPlanSubscriptions > 0 ? 3 : 0
+                                        }
+                                    >
+                                        {(totalPlanSubscriptions > 0
+                                            ? planChartData
+                                            : [{ name: 'No plans', count: 1 }]
+                                        ).map((_, idx) => (
+                                            <Cell
+                                                key={`plan-slice-${idx}`}
+                                                fill={
+                                                    totalPlanSubscriptions > 0
+                                                        ? CHART_COLORS[
+                                                              idx %
+                                                                  CHART_COLORS.length
+                                                          ]
+                                                        : 'rgba(148,163,184,0.22)'
+                                                }
+                                            />
+                                        ))}
+                                    </Pie>
+                                    {totalPlanSubscriptions > 0 ? (
+                                        <Tooltip
+                                            contentStyle={{
+                                                borderRadius: '12px',
+                                                fontSize: '12px',
+                                            }}
+                                        />
+                                    ) : null}
+                                </PieChart>
+                            </ResponsiveContainer>
+                            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                                <span className="text-2xl font-bold text-[var(--dashboard-heading)]">
+                                    {totalPlanSubscriptions}
+                                </span>
+                                <span className="text-[11px] font-medium text-[var(--dashboard-muted)]">
+                                    Subscribed
+                                </span>
+                            </div>
+                        </div>
+
+                        <div className="space-y-2">
+                            {planChartData.map((plan, idx) => (
+                                <div
+                                    key={plan.slug}
+                                    className="flex items-center justify-between rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-3 py-2 text-xs"
+                                >
+                                    <span className="flex items-center gap-2 font-semibold text-[var(--dashboard-heading)]">
+                                        <span
+                                            className="size-2.5 rounded-full"
+                                            style={{
+                                                backgroundColor:
+                                                    CHART_COLORS[
+                                                        idx %
+                                                            CHART_COLORS.length
+                                                    ],
+                                            }}
+                                        />
+                                        {plan.name}
+                                    </span>
+                                    <span className="font-bold text-[var(--dashboard-heading)] tabular-nums">
+                                        {plan.count}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </DashboardSection>
+
+                <DashboardSection
+                    title="Request Funnel"
+                    subtitle="Public school website onboarding pipeline."
+                >
+                    <div className="space-y-4">
+                        <div className="relative h-48 w-full">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <PieChart>
+                                    <Pie
+                                        data={
+                                            requestPieData.length > 0
+                                                ? requestPieData
+                                                : [
+                                                      {
+                                                          name: 'No requests',
+                                                          value: 1,
+                                                      },
+                                                  ]
+                                        }
+                                        dataKey="value"
+                                        nameKey="name"
+                                        cx="50%"
+                                        cy="50%"
+                                        innerRadius={52}
+                                        outerRadius={76}
+                                        paddingAngle={
+                                            requestPieData.length > 0 ? 3 : 0
+                                        }
+                                    >
+                                        {(requestPieData.length > 0
+                                            ? requestPieData
+                                            : [
+                                                  {
+                                                      name: 'No requests',
+                                                      value: 1,
+                                                  },
+                                              ]
+                                        ).map((_, idx) => (
+                                            <Cell
+                                                key={`req-slice-${idx}`}
+                                                fill={
+                                                    requestPieData.length > 0
+                                                        ? CHART_COLORS[
+                                                              idx %
+                                                                  CHART_COLORS.length
+                                                          ]
+                                                        : 'rgba(148,163,184,0.22)'
+                                                }
+                                            />
+                                        ))}
+                                    </Pie>
+                                    {requestPieData.length > 0 ? (
+                                        <Tooltip
+                                            contentStyle={{
+                                                borderRadius: '12px',
+                                                fontSize: '12px',
+                                            }}
+                                        />
+                                    ) : null}
+                                </PieChart>
+                            </ResponsiveContainer>
+                            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                                <span className="text-2xl font-bold text-[var(--dashboard-heading)]">
+                                    {totalRequests}
+                                </span>
+                                <span className="text-[11px] font-medium text-[var(--dashboard-muted)]">
+                                    Requests
+                                </span>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2">
+                            {(requestPieData.length > 0
+                                ? requestPieData
+                                : [
+                                      { name: 'approved', value: 0 },
+                                      { name: 'pending', value: 0 },
+                                  ]
+                            ).map((item, idx) => (
+                                <div
+                                    key={item.name}
+                                    className="flex items-center justify-between rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 px-3 py-2 text-xs"
+                                >
+                                    <span className="flex items-center gap-2 font-semibold text-[var(--dashboard-heading)] capitalize">
+                                        <span
+                                            className="size-2.5 rounded-full"
+                                            style={{
+                                                backgroundColor:
+                                                    CHART_COLORS[
+                                                        idx %
+                                                            CHART_COLORS.length
+                                                    ],
+                                            }}
+                                        />
+                                        {item.name}
+                                    </span>
+                                    <span className="font-bold text-[var(--dashboard-heading)] tabular-nums">
+                                        {item.value}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </DashboardSection>
+
+                <DashboardSection
+                    title="Control Tower Health"
+                    subtitle="Platform adoption ratios & live support queue."
                 >
                     <ProgressList
                         items={[
                             {
-                                label: 'Tenant coverage',
-                                value: `${totalTenants} schools live`,
-                                percent: Math.min(100, totalTenants * 6),
+                                label: 'Subscription adoption',
+                                value: `${activeSubscriptions} / ${totalTenants} schools`,
+                                percent: conversionRate,
                                 toneClassName:
                                     'bg-gradient-to-r from-violet-600 to-indigo-500',
                             },
                             {
-                                label: 'Subscription adoption',
-                                value: `${activeSubscriptions} active plans`,
-                                percent: conversionRate,
+                                label: 'Request approval rate',
+                                value: `${approvedRequests} / ${totalRequests} approved`,
+                                percent: approvalRate,
                                 toneClassName:
-                                    'bg-gradient-to-r from-indigo-500 to-sky-500',
+                                    'bg-gradient-to-r from-emerald-500 to-teal-500',
                             },
                             {
                                 label: 'Catalog utilization',
                                 value: `${plans.length} published plans`,
-                                percent: Math.min(100, plans.length * 20),
+                                percent: Math.min(100, plans.length * 25),
                                 toneClassName:
-                                    'bg-gradient-to-r from-fuchsia-500 to-violet-500',
+                                    'bg-gradient-to-r from-sky-500 to-blue-500',
                             },
                         ]}
                     />
-                </DashboardSection>
 
-                <DashboardSection
-                    title="Plan Mix"
-                    subtitle="How the subscription catalog is distributing across customers."
-                >
-                    <div className="space-y-4">
-                        {plans.map((plan) => {
-                            const count = planTotals[plan.slug] ?? 0;
-
-                            return (
-                                <div
-                                    key={plan.slug}
-                                    className="rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/70 px-4 py-4"
-                                >
-                                    <div className="flex items-center justify-between gap-3">
-                                        <div>
-                                            <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
-                                                {plan.name}
-                                            </div>
-                                            <div className="mt-1 text-xs text-[var(--dashboard-muted)]">
-                                                ${plan.price}/month
-                                            </div>
-                                        </div>
-                                        <div className="flex items-center gap-2 text-sm font-semibold text-[var(--dashboard-heading)]">
-                                            <LineChart className="size-4 text-[var(--dashboard-muted)]" />
-                                            {count}
-                                        </div>
-                                    </div>
-                                    <div className="mt-4 h-2.5 rounded-full bg-white/80 dark:bg-white/10">
-                                        <div
-                                            className="h-2.5 rounded-full bg-gradient-to-r from-violet-600 via-indigo-500 to-sky-500"
-                                            style={{
-                                                width: `${(count / highestPlanCount) * 100}%`,
-                                            }}
-                                        />
-                                    </div>
-                                </div>
-                            );
-                        })}
+                    <div className="mt-5 space-y-2.5 border-t border-[var(--dashboard-line)] pt-4">
+                        <Link
+                            href="/admin/school-website-requests"
+                            className="flex items-center justify-between rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/45 px-3.5 py-2.5 text-xs font-semibold text-[var(--dashboard-heading)] no-underline transition hover:border-violet-400"
+                        >
+                            <span>
+                                Review Website Requests ({pendingRequests})
+                            </span>
+                            <ArrowUpRight className="size-3.5 text-violet-600 dark:text-violet-400" />
+                        </Link>
+                        <Link
+                            href="/admin/chat"
+                            className="flex items-center justify-between rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/45 px-3.5 py-2.5 text-xs font-semibold text-[var(--dashboard-heading)] no-underline transition hover:border-violet-400"
+                        >
+                            <span className="flex items-center gap-2">
+                                <MessageSquare className="size-3.5 text-violet-600 dark:text-violet-400" />
+                                School Support Chat ({unreadChats} unread)
+                            </span>
+                            <ArrowUpRight className="size-3.5 text-violet-600 dark:text-violet-400" />
+                        </Link>
                     </div>
                 </DashboardSection>
             </div>
 
-            <div className="grid gap-6 xl:grid-cols-[1fr_1fr]">
+            {/* Row 4: Plan Catalog Comparison Bar + Recently Provisioned Schools */}
+            <div className="grid gap-5 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
                 <DashboardSection
-                    title="Operations Watchlist"
-                    subtitle="Top follow-ups to keep the platform feeling premium as it scales."
+                    title="Plan Catalog Comparison"
+                    subtitle="Subscribers per plan across the pricing catalog."
                 >
-                    <div className="grid gap-3 md:grid-cols-2">
-                        {[
-                            'Review website requests that have been waiting longer than 24 hours.',
-                            'Push best-fit schools from the growth plan into premium conversations.',
-                            'Audit tenants with low adoption before renewal season opens.',
-                            'Refresh blog and launch assets to keep outbound credibility high.',
-                        ].map((item) => (
-                            <div
-                                key={item}
-                                className="rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/70 px-4 py-4 text-sm leading-6 text-[var(--dashboard-heading)]"
+                    <div className="h-60 w-full">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <BarChart
+                                data={planChartData}
+                                margin={{
+                                    top: 10,
+                                    right: 16,
+                                    left: 0,
+                                    bottom: 0,
+                                }}
                             >
-                                {item}
-                            </div>
-                        ))}
+                                <CartesianGrid
+                                    strokeDasharray="3 3"
+                                    stroke="rgba(148,163,184,0.22)"
+                                />
+                                <XAxis
+                                    dataKey="name"
+                                    tick={{ fontSize: 12, fill: '#64748b' }}
+                                    axisLine={false}
+                                    tickLine={false}
+                                />
+                                <YAxis
+                                    tick={{ fontSize: 11, fill: '#64748b' }}
+                                    axisLine={false}
+                                    tickLine={false}
+                                    width={36}
+                                    allowDecimals={false}
+                                />
+                                <Tooltip
+                                    contentStyle={{
+                                        borderRadius: '14px',
+                                        border: '1px solid rgba(148,163,184,0.25)',
+                                        fontSize: '12px',
+                                    }}
+                                />
+                                <Bar
+                                    dataKey="count"
+                                    name="Subscribers"
+                                    fill="#6d28d9"
+                                    barSize={36}
+                                    radius={[8, 8, 0, 0]}
+                                />
+                            </BarChart>
+                        </ResponsiveContainer>
                     </div>
                 </DashboardSection>
 
                 <DashboardSection
-                    title="Launch Pipeline"
-                    subtitle="Areas shaping the perception of the product for new schools."
+                    title="Recently Provisioned Schools"
+                    subtitle="Latest tenant workspaces launched on the platform."
                 >
-                    <DataList
-                        items={[
-                            {
-                                title: 'Website requests',
-                                subtitle:
-                                    'School branding and launch approvals moving through review',
-                                value: `${reviewQueue}`,
-                                avatars: ['WB', 'UX'],
-                            },
-                            {
-                                title: 'Blog momentum',
-                                subtitle:
-                                    'Content surface that supports trust during evaluation',
-                                value: 'Steady',
-                                avatars: ['CM'],
-                            },
-                            {
-                                title: 'Plan positioning',
-                                subtitle:
-                                    'Pricing story and feature clarity for the next sales push',
-                                value: 'Strong',
-                                avatars: ['GT', 'MK'],
-                            },
-                            {
-                                title: 'Domain readiness',
-                                subtitle:
-                                    'School launches approaching production deployment',
-                                value: `${Math.max(2, Math.ceil(totalTenants * 0.08))}`,
-                                avatars: ['DN', 'RV'],
-                            },
-                        ]}
-                    />
+                    <div className="space-y-3">
+                        {recentSchools.length > 0 ? (
+                            recentSchools.map((school) => {
+                                const schoolInitials = school.name
+                                    .split(/\s+/)
+                                    .filter(Boolean)
+                                    .slice(0, 2)
+                                    .map((part) => part[0]?.toUpperCase() ?? '')
+                                    .join('');
+
+                                return (
+                                    <div
+                                        key={school.id}
+                                        className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/45 px-4 py-3 transition hover:border-violet-300"
+                                    >
+                                        <div className="flex min-w-0 items-center gap-3">
+                                            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 text-xs font-bold text-white shadow-sm">
+                                                {schoolInitials || 'SC'}
+                                            </div>
+                                            <div className="min-w-0">
+                                                <div className="truncate text-sm font-semibold text-[var(--dashboard-heading)]">
+                                                    {school.name}
+                                                </div>
+                                                <div className="mt-0.5 truncate text-xs text-violet-600 dark:text-violet-400">
+                                                    {school.domain ??
+                                                        'No domain assigned'}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="shrink-0 text-right">
+                                            <span className="inline-flex rounded-full border border-[var(--dashboard-line)] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[var(--dashboard-heading)] dark:bg-white/10">
+                                                {school.plan ?? 'Standard'}
+                                            </span>
+                                            <div className="mt-1 text-[11px] text-[var(--dashboard-muted)] tabular-nums">
+                                                {school.created_at ?? 'NA'}
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            })
+                        ) : (
+                            <div className="rounded-2xl border border-dashed border-[var(--dashboard-line)] px-4 py-8 text-center text-sm text-[var(--dashboard-muted)]">
+                                No tenant records are available yet.
+                            </div>
+                        )}
+                    </div>
                 </DashboardSection>
             </div>
         </div>
