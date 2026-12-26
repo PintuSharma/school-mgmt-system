@@ -25,6 +25,7 @@ type Props = {
     error?: string;
     placeholder?: string;
     minHeightClassName?: string;
+    height?: number;
     language?: 'english' | 'hindi';
     placeholders?: Array<{ label: string; value: string }>;
 };
@@ -51,6 +52,7 @@ export default function RichTextEditor({
     error,
     placeholder,
     minHeightClassName = 'min-h-[180px]',
+    height,
     language = 'english',
     placeholders = [],
 }: Props) {
@@ -85,11 +87,17 @@ export default function RichTextEditor({
         onChangeRef.current = onChange;
     }, [onChange]);
 
-    const editorHeight = minHeightClassName.includes('240')
-        ? 320
-        : minHeightClassName.includes('140')
-          ? 200
-          : 260;
+    const editorHeight =
+        height ??
+        (minHeightClassName.includes('500')
+            ? 520
+            : minHeightClassName.includes('340')
+              ? 480
+              : minHeightClassName.includes('240')
+                ? 320
+                : minHeightClassName.includes('140')
+                  ? 200
+                  : 260);
 
     const updateSuggestionsFromEditor = React.useCallback(
         (editor: TinyMCEEditor | null) => {

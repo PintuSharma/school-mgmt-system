@@ -37,8 +37,8 @@ export type BlogPostFormData = {
 };
 
 type BlogPostFormProps = {
-    title: string;
-    description: string;
+    title?: string;
+    description?: string;
     post: BlogPostFormData;
     categories: BlogOption[];
     tags: BlogOption[];
@@ -48,8 +48,6 @@ type BlogPostFormProps = {
 };
 
 export default function BlogPostForm({
-    title,
-    description,
     post,
     categories,
     tags,
@@ -104,16 +102,11 @@ export default function BlogPostForm({
             onSubmit={handleSubmit}
             className="w-full divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white shadow-sm"
         >
-            {/* Top Header */}
-            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
-                <div>
-                    <h2 className="text-base font-bold tracking-tight text-slate-900">
-                        {title}
-                    </h2>
-                    <p className="mt-0.5 text-xs text-slate-500">
-                        {description}
-                    </p>
-                </div>
+            {/* Top Action Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-3.5">
+                <h3 className="text-xs font-bold tracking-wider text-slate-500 uppercase">
+                    Post Details
+                </h3>
                 <div className="flex items-center gap-2.5">
                     <Link
                         href={indexUrl}
@@ -137,9 +130,6 @@ export default function BlogPostForm({
 
             {/* Post Details */}
             <div className="p-6">
-                <h3 className="mb-4 text-xs font-bold tracking-wider text-slate-500 uppercase">
-                    Post Details
-                </h3>
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <InputField
@@ -289,7 +279,8 @@ export default function BlogPostForm({
                         key="blog-content-en"
                         label="Content (English)"
                         language="english"
-                        minHeightClassName="min-h-[340px]"
+                        minHeightClassName="min-h-[500px]"
+                        height={520}
                         placeholder="Write your English blog article here..."
                         value={form.data.content_en}
                         error={errors.content_en}
@@ -300,7 +291,8 @@ export default function BlogPostForm({
                         key="blog-content-hi"
                         label="Content (Hindi)"
                         language="hindi"
-                        minHeightClassName="min-h-[340px]"
+                        minHeightClassName="min-h-[500px]"
+                        height={520}
                         placeholder="यहाँ हिंदी में ब्लॉग लेख लिखें..."
                         value={form.data.content_hi}
                         error={errors.content_hi}
