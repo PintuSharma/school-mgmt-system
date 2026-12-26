@@ -2,11 +2,8 @@ import { Link } from '@inertiajs/react';
 import {
     ArrowLeft,
     CheckCircle2,
-    ChevronLeft,
-    ChevronRight,
     Clock,
     IndianRupee,
-    Search,
     ShieldCheck,
     XCircle,
 } from 'lucide-react';
@@ -16,6 +13,8 @@ import {
     FilterTabs,
     MetricCard,
 } from '@/Components/DashboardPrimitives';
+import DataTable from '@/Components/DataTable';
+import type { DataTableColumn } from '@/Components/DataTable';
 import AdminLayout from '@/Layouts/AdminLayout';
 
 type Transaction = {
@@ -45,7 +44,15 @@ type Transaction = {
 };
 
 type Props = {
-    transactions: Transaction[];
+    stats: {
+        total_collected: number;
+        primary_currency: string;
+        paid_count: number;
+        pending_count: number;
+        failed_count: number;
+        fulfilled_count: number;
+        attention_count: number;
+    };
 };
 
 function formatCurrency(amount: number, currency = 'INR') {
@@ -82,122 +89,125 @@ function statusBadgeClass(status: string) {
     return 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300';
 }
 
-export default function AdminPaymentTransactions({ transactions }: Props) {
+export default function AdminPaymentTransactions({ stats }: Props) {
     const [statusFilter, setStatusFilter] = React.useState('All');
-    const [search, setSearch] = React.useState('');
-    const [page, setPage] = React.useState(1);
-    const pageSize = 15;
 
-    const metrics = React.useMemo(() => {
-        const paidTx = transactions.filter(
-            (tx) => tx.status.toLowerCase() === 'paid',
-        );
-        const pendingTx = transactions.filter(
-            (tx) =>
-                tx.status.toLowerCase() === 'pending' ||
-                tx.status.toLowerCase() === 'created',
-        );
-        const failedTx = transactions.filter(
-            (tx) => tx.status.toLowerCase() === 'failed',
-        );
-        const fulfilledTx = paidTx.filter(
-            (tx) => tx.fulfillment_status.toLowerCase() === 'fulfilled',
-        );
-        const attentionTx = transactions.filter(
-            (tx) =>
-                tx.status.toLowerCase() === 'failed' ||
-                tx.fulfillment_status.toLowerCase() === 'failed' ||
-                (tx.status.toLowerCase() === 'paid' &&
-                    tx.fulfillment_status.toLowerCase() !== 'fulfilled'),
-        );
-
-        const totalCollected = paidTx.reduce(
-            (sum, tx) => sum + (Number.parseFloat(tx.amount) || 0),
-            0,
-        );
-        const primaryCurrency =
-            paidTx[0]?.currency || transactions[0]?.currency || 'INR';
-
-        return {
-            totalCollected,
-            primaryCurrency,
-            paidCount: paidTx.length,
-            pendingCount: pendingTx.length,
-            failedCount: failedTx.length,
-            fulfilledCount: fulfilledTx.length,
-            attentionCount: attentionTx.length,
-        };
-    }, [transactions]);
-
-    const filteredTransactions = React.useMemo(() => {
-        const query = search.trim().toLowerCase();
-
-        return transactions.filter((tx) => {
-            if (statusFilter === 'Paid' && tx.status.toLowerCase() !== 'paid') {
-                return false;
-            }
-
-            if (
-                statusFilter === 'Pending' &&
-                tx.status.toLowerCase() !== 'pending' &&
-                tx.status.toLowerCase() !== 'created'
-            ) {
-                return false;
-            }
-
-            if (
-                statusFilter === 'Failed' &&
-                tx.status.toLowerCase() !== 'failed'
-            ) {
-                return false;
-            }
-
-            if (
-                statusFilter === 'Needs Attention' &&
-                tx.status.toLowerCase() !== 'failed' &&
-                tx.fulfillment_status.toLowerCase() !== 'failed' &&
-                !(
-                    tx.status.toLowerCase() === 'paid' &&
-                    tx.fulfillment_status.toLowerCase() !== 'fulfilled'
-                )
-            ) {
-                return false;
-            }
-
-            if (!query) {
-                return true;
-            }
-
-            const haystack = [
-                tx.subject_name,
-                tx.gateway_order_id,
-                tx.gateway_payment_id,
-                tx.uuid,
-                tx.purchaser_name,
-                tx.purchaser_email,
-                tx.tenant_name,
-                tx.tenant_domain,
-                tx.school_name,
-                tx.plan_name,
-                tx.product_name,
-                tx.purpose_type,
-            ]
-                .filter(Boolean)
-                .join(' ')
-                .toLowerCase();
-
-            return haystack.includes(query);
-        });
-    }, [transactions, statusFilter, search]);
-
-    const totalPages = Math.max(
-        1,
-        Math.ceil(filteredTransactions.length / pageSize),
-    );
-    const paginatedTransactions = filteredTransactions.slice(
-        (page - 1) * pageSize,
-        page * pageSize,
-    );
+    const columns: DataTableColumn<Transaction>[] = [
+        {
+            label: 'Order & Gateway',
+            key: 'subject_name',
+            render: (transaction) => (
+                <div>
+                    <div className="font-semibold text-[var(--dashboard-heading)]">
+                        {transaction.subject_name}
+                    </div>
+                    <div className="mt-0.5 font-mono text-[11px] text-[var(--dashboard-muted)]">
+                        {transaction.gateway_order_id || transaction.uuid}
+                    </div>
+                    {transaction.gateway_payment_id ? (
+                        <div className="mt-0.5 font-mono text-[11px] text-[var(--dashboard-muted)]">
+                            Pay: {transaction.gateway_payment_id}
+                        </div>
+                    ) : null}
+                </div>
+            ),
+        },
+        {
+            label: 'Buyer',
+            key: 'purchaser_name',
+            render: (transaction) => (
+                <div>
+                    <div className="font-semibold text-[var(--dashboard-heading)]">
+                        {transaction.purchaser_name ||
+                            transaction.tenant_name ||
+                            'Unknown'}
+                    </div>
+                    <div className="mt-0.5 text-xs text-[var(--dashboard-muted)]">
+                        {transaction.purchaser_email ||
+                            transaction.tenant_domain ||
+                            'No email'}
+                    </div>
+                </div>
+            ),
+        },
+        {
+            label: 'Plan / Product',
+            key: 'purpose_type',
+            render: (transaction) => (
+                <div>
+                    <div className="font-semibold text-[var(--dashboard-heading)]">
+                        {transaction.product_name ||
+                            transaction.plan_name ||
+                            transaction.purpose_type}
+                    </div>
+                    <div className="mt-0.5 text-xs text-[var(--dashboard-muted)]">
+                        {transaction.school_name ||
+                            transaction.tenant_name ||
+                            transaction.purpose_reference ||
+                            'Common checkout'}
+                    </div>
+                </div>
+            ),
+        },
+        {
+            label: 'Amount',
+            key: 'amount',
+            render: (transaction) => (
+                <span className="font-bold whitespace-nowrap text-[var(--dashboard-heading)]">
+                    {transaction.currency} {transaction.amount}
+                </span>
+            ),
+        },
+        {
+            label: 'Status',
+            key: 'status',
+            filterType: 'select',
+            filterOptions: ['paid', 'pending', 'created', 'failed'],
+            render: (transaction) => (
+                <div>
+                    <span
+                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${statusBadgeClass(transaction.status)}`}
+                    >
+                        {transaction.status.toLowerCase() === 'paid' ? (
+                            <CheckCircle2 className="size-3" />
+                        ) : transaction.status.toLowerCase() === 'failed' ? (
+                            <XCircle className="size-3" />
+                        ) : (
+                            <Clock className="size-3" />
+                        )}
+                        {transaction.status}
+                    </span>
+                    <div className="mt-1.5 text-[11px] text-[var(--dashboard-muted)]">
+                        Fulfillment:{' '}
+                        <span className="font-semibold text-[var(--dashboard-heading)] capitalize">
+                            {transaction.fulfillment_status}
+                        </span>
+                    </div>
+                    {transaction.fulfillment_error ? (
+                        <div className="mt-1 max-w-xs rounded-lg border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
+                            {transaction.fulfillment_error}
+                        </div>
+                    ) : null}
+                </div>
+            ),
+        },
+        {
+            label: 'Timeline',
+            key: 'created_at',
+            searchable: false,
+            render: (transaction) => (
+                <div className="text-xs whitespace-nowrap text-[var(--dashboard-muted)]">
+                    <div>Created: {transaction.created_at || 'NA'}</div>
+                    <div className="mt-0.5">
+                        Paid: {transaction.paid_at || 'Pending'}
+                    </div>
+                    <div className="mt-0.5">
+                        Fulfilled: {transaction.fulfilled_at || 'Pending'}
+                    </div>
+                </div>
+            ),
+        },
+    ];
 
     return (
         <div className="space-y-6 lg:space-y-7">
@@ -215,231 +225,64 @@ export default function AdminPaymentTransactions({ transactions }: Props) {
                 <MetricCard
                     label="Collected Revenue"
                     value={formatCurrency(
-                        metrics.totalCollected,
-                        metrics.primaryCurrency,
+                        stats.total_collected,
+                        stats.primary_currency,
                     )}
-                    helper={`${metrics.paidCount} settled transaction${metrics.paidCount === 1 ? '' : 's'}`}
+                    helper={`${stats.paid_count} settled transaction${stats.paid_count === 1 ? '' : 's'}`}
                     accent="from-violet-600 to-indigo-600"
                     icon={IndianRupee}
                 />
                 <MetricCard
                     label="Fulfilled Orders"
-                    value={metrics.fulfilledCount}
+                    value={stats.fulfilled_count}
                     helper="Provisioned & completed"
                     accent="from-emerald-500 to-teal-600"
                     icon={ShieldCheck}
                 />
                 <MetricCard
                     label="Pending Orders"
-                    value={metrics.pendingCount}
+                    value={stats.pending_count}
                     helper="Awaiting gateway confirmation"
                     accent="from-amber-500 to-orange-600"
                     icon={Clock}
                 />
                 <MetricCard
                     label="Needs Attention"
-                    value={metrics.attentionCount}
-                    helper={`${metrics.failedCount} failed checkout${metrics.failedCount === 1 ? '' : 's'}`}
+                    value={stats.attention_count}
+                    helper={`${stats.failed_count} failed checkout${stats.failed_count === 1 ? '' : 's'}`}
                     accent="from-rose-500 to-pink-600"
                     icon={XCircle}
                 />
             </div>
 
             <DashboardSection
-                title="Recent Transactions"
-                subtitle={`${filteredTransactions.length} matching record${filteredTransactions.length === 1 ? '' : 's'} out of ${transactions.length} loaded.`}
+                title="Payment Transactions"
+                subtitle="Server-side searchable, sortable, and filterable ledger of all central payment transactions."
                 action={
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                        <div className="relative">
-                            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[var(--dashboard-muted)]" />
-                            <input
-                                type="search"
-                                value={search}
-                                onChange={(e) => {
-                                    setSearch(e.target.value);
-                                    setPage(1);
-                                }}
-                                placeholder="Search order, school, buyer..."
-                                className="w-full rounded-xl border border-[var(--dashboard-line)] bg-white/80 py-2 pr-3 pl-9 text-xs text-[var(--dashboard-heading)] transition outline-none focus:border-violet-500 sm:w-56 dark:bg-white/5"
-                            />
-                        </div>
-                        <FilterTabs
-                            items={[
-                                'All',
-                                'Paid',
-                                'Pending',
-                                'Failed',
-                                'Needs Attention',
-                            ]}
-                            active={statusFilter}
-                            onChange={(value) => {
-                                setStatusFilter(value);
-                                setPage(1);
-                            }}
-                        />
-                    </div>
+                    <FilterTabs
+                        items={[
+                            'All',
+                            'Paid',
+                            'Pending',
+                            'Failed',
+                            'Needs Attention',
+                        ]}
+                        active={statusFilter}
+                        onChange={setStatusFilter}
+                    />
                 }
             >
-                <div className="overflow-x-auto rounded-2xl border border-[var(--dashboard-line)]">
-                    <table className="min-w-full divide-y divide-[var(--dashboard-line)] text-sm">
-                        <thead className="bg-[var(--dashboard-chip)]/75">
-                            <tr className="text-left text-xs font-bold tracking-wider text-[var(--dashboard-muted)] uppercase">
-                                <th className="px-4 py-3.5">Order & Gateway</th>
-                                <th className="px-4 py-3.5">Buyer</th>
-                                <th className="px-4 py-3.5">Plan / Product</th>
-                                <th className="px-4 py-3.5">Amount</th>
-                                <th className="px-4 py-3.5">Status</th>
-                                <th className="px-4 py-3.5">Timeline</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-[var(--dashboard-line)] bg-white/80 dark:bg-transparent">
-                            {paginatedTransactions.length === 0 ? (
-                                <tr>
-                                    <td
-                                        colSpan={6}
-                                        className="px-4 py-12 text-center text-sm text-[var(--dashboard-muted)]"
-                                    >
-                                        No transactions match the current
-                                        filter.
-                                    </td>
-                                </tr>
-                            ) : (
-                                paginatedTransactions.map((transaction) => (
-                                    <tr
-                                        key={transaction.id}
-                                        className="transition hover:bg-[var(--dashboard-chip)]/35"
-                                    >
-                                        <td className="px-4 py-3.5 align-top">
-                                            <div className="font-semibold text-[var(--dashboard-heading)]">
-                                                {transaction.subject_name}
-                                            </div>
-                                            <div className="mt-0.5 font-mono text-[11px] text-[var(--dashboard-muted)]">
-                                                {transaction.gateway_order_id ||
-                                                    transaction.uuid}
-                                            </div>
-                                            {transaction.gateway_payment_id ? (
-                                                <div className="mt-0.5 font-mono text-[11px] text-[var(--dashboard-muted)]">
-                                                    Pay:{' '}
-                                                    {
-                                                        transaction.gateway_payment_id
-                                                    }
-                                                </div>
-                                            ) : null}
-                                        </td>
-                                        <td className="px-4 py-3.5 align-top">
-                                            <div className="font-semibold text-[var(--dashboard-heading)]">
-                                                {transaction.purchaser_name ||
-                                                    transaction.tenant_name ||
-                                                    'Unknown'}
-                                            </div>
-                                            <div className="mt-0.5 text-xs text-[var(--dashboard-muted)]">
-                                                {transaction.purchaser_email ||
-                                                    transaction.tenant_domain ||
-                                                    'No email'}
-                                            </div>
-                                        </td>
-                                        <td className="px-4 py-3.5 align-top">
-                                            <div className="font-semibold text-[var(--dashboard-heading)]">
-                                                {transaction.product_name ||
-                                                    transaction.plan_name ||
-                                                    transaction.purpose_type}
-                                            </div>
-                                            <div className="mt-0.5 text-xs text-[var(--dashboard-muted)]">
-                                                {transaction.school_name ||
-                                                    transaction.tenant_name ||
-                                                    transaction.purpose_reference ||
-                                                    'Common checkout'}
-                                            </div>
-                                        </td>
-                                        <td className="px-4 py-3.5 align-top font-bold whitespace-nowrap text-[var(--dashboard-heading)]">
-                                            {transaction.currency}{' '}
-                                            {transaction.amount}
-                                        </td>
-                                        <td className="px-4 py-3.5 align-top">
-                                            <span
-                                                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${statusBadgeClass(transaction.status)}`}
-                                            >
-                                                {transaction.status.toLowerCase() ===
-                                                'paid' ? (
-                                                    <CheckCircle2 className="size-3" />
-                                                ) : transaction.status.toLowerCase() ===
-                                                  'failed' ? (
-                                                    <XCircle className="size-3" />
-                                                ) : (
-                                                    <Clock className="size-3" />
-                                                )}
-                                                {transaction.status}
-                                            </span>
-                                            <div className="mt-1.5 text-[11px] text-[var(--dashboard-muted)]">
-                                                Fulfillment:{' '}
-                                                <span className="font-semibold text-[var(--dashboard-heading)] capitalize">
-                                                    {
-                                                        transaction.fulfillment_status
-                                                    }
-                                                </span>
-                                            </div>
-                                            {transaction.fulfillment_error ? (
-                                                <div className="mt-1 max-w-xs rounded-lg border border-rose-200 bg-rose-50 px-2 py-1 text-[11px] text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
-                                                    {
-                                                        transaction.fulfillment_error
-                                                    }
-                                                </div>
-                                            ) : null}
-                                        </td>
-                                        <td className="px-4 py-3.5 align-top text-xs whitespace-nowrap text-[var(--dashboard-muted)]">
-                                            <div>
-                                                Created:{' '}
-                                                {transaction.created_at || 'NA'}
-                                            </div>
-                                            <div className="mt-0.5">
-                                                Paid:{' '}
-                                                {transaction.paid_at ||
-                                                    'Pending'}
-                                            </div>
-                                            <div className="mt-0.5">
-                                                Fulfilled:{' '}
-                                                {transaction.fulfilled_at ||
-                                                    'Pending'}
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-
-                {totalPages > 1 ? (
-                    <div className="mt-4 flex items-center justify-between gap-3">
-                        <div className="text-xs text-[var(--dashboard-muted)]">
-                            Page {page} of {totalPages}
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <button
-                                type="button"
-                                disabled={page <= 1}
-                                onClick={() =>
-                                    setPage((p) => Math.max(1, p - 1))
-                                }
-                                className="inline-flex items-center gap-1 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-1.5 text-xs font-semibold text-[var(--dashboard-heading)] disabled:opacity-45"
-                            >
-                                <ChevronLeft className="size-3.5" />
-                                Previous
-                            </button>
-                            <button
-                                type="button"
-                                disabled={page >= totalPages}
-                                onClick={() =>
-                                    setPage((p) => Math.min(totalPages, p + 1))
-                                }
-                                className="inline-flex items-center gap-1 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-1.5 text-xs font-semibold text-[var(--dashboard-heading)] disabled:opacity-45"
-                            >
-                                Next
-                                <ChevronRight className="size-3.5" />
-                            </button>
-                        </div>
-                    </div>
-                ) : null}
+                <DataTable
+                    columns={columns}
+                    ajaxUrl={
+                        typeof window !== 'undefined'
+                            ? window.location.pathname
+                            : '/admin/payments/transactions'
+                    }
+                    ajaxParams={{ status_filter: statusFilter }}
+                    defaultOrder={{ key: 'created_at', dir: 'desc' }}
+                    defaultPageLength={10}
+                />
             </DashboardSection>
         </div>
     );
