@@ -1,14 +1,10 @@
-import { Link } from '@inertiajs/react';
 import {
-    ArrowUpRight,
     Building2,
     CheckCircle2,
     CreditCard,
     Globe2,
     IndianRupee,
-    MessageSquare,
     ShieldCheck,
-    Sparkles,
 } from 'lucide-react';
 import React from 'react';
 import {
@@ -26,11 +22,7 @@ import {
     XAxis,
     YAxis,
 } from 'recharts';
-import {
-    DashboardSection,
-    FilterTabs,
-    MetricCard,
-} from '@/Components/DashboardPrimitives';
+import { DashboardSection, FilterTabs } from '@/Components/DashboardPrimitives';
 import AdminLayout from '@/Layouts/AdminLayout';
 
 type Summary = {
@@ -101,7 +93,6 @@ export default function AdminReportsIndex({
     paymentPurposeBreakdown,
     topPlans,
     latestSchools,
-    chatSummary,
 }: Props) {
     const [dailyMetric, setDailyMetric] = React.useState<'Revenue' | 'Orders'>(
         'Revenue',
@@ -132,139 +123,70 @@ export default function AdminReportsIndex({
         [paymentPurposeBreakdown],
     );
 
+    const kpiTiles = [
+        {
+            label: 'Provisioned Schools',
+            value: summary.total_tenants,
+            helper: 'Total tenant spaces active on platform',
+            icon: Building2,
+            iconBg: 'bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300',
+            borderBottom: 'border-b-4 border-b-violet-600',
+        },
+        {
+            label: 'Active Subscriptions',
+            value: summary.active_subscriptions,
+            helper: 'Schools on an active billing plan',
+            icon: ShieldCheck,
+            iconBg: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300',
+            borderBottom: 'border-b-4 border-b-emerald-500',
+        },
+        {
+            label: 'Website Requests',
+            value: summary.website_requests,
+            helper: `${summary.approved_requests} approved (${approvalRate}%)`,
+            icon: Globe2,
+            iconBg: 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300',
+            borderBottom: 'border-b-4 border-b-sky-500',
+        },
+        {
+            label: 'Paid Transactions',
+            value: summary.paid_transactions,
+            helper: `Total ${formatCurrency(Number.parseFloat(summary.total_revenue) || 0)}`,
+            icon: IndianRupee,
+            iconBg: 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300',
+            borderBottom: 'border-b-4 border-b-amber-500',
+        },
+    ];
+
     return (
         <div className="space-y-6 lg:space-y-7">
-            {/* Executive Hero + Snapshot */}
-            <div className="grid gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.95fr)]">
-                <section className="relative overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(135deg,#24104f_0%,#4f46e5_48%,#7c3aed_100%)] px-6 py-7 text-white shadow-[0_28px_70px_rgba(76,29,149,0.28)]">
-                    <div className="pointer-events-none absolute -top-20 -right-16 h-64 w-64 rounded-full bg-fuchsia-400/20 blur-3xl" />
-                    <div className="relative flex h-full flex-col justify-between gap-6">
-                        <div>
-                            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-bold tracking-[0.22em] text-white/80 uppercase">
-                                <Sparkles className="size-3.5" />
-                                Superadmin Analytics
-                            </div>
-                            <h1 className="mt-4 text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">
-                                Platform intelligence for school growth,
-                                approvals & revenue
-                            </h1>
-                            <p className="mt-2.5 max-w-2xl text-sm leading-6 text-white/80">
-                                Track multi-month onboarding velocity, daily
-                                Razorpay collections, website request funnels,
-                                and subscription adoption from one analytics
-                                suite.
-                            </p>
-                        </div>
-
-                        <div className="grid gap-3 sm:grid-cols-3">
-                            <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur">
-                                <div className="text-[11px] font-semibold tracking-wider text-white/70 uppercase">
-                                    Total Revenue
-                                </div>
-                                <div className="mt-1 text-xl font-bold">
-                                    {formatCurrency(
-                                        Number.parseFloat(
-                                            summary.total_revenue,
-                                        ) || 0,
-                                    )}
-                                </div>
-                            </div>
-                            <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur">
-                                <div className="text-[11px] font-semibold tracking-wider text-white/70 uppercase">
-                                    Approval Rate
-                                </div>
-                                <div className="mt-1 text-xl font-bold">
-                                    {approvalRate}%
-                                </div>
-                            </div>
-                            <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur">
-                                <div className="text-[11px] font-semibold tracking-wider text-white/70 uppercase">
-                                    Unread Chats
-                                </div>
-                                <div className="mt-1 text-xl font-bold">
-                                    {chatSummary.unread_school_messages}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <section className="dashboard-3d-card flex flex-col justify-between rounded-[28px] p-6">
-                    <div>
-                        <div className="text-xs font-bold tracking-[0.2em] text-[var(--dashboard-muted)] uppercase">
-                            Operations Shortcuts
-                        </div>
-                        <div className="mt-4 space-y-3">
-                            <Link
-                                href="/admin/payments/transactions"
-                                className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 p-4 no-underline transition hover:border-violet-400"
-                            >
-                                <div>
-                                    <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
-                                        Payment Transactions
-                                    </div>
-                                    <div className="mt-0.5 text-xs text-[var(--dashboard-muted)]">
-                                        Search and filter all central checkout
-                                        records
-                                    </div>
-                                </div>
-                                <ArrowUpRight className="size-4 shrink-0 text-violet-600 dark:text-violet-400" />
-                            </Link>
-                            <Link
-                                href="/admin/chat"
-                                className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 p-4 no-underline transition hover:border-violet-400"
-                            >
-                                <div className="flex items-center gap-3">
-                                    <MessageSquare className="size-4 text-violet-600 dark:text-violet-400" />
-                                    <div>
-                                        <div className="text-sm font-semibold text-[var(--dashboard-heading)]">
-                                            Realtime School Support
-                                        </div>
-                                        <div className="mt-0.5 text-xs text-[var(--dashboard-muted)]">
-                                            {chatSummary.open_school_threads}{' '}
-                                            threads •{' '}
-                                            {chatSummary.unread_school_messages}{' '}
-                                            unread
-                                        </div>
-                                    </div>
-                                </div>
-                                <ArrowUpRight className="size-4 shrink-0 text-violet-600 dark:text-violet-400" />
-                            </Link>
-                        </div>
-                    </div>
-                </section>
-            </div>
-
             {/* KPI Row */}
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <MetricCard
-                    label="Provisioned Schools"
-                    value={summary.total_tenants}
-                    helper="Total tenant spaces active on platform"
-                    accent="from-violet-600 to-indigo-600"
-                    icon={Building2}
-                />
-                <MetricCard
-                    label="Active Subscriptions"
-                    value={summary.active_subscriptions}
-                    helper="Schools on an active billing plan"
-                    accent="from-emerald-500 to-teal-600"
-                    icon={ShieldCheck}
-                />
-                <MetricCard
-                    label="Website Requests"
-                    value={summary.website_requests}
-                    helper={`${summary.approved_requests} approved (${approvalRate}%)`}
-                    accent="from-sky-500 to-blue-600"
-                    icon={Globe2}
-                />
-                <MetricCard
-                    label="Paid Transactions"
-                    value={summary.paid_transactions}
-                    helper={`Total ${formatCurrency(Number.parseFloat(summary.total_revenue) || 0)}`}
-                    accent="from-amber-500 to-orange-600"
-                    icon={IndianRupee}
-                />
+                {kpiTiles.map((tile) => {
+                    const Icon = tile.icon;
+
+                    return (
+                        <div
+                            key={tile.label}
+                            className={`dashboard-3d-card flex flex-col items-center rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] px-5 py-6 text-center shadow-sm ${tile.borderBottom}`}
+                        >
+                            <div
+                                className={`flex size-11 items-center justify-center rounded-2xl ${tile.iconBg}`}
+                            >
+                                <Icon className="size-5" />
+                            </div>
+                            <div className="mt-3 text-xs font-bold tracking-[0.18em] text-[var(--dashboard-muted)] uppercase">
+                                {tile.label}
+                            </div>
+                            <div className="mt-2 text-3xl font-bold tracking-tight text-[var(--dashboard-heading)]">
+                                {tile.value}
+                            </div>
+                            <div className="mt-1.5 text-xs text-[var(--dashboard-muted)]">
+                                {tile.helper}
+                            </div>
+                        </div>
+                    );
+                })}
             </div>
 
             {/* Row 1: Daily Revenue/Orders Trend + 6-Month Platform Growth */}
