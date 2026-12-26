@@ -18,13 +18,51 @@ class BlogController extends Controller
 {
     public function index(): Response
     {
+        $posts = BlogPost::query()
+            ->with(['category', 'author', 'tags'])
+            ->withCount('comments')
+            ->latest()
+            ->get()
+            ->map(fn (BlogPost $post) => $this->postPayload($post));
+
+        $comments = BlogComment::query()
+            ->with(['post'])
+            ->latest()
+            ->limit(25)
+            ->get()
+            ->map(fn (BlogComment $comment) => [
+                'id' => $comment->id,
+                'author_name' => $comment->author_name,
+                'author_email' => $comment->author_email,
+                'body' => $comment->body,
+                'status' => $comment->status,
+                'post_title' => $comment->post?->title_en ?? $comment->post?->title ?? 'Deleted post',
+                'created_at' => $comment->created_at?->format('d M Y h:i A'),
+                'approve_url' => route('admin.blogs.comments.approve', $comment),
+                'reject_url' => route('admin.blogs.comments.reject', $comment),
+                'delete_url' => route('admin.blogs.comments.destroy', $comment),
+            ]);
+
         return Inertia::render('Admin/Blogs/Index', [
-            'posts' => BlogPost::query()
-                ->with(['category', 'author', 'tags'])
-                ->withCount('comments')
-                ->latest()
-                ->get()
-                ->map(fn (BlogPost $post) => $this->postPayload($post)),
+            'posts' => $posts,
+            'comments' => $comments,
+            'stats' => [
+                'total_posts' => $posts->count(),
+                'published_posts' => $posts->where('status', 'published')->count(),
+                'draft_posts' => $posts->where('status', 'draft')->count(),
+                'pending_comments' => $comments->where('status', 'pending')->count(),
+            ],
+            'routes' => [
+                'create' => route('admin.blogs.create'),
+                'categories' => route('admin.blogs.categories.index'),
+                'tags' => route('admin.blogs.tags.index'),
+            ],
+        ]);
+    }
+
+    public function categoriesIndex(): Response
+    {
+        return Inertia::render('Admin/Blogs/Categories', [
             'categories' => BlogCategory::query()
                 ->withCount('posts')
                 ->orderBy('sort_order')
@@ -34,17 +72,28 @@ class BlogController extends Controller
                     'id' => $category->id,
                     'name' => $category->name_en ?? $category->name,
                     'name_en' => $category->name_en ?? $category->name,
-                    'name_hi' => $category->name_hi,
+                    'name_hi' => $category->name_hi ?? '',
                     'slug' => $category->slug,
                     'description' => $category->description_en ?? $category->description,
-                    'description_en' => $category->description_en ?? $category->description,
-                    'description_hi' => $category->description_hi,
-                    'is_active' => $category->is_active,
-                    'sort_order' => $category->sort_order,
+                    'description_en' => $category->description_en ?? $category->description ?? '',
+                    'description_hi' => $category->description_hi ?? '',
+                    'is_active' => (bool) $category->is_active,
+                    'sort_order' => (int) $category->sort_order,
                     'posts_count' => $category->posts_count,
                     'update_url' => route('admin.blogs.categories.update', $category),
                     'delete_url' => route('admin.blogs.categories.destroy', $category),
                 ]),
+            'routes' => [
+                'store' => route('admin.blogs.categories.store'),
+                'blogs' => route('admin.blogs.index'),
+                'tags' => route('admin.blogs.tags.index'),
+            ],
+        ]);
+    }
+
+    public function tagsIndex(): Response
+    {
+        return Inertia::render('Admin/Blogs/Tags', [
             'tags' => BlogTag::query()
                 ->withCount('posts')
                 ->orderBy('name_en')
@@ -53,36 +102,19 @@ class BlogController extends Controller
                     'id' => $tag->id,
                     'name' => $tag->name_en ?? $tag->name,
                     'name_en' => $tag->name_en ?? $tag->name,
-                    'name_hi' => $tag->name_hi,
+                    'name_hi' => $tag->name_hi ?? '',
                     'slug' => $tag->slug,
                     'description' => $tag->description_en ?? $tag->description,
-                    'description_en' => $tag->description_en ?? $tag->description,
-                    'description_hi' => $tag->description_hi,
+                    'description_en' => $tag->description_en ?? $tag->description ?? '',
+                    'description_hi' => $tag->description_hi ?? '',
                     'posts_count' => $tag->posts_count,
                     'update_url' => route('admin.blogs.tags.update', $tag),
                     'delete_url' => route('admin.blogs.tags.destroy', $tag),
                 ]),
-            'comments' => BlogComment::query()
-                ->with(['post'])
-                ->latest()
-                ->limit(12)
-                ->get()
-                ->map(fn (BlogComment $comment) => [
-                    'id' => $comment->id,
-                    'author_name' => $comment->author_name,
-                    'author_email' => $comment->author_email,
-                    'body' => $comment->body,
-                    'status' => $comment->status,
-                    'post_title' => $comment->post?->title_en ?? $comment->post?->title ?? 'Deleted post',
-                    'created_at' => $comment->created_at?->format('d M Y h:i A'),
-                    'approve_url' => route('admin.blogs.comments.approve', $comment),
-                    'reject_url' => route('admin.blogs.comments.reject', $comment),
-                    'delete_url' => route('admin.blogs.comments.destroy', $comment),
-                ]),
             'routes' => [
-                'create' => route('admin.blogs.create'),
-                'category_store' => route('admin.blogs.categories.store'),
-                'tag_store' => route('admin.blogs.tags.store'),
+                'store' => route('admin.blogs.tags.store'),
+                'blogs' => route('admin.blogs.index'),
+                'categories' => route('admin.blogs.categories.index'),
             ],
         ]);
     }
@@ -170,7 +202,7 @@ class BlogController extends Controller
         $validated = $request->validate(BlogSupport::categoryRules('blog_categories'));
         BlogCategory::create(BlogSupport::prepareCategoryPayload($validated));
 
-        return Redirect::route('admin.blogs.index')->with('success', 'Blog category created.');
+        return Redirect::route('admin.blogs.categories.index')->with('success', 'Blog category created.');
     }
 
     public function updateCategory(Request $request, BlogCategory $blogCategory): RedirectResponse
@@ -178,14 +210,14 @@ class BlogController extends Controller
         $validated = $request->validate(BlogSupport::categoryRules('blog_categories', $blogCategory->id));
         $blogCategory->update(BlogSupport::prepareCategoryPayload($validated));
 
-        return Redirect::route('admin.blogs.index')->with('success', 'Blog category updated.');
+        return Redirect::route('admin.blogs.categories.index')->with('success', 'Blog category updated.');
     }
 
     public function destroyCategory(BlogCategory $blogCategory): RedirectResponse
     {
         $blogCategory->delete();
 
-        return Redirect::route('admin.blogs.index')->with('success', 'Blog category deleted.');
+        return Redirect::route('admin.blogs.categories.index')->with('success', 'Blog category deleted.');
     }
 
     public function storeTag(Request $request): RedirectResponse
@@ -193,7 +225,7 @@ class BlogController extends Controller
         $validated = $request->validate(BlogSupport::tagRules('blog_tags'));
         BlogTag::create(BlogSupport::prepareTagPayload($validated));
 
-        return Redirect::route('admin.blogs.index')->with('success', 'Blog tag created.');
+        return Redirect::route('admin.blogs.tags.index')->with('success', 'Blog tag created.');
     }
 
     public function updateTag(Request $request, BlogTag $blogTag): RedirectResponse
@@ -201,14 +233,14 @@ class BlogController extends Controller
         $validated = $request->validate(BlogSupport::tagRules('blog_tags', $blogTag->id));
         $blogTag->update(BlogSupport::prepareTagPayload($validated));
 
-        return Redirect::route('admin.blogs.index')->with('success', 'Blog tag updated.');
+        return Redirect::route('admin.blogs.tags.index')->with('success', 'Blog tag updated.');
     }
 
     public function destroyTag(BlogTag $blogTag): RedirectResponse
     {
         $blogTag->delete();
 
-        return Redirect::route('admin.blogs.index')->with('success', 'Blog tag deleted.');
+        return Redirect::route('admin.blogs.tags.index')->with('success', 'Blog tag deleted.');
     }
 
     public function approveComment(BlogComment $blogComment): RedirectResponse
