@@ -150,7 +150,9 @@ return;
                     title={`${title} live preview`}
                     loading="lazy"
                     tabIndex={-1}
-                    onLoad={() => setLoaded(true)}
+                    onLoad={() => {
+                        window.setTimeout(() => setLoaded(true), 150);
+                    }}
                     className={`pointer-events-none absolute top-0 left-0 h-[800px] w-[1280px] origin-top-left border-0 bg-white transition-opacity duration-500 select-none ${
                         loaded ? 'opacity-100' : 'opacity-0'
                     }`}
@@ -487,6 +489,7 @@ return true;
                                         type="button"
                                         onClick={() => applyTheme(value)}
                                         disabled={buttonDisabledFor(value)}
+                                        style={{ borderRadius: '9999px' }}
                                         className={`flex-1 rounded-full px-4 py-2.5 text-xs font-semibold shadow-xs transition disabled:opacity-60 ${
                                             isLiveTheme
                                                 ? 'bg-emerald-600 text-white hover:bg-emerald-700'
@@ -501,6 +504,7 @@ return true;
                                         onClick={() =>
                                             openPreview(value, 'desktop')
                                         }
+                                        style={{ borderRadius: '9999px' }}
                                         title="Preview on Computer"
                                         aria-label={`Preview ${palette.name} on Computer`}
                                         className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
@@ -513,6 +517,7 @@ return true;
                                         onClick={() =>
                                             openPreview(value, 'mobile')
                                         }
+                                        style={{ borderRadius: '9999px' }}
                                         title="Preview on Mobile"
                                         aria-label={`Preview ${palette.name} on Mobile`}
                                         className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"

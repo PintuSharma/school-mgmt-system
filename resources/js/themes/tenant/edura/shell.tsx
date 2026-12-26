@@ -39,22 +39,23 @@ export default function EduraThemeShell({
 }: TenantThemeLayoutProps) {
     const [menuOpen, setMenuOpen] = React.useState(false);
     const { language, setLanguage } = useWebsiteLanguage();
+    const nav = Array.isArray(page?.nav) ? page.nav : [];
     const contactHref =
-        page.nav.find((item) => item.key === 'Contact')?.href ?? links.login;
+        nav.find((item) => item.key === 'Contact')?.href ?? links.login;
     const admissionsHref =
-        page.nav.find((item) => item.key === 'Admissions')?.href ?? links.login;
+        nav.find((item) => item.key === 'Admissions')?.href ?? links.login;
     const officeHours =
-        Object.entries(sections.contact_hours).find(
+        Object.entries(sections?.contact_hours ?? {}).find(
             ([, value]) => value,
         )?.[1] ?? 'Mon - Sat 8:00 - 15:00';
     const footerStory = resolveFooterStory(
         school.admission_note,
         school.overview,
-        sections.announcements,
-        sections.highlights,
+        sections?.announcements ?? [],
+        sections?.highlights ?? [],
         school.short_name,
     );
-    const quickLinks = page.nav.slice(0, 5);
+    const quickLinks = nav.slice(0, 5);
     const reachItems = [
         {
             label: 'Phone',
