@@ -4,9 +4,10 @@ import { useState } from 'react';
 import RichTextEditor from '@/Components/OfficialLetters/RichTextEditor';
 
 export type BlogOption = {
-    id: number;
-    name: string;
-    slug?: string;
+    value: string;
+    label: string;
+    id?: number | string;
+    name?: string;
 };
 
 export type BlogPostFormData = {
@@ -15,7 +16,7 @@ export type BlogPostFormData = {
     title_hi: string;
     slug: string;
     category_id: string;
-    tag_ids: number[];
+    tag_ids: string[];
     excerpt_en: string;
     excerpt_hi: string;
     content_en: string;
@@ -70,7 +71,7 @@ export default function BlogPostForm({
 
     const form = useForm<BlogPostFormData>({
         ...post,
-        tag_ids: post.tag_ids ?? [],
+        tag_ids: (post.tag_ids ?? []).map(String),
     });
 
     const errors = form.errors as Record<string, string | undefined>;
@@ -87,13 +88,14 @@ export default function BlogPostForm({
         form.post(submitUrl, { preserveScroll: true });
     };
 
-    const toggleTag = (tagId: number) => {
-        const exists = form.data.tag_ids.includes(tagId);
+    const toggleTag = (tagValue: string) => {
+        const current = form.data.tag_ids.map(String);
+        const exists = current.includes(tagValue);
         form.setData(
             'tag_ids',
             exists
-                ? form.data.tag_ids.filter((id) => id !== tagId)
-                : [...form.data.tag_ids, tagId],
+                ? current.filter((id) => id !== tagValue)
+                : [...current, tagValue],
         );
     };
 
@@ -169,8 +171,8 @@ export default function BlogPostForm({
                         options={[
                             { value: '', label: 'Select category' },
                             ...categories.map((cat) => ({
-                                value: String(cat.id),
-                                label: cat.name,
+                                value: String(cat.value ?? cat.id ?? ''),
+                                label: cat.label ?? cat.name ?? '',
                             })),
                         ]}
                         onChange={(value) => form.setData('category_id', value)}
@@ -239,12 +241,12 @@ export default function BlogPostForm({
                 </div>
             </div>
 
-            {/* Full-Width TinyMCE Content Editor */}
+            {/* Full-Width Content Editor */}
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h3 className="text-xs font-bold tracking-wider text-slate-500 uppercase">
-                            Post Content (TinyMCE Editor)
+                            Post Content
                         </h3>
                         <p className="mt-0.5 text-[11px] text-slate-400">
                             Full-width rich text editor with formatting, tables,
@@ -314,22 +316,27 @@ export default function BlogPostForm({
                         {tags.length > 0 ? (
                             <div className="flex flex-wrap gap-2">
                                 {tags.map((tag) => {
-                                    const active = form.data.tag_ids.includes(
-                                        tag.id,
+                                    const tagValue = String(
+                                        tag.value ?? tag.id ?? '',
                                     );
+                                    const tagLabel =
+                                        tag.label ?? tag.name ?? '';
+                                    const active = form.data.tag_ids
+                                        .map(String)
+                                        .includes(tagValue);
 
                                     return (
                                         <button
-                                            key={tag.id}
+                                            key={tagValue}
                                             type="button"
-                                            onClick={() => toggleTag(tag.id)}
+                                            onClick={() => toggleTag(tagValue)}
                                             className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
                                                 active
                                                     ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm'
                                                     : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100'
                                             }`}
                                         >
-                                            #{tag.name}
+                                            #{tagLabel}
                                         </button>
                                     );
                                 })}
