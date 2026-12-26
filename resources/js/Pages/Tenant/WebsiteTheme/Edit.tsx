@@ -312,19 +312,23 @@ return true;
     return (
         <div className="w-full space-y-6">
             {/* Premium Top Toolbar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-slate-200/90 bg-white/95 px-5 py-3.5 shadow-sm backdrop-blur-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-slate-200/90 bg-white/95 px-4 py-2.5 shadow-sm backdrop-blur-xs">
                 <div className="flex flex-wrap items-center gap-3">
-                    <div className="inline-flex rounded-full border border-slate-200 bg-slate-100/80 p-1">
+                    <div
+                        className="inline-flex items-center overflow-hidden rounded-full border border-slate-200 bg-slate-100"
+                        style={{ borderRadius: '9999px' }}
+                    >
                         {(['all', 'free', 'paid'] as FilterTab[]).map(
                             (tab) => (
                                 <button
                                     key={tab}
                                     type="button"
                                     onClick={() => setFilter(tab)}
-                                    className={`rounded-full px-4 py-1.5 text-xs font-semibold capitalize transition ${
+                                    style={{ borderRadius: '9999px' }}
+                                    className={`rounded-full px-4 py-2 text-xs font-semibold capitalize transition ${
                                         filter === tab
-                                            ? 'bg-slate-900 text-white shadow-xs'
-                                            : 'text-slate-600 hover:text-slate-900'
+                                            ? 'bg-black text-white shadow-sm'
+                                            : 'text-slate-600 hover:text-black'
                                     }`}
                                 >
                                     {tab === 'all'
@@ -493,7 +497,7 @@ return true;
                                         className={`flex-1 rounded-full px-4 py-2.5 text-xs font-semibold shadow-xs transition disabled:opacity-60 ${
                                             isLiveTheme
                                                 ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                                                : 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white hover:from-indigo-700 hover:to-violet-700'
+                                                : 'bg-black text-white hover:bg-neutral-800'
                                         }`}
                                     >
                                         {buttonLabelFor(value, isLiveTheme)}
@@ -507,7 +511,7 @@ return true;
                                         style={{ borderRadius: '9999px' }}
                                         title="Preview on Computer"
                                         aria-label={`Preview ${palette.name} on Computer`}
-                                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 transition hover:border-black hover:bg-black hover:text-white"
                                     >
                                         <Monitor className="h-4 w-4" />
                                     </button>
@@ -520,7 +524,7 @@ return true;
                                         style={{ borderRadius: '9999px' }}
                                         title="Preview on Mobile"
                                         aria-label={`Preview ${palette.name} on Mobile`}
-                                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 transition hover:border-black hover:bg-black hover:text-white"
                                     >
                                         <Smartphone className="h-4 w-4" />
                                     </button>
@@ -535,7 +539,7 @@ return true;
             {previewModal && modalPalette && (
                 <div className="fixed inset-0 z-50 flex flex-col bg-slate-950/80 backdrop-blur-sm">
                     {/* Modal Header */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-900/95 px-5 py-3 text-white">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800 bg-black px-5 py-3 text-white">
                         <div className="flex items-center gap-3">
                             <span
                                 className="h-3.5 w-3.5 rounded-full ring-2 ring-white/25"
@@ -556,7 +560,10 @@ return true;
                         </div>
 
                         {/* Round Device Switcher */}
-                        <div className="inline-flex rounded-full border border-slate-700 bg-slate-800 p-1">
+                        <div
+                            className="inline-flex items-center overflow-hidden rounded-full border border-neutral-700 bg-neutral-900"
+                            style={{ borderRadius: '9999px' }}
+                        >
                             <button
                                 type="button"
                                 onClick={() =>
@@ -566,9 +573,10 @@ return true;
                                             : null,
                                     )
                                 }
+                                style={{ borderRadius: '9999px' }}
                                 className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                                     previewModal.device === 'desktop'
-                                        ? 'bg-indigo-600 text-white shadow-sm'
+                                        ? 'bg-white text-black shadow-sm'
                                         : 'text-slate-300 hover:text-white'
                                 }`}
                             >
@@ -584,9 +592,10 @@ return true;
                                             : null,
                                     )
                                 }
+                                style={{ borderRadius: '9999px' }}
                                 className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                                     previewModal.device === 'mobile'
-                                        ? 'bg-indigo-600 text-white shadow-sm'
+                                        ? 'bg-white text-black shadow-sm'
                                         : 'text-slate-300 hover:text-white'
                                 }`}
                             >
@@ -600,7 +609,8 @@ return true;
                                 href={previewHrefFor(previewModal.themeKey)}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-200 no-underline transition hover:bg-slate-700"
+                                style={{ borderRadius: '9999px' }}
+                                className="inline-flex items-center gap-1.5 rounded-full border border-neutral-700 bg-neutral-900 px-3.5 py-1.5 text-xs font-semibold text-slate-200 no-underline transition hover:bg-neutral-800"
                             >
                                 <ExternalLink className="h-3.5 w-3.5" />
                                 New Tab
@@ -613,7 +623,8 @@ return true;
                                 disabled={buttonDisabledFor(
                                     previewModal.themeKey,
                                 )}
-                                className="inline-flex items-center rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-1.5 text-xs font-semibold text-white transition hover:from-indigo-500 hover:to-violet-500 disabled:opacity-60"
+                                style={{ borderRadius: '9999px' }}
+                                className="inline-flex items-center rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-black transition hover:bg-slate-200 disabled:opacity-60"
                             >
                                 {buttonLabelFor(
                                     previewModal.themeKey,
@@ -624,7 +635,8 @@ return true;
                                 type="button"
                                 onClick={() => setPreviewModal(null)}
                                 aria-label="Close preview"
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-700 bg-slate-800 text-slate-300 transition hover:bg-slate-700 hover:text-white"
+                                style={{ borderRadius: '9999px' }}
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-neutral-700 bg-neutral-900 text-slate-300 transition hover:bg-neutral-800 hover:text-white"
                             >
                                 <X className="h-4 w-4" />
                             </button>
