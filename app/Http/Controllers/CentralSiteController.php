@@ -7,6 +7,7 @@ use App\Models\Central\Domain;
 use App\Models\Central\Plan;
 use App\Models\Central\SchoolTestimonial;
 use App\Models\Central\Tenant;
+use App\Support\SchoolThemeCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -19,6 +20,16 @@ class CentralSiteController extends Controller
         return Inertia::render('central-site/home', array_merge(
             $this->sharedProps($request),
             $this->testimonialPayload()
+        ));
+    }
+
+    public function themes(Request $request): Response
+    {
+        return Inertia::render('central-site/themes', array_merge(
+            $this->sharedProps($request),
+            [
+                'themes' => array_values(SchoolThemeCatalog::all()),
+            ]
         ));
     }
 

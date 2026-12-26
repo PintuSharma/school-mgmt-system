@@ -10,6 +10,7 @@ export type StoryCard = {
 
 export const siteLinks: SiteLink[] = [
     { label: 'Home', href: '/' },
+    { label: 'Themes', href: '/themes' },
     { label: 'About', href: '/about' },
     { label: 'Pricing', href: '/pricing' },
     { label: 'Modules', href: '/modules' },
