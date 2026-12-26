@@ -9,7 +9,7 @@ import {
     Sparkles,
     X,
 } from 'lucide-react';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import TenantLayout from '@/Layouts/TenantLayout';
 import type { SchoolTheme } from '@/types/school';
 
@@ -40,6 +40,128 @@ type Props = {
 
 type PreviewDevice = 'desktop' | 'mobile';
 type FilterTab = 'all' | 'free' | 'paid';
+
+function LiveCardPreview({
+    src,
+    palette,
+    title,
+}: {
+    src: string;
+    palette: ThemePalette;
+    title: string;
+}) {
+    const containerRef = useRef<HTMLDivElement | null>(null);
+    const [shouldLoad, setShouldLoad] = useState(false);
+    const [loaded, setLoaded] = useState(false);
+    const [scale, setScale] = useState(0.28);
+
+    useEffect(() => {
+        const el = containerRef.current;
+
+        if (!el) {
+return;
+}
+
+        const updateScale = () => {
+            if (el.clientWidth > 0) {
+                setScale(el.clientWidth / 1280);
+            }
+        };
+
+        updateScale();
+
+        const resizeObserver = new ResizeObserver(updateScale);
+        resizeObserver.observe(el);
+
+        const intersectionObserver = new IntersectionObserver(
+            (entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) {
+                    setShouldLoad(true);
+                    intersectionObserver.disconnect();
+                }
+            },
+            { rootMargin: '250px' },
+        );
+        intersectionObserver.observe(el);
+
+        return () => {
+            resizeObserver.disconnect();
+            intersectionObserver.disconnect();
+        };
+    }, []);
+
+    return (
+        <div
+            ref={containerRef}
+            className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100"
+            style={{ backgroundColor: palette.surface }}
+        >
+            {/* Instant Palette Skeleton */}
+            <div
+                className={`absolute inset-0 flex flex-col justify-between p-4 transition-opacity duration-300 ${
+                    loaded ? 'pointer-events-none opacity-0' : 'opacity-100'
+                }`}
+                style={{
+                    background: `linear-gradient(135deg, ${palette.primary}18, ${palette.surface} 55%, ${palette.secondary}20)`,
+                }}
+            >
+                <div className="flex items-center justify-between">
+                    <div
+                        className="h-2.5 w-20 rounded-full opacity-70"
+                        style={{ backgroundColor: palette.primary }}
+                    />
+                    <div className="flex gap-1.5">
+                        <span
+                            className="h-2 w-8 rounded-full opacity-40"
+                            style={{ backgroundColor: palette.ink }}
+                        />
+                        <span
+                            className="h-2 w-8 rounded-full opacity-40"
+                            style={{ backgroundColor: palette.ink }}
+                        />
+                    </div>
+                </div>
+                <div className="space-y-2">
+                    <div
+                        className="h-4 w-3/5 rounded-full opacity-75"
+                        style={{ backgroundColor: palette.primary }}
+                    />
+                    <div
+                        className="h-2.5 w-2/5 rounded-full opacity-35"
+                        style={{ backgroundColor: palette.ink }}
+                    />
+                </div>
+                <div className="flex items-center justify-between">
+                    <div
+                        className="h-6 w-20 rounded-full opacity-85"
+                        style={{ backgroundColor: palette.accent }}
+                    />
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-semibold text-slate-600 shadow-xs backdrop-blur-xs">
+                        <Loader2 className="h-3 w-3 animate-spin text-indigo-600" />
+                        Loading preview
+                    </span>
+                </div>
+            </div>
+
+            {/* Scaled Live Theme Iframe */}
+            {shouldLoad && (
+                <iframe
+                    src={src}
+                    title={`${title} live preview`}
+                    loading="lazy"
+                    tabIndex={-1}
+                    onLoad={() => setLoaded(true)}
+                    className={`pointer-events-none absolute top-0 left-0 h-[800px] w-[1280px] origin-top-left border-0 bg-white transition-opacity duration-500 select-none ${
+                        loaded ? 'opacity-100' : 'opacity-0'
+                    }`}
+                    style={{
+                        transform: `scale(${scale})`,
+                    }}
+                />
+            )}
+        </div>
+    );
+}
 
 export default function WebsiteThemeEdit({
     settings,
@@ -186,53 +308,53 @@ return true;
     const modalIsLive = previewModal?.themeKey === settings.theme_key;
 
     return (
-        <div className="w-full space-y-5">
-            {/* Top Toolbar Card */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 shadow-sm">
+        <div className="w-full space-y-6">
+            {/* Premium Top Toolbar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-slate-200/90 bg-white/95 px-5 py-3.5 shadow-sm backdrop-blur-xs">
                 <div className="flex flex-wrap items-center gap-3">
-                    <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
+                    <div className="inline-flex rounded-full border border-slate-200 bg-slate-100/80 p-1">
                         {(['all', 'free', 'paid'] as FilterTab[]).map(
                             (tab) => (
                                 <button
                                     key={tab}
                                     type="button"
                                     onClick={() => setFilter(tab)}
-                                    className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold capitalize transition ${
+                                    className={`rounded-full px-4 py-1.5 text-xs font-semibold capitalize transition ${
                                         filter === tab
-                                            ? 'bg-white text-indigo-700 shadow-sm'
+                                            ? 'bg-slate-900 text-white shadow-xs'
                                             : 'text-slate-600 hover:text-slate-900'
                                     }`}
                                 >
                                     {tab === 'all'
-                                        ? `All (${Object.keys(themes).length})`
-                                        : tab}
+                                        ? `All Themes (${Object.keys(themes).length})`
+                                        : `${tab} Themes`}
                                 </button>
                             ),
                         )}
                     </div>
 
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/90 px-3.5 py-1.5 text-xs font-semibold text-emerald-700">
                         <span
-                            className="inline-block h-2 w-2 rounded-full"
+                            className="inline-block h-2.5 w-2.5 rounded-full ring-2 ring-emerald-200"
                             style={{ backgroundColor: livePalette.primary }}
                         />
-                        Live: {livePalette.name}
+                        Active: {livePalette.name}
                     </span>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5">
                     <a
                         href={previewUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 no-underline transition hover:bg-slate-50"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 no-underline shadow-2xs transition hover:border-slate-300 hover:bg-slate-50"
                     >
                         <ExternalLink className="h-3.5 w-3.5" />
                         Open Live Site
                     </a>
                     <Link
                         href="/website-settings"
-                        className="inline-flex items-center rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 no-underline transition hover:bg-slate-50"
+                        className="inline-flex items-center rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 no-underline shadow-2xs transition hover:border-slate-300 hover:bg-slate-50"
                     >
                         Back to Settings
                     </Link>
@@ -240,13 +362,13 @@ return true;
             </div>
 
             {form.errors.theme_key && (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
+                <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
                     {form.errors.theme_key}
                 </div>
             )}
 
-            {/* Theme Grid */}
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {/* Premium Theme Grid */}
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
                 {themeEntries.map(([value, label]) => {
                     const palette = themePalettes[value] ?? fallbackTheme;
                     const isLiveTheme = settings.theme_key === value;
@@ -260,110 +382,68 @@ return true;
                     return (
                         <div
                             key={value}
-                            className={`group flex flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition hover:shadow-md ${
+                            className={`group flex flex-col overflow-hidden rounded-3xl border bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl ${
                                 isLiveTheme
-                                    ? 'border-indigo-500 ring-2 ring-indigo-100'
-                                    : 'border-slate-200'
+                                    ? 'border-emerald-500 ring-2 ring-emerald-100'
+                                    : 'border-slate-200/90 hover:border-indigo-200'
                             }`}
                         >
-                            {/* Instant Lightweight Mini-Site Mockup */}
-                            <div
-                                className="relative p-4"
-                                style={{
-                                    backgroundColor: palette.surface,
-                                    color: palette.ink,
-                                }}
-                            >
-                                {/* Top Badges */}
-                                <div className="mb-3 flex items-center justify-between gap-2">
-                                    <span
-                                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                                            isPaidTheme
-                                                ? 'bg-slate-900 text-white'
-                                                : 'border border-slate-200 bg-white/90 text-slate-700'
-                                        }`}
-                                    >
-                                        {isPaidTheme && (
-                                            <Sparkles className="h-3 w-3" />
-                                        )}
-                                        {isPaidTheme ? 'Paid' : 'Free'}
-                                    </span>
+                            {/* Browser Chrome + Live Theme Preview */}
+                            <div className="relative border-b border-slate-100">
+                                <div className="flex items-center justify-between border-b border-slate-200/80 bg-slate-50/90 px-4 py-2.5">
+                                    <div className="flex items-center gap-1.5">
+                                        <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
+                                        <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
+                                        <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
+                                    </div>
 
-                                    {isLiveTheme ? (
-                                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-xs">
-                                            <Check className="h-3 w-3" />
-                                            Live
+                                    <div className="flex items-center gap-1.5">
+                                        <span
+                                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wide uppercase ${
+                                                isPaidTheme
+                                                    ? 'bg-slate-900 text-white'
+                                                    : 'border border-slate-200 bg-white text-slate-600'
+                                            }`}
+                                        >
+                                            {isPaidTheme && (
+                                                <Sparkles className="h-2.5 w-2.5 text-amber-300" />
+                                            )}
+                                            {isPaidTheme ? 'Pro' : 'Free'}
                                         </span>
-                                    ) : isLocked ? (
-                                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
-                                            <Lock className="h-3 w-3" />
-                                            Locked
-                                        </span>
-                                    ) : null}
+
+                                        {isLiveTheme ? (
+                                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-2xs">
+                                                <Check className="h-2.5 w-2.5" />
+                                                Live
+                                            </span>
+                                        ) : isLocked ? (
+                                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-800">
+                                                <Lock className="h-2.5 w-2.5" />
+                                                Locked
+                                            </span>
+                                        ) : null}
+                                    </div>
                                 </div>
 
-                                {/* Mini Browser Window */}
-                                <div className="overflow-hidden rounded-xl border border-black/10 bg-white shadow-sm">
-                                    <div
-                                        className="flex items-center justify-between px-3 py-2"
-                                        style={{
-                                            backgroundColor: palette.primary,
-                                        }}
-                                    >
-                                        <div className="flex items-center gap-1">
-                                            <span className="h-2 w-2 rounded-full bg-white/50" />
-                                            <span className="h-2 w-2 rounded-full bg-white/50" />
-                                            <span className="h-2 w-2 rounded-full bg-white/50" />
-                                        </div>
-                                        <div className="h-2 w-16 rounded-full bg-white/30" />
-                                    </div>
-                                    <div className="space-y-2.5 p-3">
-                                        <div
-                                            className="rounded-lg p-3"
-                                            style={{
-                                                background: `linear-gradient(135deg, ${palette.primary}, ${palette.secondary})`,
-                                            }}
-                                        >
-                                            <div className="h-2.5 w-2/3 rounded bg-white/90" />
-                                            <div className="mt-1.5 h-2 w-1/2 rounded bg-white/60" />
-                                            <div
-                                                className="mt-2.5 inline-block h-4 w-14 rounded-md"
-                                                style={{
-                                                    backgroundColor:
-                                                        palette.accent,
-                                                }}
-                                            />
-                                        </div>
-                                        <div className="grid grid-cols-3 gap-2">
-                                            {[0, 1, 2].map((idx) => (
-                                                <div
-                                                    key={idx}
-                                                    className="h-9 rounded-md border border-slate-100 p-1.5"
-                                                    style={{
-                                                        backgroundColor:
-                                                            palette.surface,
-                                                    }}
-                                                >
-                                                    <div
-                                                        className="h-1.5 w-6 rounded"
-                                                        style={{
-                                                            backgroundColor:
-                                                                palette.primary,
-                                                        }}
-                                                    />
-                                                    <div className="mt-1.5 h-1.5 w-full rounded bg-slate-300/70" />
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
+                                <div
+                                    onClick={() =>
+                                        openPreview(value, 'desktop')
+                                    }
+                                    className="cursor-pointer"
+                                >
+                                    <LiveCardPreview
+                                        src={previewHrefFor(value)}
+                                        palette={palette}
+                                        title={palette.name || label}
+                                    />
                                 </div>
                             </div>
 
                             {/* Card Body */}
-                            <div className="flex flex-1 flex-col justify-between p-4">
+                            <div className="flex flex-1 flex-col justify-between p-5">
                                 <div>
                                     <div className="flex items-center justify-between gap-2">
-                                        <h3 className="text-sm font-bold text-slate-900">
+                                        <h3 className="text-base font-bold tracking-tight text-slate-900">
                                             {palette.name || label}
                                         </h3>
                                         <div className="flex items-center gap-1">
@@ -374,7 +454,7 @@ return true;
                                             ].map((color) => (
                                                 <span
                                                     key={color}
-                                                    className="h-3.5 w-3.5 rounded-full border border-slate-200"
+                                                    className="h-3.5 w-3.5 rounded-full border border-black/10 shadow-2xs"
                                                     style={{
                                                         backgroundColor: color,
                                                     }}
@@ -383,7 +463,7 @@ return true;
                                             ))}
                                         </div>
                                     </div>
-                                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500">
+                                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-500">
                                         {palette.description}
                                     </p>
 
@@ -391,7 +471,7 @@ return true;
                                         !access.is_unlocked &&
                                         access.payment_product_price &&
                                         access.payment_product_currency && (
-                                            <div className="mt-2 text-xs font-semibold text-indigo-600">
+                                            <div className="mt-2.5 inline-flex items-center rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-semibold text-indigo-700">
                                                 One-time unlock:{' '}
                                                 {
                                                     access.payment_product_currency
@@ -401,16 +481,16 @@ return true;
                                         )}
                                 </div>
 
-                                {/* Actions Row with Computer & Mobile Preview Icons */}
-                                <div className="mt-4 flex items-center gap-2 border-t border-slate-100 pt-3">
+                                {/* Round Action Buttons */}
+                                <div className="mt-4 flex items-center gap-2 border-t border-slate-100 pt-4">
                                     <button
                                         type="button"
                                         onClick={() => applyTheme(value)}
                                         disabled={buttonDisabledFor(value)}
-                                        className={`flex-1 rounded-xl px-3.5 py-2 text-xs font-semibold transition disabled:opacity-60 ${
+                                        className={`flex-1 rounded-full px-4 py-2.5 text-xs font-semibold shadow-xs transition disabled:opacity-60 ${
                                             isLiveTheme
                                                 ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                                                : 'bg-indigo-600 text-white hover:bg-indigo-700'
+                                                : 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white hover:from-indigo-700 hover:to-violet-700'
                                         }`}
                                     >
                                         {buttonLabelFor(value, isLiveTheme)}
@@ -423,7 +503,7 @@ return true;
                                         }
                                         title="Preview on Computer"
                                         aria-label={`Preview ${palette.name} on Computer`}
-                                        className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
                                     >
                                         <Monitor className="h-4 w-4" />
                                     </button>
@@ -435,7 +515,7 @@ return true;
                                         }
                                         title="Preview on Mobile"
                                         aria-label={`Preview ${palette.name} on Mobile`}
-                                        className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
                                     >
                                         <Smartphone className="h-4 w-4" />
                                     </button>
@@ -448,12 +528,12 @@ return true;
 
             {/* Live Computer / Mobile Preview Modal */}
             {previewModal && modalPalette && (
-                <div className="fixed inset-0 z-50 flex flex-col bg-slate-950/75 backdrop-blur-xs">
+                <div className="fixed inset-0 z-50 flex flex-col bg-slate-950/80 backdrop-blur-sm">
                     {/* Modal Header */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-900 px-5 py-3 text-white">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-900/95 px-5 py-3 text-white">
                         <div className="flex items-center gap-3">
                             <span
-                                className="h-3.5 w-3.5 rounded-full border border-white/30"
+                                className="h-3.5 w-3.5 rounded-full ring-2 ring-white/25"
                                 style={{
                                     backgroundColor: modalPalette.primary,
                                 }}
@@ -470,8 +550,8 @@ return true;
                             </div>
                         </div>
 
-                        {/* Device Switcher */}
-                        <div className="inline-flex rounded-xl border border-slate-700 bg-slate-800 p-1">
+                        {/* Round Device Switcher */}
+                        <div className="inline-flex rounded-full border border-slate-700 bg-slate-800 p-1">
                             <button
                                 type="button"
                                 onClick={() =>
@@ -481,7 +561,7 @@ return true;
                                             : null,
                                     )
                                 }
-                                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                                     previewModal.device === 'desktop'
                                         ? 'bg-indigo-600 text-white shadow-sm'
                                         : 'text-slate-300 hover:text-white'
@@ -499,7 +579,7 @@ return true;
                                             : null,
                                     )
                                 }
-                                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                                     previewModal.device === 'mobile'
                                         ? 'bg-indigo-600 text-white shadow-sm'
                                         : 'text-slate-300 hover:text-white'
@@ -515,7 +595,7 @@ return true;
                                 href={previewHrefFor(previewModal.themeKey)}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 no-underline transition hover:bg-slate-700"
+                                className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-200 no-underline transition hover:bg-slate-700"
                             >
                                 <ExternalLink className="h-3.5 w-3.5" />
                                 New Tab
@@ -528,7 +608,7 @@ return true;
                                 disabled={buttonDisabledFor(
                                     previewModal.themeKey,
                                 )}
-                                className="inline-flex items-center rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-60"
+                                className="inline-flex items-center rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-1.5 text-xs font-semibold text-white transition hover:from-indigo-500 hover:to-violet-500 disabled:opacity-60"
                             >
                                 {buttonLabelFor(
                                     previewModal.themeKey,
@@ -539,7 +619,7 @@ return true;
                                 type="button"
                                 onClick={() => setPreviewModal(null)}
                                 aria-label="Close preview"
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-700 bg-slate-800 text-slate-300 transition hover:bg-slate-700 hover:text-white"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-700 bg-slate-800 text-slate-300 transition hover:bg-slate-700 hover:text-white"
                             >
                                 <X className="h-4 w-4" />
                             </button>
@@ -550,7 +630,7 @@ return true;
                     <div className="relative flex flex-1 items-center justify-center overflow-auto p-4">
                         {iframeLoading && (
                             <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
-                                <div className="flex items-center gap-2 rounded-xl bg-slate-900/90 px-4 py-2.5 text-xs font-semibold text-white shadow-lg">
+                                <div className="flex items-center gap-2 rounded-full bg-slate-900/90 px-4 py-2 text-xs font-semibold text-white shadow-lg">
                                     <Loader2 className="h-4 w-4 animate-spin text-indigo-400" />
                                     Loading preview...
                                 </div>
@@ -558,7 +638,7 @@ return true;
                         )}
 
                         {previewModal.device === 'desktop' ? (
-                            <div className="h-full w-full overflow-hidden rounded-xl border border-slate-700 bg-white shadow-2xl">
+                            <div className="h-full w-full overflow-hidden rounded-2xl border border-slate-700 bg-white shadow-2xl">
                                 <iframe
                                     key={previewModal.themeKey}
                                     src={previewHrefFor(previewModal.themeKey)}
