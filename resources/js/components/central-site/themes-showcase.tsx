@@ -244,7 +244,7 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_420px] xl:grid-cols-[minmax(0,1fr)_460px]">
             {/* Left Stage: Sticky Device Mockup on Studio Pedestal + Device Switcher */}
             <div className="flex flex-col items-center lg:sticky lg:top-24">
-                <div className="relative flex w-full flex-col items-center justify-center rounded-3xl border border-[#e6e2f0] bg-gradient-to-b from-[#faf8ff] via-[#f3effc] to-[#eae3f8] px-4 pt-8 pb-7 shadow-[0_24px_60px_-28px_rgba(18,16,26,0.22)] sm:px-8">
+                <div className="relative flex w-full flex-col items-center justify-center rounded-3xl border border-[#e6e2f0] bg-gradient-to-b from-[#faf8ff] via-[#f3effc] to-[#eae3f8] px-4 pt-5 pb-5 shadow-[0_24px_60px_-28px_rgba(18,16,26,0.22)] sm:px-7">
                     {/* Ambient radial glow */}
                     <div
                         className="pointer-events-none absolute top-6 left-1/2 h-56 w-80 -translate-x-1/2 rounded-full opacity-25 blur-3xl transition-colors duration-500"
@@ -260,7 +260,7 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                                     <span className="size-1.5 rounded-full bg-[#363442]" />
                                 </div>
 
-                                <div className="h-[430px] overflow-hidden rounded-[10px] bg-white sm:h-[470px]">
+                                <div className="h-[430px] min-h-[380px] overflow-hidden rounded-[10px] bg-white sm:h-[min(490px,calc(100vh-250px))]">
                                     <ScaledThemeIframe
                                         themeKey={activeTheme.key}
                                         themeName={activeTheme.name}
@@ -275,12 +275,12 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                             </div>
                         </div>
                     ) : device === 'tablet' ? (
-                        <div className="relative z-10 w-full max-w-[540px] transition-all duration-300">
+                        <div className="relative z-10 w-full max-w-[580px] transition-all duration-300">
                             <div className="overflow-hidden rounded-[28px] border-[10px] border-[#17161d] bg-[#17161d] shadow-[0_28px_60px_-15px_rgba(18,16,26,0.45)]">
                                 <div className="flex items-center justify-center bg-[#17161d] pb-1.5">
                                     <span className="size-1.5 rounded-full bg-[#363442]" />
                                 </div>
-                                <div className="h-[460px] overflow-hidden rounded-[16px] bg-white">
+                                <div className="h-[520px] min-h-[420px] overflow-hidden rounded-[16px] bg-white sm:h-[min(580px,calc(100vh-245px))]">
                                     <ScaledThemeIframe
                                         themeKey={activeTheme.key}
                                         themeName={activeTheme.name}
@@ -290,7 +290,7 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                             </div>
                         </div>
                     ) : (
-                        <div className="relative z-10 w-full max-w-[305px] transition-all duration-300">
+                        <div className="relative z-10 w-full max-w-[330px] transition-all duration-300">
                             <div className="rounded-[40px] border-[7px] border-[#17161d] bg-[#111015] p-2 shadow-[0_28px_60px_-15px_rgba(18,16,26,0.5)]">
                                 <div className="flex items-center justify-between rounded-t-[28px] bg-[#17161d] px-4 pt-2 pb-1.5 text-[10px] font-semibold text-white">
                                     <span>9:41</span>
@@ -299,7 +299,7 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                                         5G
                                     </span>
                                 </div>
-                                <div className="h-[460px] overflow-hidden rounded-b-[26px] bg-white">
+                                <div className="h-[540px] min-h-[440px] overflow-hidden rounded-b-[26px] bg-white sm:h-[min(600px,calc(100vh-255px))]">
                                     <ScaledThemeIframe
                                         themeKey={activeTheme.key}
                                         themeName={activeTheme.name}
@@ -314,10 +314,10 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                     )}
 
                     {/* Pedestal Base Reflection */}
-                    <div className="mt-4 h-3 w-3/4 max-w-md rounded-full bg-gradient-to-r from-transparent via-white/90 to-transparent shadow-sm" />
+                    <div className="mt-3 h-2.5 w-3/4 max-w-md rounded-full bg-gradient-to-r from-transparent via-white/90 to-transparent shadow-sm" />
 
                     {/* Active Theme Indicator Dots */}
-                    <div className="mt-3 flex items-center gap-1.5">
+                    <div className="mt-2.5 flex items-center gap-1.5">
                         {themes.map((t, idx) => (
                             <button
                                 key={t.key}
@@ -335,7 +335,7 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                     </div>
 
                     {/* Device Switcher Pill Bar */}
-                    <div className="mt-4 inline-flex items-center gap-1 rounded-2xl border border-[#e2dced] bg-white p-1.5 shadow-md">
+                    <div className="mt-3 inline-flex items-center gap-1 rounded-2xl border border-[#e2dced] bg-white p-1.5 shadow-md">
                         {(
                             [
                                 {
@@ -432,8 +432,8 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
 
                                 {/* Bigger Theme Info + Palette Dots */}
                                 <div className="min-w-0 flex-1">
-                                    <div className="flex items-center justify-between gap-2">
-                                        <span className="truncate text-base font-bold text-[#12101a]">
+                                    <div className="flex items-start justify-between gap-2">
+                                        <span className="text-[15px] leading-snug font-bold text-[#12101a]">
                                             {theme.name}
                                         </span>
                                         {isActive ? (
