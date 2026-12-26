@@ -7,10 +7,13 @@ use App\Models\Central\SchoolChat;
 use App\Models\Central\SchoolChatMessage;
 use App\Models\Central\Tenant;
 use App\Services\Central\SchoolChatService;
+use App\Support\YajraDataTableResponder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Yajra\DataTables\Facades\DataTables;
 
 class SchoolChatController extends Controller
 {
@@ -18,29 +21,11 @@ class SchoolChatController extends Controller
     {
     }
 
-    public function index(Request $request): Response
+    public function index(Request $request): Response|JsonResponse
     {
-        $tenants = Tenant::query()
-            ->with('domains')
-            ->orderBy('created_at')
-            ->get();
+        $baseQuery = Tenant::query()->with('domains');
 
-        $selectedTenantId = (string) ($request->query('tenant') ?: $tenants->first()?->id);
-        $selectedTenant = $tenants->firstWhere('id', $selectedTenantId);
-
-        $chat = $selectedTenant
-            ? $this->schoolChatService->chatForTenant($selectedTenant)
-            : null;
-
-        if ($chat) {
-            SchoolChatMessage::query()
-                ->where('school_chat_id', $chat->id)
-                ->where('sender_type', 'tenant')
-                ->whereNull('read_at')
-                ->update(['read_at' => now()]);
-        }
-
-        $conversationSummaries = $tenants->map(function (Tenant $tenant) {
+        $transformTenant = function (Tenant $tenant): array {
             $chat = SchoolChat::query()->where('tenant_id', $tenant->id)->first();
             $lastMessage = $chat?->messages()->latest('created_at')->first();
             $unreadCount = $chat
@@ -52,45 +37,101 @@ class SchoolChatController extends Controller
                 : 0;
 
             return [
+                'id' => $tenant->id,
                 'tenant_id' => $tenant->id,
                 'tenant_name' => $tenant->displayName(),
                 'tenant_domain' => $tenant->domains->first()?->domain,
+                'plan' => $tenant->plan,
                 'last_message' => $lastMessage?->body,
                 'last_message_at' => $lastMessage?->created_at?->toDateTimeString(),
                 'unread_count' => $unreadCount,
             ];
-        });
+        };
+
+        if ($request->has('draw')) {
+            $dataTable = DataTables::eloquent($baseQuery)
+                ->filterColumn('name', function ($q, string $keyword): void {
+                    $q->where(function ($sub) use ($keyword): void {
+                        $sub->where('name', 'like', "%{$keyword}%")
+                            ->orWhere('id', 'like', "%{$keyword}%")
+                            ->orWhere('email', 'like', "%{$keyword}%");
+                    });
+                })
+                ->filterColumn('tenant_domain', function ($q, string $keyword): void {
+                    $q->whereHas('domains', fn ($d) => $d->where('domain', 'like', "%{$keyword}%"));
+                });
+
+            return YajraDataTableResponder::make($dataTable, $transformTenant);
+        }
+
+        $initialTenantId = (string) $request->query('tenant', '');
+        $initialTenant = $initialTenantId !== ''
+            ? Tenant::query()->with('domains')->find($initialTenantId)
+            : null;
 
         return Inertia::render('Admin/Chat/Index', [
-            'selectedTenant' => $selectedTenant ? [
-                'id' => $selectedTenant->id,
-                'name' => $selectedTenant->displayName(),
-                'domain' => $selectedTenant->domains->first()?->domain,
+            'stats' => [
+                'total_schools' => Tenant::query()->count(),
+                'open_threads' => SchoolChat::query()->count(),
+                'unread_messages' => SchoolChatMessage::query()
+                    ->where('sender_type', 'tenant')
+                    ->whereNull('read_at')
+                    ->count(),
+            ],
+            'initialTenant' => $initialTenant ? [
+                'id' => $initialTenant->id,
+                'name' => $initialTenant->displayName(),
+                'domain' => $initialTenant->domains->first()?->domain,
             ] : null,
-            'conversations' => $conversationSummaries,
-            'messages' => $chat
-                ? $chat->messages()
-                    ->latest('created_at')
-                    ->take(100)
-                    ->get()
-                    ->reverse()
-                    ->values()
-                    ->map(fn (SchoolChatMessage $message) => $this->schoolChatService->payload($message))
-                : [],
         ]);
     }
 
-    public function store(Request $request, Tenant $tenant): RedirectResponse
+    public function messages(Tenant $tenant): JsonResponse
+    {
+        $tenant->loadMissing('domains');
+        $chat = $this->schoolChatService->chatForTenant($tenant);
+
+        SchoolChatMessage::query()
+            ->where('school_chat_id', $chat->id)
+            ->where('sender_type', 'tenant')
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
+
+        $messages = $chat->messages()
+            ->latest('created_at')
+            ->take(100)
+            ->get()
+            ->reverse()
+            ->values()
+            ->map(fn (SchoolChatMessage $message) => $this->schoolChatService->payload($message));
+
+        return response()->json([
+            'tenant' => [
+                'id' => $tenant->id,
+                'name' => $tenant->displayName(),
+                'domain' => $tenant->domains->first()?->domain,
+            ],
+            'messages' => $messages,
+        ]);
+    }
+
+    public function store(Request $request, Tenant $tenant): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'body' => ['required', 'string', 'max:5000'],
         ]);
 
-        $this->schoolChatService->sendSuperadminMessage(
+        $message = $this->schoolChatService->sendSuperadminMessage(
             $tenant,
             $request->user(),
             $validated['body'],
         );
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => $this->schoolChatService->payload($message),
+            ]);
+        }
 
         return back()->with('success', 'Message sent to the school.');
     }

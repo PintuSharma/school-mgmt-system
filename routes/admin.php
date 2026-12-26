@@ -101,6 +101,7 @@ Route::middleware(['web', 'central.domain', 'auth'])
         Route::get('reports/transactions', [ReportController::class, 'transactions'])->middleware('permission:admin.reports.view')->name('reports.transactions');
         Route::post('reports/transactions/{paymentTransaction}/refund', [ReportController::class, 'refund'])->middleware('permission:admin.reports.view')->name('reports.transactions.refund');
         Route::get('chat', [SchoolChatController::class, 'index'])->middleware('permission:admin.chat.view')->name('chat.index');
+        Route::get('chat/{tenant}/messages', [SchoolChatController::class, 'messages'])->middleware('permission:admin.chat.view')->name('chat.messages');
         Route::post('chat/{tenant}/messages', [SchoolChatController::class, 'store'])->middleware('permission:admin.chat.send')->name('chat.store');
         Route::get('features', [FeatureController::class, 'index'])->middleware('permission:admin.features.manage')->name('features.index');
         Route::post('features', [FeatureController::class, 'store'])->middleware('permission:admin.features.manage')->name('features.store');

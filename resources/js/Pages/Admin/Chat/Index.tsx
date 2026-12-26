@@ -1,22 +1,33 @@
-import { router, useForm } from '@inertiajs/react';
 import {
     Building2,
     Check,
     CheckCheck,
     Globe2,
+    Loader2,
+    Mail,
     MessageSquare,
-    Search,
     SendHorizontal,
     Sparkles,
 } from 'lucide-react';
 import React from 'react';
+import { DashboardSection, MetricCard } from '@/Components/DashboardPrimitives';
+import DataTable from '@/Components/DataTable';
+import type { DataTableColumn } from '@/Components/DataTable';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { getEcho } from '@/lib/echo';
 
-type Conversation = {
+type SchoolChatRow = {
+    id: string;
     tenant_id: string;
     tenant_name: string;
     tenant_domain: string | null;
+    plan: string | null;
     last_message: string | null;
     last_message_at: string | null;
     unread_count: number;
@@ -31,14 +42,19 @@ type Message = {
     created_at: string | null;
 };
 
+type ActiveTenant = {
+    id: string;
+    name: string;
+    domain: string | null;
+};
+
 type Props = {
-    selectedTenant: {
-        id: string;
-        name: string;
-        domain: string | null;
-    } | null;
-    conversations: Conversation[];
-    messages: Message[];
+    stats: {
+        total_schools: number;
+        open_threads: number;
+        unread_messages: number;
+    };
+    initialTenant: ActiveTenant | null;
 };
 
 function initials(name: string) {
@@ -69,43 +85,108 @@ function formatTime(value: string | null) {
     });
 }
 
-export default function AdminChatIndex({
-    selectedTenant,
-    conversations,
-    messages: initialMessages,
-}: Props) {
-    const [liveMessages, setLiveMessages] = React.useState<{
-        tenantId: string | null;
-        items: Message[];
-    }>({ tenantId: null, items: [] });
-    const [search, setSearch] = React.useState('');
-    const [onlyUnread, setOnlyUnread] = React.useState(false);
+function getCsrfToken(): string {
+    if (typeof document === 'undefined') {
+        return '';
+    }
+
+    const meta = document.querySelector<HTMLMetaElement>(
+        'meta[name="csrf-token"]',
+    );
+
+    if (meta?.content) {
+        return meta.content;
+    }
+
+    const match = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
+
+    return match ? decodeURIComponent(match[1]) : '';
+}
+
+export default function AdminChatIndex({ stats, initialTenant }: Props) {
+    const [chatOpen, setChatOpen] = React.useState(Boolean(initialTenant));
+    const [activeTenant, setActiveTenant] = React.useState<ActiveTenant | null>(
+        initialTenant,
+    );
+    const [messages, setMessages] = React.useState<Message[]>([]);
+    const [loadingMessages, setLoadingMessages] = React.useState(false);
+    const [body, setBody] = React.useState('');
+    const [sending, setSending] = React.useState(false);
+    const [sendError, setSendError] = React.useState<string | null>(null);
+    const [reloadKey, setReloadKey] = React.useState(0);
     const messagesEndRef = React.useRef<HTMLDivElement | null>(null);
-    const form = useForm({
-        body: '',
-    });
 
-    const messages = React.useMemo(() => {
-        const extra =
-            liveMessages.tenantId === (selectedTenant?.id ?? null)
-                ? liveMessages.items
-                : [];
+    const openChatForTenant = React.useCallback(
+        async (tenant: ActiveTenant) => {
+            setActiveTenant(tenant);
+            setChatOpen(true);
+            setLoadingMessages(true);
+            setSendError(null);
+            setMessages([]);
 
-        if (extra.length === 0) {
-            return initialMessages;
+            try {
+                const response = await fetch(
+                    `/admin/chat/${tenant.id}/messages`,
+                    {
+                        headers: {
+                            Accept: 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                    },
+                );
+
+                if (response.ok) {
+                    const payload = (await response.json()) as {
+                        tenant?: ActiveTenant;
+                        messages?: Message[];
+                    };
+
+                    if (payload.tenant) {
+                        setActiveTenant(payload.tenant);
+                    }
+
+                    setMessages(payload.messages ?? []);
+                    setReloadKey((k) => k + 1);
+                }
+            } finally {
+                setLoadingMessages(false);
+            }
+        },
+        [],
+    );
+
+    React.useEffect(() => {
+        if (!initialTenant) {
+            return;
         }
 
-        const seen = new Set(initialMessages.map((m) => m.id));
+        let cancelled = false;
+        void fetch(`/admin/chat/${initialTenant.id}/messages`, {
+            headers: {
+                Accept: 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+        })
+            .then((res) => (res.ok ? res.json() : null))
+            .then((payload: { messages?: Message[] } | null) => {
+                if (!cancelled && payload?.messages) {
+                    setMessages(payload.messages);
+                }
+            });
 
-        return [...initialMessages, ...extra.filter((m) => !seen.has(m.id))];
-    }, [initialMessages, liveMessages, selectedTenant?.id]);
+        return () => {
+            cancelled = true;
+        };
+    }, [initialTenant]);
 
     React.useEffect(() => {
-        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, [messages, selectedTenant?.id]);
+        if (chatOpen) {
+            messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+        }
+    }, [messages, chatOpen]);
 
     React.useEffect(() => {
-        if (!selectedTenant) {
+        if (!chatOpen || !activeTenant) {
             return;
         }
 
@@ -115,346 +196,318 @@ export default function AdminChatIndex({
             return;
         }
 
-        const tenantId = selectedTenant.id;
+        const tenantId = activeTenant.id;
         const channelName = `school-chat.${tenantId}`;
         const channel = echo.private(channelName);
 
         channel.listen(
             '.school.chat.message.sent',
             (event: { message: Message }) => {
-                setLiveMessages((current) => {
-                    const base =
-                        current.tenantId === tenantId ? current.items : [];
-
-                    if (base.some((m) => m.id === event.message.id)) {
+                setMessages((current) => {
+                    if (current.some((m) => m.id === event.message.id)) {
                         return current;
                     }
 
-                    return {
-                        tenantId,
-                        items: [...base, event.message],
-                    };
+                    return [...current, event.message];
                 });
+                setReloadKey((k) => k + 1);
             },
         );
 
         return () => {
             echo.leaveChannel(`private-${channelName}`);
         };
-    }, [selectedTenant]);
+    }, [chatOpen, activeTenant]);
 
-    const totalUnread = React.useMemo(
-        () =>
-            conversations.reduce(
-                (sum, item) => sum + (item.unread_count || 0),
-                0,
-            ),
-        [conversations],
-    );
-
-    const filteredConversations = React.useMemo(() => {
-        const query = search.trim().toLowerCase();
-
-        return conversations.filter((conversation) => {
-            if (onlyUnread && conversation.unread_count === 0) {
-                return false;
-            }
-
-            if (!query) {
-                return true;
-            }
-
-            return (
-                conversation.tenant_name.toLowerCase().includes(query) ||
-                (conversation.tenant_domain ?? '')
-                    .toLowerCase()
-                    .includes(query) ||
-                (conversation.last_message ?? '').toLowerCase().includes(query)
-            );
-        });
-    }, [conversations, search, onlyUnread]);
-
-    const sendMessage = () => {
-        if (!selectedTenant || !form.data.body.trim() || form.processing) {
+    const sendMessage = async () => {
+        if (!activeTenant || !body.trim() || sending) {
             return;
         }
 
-        form.post(`/admin/chat/${selectedTenant.id}/messages`, {
-            preserveScroll: true,
-            onSuccess: () => form.reset(),
-        });
+        setSending(true);
+        setSendError(null);
+
+        try {
+            const response = await fetch(
+                `/admin/chat/${activeTenant.id}/messages`,
+                {
+                    method: 'POST',
+                    headers: {
+                        Accept: 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': getCsrfToken(),
+                        'X-XSRF-TOKEN': getCsrfToken(),
+                    },
+                    body: JSON.stringify({ body: body.trim() }),
+                },
+            );
+
+            if (!response.ok) {
+                const err = (await response.json().catch(() => ({}))) as {
+                    message?: string;
+                };
+                setSendError(err.message ?? 'Unable to send message.');
+
+                return;
+            }
+
+            const payload = (await response.json()) as { message?: Message };
+
+            if (payload.message) {
+                const created = payload.message;
+                setMessages((current) =>
+                    current.some((m) => m.id === created.id)
+                        ? current
+                        : [...current, created],
+                );
+            }
+
+            setBody('');
+            setReloadKey((k) => k + 1);
+        } finally {
+            setSending(false);
+        }
     };
 
-    return (
-        <div className="dashboard-3d-card overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-white/90 shadow-[0_24px_60px_rgba(15,23,42,0.08)] dark:bg-slate-950/80">
-            <div className="grid xl:h-[calc(100vh-12.5rem)] xl:min-h-[600px] xl:grid-cols-[360px_minmax(0,1fr)]">
-                {/* Left Pane: School Conversations */}
-                <aside className="flex flex-col border-b border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/30 xl:border-r xl:border-b-0">
-                    <div className="border-b border-[var(--dashboard-line)] p-5">
-                        <div className="flex items-center justify-between gap-3">
-                            <div>
-                                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold tracking-[0.2em] text-violet-600 uppercase dark:text-violet-400">
-                                    <Sparkles className="size-3.5" />
-                                    School Support
-                                </div>
-                                <h1 className="mt-1 text-xl font-bold tracking-tight text-[var(--dashboard-heading)]">
-                                    Conversations
-                                </h1>
-                            </div>
-                            <span className="rounded-full border border-[var(--dashboard-line)] bg-white px-3 py-1 text-xs font-semibold text-[var(--dashboard-heading)] dark:bg-white/5">
-                                {totalUnread > 0
-                                    ? `${totalUnread} unread`
-                                    : `${conversations.length} schools`}
+    const columns: DataTableColumn<SchoolChatRow>[] = [
+        {
+            label: 'School',
+            key: 'name',
+            render: (row) => (
+                <div className="flex items-center gap-3">
+                    <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 text-xs font-bold text-white shadow-sm">
+                        {initials(row.tenant_name) || 'SC'}
+                    </div>
+                    <div className="min-w-0">
+                        <div className="truncate font-semibold text-[var(--dashboard-heading)]">
+                            {row.tenant_name}
+                        </div>
+                        {row.plan ? (
+                            <span className="mt-0.5 inline-flex rounded-full border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-2 py-0.5 text-[10px] font-semibold text-[var(--dashboard-muted)]">
+                                {row.plan}
                             </span>
+                        ) : null}
+                    </div>
+                </div>
+            ),
+        },
+        {
+            label: 'Domain',
+            key: 'tenant_domain',
+            render: (row) => (
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-violet-600 dark:text-violet-400">
+                    <Globe2 className="size-3.5 shrink-0" />
+                    {row.tenant_domain ?? 'No domain'}
+                </span>
+            ),
+        },
+        {
+            label: 'Last Message',
+            key: 'last_message',
+            orderable: false,
+            searchable: false,
+            render: (row) => (
+                <div className="max-w-xs">
+                    <div className="truncate text-xs text-[var(--dashboard-heading)]">
+                        {row.last_message ?? 'No messages yet.'}
+                    </div>
+                    {row.last_message_at ? (
+                        <div className="mt-0.5 text-[11px] text-[var(--dashboard-muted)]">
+                            {formatTime(row.last_message_at)}
                         </div>
+                    ) : null}
+                </div>
+            ),
+        },
+        {
+            label: 'Unread',
+            key: 'unread_count',
+            orderable: false,
+            searchable: false,
+            render: (row) =>
+                row.unread_count > 0 ? (
+                    <span className="inline-flex min-w-6 items-center justify-center rounded-full bg-rose-600 px-2 py-0.5 text-xs font-bold text-white">
+                        {row.unread_count}
+                    </span>
+                ) : (
+                    <span className="text-xs text-[var(--dashboard-muted)]">
+                        0
+                    </span>
+                ),
+        },
+        {
+            label: 'Action',
+            key: 'actions',
+            orderable: false,
+            searchable: false,
+            render: (row) => (
+                <button
+                    type="button"
+                    onClick={() =>
+                        void openChatForTenant({
+                            id: row.tenant_id,
+                            name: row.tenant_name,
+                            domain: row.tenant_domain,
+                        })
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-3.5 py-2 text-xs font-semibold whitespace-nowrap text-white shadow-sm transition hover:opacity-95"
+                >
+                    <MessageSquare className="size-3.5" />
+                    Start Chat
+                </button>
+            ),
+        },
+    ];
 
-                        <div className="mt-4 flex items-center gap-2">
-                            <div className="relative flex-1">
-                                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[var(--dashboard-muted)]" />
-                                <input
-                                    type="search"
-                                    value={search}
-                                    onChange={(event) =>
-                                        setSearch(event.target.value)
-                                    }
-                                    placeholder="Search school or domain..."
-                                    className="w-full rounded-xl border border-[var(--dashboard-line)] bg-white py-2 pr-3 pl-9 text-xs text-[var(--dashboard-heading)] transition outline-none focus:border-violet-500 dark:bg-white/5"
-                                />
+    return (
+        <div className="space-y-6 lg:space-y-7">
+            <div className="grid gap-4 sm:grid-cols-3">
+                <MetricCard
+                    label="Total Schools"
+                    value={stats.total_schools}
+                    helper="All provisioned schools available for support chat"
+                    accent="from-violet-600 to-indigo-600"
+                    icon={Building2}
+                />
+                <MetricCard
+                    label="Active Chat Threads"
+                    value={stats.open_threads}
+                    helper="Schools with an active support thread"
+                    accent="from-sky-500 to-blue-600"
+                    icon={MessageSquare}
+                />
+                <MetricCard
+                    label="Unread Messages"
+                    value={stats.unread_messages}
+                    helper="Incoming school messages awaiting reply"
+                    accent="from-rose-500 to-pink-600"
+                    icon={Mail}
+                />
+            </div>
+
+            <DashboardSection
+                title="School Support Directory"
+                subtitle="Search any school and click Start Chat to open the live support chat window."
+            >
+                <DataTable
+                    columns={columns}
+                    ajaxUrl={
+                        typeof window !== 'undefined'
+                            ? window.location.pathname
+                            : '/admin/chat'
+                    }
+                    defaultOrder={{ key: 'name', dir: 'asc' }}
+                    defaultPageLength={10}
+                    reloadKey={reloadKey}
+                />
+            </DashboardSection>
+
+            {/* Chat Window Modal */}
+            <Dialog open={chatOpen} onOpenChange={setChatOpen}>
+                <DialogContent className="flex h-[82vh] max-h-[760px] flex-col gap-0 overflow-hidden rounded-[24px] border border-[var(--dashboard-line)] p-0 sm:max-w-2xl">
+                    {/* Header */}
+                    <div className="flex items-center justify-between gap-3 border-b border-[var(--dashboard-line)] bg-[linear-gradient(135deg,#24104f_0%,#4f46e5_60%,#7c3aed_100%)] px-6 py-4 pr-12 text-white">
+                        <div className="flex min-w-0 items-center gap-3.5">
+                            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/15 text-xs font-bold backdrop-blur">
+                                {activeTenant
+                                    ? initials(activeTenant.name) || 'SC'
+                                    : 'SC'}
                             </div>
-                            <button
-                                type="button"
-                                onClick={() => setOnlyUnread((prev) => !prev)}
-                                className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                                    onlyUnread
-                                        ? 'border-violet-500 bg-violet-600 text-white shadow-sm'
-                                        : 'border-[var(--dashboard-line)] bg-white text-[var(--dashboard-muted)] hover:text-[var(--dashboard-heading)] dark:bg-white/5'
-                                }`}
-                            >
-                                Unread
-                            </button>
+                            <div className="min-w-0">
+                                <DialogTitle className="truncate text-base font-bold text-white">
+                                    {activeTenant?.name ?? 'School Support'}
+                                </DialogTitle>
+                                <DialogDescription className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-white/80">
+                                    <Globe2 className="size-3.5 shrink-0" />
+                                    {activeTenant?.domain ??
+                                        'No domain assigned'}
+                                </DialogDescription>
+                            </div>
                         </div>
+                        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white">
+                            <Sparkles className="size-3" />
+                            Live Sync
+                        </span>
                     </div>
 
-                    <div className="max-h-[380px] flex-1 space-y-1.5 overflow-y-auto p-3 xl:max-h-none">
-                        {filteredConversations.length === 0 ? (
-                            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--dashboard-line)] px-4 py-12 text-center">
-                                <MessageSquare className="size-7 text-[var(--dashboard-muted)] opacity-60" />
-                                <div className="mt-2 text-sm font-semibold text-[var(--dashboard-heading)]">
-                                    No conversations found
+                    {/* Message Thread */}
+                    <div className="flex-1 space-y-4 overflow-y-auto bg-[var(--dashboard-chip)]/25 p-5">
+                        {loadingMessages ? (
+                            <div className="flex h-full items-center justify-center gap-2 text-sm text-[var(--dashboard-muted)]">
+                                <Loader2 className="size-4 animate-spin text-violet-600" />
+                                Loading conversation...
+                            </div>
+                        ) : messages.length === 0 ? (
+                            <div className="flex h-full flex-col items-center justify-center text-center">
+                                <div className="flex size-14 items-center justify-center rounded-2xl border border-[var(--dashboard-line)] bg-white text-violet-600 shadow-sm dark:bg-white/5 dark:text-violet-400">
+                                    <MessageSquare className="size-6" />
                                 </div>
-                                <div className="mt-1 text-xs text-[var(--dashboard-muted)]">
-                                    Try clearing your search or unread filter.
+                                <div className="mt-3 text-sm font-semibold text-[var(--dashboard-heading)]">
+                                    Start chatting with {activeTenant?.name}
+                                </div>
+                                <div className="mt-1 max-w-xs text-xs text-[var(--dashboard-muted)]">
+                                    Messages sent here are delivered immediately
+                                    to the school&apos;s support chat.
                                 </div>
                             </div>
                         ) : (
-                            filteredConversations.map((conversation) => {
-                                const isSelected =
-                                    selectedTenant?.id ===
-                                    conversation.tenant_id;
-
-                                return (
-                                    <button
-                                        key={conversation.tenant_id}
-                                        type="button"
-                                        onClick={() =>
-                                            router.get(
-                                                '/admin/chat',
-                                                {
-                                                    tenant: conversation.tenant_id,
-                                                },
-                                                { preserveScroll: true },
-                                            )
-                                        }
-                                        className={`group w-full rounded-2xl border p-3.5 text-left transition ${
-                                            isSelected
-                                                ? 'border-violet-500/40 bg-[linear-gradient(135deg,rgba(109,40,217,0.12),rgba(79,70,229,0.08))] shadow-sm'
-                                                : 'border-transparent bg-transparent hover:border-[var(--dashboard-line)] hover:bg-white/80 dark:hover:bg-white/5'
-                                        }`}
-                                    >
-                                        <div className="flex items-start gap-3">
-                                            <div
-                                                className={`flex size-10 shrink-0 items-center justify-center rounded-xl text-xs font-bold ${
-                                                    isSelected
-                                                        ? 'bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-sm'
-                                                        : 'border border-[var(--dashboard-line)] bg-white text-[var(--dashboard-heading)] dark:bg-white/10'
-                                                }`}
-                                            >
-                                                {initials(
-                                                    conversation.tenant_name,
-                                                ) || 'SC'}
-                                            </div>
-                                            <div className="min-w-0 flex-1">
-                                                <div className="flex items-center justify-between gap-2">
-                                                    <div className="truncate text-sm font-semibold text-[var(--dashboard-heading)]">
-                                                        {
-                                                            conversation.tenant_name
-                                                        }
-                                                    </div>
-                                                    {conversation.unread_count >
-                                                    0 ? (
-                                                        <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
-                                                            {
-                                                                conversation.unread_count
-                                                            }
-                                                        </span>
-                                                    ) : conversation.last_message_at ? (
-                                                        <span className="shrink-0 text-[10px] text-[var(--dashboard-muted)]">
-                                                            {formatTime(
-                                                                conversation.last_message_at,
-                                                            )}
-                                                        </span>
-                                                    ) : null}
-                                                </div>
-                                                <div className="mt-0.5 truncate text-[11px] font-medium text-violet-600 dark:text-violet-400">
-                                                    {conversation.tenant_domain ??
-                                                        'No domain'}
-                                                </div>
-                                                <div className="mt-1.5 truncate text-xs text-[var(--dashboard-muted)]">
-                                                    {conversation.last_message ??
-                                                        'No messages yet.'}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </button>
-                                );
-                            })
+                            messages.map((message) => (
+                                <MessageBubble
+                                    key={message.id}
+                                    message={message}
+                                />
+                            ))
                         )}
+                        <div ref={messagesEndRef} />
                     </div>
-                </aside>
 
-                {/* Right Pane: Active Thread */}
-                <section className="flex min-h-[500px] flex-col bg-white/60 dark:bg-transparent">
-                    {selectedTenant ? (
-                        <>
-                            {/* Thread Header */}
-                            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--dashboard-line)] bg-white/90 px-6 py-4 backdrop-blur dark:bg-slate-950/60">
-                                <div className="flex items-center gap-3.5">
-                                    <div className="flex size-11 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 via-indigo-600 to-fuchsia-500 text-sm font-bold text-white shadow-sm">
-                                        {initials(selectedTenant.name) || 'SC'}
-                                    </div>
-                                    <div>
-                                        <h2 className="text-base font-bold text-[var(--dashboard-heading)]">
-                                            {selectedTenant.name}
-                                        </h2>
-                                        <div className="mt-0.5 flex items-center gap-2 text-xs text-[var(--dashboard-muted)]">
-                                            <Globe2 className="size-3.5 text-violet-500" />
-                                            <span>
-                                                {selectedTenant.domain ??
-                                                    'No domain assigned'}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="flex items-center gap-2">
-                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
-                                        <span className="size-1.5 rounded-full bg-emerald-500" />
-                                        Live Sync
-                                    </span>
-                                    <span className="rounded-full border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-1 text-[11px] font-semibold text-[var(--dashboard-muted)]">
-                                        {messages.length} message
-                                        {messages.length === 1 ? '' : 's'}
-                                    </span>
-                                </div>
-                            </div>
-
-                            {/* Messages Thread */}
-                            <div className="flex-1 space-y-4 overflow-y-auto bg-[radial-gradient(circle_at_top,rgba(124,58,237,0.04),transparent_60%)] p-6">
-                                {messages.length === 0 ? (
-                                    <div className="flex h-full min-h-[280px] flex-col items-center justify-center text-center">
-                                        <div className="flex size-14 items-center justify-center rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-violet-600 dark:text-violet-400">
-                                            <Building2 className="size-6" />
-                                        </div>
-                                        <div className="mt-3 text-sm font-semibold text-[var(--dashboard-heading)]">
-                                            Start a conversation with{' '}
-                                            {selectedTenant.name}
-                                        </div>
-                                        <div className="mt-1 max-w-sm text-xs text-[var(--dashboard-muted)]">
-                                            Messages sent here appear in the
-                                            school&apos;s tenant admin support
-                                            chat in real time.
-                                        </div>
-                                    </div>
-                                ) : (
-                                    messages.map((message) => (
-                                        <MessageBubble
-                                            key={message.id}
-                                            message={message}
-                                        />
-                                    ))
-                                )}
-                                <div ref={messagesEndRef} />
-                            </div>
-
-                            {/* Composer */}
-                            <form
-                                className="border-t border-[var(--dashboard-line)] bg-white/95 p-4 backdrop-blur dark:bg-slate-950/70"
-                                onSubmit={(event) => {
-                                    event.preventDefault();
-                                    sendMessage();
-                                }}
-                            >
-                                <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-                                    <div className="flex-1">
-                                        <textarea
-                                            value={form.data.body}
-                                            onChange={(event) =>
-                                                form.setData(
-                                                    'body',
-                                                    event.target.value,
-                                                )
-                                            }
-                                            onKeyDown={(event) => {
-                                                if (
-                                                    event.key === 'Enter' &&
-                                                    !event.shiftKey
-                                                ) {
-                                                    event.preventDefault();
-                                                    sendMessage();
-                                                }
-                                            }}
-                                            rows={2}
-                                            placeholder={`Reply to ${selectedTenant.name}... (Press Enter to send, Shift+Enter for new line)`}
-                                            className="block w-full resize-none rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/40 px-4 py-3 text-sm text-[var(--dashboard-heading)] transition outline-none placeholder:text-[var(--dashboard-muted)] focus:border-violet-500 focus:bg-white dark:bg-white/5"
-                                        />
-                                        {form.errors.body ? (
-                                            <div className="mt-1 text-xs text-rose-600">
-                                                {form.errors.body}
-                                            </div>
-                                        ) : null}
-                                    </div>
-                                    <button
-                                        type="submit"
-                                        disabled={
-                                            form.processing ||
-                                            !form.data.body.trim()
+                    {/* Composer */}
+                    <form
+                        className="border-t border-[var(--dashboard-line)] bg-white p-4 dark:bg-slate-950"
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            void sendMessage();
+                        }}
+                    >
+                        <div className="flex items-end gap-3">
+                            <div className="flex-1">
+                                <textarea
+                                    value={body}
+                                    onChange={(event) =>
+                                        setBody(event.target.value)
+                                    }
+                                    onKeyDown={(event) => {
+                                        if (
+                                            event.key === 'Enter' &&
+                                            !event.shiftKey
+                                        ) {
+                                            event.preventDefault();
+                                            void sendMessage();
                                         }
-                                        className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 px-5 text-sm font-semibold text-white shadow-md transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
-                                    >
-                                        <SendHorizontal className="size-4" />
-                                        {form.processing
-                                            ? 'Sending...'
-                                            : 'Send'}
-                                    </button>
-                                </div>
-                            </form>
-                        </>
-                    ) : (
-                        <div className="flex min-h-[420px] flex-1 flex-col items-center justify-center p-8 text-center">
-                            <div className="flex size-16 items-center justify-center rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-violet-600 dark:text-violet-400">
-                                <MessageSquare className="size-7" />
+                                    }}
+                                    rows={2}
+                                    placeholder={`Message ${activeTenant?.name ?? 'school'}... (Enter to send)`}
+                                    className="block w-full resize-none rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/40 px-4 py-2.5 text-sm text-[var(--dashboard-heading)] transition outline-none placeholder:text-[var(--dashboard-muted)] focus:border-violet-500 focus:bg-white dark:bg-white/5"
+                                />
+                                {sendError ? (
+                                    <div className="mt-1 text-xs text-rose-600">
+                                        {sendError}
+                                    </div>
+                                ) : null}
                             </div>
-                            <div className="mt-4 text-base font-semibold text-[var(--dashboard-heading)]">
-                                No school selected
-                            </div>
-                            <div className="mt-1 text-sm text-[var(--dashboard-muted)]">
-                                Choose a school from the left sidebar to view
-                                and reply to messages.
-                            </div>
+                            <button
+                                type="submit"
+                                disabled={sending || !body.trim()}
+                                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 px-5 text-sm font-semibold text-white shadow-md transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                <SendHorizontal className="size-4" />
+                                {sending ? 'Sending...' : 'Send'}
+                            </button>
                         </div>
-                    )}
-                </section>
-            </div>
+                    </form>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }
@@ -467,7 +520,7 @@ function MessageBubble({ message }: { message: Message }) {
             className={`flex ${isSuperadmin ? 'justify-end' : 'justify-start'}`}
         >
             <div
-                className={`max-w-xl rounded-2xl px-4 py-3 shadow-sm ${
+                className={`max-w-[82%] rounded-2xl px-4 py-3 shadow-sm ${
                     isSuperadmin
                         ? 'rounded-br-md bg-gradient-to-br from-violet-600 to-indigo-600 text-white'
                         : 'rounded-bl-md border border-[var(--dashboard-line)] bg-white text-[var(--dashboard-heading)] dark:bg-white/10'
