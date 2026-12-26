@@ -69,4 +69,31 @@ return Application::configure(basePath: dirname(__DIR__))
                 'message' => 'School site was not found for this domain.',
             ], Response::HTTP_NOT_FOUND);
         });
+
+        $exceptions->render(function (\Throwable $exception, Request $request) {
+            if (
+                $request->expectsJson()
+                || $exception instanceof \Illuminate\Validation\ValidationException
+                || $exception instanceof \Illuminate\Auth\AuthenticationException
+                || $exception instanceof \Illuminate\Http\Exceptions\HttpResponseException
+            ) {
+                return null;
+            }
+
+            $status = $exception instanceof \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface
+                ? $exception->getStatusCode()
+                : Response::HTTP_INTERNAL_SERVER_ERROR;
+
+            return response()->view('errors.exception', [
+                'status' => $status,
+                'message' => $exception->getMessage() ?: ($status === 404 ? 'Page not found.' : 'An unexpected error occurred.'),
+                'exceptionClass' => get_class($exception),
+                'file' => $exception->getFile(),
+                'line' => $exception->getLine(),
+                'trace' => $exception->getTraceAsString(),
+                'url' => $request->fullUrl(),
+                'host' => $request->getHost(),
+                'showDetails' => (bool) config('app.debug') || app()->isLocal(),
+            ], $status);
+        });
     })->create();
