@@ -1127,7 +1127,7 @@ function buildDatabaseName(prefix: string, slug: string, suffix: string) {
         return '';
     }
 
-    return `${prefix}${slug}${suffix}`;
+    return `${prefix}${slug.replace(/-/g, '_')}${suffix}`;
 }
 
 function canNavigateToStep(

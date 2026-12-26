@@ -155,8 +155,10 @@ class TenantProvisioner
 
     public function buildTenantDatabaseName(string $slug): string
     {
+        $normalizedSlug = str_replace('-', '_', $slug);
+
         return config('tenancy.database.prefix', 'school_')
-            .$slug
+            .$normalizedSlug
             .config('tenancy.database.suffix', '');
     }
 
