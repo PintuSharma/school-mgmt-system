@@ -203,6 +203,21 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                 return;
             }
 
+            if (window.scrollY <= 40) {
+                setActiveIndex(0);
+
+                return;
+            }
+
+            if (
+                window.scrollY + window.innerHeight >=
+                document.documentElement.scrollHeight - 40
+            ) {
+                setActiveIndex(themes.length - 1);
+
+                return;
+            }
+
             const viewportFocusY = window.innerHeight * 0.42;
             let closestIdx = 0;
             let closestDist = Number.POSITIVE_INFINITY;
@@ -243,8 +258,8 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
     return (
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_420px] xl:grid-cols-[minmax(0,1fr)_460px]">
             {/* Left Stage: Sticky Device Mockup on Studio Pedestal + Device Switcher */}
-            <div className="flex flex-col items-center lg:sticky lg:top-24">
-                <div className="relative flex w-full flex-col items-center justify-center rounded-3xl border border-[#e6e2f0] bg-[#f7f6fb] px-4 pt-5 pb-5 shadow-[0_24px_60px_-28px_rgba(18,16,26,0.14)] sm:px-7">
+            <div className="flex flex-col items-center lg:sticky lg:top-20">
+                <div className="relative flex w-full flex-col items-center justify-center rounded-3xl border border-[#e6e2f0] bg-[#f7f6fb] px-4 py-4 shadow-[0_24px_60px_-28px_rgba(18,16,26,0.14)] sm:px-7 sm:py-5">
                     {/* Ambient radial glow */}
                     <div
                         className="pointer-events-none absolute top-6 left-1/2 h-56 w-80 -translate-x-1/2 rounded-full opacity-15 blur-3xl transition-colors duration-500"
@@ -260,7 +275,7 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                                     <span className="size-1.5 rounded-full bg-[#363442]" />
                                 </div>
 
-                                <div className="h-[430px] min-h-[380px] overflow-hidden rounded-[10px] bg-white sm:h-[min(490px,calc(100vh-250px))]">
+                                <div className="h-[420px] overflow-hidden rounded-[10px] bg-white sm:h-[min(480px,calc(100vh-235px))]">
                                     <ScaledThemeIframe
                                         themeKey={activeTheme.key}
                                         themeName={activeTheme.name}
@@ -280,7 +295,7 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                                 <div className="flex items-center justify-center bg-[#17161d] pb-1.5">
                                     <span className="size-1.5 rounded-full bg-[#363442]" />
                                 </div>
-                                <div className="h-[520px] min-h-[420px] overflow-hidden rounded-[16px] bg-white sm:h-[min(580px,calc(100vh-245px))]">
+                                <div className="h-[480px] overflow-hidden rounded-[16px] bg-white sm:h-[min(560px,calc(100vh-230px))]">
                                     <ScaledThemeIframe
                                         themeKey={activeTheme.key}
                                         themeName={activeTheme.name}
@@ -299,7 +314,7 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                                         5G
                                     </span>
                                 </div>
-                                <div className="h-[540px] min-h-[440px] overflow-hidden rounded-b-[26px] bg-white sm:h-[min(600px,calc(100vh-255px))]">
+                                <div className="h-[490px] overflow-hidden rounded-b-[26px] bg-white sm:h-[min(575px,calc(100vh-245px))]">
                                     <ScaledThemeIframe
                                         themeKey={activeTheme.key}
                                         themeName={activeTheme.name}
@@ -314,10 +329,10 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                     )}
 
                     {/* Pedestal Base Reflection */}
-                    <div className="mt-3 h-2.5 w-3/4 max-w-md rounded-full bg-gradient-to-r from-transparent via-white/90 to-transparent shadow-sm" />
+                    <div className="mt-2.5 h-2 w-3/4 max-w-md rounded-full bg-gradient-to-r from-transparent via-white/90 to-transparent shadow-sm" />
 
                     {/* Active Theme Indicator Dots */}
-                    <div className="mt-2.5 flex items-center gap-1.5">
+                    <div className="mt-2 flex items-center gap-1.5">
                         {themes.map((t, idx) => (
                             <button
                                 key={t.key}
@@ -335,7 +350,7 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                     </div>
 
                     {/* Device Switcher Pill Bar (Round selection, no top/bottom outer padding) */}
-                    <div className="mt-3 inline-flex items-center gap-1 overflow-hidden !rounded-full border border-[#e2dced] bg-white p-0 shadow-md">
+                    <div className="mt-2.5 inline-flex items-center gap-1 overflow-hidden !rounded-full border border-[#e2dced] bg-white p-0 shadow-md select-none">
                         {(
                             [
                                 {

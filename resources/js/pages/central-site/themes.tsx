@@ -14,7 +14,7 @@ export default function ThemesPage(props: CentralThemesPageProps) {
             title="School Website Themes — SchoolMS Platform"
             description="Explore and preview all tenant school website themes across desktop, tablet, and mobile frames."
         >
-            <section className="relative overflow-x-clip bg-white pt-24 pb-16 sm:pt-28 sm:pb-20">
+            <section className="relative overflow-x-clip bg-white pt-20 pb-12 sm:pt-22 sm:pb-16">
                 <div className="ub-container relative">
                     <ThemesShowcase themes={props.themes} />
                 </div>
