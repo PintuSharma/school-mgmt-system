@@ -821,6 +821,23 @@ export default function SchoolWebsiteRequestEdit({
                                           : 'Approve and provision'}
                                 </span>
                             </button>
+                            {request.status !== 'approved' ? (
+                                <Link
+                                    href={`/admin/school-website-requests/${request.id}/decline`}
+                                    method="post"
+                                    as="button"
+                                    type="button"
+                                    disabled={
+                                        form.processing ||
+                                        request.status === 'declined'
+                                    }
+                                    className="inline-flex w-full items-center justify-center rounded-full border border-rose-300 bg-rose-50 px-5 py-2.5 text-xs font-bold text-rose-700 no-underline transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200"
+                                >
+                                    {request.status === 'declined'
+                                        ? 'Already declined'
+                                        : 'Decline request'}
+                                </Link>
+                            ) : null}
                             <Link
                                 href="/admin/school-website-requests"
                                 className="inline-flex w-full items-center justify-center rounded-full border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-5 py-2.5 text-xs font-semibold text-[var(--dashboard-heading)] no-underline transition hover:opacity-85"
@@ -839,9 +856,11 @@ function StatusBadge({ status }: { status: string }) {
     const tone =
         status === 'approved'
             ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-200'
-            : status === 'paid-awaiting-approval'
-              ? 'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-200'
-              : 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-200';
+            : status === 'declined'
+              ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-200'
+              : status === 'paid-awaiting-approval'
+                ? 'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-200'
+                : 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-200';
 
     return (
         <span

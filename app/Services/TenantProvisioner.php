@@ -14,9 +14,11 @@ use Database\Seeders\TenantSubjectSeeder;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
+use Symfony\Component\Process\Process;
 use Throwable;
 
 class TenantProvisioner
@@ -76,6 +78,8 @@ class TenantProvisioner
                 'domain' => $domain,
                 'is_primary' => true,
             ]);
+
+            $this->ensureLocalHostsEntry($domain);
 
             if ($createVirtualHost) {
                 $this->tenantWebsiteSetupManager->createVirtualHostOrFail($tenant);
@@ -205,6 +209,49 @@ class TenantProvisioner
 
         if ($exitCode !== 0) {
             throw new RuntimeException('Tenant database migrations failed: '.trim(Artisan::output()));
+        }
+    }
+
+    protected function ensureLocalHostsEntry(string $domain): void
+    {
+        if (! app()->environment(['local', 'testing']) && ! (bool) config('tenant_vhost.sync_hosts', false)) {
+            return;
+        }
+
+        $cleanDomain = strtolower(trim($domain));
+        if ($cleanDomain === '' || ! preg_match('/^[a-z0-9.-]+$/i', $cleanDomain)) {
+            return;
+        }
+
+        $hostsPath = '/etc/hosts';
+
+        try {
+            $content = is_readable($hostsPath) ? (string) @file_get_contents($hostsPath) : '';
+            if ($content !== '' && preg_match('/(?:^|\s)'.preg_quote($cleanDomain, '/').'(?:\s|$)/m', $content)) {
+                return;
+            }
+
+            $entry = "127.0.0.1 {$cleanDomain}\n";
+
+            if (is_writable($hostsPath)) {
+                @file_put_contents($hostsPath, $entry, FILE_APPEND | LOCK_EX);
+
+                return;
+            }
+
+            if ((bool) config('tenant_vhost.use_privileged_commands', false)) {
+                $prefix = trim((string) config('tenant_vhost.privileged_command_prefix', 'sudo -n'));
+                $command = ($prefix !== '' ? "{$prefix} " : '').'tee -a /etc/hosts >/dev/null';
+                $process = Process::fromShellCommandline($command);
+                $process->setInput($entry);
+                $process->setTimeout(10);
+                $process->run();
+            }
+        } catch (Throwable $exception) {
+            Log::warning('Unable to append domain to /etc/hosts.', [
+                'domain' => $cleanDomain,
+                'error' => $exception->getMessage(),
+            ]);
         }
     }
 }

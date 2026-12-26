@@ -1,7 +1,8 @@
-import { Link } from '@inertiajs/react';
-import AdminLayout from '@/Layouts/AdminLayout';
-import DataTable from '@/Components/DataTable';
+import { Link, router } from '@inertiajs/react';
+import { Eye, Trash2 } from 'lucide-react';
 import React from 'react';
+import DataTable from '@/Components/DataTable';
+import AdminLayout from '@/Layouts/AdminLayout';
 
 type WebsiteRequest = {
     id: number;
@@ -89,7 +90,9 @@ export default function SchoolWebsiteRequestIndex({ requests }: Props) {
                                                     'Not provided'}
                                             </div>
                                             <div className="text-xs text-[var(--dashboard-muted)]">
-                                                {request.domain_request_type_label}
+                                                {
+                                                    request.domain_request_type_label
+                                                }
                                             </div>
                                         </div>
                                     ),
@@ -118,10 +121,13 @@ export default function SchoolWebsiteRequestIndex({ requests }: Props) {
                                             className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold capitalize ${
                                                 request.status === 'approved'
                                                     ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-200'
-                                                    : 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-200'
+                                                    : request.status ===
+                                                        'declined'
+                                                      ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-200'
+                                                      : 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-200'
                                             }`}
                                         >
-                                            {request.status}
+                                            {request.status.replace(/-/g, ' ')}
                                         </span>
                                     ),
                                 },
@@ -137,14 +143,35 @@ export default function SchoolWebsiteRequestIndex({ requests }: Props) {
                                     label: 'Actions',
                                     key: 'actions',
                                     render: (request: WebsiteRequest) => (
-                                        <Link
-                                            href={`/admin/school-website-requests/${request.id}/edit`}
-                                            className="inline-flex rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
-                                        >
-                                            {request.status === 'approved'
-                                                ? 'View'
-                                                : 'Approve'}
-                                        </Link>
+                                        <div className="flex flex-nowrap items-center gap-2">
+                                            <Link
+                                                href={`/admin/school-website-requests/${request.id}/edit`}
+                                                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-1.5 text-xs font-semibold text-[var(--dashboard-heading)] no-underline transition hover:opacity-85"
+                                            >
+                                                <Eye className="size-3.5" />
+                                                <span>View</span>
+                                            </Link>
+                                            {!request.tenant_id ? (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        if (
+                                                            window.confirm(
+                                                                `Delete request for "${request.school_name}"?`,
+                                                            )
+                                                        ) {
+                                                            router.delete(
+                                                                `/admin/school-website-requests/${request.id}`,
+                                                            );
+                                                        }
+                                                    }}
+                                                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-300/70 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200"
+                                                >
+                                                    <Trash2 className="size-3.5" />
+                                                    <span>Delete</span>
+                                                </button>
+                                            ) : null}
+                                        </div>
                                     ),
                                 },
                             ]}

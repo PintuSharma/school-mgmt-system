@@ -160,7 +160,19 @@ class SchoolWebsiteRequestController extends Controller
             'school-website-requests/logos'
         );
 
-        $domainStatus = $this->goDaddyDomainService->inspect($data['domain']);
+        $isCentralSubdomain = $this->isCentralSubdomain($data['domain'])
+            || $schoolWebsiteRequest->domain_request_type === DomainRequestType::SUBDOMAIN;
+
+        $domainStatus = $isCentralSubdomain
+            ? [
+                'provider' => 'central_wildcard',
+                'normalized_domain' => $data['domain'],
+                'lookup_domain' => null,
+                'status' => 'subdomain',
+                'message' => 'Ready on central wildcard subdomain.',
+            ]
+            : $this->goDaddyDomainService->inspect($data['domain']);
+
         $schoolWebsiteRequest->update(
             [
                 ...$this->goDaddyDomainService->toPersistenceAttributes($domainStatus),
@@ -173,12 +185,11 @@ class SchoolWebsiteRequestController extends Controller
             'tenant-assets/'.trim((string) $data['slug'], '/').'/logos'
         );
 
-        // Virtual host creation is triggered manually from the admin tenants page for now.
         $tenant = $this->tenantProvisioner->provision(
             $data,
             $schoolWebsiteRequest,
             $request->user()?->id,
-            createVirtualHost: false,
+            createVirtualHost: ! $isCentralSubdomain,
         );
 
         $schoolWebsiteRequest->paymentTransactions()
@@ -192,6 +203,57 @@ class SchoolWebsiteRequestController extends Controller
             ]);
 
         return Redirect::route('admin.school-website-requests.index')
-            ->with('success', 'School request approved and tenant created successfully. Complete virtual host and domain pointing from the tenants page.');
+            ->with(
+                'success',
+                $isCentralSubdomain
+                    ? 'School request approved and subdomain portal provisioned.'
+                    : 'School request approved, virtual host created, and tenant provisioned.'
+            );
+    }
+
+    public function decline(SchoolWebsiteRequest $schoolWebsiteRequest)
+    {
+        if ($schoolWebsiteRequest->status === 'approved') {
+            return Redirect::route('admin.school-website-requests.index')
+                ->with('error', 'Approved requests cannot be declined.');
+        }
+
+        $schoolWebsiteRequest->update([
+            'status' => 'declined',
+        ]);
+
+        return Redirect::route('admin.school-website-requests.index')
+            ->with('success', 'School website request declined.');
+    }
+
+    public function destroy(SchoolWebsiteRequest $schoolWebsiteRequest)
+    {
+        if ($schoolWebsiteRequest->approved_tenant_id) {
+            return Redirect::route('admin.school-website-requests.index')
+                ->with('error', 'Cannot delete a request that is already linked to a provisioned tenant.');
+        }
+
+        $schoolWebsiteRequest->delete();
+
+        return Redirect::route('admin.school-website-requests.index')
+            ->with('success', 'School website request deleted.');
+    }
+
+    protected function isCentralSubdomain(string $domain): bool
+    {
+        $normalized = strtolower(trim($domain));
+
+        foreach ((array) config('tenancy.central_domains', []) as $centralDomain) {
+            $base = strtolower(trim((string) $centralDomain));
+            if ($base === '' || $base === 'localhost' || filter_var($base, FILTER_VALIDATE_IP)) {
+                continue;
+            }
+
+            if (str_ends_with($normalized, '.'.$base)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
