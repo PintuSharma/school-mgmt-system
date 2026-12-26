@@ -267,7 +267,7 @@ export default function SchoolWebsiteRequestCreate({
                     </div>
 
                     {/* Full-Width Wizard Card */}
-                    <div className="min-w-0 rounded-3xl border border-[#e6e2ee] bg-white p-4 shadow-[0_20px_54px_-30px_rgba(18,16,26,0.12)] sm:p-6">
+                    <div className="flex min-w-0 flex-col rounded-3xl border border-[#e6e2ee] bg-white p-4 shadow-[0_20px_54px_-30px_rgba(18,16,26,0.12)] sm:p-6 lg:min-h-[calc(100vh-11.5rem)]">
                         {flash?.success ? (
                             <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800">
                                 {flash.success}
@@ -280,6 +280,7 @@ export default function SchoolWebsiteRequestCreate({
                         ) : null}
 
                         <form
+                            className="flex flex-1 flex-col"
                             onSubmit={(event) => {
                                 event.preventDefault();
                                 form.post('/school-website-request', {
@@ -318,9 +319,9 @@ export default function SchoolWebsiteRequestCreate({
                         >
                             {/* STEP 1: PLAN */}
                             {step === 1 ? (
-                                <div>
+                                <div className="flex flex-1 flex-col">
                                     <div className="flex items-center justify-between gap-3">
-                                        <div>
+                                        <div className="flex flex-1 flex-col">
                                             <span className="text-[11px] font-bold tracking-[0.14em] text-[#6e00b3] uppercase">
                                                 Step 1 of 4
                                             </span>
@@ -415,7 +416,7 @@ export default function SchoolWebsiteRequestCreate({
                                     </div>
                                     <FieldError message={form.errors.plan_id} />
 
-                                    <div className="mt-5 flex items-center justify-between border-t border-[#ece9f4] pt-4">
+                                    <div className="mt-auto flex items-center justify-between border-t border-[#ece9f4] pt-5">
                                         <span className="text-xs text-[#5c586b]">
                                             Selected:{' '}
                                             <strong className="text-[#12101a]">
@@ -444,9 +445,9 @@ export default function SchoolWebsiteRequestCreate({
 
                             {/* STEP 2: THEME */}
                             {step === 2 ? (
-                                <div>
+                                <div className="flex flex-1 flex-col">
                                     <div className="flex flex-wrap items-center justify-between gap-2">
-                                        <div>
+                                        <div className="flex flex-1 flex-col">
                                             <span className="text-[11px] font-bold tracking-[0.14em] text-[#6e00b3] uppercase">
                                                 Step 2 of 4
                                             </span>
@@ -545,7 +546,7 @@ export default function SchoolWebsiteRequestCreate({
                                         message={form.errors.theme_key}
                                     />
 
-                                    <div className="mt-5 flex items-center justify-between border-t border-[#ece9f4] pt-4">
+                                    <div className="mt-auto flex items-center justify-between border-t border-[#ece9f4] pt-5">
                                         <button
                                             type="button"
                                             onClick={() => setStep(1)}
@@ -569,7 +570,7 @@ export default function SchoolWebsiteRequestCreate({
 
                             {/* STEP 3: CONTACT & SCHOOL DETAILS */}
                             {step === 3 ? (
-                                <div>
+                                <div className="flex flex-1 flex-col">
                                     <span className="text-[11px] font-bold tracking-[0.14em] text-[#6e00b3] uppercase">
                                         Step 3 of 4
                                     </span>
@@ -731,7 +732,7 @@ export default function SchoolWebsiteRequestCreate({
                                             error={form.errors.location}
                                         />
 
-                                        <div>
+                                        <div className="flex flex-1 flex-col">
                                             <span className="mb-1 block text-xs font-semibold text-[#12101a]">
                                                 School logo (optional)
                                             </span>
@@ -769,7 +770,7 @@ export default function SchoolWebsiteRequestCreate({
                                         </div>
                                     </div>
 
-                                    <div className="mt-5 flex items-center justify-between border-t border-[#ece9f4] pt-4">
+                                    <div className="mt-auto flex items-center justify-between border-t border-[#ece9f4] pt-5">
                                         <button
                                             type="button"
                                             onClick={() => setStep(2)}
@@ -793,7 +794,7 @@ export default function SchoolWebsiteRequestCreate({
 
                             {/* STEP 4: DOMAIN & PAYMENT */}
                             {step === 4 ? (
-                                <div>
+                                <div className="flex flex-1 flex-col">
                                     <span className="text-[11px] font-bold tracking-[0.14em] text-[#6e00b3] uppercase">
                                         Step 4 of 4
                                     </span>
@@ -912,7 +913,7 @@ export default function SchoolWebsiteRequestCreate({
                                         </div>
                                     </div>
 
-                                    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#ece9f4] pt-4">
+                                    <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[#ece9f4] pt-5">
                                         <button
                                             type="button"
                                             onClick={() => setStep(3)}
