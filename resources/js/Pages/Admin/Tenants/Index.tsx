@@ -1,8 +1,15 @@
 import { Link } from '@inertiajs/react';
-import AdminLayout from '@/Layouts/AdminLayout';
-import DataTable from '@/Components/DataTable';
-import admin from '@/routes/admin';
+import { Globe, Images, LogIn, Pencil, Server, Trash2 } from 'lucide-react';
 import React from 'react';
+import DataTable from '@/Components/DataTable';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
+import AdminLayout from '@/Layouts/AdminLayout';
+import admin from '@/routes/admin';
 
 type Tenant = {
     id: string;
@@ -241,86 +248,148 @@ export default function TenantIndex({
                                     label: 'Actions',
                                     key: 'actions',
                                     render: (tenant: Tenant) => (
-                                        <div className="flex flex-wrap gap-2">
-                                            {canManageTenants ? (
-                                                <Link
-                                                    href={
-                                                        admin.tenants.edit({
-                                                            tenant: tenant.id,
-                                                        }).url
-                                                    }
-                                                    className="inline-flex rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
-                                                >
-                                                    Edit
-                                                </Link>
-                                            ) : null}
-                                            {canLoginToSchools ? (
-                                                <a
-                                                    href={`/admin/tenants/${tenant.id}/login`}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="inline-flex rounded-[12px] border border-emerald-300/70 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 no-underline dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200"
-                                                >
-                                                    School Login
-                                                </a>
-                                            ) : null}
-                                            {canManageTenants ? (
-                                                <Link
-                                                    href={`/admin/tenants/${tenant.id}/home-slider`}
-                                                    className="inline-flex rounded-[12px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
-                                                >
-                                                    Slider
-                                                </Link>
-                                            ) : null}
-                                            {canManageTenants &&
-                                            tenant.has_approved_request ? (
-                                                <Link
-                                                    href={`/admin/tenants/${tenant.id}/create-virtual-host`}
-                                                    method="post"
-                                                    as="button"
-                                                    type="button"
-                                                    className="inline-flex rounded-[12px] border border-sky-300/70 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700 no-underline dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-200"
-                                                >
-                                                    Create virtual host
-                                                </Link>
-                                            ) : null}
-                                            {canManageTenants &&
-                                            tenant.has_approved_request ? (
-                                                <Link
-                                                    href={`/admin/tenants/${tenant.id}/domain-pointing`}
-                                                    method="post"
-                                                    as="button"
-                                                    type="button"
-                                                    className="inline-flex rounded-[12px] border border-amber-300/70 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700 no-underline dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
-                                                >
-                                                    Domain pointing
-                                                </Link>
-                                            ) : null}
-                                            {canManageTenants ? (
-                                                <Link
-                                                    href={
-                                                        admin.tenants.destroy({
-                                                            tenant: tenant.id,
-                                                        }).url
-                                                    }
-                                                    method="delete"
-                                                    as="button"
-                                                    className="inline-flex rounded-[12px] border border-rose-300/70 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 no-underline dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200"
-                                                    type="button"
-                                                    onClick={(event) => {
-                                                        if (
-                                                            !confirm(
-                                                                `Delete tenant "${tenant.name}"?`,
-                                                            )
-                                                        ) {
-                                                            event.preventDefault();
-                                                        }
-                                                    }}
-                                                >
-                                                    Delete
-                                                </Link>
-                                            ) : null}
-                                        </div>
+                                        <TooltipProvider delayDuration={100}>
+                                            <div className="flex flex-wrap items-center gap-1.5">
+                                                {canManageTenants ? (
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                            <Link
+                                                                href={
+                                                                    admin.tenants.edit(
+                                                                        {
+                                                                            tenant: tenant.id,
+                                                                        },
+                                                                    ).url
+                                                                }
+                                                                aria-label="Edit tenant"
+                                                                title="Edit tenant"
+                                                                className="inline-flex size-9 items-center justify-center rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)] no-underline transition hover:border-violet-400 hover:bg-violet-50 hover:text-violet-700 dark:hover:bg-violet-500/20"
+                                                            >
+                                                                <Pencil className="size-4" />
+                                                            </Link>
+                                                        </TooltipTrigger>
+                                                        <TooltipContent>
+                                                            Edit tenant
+                                                        </TooltipContent>
+                                                    </Tooltip>
+                                                ) : null}
+                                                {canLoginToSchools ? (
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                            <a
+                                                                href={`/admin/tenants/${tenant.id}/login`}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                aria-label="School login"
+                                                                title="School login"
+                                                                className="inline-flex size-9 items-center justify-center rounded-xl border border-emerald-300/70 bg-emerald-50 text-emerald-700 no-underline transition hover:bg-emerald-100 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200"
+                                                            >
+                                                                <LogIn className="size-4" />
+                                                            </a>
+                                                        </TooltipTrigger>
+                                                        <TooltipContent>
+                                                            School login
+                                                        </TooltipContent>
+                                                    </Tooltip>
+                                                ) : null}
+                                                {canManageTenants ? (
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                            <Link
+                                                                href={`/admin/tenants/${tenant.id}/home-slider`}
+                                                                aria-label="Manage slider"
+                                                                title="Manage slider"
+                                                                className="inline-flex size-9 items-center justify-center rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] text-[var(--dashboard-heading)] no-underline transition hover:border-violet-400 hover:bg-violet-50 hover:text-violet-700 dark:hover:bg-violet-500/20"
+                                                            >
+                                                                <Images className="size-4" />
+                                                            </Link>
+                                                        </TooltipTrigger>
+                                                        <TooltipContent>
+                                                            Manage slider
+                                                        </TooltipContent>
+                                                    </Tooltip>
+                                                ) : null}
+                                                {canManageTenants &&
+                                                tenant.has_approved_request ? (
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                            <Link
+                                                                href={`/admin/tenants/${tenant.id}/create-virtual-host`}
+                                                                method="post"
+                                                                as="button"
+                                                                type="button"
+                                                                aria-label="Create virtual host"
+                                                                title="Create virtual host"
+                                                                className="inline-flex size-9 items-center justify-center rounded-xl border border-sky-300/70 bg-sky-50 text-sky-700 no-underline transition hover:bg-sky-100 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-200"
+                                                            >
+                                                                <Server className="size-4" />
+                                                            </Link>
+                                                        </TooltipTrigger>
+                                                        <TooltipContent>
+                                                            Create virtual host
+                                                        </TooltipContent>
+                                                    </Tooltip>
+                                                ) : null}
+                                                {canManageTenants &&
+                                                tenant.has_approved_request ? (
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                            <Link
+                                                                href={`/admin/tenants/${tenant.id}/domain-pointing`}
+                                                                method="post"
+                                                                as="button"
+                                                                type="button"
+                                                                aria-label="Domain pointing"
+                                                                title="Domain pointing"
+                                                                className="inline-flex size-9 items-center justify-center rounded-xl border border-amber-300/70 bg-amber-50 text-amber-700 no-underline transition hover:bg-amber-100 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+                                                            >
+                                                                <Globe className="size-4" />
+                                                            </Link>
+                                                        </TooltipTrigger>
+                                                        <TooltipContent>
+                                                            Domain pointing
+                                                        </TooltipContent>
+                                                    </Tooltip>
+                                                ) : null}
+                                                {canManageTenants ? (
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                            <Link
+                                                                href={
+                                                                    admin.tenants.destroy(
+                                                                        {
+                                                                            tenant: tenant.id,
+                                                                        },
+                                                                    ).url
+                                                                }
+                                                                method="delete"
+                                                                as="button"
+                                                                aria-label="Delete tenant"
+                                                                title="Delete tenant"
+                                                                className="inline-flex size-9 items-center justify-center rounded-xl border border-rose-300/70 bg-rose-50 text-rose-700 no-underline transition hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200"
+                                                                type="button"
+                                                                onClick={(
+                                                                    event,
+                                                                ) => {
+                                                                    if (
+                                                                        !confirm(
+                                                                            `Delete tenant "${tenant.name}"?`,
+                                                                        )
+                                                                    ) {
+                                                                        event.preventDefault();
+                                                                    }
+                                                                }}
+                                                            >
+                                                                <Trash2 className="size-4" />
+                                                            </Link>
+                                                        </TooltipTrigger>
+                                                        <TooltipContent>
+                                                            Delete tenant
+                                                        </TooltipContent>
+                                                    </Tooltip>
+                                                ) : null}
+                                            </div>
+                                        </TooltipProvider>
                                     ),
                                 },
                             ]}

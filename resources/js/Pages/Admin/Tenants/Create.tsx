@@ -1,10 +1,20 @@
 import { Link, useForm } from '@inertiajs/react';
-import AdminLayout from '@/Layouts/AdminLayout';
-import FormCard from '@/Components/FormCard';
+import {
+    ArrowLeft,
+    ArrowRight,
+    Building2,
+    Check,
+    CheckCircle2,
+    Database,
+    Globe2,
+    ImagePlus,
+    Rocket,
+} from 'lucide-react';
+import React from 'react';
 import { DomainStatusCard } from '@/components/domain/domain-status-card';
 import { useDomainCheck } from '@/hooks/use-domain-check';
+import AdminLayout from '@/Layouts/AdminLayout';
 import admin from '@/routes/admin';
-import React from 'react';
 
 type Plan = {
     id: number;
@@ -26,11 +36,14 @@ type CreateProps = {
 };
 
 const steps = [
-    { id: 1, title: 'School' },
-    { id: 2, title: 'Domain' },
-    { id: 3, title: 'Database' },
-    { id: 4, title: 'Details' },
+    { id: 1, title: 'School & Plan', icon: Building2 },
+    { id: 2, title: 'Domain', icon: Globe2 },
+    { id: 3, title: 'Database', icon: Database },
+    { id: 4, title: 'Details & Launch', icon: Rocket },
 ] as const;
+
+const inputClass =
+    'block w-full rounded-xl border border-[var(--dashboard-line)] bg-white px-3.5 py-2.5 text-sm text-[var(--dashboard-heading)] outline-none transition placeholder:text-[var(--dashboard-muted)] focus:border-violet-500 focus:ring-2 focus:ring-violet-500/15 dark:bg-white/5';
 
 export default function TenantCreate({
     plans,
@@ -118,16 +131,19 @@ export default function TenantCreate({
     const submitTenant = () => {
         if (!schoolStepComplete) {
             setCurrentStep(1);
+
             return;
         }
 
         if (!domainStepComplete) {
             setCurrentStep(2);
+
             return;
         }
 
         if (currentStep !== 4) {
             setCurrentStep(4);
+
             return;
         }
 
@@ -137,94 +153,117 @@ export default function TenantCreate({
     };
 
     return (
-        <div className="row justify-content-center">
-            <div className="col-xl-8">
-                <div className="d-flex justify-content-between mb-4 flex-wrap gap-3">
+        <div className="mx-auto max-w-5xl space-y-6">
+            <section className="dashboard-3d-card rounded-[26px] border border-[var(--dashboard-line)] bg-white/95 p-6 shadow-sm dark:bg-white/5">
+                {/* Header */}
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--dashboard-line)] pb-5">
                     <div>
-                        <h1 className="h3 mb-1">Create tenant</h1>
-                        <p className="mb-0 text-muted">
-                            Provision a school with its own domain, database,
-                            and starter admin account.
+                        <h1 className="text-xl font-bold text-[var(--dashboard-heading)]">
+                            Create Tenant Wizard
+                        </h1>
+                        <p className="mt-1 text-xs text-[var(--dashboard-muted)]">
+                            Provision a school with its own domain, isolated
+                            database, and starter admin account.
                         </p>
                     </div>
-                    <div>
-                        <Link
-                            href={admin.tenants.index().url}
-                            className="btn btn-outline-secondary"
-                        >
-                            Back to tenants
-                        </Link>
-                    </div>
+                    <Link
+                        href={admin.tenants.index().url}
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3.5 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline transition hover:opacity-90"
+                    >
+                        <ArrowLeft className="size-3.5" />
+                        Back to tenants
+                    </Link>
                 </div>
 
-                <FormCard
-                    title="Tenant setup wizard"
-                    description="Multi-step tenant provisioning with separate domain and database bootstrap."
-                >
-                    <form
-                        onSubmit={(event) => {
-                            event.preventDefault();
-                        }}
-                        onKeyDown={(event) => {
-                            const target = event.target;
+                {/* Stepper */}
+                <div className="mt-5 grid gap-2.5 sm:grid-cols-4">
+                    {steps.map((step) => {
+                        const Icon = step.icon;
+                        const isActive = currentStep === step.id;
+                        const isDone = step.id < currentStep;
+                        const allowed = canNavigateToStep(
+                            step.id,
+                            schoolStepComplete,
+                            domainStepComplete,
+                        );
 
-                            if (
-                                event.key === 'Enter' &&
-                                currentStep < 4 &&
-                                target instanceof HTMLElement &&
-                                target.tagName !== 'TEXTAREA'
-                            ) {
-                                event.preventDefault();
-                            }
-                        }}
-                    >
-                        {firstError && (
-                            <div
-                                className="alert alert-danger mb-4"
-                                role="alert"
-                            >
-                                {firstError}
-                            </div>
-                        )}
-
-                        <div className="d-flex mb-4 flex-wrap gap-2">
-                            {steps.map((step) => (
-                                <button
-                                    key={step.id}
-                                    type="button"
-                                    className={`btn btn-sm ${currentStep === step.id ? 'btn-primary' : step.id < currentStep ? 'btn-outline-success' : 'btn-outline-secondary'}`}
-                                    onClick={() => {
-                                        if (
-                                            canNavigateToStep(
-                                                step.id,
-                                                schoolStepComplete,
-                                                domainStepComplete,
-                                            )
-                                        ) {
-                                            setCurrentStep(step.id);
-                                        }
-                                    }}
-                                    disabled={
-                                        !canNavigateToStep(
-                                            step.id,
-                                            schoolStepComplete,
-                                            domainStepComplete,
-                                        ) || form.processing
+                        return (
+                            <button
+                                key={step.id}
+                                type="button"
+                                disabled={!allowed || form.processing}
+                                onClick={() => {
+                                    if (allowed) {
+                                        setCurrentStep(step.id);
                                     }
+                                }}
+                                className={`flex items-center gap-2.5 rounded-2xl border px-3.5 py-3 text-left transition ${
+                                    isActive
+                                        ? 'border-violet-500 bg-violet-50 text-violet-900 shadow-sm dark:bg-violet-500/20 dark:text-white'
+                                        : isDone
+                                          ? 'border-emerald-300 bg-emerald-50/70 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-200'
+                                          : 'border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/45 text-[var(--dashboard-muted)] disabled:opacity-50'
+                                }`}
+                            >
+                                <span
+                                    className={`flex size-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
+                                        isActive
+                                            ? 'bg-violet-600 text-white'
+                                            : isDone
+                                              ? 'bg-emerald-600 text-white'
+                                              : 'bg-white text-[var(--dashboard-muted)] dark:bg-white/10'
+                                    }`}
                                 >
+                                    {isDone ? (
+                                        <Check className="size-3.5" />
+                                    ) : (
+                                        <Icon className="size-3.5" />
+                                    )}
+                                </span>
+                                <span className="min-w-0 truncate text-xs font-semibold">
                                     {step.id}. {step.title}
-                                </button>
-                            ))}
-                        </div>
+                                </span>
+                            </button>
+                        );
+                    })}
+                </div>
 
-                        {currentStep === 1 && (
-                            <div>
-                                <div className="mb-3">
-                                    <label className="form-label">
-                                        School name
-                                    </label>
+                {firstError ? (
+                    <div
+                        className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300"
+                        role="alert"
+                    >
+                        {firstError}
+                    </div>
+                ) : null}
+
+                <form
+                    className="mt-6"
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                    }}
+                    onKeyDown={(event) => {
+                        const target = event.target;
+
+                        if (
+                            event.key === 'Enter' &&
+                            currentStep < 4 &&
+                            target instanceof HTMLElement &&
+                            target.tagName !== 'TEXTAREA'
+                        ) {
+                            event.preventDefault();
+                        }
+                    }}
+                >
+                    {currentStep === 1 && (
+                        <div className="space-y-4">
+                            <div className="grid gap-4 md:grid-cols-2">
+                                <Field
+                                    label="School name"
+                                    error={form.errors.name}
+                                >
                                     <input
-                                        className="form-control"
+                                        className={inputClass}
                                         value={form.data.name}
                                         onChange={(event) =>
                                             form.setData(
@@ -232,15 +271,18 @@ export default function TenantCreate({
                                                 event.target.value,
                                             )
                                         }
+                                        placeholder="Bright Future Academy"
                                         required
                                     />
-                                </div>
-                                <div className="mb-3">
-                                    <label className="form-label">
-                                        Slug (tenant id)
-                                    </label>
+                                </Field>
+
+                                <Field
+                                    label="Slug (tenant ID)"
+                                    error={form.errors.slug}
+                                    helper="Used for tenant provisioning and database naming."
+                                >
                                     <input
-                                        className="form-control"
+                                        className={inputClass}
                                         value={form.data.slug}
                                         onChange={(event) =>
                                             form.setData(
@@ -248,191 +290,202 @@ export default function TenantCreate({
                                                 slugify(event.target.value),
                                             )
                                         }
+                                        placeholder="bright-future-academy"
                                         required
                                     />
-                                    <div className="form-text">
-                                        This slug is used for tenant
-                                        provisioning and database naming.
-                                    </div>
-                                </div>
-                                <div className="mb-3">
-                                    <label className="form-label">Plan</label>
-                                    <select
-                                        className="form-select"
-                                        value={form.data.plan_id}
-                                        onChange={(event) =>
-                                            form.setData(
-                                                'plan_id',
-                                                event.target.value,
-                                            )
-                                        }
-                                        required
-                                    >
-                                        <option value="">Select a plan</option>
-                                        {Object.entries(plans).map(
-                                            ([id, label]) => (
-                                                <option key={id} value={id}>
-                                                    {label}
-                                                </option>
-                                            ),
-                                        )}
-                                    </select>
-                                </div>
-                                {selectedPlan && (
-                                    <div className="bg-light rounded border p-3">
-                                        <div className="fw-semibold">
+                                </Field>
+                            </div>
+
+                            <Field label="Plan" error={form.errors.plan_id}>
+                                <select
+                                    className={inputClass}
+                                    value={form.data.plan_id}
+                                    onChange={(event) =>
+                                        form.setData(
+                                            'plan_id',
+                                            event.target.value,
+                                        )
+                                    }
+                                    required
+                                >
+                                    <option value="">Select a plan</option>
+                                    {Object.entries(plans).map(
+                                        ([id, label]) => (
+                                            <option key={id} value={id}>
+                                                {label}
+                                            </option>
+                                        ),
+                                    )}
+                                </select>
+                            </Field>
+
+                            {selectedPlan ? (
+                                <div className="rounded-2xl border border-violet-200 bg-violet-50/60 p-4 dark:border-violet-500/30 dark:bg-violet-500/10">
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <div className="text-sm font-bold text-[var(--dashboard-heading)]">
                                             {selectedPlan.name} package
                                         </div>
-                                        <div className="small text-muted">
+                                        <span className="rounded-full bg-violet-600 px-3 py-0.5 text-xs font-semibold text-white">
                                             ${selectedPlan.price} / month
-                                            {selectedPlan.description
-                                                ? ` • ${selectedPlan.description}`
-                                                : ''}
-                                        </div>
-                                        {selectedPlan.features.length > 0 && (
-                                            <ul className="small mt-2 mb-0 ps-3">
-                                                {selectedPlan.features.map(
-                                                    (feature) => (
-                                                        <li key={feature}>
-                                                            {feature}
-                                                        </li>
-                                                    ),
-                                                )}
-                                            </ul>
-                                        )}
+                                        </span>
                                     </div>
-                                )}
-                            </div>
-                        )}
+                                    {selectedPlan.description ? (
+                                        <div className="mt-1 text-xs text-[var(--dashboard-muted)]">
+                                            {selectedPlan.description}
+                                        </div>
+                                    ) : null}
+                                    {selectedPlan.features.length > 0 ? (
+                                        <ul className="mt-3 grid gap-1.5 pl-0 sm:grid-cols-2">
+                                            {selectedPlan.features.map(
+                                                (feature) => (
+                                                    <li
+                                                        key={feature}
+                                                        className="flex items-center gap-2 text-xs text-[var(--dashboard-heading)]"
+                                                    >
+                                                        <CheckCircle2 className="size-3.5 shrink-0 text-emerald-600" />
+                                                        <span>{feature}</span>
+                                                    </li>
+                                                ),
+                                            )}
+                                        </ul>
+                                    ) : null}
+                                </div>
+                            ) : null}
+                        </div>
+                    )}
 
-                        {currentStep === 2 && (
-                            <div>
-                                <div className="mb-3">
-                                    <label className="form-label">
-                                        Primary domain
-                                    </label>
-                                    <input
-                                        className="form-control"
-                                        value={form.data.domain}
-                                        onChange={(event) =>
-                                            form.setData(
-                                                'domain',
-                                                event.target.value,
-                                            )
-                                        }
-                                        placeholder="ggssmandar.test"
-                                        required
-                                    />
-                                    <div className="form-text">
-                                        Use the exact school domain you will
-                                        point in nginx and `/etc/hosts`,
-                                        separate from `schoolms.test`.
+                    {currentStep === 2 && (
+                        <div className="space-y-4">
+                            <Field
+                                label="Primary domain"
+                                error={form.errors.domain}
+                                helper="Use the exact school domain you will point in nginx and /etc/hosts, separate from schoolms.test."
+                            >
+                                <input
+                                    className={inputClass}
+                                    value={form.data.domain}
+                                    onChange={(event) =>
+                                        form.setData(
+                                            'domain',
+                                            event.target.value,
+                                        )
+                                    }
+                                    placeholder="ggssmandar.test"
+                                    required
+                                />
+                            </Field>
+
+                            <div className="grid gap-3 rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 p-4 text-xs sm:grid-cols-3">
+                                <div>
+                                    <div className="font-semibold text-[var(--dashboard-muted)]">
+                                        Normalized domain
+                                    </div>
+                                    <div className="mt-1 font-mono font-semibold text-[var(--dashboard-heading)]">
+                                        {normalizedDomain || 'Waiting input'}
                                     </div>
                                 </div>
-                                <div className="bg-light small rounded border p-3">
-                                    <div>
-                                        <strong>Normalized domain:</strong>{' '}
-                                        {normalizedDomain ||
-                                            'Waiting for domain input'}
+                                <div>
+                                    <div className="font-semibold text-[var(--dashboard-muted)]">
+                                        Public website
                                     </div>
-                                    <div className="mt-1">
-                                        <strong>Public website:</strong>{' '}
+                                    <div className="mt-1 font-mono font-semibold text-violet-600 dark:text-violet-400">
                                         {normalizedDomain
                                             ? `http://${normalizedDomain}`
                                             : 'http://school-domain'}
                                     </div>
-                                    <div className="mt-1">
-                                        <strong>Tenant admin login:</strong>{' '}
+                                </div>
+                                <div>
+                                    <div className="font-semibold text-[var(--dashboard-muted)]">
+                                        Tenant admin login
+                                    </div>
+                                    <div className="mt-1 font-mono font-semibold text-[var(--dashboard-heading)]">
                                         {adminEmail}
                                     </div>
                                 </div>
-                                <div className="mt-3">
-                                    <DomainStatusCard
-                                        domain={form.data.domain}
-                                        loading={domainCheckLoading}
-                                        result={domainCheckResult}
-                                        onRefresh={refetchDomainCheck}
-                                    />
-                                </div>
-                                {form.data.domain.trim() &&
-                                domainCheckMatchesInput &&
-                                domainCheckResult?.assigned_to_tenant ? (
-                                    <div className="alert alert-danger mt-3 mb-0">
-                                        This domain is already assigned to
-                                        another tenant in this system.
-                                    </div>
-                                ) : null}
-                                {form.data.domain.trim() &&
-                                domainCheckMatchesInput &&
-                                !domainCheckLoading &&
-                                !domainCheckResult?.assigned_to_tenant &&
-                                !domainCanBeUsedForTenant ? (
-                                    <div className="alert alert-warning mt-3 mb-0">
-                                        GoDaddy could not confirm this domain
-                                        yet. Please use a valid domain or
-                                        recheck before continuing.
-                                    </div>
-                                ) : null}
-                                {form.data.domain.trim() &&
-                                domainCheckMatchesInput &&
-                                !domainCheckLoading &&
-                                domainCheckResult?.status ===
-                                    'not_configured' &&
-                                !domainCheckResult?.assigned_to_tenant ? (
-                                    <div className="alert alert-info mt-3 mb-0">
-                                        GoDaddy lookup is not configured, but
-                                        you can still continue as long as this
-                                        domain is not already used in this app.
-                                    </div>
-                                ) : null}
                             </div>
-                        )}
 
-                        {currentStep === 3 && (
-                            <div>
-                                <div className="mb-3">
-                                    <label className="form-label">
-                                        Generated database name
-                                    </label>
-                                    <input
-                                        className="form-control"
-                                        value={
-                                            databaseName ||
-                                            'Enter slug in step 1'
-                                        }
-                                        readOnly
-                                    />
+                            <DomainStatusCard
+                                domain={form.data.domain}
+                                loading={domainCheckLoading}
+                                result={domainCheckResult}
+                                onRefresh={refetchDomainCheck}
+                            />
+
+                            {form.data.domain.trim() &&
+                            domainCheckMatchesInput &&
+                            domainCheckResult?.assigned_to_tenant ? (
+                                <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300">
+                                    This domain is already assigned to another
+                                    tenant in this system.
                                 </div>
-                                <div className="mb-3">
-                                    <label className="form-label">
-                                        Database bootstrap
-                                    </label>
-                                    <textarea
-                                        className="form-control"
-                                        rows={5}
-                                        readOnly
-                                        value={[
-                                            'A separate tenant database will be created automatically.',
-                                            `Database name: ${databaseName || 'Pending slug'}`,
-                                            'Tenant migrations will run automatically.',
-                                            'All tenant tables such as users, classes, students, staff, attendance, fees, exams, and subjects will be created.',
-                                        ].join('\n')}
-                                    />
+                            ) : null}
+
+                            {form.data.domain.trim() &&
+                            domainCheckMatchesInput &&
+                            !domainCheckLoading &&
+                            !domainCheckResult?.assigned_to_tenant &&
+                            !domainCanBeUsedForTenant ? (
+                                <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-200">
+                                    GoDaddy could not confirm this domain yet.
+                                    Please use a valid domain or recheck before
+                                    continuing.
                                 </div>
-                                <div className="alert alert-info mb-0">
-                                    After submit, the platform creates a
-                                    separate database and full tenant schema for
-                                    this school domain automatically.
+                            ) : null}
+
+                            {form.data.domain.trim() &&
+                            domainCheckMatchesInput &&
+                            !domainCheckLoading &&
+                            domainCheckResult?.status === 'not_configured' &&
+                            !domainCheckResult?.assigned_to_tenant ? (
+                                <div className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-xs font-medium text-sky-800 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-200">
+                                    GoDaddy lookup is not configured, but you
+                                    can still continue as long as this domain is
+                                    not already used in this app.
                                 </div>
+                            ) : null}
+                        </div>
+                    )}
+
+                    {currentStep === 3 && (
+                        <div className="space-y-4">
+                            <Field label="Generated database name">
+                                <input
+                                    className={`${inputClass} font-mono`}
+                                    value={
+                                        databaseName || 'Enter slug in step 1'
+                                    }
+                                    readOnly
+                                />
+                            </Field>
+
+                            <Field label="Database bootstrap">
+                                <textarea
+                                    className={`${inputClass} font-mono text-xs leading-6`}
+                                    rows={5}
+                                    readOnly
+                                    value={[
+                                        'A separate tenant database will be created automatically.',
+                                        `Database name: ${databaseName || 'Pending slug'}`,
+                                        'Tenant migrations will run automatically.',
+                                        'All tenant tables such as users, classes, students, staff, attendance, fees, exams, and subjects will be created.',
+                                    ].join('\n')}
+                                />
+                            </Field>
+
+                            <div className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-xs font-medium text-sky-800 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-200">
+                                After submit, the platform creates a separate
+                                database and full tenant schema for this school
+                                domain automatically.
                             </div>
-                        )}
+                        </div>
+                    )}
 
-                        {currentStep === 4 && (
-                            <div>
-                                <div className="mb-3">
-                                    <label className="form-label">Board</label>
+                    {currentStep === 4 && (
+                        <div className="space-y-5">
+                            <div className="grid gap-4 md:grid-cols-2">
+                                <Field label="Board" error={form.errors.board}>
                                     <input
-                                        className="form-control"
+                                        className={inputClass}
                                         value={form.data.board}
                                         onChange={(event) =>
                                             form.setData(
@@ -440,147 +493,16 @@ export default function TenantCreate({
                                                 event.target.value,
                                             )
                                         }
+                                        placeholder="CBSE / RBSE / ICSE"
                                     />
-                                </div>
-                                <div className="mb-3">
-                                    <label className="form-label">
-                                        School address
-                                    </label>
-                                    <input
-                                        className="form-control"
-                                        value={form.data.address}
-                                        onChange={(event) =>
-                                            form.setData(
-                                                'address',
-                                                event.target.value,
-                                            )
-                                        }
-                                        placeholder="Near Main Bus Stand, Mandar, Sirohi, Rajasthan"
-                                    />
-                                </div>
-                                <div className="row g-3">
-                                    <div className="col-md-6">
-                                        <label className="form-label">
-                                            Latitude
-                                        </label>
-                                        <input
-                                            className="form-control"
-                                            type="number"
-                                            step="any"
-                                            value={form.data.latitude}
-                                            onChange={(event) =>
-                                                form.setData(
-                                                    'latitude',
-                                                    event.target.value,
-                                                )
-                                            }
-                                            placeholder="26.9124"
-                                        />
-                                    </div>
-                                    <div className="col-md-6">
-                                        <label className="form-label">
-                                            Longitude
-                                        </label>
-                                        <input
-                                            className="form-control"
-                                            type="number"
-                                            step="any"
-                                            value={form.data.longitude}
-                                            onChange={(event) =>
-                                                form.setData(
-                                                    'longitude',
-                                                    event.target.value,
-                                                )
-                                            }
-                                            placeholder="75.7873"
-                                        />
-                                    </div>
-                                </div>
-                                <div className="form-text mb-3">
-                                    Optional map coordinates for the public
-                                    school network map and quick website launch
-                                    links.
-                                </div>
-                                <div className="mb-3">
-                                    <label className="form-label">
-                                        School logo
-                                    </label>
-                                    <input
-                                        className="form-control"
-                                        type="file"
-                                        accept="image/png,image/jpeg,image/jpg,image/webp"
-                                        onChange={(event) =>
-                                            form.setData(
-                                                'logo',
-                                                event.target.files?.[0] ?? null,
-                                            )
-                                        }
-                                    />
-                                    <div className="form-text">
-                                        {form.data.logo
-                                            ? `Selected: ${form.data.logo.name}`
-                                            : 'Optional logo for the public school header and branding.'}
-                                    </div>
-                                </div>
-                                <div className="mb-3">
-                                    <label className="form-label">
-                                        Principal
-                                    </label>
-                                    <input
-                                        className="form-control"
-                                        value={form.data.principal}
-                                        onChange={(event) =>
-                                            form.setData(
-                                                'principal',
-                                                event.target.value,
-                                            )
-                                        }
-                                    />
-                                </div>
-                                <div className="mb-3">
-                                    <label className="form-label">Phone</label>
-                                    <input
-                                        className="form-control"
-                                        value={form.data.phone}
-                                        onChange={(event) =>
-                                            form.setData(
-                                                'phone',
-                                                event.target.value,
-                                            )
-                                        }
-                                    />
-                                </div>
-                                <div className="mb-3">
-                                    <label className="form-label">Email</label>
-                                    <input
-                                        className="form-control"
-                                        type="email"
-                                        value={form.data.email}
-                                        onChange={(event) =>
-                                            form.setData(
-                                                'email',
-                                                event.target.value,
-                                            )
-                                        }
-                                    />
-                                </div>
-                                <div className="mb-3">
-                                    <label className="form-label">Slogan</label>
-                                    <input
-                                        className="form-control"
-                                        value={form.data.slogan}
-                                        onChange={(event) =>
-                                            form.setData(
-                                                'slogan',
-                                                event.target.value,
-                                            )
-                                        }
-                                    />
-                                </div>
-                                <div className="mb-3">
-                                    <label className="form-label">Theme</label>
+                                </Field>
+
+                                <Field
+                                    label="Theme"
+                                    error={form.errors.theme_key}
+                                >
                                     <select
-                                        className="form-select"
+                                        className={inputClass}
                                         value={form.data.theme_key}
                                         onChange={(event) =>
                                             form.setData(
@@ -600,13 +522,113 @@ export default function TenantCreate({
                                             ),
                                         )}
                                     </select>
-                                </div>
-                                <div className="mb-3">
-                                    <label className="form-label">
-                                        Established
-                                    </label>
+                                </Field>
+
+                                <Field
+                                    label="School address"
+                                    error={form.errors.address}
+                                    className="md:col-span-2"
+                                >
                                     <input
-                                        className="form-control"
+                                        className={inputClass}
+                                        value={form.data.address}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'address',
+                                                event.target.value,
+                                            )
+                                        }
+                                        placeholder="Near Main Bus Stand, Mandar, Sirohi, Rajasthan"
+                                    />
+                                </Field>
+
+                                <Field
+                                    label="Latitude"
+                                    error={form.errors.latitude}
+                                >
+                                    <input
+                                        className={inputClass}
+                                        type="number"
+                                        step="any"
+                                        value={form.data.latitude}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'latitude',
+                                                event.target.value,
+                                            )
+                                        }
+                                        placeholder="26.9124"
+                                    />
+                                </Field>
+
+                                <Field
+                                    label="Longitude"
+                                    error={form.errors.longitude}
+                                >
+                                    <input
+                                        className={inputClass}
+                                        type="number"
+                                        step="any"
+                                        value={form.data.longitude}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'longitude',
+                                                event.target.value,
+                                            )
+                                        }
+                                        placeholder="75.7873"
+                                    />
+                                </Field>
+
+                                <Field
+                                    label="Principal"
+                                    error={form.errors.principal}
+                                >
+                                    <input
+                                        className={inputClass}
+                                        value={form.data.principal}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'principal',
+                                                event.target.value,
+                                            )
+                                        }
+                                    />
+                                </Field>
+
+                                <Field label="Phone" error={form.errors.phone}>
+                                    <input
+                                        className={inputClass}
+                                        value={form.data.phone}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'phone',
+                                                event.target.value,
+                                            )
+                                        }
+                                    />
+                                </Field>
+
+                                <Field label="Email" error={form.errors.email}>
+                                    <input
+                                        className={inputClass}
+                                        type="email"
+                                        value={form.data.email}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'email',
+                                                event.target.value,
+                                            )
+                                        }
+                                    />
+                                </Field>
+
+                                <Field
+                                    label="Established"
+                                    error={form.errors.established}
+                                >
+                                    <input
+                                        className={inputClass}
                                         value={form.data.established}
                                         onChange={(event) =>
                                             form.setData(
@@ -616,13 +638,30 @@ export default function TenantCreate({
                                         }
                                         placeholder="2008"
                                     />
-                                </div>
-                                <div className="mb-3">
-                                    <label className="form-label">
-                                        Hero title
-                                    </label>
+                                </Field>
+
+                                <Field
+                                    label="Slogan"
+                                    error={form.errors.slogan}
+                                >
                                     <input
-                                        className="form-control"
+                                        className={inputClass}
+                                        value={form.data.slogan}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'slogan',
+                                                event.target.value,
+                                            )
+                                        }
+                                    />
+                                </Field>
+
+                                <Field
+                                    label="Hero title"
+                                    error={form.errors.hero_title}
+                                >
+                                    <input
+                                        className={inputClass}
                                         value={form.data.hero_title}
                                         onChange={(event) =>
                                             form.setData(
@@ -631,13 +670,41 @@ export default function TenantCreate({
                                             )
                                         }
                                     />
-                                </div>
-                                <div className="mb-3">
-                                    <label className="form-label">
-                                        Hero description
-                                    </label>
+                                </Field>
+                            </div>
+
+                            <div>
+                                <span className="mb-1.5 block text-xs font-semibold text-[var(--dashboard-heading)]">
+                                    School logo (optional)
+                                </span>
+                                <label className="flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-dashed border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/40 px-4 py-3.5 transition hover:border-violet-400">
+                                    <ImagePlus className="size-5 shrink-0 text-violet-600 dark:text-violet-400" />
+                                    <span className="text-xs font-semibold text-[var(--dashboard-heading)]">
+                                        {form.data.logo
+                                            ? form.data.logo.name
+                                            : 'Click to choose school logo (PNG, JPG, WEBP)'}
+                                    </span>
+                                    <input
+                                        type="file"
+                                        accept="image/png,image/jpeg,image/jpg,image/webp"
+                                        className="hidden"
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'logo',
+                                                event.target.files?.[0] ?? null,
+                                            )
+                                        }
+                                    />
+                                </label>
+                            </div>
+
+                            <div className="grid gap-4 md:grid-cols-2">
+                                <Field
+                                    label="Hero description"
+                                    error={form.errors.hero_description}
+                                >
                                     <textarea
-                                        className="form-control"
+                                        className={inputClass}
                                         rows={2}
                                         value={form.data.hero_description}
                                         onChange={(event) =>
@@ -647,14 +714,15 @@ export default function TenantCreate({
                                             )
                                         }
                                     />
-                                </div>
-                                <div className="mb-3">
-                                    <label className="form-label">
-                                        School overview
-                                    </label>
+                                </Field>
+
+                                <Field
+                                    label="School overview"
+                                    error={form.errors.overview}
+                                >
                                     <textarea
-                                        className="form-control"
-                                        rows={3}
+                                        className={inputClass}
+                                        rows={2}
                                         value={form.data.overview}
                                         onChange={(event) =>
                                             form.setData(
@@ -663,97 +731,161 @@ export default function TenantCreate({
                                             )
                                         }
                                     />
-                                </div>
-                                <div className="mb-3">
-                                    <label className="form-label">
-                                        Admission note
-                                    </label>
-                                    <textarea
-                                        className="form-control"
-                                        rows={3}
-                                        value={form.data.admission_note}
-                                        onChange={(event) =>
-                                            form.setData(
-                                                'admission_note',
-                                                event.target.value,
-                                            )
-                                        }
-                                    />
-                                </div>
-                                <div className="bg-light small rounded border p-3">
-                                    <div>
-                                        <strong>School:</strong>{' '}
+                                </Field>
+                            </div>
+
+                            <Field
+                                label="Admission note"
+                                error={form.errors.admission_note}
+                            >
+                                <textarea
+                                    className={inputClass}
+                                    rows={2}
+                                    value={form.data.admission_note}
+                                    onChange={(event) =>
+                                        form.setData(
+                                            'admission_note',
+                                            event.target.value,
+                                        )
+                                    }
+                                />
+                            </Field>
+
+                            {/* Summary */}
+                            <div className="grid gap-3 rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 p-4 text-xs sm:grid-cols-2 lg:grid-cols-3">
+                                <div>
+                                    <span className="font-semibold text-[var(--dashboard-muted)]">
+                                        School:{' '}
+                                    </span>
+                                    <span className="font-semibold text-[var(--dashboard-heading)]">
                                         {form.data.name || 'Not set'}
-                                    </div>
-                                    <div className="mt-1">
-                                        <strong>Domain:</strong>{' '}
+                                    </span>
+                                </div>
+                                <div>
+                                    <span className="font-semibold text-[var(--dashboard-muted)]">
+                                        Domain:{' '}
+                                    </span>
+                                    <span className="font-mono font-semibold text-[var(--dashboard-heading)]">
                                         {normalizedDomain || 'Not set'}
-                                    </div>
-                                    <div className="mt-1">
-                                        <strong>Database:</strong>{' '}
+                                    </span>
+                                </div>
+                                <div>
+                                    <span className="font-semibold text-[var(--dashboard-muted)]">
+                                        Database:{' '}
+                                    </span>
+                                    <span className="font-mono font-semibold text-[var(--dashboard-heading)]">
                                         {databaseName || 'Not set'}
-                                    </div>
-                                    <div className="mt-1">
-                                        <strong>Package:</strong>{' '}
+                                    </span>
+                                </div>
+                                <div>
+                                    <span className="font-semibold text-[var(--dashboard-muted)]">
+                                        Package:{' '}
+                                    </span>
+                                    <span className="font-semibold text-[var(--dashboard-heading)]">
                                         {selectedPlan?.name ?? 'Not selected'}
-                                    </div>
-                                    <div className="mt-1">
-                                        <strong>Address:</strong>{' '}
-                                        {form.data.address || 'Not set'}
-                                    </div>
-                                    <div className="mt-1">
-                                        <strong>Theme:</strong>{' '}
+                                    </span>
+                                </div>
+                                <div>
+                                    <span className="font-semibold text-[var(--dashboard-muted)]">
+                                        Theme:{' '}
+                                    </span>
+                                    <span className="font-semibold text-[var(--dashboard-heading)]">
                                         {themes[form.data.theme_key] ??
                                             'Not selected'}
-                                    </div>
-                                    <div className="mt-1">
-                                        <strong>Coordinates:</strong>{' '}
+                                    </span>
+                                </div>
+                                <div>
+                                    <span className="font-semibold text-[var(--dashboard-muted)]">
+                                        Coordinates:{' '}
+                                    </span>
+                                    <span className="font-semibold text-[var(--dashboard-heading)]">
                                         {form.data.latitude &&
                                         form.data.longitude
                                             ? `${form.data.latitude}, ${form.data.longitude}`
                                             : 'Not set'}
-                                    </div>
+                                    </span>
                                 </div>
                             </div>
-                        )}
+                        </div>
+                    )}
 
-                        <div className="d-flex mt-4 gap-2">
+                    {/* Navigation Footer */}
+                    <div className="mt-6 flex items-center justify-between gap-3 border-t border-[var(--dashboard-line)] pt-5">
+                        <button
+                            type="button"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-2.5 text-sm font-semibold text-[var(--dashboard-heading)] transition hover:opacity-90 disabled:opacity-45"
+                            onClick={goBack}
+                            disabled={currentStep === 1 || form.processing}
+                        >
+                            <ArrowLeft className="size-4" />
+                            Back
+                        </button>
+
+                        {currentStep < 4 ? (
                             <button
                                 type="button"
-                                className="btn btn-outline-secondary"
-                                onClick={goBack}
-                                disabled={currentStep === 1 || form.processing}
+                                className="inline-flex items-center gap-2 rounded-2xl bg-[var(--dashboard-button)] px-6 py-2.5 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-md transition hover:opacity-95 disabled:opacity-45"
+                                onClick={goNext}
+                                disabled={
+                                    form.processing ||
+                                    (currentStep === 1 &&
+                                        !schoolStepComplete) ||
+                                    (currentStep === 2 && !domainStepComplete)
+                                }
                             >
-                                Back
+                                Next step
+                                <ArrowRight className="size-4" />
                             </button>
-                            {currentStep < 4 ? (
-                                <button
-                                    type="button"
-                                    className="btn btn-primary flex-fill"
-                                    onClick={goNext}
-                                    disabled={
-                                        form.processing ||
-                                        (currentStep === 2 &&
-                                            !domainStepComplete)
-                                    }
-                                >
-                                    Next step
-                                </button>
-                            ) : (
-                                <button
-                                    type="button"
-                                    className="btn btn-primary flex-fill"
-                                    onClick={submitTenant}
-                                    disabled={!readyToSubmit || form.processing}
-                                >
-                                    Provision tenant
-                                </button>
-                            )}
-                        </div>
-                    </form>
-                </FormCard>
-            </div>
+                        ) : (
+                            <button
+                                type="button"
+                                className="inline-flex items-center gap-2 rounded-2xl bg-[var(--dashboard-button)] px-6 py-2.5 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-md transition hover:opacity-95 disabled:opacity-45"
+                                onClick={submitTenant}
+                                disabled={!readyToSubmit || form.processing}
+                            >
+                                <Rocket className="size-4" />
+                                {form.processing
+                                    ? 'Provisioning...'
+                                    : 'Provision tenant'}
+                            </button>
+                        )}
+                    </div>
+                </form>
+            </section>
         </div>
+    );
+}
+
+function Field({
+    label,
+    error,
+    helper,
+    className,
+    children,
+}: {
+    label: string;
+    error?: string;
+    helper?: string;
+    className?: string;
+    children: React.ReactNode;
+}) {
+    return (
+        <label className={`!block w-full ${className ?? ''}`}>
+            <span className="mb-1.5 block text-xs font-semibold text-[var(--dashboard-heading)]">
+                {label}
+            </span>
+            {children}
+            {helper ? (
+                <span className="mt-1 block text-[11px] text-[var(--dashboard-muted)]">
+                    {helper}
+                </span>
+            ) : null}
+            {error ? (
+                <span className="mt-1 block text-xs text-rose-600">
+                    {error}
+                </span>
+            ) : null}
+        </label>
     );
 }
 
