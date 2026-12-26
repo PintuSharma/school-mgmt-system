@@ -351,7 +351,7 @@ export default function AdminChatIndex({ stats, initialTenant }: Props) {
                             domain: row.tenant_domain,
                         })
                     }
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-3.5 py-2 text-xs font-semibold whitespace-nowrap text-white shadow-sm transition hover:opacity-95"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--dashboard-button)] px-4 py-2 text-xs font-semibold whitespace-nowrap text-[var(--dashboard-button-foreground)] shadow-sm transition hover:opacity-95"
                 >
                     <MessageSquare className="size-3.5" />
                     Start Chat
@@ -405,27 +405,27 @@ export default function AdminChatIndex({ stats, initialTenant }: Props) {
 
             {/* Chat Window Modal */}
             <Dialog open={chatOpen} onOpenChange={setChatOpen}>
-                <DialogContent className="flex h-[82vh] max-h-[760px] flex-col gap-0 overflow-hidden rounded-[24px] border border-[var(--dashboard-line)] p-0 sm:max-w-2xl">
+                <DialogContent className="flex h-[82vh] max-h-[760px] flex-col gap-0 overflow-hidden rounded-[24px] border border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-0 sm:max-w-2xl">
                     {/* Header */}
-                    <div className="flex items-center justify-between gap-3 border-b border-[var(--dashboard-line)] bg-[linear-gradient(135deg,#24104f_0%,#4f46e5_60%,#7c3aed_100%)] px-6 py-4 pr-12 text-white">
+                    <div className="flex items-center justify-between gap-3 border-b border-[var(--dashboard-line)] bg-[var(--dashboard-button)] px-6 py-4 pr-12 text-[var(--dashboard-button-foreground)]">
                         <div className="flex min-w-0 items-center gap-3.5">
-                            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/15 text-xs font-bold backdrop-blur">
+                            <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/15 text-xs font-bold backdrop-blur">
                                 {activeTenant
                                     ? initials(activeTenant.name) || 'SC'
                                     : 'SC'}
                             </div>
                             <div className="min-w-0">
-                                <DialogTitle className="truncate text-base font-bold text-white">
+                                <DialogTitle className="truncate text-base font-bold text-[var(--dashboard-button-foreground)]">
                                     {activeTenant?.name ?? 'School Support'}
                                 </DialogTitle>
-                                <DialogDescription className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-white/80">
+                                <DialogDescription className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-[var(--dashboard-button-foreground)]/80">
                                     <Globe2 className="size-3.5 shrink-0" />
                                     {activeTenant?.domain ??
                                         'No domain assigned'}
                                 </DialogDescription>
                             </div>
                         </div>
-                        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white">
+                        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-[var(--dashboard-button-foreground)]">
                             <Sparkles className="size-3" />
                             Live Sync
                         </span>
