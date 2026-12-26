@@ -223,7 +223,7 @@ export default function SchoolWebsiteRequestCreate({
                         {/* Interactive 4-Step Progress Bar */}
                         <nav
                             aria-label="Onboarding steps"
-                            className="flex flex-wrap items-center gap-1.5"
+                            className="flex shrink-0 flex-nowrap items-center gap-1.5 overflow-x-auto"
                         >
                             {STEPS.map((item) => {
                                 const isActive = step === item.id;
@@ -235,7 +235,7 @@ export default function SchoolWebsiteRequestCreate({
                                         type="button"
                                         onClick={() => setStep(item.id)}
                                         className={cn(
-                                            'inline-flex items-center gap-1.5 !rounded-full border px-3 py-1.5 text-xs font-semibold transition',
+                                            'inline-flex shrink-0 items-center gap-1.5 !rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition',
                                             isActive
                                                 ? 'border-[#6e00b3] bg-[#6e00b3] text-white shadow-sm'
                                                 : isDone
