@@ -23,20 +23,50 @@ import {
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 
+export type ThemePalette = {
+    primary: string;
+    secondary: string;
+    accent: string;
+    surface: string;
+    ink: string;
+};
+
 export type CentralThemeItem = {
     key: string;
     name: string;
     description: string;
     access: 'free' | 'paid' | string;
     unlock_mode?: string;
-    palette: {
-        primary: string;
-        secondary: string;
-        accent: string;
-        surface: string;
-        ink: string;
-    };
+    primary?: string;
+    secondary?: string;
+    accent?: string;
+    surface?: string;
+    ink?: string;
+    palette?: Partial<ThemePalette>;
 };
+
+const DEFAULT_PALETTE: ThemePalette = {
+    primary: '#0f766e',
+    secondary: '#f59e0b',
+    accent: '#fef3c7',
+    surface: '#ecfeff',
+    ink: '#102a43',
+};
+
+function resolvePalette(theme: CentralThemeItem): ThemePalette {
+    return {
+        primary:
+            theme.palette?.primary ?? theme.primary ?? DEFAULT_PALETTE.primary,
+        secondary:
+            theme.palette?.secondary ??
+            theme.secondary ??
+            DEFAULT_PALETTE.secondary,
+        accent: theme.palette?.accent ?? theme.accent ?? DEFAULT_PALETTE.accent,
+        surface:
+            theme.palette?.surface ?? theme.surface ?? DEFAULT_PALETTE.surface,
+        ink: theme.palette?.ink ?? theme.ink ?? DEFAULT_PALETTE.ink,
+    };
+}
 
 type ThemesShowcaseProps = {
     themes: CentralThemeItem[];
@@ -52,6 +82,7 @@ function ThemeOptionCard({
     onSelect: () => void;
 }) {
     const isPaid = theme.access === 'paid';
+    const palette = resolvePalette(theme);
 
     return (
         <button
@@ -69,7 +100,7 @@ function ThemeOptionCard({
                     <div className="flex items-center gap-2">
                         <span
                             className="size-2.5 shrink-0 rounded-full shadow-xs ring-2 ring-white"
-                            style={{ backgroundColor: theme.palette.primary }}
+                            style={{ backgroundColor: palette.primary }}
                         />
                         <span className="truncate text-sm font-semibold text-[#12101a]">
                             {theme.name}
@@ -95,10 +126,10 @@ function ThemeOptionCard({
             <div className="mt-3 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
                     {[
-                        theme.palette.primary,
-                        theme.palette.secondary,
-                        theme.palette.accent,
-                        theme.palette.surface,
+                        palette.primary,
+                        palette.secondary,
+                        palette.accent,
+                        palette.surface,
                     ].map((color, idx) => (
                         <span
                             key={`${theme.key}-swatch-${idx}`}
@@ -129,7 +160,7 @@ function ThemeLiveSiteContent({
     theme: CentralThemeItem;
     mobilePreview: boolean;
 }) {
-    const { primary, secondary, accent, surface, ink } = theme.palette;
+    const { primary, secondary, accent, surface, ink } = resolvePalette(theme);
 
     return (
         <div
@@ -610,6 +641,8 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
         return null;
     }
 
+    const activePalette = resolvePalette(activeTheme);
+
     return (
         <div ref={stageWrapperRef} className="relative lg:min-h-[185vh]">
             <div className="lg:sticky lg:top-20">
@@ -619,7 +652,7 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                         <span
                             className="size-3.5 rounded-full ring-2 ring-black/10"
                             style={{
-                                backgroundColor: activeTheme.palette.primary,
+                                backgroundColor: activePalette.primary,
                             }}
                         />
                         <div>
@@ -726,7 +759,7 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                                             style={{
                                                 width: `${scrollPercent}%`,
                                                 backgroundColor:
-                                                    activeTheme.palette.primary,
+                                                    activePalette.primary,
                                             }}
                                         />
                                     </div>
@@ -783,7 +816,7 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                                             style={{
                                                 width: `${scrollPercent}%`,
                                                 backgroundColor:
-                                                    activeTheme.palette.primary,
+                                                    activePalette.primary,
                                             }}
                                         />
                                     </div>
