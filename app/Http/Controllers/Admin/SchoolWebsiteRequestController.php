@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\PlanFeature;
 use App\Http\Controllers\Concerns\HandlesStoredImages;
 use App\Http\Controllers\Controller;
+use App\Models\Central\Feature;
 use App\Models\Central\Plan;
 use App\Models\Central\SchoolWebsiteRequest;
 use App\Services\Domains\GoDaddyDomainService;
@@ -57,7 +59,8 @@ class SchoolWebsiteRequestController extends Controller
 
     public function edit(SchoolWebsiteRequest $schoolWebsiteRequest): Response
     {
-        $plans = Plan::orderBy('price')->get(['id', 'name', 'slug', 'price', 'description', 'features']);
+        $plans = Plan::orderBy('price')->get(['id', 'name', 'slug', 'price', 'description', 'features', 'auto_provision_on_payment']);
+        $customFeatureLabels = Feature::query()->pluck('name', 'slug')->all();
 
         return Inertia::render('Admin/SchoolWebsiteRequests/Edit', [
             'request' => [
@@ -104,7 +107,10 @@ class SchoolWebsiteRequestController extends Controller
                 'slug' => $plan->slug,
                 'price' => $plan->price,
                 'description' => $plan->description,
-                'features' => $plan->features ?? [],
+                'features' => PlanFeature::resolveLabels(
+                    $plan->features ?? [],
+                    $customFeatureLabels,
+                ),
                 'auto_provision_on_payment' => $plan->auto_provision_on_payment,
             ]),
             'themes' => SchoolThemeCatalog::labels(),

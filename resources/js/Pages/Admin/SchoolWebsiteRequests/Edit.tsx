@@ -1,9 +1,24 @@
 import { Link, useForm } from '@inertiajs/react';
-import AdminLayout from '@/Layouts/AdminLayout';
-import FormCard from '@/Components/FormCard';
+import {
+    ArrowLeft,
+    Building2,
+    Check,
+    CheckCircle2,
+    Database,
+    Globe2,
+    ImagePlus,
+    Layers,
+    Mail,
+    MapPin,
+    Phone,
+    ShieldCheck,
+    Sparkles,
+    User,
+} from 'lucide-react';
+import React from 'react';
 import { DomainStatusCard } from '@/components/domain/domain-status-card';
 import { useDomainCheck } from '@/hooks/use-domain-check';
-import React from 'react';
+import AdminLayout from '@/Layouts/AdminLayout';
 
 type Plan = {
     id: number;
@@ -62,6 +77,11 @@ type Props = {
     };
 };
 
+const inputClass =
+    'block w-full rounded-xl border border-[var(--dashboard-line)] bg-white px-3.5 py-2.5 text-sm text-[var(--dashboard-heading)] outline-none transition placeholder:text-[var(--dashboard-muted)] focus:border-violet-500 focus:ring-2 focus:ring-violet-500/15 dark:bg-white/5';
+const labelClass =
+    'mb-1.5 block text-xs font-semibold text-[var(--dashboard-heading)]';
+
 export default function SchoolWebsiteRequestEdit({
     request,
     defaults,
@@ -69,10 +89,6 @@ export default function SchoolWebsiteRequestEdit({
     themes,
     databaseTemplate,
 }: Props) {
-    const inputClassName =
-        'block w-full rounded-[16px] border border-[var(--dashboard-line)] bg-white/80 px-4 py-3 text-sm text-[var(--dashboard-heading)] outline-none transition focus:border-[var(--dashboard-button)] focus:ring-2 focus:ring-[color:var(--dashboard-button)]/15 dark:bg-white/5';
-    const labelClassName =
-        'mb-2 block text-sm font-semibold text-[var(--dashboard-heading)]';
     const form = useForm({
         name: defaults.name ?? '',
         slug: defaults.slug ?? '',
@@ -102,6 +118,10 @@ export default function SchoolWebsiteRequestEdit({
         tenant_admin_password: 'password',
     });
 
+    const [logoPreview, setLogoPreview] = React.useState<string | null>(
+        request.logo_url ?? null,
+    );
+
     const selectedPlan =
         plans.find((plan) => String(plan.id) === form.data.plan_id) ?? null;
     const databaseName = buildDatabaseName(
@@ -109,146 +129,123 @@ export default function SchoolWebsiteRequestEdit({
         form.data.slug,
         databaseTemplate.suffix,
     );
+    const isSubdomainMode = request.domain_request_type === 'subdomain';
     const {
         loading: domainCheckLoading,
         result: domainCheckResult,
         refetch: refetchDomainCheck,
-    } = useDomainCheck(form.data.domain, request.domain_request_type);
+    } = useDomainCheck(
+        isSubdomainMode ? '' : form.data.domain,
+        request.domain_request_type,
+    );
+
+    const firstError = Object.values(form.errors).find(Boolean) ?? '';
+
+    const handleLogoChange = (file: File | null) => {
+        form.setData('logo', file);
+
+        if (!file) {
+            setLogoPreview(request.logo_url ?? null);
+
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = () => {
+            if (typeof reader.result === 'string') {
+                setLogoPreview(reader.result);
+            }
+        };
+        reader.readAsDataURL(file);
+    };
 
     return (
-        <div className="row g-4">
-            <div className="col-lg-4">
-                <div className="overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.97),rgba(246,240,255,0.92))] shadow-[var(--dashboard-shadow)] dark:bg-[linear-gradient(180deg,rgba(23,37,61,0.98),rgba(19,31,51,0.94))]">
-                    <div className="px-5 py-5 sm:px-6">
-                        <div className="d-flex justify-content-between align-items-start gap-2">
-                            <div>
-                                <h1 className="mb-1 text-xl font-semibold text-[var(--dashboard-heading)]">
-                                    {request.school_name}
-                                </h1>
-                                <p className="mb-0 text-sm text-[var(--dashboard-muted)]">
-                                    Request #{request.id}
-                                </p>
-                            </div>
-                            <span
-                                className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold capitalize ${
-                                    request.status === 'approved'
-                                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-200'
-                                        : 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-200'
-                                }`}
-                            >
-                                {request.status}
-                            </span>
+        <div className="space-y-6">
+            {/* Top Header */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                    <Link
+                        href="/admin/school-website-requests"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--dashboard-line)] bg-white/90 px-4 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline transition hover:opacity-85 dark:bg-white/5"
+                    >
+                        <ArrowLeft className="size-3.5" />
+                        <span>Back to requests</span>
+                    </Link>
+                    <div>
+                        <div className="flex items-center gap-2">
+                            <h1 className="text-xl font-bold tracking-tight text-[var(--dashboard-heading)]">
+                                {request.school_name}
+                            </h1>
+                            <StatusBadge status={request.status} />
                         </div>
-
-                        <hr className="border-[var(--dashboard-line)]" />
-
-                        <div className="mb-2 text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
-                            Requester
-                        </div>
-                        <div className="mb-3">
-                            <div className="font-medium text-[var(--dashboard-heading)]">
-                                {request.requester_name}
-                            </div>
-                            <div className="text-sm text-[var(--dashboard-muted)]">
-                                {request.requester_email}
-                            </div>
-                            {request.requester_phone && (
-                                <div className="text-sm text-[var(--dashboard-muted)]">
-                                    {request.requester_phone}
-                                </div>
-                            )}
-                        </div>
-
-                        <div className="mb-2 text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
-                            Requested details
-                        </div>
-                        <div className="mb-2 text-sm text-[var(--dashboard-heading)]">
-                            <strong>Payment:</strong> {request.payment_status}
-                        </div>
-                        <div className="mb-2 text-sm text-[var(--dashboard-heading)]">
-                            <strong>Preferred domain:</strong>{' '}
-                            {request.desired_domain ?? 'Not provided'}
-                        </div>
-                        <div className="mb-2 text-sm text-[var(--dashboard-heading)]">
-                            <strong>Domain option:</strong>{' '}
-                            {request.domain_request_type_label}
-                        </div>
-                        <div className="mb-2 text-sm text-[var(--dashboard-heading)]">
-                            <strong>School address:</strong>{' '}
-                            {request.location ?? 'Not provided'}
-                        </div>
-                        <div className="mb-2 text-sm text-[var(--dashboard-heading)]">
-                            <strong>Board:</strong>{' '}
-                            {request.board ?? 'Not provided'}
-                        </div>
-                        {request.message && (
-                            <div className="mt-3 rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/60 p-3">
-                                <div className="mb-1 text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
-                                    Message
-                                </div>
-                                <div className="text-sm text-[var(--dashboard-heading)]">
-                                    {request.message}
-                                </div>
-                            </div>
-                        )}
-
-                        {request.logo_url && (
-                            <div className="mt-3 rounded-[20px] border border-[var(--dashboard-line)] bg-white/70 p-3">
-                                <div className="mb-2 text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
-                                    Submitted logo
-                                </div>
-                                <img
-                                    src={request.logo_url}
-                                    alt={request.school_name}
-                                    className="h-16 rounded-[16px] border border-[var(--dashboard-line)] bg-white object-contain p-2"
-                                />
-                            </div>
-                        )}
-
-                        {request.approved_tenant_id && (
-                            <div className="mt-3 mb-0 rounded-[18px] border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
-                                Already provisioned as tenant{' '}
-                                <strong>{request.approved_tenant_id}</strong>.
-                            </div>
-                        )}
+                        <p className="text-xs text-[var(--dashboard-muted)]">
+                            Request #{request.id} · Review details, configure
+                            tenant settings, and approve provisioning
+                        </p>
                     </div>
                 </div>
             </div>
 
-            <div className="col-lg-8">
-                <FormCard
-                    title="Approval and provisioning"
-                    description="Assign final tenant details, choose a theme, and create the school website with its own database."
-                >
-                    <form
-                        onSubmit={(event) => {
-                            event.preventDefault();
-                            form.post(
-                                `/admin/school-website-requests/${request.id}/approve`,
-                                {
-                                    forceFormData: true,
-                                },
-                            );
-                        }}
-                    >
-                        <div className="row g-3">
-                            <div className="col-md-6">
-                                <label className={labelClassName}>
-                                    School name
+            {firstError ? (
+                <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200">
+                    {firstError}
+                </div>
+            ) : null}
+
+            <form
+                onSubmit={(event) => {
+                    event.preventDefault();
+                    form.post(
+                        `/admin/school-website-requests/${request.id}/approve`,
+                        {
+                            forceFormData: true,
+                        },
+                    );
+                }}
+                className="grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_360px]"
+            >
+                {/* Main Column */}
+                <div className="space-y-6">
+                    {/* School Identity & Domain */}
+                    <section className="dashboard-3d-card rounded-[24px] border border-[var(--dashboard-line)] bg-white/90 p-6 dark:bg-white/5">
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--dashboard-line)] pb-4">
+                            <div className="flex items-center gap-2.5">
+                                <div className="flex size-9 items-center justify-center rounded-xl bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300">
+                                    <Building2 className="size-4" />
+                                </div>
+                                <div>
+                                    <h2 className="text-base font-bold text-[var(--dashboard-heading)]">
+                                        School identity &amp; domain
+                                    </h2>
+                                    <p className="text-xs text-[var(--dashboard-muted)]">
+                                        Configure tenant slug, domain routing,
+                                        plan, and website theme
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="mt-5 grid gap-4 md:grid-cols-2">
+                            <div>
+                                <label className={labelClass}>
+                                    School name *
                                 </label>
                                 <input
-                                    className={inputClassName}
+                                    className={inputClass}
                                     value={form.data.name}
                                     onChange={(event) =>
                                         form.setData('name', event.target.value)
                                     }
                                     required
                                 />
+                                <FieldError message={form.errors.name} />
                             </div>
-                            <div className="col-md-6">
-                                <label className={labelClassName}>Slug</label>
+                            <div>
+                                <label className={labelClass}>
+                                    Tenant slug *
+                                </label>
                                 <input
-                                    className={inputClassName}
+                                    className={inputClass}
                                     value={form.data.slug}
                                     onChange={(event) =>
                                         form.setData(
@@ -258,11 +255,14 @@ export default function SchoolWebsiteRequestEdit({
                                     }
                                     required
                                 />
+                                <FieldError message={form.errors.slug} />
                             </div>
-                            <div className="col-md-6">
-                                <label className={labelClassName}>Domain</label>
+                            <div>
+                                <label className={labelClass}>
+                                    Website domain *
+                                </label>
                                 <input
-                                    className={inputClassName}
+                                    className={inputClass}
                                     value={form.data.domain}
                                     onChange={(event) =>
                                         form.setData(
@@ -272,22 +272,54 @@ export default function SchoolWebsiteRequestEdit({
                                     }
                                     required
                                 />
+                                <FieldError message={form.errors.domain} />
                             </div>
-                            <div className="col-12">
-                                <DomainStatusCard
-                                    domain={form.data.domain}
-                                    domainRequestType={
-                                        request.domain_request_type
-                                    }
-                                    loading={domainCheckLoading}
-                                    result={domainCheckResult}
-                                    onRefresh={refetchDomainCheck}
+                            <div>
+                                <label className={labelClass}>
+                                    <span className="inline-flex items-center gap-1.5">
+                                        <Database className="size-3.5 text-[var(--dashboard-muted)]" />
+                                        Database name
+                                    </span>
+                                </label>
+                                <input
+                                    className={`${inputClass} opacity-80`}
+                                    value={databaseName}
+                                    readOnly
                                 />
                             </div>
-                            <div className="col-md-6">
-                                <label className={labelClassName}>Plan</label>
+
+                            <div className="md:col-span-2">
+                                {isSubdomainMode ? (
+                                    <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
+                                        <div className="font-bold tracking-wider uppercase opacity-75">
+                                            Central Wildcard Subdomain
+                                        </div>
+                                        <div className="mt-1 text-sm font-semibold">
+                                            {form.data.domain}
+                                        </div>
+                                        <div className="mt-0.5 opacity-85">
+                                            Routes automatically through the
+                                            wildcard Nginx host without creating
+                                            a separate virtual host.
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <DomainStatusCard
+                                        domain={form.data.domain}
+                                        domainRequestType={
+                                            request.domain_request_type
+                                        }
+                                        loading={domainCheckLoading}
+                                        result={domainCheckResult}
+                                        onRefresh={refetchDomainCheck}
+                                    />
+                                )}
+                            </div>
+
+                            <div>
+                                <label className={labelClass}>Plan *</label>
                                 <select
-                                    className={inputClassName}
+                                    className={inputClass}
                                     value={form.data.plan_id}
                                     onChange={(event) =>
                                         form.setData(
@@ -300,15 +332,16 @@ export default function SchoolWebsiteRequestEdit({
                                     <option value="">Select a plan</option>
                                     {plans.map((plan) => (
                                         <option key={plan.id} value={plan.id}>
-                                            {plan.name}
+                                            {plan.name} (₹{plan.price})
                                         </option>
                                     ))}
                                 </select>
+                                <FieldError message={form.errors.plan_id} />
                             </div>
-                            <div className="col-md-6">
-                                <label className={labelClassName}>Theme</label>
+                            <div>
+                                <label className={labelClass}>Theme *</label>
                                 <select
-                                    className={inputClassName}
+                                    className={inputClass}
                                     value={form.data.theme_key}
                                     onChange={(event) =>
                                         form.setData(
@@ -326,21 +359,12 @@ export default function SchoolWebsiteRequestEdit({
                                         ),
                                     )}
                                 </select>
+                                <FieldError message={form.errors.theme_key} />
                             </div>
-                            <div className="col-md-6">
-                                <label className={labelClassName}>
-                                    Database name
-                                </label>
+                            <div>
+                                <label className={labelClass}>Board</label>
                                 <input
-                                    className={inputClassName}
-                                    value={databaseName}
-                                    readOnly
-                                />
-                            </div>
-                            <div className="col-md-6">
-                                <label className={labelClassName}>Board</label>
-                                <input
-                                    className={inputClassName}
+                                    className={inputClass}
                                     value={form.data.board}
                                     onChange={(event) =>
                                         form.setData(
@@ -348,14 +372,50 @@ export default function SchoolWebsiteRequestEdit({
                                             event.target.value,
                                         )
                                     }
+                                    placeholder="CBSE / ICSE / State Board"
                                 />
                             </div>
-                            <div className="col-md-6">
-                                <label className={labelClassName}>
-                                    School address
+                            <div>
+                                <label className={labelClass}>
+                                    School logo
+                                </label>
+                                <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-[var(--dashboard-line)] bg-white/70 px-3.5 py-2 transition hover:border-violet-400 dark:bg-white/5">
+                                    {logoPreview ? (
+                                        <img
+                                            src={logoPreview}
+                                            alt="School logo"
+                                            className="size-8 shrink-0 rounded-lg border border-[var(--dashboard-line)] bg-white object-contain p-0.5"
+                                        />
+                                    ) : (
+                                        <ImagePlus className="size-4 shrink-0 text-violet-600" />
+                                    )}
+                                    <span className="truncate text-xs font-medium text-[var(--dashboard-muted)]">
+                                        {form.data.logo
+                                            ? form.data.logo.name
+                                            : 'Replace logo or keep submitted'}
+                                    </span>
+                                    <input
+                                        type="file"
+                                        className="hidden"
+                                        accept="image/png,image/jpeg,image/jpg,image/webp"
+                                        onChange={(event) =>
+                                            handleLogoChange(
+                                                event.target.files?.[0] ?? null,
+                                            )
+                                        }
+                                    />
+                                </label>
+                                <FieldError message={form.errors.logo} />
+                            </div>
+                            <div className="md:col-span-2">
+                                <label className={labelClass}>
+                                    <span className="inline-flex items-center gap-1.5">
+                                        <MapPin className="size-3.5 text-[var(--dashboard-muted)]" />
+                                        School address
+                                    </span>
                                 </label>
                                 <input
-                                    className={inputClassName}
+                                    className={inputClass}
                                     value={form.data.address}
                                     onChange={(event) =>
                                         form.setData(
@@ -366,33 +426,10 @@ export default function SchoolWebsiteRequestEdit({
                                     placeholder="Near Main Bus Stand, Mandar, Sirohi, Rajasthan"
                                 />
                             </div>
-                            <div className="col-md-6">
-                                <label className={labelClassName}>
-                                    School logo
-                                </label>
+                            <div>
+                                <label className={labelClass}>Latitude</label>
                                 <input
-                                    className={inputClassName}
-                                    type="file"
-                                    accept="image/png,image/jpeg,image/jpg,image/webp"
-                                    onChange={(event) =>
-                                        form.setData(
-                                            'logo',
-                                            event.target.files?.[0] ?? null,
-                                        )
-                                    }
-                                />
-                                <div className="mt-2 text-xs text-[var(--dashboard-muted)]">
-                                    {form.data.logo
-                                        ? `Selected: ${form.data.logo.name}`
-                                        : 'Upload a new logo now or keep the submitted one.'}
-                                </div>
-                            </div>
-                            <div className="col-md-6">
-                                <label className={labelClassName}>
-                                    Latitude
-                                </label>
-                                <input
-                                    className={inputClassName}
+                                    className={inputClass}
                                     type="number"
                                     step="any"
                                     value={form.data.latitude}
@@ -405,12 +442,10 @@ export default function SchoolWebsiteRequestEdit({
                                     placeholder="26.9124"
                                 />
                             </div>
-                            <div className="col-md-6">
-                                <label className={labelClassName}>
-                                    Longitude
-                                </label>
+                            <div>
+                                <label className={labelClass}>Longitude</label>
                                 <input
-                                    className={inputClassName}
+                                    className={inputClass}
                                     type="number"
                                     step="any"
                                     value={form.data.longitude}
@@ -423,12 +458,31 @@ export default function SchoolWebsiteRequestEdit({
                                     placeholder="75.7873"
                                 />
                             </div>
-                            <div className="col-md-6">
-                                <label className={labelClassName}>
-                                    Principal
-                                </label>
+                        </div>
+                    </section>
+
+                    {/* Contact & Website Content */}
+                    <section className="dashboard-3d-card rounded-[24px] border border-[var(--dashboard-line)] bg-white/90 p-6 dark:bg-white/5">
+                        <div className="flex items-center gap-2.5 border-b border-[var(--dashboard-line)] pb-4">
+                            <div className="flex size-9 items-center justify-center rounded-xl bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300">
+                                <Globe2 className="size-4" />
+                            </div>
+                            <div>
+                                <h2 className="text-base font-bold text-[var(--dashboard-heading)]">
+                                    Contact &amp; website content
+                                </h2>
+                                <p className="text-xs text-[var(--dashboard-muted)]">
+                                    Public contact details, hero copy, and
+                                    admission notes
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="mt-5 grid gap-4 md:grid-cols-2">
+                            <div>
+                                <label className={labelClass}>Principal</label>
                                 <input
-                                    className={inputClassName}
+                                    className={inputClass}
                                     value={form.data.principal}
                                     onChange={(event) =>
                                         form.setData(
@@ -438,12 +492,12 @@ export default function SchoolWebsiteRequestEdit({
                                     }
                                 />
                             </div>
-                            <div className="col-md-6">
-                                <label className={labelClassName}>
+                            <div>
+                                <label className={labelClass}>
                                     School contact
                                 </label>
                                 <input
-                                    className={inputClassName}
+                                    className={inputClass}
                                     value={form.data.phone}
                                     onChange={(event) =>
                                         form.setData(
@@ -453,12 +507,12 @@ export default function SchoolWebsiteRequestEdit({
                                     }
                                 />
                             </div>
-                            <div className="col-md-6">
-                                <label className={labelClassName}>
+                            <div>
+                                <label className={labelClass}>
                                     School email
                                 </label>
                                 <input
-                                    className={inputClassName}
+                                    className={inputClass}
                                     type="email"
                                     value={form.data.email}
                                     onChange={(event) =>
@@ -469,12 +523,12 @@ export default function SchoolWebsiteRequestEdit({
                                     }
                                 />
                             </div>
-                            <div className="col-md-6">
-                                <label className={labelClassName}>
+                            <div>
+                                <label className={labelClass}>
                                     Established
                                 </label>
                                 <input
-                                    className={inputClassName}
+                                    className={inputClass}
                                     value={form.data.established}
                                     onChange={(event) =>
                                         form.setData(
@@ -482,12 +536,13 @@ export default function SchoolWebsiteRequestEdit({
                                             event.target.value,
                                         )
                                     }
+                                    placeholder="e.g. 1998"
                                 />
                             </div>
-                            <div className="col-12">
-                                <label className={labelClassName}>Slogan</label>
+                            <div className="md:col-span-2">
+                                <label className={labelClass}>Slogan</label>
                                 <input
-                                    className={inputClassName}
+                                    className={inputClass}
                                     value={form.data.slogan}
                                     onChange={(event) =>
                                         form.setData(
@@ -497,12 +552,10 @@ export default function SchoolWebsiteRequestEdit({
                                     }
                                 />
                             </div>
-                            <div className="col-md-6">
-                                <label className={labelClassName}>
-                                    Hero title
-                                </label>
+                            <div>
+                                <label className={labelClass}>Hero title</label>
                                 <input
-                                    className={inputClassName}
+                                    className={inputClass}
                                     value={form.data.hero_title}
                                     onChange={(event) =>
                                         form.setData(
@@ -512,12 +565,12 @@ export default function SchoolWebsiteRequestEdit({
                                     }
                                 />
                             </div>
-                            <div className="col-md-6">
-                                <label className={labelClassName}>
+                            <div>
+                                <label className={labelClass}>
                                     Hero description
                                 </label>
                                 <input
-                                    className={inputClassName}
+                                    className={inputClass}
                                     value={form.data.hero_description}
                                     onChange={(event) =>
                                         form.setData(
@@ -527,13 +580,11 @@ export default function SchoolWebsiteRequestEdit({
                                     }
                                 />
                             </div>
-                            <div className="col-12">
-                                <label className={labelClassName}>
-                                    Overview
-                                </label>
+                            <div className="md:col-span-2">
+                                <label className={labelClass}>Overview</label>
                                 <textarea
-                                    className={inputClassName}
-                                    rows={4}
+                                    className={inputClass}
+                                    rows={3}
                                     value={form.data.overview}
                                     onChange={(event) =>
                                         form.setData(
@@ -543,13 +594,13 @@ export default function SchoolWebsiteRequestEdit({
                                     }
                                 />
                             </div>
-                            <div className="col-12">
-                                <label className={labelClassName}>
+                            <div className="md:col-span-2">
+                                <label className={labelClass}>
                                     Admission note
                                 </label>
                                 <textarea
-                                    className={inputClassName}
-                                    rows={3}
+                                    className={inputClass}
+                                    rows={2}
                                     value={form.data.admission_note}
                                     onChange={(event) =>
                                         form.setData(
@@ -560,19 +611,30 @@ export default function SchoolWebsiteRequestEdit({
                                 />
                             </div>
                         </div>
+                    </section>
 
-                        <hr className="my-4 border-[var(--dashboard-line)]" />
+                    {/* Initial School Admin Account */}
+                    <section className="dashboard-3d-card rounded-[24px] border border-[var(--dashboard-line)] bg-white/90 p-6 dark:bg-white/5">
+                        <div className="flex items-center gap-2.5 border-b border-[var(--dashboard-line)] pb-4">
+                            <div className="flex size-9 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+                                <ShieldCheck className="size-4" />
+                            </div>
+                            <div>
+                                <h2 className="text-base font-bold text-[var(--dashboard-heading)]">
+                                    Initial school admin account
+                                </h2>
+                                <p className="text-xs text-[var(--dashboard-muted)]">
+                                    Credentials created inside the new tenant
+                                    database
+                                </p>
+                            </div>
+                        </div>
 
-                        <h2 className="mb-3 text-lg font-semibold text-[var(--dashboard-heading)]">
-                            Initial school admin account
-                        </h2>
-                        <div className="row g-3">
-                            <div className="col-md-4">
-                                <label className={labelClassName}>
-                                    Admin name
-                                </label>
+                        <div className="mt-5 grid gap-4 md:grid-cols-3">
+                            <div>
+                                <label className={labelClass}>Admin name</label>
                                 <input
-                                    className={inputClassName}
+                                    className={inputClass}
                                     value={form.data.tenant_admin_name}
                                     onChange={(event) =>
                                         form.setData(
@@ -582,12 +644,12 @@ export default function SchoolWebsiteRequestEdit({
                                     }
                                 />
                             </div>
-                            <div className="col-md-4">
-                                <label className={labelClassName}>
+                            <div>
+                                <label className={labelClass}>
                                     Admin email
                                 </label>
                                 <input
-                                    className={inputClassName}
+                                    className={inputClass}
                                     type="email"
                                     value={form.data.tenant_admin_email}
                                     onChange={(event) =>
@@ -598,12 +660,12 @@ export default function SchoolWebsiteRequestEdit({
                                     }
                                 />
                             </div>
-                            <div className="col-md-4">
-                                <label className={labelClassName}>
+                            <div>
+                                <label className={labelClass}>
                                     Temporary password
                                 </label>
                                 <input
-                                    className={inputClassName}
+                                    className={inputClass}
                                     value={form.data.tenant_admin_password}
                                     onChange={(event) =>
                                         form.setData(
@@ -614,46 +676,201 @@ export default function SchoolWebsiteRequestEdit({
                                 />
                             </div>
                         </div>
+                    </section>
+                </div>
 
-                        {selectedPlan && (
-                            <div className="mt-4 rounded-[20px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/60 p-3">
-                                <div className="font-semibold text-[var(--dashboard-heading)]">
-                                    {selectedPlan.name}
+                {/* Sidebar Column */}
+                <div className="space-y-6">
+                    {/* Request Snapshot */}
+                    <section className="dashboard-3d-card rounded-[24px] border border-[var(--dashboard-line)] bg-white/90 p-5 dark:bg-white/5">
+                        <div className="flex items-center justify-between gap-2 border-b border-[var(--dashboard-line)] pb-3.5">
+                            <span className="text-xs font-bold tracking-wider text-[var(--dashboard-muted)] uppercase">
+                                Submitted Request
+                            </span>
+                            <span className="rounded-full border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--dashboard-heading)] capitalize">
+                                Payment: {request.payment_status}
+                            </span>
+                        </div>
+
+                        <div className="mt-4 space-y-3">
+                            <div className="rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 p-3.5">
+                                <div className="text-[10px] font-bold tracking-wider text-[var(--dashboard-muted)] uppercase">
+                                    Requester
                                 </div>
-                                <div className="text-sm text-[var(--dashboard-muted)]">
-                                    ${selectedPlan.price}
-                                    {selectedPlan.description
-                                        ? ` • ${selectedPlan.description}`
-                                        : ''}
+                                <div className="mt-1.5 flex items-center gap-2 text-sm font-semibold text-[var(--dashboard-heading)]">
+                                    <User className="size-3.5 text-violet-600" />
+                                    {request.requester_name}
                                 </div>
+                                <div className="mt-1 flex items-center gap-2 text-xs text-[var(--dashboard-muted)]">
+                                    <Mail className="size-3.5" />
+                                    {request.requester_email}
+                                </div>
+                                {request.requester_phone ? (
+                                    <div className="mt-1 flex items-center gap-2 text-xs text-[var(--dashboard-muted)]">
+                                        <Phone className="size-3.5" />
+                                        {request.requester_phone}
+                                    </div>
+                                ) : null}
                             </div>
-                        )}
 
-                        <div className="d-flex mt-4 gap-2">
+                            <div className="space-y-2 text-xs">
+                                <InfoRow
+                                    label="Preferred domain"
+                                    value={
+                                        request.desired_domain ?? 'Not provided'
+                                    }
+                                />
+                                <InfoRow
+                                    label="Domain option"
+                                    value={request.domain_request_type_label}
+                                />
+                                <InfoRow
+                                    label="Board"
+                                    value={request.board ?? 'Not provided'}
+                                />
+                                <InfoRow
+                                    label="Address"
+                                    value={request.location ?? 'Not provided'}
+                                />
+                            </div>
+
+                            {request.message ? (
+                                <div className="rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/40 p-3 text-xs">
+                                    <div className="text-[10px] font-bold tracking-wider text-[var(--dashboard-muted)] uppercase">
+                                        Requester notes
+                                    </div>
+                                    <p className="mt-1 leading-relaxed text-[var(--dashboard-heading)]">
+                                        {request.message}
+                                    </p>
+                                </div>
+                            ) : null}
+
+                            {request.approved_tenant_id ? (
+                                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-xs text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
+                                    <div className="flex items-center gap-1.5 font-semibold">
+                                        <CheckCircle2 className="size-4" />
+                                        Provisioned as{' '}
+                                        <strong>
+                                            {request.approved_tenant_id}
+                                        </strong>
+                                    </div>
+                                </div>
+                            ) : null}
+                        </div>
+                    </section>
+
+                    {/* Selected Plan & Approve Action */}
+                    <section className="dashboard-3d-card sticky top-24 rounded-[24px] border border-[var(--dashboard-line)] bg-white/90 p-5 dark:bg-white/5">
+                        <div className="flex items-center gap-2 border-b border-[var(--dashboard-line)] pb-3.5">
+                            <Layers className="size-4 text-violet-600" />
+                            <span className="text-xs font-bold tracking-wider text-[var(--dashboard-muted)] uppercase">
+                                Plan &amp; Provisioning
+                            </span>
+                        </div>
+
+                        {selectedPlan ? (
+                            <div className="mt-4">
+                                <div className="flex items-baseline justify-between gap-2">
+                                    <div className="text-base font-bold text-[var(--dashboard-heading)]">
+                                        {selectedPlan.name}
+                                    </div>
+                                    <div className="text-lg font-bold text-[var(--dashboard-heading)] tabular-nums">
+                                        {Number(selectedPlan.price) > 0
+                                            ? `₹${selectedPlan.price}`
+                                            : 'Free'}
+                                    </div>
+                                </div>
+                                {selectedPlan.description ? (
+                                    <p className="mt-1 text-xs text-[var(--dashboard-muted)]">
+                                        {selectedPlan.description}
+                                    </p>
+                                ) : null}
+                                {selectedPlan.features.length > 0 ? (
+                                    <ul className="mt-3 max-h-44 space-y-1.5 overflow-y-auto border-t border-[var(--dashboard-line)] pt-3 pr-1">
+                                        {selectedPlan.features.map(
+                                            (feature) => (
+                                                <li
+                                                    key={feature}
+                                                    className="flex items-center gap-1.5 text-xs text-[var(--dashboard-heading)]"
+                                                >
+                                                    <Check className="size-3 shrink-0 text-emerald-600" />
+                                                    <span>{feature}</span>
+                                                </li>
+                                            ),
+                                        )}
+                                    </ul>
+                                ) : null}
+                            </div>
+                        ) : null}
+
+                        <div className="mt-5 space-y-2.5 border-t border-[var(--dashboard-line)] pt-4">
                             <button
                                 type="submit"
-                                className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:opacity-60"
+                                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--dashboard-button)] px-5 py-3 text-xs font-bold text-[var(--dashboard-button-foreground)] shadow-md transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
                                 disabled={
                                     form.processing ||
                                     request.status === 'approved'
                                 }
                             >
-                                {request.status === 'approved'
-                                    ? 'Already approved'
-                                    : 'Approve and provision'}
+                                <Sparkles className="size-3.5" />
+                                <span>
+                                    {request.status === 'approved'
+                                        ? 'Already approved'
+                                        : form.processing
+                                          ? 'Provisioning...'
+                                          : 'Approve and provision'}
+                                </span>
                             </button>
                             <Link
                                 href="/admin/school-website-requests"
-                                className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline"
+                                className="inline-flex w-full items-center justify-center rounded-full border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-5 py-2.5 text-xs font-semibold text-[var(--dashboard-heading)] no-underline transition hover:opacity-85"
                             >
-                                Back
+                                Cancel
                             </Link>
                         </div>
-                    </form>
-                </FormCard>
-            </div>
+                    </section>
+                </div>
+            </form>
         </div>
     );
+}
+
+function StatusBadge({ status }: { status: string }) {
+    const tone =
+        status === 'approved'
+            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-200'
+            : status === 'paid-awaiting-approval'
+              ? 'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-200'
+              : 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-200';
+
+    return (
+        <span
+            className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${tone}`}
+        >
+            {status.replace(/-/g, ' ')}
+        </span>
+    );
+}
+
+function InfoRow({ label, value }: { label: string; value: string }) {
+    return (
+        <div className="flex items-start justify-between gap-2 rounded-xl border border-[var(--dashboard-line)] bg-white/60 px-3 py-2 dark:bg-white/5">
+            <span className="shrink-0 text-[11px] font-semibold text-[var(--dashboard-muted)]">
+                {label}
+            </span>
+            <span className="text-right font-medium break-all text-[var(--dashboard-heading)]">
+                {value}
+            </span>
+        </div>
+    );
+}
+
+function FieldError({ message }: { message?: string }) {
+    if (!message) {
+        return null;
+    }
+
+    return <p className="mt-1 text-xs font-medium text-rose-600">{message}</p>;
 }
 
 function slugify(value: string) {
