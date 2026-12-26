@@ -567,3 +567,381 @@ export function DataList({
         </div>
     );
 }
+
+export function DualSeriesAreaChart({
+    data,
+    primaryKey,
+    primaryLabel,
+    secondaryKey,
+    secondaryLabel,
+    primaryColor = '#6366f1',
+    secondaryColor = '#f43f5e',
+    unit = '',
+}: {
+    data: Array<Record<string, string | number>>;
+    primaryKey: string;
+    primaryLabel: string;
+    secondaryKey?: string;
+    secondaryLabel?: string;
+    primaryColor?: string;
+    secondaryColor?: string;
+    unit?: string;
+}) {
+    const gradientId = React.useId().replace(/:/g, '');
+    const primaryGrad = `${gradientId}-p`;
+    const secondaryGrad = `${gradientId}-s`;
+
+    return (
+        <div className="h-[250px] w-full rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/25 p-3 sm:h-[280px] sm:p-4">
+            <ResponsiveContainer width="100%" height="100%">
+                <AreaChart
+                    data={data}
+                    margin={{ top: 12, right: 12, left: -14, bottom: 0 }}
+                >
+                    <defs>
+                        <linearGradient
+                            id={primaryGrad}
+                            x1="0"
+                            y1="0"
+                            x2="0"
+                            y2="1"
+                        >
+                            <stop
+                                offset="0%"
+                                stopColor={primaryColor}
+                                stopOpacity={0.32}
+                            />
+                            <stop
+                                offset="100%"
+                                stopColor={primaryColor}
+                                stopOpacity={0.02}
+                            />
+                        </linearGradient>
+                        <linearGradient
+                            id={secondaryGrad}
+                            x1="0"
+                            y1="0"
+                            x2="0"
+                            y2="1"
+                        >
+                            <stop
+                                offset="0%"
+                                stopColor={secondaryColor}
+                                stopOpacity={0.22}
+                            />
+                            <stop
+                                offset="100%"
+                                stopColor={secondaryColor}
+                                stopOpacity={0.01}
+                            />
+                        </linearGradient>
+                    </defs>
+                    <CartesianGrid
+                        strokeDasharray="4 4"
+                        vertical={false}
+                        stroke="var(--dashboard-line)"
+                    />
+                    <XAxis
+                        dataKey="label"
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{
+                            fill: 'var(--dashboard-muted)',
+                            fontSize: 11,
+                            fontWeight: 500,
+                        }}
+                        dy={8}
+                    />
+                    <YAxis
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{
+                            fill: 'var(--dashboard-muted)',
+                            fontSize: 11,
+                            fontWeight: 500,
+                        }}
+                        tickFormatter={(val) => `${val}${unit}`}
+                    />
+                    <Tooltip
+                        content={({ active, payload, label }) => {
+                            if (!active || !payload?.length) {
+                                return null;
+                            }
+
+                            return (
+                                <div className="rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)]/95 px-3.5 py-2.5 text-xs shadow-xl backdrop-blur-md">
+                                    <div className="mb-1.5 font-semibold text-[var(--dashboard-heading)]">
+                                        {label}
+                                    </div>
+                                    <div className="space-y-1">
+                                        {payload.map((entry) => (
+                                            <div
+                                                key={String(entry.dataKey)}
+                                                className="flex items-center justify-between gap-4"
+                                            >
+                                                <span className="flex items-center gap-1.5 text-[var(--dashboard-muted)]">
+                                                    <span
+                                                        className="size-2 rounded-full"
+                                                        style={{
+                                                            backgroundColor:
+                                                                entry.color,
+                                                        }}
+                                                    />
+                                                    {entry.name}
+                                                </span>
+                                                <span className="dashboard-tabular font-semibold text-[var(--dashboard-heading)]">
+                                                    {entry.value}
+                                                    {unit}
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            );
+                        }}
+                    />
+                    <Area
+                        type="monotone"
+                        dataKey={primaryKey}
+                        name={primaryLabel}
+                        stroke={primaryColor}
+                        strokeWidth={2.5}
+                        fill={`url(#${primaryGrad})`}
+                        activeDot={{
+                            r: 5,
+                            fill: primaryColor,
+                            stroke: 'var(--dashboard-card)',
+                            strokeWidth: 2,
+                        }}
+                        animationDuration={650}
+                    />
+                    {secondaryKey && secondaryLabel && (
+                        <Area
+                            type="monotone"
+                            dataKey={secondaryKey}
+                            name={secondaryLabel}
+                            stroke={secondaryColor}
+                            strokeWidth={2}
+                            fill={`url(#${secondaryGrad})`}
+                            activeDot={{
+                                r: 4,
+                                fill: secondaryColor,
+                                stroke: 'var(--dashboard-card)',
+                                strokeWidth: 2,
+                            }}
+                            animationDuration={650}
+                        />
+                    )}
+                </AreaChart>
+            </ResponsiveContainer>
+        </div>
+    );
+}
+
+export function StackedBarReportChart({
+    data,
+    xKey,
+    bars,
+    valuePrefix = '',
+    valueSuffix = '',
+}: {
+    data: Array<Record<string, string | number>>;
+    xKey: string;
+    bars: Array<{
+        key: string;
+        label: string;
+        color: string;
+    }>;
+    valuePrefix?: string;
+    valueSuffix?: string;
+}) {
+    const formatCompact = (val: number) => {
+        if (val >= 100000) {
+            return `${valuePrefix}${(val / 100000).toFixed(1)}L${valueSuffix}`;
+        }
+
+        if (val >= 1000) {
+            return `${valuePrefix}${(val / 1000).toFixed(0)}k${valueSuffix}`;
+        }
+
+        return `${valuePrefix}${val}${valueSuffix}`;
+    };
+
+    return (
+        <div className="h-[250px] w-full rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/25 p-3 sm:h-[280px] sm:p-4">
+            <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                    data={data}
+                    margin={{ top: 12, right: 12, left: -8, bottom: 0 }}
+                    barGap={6}
+                >
+                    <CartesianGrid
+                        strokeDasharray="4 4"
+                        vertical={false}
+                        stroke="var(--dashboard-line)"
+                    />
+                    <XAxis
+                        dataKey={xKey}
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{
+                            fill: 'var(--dashboard-muted)',
+                            fontSize: 11,
+                            fontWeight: 500,
+                        }}
+                        dy={8}
+                    />
+                    <YAxis
+                        axisLine={false}
+                        tickLine={false}
+                        tick={{
+                            fill: 'var(--dashboard-muted)',
+                            fontSize: 11,
+                            fontWeight: 500,
+                        }}
+                        tickFormatter={(val) => formatCompact(Number(val))}
+                    />
+                    <Tooltip
+                        cursor={{ fill: 'var(--dashboard-brand-soft)' }}
+                        content={({ active, payload, label }) => {
+                            if (!active || !payload?.length) {
+                                return null;
+                            }
+
+                            return (
+                                <div className="rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-card)]/95 px-3.5 py-2.5 text-xs shadow-xl backdrop-blur-md">
+                                    <div className="mb-1.5 font-semibold text-[var(--dashboard-heading)]">
+                                        {label}
+                                    </div>
+                                    <div className="space-y-1">
+                                        {payload.map((entry) => (
+                                            <div
+                                                key={String(entry.dataKey)}
+                                                className="flex items-center justify-between gap-4"
+                                            >
+                                                <span className="flex items-center gap-1.5 text-[var(--dashboard-muted)]">
+                                                    <span
+                                                        className="size-2 rounded-full"
+                                                        style={{
+                                                            backgroundColor:
+                                                                entry.color,
+                                                        }}
+                                                    />
+                                                    {entry.name}
+                                                </span>
+                                                <span className="dashboard-tabular font-semibold text-[var(--dashboard-heading)]">
+                                                    {valuePrefix}
+                                                    {Number(
+                                                        entry.value ?? 0,
+                                                    ).toLocaleString('en-IN')}
+                                                    {valueSuffix}
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            );
+                        }}
+                    />
+                    {bars.map((bar) => (
+                        <Bar
+                            key={bar.key}
+                            dataKey={bar.key}
+                            name={bar.label}
+                            fill={bar.color}
+                            radius={[6, 6, 0, 0]}
+                            maxBarSize={26}
+                            animationDuration={650}
+                        />
+                    ))}
+                </BarChart>
+            </ResponsiveContainer>
+        </div>
+    );
+}
+
+export function SegmentedDonutChart({
+    segments,
+    centerValue,
+    centerLabel,
+    size = 160,
+}: {
+    segments: Array<{
+        label: string;
+        value: number;
+        color: string;
+    }>;
+    centerValue: string;
+    centerLabel: string;
+    size?: number;
+}) {
+    const total = segments.reduce(
+        (acc, seg) => acc + Math.max(0, seg.value),
+        0,
+    );
+    const chartData =
+        total > 0
+            ? segments.filter((s) => s.value > 0)
+            : [{ label: 'No Data', value: 1, color: 'var(--dashboard-line)' }];
+
+    return (
+        <div
+            className="relative flex shrink-0 items-center justify-center"
+            style={{ width: size, height: size }}
+        >
+            <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                    <Pie
+                        data={chartData}
+                        dataKey="value"
+                        nameKey="label"
+                        cx="50%"
+                        cy="50%"
+                        innerRadius="70%"
+                        outerRadius="92%"
+                        paddingAngle={total > 0 ? 3 : 0}
+                        stroke="none"
+                        cornerRadius={6}
+                        animationDuration={700}
+                    >
+                        {chartData.map((seg) => (
+                            <Cell key={seg.label} fill={seg.color} />
+                        ))}
+                    </Pie>
+                    {total > 0 && (
+                        <Tooltip
+                            content={({ active, payload }) => {
+                                if (!active || !payload?.length) {
+                                    return null;
+                                }
+
+                                const item = payload[0];
+
+                                return (
+                                    <div className="rounded-lg border border-[var(--dashboard-line)] bg-[var(--dashboard-card)]/95 px-2.5 py-1.5 text-xs shadow-lg backdrop-blur-md">
+                                        <span className="font-medium text-[var(--dashboard-muted)]">
+                                            {item.name}:{' '}
+                                        </span>
+                                        <span className="dashboard-tabular font-semibold text-[var(--dashboard-heading)]">
+                                            {Number(
+                                                item.value ?? 0,
+                                            ).toLocaleString('en-IN')}
+                                        </span>
+                                    </div>
+                                );
+                            }}
+                        />
+                    )}
+                </PieChart>
+            </ResponsiveContainer>
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span className="dashboard-display dashboard-tabular text-xl font-bold tracking-tight text-[var(--dashboard-heading)]">
+                    {centerValue}
+                </span>
+                <span className="text-[10px] font-semibold tracking-wider text-[var(--dashboard-muted)] uppercase">
+                    {centerLabel}
+                </span>
+            </div>
+        </div>
+    );
+}
