@@ -244,10 +244,10 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_420px] xl:grid-cols-[minmax(0,1fr)_460px]">
             {/* Left Stage: Sticky Device Mockup on Studio Pedestal + Device Switcher */}
             <div className="flex flex-col items-center lg:sticky lg:top-24">
-                <div className="relative flex w-full flex-col items-center justify-center rounded-3xl border border-[#e6e2f0] bg-gradient-to-b from-[#faf8ff] via-[#f3effc] to-[#eae3f8] px-4 pt-5 pb-5 shadow-[0_24px_60px_-28px_rgba(18,16,26,0.22)] sm:px-7">
+                <div className="relative flex w-full flex-col items-center justify-center rounded-3xl border border-[#ece9f4] bg-white px-4 pt-5 pb-5 shadow-[0_24px_60px_-28px_rgba(18,16,26,0.12)] sm:px-7">
                     {/* Ambient radial glow */}
                     <div
-                        className="pointer-events-none absolute top-6 left-1/2 h-56 w-80 -translate-x-1/2 rounded-full opacity-25 blur-3xl transition-colors duration-500"
+                        className="pointer-events-none absolute top-6 left-1/2 h-56 w-80 -translate-x-1/2 rounded-full opacity-15 blur-3xl transition-colors duration-500"
                         style={{ backgroundColor: activePalette.primary }}
                     />
 
