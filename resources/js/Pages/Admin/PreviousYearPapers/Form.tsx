@@ -7,7 +7,6 @@ import {
     FileUp,
     Globe2,
     Save,
-    Sparkles,
     Trash2,
 } from 'lucide-react';
 import React from 'react';
@@ -84,36 +83,6 @@ export default function PreviousYearPaperForm({ paper, routes, mode }: Props) {
 
     return (
         <div className="space-y-6">
-            {/* Header Banner */}
-            <section className="relative overflow-hidden rounded-[26px] border border-[var(--dashboard-line)] bg-[linear-gradient(135deg,#24104f_0%,#4f46e5_48%,#7c3aed_100%)] px-6 py-6 text-white shadow-[0_24px_60px_rgba(76,29,149,0.25)]">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-bold tracking-[0.2em] text-white/80 uppercase">
-                            <Sparkles className="size-3.5" />
-                            {mode === 'create'
-                                ? 'New Question Paper'
-                                : 'Edit Question Paper'}
-                        </div>
-                        <h1 className="mt-3 text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">
-                            {mode === 'create'
-                                ? 'Add previous year paper'
-                                : 'Update previous year paper'}
-                        </h1>
-                        <p className="mt-1.5 max-w-2xl text-sm text-white/80">
-                            Configure board metadata, paste question content for
-                            AI answer generation, and optionally attach a PDF.
-                        </p>
-                    </div>
-                    <Link
-                        href={routes.index}
-                        className="inline-flex shrink-0 items-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white no-underline backdrop-blur transition hover:bg-white/20"
-                    >
-                        <ArrowLeft className="size-4" />
-                        Back to library
-                    </Link>
-                </div>
-            </section>
-
             <form
                 onSubmit={(event) => {
                     event.preventDefault();
@@ -124,19 +93,30 @@ export default function PreviousYearPaperForm({ paper, routes, mode }: Props) {
                 {/* Main Column */}
                 <div className="space-y-6">
                     <section className="dashboard-3d-card rounded-[24px] border border-[var(--dashboard-line)] bg-white/90 p-6 dark:bg-white/5">
-                        <div className="flex items-center gap-2.5 border-b border-[var(--dashboard-line)] pb-4">
-                            <div className="flex size-9 items-center justify-center rounded-xl bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300">
-                                <BookOpenText className="size-4" />
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--dashboard-line)] pb-4">
+                            <div className="flex items-center gap-2.5">
+                                <div className="flex size-9 items-center justify-center rounded-xl bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300">
+                                    <BookOpenText className="size-4" />
+                                </div>
+                                <div>
+                                    <h2 className="text-base font-bold text-[var(--dashboard-heading)]">
+                                        {mode === 'create'
+                                            ? 'Add Previous Year Paper'
+                                            : 'Update Previous Year Paper'}
+                                    </h2>
+                                    <p className="text-xs text-[var(--dashboard-muted)]">
+                                        Board, academic year, class, and subject
+                                        details.
+                                    </p>
+                                </div>
                             </div>
-                            <div>
-                                <h2 className="text-base font-bold text-[var(--dashboard-heading)]">
-                                    Paper Metadata
-                                </h2>
-                                <p className="text-xs text-[var(--dashboard-muted)]">
-                                    Board, academic year, class, and subject
-                                    details.
-                                </p>
-                            </div>
+                            <Link
+                                href={routes.index}
+                                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3.5 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline transition hover:opacity-90"
+                            >
+                                <ArrowLeft className="size-3.5" />
+                                Back to library
+                            </Link>
                         </div>
 
                         <div className="mt-5 grid gap-4 md:grid-cols-2">
