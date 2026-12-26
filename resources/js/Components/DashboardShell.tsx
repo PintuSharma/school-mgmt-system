@@ -3,9 +3,12 @@ import { Link, router, usePage } from '@inertiajs/react';
 import clsx from 'clsx';
 import {
     Bell,
+    CheckCheck,
+    CheckCircle2,
     ChevronDown,
     ChevronLeft,
     ChevronRight,
+    Clock3,
     Command,
     ExternalLink,
     Eye,
@@ -16,6 +19,7 @@ import {
     PencilLine,
     Search,
     Settings2,
+    ShieldCheck,
     Sparkles,
     SunMedium,
     UserCircle2,
@@ -276,23 +280,37 @@ export default function DashboardShell({
         }));
     };
 
+    const [readNotifications, setReadNotifications] = React.useState<string[]>(
+        [],
+    );
+
     const notificationItems = [
         {
             tag: 'Sync',
+            title: 'Metrics & Records Synced',
             text: 'Dashboard metrics and daily records are up to date.',
             time: 'Just now',
+            tone: 'emerald' as const,
         },
         {
             tag: 'Review',
+            title: 'Pending Follow-Ups',
             text: 'Check pending approvals and daily follow-up queues.',
             time: 'Today',
+            tone: 'amber' as const,
         },
         {
             tag: 'System',
+            title: 'Portal Services Active',
             text: 'All portal services and notifications are running smoothly.',
             time: 'Active',
+            tone: 'indigo' as const,
         },
     ];
+
+    const unreadNotificationsCount = notificationItems.filter(
+        (item) => !readNotifications.includes(item.tag),
+    ).length;
 
     const currentSection =
         flatNavLinks.find((link) => {
@@ -652,9 +670,11 @@ export default function DashboardShell({
                                     aria-label="Open notifications"
                                 >
                                     <Bell className="size-4" />
-                                    <span className="dashboard-mono absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-[var(--dashboard-accent-start)] text-[9px] font-bold text-white ring-2 ring-[var(--dashboard-topbar)]">
-                                        {notificationItems.length}
-                                    </span>
+                                    {unreadNotificationsCount > 0 && (
+                                        <span className="dashboard-mono absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-[var(--dashboard-accent-start)] text-[9px] font-bold text-white ring-2 ring-[var(--dashboard-topbar)]">
+                                            {unreadNotificationsCount}
+                                        </span>
+                                    )}
                                 </button>
 
                                 <div
@@ -1029,36 +1049,160 @@ export default function DashboardShell({
             <Sheet open={showNotifications} onOpenChange={setShowNotifications}>
                 <SheetContent
                     side="right"
-                    className="flex h-full w-[92vw] max-w-[400px] flex-col overflow-hidden border-l border-[var(--dashboard-line)] bg-[var(--dashboard-card)] p-0 text-[var(--dashboard-heading)]"
+                    className="flex h-full w-[92vw] max-w-[400px] flex-col overflow-hidden border-l border-slate-200 bg-white p-0 text-slate-900 shadow-2xl dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 [&>button]:top-4 [&>button]:right-4 [&>button]:rounded-full [&>button]:border [&>button]:border-white/20 [&>button]:bg-white/10 [&>button]:p-1.5 [&>button]:text-white [&>button]:opacity-100 [&>button]:hover:bg-white/20"
                 >
-                    <SheetHeader className="shrink-0 border-b border-[var(--dashboard-line)] px-5 py-4 text-left">
-                        <SheetTitle className="dashboard-display text-base font-semibold text-[var(--dashboard-heading)]">
-                            Notifications
-                        </SheetTitle>
-                        <SheetDescription className="text-xs text-[var(--dashboard-muted)]">
-                            Recent updates and workspace activity.
-                        </SheetDescription>
+                    <SheetHeader
+                        className="shrink-0 px-5 py-4 text-left"
+                        style={{
+                            backgroundColor: '#000000',
+                            color: '#ffffff',
+                        }}
+                    >
+                        <div className="flex items-center gap-2.5 pr-8">
+                            <span className="inline-flex size-8 items-center justify-center rounded-full bg-white/15 text-white">
+                                <Bell className="size-4" />
+                            </span>
+                            <div>
+                                <div className="flex items-center gap-2">
+                                    <SheetTitle className="dashboard-display text-base font-bold text-white">
+                                        Notifications
+                                    </SheetTitle>
+                                    <span className="inline-flex items-center rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-white">
+                                        {unreadNotificationsCount > 0
+                                            ? `${unreadNotificationsCount} new`
+                                            : 'All read'}
+                                    </span>
+                                </div>
+                                <SheetDescription className="mt-0.5 text-xs text-slate-300">
+                                    Recent updates and workspace activity.
+                                </SheetDescription>
+                            </div>
+                        </div>
                     </SheetHeader>
 
-                    <div className="flex-1 space-y-3 overflow-y-auto p-5">
-                        {notificationItems.map((item) => (
-                            <div
-                                key={item.tag}
-                                className="rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 p-4 transition hover:bg-[var(--dashboard-chip)]"
+                    {/* Action Bar */}
+                    <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-5 py-2.5 dark:border-slate-800 dark:bg-slate-900/50">
+                        <span className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+                            Activity Feed
+                        </span>
+                        {unreadNotificationsCount > 0 ? (
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    setReadNotifications(
+                                        notificationItems.map((i) => i.tag),
+                                    )
+                                }
+                                style={{ borderRadius: '9999px' }}
+                                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-black hover:bg-black hover:text-white dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                             >
-                                <div className="flex items-center justify-between gap-2">
-                                    <span className="rounded-md bg-orange-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-orange-600 uppercase dark:text-orange-400">
-                                        {item.tag}
+                                <CheckCheck className="size-3" />
+                                Mark all read
+                            </button>
+                        ) : (
+                            <span className="text-[11px] font-medium text-emerald-600">
+                                All caught up
+                            </span>
+                        )}
+                    </div>
+
+                    {/* Notification Cards */}
+                    <div className="flex-1 space-y-2.5 overflow-y-auto p-4">
+                        {notificationItems.map((item) => {
+                            const isRead = readNotifications.includes(item.tag);
+                            const Icon =
+                                item.tone === 'emerald'
+                                    ? CheckCircle2
+                                    : item.tone === 'amber'
+                                      ? Clock3
+                                      : ShieldCheck;
+                            const iconToneClass =
+                                item.tone === 'emerald'
+                                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                                    : item.tone === 'amber'
+                                      ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                                      : 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400';
+                            const badgeToneClass =
+                                item.tone === 'emerald'
+                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/50 dark:text-emerald-300'
+                                    : item.tone === 'amber'
+                                      ? 'bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-950/50 dark:text-amber-300'
+                                      : 'bg-indigo-50 text-indigo-700 border-indigo-200/80 dark:bg-indigo-950/50 dark:text-indigo-300';
+
+                            return (
+                                <button
+                                    key={item.tag}
+                                    type="button"
+                                    onClick={() => {
+                                        if (!isRead) {
+                                            setReadNotifications((prev) => [
+                                                ...prev,
+                                                item.tag,
+                                            ]);
+                                        }
+                                    }}
+                                    className={clsx(
+                                        'flex w-full items-start gap-3 rounded-2xl border p-3.5 text-left transition',
+                                        isRead
+                                            ? 'border-slate-200/70 bg-white opacity-75 hover:opacity-100 dark:border-slate-800 dark:bg-slate-900/40'
+                                            : 'border-slate-200 bg-slate-50/80 shadow-2xs hover:border-slate-300 hover:bg-white dark:border-slate-800 dark:bg-slate-900/80',
+                                    )}
+                                >
+                                    <span
+                                        className={clsx(
+                                            'mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full',
+                                            iconToneClass,
+                                        )}
+                                    >
+                                        <Icon className="size-4" />
                                     </span>
-                                    <span className="text-[11px] text-[var(--dashboard-muted)]">
-                                        {item.time}
-                                    </span>
-                                </div>
-                                <div className="mt-2 text-sm leading-5 text-[var(--dashboard-heading)]">
-                                    {item.text}
-                                </div>
-                            </div>
-                        ))}
+
+                                    <div className="min-w-0 flex-1">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <div className="flex items-center gap-1.5">
+                                                <span
+                                                    className={clsx(
+                                                        'rounded-full border px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase',
+                                                        badgeToneClass,
+                                                    )}
+                                                >
+                                                    {item.tag}
+                                                </span>
+                                                {!isRead && (
+                                                    <span className="size-2 rounded-full bg-indigo-600" />
+                                                )}
+                                            </div>
+                                            <span className="text-[11px] font-medium text-slate-400">
+                                                {item.time}
+                                            </span>
+                                        </div>
+
+                                        <div className="mt-1.5 text-xs font-bold text-slate-900 dark:text-slate-100">
+                                            {item.title}
+                                        </div>
+                                        <p className="mt-0.5 mb-0 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                                            {item.text}
+                                        </p>
+                                    </div>
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    {/* Footer */}
+                    <div className="flex shrink-0 items-center justify-between border-t border-slate-100 bg-slate-50/70 px-5 py-3 dark:border-slate-800 dark:bg-slate-900/50">
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+                            <span className="size-2 rounded-full bg-emerald-500" />
+                            All services operational
+                        </span>
+                        <button
+                            type="button"
+                            onClick={() => setShowNotifications(false)}
+                            style={{ borderRadius: '9999px' }}
+                            className="inline-flex items-center rounded-full bg-black px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-neutral-800"
+                        >
+                            Done
+                        </button>
                     </div>
                 </SheetContent>
             </Sheet>
