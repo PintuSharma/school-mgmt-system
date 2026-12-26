@@ -58,13 +58,23 @@ class WebsiteSettingsController extends Controller
         $tenant = tenant();
         abort_unless($tenant !== null, 404);
 
-        $themeAccess = collect(SchoolThemeCatalog::all())
-            ->mapWithKeys(function (array $theme) use ($tenant): array {
+        $catalog = SchoolThemeCatalog::all();
+        $productCodes = collect($catalog)
+            ->map(fn (array $theme) => SchoolThemeCatalog::paymentProductCode($theme['key']))
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        $productsByCode = $productCodes !== []
+            ? PaymentProduct::query()->whereIn('code', $productCodes)->get()->keyBy('code')
+            : collect();
+
+        $themeAccess = collect($catalog)
+            ->mapWithKeys(function (array $theme) use ($tenant, $productsByCode): array {
                 $themeKey = $theme['key'];
                 $productCode = SchoolThemeCatalog::paymentProductCode($themeKey);
-                $product = $productCode
-                    ? PaymentProduct::query()->where('code', $productCode)->first()
-                    : null;
+                $product = $productCode ? $productsByCode->get($productCode) : null;
                 $checkoutAvailable = SchoolThemeCatalog::requiresSeparatePurchase($themeKey)
                     && $product?->is_active;
 
