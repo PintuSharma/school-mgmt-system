@@ -1,12 +1,3 @@
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import type {
-    SchoolBlogPost,
-    SchoolFacility,
-    SchoolGalleryEvent,
-    SchoolProgram,
-} from '@/types/school';
-import type { TenantThemeHomeSectionsProps } from '../types';
 import { Link } from '@inertiajs/react';
 import {
     ArrowRight,
@@ -20,9 +11,19 @@ import {
     Layers3,
     ShieldCheck,
     Sparkles,
-    Users,
-    type LucideIcon,
+    Users
+    
 } from 'lucide-react';
+import type {LucideIcon} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import type {
+    SchoolBlogPost,
+    SchoolFacility,
+    SchoolGalleryEvent,
+    SchoolProgram,
+} from '@/types/school';
+import type { TenantThemeHomeSectionsProps } from '../types';
 import manifest from './theme.json';
 
 const palette = manifest.palette;
@@ -57,38 +58,46 @@ export default function EduraHomeSections({
     links,
     authenticated,
 }: TenantThemeHomeSectionsProps) {
+    const nav = Array.isArray(page?.nav) ? page.nav : [];
+    const galleryEvents = sections?.recent_gallery_events ?? [];
+    const facilities = sections?.facilities ?? [];
+    const blogPosts = sections?.blog_posts ?? [];
+    const programs = sections?.programs ?? [];
+    const highlights = sections?.highlights ?? [];
+    const announcements = sections?.announcements ?? [];
+
     const aboutHref =
-        page.nav.find((item) => item.key === 'About Us')?.href ??
-        page.nav[0]?.href ??
+        nav.find((item) => item.key === 'About Us')?.href ??
+        nav[0]?.href ??
         '/';
     const academicsHref =
-        page.nav.find((item) => item.key === 'Academics')?.href ??
+        nav.find((item) => item.key === 'Academics')?.href ??
         aboutHref;
     const blogsHref =
-        page.nav.find((item) => item.key === 'Blogs')?.href ??
-        page.nav[0]?.href ??
+        nav.find((item) => item.key === 'Blogs')?.href ??
+        nav[0]?.href ??
         '/';
     const contactHref =
-        page.nav.find((item) => item.key === 'Contact')?.href ??
+        nav.find((item) => item.key === 'Contact')?.href ??
         links.login;
     const admissionsHref =
-        page.nav.find((item) => item.key === 'Admissions')?.href ??
+        nav.find((item) => item.key === 'Admissions')?.href ??
         links.login;
     const collageImages = resolveShowcaseImages(
-        sections.recent_gallery_events,
-        sections.facilities,
-        sections.blog_posts,
+        galleryEvents,
+        facilities,
+        blogPosts,
     );
     const categoryTiles = buildCategoryTiles(
-        sections.programs,
-        sections.facilities,
-        sections.highlights,
+        programs,
+        facilities,
+        highlights,
     );
     const featuredCourses = buildFeaturedCourses(
-        sections.programs,
-        sections.blog_posts,
-        sections.facilities,
-        sections.recent_gallery_events,
+        programs,
+        blogPosts,
+        facilities,
+        galleryEvents,
         academicsHref,
         blogsHref,
         school.short_name,
@@ -100,19 +109,19 @@ export default function EduraHomeSections({
         school.location,
     );
     const benefitList = buildBenefitList(
-        sections.highlights,
-        sections.programs,
-        sections.announcements,
+        highlights,
+        programs,
+        announcements,
         school.short_name,
     );
     const collageBadge = school.established
         ? `Since ${school.established}`
         : school.board || 'School excellence';
-    const storyCard = sections.blog_posts[0];
-    const featureCard = sections.facilities[0];
+    const storyCard = blogPosts[0];
+    const featureCard = facilities[0];
     const focusTitle =
-        sections.programs[0]?.title ??
-        sections.highlights[0] ??
+        programs[0]?.title ??
+        highlights[0] ??
         'Admissions and campus communication';
 
     return (
@@ -485,7 +494,7 @@ function resolveShowcaseImages(
         ...facilities
             .flatMap((facility) => [
                 facility.image_url,
-                ...facility.images.map((image) => image.image_url),
+                ...(facility.images ?? []).map((image) => image.image_url),
             ])
             .filter(Boolean),
         ...blogPosts.map((post) => post.image).filter(Boolean),
@@ -631,7 +640,7 @@ function buildFeaturedCourses(
             badge: 'Latest Story',
             category: post.category || 'School Update',
             duration: post.date || 'Latest update',
-            lessons: post.tags[0] || 'School story',
+            lessons: post.tags?.[0] || 'School story',
             audience: 'Families',
             mentor: post.author || 'Editorial Team',
             price: 'Published',
@@ -648,13 +657,13 @@ function buildFeaturedCourses(
             ),
             image:
                 facility.image_url ??
-                facility.images[0]?.image_url ??
+                facility.images?.[0]?.image_url ??
                 galleryEvents[2]?.cover_image_url ??
                 null,
             badge: 'Campus Feature',
             category: facility.category_en || 'Campus Feature',
             duration: facility.category_en || 'Campus spotlight',
-            lessons: facility.highlights_en[0] || 'Infrastructure',
+            lessons: facility.highlights_en?.[0] || 'Infrastructure',
             audience: 'Students',
             mentor: 'Campus Team',
             price: facility.is_featured ? 'Featured' : 'Open',
@@ -729,8 +738,8 @@ function buildFeaturedCourses(
     return [...sourceCards, ...fallbackCards].slice(0, 4);
 }
 
-function shorten(value: string, limit: number) {
-    const normalized = value.trim().replace(/\s+/g, ' ');
+function shorten(value: string | null | undefined, limit: number) {
+    const normalized = (value ?? '').trim().replace(/\s+/g, ' ');
 
     if (normalized.length <= limit) {
         return normalized;
