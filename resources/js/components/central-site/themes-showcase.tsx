@@ -244,7 +244,7 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_420px] xl:grid-cols-[minmax(0,1fr)_460px]">
             {/* Left Stage: Sticky Device Mockup on Studio Pedestal + Device Switcher */}
             <div className="flex flex-col items-center lg:sticky lg:top-24">
-                <div className="relative flex w-full flex-col items-center justify-center rounded-3xl border border-[#ece9f4] bg-white px-4 pt-5 pb-5 shadow-[0_24px_60px_-28px_rgba(18,16,26,0.12)] sm:px-7">
+                <div className="relative flex w-full flex-col items-center justify-center rounded-3xl border border-[#e6e2f0] bg-[#f7f6fb] px-4 pt-5 pb-5 shadow-[0_24px_60px_-28px_rgba(18,16,26,0.14)] sm:px-7">
                     {/* Ambient radial glow */}
                     <div
                         className="pointer-events-none absolute top-6 left-1/2 h-56 w-80 -translate-x-1/2 rounded-full opacity-15 blur-3xl transition-colors duration-500"
@@ -325,7 +325,7 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                                 aria-label={`Preview ${t.name}`}
                                 onClick={() => handleSelectTheme(idx)}
                                 className={cn(
-                                    'h-1.5 rounded-full transition-all',
+                                    'h-1.5 !rounded-full transition-all',
                                     idx === activeIndex
                                         ? 'w-6 bg-[#6e00b3]'
                                         : 'w-2 bg-[#cfc7df] hover:bg-[#a99bc4]',
@@ -334,8 +334,8 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                         ))}
                     </div>
 
-                    {/* Device Switcher Pill Bar */}
-                    <div className="mt-3 inline-flex items-center gap-1 rounded-2xl border border-[#e2dced] bg-white p-1.5 shadow-md">
+                    {/* Device Switcher Pill Bar (Round selection, no top/bottom outer padding) */}
+                    <div className="mt-3 inline-flex items-center gap-1 overflow-hidden !rounded-full border border-[#e2dced] bg-white p-0 shadow-md">
                         {(
                             [
                                 {
@@ -363,7 +363,7 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                                     type="button"
                                     onClick={() => setDevice(item.id)}
                                     className={cn(
-                                        'inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition',
+                                        'inline-flex items-center gap-1.5 !rounded-full px-5 py-2.5 text-xs font-semibold transition',
                                         isActive
                                             ? 'bg-gradient-to-r from-[#6e00b3] to-[#8a2be2] text-white shadow-sm'
                                             : 'text-[#3c374b] hover:bg-[#f4f1fb]',
@@ -378,8 +378,8 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                 </div>
             </div>
 
-            {/* Right Column: EXPLORE Website Themes (Full-height Bigger Cards, synced to main scrollbar) */}
-            <aside className="rounded-3xl border border-[#e6e2f0] bg-white/95 p-5 shadow-[0_20px_50px_-24px_rgba(18,16,26,0.16)] sm:p-6">
+            {/* Right Column: EXPLORE Website Themes (Distinct card colors, rounded corners, and spacing) */}
+            <aside className="rounded-3xl border border-[#e6e2f0] bg-[#f7f6fb] p-5 shadow-[0_20px_50px_-24px_rgba(18,16,26,0.14)] sm:p-6">
                 <div className="mb-5">
                     <div className="text-[11px] font-bold tracking-[0.16em] text-[#6e00b3] uppercase">
                         Explore
@@ -393,7 +393,7 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                     </p>
                 </div>
 
-                <div className="space-y-4">
+                <div className="flex flex-col gap-5">
                     {themes.map((theme, idx) => {
                         const palette = resolvePalette(theme);
                         const isActive = idx === activeIndex;
@@ -409,14 +409,14 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                                 type="button"
                                 onClick={() => handleSelectTheme(idx)}
                                 className={cn(
-                                    'group flex w-full items-center gap-4 rounded-2xl border p-4 text-left transition-all duration-300',
+                                    'group flex w-full items-center gap-4 !rounded-3xl border p-4 text-left transition-all duration-300',
                                     isActive
-                                        ? 'border-[#6e00b3] bg-[#faf7ff] shadow-[0_18px_36px_-16px_rgba(110,0,179,0.42)] ring-2 ring-[#6e00b3]/25'
-                                        : 'border-[#e8e4f1] bg-white hover:border-[#cbbfe2] hover:bg-[#fcfbfe] hover:shadow-md',
+                                        ? 'border-[#6e00b3] bg-[#f2ebff] shadow-[0_18px_36px_-16px_rgba(110,0,179,0.42)] ring-2 ring-[#6e00b3]/25'
+                                        : 'border-[#e3def0] bg-[#ffffff] shadow-xs hover:border-[#cbbfe2] hover:bg-[#fcfbfe] hover:shadow-md',
                                 )}
                             >
                                 {/* Bigger Campus Thumbnail */}
-                                <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-xl border border-black/10 shadow-xs">
+                                <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-2xl border border-black/10 shadow-xs">
                                     <img
                                         src={thumbSrc}
                                         alt={theme.name}
