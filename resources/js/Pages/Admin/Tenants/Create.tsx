@@ -155,17 +155,8 @@ export default function TenantCreate({
     return (
         <div className="w-full space-y-6">
             <section className="dashboard-3d-card rounded-[26px] border border-[var(--dashboard-line)] bg-white/95 p-6 shadow-sm dark:bg-white/5">
-                {/* Header */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--dashboard-line)] pb-5">
-                    <div>
-                        <h1 className="text-xl font-bold text-[var(--dashboard-heading)]">
-                            Create Tenant Wizard
-                        </h1>
-                        <p className="mt-1 text-xs text-[var(--dashboard-muted)]">
-                            Provision a school with its own domain, isolated
-                            database, and starter admin account.
-                        </p>
-                    </div>
+                {/* Top bar */}
+                <div className="flex items-center justify-end">
                     <Link
                         href={admin.tenants.index().url}
                         className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3.5 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline transition hover:opacity-90"
@@ -176,7 +167,7 @@ export default function TenantCreate({
                 </div>
 
                 {/* Stepper */}
-                <div className="mt-5 grid gap-2.5 sm:grid-cols-4">
+                <div className="mt-4 grid gap-2.5 sm:grid-cols-4">
                     {steps.map((step) => {
                         const Icon = step.icon;
                         const isActive = currentStep === step.id;
@@ -199,7 +190,7 @@ export default function TenantCreate({
                                 }}
                                 className={`flex items-center gap-2.5 rounded-2xl border px-3.5 py-3 text-left transition ${
                                     isActive
-                                        ? 'border-violet-500 bg-violet-50 text-violet-900 shadow-sm dark:bg-violet-500/20 dark:text-white'
+                                        ? '!border-2 !border-black bg-black/5 text-black shadow-sm dark:!border-white dark:bg-white/10 dark:text-white'
                                         : isDone
                                           ? 'border-emerald-300 bg-emerald-50/70 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-200'
                                           : 'border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/45 text-[var(--dashboard-muted)] disabled:opacity-50'
@@ -208,7 +199,7 @@ export default function TenantCreate({
                                 <span
                                     className={`flex size-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
                                         isActive
-                                            ? 'bg-violet-600 text-white'
+                                            ? 'bg-black text-white dark:bg-white dark:text-black'
                                             : isDone
                                               ? 'bg-emerald-600 text-white'
                                               : 'bg-white text-[var(--dashboard-muted)] dark:bg-white/10'
