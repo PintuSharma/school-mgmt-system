@@ -153,7 +153,7 @@ export default function TenantCreate({
     };
 
     return (
-        <div className="mx-auto max-w-5xl space-y-6">
+        <div className="w-full space-y-6">
             <section className="dashboard-3d-card rounded-[26px] border border-[var(--dashboard-line)] bg-white/95 p-6 shadow-sm dark:bg-white/5">
                 {/* Header */}
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--dashboard-line)] pb-5">
