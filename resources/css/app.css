@@ -121,7 +121,7 @@ a {
     --dashboard-line: #e2e8f0;
     --dashboard-heading: #0f172a;
     --dashboard-muted: #64748b;
-    --dashboard-button: #4f46e5;
+    --dashboard-button: #000000;
     --dashboard-button-foreground: #ffffff;
     --dashboard-accent-start: #6366f1;
     --dashboard-accent-mid: #4f46e5;
@@ -547,6 +547,30 @@ a {
         0 10px 22px -8px var(--dashboard-brand-glow),
         inset 0 1px 1px rgba(255, 255, 255, 0.42),
         inset 0 -2px 4px rgba(0, 0, 0, 0.16);
+}
+
+:root:not(.dark) .dashboard-3d-button,
+:root:not(.dark) .dashboard-shell-root button[class*='bg-[var(--dashboard-button)]'],
+:root:not(.dark) .dashboard-shell-root a[class*='bg-[var(--dashboard-button)]'] {
+    background: #000000 !important;
+    background-image: none !important;
+    border-radius: 9999px !important;
+    color: #ffffff !important;
+    box-shadow:
+        0 8px 18px -6px rgba(0, 0, 0, 0.28),
+        0 2px 0 rgba(0, 0, 0, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+:root:not(.dark) .dashboard-3d-button:hover:not(:disabled),
+:root:not(.dark)
+    .dashboard-shell-root
+    button[class*='bg-[var(--dashboard-button)]']:hover:not(:disabled),
+:root:not(.dark)
+    .dashboard-shell-root
+    a[class*='bg-[var(--dashboard-button)]']:hover {
+    background: #171717 !important;
+    background-image: none !important;
 }
 
 .dashboard-3d-button,

@@ -1,5 +1,6 @@
 import { Link, useForm } from '@inertiajs/react';
 import {
+    ArrowLeft,
     Check,
     ExternalLink,
     Loader2,
@@ -360,8 +361,10 @@ return true;
                     </a>
                     <Link
                         href="/website-settings"
-                        className="inline-flex items-center rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 no-underline shadow-2xs transition hover:border-slate-300 hover:bg-slate-50"
+                        style={{ borderRadius: '9999px' }}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700 no-underline shadow-2xs transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-950"
                     >
+                        <ArrowLeft className="h-3.5 w-3.5" />
                         Back to Settings
                     </Link>
                 </div>

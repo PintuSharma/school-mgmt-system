@@ -1,8 +1,9 @@
-import FormCard from '@/Components/FormCard';
-import TenantLayout from '@/Layouts/TenantLayout';
-import InputError from '@/components/input-error';
 import { Link, useForm } from '@inertiajs/react';
+import { ArrowLeft } from 'lucide-react';
 import React from 'react';
+import FormCard from '@/Components/FormCard';
+import InputError from '@/components/input-error';
+import TenantLayout from '@/Layouts/TenantLayout';
 
 type StudentFormValues = {
     first_name: string;
@@ -109,6 +110,7 @@ export default function StudentForm({
     React.useEffect(() => {
         if (!form.data.photo) {
             setPhotoPreviewUrl(form.data.existing_photo_url);
+
             return;
         }
 
@@ -139,8 +141,10 @@ export default function StudentForm({
                 </div>
                 <Link
                     href={indexUrl}
-                    className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline"
+                    style={{ borderRadius: '9999px' }}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700 no-underline shadow-2xs transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-950"
                 >
+                    <ArrowLeft className="h-3.5 w-3.5" />
                     Back to students
                 </Link>
             </div>
@@ -162,6 +166,7 @@ export default function StudentForm({
                             form.post(submitUrl, {
                                 forceFormData: true,
                             });
+
                             return;
                         }
 
@@ -622,10 +627,11 @@ export default function StudentForm({
                         />
                     </div>
 
-                    <div className="flex flex-col gap-3 pt-2 sm:flex-row md:col-span-2">
+                    <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center md:col-span-2">
                         <button
                             type="submit"
-                            className="inline-flex items-center justify-center rounded-[16px] bg-[var(--dashboard-button)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-lg transition hover:opacity-95 disabled:opacity-60"
+                            style={{ borderRadius: '9999px' }}
+                            className="inline-flex items-center justify-center rounded-full bg-[var(--dashboard-button)] px-5 py-2.5 text-xs font-semibold text-[var(--dashboard-button-foreground)] shadow-sm transition hover:opacity-95 disabled:opacity-60"
                             disabled={form.processing}
                         >
                             {method === 'patch'
@@ -634,7 +640,8 @@ export default function StudentForm({
                         </button>
                         <Link
                             href={indexUrl}
-                            className="inline-flex items-center justify-center rounded-[16px] border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-5 py-3 text-sm font-semibold text-[var(--dashboard-heading)] no-underline"
+                            style={{ borderRadius: '9999px' }}
+                            className="inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-5 py-2.5 text-xs font-semibold text-slate-700 no-underline shadow-2xs transition hover:border-slate-400 hover:bg-slate-100 hover:text-slate-900"
                         >
                             Cancel
                         </Link>

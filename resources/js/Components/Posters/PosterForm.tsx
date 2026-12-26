@@ -1,6 +1,6 @@
 import { Link, useForm } from '@inertiajs/react';
 import clsx from 'clsx';
-import { ImagePlus, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, ImagePlus, Plus, Trash2 } from 'lucide-react';
 import React from 'react';
 import FormCard from '@/Components/FormCard';
 import InputError from '@/components/input-error';
@@ -218,8 +218,10 @@ export default function PosterForm({
                 </div>
                 <Link
                     href={indexUrl}
-                    className="inline-flex items-center justify-center rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3.5 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
+                    style={{ borderRadius: '9999px' }}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700 no-underline shadow-2xs transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-950"
                 >
+                    <ArrowLeft className="h-3.5 w-3.5" />
                     Back to posters
                 </Link>
             </div>
@@ -1366,7 +1368,8 @@ export default function PosterForm({
                         <div className="flex flex-col gap-2.5 rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-panel)] p-4 shadow-sm sm:flex-row xl:flex-col">
                             <button
                                 type="submit"
-                                className="inline-flex w-full items-center justify-center rounded-xl bg-[var(--dashboard-button)] px-4 py-2.5 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-md transition hover:opacity-95 disabled:opacity-60"
+                                style={{ borderRadius: '9999px' }}
+                                className="inline-flex w-full items-center justify-center rounded-full bg-[var(--dashboard-button)] px-4 py-2.5 text-xs font-semibold text-[var(--dashboard-button-foreground)] shadow-sm transition hover:opacity-95 disabled:opacity-60"
                                 disabled={form.processing}
                             >
                                 {method === 'patch'
@@ -1375,7 +1378,8 @@ export default function PosterForm({
                             </button>
                             <Link
                                 href={indexUrl}
-                                className="inline-flex w-full items-center justify-center rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-4 py-2.5 text-sm font-semibold text-[var(--dashboard-heading)] no-underline"
+                                style={{ borderRadius: '9999px' }}
+                                className="inline-flex w-full items-center justify-center rounded-full border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 no-underline shadow-2xs transition hover:border-slate-400 hover:bg-slate-100 hover:text-slate-900"
                             >
                                 Cancel
                             </Link>
