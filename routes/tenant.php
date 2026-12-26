@@ -222,6 +222,8 @@ Route::middleware([
         Route::patch('timetables/{timetable}', [TimetableController::class, 'update'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.timetables.update');
         Route::delete('timetables/{timetable}', [TimetableController::class, 'destroy'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.timetables.destroy');
             Route::get('timetables/{timetable}/pdf', [TimetableController::class, 'pdf'])->middleware('permission:tenant.timetables.view,tenant')->name('tenant.timetables.pdf');
+            Route::get('timetables/{timetable}/excel', [TimetableController::class, 'excel'])->middleware('permission:tenant.timetables.view,tenant')->name('tenant.timetables.excel');
+            Route::get('timetables/{timetable}/word', [TimetableController::class, 'word'])->middleware('permission:tenant.timetables.view,tenant')->name('tenant.timetables.word');
             Route::get('timetables/{timetable}', [TimetableController::class, 'show'])->middleware('permission:tenant.timetables.view,tenant')->name('tenant.timetables.show');
         });
         Route::middleware(['tenant.feature:poster-studio'])->group(function () {

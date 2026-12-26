@@ -11,6 +11,7 @@ use App\Models\Tenant\TimetableEntry;
 use App\Support\MpdfHtmlWriter;
 use App\Support\SchoolClassCatalog;
 use App\Services\Tenant\AutomaticTimetableGenerator;
+use App\Services\TimetableExportService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -601,10 +602,39 @@ class TimetableController extends Controller
             'index_url' => route('tenant.timetables.index'),
             'edit_url' => $this->canManage($request) ? route('tenant.timetables.full-edit', $timetable) : null,
             'pdf_url' => route('tenant.timetables.pdf', $timetable),
+            'excel_url' => route('tenant.timetables.excel', $timetable),
+            'word_url' => route('tenant.timetables.word', $timetable),
         ]);
     }
 
-    public function pdf(Request $request, Timetable $timetable): HttpResponse
+    public function excel(Request $request, Timetable $timetable, TimetableExportService $exportService): HttpResponse
+    {
+        $payload = $this->prepareExportPayload($request, $timetable);
+        $fileName = str($payload['title'] ?: 'school-timetable')->slug('-')->append('.xlsx')->toString();
+        $binary = $exportService->generateXlsx($payload);
+
+        return response($binary, 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="'.$fileName.'"',
+        ]);
+    }
+
+    public function word(Request $request, Timetable $timetable, TimetableExportService $exportService): HttpResponse
+    {
+        $payload = $this->prepareExportPayload($request, $timetable);
+        $fileName = str($payload['title'] ?: 'school-timetable')->slug('-')->append('.docx')->toString();
+        $binary = $exportService->generateDocx($payload);
+
+        return response($binary, 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'Content-Disposition' => 'attachment; filename="'.$fileName.'"',
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function prepareExportPayload(Request $request, Timetable $timetable): array
     {
         $payload = $this->timetablePayload($timetable);
         $printLanguage = in_array($request->query('language'), ['english', 'hindi', 'bilingual'], true)
@@ -632,6 +662,18 @@ class TimetableController extends Controller
         $payload['print_rows'] = $printType === 'teacher'
             ? $payload['teacher_rows']
             : $payload['class_rows'];
+
+        return $payload;
+    }
+
+    public function pdf(Request $request, Timetable $timetable): HttpResponse
+    {
+        $payload = $this->prepareExportPayload($request, $timetable);
+        $printType = $payload['print_type'];
+        $printOrientation = $payload['print_orientation'];
+        $printPaper = in_array($request->query('paper'), ['A4', 'Legal'], true)
+            ? $request->query('paper')
+            : 'A4';
         $fileName = str($payload['title'] ?: 'school-timetable')->slug('-')->append('.pdf')->toString();
         $html = view('tenant.timetables.pdf', [
             'timetable' => $payload,
