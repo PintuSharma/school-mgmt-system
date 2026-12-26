@@ -368,7 +368,6 @@ a {
     color: inherit;
 }
 
-.dashboard-sidebar-nav a,
 .dashboard-sidebar-nav {
     scrollbar-width: thin;
     scrollbar-color: #000000 transparent;
@@ -391,6 +390,7 @@ a {
     background-color: #262626;
 }
 
+.dashboard-sidebar-nav a,
 .dashboard-sidebar-nav button {
     font-size: 0.84375rem;
     line-height: 1.25rem;
