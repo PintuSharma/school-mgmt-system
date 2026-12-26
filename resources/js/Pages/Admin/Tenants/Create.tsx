@@ -285,30 +285,29 @@ export default function TenantCreate({
                                         required
                                     />
                                 </Field>
+                                <Field label="Plan" error={form.errors.plan_id}>
+                                    <select
+                                        className={inputClass}
+                                        value={form.data.plan_id}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'plan_id',
+                                                event.target.value,
+                                            )
+                                        }
+                                        required
+                                    >
+                                        <option value="">Select a plan</option>
+                                        {Object.entries(plans).map(
+                                            ([id, label]) => (
+                                                <option key={id} value={id}>
+                                                    {label}
+                                                </option>
+                                            ),
+                                        )}
+                                    </select>
+                                </Field>
                             </div>
-
-                            <Field label="Plan" error={form.errors.plan_id}>
-                                <select
-                                    className={inputClass}
-                                    value={form.data.plan_id}
-                                    onChange={(event) =>
-                                        form.setData(
-                                            'plan_id',
-                                            event.target.value,
-                                        )
-                                    }
-                                    required
-                                >
-                                    <option value="">Select a plan</option>
-                                    {Object.entries(plans).map(
-                                        ([id, label]) => (
-                                            <option key={id} value={id}>
-                                                {label}
-                                            </option>
-                                        ),
-                                    )}
-                                </select>
-                            </Field>
 
                             {selectedPlan ? (
                                 <div className="rounded-2xl border border-violet-200 bg-violet-50/60 p-4 dark:border-violet-500/30 dark:bg-violet-500/10">
