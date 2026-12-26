@@ -187,7 +187,7 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
         if (targetCard) {
             targetCard.scrollIntoView({
                 behavior: 'smooth',
-                block: 'center',
+                block: 'nearest',
             });
         }
     };
