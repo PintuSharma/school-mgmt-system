@@ -197,8 +197,19 @@ export default function SchoolWebsiteRequestCreate({
             title="Request Your School Website — SchoolMS"
             description="Choose your plan, pick a theme, enter school details, verify your domain, and launch your school website."
         >
+            {/* Full-Viewport Active Schools Map & Listing */}
+            <ActiveSchoolsMap
+                schools={mappableActiveSchools}
+                fullViewport
+                ctaHref="#request-form"
+                ctaLabel="Request School Website"
+            />
+
             {/* Compact Studio Header + Stepper */}
-            <section className="border-b border-[#ece9f4] bg-white pt-24 pb-8 sm:pt-28 sm:pb-10">
+            <section
+                id="request-form"
+                className="border-b border-[#ece9f4] bg-white pt-14 pb-8 sm:pt-16 sm:pb-10"
+            >
                 <div className="ub-container">
                     <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
                         <div>
@@ -1065,13 +1076,6 @@ export default function SchoolWebsiteRequestCreate({
                             </div>
                         </aside>
                     </div>
-
-                    {/* Optional Active Schools Map below form */}
-                    {mappableActiveSchools.length > 0 ? (
-                        <div className="mt-10">
-                            <ActiveSchoolsMap schools={mappableActiveSchools} />
-                        </div>
-                    ) : null}
                 </div>
             </section>
         </PremiumShell>

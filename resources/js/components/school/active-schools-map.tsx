@@ -1,4 +1,6 @@
+import type { Map as LeafletMap } from 'leaflet';
 import {
+    ArrowDown,
     Building2,
     ExternalLink,
     Globe2,
@@ -20,11 +22,19 @@ export type ActiveSchoolMapEntry = {
 
 type Props = {
     schools: ActiveSchoolMapEntry[];
+    fullViewport?: boolean;
+    ctaHref?: string;
+    ctaLabel?: string;
 };
 
 const INDIA_CENTER: [number, number] = [22.5937, 78.9629];
 
-export function ActiveSchoolsMap({ schools }: Props) {
+export function ActiveSchoolsMap({
+    schools,
+    fullViewport = false,
+    ctaHref,
+    ctaLabel = 'Request Website',
+}: Props) {
     const mapElementRef = React.useRef<HTMLDivElement | null>(null);
     const orderedSchools = React.useMemo(
         () =>
@@ -57,7 +67,7 @@ export function ActiveSchoolsMap({ schools }: Props) {
         }
 
         let destroyed = false;
-        let map: import('leaflet').Map | null = null;
+        let map: LeafletMap | null = null;
 
         const initializeMap = async () => {
             const L = await import('leaflet');
@@ -127,6 +137,131 @@ export function ActiveSchoolsMap({ schools }: Props) {
             map?.remove();
         };
     }, [schoolsForMap]);
+
+    if (fullViewport) {
+        return (
+            <section className="relative w-full border-b border-slate-200 bg-white pt-16">
+                <div className="grid w-full lg:h-[calc(100vh-4rem)] lg:grid-cols-[minmax(0,1fr)_390px] xl:grid-cols-[minmax(0,1fr)_420px]">
+                    {/* Full-height Map Area */}
+                    <div className="relative h-[55vh] min-h-[380px] w-full bg-slate-100 lg:h-full">
+                        {orderedSchools.length > 0 ? (
+                            <div
+                                ref={mapElementRef}
+                                className="school-network-map h-full w-full"
+                            />
+                        ) : (
+                            <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
+                                <div className="inline-flex size-14 items-center justify-center rounded-full bg-slate-900 text-white">
+                                    <MapPin className="size-6" />
+                                </div>
+                                <div className="text-lg font-semibold text-slate-900">
+                                    No active schools are ready for the map yet
+                                </div>
+                                <p className="max-w-md text-sm leading-6 text-slate-600">
+                                    Add latitude, longitude, and a primary
+                                    domain to an active school workspace to
+                                    place it here.
+                                </p>
+                            </div>
+                        )}
+
+                        {/* Floating Header Overlay on Map */}
+                        <div className="pointer-events-none absolute top-4 right-4 left-14 z-[400] flex flex-wrap items-center justify-between gap-3">
+                            <div className="pointer-events-auto inline-flex items-center gap-2.5 rounded-2xl border border-slate-200/90 bg-white/95 px-4 py-2.5 shadow-lg backdrop-blur-md">
+                                <Sparkles className="size-4 text-[#6e00b3]" />
+                                <div>
+                                    <div className="text-xs font-bold text-slate-950">
+                                        Live School Network Map
+                                    </div>
+                                    <div className="text-[11px] text-slate-600">
+                                        Click any marker or school card to open
+                                        its website
+                                    </div>
+                                </div>
+                            </div>
+
+                            {ctaHref ? (
+                                <a
+                                    href={ctaHref}
+                                    className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-[#12101a] px-5 py-2.5 text-xs font-semibold text-white no-underline shadow-lg transition hover:bg-[#6e00b3]"
+                                >
+                                    <span>{ctaLabel}</span>
+                                    <ArrowDown className="size-3.5" />
+                                </a>
+                            ) : null}
+                        </div>
+                    </div>
+
+                    {/* Right Sidebar: All Schools Listing */}
+                    <aside className="flex h-full flex-col overflow-hidden border-t border-slate-200 bg-[#f8f7fb] lg:border-t-0 lg:border-l">
+                        <div className="flex items-center justify-between gap-4 border-b border-slate-200/80 bg-white px-5 py-4">
+                            <div>
+                                <div className="text-[11px] font-bold tracking-[0.18em] text-[#6e00b3] uppercase">
+                                    Active Schools
+                                </div>
+                                <div className="mt-0.5 text-2xl font-bold tracking-tight text-slate-950">
+                                    {orderedSchools.length} Live Portals
+                                </div>
+                            </div>
+                            <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold text-slate-700">
+                                Click to visit
+                            </span>
+                        </div>
+
+                        <div className="flex-1 space-y-3 overflow-y-auto p-4">
+                            {orderedSchools.map((school) => (
+                                <a
+                                    key={school.id}
+                                    href={school.website_url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="block rounded-2xl border border-slate-200/90 bg-white p-4 no-underline shadow-2xs transition hover:-translate-y-0.5 hover:border-[#6e00b3]/40 hover:shadow-md"
+                                >
+                                    <div className="flex items-start gap-3">
+                                        <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-900/5">
+                                            {school.logo_url ? (
+                                                <img
+                                                    src={school.logo_url}
+                                                    alt={school.name}
+                                                    className="h-full w-full object-cover"
+                                                />
+                                            ) : (
+                                                <Building2 className="size-5 text-slate-700" />
+                                            )}
+                                        </div>
+                                        <div className="min-w-0 flex-1">
+                                            <div className="flex items-start justify-between gap-2">
+                                                <div className="text-sm font-semibold text-slate-900">
+                                                    {school.name}
+                                                </div>
+                                                <ExternalLink className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
+                                            </div>
+                                            {school.domain ? (
+                                                <div className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
+                                                    <Globe2 className="size-3.5 shrink-0" />
+                                                    <span className="truncate">
+                                                        {school.domain}
+                                                    </span>
+                                                </div>
+                                            ) : null}
+                                            {school.location ? (
+                                                <div className="mt-1.5 flex items-start gap-1.5 text-xs leading-5 text-slate-500">
+                                                    <MapPin className="mt-0.5 size-3.5 shrink-0" />
+                                                    <span>
+                                                        {school.location}
+                                                    </span>
+                                                </div>
+                                            ) : null}
+                                        </div>
+                                    </div>
+                                </a>
+                            ))}
+                        </div>
+                    </aside>
+                </div>
+            </section>
+        );
+    }
 
     return (
         <section className="overflow-hidden rounded-[34px] border border-slate-200/80 bg-white/92 shadow-[0_30px_80px_rgba(8,47,73,0.14)] backdrop-blur">
