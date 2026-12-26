@@ -126,7 +126,7 @@ class GoDaddyDomainService
         }
 
         return [
-            'domain_lookup_domain' => $result['lookup_domain'] ?: null,
+            'domain_lookup_domain' => ($result['lookup_domain'] ?? null) ?: null,
             'domain_status' => $result['status'] ?? null,
             'domain_checked_at' => now(),
             'domain_expires_at' => $result['expires_at'] ?? null,

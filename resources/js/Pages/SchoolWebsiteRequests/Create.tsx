@@ -133,6 +133,18 @@ function formatPlanPrice(rawPrice: string | number): string {
     return trimmed;
 }
 
+function parsePlanPrice(rawPrice: string | number): number {
+    if (typeof rawPrice === 'number') {
+        return Number.isFinite(rawPrice) ? rawPrice : 0;
+    }
+
+    const numeric = Number(String(rawPrice).replace(/[^0-9.]/g, ''));
+
+    return Number.isFinite(numeric) ? numeric : 0;
+}
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export default function SchoolWebsiteRequestCreate({
     plans,
     gateway,
@@ -245,10 +257,196 @@ export default function SchoolWebsiteRequestCreate({
         reader.readAsDataURL(file);
     };
 
-    const canProceedStep3 =
-        form.data.requester_name.trim() !== '' &&
-        form.data.requester_email.trim() !== '' &&
-        form.data.school_name.trim() !== '';
+    const selectedPlanPrice = selectedPlan
+        ? parsePlanPrice(selectedPlan.price)
+        : 0;
+    const isPaidPlan = selectedPlanPrice > 0;
+
+    const validateStep = (targetStep: number): boolean => {
+        if (targetStep === 1) {
+            form.clearErrors('plan_id');
+
+            if (!selectedPlan) {
+                form.setError(
+                    'plan_id',
+                    'Please select a campus plan before continuing.',
+                );
+
+                return false;
+            }
+
+            return true;
+        }
+
+        if (targetStep === 2) {
+            form.clearErrors('theme_key');
+
+            if (!selectedTheme) {
+                form.setError(
+                    'theme_key',
+                    'Please choose a school website theme before continuing.',
+                );
+
+                return false;
+            }
+
+            if (!themeAccessibleForPlan(selectedTheme, selectedPlan)) {
+                form.setError(
+                    'theme_key',
+                    'This paid theme requires a paid plan. Pick a free theme or upgrade your plan.',
+                );
+
+                return false;
+            }
+
+            return true;
+        }
+
+        if (targetStep === 3) {
+            form.clearErrors(
+                'requester_name',
+                'requester_email',
+                'requester_phone',
+                'school_name',
+                'school_email',
+                'school_phone',
+            );
+
+            let valid = true;
+
+            if (form.data.requester_name.trim() === '') {
+                form.setError('requester_name', 'Please enter your full name.');
+                valid = false;
+            }
+
+            const requesterEmail = form.data.requester_email.trim();
+
+            if (requesterEmail === '') {
+                form.setError(
+                    'requester_email',
+                    'Please enter your email address.',
+                );
+                valid = false;
+            } else if (!EMAIL_REGEX.test(requesterEmail)) {
+                form.setError(
+                    'requester_email',
+                    'Please enter a valid email address.',
+                );
+                valid = false;
+            }
+
+            const requesterPhone = form.data.requester_phone.trim();
+
+            if (
+                requesterPhone !== '' &&
+                requesterPhone.replace(/\D/g, '').length < 7
+            ) {
+                form.setError(
+                    'requester_phone',
+                    'Please enter a valid phone number.',
+                );
+                valid = false;
+            }
+
+            if (form.data.school_name.trim() === '') {
+                form.setError('school_name', 'Please enter your school name.');
+                valid = false;
+            }
+
+            const schoolEmail = form.data.school_email.trim();
+
+            if (schoolEmail !== '' && !EMAIL_REGEX.test(schoolEmail)) {
+                form.setError(
+                    'school_email',
+                    'Please enter a valid school email address.',
+                );
+                valid = false;
+            }
+
+            const schoolPhone = form.data.school_phone.trim();
+
+            if (
+                schoolPhone !== '' &&
+                schoolPhone.replace(/\D/g, '').length < 7
+            ) {
+                form.setError(
+                    'school_phone',
+                    'Please enter a valid school phone number.',
+                );
+                valid = false;
+            }
+
+            return valid;
+        }
+
+        if (targetStep === 4) {
+            form.clearErrors('domain_request_type', 'desired_domain');
+
+            if (isSubdomainMode) {
+                if (subdomainSlug === '') {
+                    form.setError(
+                        'desired_domain',
+                        'Please enter a valid subdomain for your school.',
+                    );
+
+                    return false;
+                }
+
+                if (subdomainTaken) {
+                    form.setError(
+                        'desired_domain',
+                        'This subdomain is already in use. Please choose another one.',
+                    );
+
+                    return false;
+                }
+
+                return true;
+            }
+
+            if (form.data.desired_domain.trim() === '') {
+                form.setError(
+                    'desired_domain',
+                    'Please enter a domain name to verify.',
+                );
+
+                return false;
+            }
+
+            if (!domainReadyForSubmit) {
+                form.setError(
+                    'desired_domain',
+                    domainCheckLoading
+                        ? 'Please wait for the domain check to finish.'
+                        : 'Please verify an eligible domain before continuing.',
+                );
+
+                return false;
+            }
+
+            return true;
+        }
+
+        return true;
+    };
+
+    const goToStep = (targetStep: number) => {
+        if (targetStep <= step) {
+            setStep(targetStep);
+
+            return;
+        }
+
+        for (let s = step; s < targetStep; s += 1) {
+            if (!validateStep(s)) {
+                setStep(s);
+
+                return;
+            }
+        }
+
+        setStep(targetStep);
+    };
 
     return (
         <PremiumShell
@@ -298,7 +496,7 @@ export default function SchoolWebsiteRequestCreate({
                                     <button
                                         key={item.id}
                                         type="button"
-                                        onClick={() => setStep(item.id)}
+                                        onClick={() => goToStep(item.id)}
                                         className={cn(
                                             'inline-flex shrink-0 items-center gap-1.5 !rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition',
                                             isActive
@@ -348,6 +546,15 @@ export default function SchoolWebsiteRequestCreate({
                             className="flex min-h-0 flex-1 flex-col"
                             onSubmit={(event) => {
                                 event.preventDefault();
+
+                                for (const s of [1, 2, 3, 4]) {
+                                    if (!validateStep(s)) {
+                                        setStep(s);
+
+                                        return;
+                                    }
+                                }
+
                                 form.post('/school-website-request', {
                                     forceFormData: true,
                                     onError: (errors) => {
@@ -497,9 +704,8 @@ export default function SchoolWebsiteRequestCreate({
                                         </span>
                                         <button
                                             type="button"
-                                            disabled={!selectedPlan}
-                                            onClick={() => setStep(2)}
-                                            className="inline-flex items-center gap-2 !rounded-full bg-[#12101a] px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-[#2a2638] disabled:opacity-50"
+                                            onClick={() => goToStep(2)}
+                                            className="inline-flex items-center gap-2 !rounded-full bg-[#12101a] px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-[#2a2638]"
                                         >
                                             <span>Next: Choose Theme</span>
                                             <ArrowRight className="size-3.5" />
@@ -675,9 +881,8 @@ export default function SchoolWebsiteRequestCreate({
                                             ) : null}
                                             <button
                                                 type="button"
-                                                disabled={!selectedTheme}
-                                                onClick={() => setStep(3)}
-                                                className="inline-flex items-center gap-2 !rounded-full bg-[#12101a] px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-[#2a2638] disabled:opacity-50"
+                                                onClick={() => goToStep(3)}
+                                                className="inline-flex items-center gap-2 !rounded-full bg-[#12101a] px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-[#2a2638]"
                                             >
                                                 <span>
                                                     Next: School Details
@@ -928,11 +1133,14 @@ export default function SchoolWebsiteRequestCreate({
                                         </button>
                                         <button
                                             type="button"
-                                            disabled={!canProceedStep3}
-                                            onClick={() => setStep(4)}
-                                            className="inline-flex items-center gap-2 !rounded-full bg-[#12101a] px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-[#2a2638] disabled:opacity-50"
+                                            onClick={() => goToStep(4)}
+                                            className="inline-flex items-center gap-2 !rounded-full bg-[#12101a] px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-[#2a2638]"
                                         >
-                                            <span>Next: Domain &amp; Pay</span>
+                                            <span>
+                                                {isPaidPlan
+                                                    ? 'Next: Domain & Pay'
+                                                    : 'Next: Domain & Save'}
+                                            </span>
                                             <ArrowRight className="size-3.5" />
                                         </button>
                                     </div>
@@ -947,8 +1155,9 @@ export default function SchoolWebsiteRequestCreate({
                                             Step 4 of 4
                                         </span>
                                         <h2 className="text-lg font-bold text-[#12101a]">
-                                            Verify domain &amp; continue to
-                                            payment
+                                            {isPaidPlan
+                                                ? 'Verify domain & continue to payment'
+                                                : 'Verify domain & save'}
                                         </h2>
                                     </div>
 
@@ -1284,13 +1493,15 @@ export default function SchoolWebsiteRequestCreate({
                                                 className="inline-flex items-center gap-2 !rounded-full bg-black px-6 py-2.5 text-xs font-bold text-white shadow-lg transition hover:bg-[#272727] disabled:cursor-not-allowed disabled:opacity-50"
                                                 disabled={
                                                     form.processing ||
-                                                    !gateway.configured ||
-                                                    !selectedPlan ||
-                                                    !selectedTheme ||
-                                                    !domainReadyForSubmit
+                                                    (isPaidPlan &&
+                                                        !gateway.configured)
                                                 }
                                             >
-                                                <span>Continue to payment</span>
+                                                <span>
+                                                    {isPaidPlan
+                                                        ? 'Continue to payment'
+                                                        : 'Save'}
+                                                </span>
                                                 <ArrowRight className="size-3.5" />
                                             </button>
                                         </div>

@@ -150,6 +150,7 @@ class SchoolWebsiteRequestController extends Controller
             $domainStatus = [
                 'provider' => 'central_wildcard',
                 'normalized_domain' => $normalizedDomain,
+                'lookup_domain' => null,
                 'status' => 'subdomain',
                 'message' => 'Ready on central wildcard subdomain.',
             ];
