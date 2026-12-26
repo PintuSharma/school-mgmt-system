@@ -32,6 +32,8 @@ type CreateProps = {
         prefix: string;
         suffix: string;
     };
+    centralDomain: string;
+    existingDomains: string[];
     themes: Record<string, string>;
 };
 
@@ -49,13 +51,19 @@ export default function TenantCreate({
     plans,
     planDetails,
     databaseTemplate,
+    centralDomain,
+    existingDomains,
     themes,
 }: CreateProps) {
     const [currentStep, setCurrentStep] =
         React.useState<(typeof steps)[number]['id']>(1);
+    const [slugTouched, setSlugTouched] = React.useState(false);
+    const [subdomainTouched, setSubdomainTouched] = React.useState(false);
     const form = useForm({
         name: '',
         slug: '',
+        domain_mode: 'subdomain' as 'subdomain' | 'custom',
+        subdomain: '',
         domain: '',
         plan_id: '',
         logo: null as File | null,
@@ -78,7 +86,21 @@ export default function TenantCreate({
     const selectedPlan =
         planDetails.find((plan) => String(plan.id) === form.data.plan_id) ??
         null;
-    const normalizedDomain = normalizeDomain(form.data.domain);
+    const normalizedSubdomain = subdomainify(form.data.subdomain);
+    const subdomainFullDomain = normalizedSubdomain
+        ? `${normalizedSubdomain}.${centralDomain}`
+        : '';
+    const normalizedDomain =
+        form.data.domain_mode === 'subdomain'
+            ? subdomainFullDomain
+            : normalizeDomain(form.data.domain);
+    const existingDomainSet = React.useMemo(
+        () => new Set(existingDomains.map((d) => d.toLowerCase())),
+        [existingDomains],
+    );
+    const subdomainTaken =
+        Boolean(subdomainFullDomain) &&
+        existingDomainSet.has(subdomainFullDomain.toLowerCase());
     const databaseName = buildDatabaseName(
         databaseTemplate.prefix,
         form.data.slug,
@@ -91,7 +113,9 @@ export default function TenantCreate({
         loading: domainCheckLoading,
         result: domainCheckResult,
         refetch: refetchDomainCheck,
-    } = useDomainCheck(form.data.domain);
+    } = useDomainCheck(
+        form.data.domain_mode === 'custom' ? form.data.domain : '',
+    );
     const domainCheckMatchesInput =
         domainCheckResult?.normalized_domain === normalizedDomain;
     const domainCanBeUsedForTenant =
@@ -100,10 +124,12 @@ export default function TenantCreate({
         form.data.name && form.data.slug && form.data.plan_id,
     );
     const domainStepComplete =
-        Boolean(form.data.domain.trim()) &&
-        !domainCheckLoading &&
-        domainCheckMatchesInput &&
-        domainCanBeUsedForTenant;
+        form.data.domain_mode === 'subdomain'
+            ? Boolean(normalizedSubdomain) && !subdomainTaken
+            : Boolean(form.data.domain.trim()) &&
+              !domainCheckLoading &&
+              domainCheckMatchesInput &&
+              domainCanBeUsedForTenant;
     const readyToSubmit =
         schoolStepComplete && domainStepComplete && currentStep === 4;
     const firstError = getFirstError(form.errors);
@@ -256,13 +282,35 @@ export default function TenantCreate({
                                     <input
                                         className={inputClass}
                                         value={form.data.name}
-                                        onChange={(event) =>
-                                            form.setData(
-                                                'name',
-                                                event.target.value,
-                                            )
-                                        }
-                                        placeholder="Bright Future Academy"
+                                        onChange={(event) => {
+                                            const nextName = event.target.value;
+                                            const nextSlug = slugTouched
+                                                ? form.data.slug
+                                                : slugify(nextName);
+                                            const nextSubdomain =
+                                                subdomainTouched
+                                                    ? form.data.subdomain
+                                                    : makeUniqueSubdomain(
+                                                          nextName,
+                                                          centralDomain,
+                                                          existingDomainSet,
+                                                      );
+
+                                            form.setData((prev) => ({
+                                                ...prev,
+                                                name: nextName,
+                                                slug: nextSlug,
+                                                subdomain: nextSubdomain,
+                                                domain:
+                                                    prev.domain_mode ===
+                                                    'subdomain'
+                                                        ? nextSubdomain
+                                                            ? `${nextSubdomain}.${centralDomain}`
+                                                            : ''
+                                                        : prev.domain,
+                                            }));
+                                        }}
+                                        placeholder="GGSS Mandar"
                                         required
                                     />
                                 </Field>
@@ -275,13 +323,14 @@ export default function TenantCreate({
                                     <input
                                         className={inputClass}
                                         value={form.data.slug}
-                                        onChange={(event) =>
+                                        onChange={(event) => {
+                                            setSlugTouched(true);
                                             form.setData(
                                                 'slug',
                                                 slugify(event.target.value),
-                                            )
-                                        }
-                                        placeholder="bright-future-academy"
+                                            );
+                                        }}
+                                        placeholder="ggss-mandar"
                                         required
                                     />
                                 </Field>
@@ -346,24 +395,201 @@ export default function TenantCreate({
 
                     {currentStep === 2 && (
                         <div className="space-y-4">
-                            <Field
-                                label="Primary domain"
-                                error={form.errors.domain}
-                                helper="Use the exact school domain you will point in nginx and /etc/hosts, separate from schoolms.test."
-                            >
-                                <input
-                                    className={inputClass}
-                                    value={form.data.domain}
-                                    onChange={(event) =>
-                                        form.setData(
-                                            'domain',
-                                            event.target.value,
-                                        )
+                            <div className="grid gap-3 md:grid-cols-2">
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        form.setData((prev) => ({
+                                            ...prev,
+                                            domain_mode: 'subdomain',
+                                            domain: normalizedSubdomain
+                                                ? `${normalizedSubdomain}.${centralDomain}`
+                                                : '',
+                                        }))
                                     }
-                                    placeholder="ggssmandar.test"
-                                    required
-                                />
-                            </Field>
+                                    className={`rounded-2xl border p-4 text-left transition ${
+                                        form.data.domain_mode === 'subdomain'
+                                            ? '!border-2 !border-black bg-black/5 dark:!border-white dark:bg-white/10'
+                                            : 'border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/40 hover:border-slate-400'
+                                    }`}
+                                >
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-sm font-bold text-[var(--dashboard-heading)]">
+                                            Auto-generated Subdomain
+                                        </span>
+                                        <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+                                            Wildcard
+                                        </span>
+                                    </div>
+                                    <p className="mt-1.5 text-xs text-[var(--dashboard-muted)]">
+                                        Uses{' '}
+                                        <code className="font-mono">
+                                            *.{centralDomain}
+                                        </code>{' '}
+                                        under the single wildcard Nginx virtual
+                                        host without modifying Nginx config.
+                                    </p>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        form.setData((prev) => ({
+                                            ...prev,
+                                            domain_mode: 'custom',
+                                            domain:
+                                                prev.domain &&
+                                                !prev.domain.endsWith(
+                                                    `.${centralDomain}`,
+                                                )
+                                                    ? prev.domain
+                                                    : '',
+                                        }))
+                                    }
+                                    className={`rounded-2xl border p-4 text-left transition ${
+                                        form.data.domain_mode === 'custom'
+                                            ? '!border-2 !border-black bg-black/5 dark:!border-white dark:bg-white/10'
+                                            : 'border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/40 hover:border-slate-400'
+                                    }`}
+                                >
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-sm font-bold text-[var(--dashboard-heading)]">
+                                            Custom Domain
+                                        </span>
+                                        <span className="rounded-full bg-violet-100 px-2.5 py-0.5 text-[11px] font-semibold text-violet-700 dark:bg-violet-500/20 dark:text-violet-300">
+                                            Separate vhost
+                                        </span>
+                                    </div>
+                                    <p className="mt-1.5 text-xs text-[var(--dashboard-muted)]">
+                                        Use a purchased or new custom domain. A
+                                        separate Nginx virtual host will be
+                                        created for this school.
+                                    </p>
+                                </button>
+                            </div>
+
+                            {form.data.domain_mode === 'subdomain' ? (
+                                <div className="space-y-4">
+                                    <Field
+                                        label="School subdomain"
+                                        error={
+                                            form.errors.subdomain ||
+                                            form.errors.domain
+                                        }
+                                        helper={`Automatically generated from school name. Full URL: http://${subdomainFullDomain || `school.${centralDomain}`}`}
+                                    >
+                                        <div className="flex items-center overflow-hidden rounded-xl border border-[var(--dashboard-line)] bg-white focus-within:border-violet-500 focus-within:ring-2 focus-within:ring-violet-500/15 dark:bg-white/5">
+                                            <input
+                                                className="block w-full border-0 bg-transparent px-3.5 py-2.5 font-mono text-sm text-[var(--dashboard-heading)] outline-none"
+                                                value={form.data.subdomain}
+                                                onChange={(event) => {
+                                                    setSubdomainTouched(true);
+                                                    const clean = subdomainify(
+                                                        event.target.value,
+                                                    );
+                                                    form.setData((prev) => ({
+                                                        ...prev,
+                                                        subdomain: clean,
+                                                        domain: clean
+                                                            ? `${clean}.${centralDomain}`
+                                                            : '',
+                                                    }));
+                                                }}
+                                                placeholder="ggssmandar"
+                                                required
+                                            />
+                                            <span className="shrink-0 border-l border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3.5 py-2.5 font-mono text-xs font-semibold text-[var(--dashboard-muted)]">
+                                                .{centralDomain}
+                                            </span>
+                                        </div>
+                                    </Field>
+
+                                    {subdomainTaken ? (
+                                        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300">
+                                            {subdomainFullDomain} is already
+                                            assigned to another tenant. Choose a
+                                            different subdomain.
+                                        </div>
+                                    ) : normalizedSubdomain ? (
+                                        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-200">
+                                            <span className="font-mono font-bold">
+                                                {subdomainFullDomain}
+                                            </span>{' '}
+                                            is available and will resolve
+                                            automatically via the wildcard Nginx
+                                            virtual host (
+                                            <code className="font-mono">
+                                                server_name {centralDomain} *.
+                                                {centralDomain};
+                                            </code>
+                                            ).
+                                        </div>
+                                    ) : null}
+                                </div>
+                            ) : (
+                                <div className="space-y-4">
+                                    <Field
+                                        label="Custom domain"
+                                        error={form.errors.domain}
+                                        helper="Enter an already purchased or new custom domain. A separate Nginx virtual host will be created for this domain."
+                                    >
+                                        <input
+                                            className={inputClass}
+                                            value={form.data.domain}
+                                            onChange={(event) =>
+                                                form.setData(
+                                                    'domain',
+                                                    event.target.value,
+                                                )
+                                            }
+                                            placeholder="ggssmandar.com"
+                                            required
+                                        />
+                                    </Field>
+
+                                    <DomainStatusCard
+                                        domain={form.data.domain}
+                                        loading={domainCheckLoading}
+                                        result={domainCheckResult}
+                                        onRefresh={refetchDomainCheck}
+                                    />
+
+                                    {form.data.domain.trim() &&
+                                    domainCheckMatchesInput &&
+                                    domainCheckResult?.assigned_to_tenant ? (
+                                        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300">
+                                            This domain is already assigned to
+                                            another tenant in this system.
+                                        </div>
+                                    ) : null}
+
+                                    {form.data.domain.trim() &&
+                                    domainCheckMatchesInput &&
+                                    !domainCheckLoading &&
+                                    !domainCheckResult?.assigned_to_tenant &&
+                                    !domainCanBeUsedForTenant ? (
+                                        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-200">
+                                            GoDaddy could not confirm this
+                                            domain yet. Please use a valid
+                                            domain or recheck before continuing.
+                                        </div>
+                                    ) : null}
+
+                                    {form.data.domain.trim() &&
+                                    domainCheckMatchesInput &&
+                                    !domainCheckLoading &&
+                                    domainCheckResult?.status ===
+                                        'not_configured' &&
+                                    !domainCheckResult?.assigned_to_tenant ? (
+                                        <div className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-xs font-medium text-sky-800 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-200">
+                                            GoDaddy lookup is not configured,
+                                            but you can still continue as long
+                                            as this domain is not already used
+                                            in this app.
+                                        </div>
+                                    ) : null}
+                                </div>
+                            )}
 
                             <div className="grid gap-3 rounded-2xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)]/50 p-4 text-xs sm:grid-cols-3">
                                 <div>
@@ -393,46 +619,6 @@ export default function TenantCreate({
                                     </div>
                                 </div>
                             </div>
-
-                            <DomainStatusCard
-                                domain={form.data.domain}
-                                loading={domainCheckLoading}
-                                result={domainCheckResult}
-                                onRefresh={refetchDomainCheck}
-                            />
-
-                            {form.data.domain.trim() &&
-                            domainCheckMatchesInput &&
-                            domainCheckResult?.assigned_to_tenant ? (
-                                <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300">
-                                    This domain is already assigned to another
-                                    tenant in this system.
-                                </div>
-                            ) : null}
-
-                            {form.data.domain.trim() &&
-                            domainCheckMatchesInput &&
-                            !domainCheckLoading &&
-                            !domainCheckResult?.assigned_to_tenant &&
-                            !domainCanBeUsedForTenant ? (
-                                <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-200">
-                                    GoDaddy could not confirm this domain yet.
-                                    Please use a valid domain or recheck before
-                                    continuing.
-                                </div>
-                            ) : null}
-
-                            {form.data.domain.trim() &&
-                            domainCheckMatchesInput &&
-                            !domainCheckLoading &&
-                            domainCheckResult?.status === 'not_configured' &&
-                            !domainCheckResult?.assigned_to_tenant ? (
-                                <div className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-xs font-medium text-sky-800 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-200">
-                                    GoDaddy lookup is not configured, but you
-                                    can still continue as long as this domain is
-                                    not already used in this app.
-                                </div>
-                            ) : null}
                         </div>
                     )}
 
@@ -889,6 +1075,41 @@ function slugify(value: string) {
         .trim()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '');
+}
+
+function subdomainify(value: string) {
+    return value
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9-]+/g, '')
+        .replace(/^-+|-+$/g, '');
+}
+
+function makeUniqueSubdomain(
+    schoolName: string,
+    centralDomain: string,
+    existingDomainSet: Set<string>,
+) {
+    const base = schoolName
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '');
+
+    if (!base) {
+        return '';
+    }
+
+    let candidate = base;
+    let suffix = 2;
+
+    while (
+        existingDomainSet.has(`${candidate}.${centralDomain}`.toLowerCase())
+    ) {
+        candidate = `${base}${suffix}`;
+        suffix += 1;
+    }
+
+    return candidate;
 }
 
 function normalizeDomain(value: string) {

@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\PlanFeature;
 use App\Http\Controllers\Concerns\HandlesStoredImages;
 use App\Http\Controllers\Controller;
+use App\Models\Central\Domain;
 use App\Models\Central\Plan;
 use App\Models\Central\SchoolWebsiteRequest;
 use App\Models\Central\Subscription;
 use App\Models\Central\Tenant;
+use Illuminate\Support\Str;
 use App\Services\TenantProvisioner;
 use App\Services\TenantVirtualHostManager;
 use App\Services\TenantWebsiteSetupManager;
@@ -90,6 +92,8 @@ class TenantController extends Controller
                 'prefix' => config('tenancy.database.prefix', 'school_'),
                 'suffix' => config('tenancy.database.suffix', ''),
             ],
+            'centralDomain' => $this->primaryCentralDomain(),
+            'existingDomains' => Domain::query()->pluck('domain')->all(),
             'themes' => SchoolThemeCatalog::labels(),
         ]);
     }
@@ -136,7 +140,9 @@ class TenantController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'slug' => 'required|string|max:255|alpha_dash|unique:tenants,id',
-            'domain' => 'required|string|max:255|unique:domains,domain',
+            'domain_mode' => ['nullable', 'string', Rule::in(['subdomain', 'custom'])],
+            'subdomain' => 'nullable|string|max:63|alpha_dash',
+            'domain' => 'nullable|string|max:255',
             'plan_id' => 'required|exists:plans,id',
             'board' => 'nullable|string|max:255',
             'address' => 'nullable|string|max:1000',
@@ -155,8 +161,25 @@ class TenantController extends Controller
             'theme_key' => 'required|string|in:'.implode(',', SchoolThemeCatalog::keys()),
         ]);
 
+        $domainMode = (string) ($data['domain_mode'] ?? 'subdomain');
+        if ($domainMode === 'custom' && filled($data['domain'] ?? null)) {
+            $resolvedDomain = $this->tenantProvisioner->normalizeDomainInput((string) $data['domain']);
+        } else {
+            $requestedSubdomain = trim((string) ($data['subdomain'] ?? ''));
+            $resolvedDomain = $requestedSubdomain !== ''
+                ? $this->ensureUniqueSubdomainDomain($requestedSubdomain)
+                : $this->generateUniqueSubdomainDomain((string) $data['name']);
+        }
+
+        validator(['domain' => $resolvedDomain], [
+            'domain' => ['required', 'string', 'max:255', 'unique:domains,domain'],
+        ])->validate();
+
+        $data['domain'] = $resolvedDomain;
+        $shouldCreateVirtualHost = ! $this->isCentralSubdomain($resolvedDomain);
+
         $uploadedLogo = $data['logo'] ?? null;
-        unset($data['logo']);
+        unset($data['logo'], $data['domain_mode'], $data['subdomain']);
 
         $plan = Plan::query()->findOrFail($data['plan_id']);
         SchoolThemeCatalog::ensureThemeAccessibleForPlan($data['theme_key'], $plan);
@@ -166,7 +189,7 @@ class TenantController extends Controller
             'tenant-assets/'.trim((string) $data['slug'], '/').'/logos'
         );
 
-        $this->tenantProvisioner->provision($data);
+        $this->tenantProvisioner->provision($data, createVirtualHost: $shouldCreateVirtualHost);
 
         return Redirect::route('admin.tenants.index')
             ->with('success', 'Tenant created and tenant database bootstrapped.');
@@ -212,7 +235,9 @@ class TenantController extends Controller
         validator(['domain' => $domainInput], [
             'domain' => ['required', 'string', 'max:255', $domainRule],
         ])->validate();
-        $this->tenantVirtualHostManager->syncForTenant($tenant, $domainInput);
+        if (! $this->isCentralSubdomain($domainInput)) {
+            $this->tenantVirtualHostManager->syncForTenant($tenant, $domainInput);
+        }
 
         try {
             $tenant->name = $data['name'];
@@ -346,5 +371,62 @@ class TenantController extends Controller
         $tenant->loadMissing('approvedWebsiteRequest');
 
         return $tenant->approvedWebsiteRequest?->status === 'approved';
+    }
+
+    protected function primaryCentralDomain(): string
+    {
+        foreach ((array) config('tenancy.central_domains', []) as $candidate) {
+            $normalized = strtolower(trim((string) $candidate));
+            if ($normalized !== '' && $normalized !== 'localhost' && ! filter_var($normalized, FILTER_VALIDATE_IP)) {
+                return $normalized;
+            }
+        }
+
+        return parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'schoolms.test';
+    }
+
+    protected function isCentralSubdomain(string $domain): bool
+    {
+        $normalized = strtolower(trim($domain));
+
+        foreach ((array) config('tenancy.central_domains', []) as $centralDomain) {
+            $base = strtolower(trim((string) $centralDomain));
+            if ($base === '' || $base === 'localhost' || filter_var($base, FILTER_VALIDATE_IP)) {
+                continue;
+            }
+
+            if (str_ends_with($normalized, '.'.$base)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    protected function generateUniqueSubdomainDomain(string $schoolName): string
+    {
+        $base = Str::lower(preg_replace('/[^a-z0-9]+/i', '', Str::ascii($schoolName)) ?: 'school');
+
+        return $this->ensureUniqueSubdomainDomain($base);
+    }
+
+    protected function ensureUniqueSubdomainDomain(string $subdomain): string
+    {
+        $centralDomain = $this->primaryCentralDomain();
+        $clean = Str::lower(preg_replace('/[^a-z0-9-]+/i', '', Str::ascii($subdomain)) ?: 'school');
+        $clean = trim($clean, '-');
+        if ($clean === '') {
+            $clean = 'school';
+        }
+
+        $candidate = $clean.'.'.$centralDomain;
+        $suffix = 2;
+
+        while (Domain::query()->where('domain', $candidate)->exists()) {
+            $candidate = $clean.$suffix.'.'.$centralDomain;
+            $suffix++;
+        }
+
+        return $candidate;
     }
 }
