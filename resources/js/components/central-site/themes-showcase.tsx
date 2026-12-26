@@ -1,6 +1,4 @@
-import { Link } from '@inertiajs/react';
 import {
-    ArrowRight,
     Award,
     Bell,
     BookOpen,
@@ -72,12 +70,14 @@ type ThemesShowcaseProps = {
     themes: CentralThemeItem[];
 };
 
-function ThemeOptionCard({
+function StackedThemeCard({
     theme,
+    index,
     active,
     onSelect,
 }: {
     theme: CentralThemeItem;
+    index: number;
     active: boolean;
     onSelect: () => void;
 }) {
@@ -89,65 +89,88 @@ function ThemeOptionCard({
             type="button"
             onClick={onSelect}
             className={cn(
-                'group w-full rounded-2xl border p-3.5 text-left transition-all duration-200',
+                'group relative w-full overflow-hidden rounded-2xl border text-left transition-all duration-300',
                 active
-                    ? 'border-[#6e00b3] bg-gradient-to-br from-[#6e00b3]/[0.06] to-[#ff4d00]/[0.04] shadow-[0_14px_30px_-14px_rgba(110,0,179,0.45)] ring-1 ring-[#6e00b3]/30'
-                    : 'border-[#e6e2f0] bg-white hover:-translate-y-0.5 hover:border-[#c8bedd] hover:shadow-md',
+                    ? 'z-10 -translate-y-1 scale-[1.02] border-[#6e00b3] bg-white shadow-[0_20px_40px_-15px_rgba(110,0,179,0.35)] ring-2 ring-[#6e00b3]/25'
+                    : 'border-[#e6e2f0] bg-white/90 hover:-translate-y-0.5 hover:border-[#c8bedd] hover:bg-white hover:shadow-md',
             )}
         >
-            <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                        <span
-                            className="size-2.5 shrink-0 rounded-full shadow-xs ring-2 ring-white"
-                            style={{ backgroundColor: palette.primary }}
-                        />
-                        <span className="truncate text-sm font-semibold text-[#12101a]">
-                            {theme.name}
-                        </span>
-                    </div>
+            {/* Mini Live Theme Preview Header Strip inside Card */}
+            <div
+                className="relative flex items-center justify-between px-3 py-2 text-white"
+                style={{
+                    background: `linear-gradient(120deg, ${palette.primary} 0%, ${palette.ink} 100%)`,
+                }}
+            >
+                <div className="flex items-center gap-1.5">
+                    <span className="flex size-4 items-center justify-center rounded bg-white/20 text-[9px] font-bold">
+                        {index + 1}
+                    </span>
+                    <span className="truncate text-xs font-bold tracking-tight">
+                        {theme.name}
+                    </span>
                 </div>
                 <span
                     className={cn(
-                        'shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase',
+                        'shrink-0 rounded-full px-2 py-0.5 text-[9px] font-bold tracking-wide uppercase',
                         isPaid
-                            ? 'bg-amber-500/12 text-amber-700'
-                            : 'bg-emerald-500/12 text-emerald-700',
+                            ? 'bg-amber-300 text-amber-950'
+                            : 'bg-white/20 text-white',
                     )}
                 >
                     {isPaid ? 'Pro' : 'Free'}
                 </span>
             </div>
 
-            <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#5c586b]">
-                {theme.description}
-            </p>
-
-            <div className="mt-3 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
-                    {[
-                        palette.primary,
-                        palette.secondary,
-                        palette.accent,
-                        palette.surface,
-                    ].map((color, idx) => (
-                        <span
-                            key={`${theme.key}-swatch-${idx}`}
-                            className="size-3.5 rounded-full border border-black/10 shadow-2xs"
-                            style={{ backgroundColor: color }}
-                        />
-                    ))}
+            {/* Mini Theme Wireframe Preview inside Card */}
+            <div
+                className="px-3 py-2.5"
+                style={{ backgroundColor: palette.surface }}
+            >
+                <div className="flex items-center gap-2">
+                    <div
+                        className="h-7 w-12 shrink-0 rounded-lg p-1.5"
+                        style={{ backgroundColor: palette.primary }}
+                    >
+                        <div className="h-1 w-6 rounded-full bg-white/90" />
+                        <div className="mt-1 h-1 w-4 rounded-full bg-white/50" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                        <p
+                            className="line-clamp-2 text-[11px] leading-snug font-medium"
+                            style={{ color: palette.ink }}
+                        >
+                            {theme.description}
+                        </p>
+                    </div>
                 </div>
-                <span
-                    className={cn(
-                        'text-[11px] font-semibold transition-colors',
-                        active
-                            ? 'text-[#6e00b3]'
-                            : 'text-[#847f94] group-hover:text-[#12101a]',
-                    )}
-                >
-                    {active ? 'Previewing' : 'Preview →'}
-                </span>
+
+                <div className="mt-2.5 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1">
+                        {[
+                            palette.primary,
+                            palette.secondary,
+                            palette.accent,
+                            palette.ink,
+                        ].map((color, idx) => (
+                            <span
+                                key={`${theme.key}-swatch-${idx}`}
+                                className="size-3 rounded-full border border-black/10 shadow-2xs"
+                                style={{ backgroundColor: color }}
+                            />
+                        ))}
+                    </div>
+                    <span
+                        className={cn(
+                            'text-[10px] font-bold tracking-wide uppercase transition-colors',
+                            active
+                                ? 'text-[#6e00b3]'
+                                : 'text-[#7b758c] group-hover:text-[#12101a]',
+                        )}
+                    >
+                        {active ? '● Active in Frame' : 'Preview'}
+                    </span>
+                </div>
             </div>
         </button>
     );
@@ -283,7 +306,6 @@ function ThemeLiveSiteContent({
                             }}
                         >
                             Apply for Admission
-                            <ArrowRight className="size-3" />
                         </span>
                         <span className="inline-flex items-center gap-1 rounded-full border border-white/30 bg-white/10 px-3.5 py-1.5 text-[11px] font-semibold text-white">
                             Explore Campus
@@ -470,7 +492,7 @@ function ThemeLiveSiteContent({
                 </div>
             </section>
 
-            {/* Principal Message & Achievements */}
+            {/* Principal Message */}
             <section className={cn(mobilePreview ? 'px-4 py-5' : 'px-6 py-7')}>
                 <div
                     className="rounded-2xl border p-4"
@@ -546,7 +568,7 @@ function ThemeLiveSiteContent({
                     <div className="flex flex-col justify-between text-[10px] text-white/70 sm:items-end">
                         <div className="flex items-center gap-1.5 font-semibold text-white">
                             <ShieldCheck className="size-3.5" />
-                            Powered by {theme.name} Theme
+                            {theme.name} Theme
                         </div>
                         <div className="mt-2">
                             © 2026 Sunrise Public Academy. All rights reserved.
@@ -559,31 +581,31 @@ function ThemeLiveSiteContent({
 }
 
 export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
-    const [selectedKey, setSelectedKey] = React.useState<string>(
-        themes[0]?.key ?? 'ocean',
-    );
-    const [mobilePreview, setMobilePreview] = React.useState<boolean>(false);
+    const [activeIndex, setActiveIndex] = React.useState<number>(0);
+    const [mobilePreview, setMobilePreview] = React.useState<boolean>(true);
     const [scrollPercent, setScrollPercent] = React.useState<number>(0);
 
     const stageWrapperRef = React.useRef<HTMLDivElement | null>(null);
     const previewScrollRef = React.useRef<HTMLDivElement | null>(null);
 
-    const activeTheme = React.useMemo(
-        () => themes.find((t) => t.key === selectedKey) ?? themes[0],
-        [themes, selectedKey],
-    );
+    const activeTheme = themes[activeIndex] ?? themes[0];
 
     const midpoint = Math.ceil(themes.length / 2);
     const leftThemes = themes.slice(0, midpoint);
     const rightThemes = themes.slice(midpoint);
 
-    // Sync page mouse scroll down with the theme preview inside the center device frame
+    // As the user scrolls the scrollbar down, walk through the stacked theme cards
+    // and show each theme's live preview inside the center mobile/computer frame.
     React.useEffect(() => {
+        if (themes.length === 0) {
+            return;
+        }
+
         const handlePageScroll = () => {
             const wrapper = stageWrapperRef.current;
             const previewEl = previewScrollRef.current;
 
-            if (!wrapper || !previewEl) {
+            if (!wrapper) {
                 return;
             }
 
@@ -593,15 +615,29 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                 wrapper.offsetHeight - window.innerHeight,
             );
             const passed = Math.min(totalTravel, Math.max(0, -rect.top));
-            const ratio = passed / totalTravel;
+            const globalRatio = passed / totalTravel;
 
-            const maxPreviewScroll = Math.max(
-                0,
-                previewEl.scrollHeight - previewEl.clientHeight,
+            const nextIndex = Math.min(
+                themes.length - 1,
+                Math.floor(globalRatio * themes.length),
+            );
+            setActiveIndex(nextIndex);
+
+            const sliceSize = 1 / themes.length;
+            const localRatio = Math.min(
+                1,
+                Math.max(0, (globalRatio - nextIndex * sliceSize) / sliceSize),
             );
 
-            previewEl.scrollTop = ratio * maxPreviewScroll;
-            setScrollPercent(Math.round(ratio * 100));
+            if (previewEl) {
+                const maxPreviewScroll = Math.max(
+                    0,
+                    previewEl.scrollHeight - previewEl.clientHeight,
+                );
+                previewEl.scrollTop = localRatio * maxPreviewScroll;
+            }
+
+            setScrollPercent(Math.round(localRatio * 100));
         };
 
         window.addEventListener('scroll', handlePageScroll, { passive: true });
@@ -611,7 +647,7 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
             window.removeEventListener('scroll', handlePageScroll);
             window.removeEventListener('resize', handlePageScroll);
         };
-    }, [selectedKey, mobilePreview]);
+    }, [themes.length, mobilePreview]);
 
     const handlePreviewManualScroll = () => {
         const previewEl = previewScrollRef.current;
@@ -629,10 +665,23 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
         );
     };
 
-    const handleSelectTheme = (key: string) => {
-        setSelectedKey(key);
+    const handleSelectTheme = (index: number) => {
+        setActiveIndex(index);
 
-        if (previewScrollRef.current) {
+        const wrapper = stageWrapperRef.current;
+
+        if (wrapper && themes.length > 0 && window.innerWidth >= 1024) {
+            const totalTravel = Math.max(
+                1,
+                wrapper.offsetHeight - window.innerHeight,
+            );
+            const wrapperTop =
+                window.scrollY + wrapper.getBoundingClientRect().top;
+            const targetScroll =
+                wrapperTop + ((index + 0.15) / themes.length) * totalTravel;
+
+            window.scrollTo({ top: targetScroll, behavior: 'smooth' });
+        } else if (previewScrollRef.current) {
             previewScrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
         }
     };
@@ -644,7 +693,7 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
     const activePalette = resolvePalette(activeTheme);
 
     return (
-        <div ref={stageWrapperRef} className="relative lg:min-h-[185vh]">
+        <div ref={stageWrapperRef} className="relative lg:min-h-[340vh]">
             <div className="lg:sticky lg:top-20">
                 {/* Top Control Bar */}
                 <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-[#e6e2f0] bg-white/95 p-4 shadow-sm backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
@@ -661,15 +710,12 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                                     {activeTheme.name}
                                 </span>
                                 <span className="rounded-full bg-[#f4f1fb] px-2 py-0.5 text-[10px] font-bold text-[#6e00b3] uppercase">
-                                    {activeTheme.access === 'paid'
-                                        ? 'Pro Theme'
-                                        : 'Included Free'}
+                                    Theme {activeIndex + 1} of {themes.length}
                                 </span>
                             </div>
                             <div className="text-xs text-[#6e697d]">
-                                Scroll down to preview full theme sections
-                                inside the{' '}
-                                {mobilePreview ? 'mobile' : 'computer'} frame
+                                Scroll down to step through all themes and
+                                preview each layout in the center frame
                             </div>
                         </div>
                     </div>
@@ -701,36 +747,29 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                             )}
                             <span>Mobile Preview</span>
                         </label>
-
-                        <Link
-                            href={`/school-website-request?theme=${encodeURIComponent(activeTheme.key)}`}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#6e00b3] to-[#ff4d00] px-4 py-2 text-xs font-semibold text-white shadow-md transition hover:opacity-95"
-                        >
-                            Use This Theme
-                            <ArrowRight className="size-3.5" />
-                        </Link>
                     </div>
                 </div>
 
-                {/* 3-Column Stage: Left Themes | Center Frame | Right Themes */}
-                <div className="grid items-start gap-5 lg:grid-cols-[260px_minmax(0,1fr)_260px] xl:grid-cols-[290px_minmax(0,1fr)_290px]">
-                    {/* Left Column Themes */}
-                    <div className="order-2 grid gap-3 sm:grid-cols-2 lg:order-1 lg:grid-cols-1">
-                        {leftThemes.map((theme) => (
-                            <ThemeOptionCard
+                {/* 3-Column Stage: Left Stacked Themes | Center Mobile/Desktop Frame | Right Stacked Themes */}
+                <div className="grid items-start gap-5 lg:grid-cols-[270px_minmax(0,1fr)_270px] xl:grid-cols-[300px_minmax(0,1fr)_300px]">
+                    {/* Left Stack */}
+                    <div className="order-2 flex flex-col gap-3 lg:order-1">
+                        {leftThemes.map((theme, idx) => (
+                            <StackedThemeCard
                                 key={theme.key}
                                 theme={theme}
-                                active={theme.key === activeTheme.key}
-                                onSelect={() => handleSelectTheme(theme.key)}
+                                index={idx}
+                                active={idx === activeIndex}
+                                onSelect={() => handleSelectTheme(idx)}
                             />
                         ))}
                     </div>
 
-                    {/* Center Device Frame */}
+                    {/* Center Frame */}
                     <div className="order-1 flex flex-col items-center justify-center lg:order-2">
                         {mobilePreview ? (
                             /* Mobile Phone Frame */
-                            <div className="w-full max-w-[330px] transition-all duration-300">
+                            <div className="w-full max-w-[340px] transition-all duration-300">
                                 <div className="relative rounded-[44px] border-[6px] border-[#1c1b22] bg-[#0e0d12] p-2.5 shadow-[0_32px_70px_-18px_rgba(18,16,26,0.55)]">
                                     {/* Dynamic Island & Status Bar */}
                                     <div className="relative flex items-center justify-between rounded-t-[32px] bg-[#14131a] px-5 pt-2.5 pb-2 text-[10px] font-semibold text-white">
@@ -748,7 +787,7 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                                             <span>sunriseacademy.edu.in</span>
                                         </div>
                                         <span className="text-[9px] font-bold text-[#6e00b3]">
-                                            {scrollPercent}%
+                                            {activeTheme.name}
                                         </span>
                                     </div>
 
@@ -768,7 +807,7 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                                     <div
                                         ref={previewScrollRef}
                                         onScroll={handlePreviewManualScroll}
-                                        className="h-[520px] overflow-y-auto scroll-smooth rounded-b-[30px] bg-white"
+                                        className="h-[540px] overflow-y-auto scroll-smooth rounded-b-[30px] bg-white"
                                     >
                                         <ThemeLiveSiteContent
                                             theme={activeTheme}
@@ -786,7 +825,6 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                             /* Desktop Computer Frame */
                             <div className="w-full transition-all duration-300">
                                 <div className="overflow-hidden rounded-[22px] border-[6px] border-[#1c1b22] bg-[#14131a] shadow-[0_32px_70px_-18px_rgba(18,16,26,0.45)]">
-                                    {/* Top Webcam & Browser Chrome */}
                                     <div className="flex items-center justify-between border-b border-white/10 bg-[#1e1d26] px-4 py-2.5">
                                         <div className="flex items-center gap-1.5">
                                             <span className="size-2.5 rounded-full bg-[#ff5f57]" />
@@ -809,7 +847,6 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                                         </div>
                                     </div>
 
-                                    {/* Scroll Progress Indicator */}
                                     <div className="h-0.5 w-full bg-white/10">
                                         <div
                                             className="h-full transition-all duration-150"
@@ -821,11 +858,10 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                                         />
                                     </div>
 
-                                    {/* Scrollable Screen */}
                                     <div
                                         ref={previewScrollRef}
                                         onScroll={handlePreviewManualScroll}
-                                        className="h-[520px] overflow-y-auto scroll-smooth bg-white"
+                                        className="h-[540px] overflow-y-auto scroll-smooth bg-white"
                                     >
                                         <ThemeLiveSiteContent
                                             theme={activeTheme}
@@ -834,7 +870,6 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                                     </div>
                                 </div>
 
-                                {/* Computer Monitor Chin & Stand */}
                                 <div className="mx-auto flex flex-col items-center">
                                     <div className="h-5 w-24 bg-gradient-to-b from-[#2c2a35] to-[#1b1a22]" />
                                     <div className="h-2.5 w-48 rounded-full bg-gradient-to-r from-[#d4d0df] via-[#f1eff7] to-[#d4d0df] shadow-md" />
@@ -843,16 +878,23 @@ export default function ThemesShowcase({ themes }: ThemesShowcaseProps) {
                         )}
                     </div>
 
-                    {/* Right Column Themes */}
-                    <div className="order-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-                        {rightThemes.map((theme) => (
-                            <ThemeOptionCard
-                                key={theme.key}
-                                theme={theme}
-                                active={theme.key === activeTheme.key}
-                                onSelect={() => handleSelectTheme(theme.key)}
-                            />
-                        ))}
+                    {/* Right Stack */}
+                    <div className="order-3 flex flex-col gap-3">
+                        {rightThemes.map((theme, idx) => {
+                            const globalIdx = midpoint + idx;
+
+                            return (
+                                <StackedThemeCard
+                                    key={theme.key}
+                                    theme={theme}
+                                    index={globalIdx}
+                                    active={globalIdx === activeIndex}
+                                    onSelect={() =>
+                                        handleSelectTheme(globalIdx)
+                                    }
+                                />
+                            );
+                        })}
                     </div>
                 </div>
             </div>
