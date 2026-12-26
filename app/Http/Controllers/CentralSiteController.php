@@ -34,8 +34,9 @@ class CentralSiteController extends Controller
         ));
     }
 
-    public function themePreview(Request $request, string $themeKey): Response
+    public function themePreview(Request $request): Response
     {
+        $themeKey = (string) $request->route('themeKey');
         abort_unless(in_array($themeKey, SchoolThemeCatalog::keys(), true), 404);
 
         $demoTenant = new Tenant([
