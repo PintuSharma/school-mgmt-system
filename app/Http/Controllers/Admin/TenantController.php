@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\PlanFeature;
 use App\Http\Controllers\Concerns\HandlesStoredImages;
 use App\Http\Controllers\Controller;
 use App\Models\Central\Plan;
@@ -83,7 +84,7 @@ class TenantController extends Controller
                 'slug' => $plan->slug,
                 'price' => $plan->price,
                 'description' => $plan->description,
-                'features' => $plan->features ?? [],
+                'features' => PlanFeature::resolveLabels($plan->features ?? []),
             ])->values(),
             'databaseTemplate' => [
                 'prefix' => config('tenancy.database.prefix', 'school_'),
