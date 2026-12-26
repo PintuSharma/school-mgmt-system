@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Central\PreviousYearPaper;
+use App\Support\YajraDataTableResponder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -12,39 +14,68 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use Yajra\DataTables\Facades\DataTables;
 
 class PreviousYearPaperController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response|JsonResponse
     {
-        $papers = PreviousYearPaper::query()
-            ->with('uploader:id,name')
-            ->latest('exam_year')
-            ->latest('id')
-            ->get()
-            ->map(fn (PreviousYearPaper $paper) => [
-                'id' => $paper->id,
-                'title' => $paper->title,
-                'slug' => $paper->slug,
-                'board' => $paper->board,
-                'exam_year' => $paper->exam_year,
-                'exam_session' => $paper->exam_session,
-                'language' => $paper->language,
-                'class_name' => $paper->class_name,
-                'subject_name' => $paper->subject_name,
-                'description' => $paper->description,
-                'paper_text' => $paper->paper_text,
-                'pdf_url' => $this->paperPdfUrl($paper->pdf_file_path),
-                'is_published' => $paper->is_published,
-                'sort_order' => $paper->sort_order,
-                'uploaded_by' => $paper->uploader?->name,
-                'edit_url' => route('admin.previous-year-papers.edit', $paper),
-            ])
-            ->values()
-            ->all();
+        $baseQuery = PreviousYearPaper::query()->with('uploader:id,name');
+
+        $statusFilter = (string) $request->query('status_filter', 'All');
+        if ($statusFilter === 'Published') {
+            $baseQuery->where('is_published', true);
+        } elseif ($statusFilter === 'Draft') {
+            $baseQuery->where('is_published', false);
+        }
+
+        $transformPaper = fn (PreviousYearPaper $paper): array => [
+            'id' => $paper->id,
+            'title' => $paper->title,
+            'slug' => $paper->slug,
+            'board' => $paper->board,
+            'exam_year' => $paper->exam_year,
+            'exam_session' => $paper->exam_session,
+            'language' => $paper->language,
+            'class_name' => $paper->class_name,
+            'subject_name' => $paper->subject_name,
+            'description' => $paper->description,
+            'paper_text' => $paper->paper_text,
+            'pdf_url' => $this->paperPdfUrl($paper->pdf_file_path),
+            'is_published' => $paper->is_published,
+            'sort_order' => $paper->sort_order,
+            'uploaded_by' => $paper->uploader?->name,
+            'edit_url' => route('admin.previous-year-papers.edit', $paper),
+        ];
+
+        if ($request->has('draw')) {
+            $dataTable = DataTables::eloquent($baseQuery)
+                ->filterColumn('title', function ($q, string $keyword): void {
+                    $q->where(function ($sub) use ($keyword): void {
+                        $sub->where('title', 'like', "%{$keyword}%")
+                            ->orWhere('subject_name', 'like', "%{$keyword}%")
+                            ->orWhere('class_name', 'like', "%{$keyword}%")
+                            ->orWhere('slug', 'like', "%{$keyword}%");
+                    });
+                })
+                ->filterColumn('board', function ($q, string $keyword): void {
+                    $q->where(function ($sub) use ($keyword): void {
+                        $sub->where('board', 'like', "%{$keyword}%")
+                            ->orWhere('exam_year', 'like', "%{$keyword}%")
+                            ->orWhere('exam_session', 'like', "%{$keyword}%");
+                    });
+                });
+
+            return YajraDataTableResponder::make($dataTable, $transformPaper);
+        }
 
         return Inertia::render('Admin/PreviousYearPapers/Index', [
-            'papers' => $papers,
+            'stats' => [
+                'total_papers' => PreviousYearPaper::query()->count(),
+                'published_papers' => PreviousYearPaper::query()->where('is_published', true)->count(),
+                'draft_papers' => PreviousYearPaper::query()->where('is_published', false)->count(),
+                'pdf_attached' => PreviousYearPaper::query()->whereNotNull('pdf_file_path')->count(),
+            ],
             'routes' => [
                 'create' => route('admin.previous-year-papers.create'),
             ],

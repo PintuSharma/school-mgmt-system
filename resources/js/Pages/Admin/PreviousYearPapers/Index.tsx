@@ -1,6 +1,22 @@
-import AdminLayout from '@/Layouts/AdminLayout';
 import { Link } from '@inertiajs/react';
+import {
+    BookOpenCheck,
+    CheckCircle2,
+    FilePlus2,
+    FileText,
+    Pencil,
+    ScrollText,
+    Sparkles,
+} from 'lucide-react';
 import React from 'react';
+import {
+    DashboardSection,
+    FilterTabs,
+    MetricCard,
+} from '@/Components/DashboardPrimitives';
+import DataTable from '@/Components/DataTable';
+import type { DataTableColumn } from '@/Components/DataTable';
+import AdminLayout from '@/Layouts/AdminLayout';
 
 type Paper = {
     id: number;
@@ -22,120 +38,192 @@ type Paper = {
 };
 
 type Props = {
-    papers: Paper[];
+    stats: {
+        total_papers: number;
+        published_papers: number;
+        draft_papers: number;
+        pdf_attached: number;
+    };
     routes: {
         create: string;
     };
 };
 
-export default function PreviousYearPapersIndex({ papers, routes }: Props) {
+export default function PreviousYearPapersIndex({ stats, routes }: Props) {
+    const [statusFilter, setStatusFilter] = React.useState('All');
+
+    const columns: DataTableColumn<Paper>[] = [
+        {
+            label: 'Paper',
+            key: 'title',
+            render: (paper) => (
+                <div>
+                    <div className="font-semibold text-[var(--dashboard-heading)]">
+                        {paper.title}
+                    </div>
+                    <div className="mt-0.5 text-xs text-[var(--dashboard-muted)]">
+                        {paper.subject_name || 'General'}
+                        {paper.class_name ? ` • ${paper.class_name}` : ''}
+                    </div>
+                </div>
+            ),
+        },
+        {
+            label: 'Board / Term',
+            key: 'board',
+            render: (paper) => (
+                <div>
+                    <div className="font-semibold text-[var(--dashboard-heading)]">
+                        {paper.board}
+                    </div>
+                    <div className="mt-0.5 text-xs text-[var(--dashboard-muted)] capitalize">
+                        {paper.exam_year} •{' '}
+                        {paper.exam_session.replaceAll('_', ' ')}
+                    </div>
+                </div>
+            ),
+        },
+        {
+            label: 'Language',
+            key: 'language',
+            filterType: 'select',
+            filterOptions: ['english', 'hindi', 'bilingual'],
+            render: (paper) => (
+                <span className="inline-flex rounded-full border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-2.5 py-0.5 text-xs font-semibold text-[var(--dashboard-heading)] capitalize">
+                    {paper.language}
+                </span>
+            ),
+        },
+        {
+            label: 'Status',
+            key: 'is_published',
+            filterType: 'select',
+            filterOptions: ['1', '0'],
+            render: (paper) => (
+                <span
+                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                        paper.is_published
+                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300'
+                            : 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300'
+                    }`}
+                >
+                    {paper.is_published ? 'Published' : 'Draft'}
+                </span>
+            ),
+        },
+        {
+            label: 'Actions',
+            key: 'actions',
+            orderable: false,
+            searchable: false,
+            render: (paper) => (
+                <div className="flex flex-wrap gap-2">
+                    <Link
+                        href={paper.edit_url}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--dashboard-line)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--dashboard-heading)] no-underline transition hover:border-violet-400 dark:bg-white/5"
+                    >
+                        <Pencil className="size-3.5" />
+                        Edit
+                    </Link>
+                    {paper.pdf_url ? (
+                        <a
+                            href={paper.pdf_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-3 py-1.5 text-xs font-semibold text-violet-700 no-underline transition hover:bg-violet-100 dark:border-violet-500/30 dark:bg-violet-500/15 dark:text-violet-300"
+                        >
+                            <FileText className="size-3.5" />
+                            PDF
+                        </a>
+                    ) : null}
+                </div>
+            ),
+        },
+    ];
+
     return (
-        <div className="space-y-6">
-            <section className="rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(135deg,#102a43_0%,#0f766e_54%,#f59e0b_120%)] px-6 py-7 text-white shadow-[0_28px_60px_rgba(15,118,110,0.24)]">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-6 lg:space-y-7">
+            <section className="relative overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-[linear-gradient(135deg,#24104f_0%,#4f46e5_48%,#7c3aed_100%)] px-6 py-7 text-white shadow-[0_28px_70px_rgba(76,29,149,0.28)]">
+                <div className="pointer-events-none absolute -top-20 -right-16 h-64 w-64 rounded-full bg-fuchsia-400/20 blur-3xl" />
+                <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <div className="text-[11px] font-bold tracking-[0.24em] text-white/70 uppercase">
-                            Central Upload
+                        <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-bold tracking-[0.22em] text-white/80 uppercase">
+                            <Sparkles className="size-3.5" />
+                            Central Paper Bank
                         </div>
-                        <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em]">
+                        <h1 className="mt-4 text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">
                             Previous year paper library
                         </h1>
-                        <p className="mt-3 max-w-3xl text-sm leading-7 text-white/80">
-                            Upload board-wise question papers separately from the
-                            current paper generator and publish them to tenant
-                            websites with optional student AI answers.
+                        <p className="mt-2.5 max-w-2xl text-sm leading-6 text-white/80">
+                            Upload board-wise question papers and publish them
+                            to tenant websites with optional AI-powered student
+                            answer generation.
                         </p>
                     </div>
                     <Link
                         href={routes.create}
-                        className="inline-flex items-center justify-center rounded-[16px] bg-white px-5 py-3 text-sm font-semibold text-slate-900 no-underline shadow-lg"
+                        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-slate-900 no-underline shadow-lg transition hover:bg-slate-50"
                     >
+                        <FilePlus2 className="size-4 text-violet-600" />
                         Upload new paper
                     </Link>
                 </div>
             </section>
 
-            <section className="overflow-hidden rounded-[28px] border border-[var(--dashboard-line)] bg-white/85 shadow-sm dark:bg-white/5">
-                <div className="flex items-center justify-between px-5 py-4">
-                    <div>
-                        <div className="text-[11px] font-bold tracking-[0.22em] text-[var(--dashboard-muted)] uppercase">
-                            Uploaded Papers
-                        </div>
-                        <h2 className="mt-2 text-xl font-semibold text-[var(--dashboard-heading)]">
-                            {papers.length} records
-                        </h2>
-                    </div>
-                </div>
-                <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-[var(--dashboard-line)] text-sm">
-                        <thead className="bg-[var(--dashboard-chip)]/70">
-                            <tr className="text-left text-[var(--dashboard-muted)]">
-                                <th className="px-4 py-3 font-semibold">Paper</th>
-                                <th className="px-4 py-3 font-semibold">Board / Term</th>
-                                <th className="px-4 py-3 font-semibold">Language</th>
-                                <th className="px-4 py-3 font-semibold">Status</th>
-                                <th className="px-4 py-3 font-semibold">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-[var(--dashboard-line)] bg-white/80 dark:bg-transparent">
-                            {papers.map((paper) => (
-                                <tr key={paper.id}>
-                                    <td className="px-4 py-3 align-top">
-                                        <div className="font-semibold text-[var(--dashboard-heading)]">
-                                            {paper.title}
-                                        </div>
-                                        <div className="mt-1 text-xs text-[var(--dashboard-muted)]">
-                                            {paper.subject_name || 'General'}{' '}
-                                            {paper.class_name
-                                                ? `• ${paper.class_name}`
-                                                : ''}
-                                        </div>
-                                    </td>
-                                    <td className="px-4 py-3 align-top">
-                                        <div className="font-semibold text-[var(--dashboard-heading)]">
-                                            {paper.board}
-                                        </div>
-                                        <div className="mt-1 text-xs text-[var(--dashboard-muted)]">
-                                            {paper.exam_year} •{' '}
-                                            {paper.exam_session.replaceAll('_', ' ')}
-                                        </div>
-                                    </td>
-                                    <td className="px-4 py-3 align-top text-[var(--dashboard-heading)]">
-                                        {paper.language}
-                                    </td>
-                                    <td className="px-4 py-3 align-top">
-                                        <span className="inline-flex rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                                            {paper.is_published
-                                                ? 'Published'
-                                                : 'Draft'}
-                                        </span>
-                                    </td>
-                                    <td className="px-4 py-3 align-top">
-                                        <div className="flex flex-wrap gap-2">
-                                            <Link
-                                                href={paper.edit_url}
-                                                className="rounded-[12px] border border-[var(--dashboard-line)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
-                                            >
-                                                Edit
-                                            </Link>
-                                            {paper.pdf_url ? (
-                                                <a
-                                                    href={paper.pdf_url}
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                    className="rounded-[12px] border border-[var(--dashboard-line)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline"
-                                                >
-                                                    PDF
-                                                </a>
-                                            ) : null}
-                                        </div>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            </section>
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <MetricCard
+                    label="Total Papers"
+                    value={stats.total_papers}
+                    helper="Uploaded across all boards & years"
+                    accent="from-violet-600 to-indigo-600"
+                    icon={ScrollText}
+                />
+                <MetricCard
+                    label="Published"
+                    value={stats.published_papers}
+                    helper="Visible on tenant school websites"
+                    accent="from-emerald-500 to-teal-600"
+                    icon={CheckCircle2}
+                />
+                <MetricCard
+                    label="Drafts"
+                    value={stats.draft_papers}
+                    helper="Pending review or publishing"
+                    accent="from-amber-500 to-orange-600"
+                    icon={BookOpenCheck}
+                />
+                <MetricCard
+                    label="PDF Attached"
+                    value={stats.pdf_attached}
+                    helper="Papers with downloadable PDF files"
+                    accent="from-sky-500 to-blue-600"
+                    icon={FileText}
+                />
+            </div>
+
+            <DashboardSection
+                title="Uploaded Papers"
+                subtitle="Search, sort, and filter all previous year question papers."
+                action={
+                    <FilterTabs
+                        items={['All', 'Published', 'Draft']}
+                        active={statusFilter}
+                        onChange={setStatusFilter}
+                    />
+                }
+            >
+                <DataTable
+                    columns={columns}
+                    ajaxUrl={
+                        typeof window !== 'undefined'
+                            ? window.location.pathname
+                            : '/admin/previous-year-papers'
+                    }
+                    ajaxParams={{ status_filter: statusFilter }}
+                    defaultOrder={{ key: 'exam_year', dir: 'desc' }}
+                    defaultPageLength={10}
+                />
+            </DashboardSection>
         </div>
     );
 }
