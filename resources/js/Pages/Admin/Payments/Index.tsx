@@ -628,6 +628,13 @@ export default function AdminPaymentsIndex({
                                 setPage(1);
                             }}
                         />
+                        <Link
+                            href="/admin/payments/transactions"
+                            className="inline-flex items-center gap-1 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-xs font-semibold whitespace-nowrap text-[var(--dashboard-heading)] no-underline hover:opacity-90"
+                        >
+                            Full ledger
+                            <ArrowUpRight className="size-3.5" />
+                        </Link>
                     </div>
                 }
             >

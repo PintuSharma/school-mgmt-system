@@ -29,10 +29,35 @@ class PaymentController extends Controller
                 'settings' => $product->settings ?? [],
             ]);
 
-        $transactions = PaymentTransaction::query()
+        $transactions = $this->transactionsPayload();
+
+        return Inertia::render('Admin/Payments/Index', [
+            'products' => $products,
+            'transactions' => $transactions,
+            'gateway' => [
+                'name' => 'Razorpay',
+                'configured' => filled(config('services.razorpay.key_id')) && filled(config('services.razorpay.key_secret')),
+                'supports' => ['Debit cards', 'Credit cards', 'UPI', 'Net banking', 'UPI apps', 'QR experience'],
+            ],
+        ]);
+    }
+
+    public function transactions(): Response
+    {
+        return Inertia::render('Admin/Payments/Transactions', [
+            'transactions' => $this->transactionsPayload(500),
+        ]);
+    }
+
+    /**
+     * @return \Illuminate\Support\Collection<int, array<string, mixed>>
+     */
+    protected function transactionsPayload(int $limit = 200)
+    {
+        return PaymentTransaction::query()
             ->with(['tenant.domains', 'plan', 'product', 'schoolWebsiteRequest'])
             ->latest()
-            ->limit(200)
+            ->limit($limit)
             ->get()
             ->map(fn (PaymentTransaction $transaction) => [
                 'id' => $transaction->id,
@@ -59,16 +84,6 @@ class PaymentController extends Controller
                 'created_at' => $transaction->created_at?->toDateTimeString(),
                 'fulfillment_error' => $transaction->fulfillment_error,
             ]);
-
-        return Inertia::render('Admin/Payments/Index', [
-            'products' => $products,
-            'transactions' => $transactions,
-            'gateway' => [
-                'name' => 'Razorpay',
-                'configured' => filled(config('services.razorpay.key_id')) && filled(config('services.razorpay.key_secret')),
-                'supports' => ['Debit cards', 'Credit cards', 'UPI', 'Net banking', 'UPI apps', 'QR experience'],
-            ],
-        ]);
     }
 
     public function updateProduct(Request $request, PaymentProduct $paymentProduct): RedirectResponse

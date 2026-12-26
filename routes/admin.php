@@ -89,6 +89,7 @@ Route::middleware(['web', 'central.domain', 'auth'])
         Route::patch('plans/{plan}', [PlanController::class, 'update'])->middleware('permission:admin.plans.manage')->name('plans.update');
         Route::delete('plans/{plan}', [PlanController::class, 'destroy'])->middleware('permission:admin.plans.manage')->name('plans.destroy');
         Route::get('payments', [PaymentController::class, 'index'])->middleware('permission:admin.payments.view')->name('payments.index');
+        Route::get('payments/transactions', [PaymentController::class, 'transactions'])->middleware('permission:admin.payments.view')->name('payments.transactions');
         Route::patch('payments/products/{paymentProduct}', [PaymentController::class, 'updateProduct'])->middleware('permission:admin.payments.view')->name('payments.products.update');
         Route::get('previous-year-papers', [PreviousYearPaperController::class, 'index'])->middleware('permission:admin.previous-year-papers.manage')->name('previous-year-papers.index');
         Route::get('previous-year-papers/create', [PreviousYearPaperController::class, 'create'])->middleware('permission:admin.previous-year-papers.manage')->name('previous-year-papers.create');

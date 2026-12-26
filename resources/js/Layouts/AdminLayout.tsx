@@ -123,6 +123,21 @@ const navLinks = [
         label: 'Payments',
         icon: CreditCard,
         permissions: ['admin.payments.view'],
+        children: [
+            {
+                href: '/admin/payments',
+                label: 'Overview',
+                icon: CreditCard,
+                permissions: ['admin.payments.view'],
+                exact: true,
+            },
+            {
+                href: '/admin/payments/transactions',
+                label: 'Transactions',
+                icon: ClipboardList,
+                permissions: ['admin.payments.view'],
+            },
+        ],
     },
     {
         href: '/admin/previous-year-papers',
