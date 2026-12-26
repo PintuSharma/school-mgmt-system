@@ -535,7 +535,7 @@ export default function DashboardShell({
                                 'inline-flex size-7 shrink-0 items-center justify-center rounded-full border transition',
                                 collapsed
                                     ? 'absolute top-1/2 -right-3.5 z-40 -translate-y-1/2 border-[var(--dashboard-line)] bg-[var(--dashboard-card)] text-[var(--dashboard-muted)] shadow-md hover:bg-[var(--dashboard-chip)] hover:text-[var(--dashboard-heading)]'
-                                    : 'border-white/30 bg-white/10 text-white hover:border-white/50 hover:bg-white/20',
+                                    : 'border-[var(--dashboard-topbar-line)] bg-[var(--dashboard-topbar-chip)] text-[var(--dashboard-topbar-foreground)] hover:opacity-90',
                             )}
                             aria-label={
                                 collapsed ? 'Open sidebar' : 'Collapse sidebar'
@@ -636,7 +636,7 @@ export default function DashboardShell({
                                     type="button"
                                     onClick={() => setSearchOpen(true)}
                                     style={{ borderRadius: '9999px' }}
-                                    className="hidden h-9 min-w-[220px] items-center justify-between gap-3 overflow-hidden rounded-full border border-white/30 bg-white/10 px-3.5 text-xs text-white/85 transition hover:border-white/50 hover:bg-white/15 hover:text-white md:inline-flex"
+                                    className="hidden h-9 min-w-[220px] items-center justify-between gap-3 overflow-hidden rounded-full border border-[var(--dashboard-topbar-line)] bg-[var(--dashboard-topbar-chip)] px-3.5 text-xs text-[var(--dashboard-topbar-muted)] transition hover:text-[var(--dashboard-topbar-foreground)] md:inline-flex"
                                 >
                                     <span className="flex items-center gap-2">
                                         <Search className="size-3.5" />
@@ -644,7 +644,7 @@ export default function DashboardShell({
                                     </span>
                                     <kbd
                                         style={{ borderRadius: '9999px' }}
-                                        className="inline-flex items-center gap-0.5 rounded-full border border-white/20 bg-white/10 px-2 py-0.5 font-mono text-[10px] font-medium text-white"
+                                        className="inline-flex items-center gap-0.5 rounded-full border border-[var(--dashboard-topbar-line)] bg-[var(--dashboard-topbar-chip)] px-2 py-0.5 font-mono text-[10px] font-medium text-[var(--dashboard-topbar-foreground)]"
                                     >
                                         <Command className="size-2.5" />K
                                     </kbd>
@@ -654,7 +654,7 @@ export default function DashboardShell({
                                     type="button"
                                     onClick={() => setSearchOpen(true)}
                                     style={{ borderRadius: '9999px' }}
-                                    className="inline-flex size-9 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white transition hover:border-white/50 hover:bg-white/15 md:hidden"
+                                    className="inline-flex size-9 items-center justify-center rounded-full border border-[var(--dashboard-topbar-line)] bg-[var(--dashboard-topbar-chip)] text-[var(--dashboard-topbar-foreground)] transition hover:opacity-90 md:hidden"
                                     aria-label="Quick search"
                                 >
                                     <Search className="size-4" />
@@ -666,7 +666,7 @@ export default function DashboardShell({
                                         setShowNotifications((value) => !value)
                                     }
                                     style={{ borderRadius: '9999px' }}
-                                    className="relative inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white transition hover:border-white/50 hover:bg-white/15"
+                                    className="relative inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-[var(--dashboard-topbar-line)] bg-[var(--dashboard-topbar-chip)] text-[var(--dashboard-topbar-foreground)] transition hover:opacity-90"
                                     aria-label="Open notifications"
                                 >
                                     <Bell className="size-4" />
@@ -678,7 +678,7 @@ export default function DashboardShell({
                                 </button>
 
                                 <div
-                                    className="inline-flex items-center gap-1 overflow-hidden rounded-full border border-white/30 bg-white/10 p-1"
+                                    className="inline-flex items-center gap-1 overflow-hidden rounded-full border border-[var(--dashboard-topbar-line)] bg-[var(--dashboard-topbar-chip)] p-1"
                                     style={{ borderRadius: '9999px' }}
                                     role="group"
                                     aria-label="Theme mode switch"
@@ -705,7 +705,7 @@ export default function DashboardShell({
                                                         'inline-flex size-7 items-center justify-center rounded-full border-0 transition-all duration-200',
                                                         active
                                                             ? 'brand-gradient-bg dashboard-3d-icon text-white'
-                                                            : 'bg-transparent text-white/70 hover:bg-white/15 hover:text-white',
+                                                            : 'bg-transparent text-[var(--dashboard-topbar-muted)] hover:bg-black/10 hover:text-[var(--dashboard-topbar-foreground)] dark:hover:bg-white/15',
                                                     )}
                                                 >
                                                     <Icon className="size-3.5" />
@@ -723,24 +723,24 @@ export default function DashboardShell({
                                                 style={{
                                                     borderRadius: '9999px',
                                                 }}
-                                                className="inline-flex items-center gap-2 overflow-hidden rounded-full border border-white/30 bg-white/10 p-1 pr-3 text-white transition hover:border-white/50 hover:bg-white/15"
+                                                className="inline-flex items-center gap-2 overflow-hidden rounded-full border border-[var(--dashboard-topbar-line)] bg-[var(--dashboard-topbar-chip)] p-1 pr-3 text-[var(--dashboard-topbar-foreground)] transition hover:opacity-90"
                                                 aria-label="Open profile menu"
                                             >
-                                                <Avatar className="size-7 ring-1 ring-white/30">
+                                                <Avatar className="size-7 ring-1 ring-[var(--dashboard-topbar-line)]">
                                                     <AvatarImage
                                                         src={user.avatar}
                                                         alt={user.name}
                                                     />
-                                                    <AvatarFallback className="bg-white/20 text-[11px] font-semibold text-white">
+                                                    <AvatarFallback className="bg-[var(--dashboard-brand-soft)] text-[11px] font-semibold text-[var(--dashboard-topbar-foreground)]">
                                                         {getInitials(
                                                             user.name ?? 'U',
                                                         )}
                                                     </AvatarFallback>
                                                 </Avatar>
-                                                <span className="hidden max-w-[115px] truncate text-xs font-semibold text-white sm:inline">
+                                                <span className="hidden max-w-[115px] truncate text-xs font-semibold text-[var(--dashboard-topbar-foreground)] sm:inline">
                                                     {user.name?.split(' ')[0]}
                                                 </span>
-                                                <ChevronDown className="hidden size-3.5 text-white/80 sm:inline" />
+                                                <ChevronDown className="hidden size-3.5 text-[var(--dashboard-topbar-muted)] sm:inline" />
                                             </button>
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent

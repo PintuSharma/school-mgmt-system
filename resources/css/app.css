@@ -136,8 +136,8 @@ a {
     --dashboard-topbar: #000000;
     --dashboard-topbar-foreground: #ffffff;
     --dashboard-topbar-muted: rgba(255, 255, 255, 0.72);
-    --dashboard-topbar-chip: rgba(255, 255, 255, 0.14);
-    --dashboard-topbar-line: rgba(255, 255, 255, 0.18);
+    --dashboard-topbar-chip: rgba(255, 255, 255, 0.12);
+    --dashboard-topbar-line: rgba(255, 255, 255, 0.3);
     --dashboard-table-header: #ffffff;
     --dashboard-table-header-foreground: #0f172a;
     --dashboard-story-gradient: linear-gradient(
@@ -281,7 +281,7 @@ a {
     --dashboard-topbar-foreground: #3d2e14;
     --dashboard-topbar-muted: #735d38;
     --dashboard-topbar-chip: #efe4c4;
-    --dashboard-topbar-line: rgba(120, 92, 42, 0.18);
+    --dashboard-topbar-line: rgba(120, 92, 42, 0.28);
     --dashboard-table-header: #fcf6e5;
     --dashboard-table-header-foreground: #3d2e14;
     --dashboard-story-gradient: linear-gradient(
