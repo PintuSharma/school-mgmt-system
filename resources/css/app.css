@@ -133,6 +133,8 @@ a {
     --dashboard-sidebar-muted: #64748b;
     --dashboard-sidebar-icon-bg: #000000;
     --dashboard-sidebar-icon-fg: #ffffff;
+    --dashboard-scrollbar-thumb: #000000;
+    --dashboard-scrollbar-thumb-hover: #262626;
     --dashboard-topbar: #000000;
     --dashboard-topbar-foreground: #ffffff;
     --dashboard-topbar-muted: rgba(255, 255, 255, 0.72);
@@ -206,6 +208,8 @@ a {
     --dashboard-sidebar-muted: #71717a;
     --dashboard-sidebar-icon-bg: #27272a;
     --dashboard-sidebar-icon-fg: #d4d4d8;
+    --dashboard-scrollbar-thumb: #52525b;
+    --dashboard-scrollbar-thumb-hover: #71717a;
     --dashboard-topbar: rgba(20, 20, 22, 0.94);
     --dashboard-topbar-foreground: #f4f4f5;
     --dashboard-topbar-muted: #a1a1aa;
@@ -277,6 +281,8 @@ a {
     --dashboard-sidebar-muted: #7b643d;
     --dashboard-sidebar-icon-bg: #efe4c4;
     --dashboard-sidebar-icon-fg: #4c3a1b;
+    --dashboard-scrollbar-thumb: #8b6a35;
+    --dashboard-scrollbar-thumb-hover: #735d38;
     --dashboard-topbar: rgba(248, 240, 216, 0.94);
     --dashboard-topbar-foreground: #3d2e14;
     --dashboard-topbar-muted: #735d38;
@@ -370,7 +376,7 @@ a {
 
 .dashboard-sidebar-nav {
     scrollbar-width: thin;
-    scrollbar-color: #000000 transparent;
+    scrollbar-color: var(--dashboard-scrollbar-thumb) transparent;
 }
 
 .dashboard-sidebar-nav::-webkit-scrollbar {
@@ -382,12 +388,12 @@ a {
 }
 
 .dashboard-sidebar-nav::-webkit-scrollbar-thumb {
-    background-color: #000000;
+    background-color: var(--dashboard-scrollbar-thumb);
     border-radius: 9999px;
 }
 
 .dashboard-sidebar-nav::-webkit-scrollbar-thumb:hover {
-    background-color: #262626;
+    background-color: var(--dashboard-scrollbar-thumb-hover);
 }
 
 .dashboard-sidebar-nav a,
