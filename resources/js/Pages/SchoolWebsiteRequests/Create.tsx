@@ -454,14 +454,6 @@ export default function SchoolWebsiteRequestCreate({
             title="Request Your School Website — SchoolMS"
             description="Choose your plan, pick a theme, enter school details, verify your domain, and launch your school website."
         >
-            {/* Full-Viewport Active Schools Map */}
-            <ActiveSchoolsMap
-                schools={mappableActiveSchools}
-                fullViewport
-                ctaHref="#request-form"
-                ctaLabel="Request School Website"
-            />
-
             {/* Single-Viewport Full-Width Request Form */}
             <section
                 id="request-form"
@@ -1512,6 +1504,14 @@ export default function SchoolWebsiteRequestCreate({
                     </div>
                 </div>
             </section>
+
+            {/* Full-Viewport Active Schools Map */}
+            <ActiveSchoolsMap
+                schools={mappableActiveSchools}
+                fullViewport
+                ctaHref="#request-form"
+                ctaLabel="Request School Website"
+            />
         </PremiumShell>
     );
 }
