@@ -341,7 +341,7 @@ class PaymentService
             'tenant_admin_password' => Str::password(12),
             'hero_title' => $request->school_name,
             'hero_description' => 'Official school website, admissions, academics, notices, and portal access.',
-        ], $request);
+        ], $request, createVirtualHost: ! $this->isCentralSubdomain($domain));
 
         $transaction->update([
             'tenant_id' => $tenant->id,
@@ -376,5 +376,23 @@ class PaymentService
         }
 
         return $this->tenantProvisioner->normalizeDomainInput($value);
+    }
+
+    protected function isCentralSubdomain(string $domain): bool
+    {
+        $normalized = strtolower(trim($domain));
+
+        foreach ((array) config('tenancy.central_domains', []) as $centralDomain) {
+            $base = strtolower(trim((string) $centralDomain));
+            if ($base === '' || $base === 'localhost' || filter_var($base, FILTER_VALIDATE_IP)) {
+                continue;
+            }
+
+            if (str_ends_with($normalized, '.'.$base)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

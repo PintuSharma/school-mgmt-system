@@ -26,17 +26,17 @@ export function DomainStatusCard({
 
     return (
         <div
-            className={`rounded-[20px] border px-4 py-4 text-sm shadow-sm ${tone.wrapper} ${className}`.trim()}
+            className={`rounded-[18px] border px-3.5 py-3 text-xs shadow-sm ${tone.wrapper} ${className}`.trim()}
         >
-            <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                    <div className="text-[11px] font-bold tracking-[0.22em] uppercase opacity-75">
+            <div className="flex flex-wrap items-start justify-between gap-2.5">
+                <div className="min-w-0 flex-1">
+                    <div className="text-[10px] font-bold tracking-[0.2em] uppercase opacity-75">
                         GoDaddy domain check
                     </div>
-                    <div className="mt-2 text-base font-semibold">
+                    <div className="mt-1 truncate text-sm font-semibold">
                         {result?.normalized_domain || domain}
                     </div>
-                    <div className="mt-2 leading-6">
+                    <div className="mt-1 leading-5">
                         {loading
                             ? 'Checking domain registration and expiry details...'
                             : result?.message || 'Checking domain details...'}
@@ -45,7 +45,7 @@ export function DomainStatusCard({
                 {onRefresh ? (
                     <button
                         type="button"
-                        className={`rounded-full border px-3 py-2 text-xs font-semibold ${tone.button}`}
+                        className={`shrink-0 rounded-full border px-2.5 py-1.5 text-[11px] font-semibold ${tone.button}`}
                         onClick={onRefresh}
                         disabled={loading}
                     >
@@ -55,9 +55,15 @@ export function DomainStatusCard({
             </div>
 
             {result ? (
-                <div className="mt-4 grid gap-3 md:grid-cols-2">
-                    <MetaItem label="Lookup domain" value={result.lookup_domain || 'Skipped'} />
-                    <MetaItem label="Status" value={humanizeStatus(result.status)} />
+                <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                    <MetaItem
+                        label="Lookup domain"
+                        value={result.lookup_domain || 'Skipped'}
+                    />
+                    <MetaItem
+                        label="Status"
+                        value={humanizeStatus(result.status)}
+                    />
                     <MetaItem
                         label="Availability"
                         value={
@@ -70,7 +76,11 @@ export function DomainStatusCard({
                     />
                     <MetaItem
                         label="Expiration"
-                        value={result.expires_at ? formatDateTime(result.expires_at) : 'Not available'}
+                        value={
+                            result.expires_at
+                                ? formatDateTime(result.expires_at)
+                                : 'Not available'
+                        }
                     />
                     <MetaItem
                         label="Request mode"
@@ -105,21 +115,23 @@ export function DomainStatusCard({
             ) : null}
 
             {result?.error ? (
-                <div className="mt-4 rounded-[16px] border border-rose-200 bg-rose-50 px-3 py-3 text-sm text-rose-800">
-                    <div className="text-[11px] font-bold tracking-[0.18em] uppercase opacity-70">
+                <div className="mt-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
+                    <div className="text-[10px] font-bold tracking-[0.16em] uppercase opacity-70">
                         GoDaddy error
                     </div>
-                    <div className="mt-1 break-words">{formatError(result.error)}</div>
+                    <div className="mt-0.5 break-words">
+                        {formatError(result.error)}
+                    </div>
                 </div>
             ) : null}
 
             {result?.purchase_url && result.available ? (
-                <div className="mt-4">
+                <div className="mt-2.5">
                     <a
                         href={result.purchase_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex rounded-full border border-current px-3 py-2 text-xs font-semibold no-underline"
+                        className="inline-flex rounded-full border border-current px-3 py-1.5 text-xs font-semibold no-underline"
                     >
                         Register in GoDaddy
                     </a>
@@ -127,12 +139,12 @@ export function DomainStatusCard({
             ) : null}
 
             {result?.renewal_url && result.can_renew ? (
-                <div className="mt-4">
+                <div className="mt-2.5">
                     <a
                         href={result.renewal_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex rounded-full border border-current px-3 py-2 text-xs font-semibold no-underline"
+                        className="inline-flex rounded-full border border-current px-3 py-1.5 text-xs font-semibold no-underline"
                     >
                         Renew in GoDaddy
                     </a>
@@ -144,11 +156,11 @@ export function DomainStatusCard({
 
 function MetaItem({ label, value }: { label: string; value: string }) {
     return (
-        <div className="rounded-[16px] bg-white/60 px-3 py-3 dark:bg-black/10">
-            <div className="text-[11px] font-bold tracking-[0.18em] uppercase opacity-65">
+        <div className="rounded-xl bg-white/60 px-2.5 py-2 dark:bg-black/10">
+            <div className="text-[10px] font-bold tracking-[0.14em] uppercase opacity-65">
                 {label}
             </div>
-            <div className="mt-1 font-medium">{value}</div>
+            <div className="mt-0.5 truncate text-xs font-medium">{value}</div>
         </div>
     );
 }

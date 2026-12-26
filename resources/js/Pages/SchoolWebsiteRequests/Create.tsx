@@ -78,6 +78,8 @@ type Props = {
         value: string;
         label: string;
     }>;
+    centralDomain?: string;
+    existingDomains?: string[];
     themes: ThemeOption[];
     activeSchools: ActiveSchool[];
 };
@@ -88,6 +90,34 @@ const STEPS = [
     { id: 3, label: 'School Info', icon: Building2 },
     { id: 4, label: 'Domain & Pay', icon: Globe },
 ] as const;
+
+function generateSubdomainSlug(schoolName: string): string {
+    const clean = schoolName.toLowerCase().replace(/[^a-z0-9]+/g, '');
+
+    return clean || 'school';
+}
+
+function ensureUniqueSubdomainDomain(
+    slugSeed: string,
+    centralDomain: string,
+    existingDomains: string[],
+): string {
+    const clean =
+        slugSeed
+            .toLowerCase()
+            .replace(/[^a-z0-9-]+/g, '')
+            .replace(/^-+|-+$/g, '') || 'school';
+    const existingSet = new Set(existingDomains.map((d) => d.toLowerCase()));
+    let candidate = `${clean}.${centralDomain}`;
+    let suffix = 2;
+
+    while (existingSet.has(candidate)) {
+        candidate = `${clean}${suffix}.${centralDomain}`;
+        suffix += 1;
+    }
+
+    return candidate;
+}
 
 function formatPlanPrice(rawPrice: string | number): string {
     const trimmed = String(rawPrice).trim();
@@ -107,12 +137,15 @@ export default function SchoolWebsiteRequestCreate({
     plans,
     gateway,
     domainRequestTypes,
+    centralDomain = 'schoolms.test',
+    existingDomains = [],
     themes,
     activeSchools,
 }: Props) {
     const { flash } = usePage<FlashProps>().props;
     const [step, setStep] = React.useState<number>(1);
     const [logoPreview, setLogoPreview] = React.useState<string | null>(null);
+    const [subdomainEdited, setSubdomainEdited] = React.useState(false);
 
     const visibleThemes = React.useMemo(() => themes, [themes]);
     const initialPlan = plans[0] ?? null;
@@ -130,7 +163,7 @@ export default function SchoolWebsiteRequestCreate({
         location: '',
         logo: null as File | null,
         desired_domain: '',
-        domain_request_type: 'owned_domain',
+        domain_request_type: 'subdomain',
         plan_id: initialPlanId,
         theme_key: initialThemeKey,
         message: '',
@@ -153,21 +186,46 @@ export default function SchoolWebsiteRequestCreate({
         () => activeSchools.filter(hasActiveSchoolMapEntry),
         [activeSchools],
     );
+    const isSubdomainMode = form.data.domain_request_type === 'subdomain';
+
+    const subdomainSlug = React.useMemo(() => {
+        const raw = form.data.desired_domain.trim().toLowerCase();
+        const suffix = `.${centralDomain.toLowerCase()}`;
+        const stripped = raw.endsWith(suffix)
+            ? raw.slice(0, -suffix.length)
+            : raw;
+
+        return stripped.replace(/[^a-z0-9-]+/g, '').replace(/^-+|-+$/g, '');
+    }, [form.data.desired_domain, centralDomain]);
+
+    const subdomainFullDomain = subdomainSlug
+        ? `${subdomainSlug}.${centralDomain}`
+        : '';
+    const subdomainTaken =
+        subdomainFullDomain !== '' &&
+        existingDomains.some(
+            (d) => d.toLowerCase() === subdomainFullDomain.toLowerCase(),
+        );
+
     const {
         loading: domainCheckLoading,
         result: domainCheckResult,
         checkedDomain: checkedDomainForStatus,
         refetch: refetchDomainCheck,
-    } = useDomainCheck(form.data.desired_domain, form.data.domain_request_type);
+    } = useDomainCheck(
+        isSubdomainMode ? '' : form.data.desired_domain,
+        form.data.domain_request_type,
+    );
 
     const domainCheckIsCurrent =
         checkedDomainForStatus ===
         form.data.desired_domain.trim().toLowerCase();
-    const domainReadyForSubmit =
-        form.data.desired_domain.trim() !== '' &&
-        domainCheckIsCurrent &&
-        !domainCheckLoading &&
-        Boolean(domainCheckResult?.can_submit_request);
+    const domainReadyForSubmit = isSubdomainMode
+        ? subdomainSlug !== '' && !subdomainTaken
+        : form.data.desired_domain.trim() !== '' &&
+          domainCheckIsCurrent &&
+          !domainCheckLoading &&
+          Boolean(domainCheckResult?.can_submit_request);
 
     const handleLogoChange = (file: File | null) => {
         form.setData('logo', file);
@@ -723,12 +781,26 @@ export default function SchoolWebsiteRequestCreate({
                                                             form.data
                                                                 .school_name
                                                         }
-                                                        onChange={(value) =>
+                                                        onChange={(value) => {
                                                             form.setData(
-                                                                'school_name',
-                                                                value,
-                                                            )
-                                                        }
+                                                                (prev) => ({
+                                                                    ...prev,
+                                                                    school_name:
+                                                                        value,
+                                                                    desired_domain:
+                                                                        isSubdomainMode &&
+                                                                        !subdomainEdited
+                                                                            ? ensureUniqueSubdomainDomain(
+                                                                                  generateSubdomainSlug(
+                                                                                      value,
+                                                                                  ),
+                                                                                  centralDomain,
+                                                                                  existingDomains,
+                                                                              )
+                                                                            : prev.desired_domain,
+                                                                }),
+                                                            );
+                                                        }}
                                                         placeholder="Sunrise Public Academy"
                                                         error={
                                                             form.errors
@@ -869,122 +941,318 @@ export default function SchoolWebsiteRequestCreate({
 
                             {/* STEP 4: DOMAIN & PAYMENT */}
                             {step === 4 ? (
-                                <div className="flex flex-1 flex-col">
-                                    <span className="text-[11px] font-bold tracking-[0.14em] text-[#6e00b3] uppercase">
-                                        Step 4 of 4
-                                    </span>
-                                    <h2 className="text-lg font-bold text-[#12101a]">
-                                        Verify domain &amp; continue to payment
-                                    </h2>
-
-                                    <div className="mt-3 grid gap-3 md:grid-cols-2">
-                                        {domainRequestTypes.map((option) => {
-                                            const selected =
-                                                option.value ===
-                                                form.data.domain_request_type;
-
-                                            return (
-                                                <button
-                                                    key={option.value}
-                                                    type="button"
-                                                    className={cn(
-                                                        '!rounded-2xl border px-4 py-3 text-left transition',
-                                                        selected
-                                                            ? 'border-2 border-black bg-[#faf9fc] ring-2 ring-black/15'
-                                                            : 'border-[#e6e2ee] bg-[#faf9fc] hover:border-[#c8bedd]',
-                                                    )}
-                                                    onClick={() =>
-                                                        form.setData(
-                                                            'domain_request_type',
-                                                            option.value,
-                                                        )
-                                                    }
-                                                >
-                                                    <div className="text-xs font-bold text-[#12101a]">
-                                                        {option.label}
-                                                    </div>
-                                                    <div className="mt-0.5 text-[11px] text-[#5c586b]">
-                                                        {option.value ===
-                                                        'new_domain'
-                                                            ? 'Search for a new domain and continue when available.'
-                                                            : 'Use a domain you already own from any registrar.'}
-                                                    </div>
-                                                </button>
-                                            );
-                                        })}
+                                <div className="flex min-h-0 flex-1 flex-col">
+                                    <div className="shrink-0">
+                                        <span className="text-[11px] font-bold tracking-[0.14em] text-[#6e00b3] uppercase">
+                                            Step 4 of 4
+                                        </span>
+                                        <h2 className="text-lg font-bold text-[#12101a]">
+                                            Verify domain &amp; continue to
+                                            payment
+                                        </h2>
                                     </div>
-                                    <FieldError
-                                        message={
-                                            form.errors.domain_request_type
-                                        }
-                                    />
 
-                                    <div className="mt-3 grid gap-4 lg:grid-cols-2">
-                                        <div>
-                                            <Field
-                                                label={
-                                                    form.data
-                                                        .domain_request_type ===
-                                                    'new_domain'
-                                                        ? 'Search domain'
-                                                        : 'Owned domain'
-                                                }
-                                                value={form.data.desired_domain}
+                                    <div className="mt-3 min-h-0 flex-1 overflow-y-auto pr-1">
+                                        <div className="grid gap-2.5 md:grid-cols-3">
+                                            {domainRequestTypes.map(
+                                                (option) => {
+                                                    const selected =
+                                                        option.value ===
+                                                        form.data
+                                                            .domain_request_type;
+
+                                                    return (
+                                                        <button
+                                                            key={option.value}
+                                                            type="button"
+                                                            className={cn(
+                                                                '!rounded-2xl border px-3.5 py-2.5 text-left transition',
+                                                                selected
+                                                                    ? 'border-2 border-black bg-[#faf9fc] ring-2 ring-black/15'
+                                                                    : 'border-[#e6e2ee] bg-[#faf9fc] hover:border-[#c8bedd]',
+                                                            )}
+                                                            onClick={() => {
+                                                                form.setData(
+                                                                    'domain_request_type',
+                                                                    option.value,
+                                                                );
+
+                                                                if (
+                                                                    option.value ===
+                                                                    'subdomain'
+                                                                ) {
+                                                                    setSubdomainEdited(
+                                                                        false,
+                                                                    );
+                                                                    const base =
+                                                                        generateSubdomainSlug(
+                                                                            form
+                                                                                .data
+                                                                                .school_name,
+                                                                        );
+                                                                    form.setData(
+                                                                        'desired_domain',
+                                                                        ensureUniqueSubdomainDomain(
+                                                                            base,
+                                                                            centralDomain,
+                                                                            existingDomains,
+                                                                        ),
+                                                                    );
+                                                                } else if (
+                                                                    form.data.desired_domain.endsWith(
+                                                                        `.${centralDomain}`,
+                                                                    )
+                                                                ) {
+                                                                    form.setData(
+                                                                        'desired_domain',
+                                                                        '',
+                                                                    );
+                                                                }
+                                                            }}
+                                                        >
+                                                            <div className="text-xs font-bold text-[#12101a]">
+                                                                {option.label}
+                                                            </div>
+                                                            <div className="mt-0.5 text-[11px] text-[#5c586b]">
+                                                                {option.value ===
+                                                                'subdomain'
+                                                                    ? `Free *.${centralDomain} address — instant setup.`
+                                                                    : option.value ===
+                                                                        'new_domain'
+                                                                      ? 'Search a new domain and register via GoDaddy.'
+                                                                      : 'Use a domain you already own from any registrar.'}
+                                                            </div>
+                                                        </button>
+                                                    );
+                                                },
+                                            )}
+                                        </div>
+                                        <FieldError
+                                            message={
+                                                form.errors.domain_request_type
+                                            }
+                                        />
+
+                                        <div className="mt-3 grid gap-4 lg:grid-cols-2">
+                                            <div>
+                                                {isSubdomainMode ? (
+                                                    <div>
+                                                        <div className="mb-1.5 flex items-center justify-between gap-2">
+                                                            <label className="block text-xs font-semibold text-[#12101a]">
+                                                                School subdomain{' '}
+                                                                <span className="text-rose-500">
+                                                                    *
+                                                                </span>
+                                                            </label>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    setSubdomainEdited(
+                                                                        false,
+                                                                    );
+                                                                    const base =
+                                                                        generateSubdomainSlug(
+                                                                            form
+                                                                                .data
+                                                                                .school_name,
+                                                                        );
+                                                                    form.setData(
+                                                                        'desired_domain',
+                                                                        ensureUniqueSubdomainDomain(
+                                                                            base,
+                                                                            centralDomain,
+                                                                            existingDomains,
+                                                                        ),
+                                                                    );
+                                                                }}
+                                                                className="text-[11px] font-semibold text-[#6e00b3] hover:underline"
+                                                            >
+                                                                Auto-generate
+                                                                from school name
+                                                            </button>
+                                                        </div>
+                                                        <div className="flex items-stretch overflow-hidden rounded-xl border border-[#dfd9eb] bg-[#fcfbfe] focus-within:border-[#6e00b3] focus-within:ring-2 focus-within:ring-[#6e00b3]/15">
+                                                            <input
+                                                                type="text"
+                                                                value={
+                                                                    subdomainSlug
+                                                                }
+                                                                onChange={(
+                                                                    e,
+                                                                ) => {
+                                                                    setSubdomainEdited(
+                                                                        true,
+                                                                    );
+                                                                    const cleaned =
+                                                                        e.target.value
+                                                                            .toLowerCase()
+                                                                            .replace(
+                                                                                /[^a-z0-9-]/g,
+                                                                                '',
+                                                                            );
+                                                                    form.setData(
+                                                                        'desired_domain',
+                                                                        cleaned
+                                                                            ? `${cleaned}.${centralDomain}`
+                                                                            : '',
+                                                                    );
+                                                                }}
+                                                                placeholder="ggssmandar"
+                                                                className="min-w-0 flex-1 border-0 bg-transparent px-3 py-2 text-sm text-[#12101a] outline-none placeholder:text-[#9c95ad]"
+                                                            />
+                                                            <span className="flex shrink-0 items-center border-l border-[#e6e2ee] bg-[#f4f1fb] px-3 text-xs font-semibold text-[#4b455b]">
+                                                                .{centralDomain}
+                                                            </span>
+                                                        </div>
+                                                        <FieldError
+                                                            message={
+                                                                form.errors
+                                                                    .desired_domain
+                                                            }
+                                                        />
+                                                        <p className="mt-1.5 text-[11px] text-[#5c586b]">
+                                                            Your school portal
+                                                            will open at{' '}
+                                                            <span className="font-semibold text-[#12101a]">
+                                                                {subdomainFullDomain ||
+                                                                    `school.${centralDomain}`}
+                                                            </span>
+                                                        </p>
+                                                    </div>
+                                                ) : (
+                                                    <Field
+                                                        label={
+                                                            form.data
+                                                                .domain_request_type ===
+                                                            'new_domain'
+                                                                ? 'Search domain'
+                                                                : 'Owned domain'
+                                                        }
+                                                        value={
+                                                            form.data
+                                                                .desired_domain
+                                                        }
+                                                        onChange={(value) =>
+                                                            form.setData(
+                                                                'desired_domain',
+                                                                value,
+                                                            )
+                                                        }
+                                                        placeholder={
+                                                            form.data
+                                                                .domain_request_type ===
+                                                            'new_domain'
+                                                                ? 'greenvalleyschool.com'
+                                                                : 'portal.greenvalleyschool.com'
+                                                        }
+                                                        error={
+                                                            form.errors
+                                                                .desired_domain
+                                                        }
+                                                        required
+                                                    />
+                                                )}
+                                            </div>
+
+                                            <div>
+                                                {isSubdomainMode ? (
+                                                    <div
+                                                        className={cn(
+                                                            'rounded-[18px] border px-3.5 py-3 text-xs shadow-sm',
+                                                            subdomainTaken
+                                                                ? 'border-rose-200 bg-rose-50 text-rose-900'
+                                                                : 'border-emerald-200 bg-emerald-50 text-emerald-900',
+                                                        )}
+                                                    >
+                                                        <div className="text-[10px] font-bold tracking-[0.2em] uppercase opacity-75">
+                                                            Free school
+                                                            subdomain
+                                                        </div>
+                                                        <div className="mt-1 truncate text-sm font-semibold">
+                                                            {subdomainFullDomain ||
+                                                                `Enter a subdomain.${centralDomain}`}
+                                                        </div>
+                                                        <div className="mt-1 leading-5">
+                                                            {subdomainTaken
+                                                                ? 'This subdomain is already used by another school. Please adjust it or click Auto-generate.'
+                                                                : 'Ready immediately on the central wildcard host (*.schoolms.test) — no extra domain purchase or server config needed.'}
+                                                        </div>
+                                                        <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                                                            <div className="rounded-xl bg-white/60 px-2.5 py-2">
+                                                                <div className="text-[10px] font-bold tracking-[0.14em] uppercase opacity-65">
+                                                                    Routing
+                                                                </div>
+                                                                <div className="mt-0.5 text-xs font-medium">
+                                                                    Wildcard (*.
+                                                                    {
+                                                                        centralDomain
+                                                                    }
+                                                                    )
+                                                                </div>
+                                                            </div>
+                                                            <div className="rounded-xl bg-white/60 px-2.5 py-2">
+                                                                <div className="text-[10px] font-bold tracking-[0.14em] uppercase opacity-65">
+                                                                    Availability
+                                                                </div>
+                                                                <div className="mt-0.5 text-xs font-medium">
+                                                                    {subdomainTaken
+                                                                        ? 'Already taken'
+                                                                        : subdomainSlug
+                                                                          ? 'Available & ready'
+                                                                          : 'Enter a subdomain'}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                ) : (
+                                                    <>
+                                                        <DomainStatusCard
+                                                            domain={
+                                                                form.data
+                                                                    .desired_domain
+                                                            }
+                                                            domainRequestType={
+                                                                form.data
+                                                                    .domain_request_type
+                                                            }
+                                                            loading={
+                                                                domainCheckLoading
+                                                            }
+                                                            result={
+                                                                domainCheckResult
+                                                            }
+                                                            onRefresh={
+                                                                refetchDomainCheck
+                                                            }
+                                                        />
+
+                                                        {domainCheckResult?.expires_at ? (
+                                                            <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-900">
+                                                                Expires:{' '}
+                                                                {new Date(
+                                                                    domainCheckResult.expires_at,
+                                                                ).toLocaleString()}
+                                                            </div>
+                                                        ) : null}
+                                                    </>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        <div className="mt-3">
+                                            <TextAreaField
+                                                label="Additional notes (optional)"
+                                                value={form.data.message}
                                                 onChange={(value) =>
                                                     form.setData(
-                                                        'desired_domain',
+                                                        'message',
                                                         value,
                                                     )
                                                 }
-                                                placeholder={
-                                                    form.data
-                                                        .domain_request_type ===
-                                                    'new_domain'
-                                                        ? 'greenvalleyschool.com'
-                                                        : 'portal.greenvalleyschool.com'
-                                                }
-                                                error={
-                                                    form.errors.desired_domain
-                                                }
-                                                required
+                                                placeholder="Branding notes or launch urgency..."
+                                                error={form.errors.message}
                                             />
                                         </div>
-
-                                        <div>
-                                            <DomainStatusCard
-                                                domain={
-                                                    form.data.desired_domain
-                                                }
-                                                domainRequestType={
-                                                    form.data
-                                                        .domain_request_type
-                                                }
-                                                loading={domainCheckLoading}
-                                                result={domainCheckResult}
-                                                onRefresh={refetchDomainCheck}
-                                            />
-
-                                            {domainCheckResult?.expires_at ? (
-                                                <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-900">
-                                                    Expires:{' '}
-                                                    {new Date(
-                                                        domainCheckResult.expires_at,
-                                                    ).toLocaleString()}
-                                                </div>
-                                            ) : null}
-                                        </div>
-                                    </div>
-
-                                    <div className="mt-3">
-                                        <TextAreaField
-                                            label="Additional notes (optional)"
-                                            value={form.data.message}
-                                            onChange={(value) =>
-                                                form.setData('message', value)
-                                            }
-                                            placeholder="Branding notes or launch urgency..."
-                                            error={form.errors.message}
-                                        />
                                     </div>
 
                                     <div className="mt-auto flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-[#ece9f4] pt-3.5">

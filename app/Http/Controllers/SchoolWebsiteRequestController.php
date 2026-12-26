@@ -18,6 +18,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -74,6 +75,8 @@ class SchoolWebsiteRequestController extends Controller
                     'label' => $label,
                 ])
                 ->values(),
+            'centralDomain' => $this->primaryCentralDomain(),
+            'existingDomains' => Domain::query()->pluck('domain')->all(),
             'themes' => collect(SchoolThemeCatalog::all())
                 ->map(fn (array $theme) => [
                     'key' => $theme['key'],
@@ -122,7 +125,7 @@ class SchoolWebsiteRequestController extends Controller
             'board' => 'nullable|string|max:255',
             'location' => 'nullable|string|max:255',
             'logo' => 'nullable|file|image|mimes:jpg,jpeg,png,webp|max:5120',
-            'desired_domain' => 'required|string|max:255',
+            'desired_domain' => 'nullable|string|max:255',
             'domain_request_type' => 'required|string|in:'.implode(',', DomainRequestType::values()),
             'plan_id' => 'required|exists:plans,id',
             'theme_key' => 'nullable|string|in:'.implode(',', SchoolThemeCatalog::keys()),
@@ -135,23 +138,46 @@ class SchoolWebsiteRequestController extends Controller
         $plan = Plan::query()->findOrFail($data['plan_id']);
         $themeKey = $data['theme_key'] ?? $plan->default_theme_key ?? 'ocean';
         SchoolThemeCatalog::ensureThemeAccessibleForPlan($themeKey, $plan);
-        $domainStatus = $this->goDaddyDomainService->inspect($data['desired_domain']);
-        $normalizedDomain = (string) ($domainStatus['normalized_domain'] ?? '');
-        $assignedToTenant = $normalizedDomain !== ''
-            && Domain::query()->where('domain', $normalizedDomain)->exists();
-        $validationMessage = DomainRequestType::validationMessage(
-            $data['domain_request_type'],
-            $domainStatus,
-            $assignedToTenant,
-        );
 
-        if ($validationMessage !== null) {
-            throw ValidationException::withMessages([
-                'desired_domain' => $validationMessage,
-            ]);
+        if ($data['domain_request_type'] === DomainRequestType::SUBDOMAIN) {
+            $centralDomain = $this->primaryCentralDomain();
+            $rawSubdomain = strtolower(trim((string) ($data['desired_domain'] ?? '')));
+            if ($rawSubdomain !== '' && str_ends_with($rawSubdomain, '.'.$centralDomain)) {
+                $rawSubdomain = substr($rawSubdomain, 0, -strlen('.'.$centralDomain));
+            }
+            $normalizedDomain = $this->ensureUniqueSubdomainDomain($rawSubdomain !== '' ? $rawSubdomain : $data['school_name']);
+            $data['desired_domain'] = $normalizedDomain;
+            $domainStatus = [
+                'provider' => 'central_wildcard',
+                'normalized_domain' => $normalizedDomain,
+                'status' => 'subdomain',
+                'message' => 'Ready on central wildcard subdomain.',
+            ];
+        } else {
+            if (blank($data['desired_domain'] ?? null)) {
+                throw ValidationException::withMessages([
+                    'desired_domain' => 'Please enter a domain name.',
+                ]);
+            }
+
+            $domainStatus = $this->goDaddyDomainService->inspect($data['desired_domain']);
+            $normalizedDomain = (string) ($domainStatus['normalized_domain'] ?? '');
+            $assignedToTenant = $normalizedDomain !== ''
+                && Domain::query()->where('domain', $normalizedDomain)->exists();
+            $validationMessage = DomainRequestType::validationMessage(
+                $data['domain_request_type'],
+                $domainStatus,
+                $assignedToTenant,
+            );
+
+            if ($validationMessage !== null) {
+                throw ValidationException::withMessages([
+                    'desired_domain' => $validationMessage,
+                ]);
+            }
+
+            $data['desired_domain'] = $normalizedDomain;
         }
-
-        $data['desired_domain'] = $normalizedDomain;
 
         $websiteRequest = SchoolWebsiteRequest::create([
             ...$data,
@@ -288,5 +314,37 @@ class SchoolWebsiteRequestController extends Controller
             : 'https';
 
         return $scheme.'://'.$domain;
+    }
+
+    protected function primaryCentralDomain(): string
+    {
+        foreach ((array) config('tenancy.central_domains', []) as $candidate) {
+            $normalized = strtolower(trim((string) $candidate));
+            if ($normalized !== '' && $normalized !== 'localhost' && ! filter_var($normalized, FILTER_VALIDATE_IP)) {
+                return $normalized;
+            }
+        }
+
+        return parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'schoolms.test';
+    }
+
+    protected function ensureUniqueSubdomainDomain(string $subdomain): string
+    {
+        $centralDomain = $this->primaryCentralDomain();
+        $clean = Str::lower(preg_replace('/[^a-z0-9-]+/i', '', Str::ascii($subdomain)) ?: 'school');
+        $clean = trim($clean, '-');
+        if ($clean === '') {
+            $clean = 'school';
+        }
+
+        $candidate = $clean.'.'.$centralDomain;
+        $suffix = 2;
+
+        while (Domain::query()->where('domain', $candidate)->exists()) {
+            $candidate = $clean.$suffix.'.'.$centralDomain;
+            $suffix++;
+        }
+
+        return $candidate;
     }
 }

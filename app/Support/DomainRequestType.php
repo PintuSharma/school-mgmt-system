@@ -4,6 +4,8 @@ namespace App\Support;
 
 final class DomainRequestType
 {
+    public const SUBDOMAIN = 'subdomain';
+
     public const OWNED_DOMAIN = 'owned_domain';
 
     public const NEW_DOMAIN = 'new_domain';
@@ -14,6 +16,7 @@ final class DomainRequestType
     public static function values(): array
     {
         return [
+            self::SUBDOMAIN,
             self::OWNED_DOMAIN,
             self::NEW_DOMAIN,
         ];
@@ -25,6 +28,7 @@ final class DomainRequestType
     public static function labels(): array
     {
         return [
+            self::SUBDOMAIN => 'Free school subdomain',
             self::OWNED_DOMAIN => 'Already purchased domain',
             self::NEW_DOMAIN => 'Find new domain',
         ];
