@@ -784,7 +784,7 @@ export default function SchoolWebsiteRequestCreate({
                                         </div>
                                     </div>
 
-                                    <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+                                    <div className="mt-3 grid gap-4 lg:grid-cols-2">
                                         <Field
                                             label="Campus address / location"
                                             value={form.data.location}
@@ -795,16 +795,16 @@ export default function SchoolWebsiteRequestCreate({
                                             error={form.errors.location}
                                         />
 
-                                        <div className="flex flex-1 flex-col">
+                                        <div className="flex flex-col">
                                             <span className="mb-1 block text-xs font-semibold text-[#12101a]">
                                                 School logo (optional)
                                             </span>
-                                            <label className="flex h-[38px] cursor-pointer items-center gap-3 rounded-xl border border-dashed border-[#cfc7df] bg-[#faf9fc] px-3 transition hover:border-[#6e00b3]">
+                                            <label className="!flex h-[38px] w-full cursor-pointer items-center gap-2.5 rounded-xl border border-dashed border-[#cfc7df] bg-[#faf9fc] px-3 transition hover:border-[#6e00b3]">
                                                 {logoPreview ? (
                                                     <img
                                                         src={logoPreview}
                                                         alt="Logo preview"
-                                                        className="size-6 rounded border border-black/10 object-cover"
+                                                        className="size-6 shrink-0 rounded border border-black/10 object-cover"
                                                     />
                                                 ) : (
                                                     <ImagePlus className="size-4 shrink-0 text-[#6e00b3]" />
@@ -1093,7 +1093,7 @@ function Field({
     required?: boolean;
 }) {
     return (
-        <label className="block">
+        <label className="!block w-full">
             <span className="mb-1 block text-xs font-semibold text-[#12101a]">
                 {label}
                 {required ? (
