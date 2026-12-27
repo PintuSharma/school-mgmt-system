@@ -4,6 +4,8 @@ import {
     ArrowRight,
     BookOpen,
     Calendar,
+    ChevronLeft,
+    ChevronRight,
     Clock,
     Eye,
     Tag,
@@ -55,9 +57,37 @@ export default function CentralBlogShowPage({
     post,
     relatedPosts,
 }: Props) {
-    const [imageFailed, setImageFailed] = React.useState(false);
-    const cleanedImage = post.image?.trim() ?? '';
-    const showRemoteImage = cleanedImage !== '' && !imageFailed;
+    const slides = React.useMemo(() => {
+        const list = [post.image, ...(post.gallery_images ?? [])]
+            .map((item) => item?.trim() ?? '')
+            .filter(Boolean);
+
+        return Array.from(new Set(list));
+    }, [post.image, post.gallery_images]);
+
+    const [activeSlide, setActiveSlide] = React.useState(0);
+    const [paused, setPaused] = React.useState(false);
+
+    React.useEffect(() => {
+        setActiveSlide(0);
+    }, [post.slug]);
+
+    React.useEffect(() => {
+        if (slides.length <= 1 || paused) {
+            return;
+        }
+
+        const timer = window.setInterval(() => {
+            setActiveSlide((prev) => (prev + 1) % slides.length);
+        }, 4000);
+
+        return () => window.clearInterval(timer);
+    }, [slides.length, paused]);
+
+    const prevSlide = () =>
+        setActiveSlide((prev) => (prev - 1 + slides.length) % slides.length);
+    const nextSlide = () =>
+        setActiveSlide((prev) => (prev + 1) % slides.length);
 
     return (
         <PremiumShell
@@ -78,19 +108,29 @@ export default function CentralBlogShowPage({
                         </Link>
                     </div>
 
-                    {/* Editorial Float Layout: Right-side Hero Image + Left-to-Full-Width Flowing Content */}
+                    {/* Editorial Float Layout: Right-side Hero Image Slider + Left-to-Full-Width Flowing Content */}
                     <div className="flow-root">
-                        {/* Right-side Layered Hero Image (floated on desktop so content flows left then full-width below) */}
-                        <div className="ub-hero-stage mb-8 lg:float-right lg:mt-1 lg:mb-6 lg:ml-12 lg:w-[46%]">
+                        {/* Right-side Layered Hero Image Slider */}
+                        <div
+                            className="ub-hero-stage mb-8 lg:float-right lg:mt-1 lg:mb-6 lg:ml-12 lg:w-[46%]"
+                            onMouseEnter={() => setPaused(true)}
+                            onMouseLeave={() => setPaused(false)}
+                        >
                             <div className="ub-hero-plate" aria-hidden="true" />
-                            <div className="ub-hero-curtain">
-                                {showRemoteImage ? (
-                                    <img
-                                        src={cleanedImage}
-                                        alt={post.image_alt || post.title}
-                                        onError={() => setImageFailed(true)}
-                                        className="size-full object-cover"
-                                    />
+                            <div className="ub-hero-curtain relative">
+                                {slides.length > 0 ? (
+                                    slides.map((src, idx) => (
+                                        <img
+                                            key={`${src}-${idx}`}
+                                            src={src}
+                                            alt={`${post.image_alt || post.title} (${idx + 1}/${slides.length})`}
+                                            className={`absolute inset-0 size-full object-cover transition-opacity duration-500 ${
+                                                idx === activeSlide
+                                                    ? 'opacity-100'
+                                                    : 'pointer-events-none opacity-0'
+                                            }`}
+                                        />
+                                    ))
                                 ) : (
                                     <OptimizedPicture
                                         baseName={FALLBACK_BASES[0]}
@@ -102,11 +142,54 @@ export default function CentralBlogShowPage({
                                         className="size-full object-cover"
                                     />
                                 )}
+
+                                {slides.length > 1 ? (
+                                    <>
+                                        <button
+                                            type="button"
+                                            onClick={prevSlide}
+                                            aria-label="Previous image"
+                                            className="absolute top-1/2 left-3 z-20 inline-flex size-9 -translate-y-1/2 items-center justify-center !rounded-full bg-black/55 text-white backdrop-blur-md transition hover:bg-black/80"
+                                        >
+                                            <ChevronLeft className="size-4" />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={nextSlide}
+                                            aria-label="Next image"
+                                            className="absolute top-1/2 right-3 z-20 inline-flex size-9 -translate-y-1/2 items-center justify-center !rounded-full bg-black/55 text-white backdrop-blur-md transition hover:bg-black/80"
+                                        >
+                                            <ChevronRight className="size-4" />
+                                        </button>
+                                        <div className="absolute right-4 bottom-4 z-20 flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1.5 backdrop-blur-md">
+                                            {slides.map((_, idx) => (
+                                                <button
+                                                    key={idx}
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setActiveSlide(idx)
+                                                    }
+                                                    aria-label={`Show image ${idx + 1}`}
+                                                    className={`h-1.5 !rounded-full transition-all ${
+                                                        idx === activeSlide
+                                                            ? 'w-5 bg-white'
+                                                            : 'w-1.5 bg-white/45 hover:bg-white/75'
+                                                    }`}
+                                                />
+                                            ))}
+                                        </div>
+                                    </>
+                                ) : null}
                             </div>
 
                             <div className="ub-hero-top-badge hidden items-center gap-2 sm:flex">
                                 <BookOpen className="size-3.5 text-[#6e00b3]" />
-                                <span>{post.category}</span>
+                                <span>
+                                    {post.category}
+                                    {slides.length > 1
+                                        ? ` · ${activeSlide + 1}/${slides.length}`
+                                        : ''}
+                                </span>
                             </div>
 
                             <div className="ub-hero-trip-card">
@@ -181,34 +264,6 @@ export default function CentralBlogShowPage({
                             dangerouslySetInnerHTML={{ __html: post.content }}
                         />
                     </div>
-
-                    {/* Photo Gallery */}
-                    {post.gallery_images && post.gallery_images.length > 0 ? (
-                        <div className="clear-both mt-10 border-t border-[#ece9f4] pt-8">
-                            <div className="ub-kicker">Photo Gallery</div>
-                            <h2 className="ub-section-title mt-2 !text-xl sm:!text-2xl">
-                                More photos from this story
-                            </h2>
-                            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                                {post.gallery_images.map((imgUrl, idx) => (
-                                    <a
-                                        key={`${imgUrl}-${idx}`}
-                                        href={imgUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="ub-media-frame group block aspect-[16/10] overflow-hidden rounded-2xl border border-[#ece9f4] bg-[#faf9fc]"
-                                    >
-                                        <img
-                                            src={imgUrl}
-                                            alt={`${post.title} — photo ${idx + 1}`}
-                                            loading="lazy"
-                                            className="size-full object-cover transition duration-300 group-hover:scale-105"
-                                        />
-                                    </a>
-                                ))}
-                            </div>
-                        </div>
-                    ) : null}
 
                     {/* Tags */}
                     {post.tags.length > 0 ? (

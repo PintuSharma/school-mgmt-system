@@ -3,6 +3,8 @@ import {
     ArrowLeft,
     ArrowRight,
     Calendar,
+    ChevronLeft,
+    ChevronRight,
     Clock,
     Eye,
     Tag,
@@ -49,9 +51,38 @@ export default function TenantWebsiteBlogShow(props: Props) {
 function TenantWebsiteBlogShowContent(props: Props) {
     const { school, post, relatedPosts } = props;
     const { language } = useWebsiteLanguage();
-    const [imageFailed, setImageFailed] = React.useState(false);
-    const cleanedImage = post.image?.trim() ?? '';
-    const showImage = cleanedImage !== '' && !imageFailed;
+
+    const slides = React.useMemo(() => {
+        const list = [post.image, ...(post.gallery_images ?? [])]
+            .map((item) => item?.trim() ?? '')
+            .filter(Boolean);
+
+        return Array.from(new Set(list));
+    }, [post.image, post.gallery_images]);
+
+    const [activeSlide, setActiveSlide] = React.useState(0);
+    const [paused, setPaused] = React.useState(false);
+
+    React.useEffect(() => {
+        setActiveSlide(0);
+    }, [post.slug]);
+
+    React.useEffect(() => {
+        if (slides.length <= 1 || paused) {
+            return;
+        }
+
+        const timer = window.setInterval(() => {
+            setActiveSlide((prev) => (prev + 1) % slides.length);
+        }, 4000);
+
+        return () => window.clearInterval(timer);
+    }, [slides.length, paused]);
+
+    const prevSlide = () =>
+        setActiveSlide((prev) => (prev - 1 + slides.length) % slides.length);
+    const nextSlide = () =>
+        setActiveSlide((prev) => (prev + 1) % slides.length);
 
     return (
         <TenantWebsiteLayout
@@ -77,16 +108,67 @@ function TenantWebsiteBlogShowContent(props: Props) {
                     </Link>
                 </div>
 
-                {/* Editorial Float Layout: Right-side image + Left-to-full-width content */}
+                {/* Editorial Float Layout: Right-side image slider + Left-to-full-width content */}
                 <div className="flow-root rounded-[30px] border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8 lg:p-10">
-                    {showImage ? (
-                        <div className="mb-6 overflow-hidden rounded-[24px] border border-slate-200/80 bg-slate-50 shadow-sm lg:float-right lg:mb-6 lg:ml-10 lg:w-[46%]">
-                            <img
-                                src={cleanedImage}
-                                alt={post.image_alt || post.title}
-                                onError={() => setImageFailed(true)}
-                                className="aspect-[16/11] w-full object-cover"
-                            />
+                    {slides.length > 0 ? (
+                        <div
+                            className="relative mb-6 aspect-[16/11] overflow-hidden rounded-[24px] border border-slate-200/80 bg-slate-50 shadow-sm lg:float-right lg:mb-6 lg:ml-10 lg:w-[46%]"
+                            onMouseEnter={() => setPaused(true)}
+                            onMouseLeave={() => setPaused(false)}
+                        >
+                            {slides.map((src, idx) => (
+                                <img
+                                    key={`${src}-${idx}`}
+                                    src={src}
+                                    alt={`${post.image_alt || post.title} (${idx + 1}/${slides.length})`}
+                                    className={`absolute inset-0 size-full object-cover transition-opacity duration-500 ${
+                                        idx === activeSlide
+                                            ? 'opacity-100'
+                                            : 'pointer-events-none opacity-0'
+                                    }`}
+                                />
+                            ))}
+
+                            {slides.length > 1 ? (
+                                <>
+                                    <button
+                                        type="button"
+                                        onClick={prevSlide}
+                                        aria-label="Previous image"
+                                        className="absolute top-1/2 left-3 z-10 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-md transition hover:bg-black/80"
+                                    >
+                                        <ChevronLeft className="size-4" />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={nextSlide}
+                                        aria-label="Next image"
+                                        className="absolute top-1/2 right-3 z-10 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-md transition hover:bg-black/80"
+                                    >
+                                        <ChevronRight className="size-4" />
+                                    </button>
+                                    <div className="absolute top-3 right-3 z-10 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
+                                        {activeSlide + 1} / {slides.length}
+                                    </div>
+                                    <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1.5 backdrop-blur-md">
+                                        {slides.map((_, idx) => (
+                                            <button
+                                                key={idx}
+                                                type="button"
+                                                onClick={() =>
+                                                    setActiveSlide(idx)
+                                                }
+                                                aria-label={`Show image ${idx + 1}`}
+                                                className={`h-1.5 rounded-full transition-all ${
+                                                    idx === activeSlide
+                                                        ? 'w-5 bg-white'
+                                                        : 'w-1.5 bg-white/45 hover:bg-white/75'
+                                                }`}
+                                            />
+                                        ))}
+                                    </div>
+                                </>
+                            ) : null}
                         </div>
                     ) : null}
 
@@ -136,37 +218,6 @@ function TenantWebsiteBlogShowContent(props: Props) {
                         className="mt-5 text-[15.5px] leading-8 text-slate-700 [&_a]:underline [&_blockquote]:my-5 [&_blockquote]:border-l-4 [&_blockquote]:border-slate-300 [&_blockquote]:pl-4 [&_blockquote]:italic [&_h2]:mt-7 [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-slate-900 [&_h3]:mt-5 [&_h3]:mb-2 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-slate-900 [&_img]:my-5 [&_img]:rounded-2xl [&_ol]:my-4 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-6 [&_p]:mt-4 [&_ul]:my-4 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6"
                         dangerouslySetInnerHTML={{ __html: post.content }}
                     />
-
-                    {/* Photo Gallery */}
-                    {post.gallery_images && post.gallery_images.length > 0 ? (
-                        <div className="clear-both mt-8 border-t border-slate-200 pt-7">
-                            <h3 className="text-lg font-bold text-slate-900">
-                                {translateWebsiteText(
-                                    language,
-                                    'Photo Gallery',
-                                    'फोटो गैलरी',
-                                )}
-                            </h3>
-                            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                                {post.gallery_images.map((imgUrl, idx) => (
-                                    <a
-                                        key={`${imgUrl}-${idx}`}
-                                        href={imgUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="group block aspect-[16/10] overflow-hidden rounded-2xl border border-slate-200 bg-slate-50"
-                                    >
-                                        <img
-                                            src={imgUrl}
-                                            alt={`${post.title} — ${idx + 1}`}
-                                            loading="lazy"
-                                            className="size-full object-cover transition duration-300 group-hover:scale-105"
-                                        />
-                                    </a>
-                                ))}
-                            </div>
-                        </div>
-                    ) : null}
 
                     {/* Tags */}
                     {post.tags.length > 0 ? (
