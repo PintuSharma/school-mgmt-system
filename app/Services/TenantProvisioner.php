@@ -79,6 +79,17 @@ class TenantProvisioner
                 'is_primary' => true,
             ]);
 
+            if (app()->environment(['local', 'testing']) || (bool) config('tenant_vhost.sync_hosts', false)) {
+                try {
+                    $this->addLocalHostsEntry($domain);
+                } catch (Throwable $exception) {
+                    Log::warning('Automatic /etc/hosts entry skipped during provisioning.', [
+                        'domain' => $domain,
+                        'error' => $exception->getMessage(),
+                    ]);
+                }
+            }
+
             $this->ensureTenantDatabaseIsReady($tenant);
 
             $adminEmail = filled($data['tenant_admin_email'] ?? null)

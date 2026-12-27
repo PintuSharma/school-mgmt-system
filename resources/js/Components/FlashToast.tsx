@@ -7,13 +7,13 @@ type FlashProps = {
         success?: string;
         error?: string;
         info?: string;
+        warning?: string;
     };
 };
 
 type ToastState = {
     type: 'success' | 'error' | 'info';
     message: string;
-    key: string;
 } | null;
 
 const TOAST_STYLES = {
@@ -39,31 +39,37 @@ const TOAST_STYLES = {
 
 export default function FlashToast() {
     const page = usePage<FlashProps>();
-    const flash = page.props.flash ?? {};
+    const flash = page.props.flash;
     const [toast, setToast] = React.useState<ToastState>(null);
 
     React.useEffect(() => {
-        const nextToast = flash.error
-            ? { type: 'error' as const, message: flash.error, key: `error:${flash.error}` }
-            : flash.success
-              ? { type: 'success' as const, message: flash.success, key: `success:${flash.success}` }
-              : flash.info
-                ? { type: 'info' as const, message: flash.info, key: `info:${flash.info}` }
-                : null;
-
-        if (!nextToast || toast?.key === nextToast.key) {
+        if (!flash) {
             return;
         }
 
-        setToast(nextToast);
-    }, [flash.error, flash.info, flash.success, toast?.key]);
+        const nextToast: ToastState = flash.error
+            ? { type: 'error', message: flash.error }
+            : flash.success
+              ? { type: 'success', message: flash.success }
+              : flash.warning
+                ? { type: 'info', message: flash.warning }
+                : flash.info
+                  ? { type: 'info', message: flash.info }
+                  : null;
+
+        if (nextToast) {
+            setToast(nextToast);
+        }
+    }, [flash]);
 
     React.useEffect(() => {
         if (!toast) {
             return;
         }
 
-        const timeoutId = window.setTimeout(() => setToast(null), 4200);
+        const timeoutId = window.setTimeout(() => {
+            setToast(null);
+        }, 4200);
 
         return () => window.clearTimeout(timeoutId);
     }, [toast]);
@@ -97,7 +103,7 @@ export default function FlashToast() {
                     <button
                         type="button"
                         onClick={() => setToast(null)}
-                        className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                        className="inline-flex size-8 shrink-0 items-center justify-center !rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
                         aria-label="Dismiss notification"
                     >
                         <XCircle className="size-4" />
