@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import {
+    ArrowLeft,
     ArrowRight,
     BookOpen,
     Building2,
@@ -8,9 +9,7 @@ import {
     Cpu,
     ImageIcon,
     Palette,
-    Quote,
     Sparkles,
-    Star,
     Trophy,
 } from 'lucide-react';
 import * as React from 'react';
@@ -41,6 +40,7 @@ export default function CrestThemeHomeSections({
     const { language } = useWebsiteLanguage();
     const highlights = schoolHighlights(sections, language);
     const [activeFacilityIdx, setActiveFacilityIdx] = React.useState(0);
+    const [activeTestimonialIdx, setActiveTestimonialIdx] = React.useState(0);
     const [openFaqIdx, setOpenFaqIdx] = React.useState<number>(0);
 
     const pageNav = Array.isArray(page?.nav) ? page.nav : [];
@@ -476,75 +476,122 @@ export default function CrestThemeHomeSections({
                 </section>
             )}
 
-            {/* 6. Testimonials */}
-            {sections.staff_testimonials.length > 0 && (
-                <section>
-                    <div className="text-center">
-                        <span
-                            className="text-xs font-bold tracking-[0.2em] uppercase"
-                            style={{ color: palette.primary }}
-                        >
-                            {translateWebsiteText(
-                                language,
-                                'TESTIMONIALS',
-                                'प्रशंसापत्र',
-                            )}
-                        </span>
-                        <h2
-                            className="mt-2 text-2xl font-extrabold sm:text-3xl"
-                            style={{ color: palette.secondary }}
-                        >
-                            {translateWebsiteText(
-                                language,
-                                'Their Experience With Us',
-                                'हमारे साथ उनका अनुभव',
-                            )}
-                        </h2>
-                    </div>
+            {/* 6. Testimonials (2-Column Editorial Carousel) */}
+            {sections.staff_testimonials.length > 0 && (() => {
+                const total = sections.staff_testimonials.length;
+                const safeIdx = activeTestimonialIdx % total;
+                const activeItem = sections.staff_testimonials[safeIdx];
+                const quoteText =
+                    language === 'hi' && activeItem.quote_hi
+                        ? activeItem.quote_hi
+                        : activeItem.quote;
+                const roleText =
+                    language === 'hi' && activeItem.role_hi
+                        ? activeItem.role_hi
+                        : activeItem.role;
 
-                    <div className="mt-7 grid gap-6 md:grid-cols-3">
-                        {sections.staff_testimonials.slice(0, 3).map((item) => (
-                            <div
-                                key={item.name}
-                                className="flex flex-col justify-between rounded-3xl border border-slate-100 bg-white p-7 shadow-[0_10px_30px_-14px_rgba(15,23,42,0.1)]"
-                            >
-                                <div>
-                                    <div className="flex items-center gap-1 text-amber-500">
-                                        {[1, 2, 3, 4, 5].map((s) => (
-                                            <Star
-                                                key={s}
-                                                className="size-4 fill-current"
-                                            />
-                                        ))}
-                                    </div>
-                                    <Quote
-                                        className="mt-4 size-5 opacity-40"
-                                        style={{ color: palette.primary }}
-                                    />
-                                    <p className="mt-2 text-sm leading-6 text-slate-600">
-                                        {language === 'hi' && item.quote_hi
-                                            ? item.quote_hi
-                                            : item.quote}
-                                    </p>
-                                </div>
-                                <div className="mt-5 border-t border-slate-100 pt-4">
-                                    <div
-                                        className="text-sm font-bold"
-                                        style={{ color: palette.secondary }}
+                return (
+                    <section className="py-6 sm:py-10">
+                        <div className="grid items-start gap-10 lg:grid-cols-[0.82fr_1.18fr]">
+                            <div>
+                                <h2 className="text-3xl leading-[1.12] font-normal tracking-tight text-slate-950 sm:text-5xl">
+                                    {translateWebsiteText(
+                                        language,
+                                        'From our',
+                                        'हमारे',
+                                    )}
+                                    <span className="block font-extrabold">
+                                        {translateWebsiteText(
+                                            language,
+                                            'community.',
+                                            'समुदाय से।',
+                                        )}
+                                    </span>
+                                </h2>
+                                <p className="mt-4 max-w-xs text-sm leading-6 text-slate-600">
+                                    {translateWebsiteText(
+                                        language,
+                                        `Here's what parents and educators had to say about ${schoolName(school, language)}.`,
+                                        `${schoolName(school, language)} के बारे में अभिभावकों और शिक्षकों के विचार।`,
+                                    )}
+                                </p>
+
+                                <div className="mt-7 flex items-center gap-3">
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setActiveTestimonialIdx(
+                                                (safeIdx - 1 + total) % total,
+                                            )
+                                        }
+                                        className="inline-flex size-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800 transition hover:border-slate-300 hover:bg-slate-50"
+                                        aria-label="Previous testimonial"
                                     >
-                                        {item.name}
-                                    </div>
-                                    <div className="text-xs text-slate-500">
-                                        {language === 'hi' && item.role_hi
-                                            ? item.role_hi
-                                            : item.role}
+                                        <ArrowLeft className="size-4" />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setActiveTestimonialIdx(
+                                                (safeIdx + 1) % total,
+                                            )
+                                        }
+                                        className="inline-flex size-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800 transition hover:border-slate-300 hover:bg-slate-50"
+                                        aria-label="Next testimonial"
+                                    >
+                                        <ArrowRight className="size-4" />
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div
+                                    className="font-serif text-5xl leading-none font-bold select-none"
+                                    style={{ color: palette.secondary }}
+                                >
+                                    “
+                                </div>
+                                <blockquote className="mt-2 text-2xl leading-snug font-normal tracking-tight text-slate-950 sm:text-[1.95rem]">
+                                    {quoteText}”
+                                </blockquote>
+
+                                <div className="mt-7 flex items-center gap-3.5">
+                                    {activeItem.photo_url ? (
+                                        <img
+                                            src={activeItem.photo_url}
+                                            alt={activeItem.name}
+                                            className="size-12 rounded-full object-cover"
+                                        />
+                                    ) : (
+                                        <div
+                                            className="inline-flex size-12 items-center justify-center rounded-full text-sm font-bold text-white"
+                                            style={{
+                                                backgroundColor:
+                                                    palette.secondary,
+                                            }}
+                                        >
+                                            {activeItem.name
+                                                .split(' ')
+                                                .map((p) => p[0])
+                                                .join('')
+                                                .slice(0, 2)
+                                                .toUpperCase()}
+                                        </div>
+                                    )}
+                                    <div>
+                                        <div className="text-sm font-bold text-slate-950">
+                                            {activeItem.name}
+                                        </div>
+                                        <div className="text-xs text-slate-500">
+                                            {roleText}
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        ))}
-                    </div>
-                </section>
-            )}
+                        </div>
+                    </section>
+                );
+            })()}
 
             {/* 7. Blogs & Gallery */}
             {(sections.blog_posts.length > 0 ||
