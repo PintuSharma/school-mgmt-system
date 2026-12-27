@@ -345,7 +345,7 @@ export default function CrestThemeHomeSections({
 
             {/* 4. Stats Band */}
             {sections.stats.length > 0 && (
-                <section className="rounded-3xl bg-[#fff8f3] p-8 sm:p-10">
+                <section className="rounded-3xl bg-[#f6f2ef] p-8 sm:p-10">
                     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                         {sections.stats.slice(0, 4).map((stat) => (
                             <div

@@ -16,7 +16,7 @@ export default function CrestThemePreview({
             className={cn(
                 'group flex w-full flex-col overflow-hidden rounded-2xl border bg-white text-left transition',
                 active
-                    ? 'border-[#ec6a21] ring-2 ring-[#ec6a21]/20 shadow-lg'
+                    ? 'border-[#ec6221] ring-2 ring-[#ec6221]/20 shadow-lg'
                     : 'border-slate-200 hover:border-slate-300 hover:shadow-md',
             )}
         >
@@ -29,7 +29,7 @@ export default function CrestThemePreview({
                         >
                             <GraduationCap className="size-3" />
                         </span>
-                        <span className="text-[10px] font-bold text-[#263c6e]">
+                        <span className="text-[10px] font-bold text-[#2e4880]">
                             {manifest.name}
                         </span>
                     </div>

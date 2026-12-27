@@ -4,10 +4,10 @@
     "description": "Clean white & vibrant orange-navy school theme with a two-tone hero, 4-card feature strip, overlapping showcase cards, and a full orange footer.",
     "access": "free",
     "palette": {
-        "primary": "#ec6a21",
-        "secondary": "#263c6e",
-        "accent": "#fef1e8",
-        "surface": "#f8fafc",
-        "ink": "#263c6e"
+        "primary": "#ec6221",
+        "secondary": "#2e4880",
+        "accent": "#ffede5",
+        "surface": "#f6f2ef",
+        "ink": "#2e4880"
     }
 }

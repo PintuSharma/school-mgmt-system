@@ -115,8 +115,8 @@ export default function CrestThemeNavigation({
                                     'inline-flex items-center gap-1 py-2 text-[13px] font-semibold whitespace-nowrap transition',
                                     language === 'hi' && 'text-[14px]',
                                     active
-                                        ? 'text-[#ec6a21]'
-                                        : 'text-slate-700 hover:text-[#ec6a21]',
+                                        ? 'text-[#ec6221]'
+                                        : 'text-slate-700 hover:text-[#ec6221]',
                                 )}
                             >
                                 <span>{translateWebsiteNavLabel(language, item.key)}</span>
@@ -140,7 +140,7 @@ export default function CrestThemeNavigation({
                                 className={cn(
                                     'rounded-md px-2 py-1 text-[11px] font-bold transition',
                                     language === option
-                                        ? 'bg-white text-[#263c6e] shadow-2xs'
+                                        ? 'bg-white text-[#2e4880] shadow-2xs'
                                         : 'text-slate-500 hover:text-slate-900',
                                 )}
                             >

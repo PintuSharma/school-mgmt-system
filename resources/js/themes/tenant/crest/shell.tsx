@@ -159,7 +159,7 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
                 {heroContent ? (
                     heroContent
                 ) : !hidePageHero ? (
-                    <section className="border-b border-slate-100 bg-[#fff8f3] py-12 sm:py-16">
+                    <section className="border-b border-[#eee7e1] bg-[#f6f2ef] py-12 sm:py-16">
                         <div className="mx-auto max-w-7xl px-4 sm:px-6">
                             <span
                                 className="inline-flex rounded-full px-3.5 py-1 text-xs font-bold tracking-wider text-white uppercase"
@@ -193,7 +193,7 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
                 <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.25fr_0.75fr_0.85fr_1.15fr]">
                     <div>
                         <div className="flex items-center gap-3">
-                            <span className="inline-flex size-11 items-center justify-center rounded-full bg-white text-[#ec6a21]">
+                            <span className="inline-flex size-11 items-center justify-center rounded-full bg-white text-[#ec6221]">
                                 <GraduationCap className="size-6" />
                             </span>
                             <div>
