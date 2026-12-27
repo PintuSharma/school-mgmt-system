@@ -314,6 +314,35 @@ class TenantController extends Controller
         );
     }
 
+    public function addHostsEntry(Tenant $tenant): RedirectResponse
+    {
+        $domain = strtolower(trim((string) (
+            $tenant->domains()->where('is_primary', true)->value('domain')
+            ?? $tenant->domains()->value('domain')
+            ?? ''
+        )));
+
+        if ($domain === '') {
+            return Redirect::route('admin.tenants.index')
+                ->with('error', "No domain is configured for {$tenant->displayName()}.");
+        }
+
+        try {
+            $result = $this->tenantProvisioner->addLocalHostsEntry($domain);
+
+            return Redirect::route('admin.tenants.index')
+                ->with(
+                    'success',
+                    $result['already_exists']
+                        ? "{$result['domain']} is already present in /etc/hosts."
+                        : "Added {$result['ip']} {$result['domain']} to /etc/hosts."
+                );
+        } catch (Throwable $exception) {
+            return Redirect::route('admin.tenants.index')
+                ->with('error', $exception->getMessage());
+        }
+    }
+
     public function pointDomain(Tenant $tenant): RedirectResponse
     {
         return $this->performManualWebsiteSetup(

@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { Globe, Images, LogIn, Pencil, Server, Trash2 } from 'lucide-react';
+import { Globe, Images, LogIn, Network, Pencil, Server, Trash2 } from 'lucide-react';
 import React from 'react';
 import DataTable from '@/Components/DataTable';
 import {
@@ -311,8 +311,8 @@ export default function TenantIndex({
                                                     </Tooltip>
                                                 ) : null}
                                                 {canManageTenants &&
-                                                tenant.has_approved_request &&
-                                                tenant.uses_custom_domain ? (
+                                                tenant.uses_custom_domain &&
+                                                tenant.domains.length > 0 ? (
                                                     <Tooltip>
                                                         <TooltipTrigger asChild>
                                                             <Link
@@ -329,6 +329,27 @@ export default function TenantIndex({
                                                         </TooltipTrigger>
                                                         <TooltipContent>
                                                             Create virtual host
+                                                        </TooltipContent>
+                                                    </Tooltip>
+                                                ) : null}
+                                                {canManageTenants &&
+                                                tenant.domains.length > 0 ? (
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                            <Link
+                                                                href={`/admin/tenants/${tenant.id}/add-hosts-entry`}
+                                                                method="post"
+                                                                as="button"
+                                                                type="button"
+                                                                aria-label="Add to /etc/hosts"
+                                                                title="Add to /etc/hosts"
+                                                                className="inline-flex size-8 shrink-0 items-center justify-center !rounded-xl border border-violet-300/70 bg-violet-50 text-violet-700 no-underline transition hover:bg-violet-100 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-200"
+                                                            >
+                                                                <Network className="size-4" />
+                                                            </Link>
+                                                        </TooltipTrigger>
+                                                        <TooltipContent>
+                                                            Add to /etc/hosts
                                                         </TooltipContent>
                                                     </Tooltip>
                                                 ) : null}
