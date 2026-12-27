@@ -2,6 +2,7 @@ import { Link, router } from '@inertiajs/react';
 import {
     BookText,
     CheckCircle2,
+    ExternalLink,
     FilePenLine,
     MessageSquare,
     Pencil,
@@ -28,6 +29,7 @@ type PostRow = {
     reading_time_minutes: number;
     comments_count: number;
     tags: string[];
+    view_url: string | null;
     edit_url: string;
     delete_url: string;
 };
@@ -149,21 +151,32 @@ export default function TenantBlogIndex({
             orderable: false,
             searchable: false,
             render: (post) => (
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-nowrap items-center gap-1.5">
+                    {post.view_url ? (
+                        <a
+                            href={post.view_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center !rounded-xl border border-emerald-200 bg-emerald-50 !px-2.5 !py-1.5 !text-xs !font-semibold whitespace-nowrap !text-emerald-700 !no-underline transition hover:bg-emerald-100"
+                        >
+                            <ExternalLink className="mr-1 size-3.5" />
+                            <span>View</span>
+                        </a>
+                    ) : null}
                     <Link
                         href={post.edit_url}
-                        className="inline-flex items-center rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-xs font-semibold text-sky-700 no-underline hover:bg-sky-100"
+                        className="inline-flex items-center !rounded-xl border border-sky-200 bg-sky-50 !px-2.5 !py-1.5 !text-xs !font-semibold whitespace-nowrap !text-sky-700 !no-underline transition hover:bg-sky-100"
                     >
                         <Pencil className="mr-1 size-3.5" />
-                        Edit
+                        <span>Edit</span>
                     </Link>
                     <button
                         type="button"
                         onClick={() => handleDeletePost(post)}
-                        className="inline-flex items-center rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                        className="inline-flex items-center !rounded-xl border border-rose-200 bg-rose-50 !px-2.5 !py-1.5 !text-xs !font-semibold whitespace-nowrap !text-rose-700 transition hover:bg-rose-100"
                     >
                         <Trash2 className="mr-1 size-3.5" />
-                        Delete
+                        <span>Delete</span>
                     </button>
                 </div>
             ),

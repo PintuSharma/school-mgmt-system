@@ -796,6 +796,7 @@ class SchoolWebsiteData
                 'date' => $post->published_at?->format('d M Y') ?? $post->created_at?->format('d M Y'),
                 'author' => $post->author?->name ?? 'School Team',
                 'image' => $post->featured_image_path,
+                'gallery_images' => array_values(array_filter((array) ($post->gallery_images ?? []))),
                 'tags' => $post->tags->map(fn ($tag) => $tag->name_en ?? $tag->name)->all(),
             ])
             ->all();

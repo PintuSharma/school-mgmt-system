@@ -63,6 +63,7 @@ Route::middleware([
     Route::get('facilities', [PublicSiteController::class, 'facilities'])->name('tenant.website.facilities');
     Route::get('gallery', [PublicSiteController::class, 'gallery'])->name('tenant.website.gallery');
     Route::get('blogs', [PublicSiteController::class, 'blogs'])->name('tenant.website.blogs');
+    Route::get('blogs/{slug}', [PublicSiteController::class, 'blogShow'])->name('tenant.website.blogs.show');
     Route::get('contact', [PublicSiteController::class, 'contact'])->name('tenant.website.contact');
     Route::get('board-results', [BoardResultController::class, 'publicIndex'])->name('tenant.website.board-results');
     Route::get('board-results/export/{format}', [BoardResultController::class, 'export'])->name('tenant.website.board-results.export');

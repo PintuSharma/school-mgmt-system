@@ -154,6 +154,76 @@ class PublicSiteController extends Controller
         return $this->renderPage($request, 'tenant-website/blogs', 'Blogs', 'Stories, academic updates, and school communication posts.');
     }
 
+    public function blogShow(Request $request): Response
+    {
+        $slug = (string) $request->route('slug');
+
+        $post = \App\Models\Tenant\BlogPost::query()
+            ->with(['category', 'author', 'tags'])
+            ->published()
+            ->publiclyVisible()
+            ->where('slug', $slug)
+            ->firstOrFail();
+
+        $post->increment('views_count');
+
+        $relatedPosts = \App\Models\Tenant\BlogPost::query()
+            ->with(['category', 'author', 'tags'])
+            ->published()
+            ->publiclyVisible()
+            ->where('id', '!=', $post->id)
+            ->latest('published_at')
+            ->limit(3)
+            ->get()
+            ->map(fn (\App\Models\Tenant\BlogPost $item): array => [
+                'title' => $item->title_en ?? $item->title,
+                'slug' => $item->slug,
+                'category' => $item->category?->name_en ?? $item->category?->name ?? 'General',
+                'excerpt' => $item->excerpt_en ?? $item->excerpt ?? \Illuminate\Support\Str::limit(strip_tags($item->content_en ?? $item->content), 160),
+                'date' => $item->published_at?->format('d M Y') ?? $item->created_at?->format('d M Y'),
+                'author' => $item->author?->name ?? 'School Team',
+                'image' => $item->featured_image_path,
+                'tags' => $item->tags->map(fn ($tag) => $tag->name_en ?? $tag->name)->all(),
+            ])
+            ->all();
+
+        $previewThemeKey = $this->requestedPreviewThemeKey($request);
+        $website = $this->schoolWebsiteData()->buildWebsite(
+            $request->getHost(),
+            tenant(),
+            $previewThemeKey,
+        );
+
+        return Inertia::render('tenant-website/blog-show', array_merge($website, [
+            'authenticated' => auth('tenant')->check(),
+            'links' => [
+                'login' => route('tenant.login'),
+                'dashboard' => route('tenant.dashboard'),
+            ],
+            'page' => [
+                'name' => 'Blogs',
+                'description' => $post->excerpt_en ?? $post->excerpt ?? ($post->title_en ?? $post->title),
+                'nav' => $this->websiteNav($previewThemeKey),
+            ],
+            'post' => [
+                'title' => $post->title_en ?? $post->title,
+                'slug' => $post->slug,
+                'category' => $post->category?->name_en ?? $post->category?->name ?? 'General',
+                'excerpt' => $post->excerpt_en ?? $post->excerpt ?? '',
+                'content' => $post->content_en ?? $post->content,
+                'image' => $post->featured_image_path,
+                'gallery_images' => array_values(array_filter((array) ($post->gallery_images ?? []))),
+                'image_alt' => $post->featured_image_alt_en ?? $post->featured_image_alt ?? ($post->title_en ?? $post->title),
+                'date' => $post->published_at?->format('d M Y') ?? $post->created_at?->format('d M Y'),
+                'author' => $post->author?->name ?? 'School Team',
+                'reading_time_minutes' => (int) ($post->reading_time_minutes ?: 3),
+                'views_count' => (int) $post->views_count,
+                'tags' => $post->tags->map(fn ($tag) => $tag->name_en ?? $tag->name)->all(),
+            ],
+            'relatedPosts' => $relatedPosts,
+        ]));
+    }
+
     public function contact(Request $request): Response
     {
         return $this->renderPage($request, 'tenant-website/contact', 'Contact', 'Contact details, office hours, and school support information.');
