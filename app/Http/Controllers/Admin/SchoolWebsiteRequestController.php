@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\PlanFeature;
 use App\Http\Controllers\Concerns\HandlesStoredImages;
 use App\Http\Controllers\Controller;
+use App\Mail\SchoolWebsiteApprovedMail;
 use App\Models\Central\Feature;
 use App\Models\Central\Plan;
 use App\Models\Central\SchoolWebsiteRequest;
@@ -14,10 +15,13 @@ use App\Services\TenantProvisioner;
 use App\Support\DomainRequestType;
 use App\Support\SchoolThemeCatalog;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
+use Throwable;
 
 class SchoolWebsiteRequestController extends Controller
 {
@@ -202,6 +206,44 @@ class SchoolWebsiteRequestController extends Controller
                 'fulfilled_at' => now(),
                 'fulfillment_error' => null,
             ]);
+
+        $normalizedDomain = strtolower(trim((string) $data['domain']));
+        $scheme = app()->environment(['local', 'testing'])
+            || str_ends_with($normalizedDomain, '.test')
+            || str_ends_with($normalizedDomain, '.local')
+            ? 'http'
+            : 'https';
+        $websiteUrl = $scheme.'://'.$normalizedDomain;
+        $loginUrl = $websiteUrl.'/login';
+        $adminEmail = filled($data['tenant_admin_email'] ?? null)
+            ? (string) $data['tenant_admin_email']
+            : 'admin@'.$normalizedDomain;
+        $adminPassword = filled($data['tenant_admin_password'] ?? null)
+            ? (string) $data['tenant_admin_password']
+            : 'password';
+        $manualUrl = url('/admin-manual');
+
+        try {
+            $mailer = Mail::to($schoolWebsiteRequest->requester_email);
+            if (strcasecmp($adminEmail, $schoolWebsiteRequest->requester_email) !== 0) {
+                $mailer->cc($adminEmail);
+            }
+
+            $mailer->send(new SchoolWebsiteApprovedMail(
+                websiteRequest: $schoolWebsiteRequest->fresh() ?? $schoolWebsiteRequest,
+                websiteUrl: $websiteUrl,
+                loginUrl: $loginUrl,
+                adminEmail: $adminEmail,
+                adminPassword: $adminPassword,
+                manualUrl: $manualUrl,
+            ));
+        } catch (Throwable $exception) {
+            Log::warning('Failed to send school website approval email.', [
+                'school_website_request_id' => $schoolWebsiteRequest->id,
+                'requester_email' => $schoolWebsiteRequest->requester_email,
+                'error' => $exception->getMessage(),
+            ]);
+        }
 
         return Redirect::route('admin.school-website-requests.index')
             ->with(

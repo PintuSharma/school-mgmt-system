@@ -160,6 +160,7 @@ export const footerGroups = [
         links: [
             { label: 'Facilities', href: '/facilities' },
             { label: 'Blog', href: '/blog' },
+            { label: 'Admin User Manual', href: '/admin-manual' },
             { label: 'Contact', href: '/contact' },
         ],
     },

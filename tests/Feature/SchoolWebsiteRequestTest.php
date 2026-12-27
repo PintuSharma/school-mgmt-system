@@ -1,5 +1,6 @@
 <?php
 
+use App\Mail\SchoolWebsiteApprovedMail;
 use App\Mail\SchoolWebsiteRequestReceivedMail;
 use App\Models\Central\Plan;
 use App\Models\Central\SchoolWebsiteRequest;
@@ -416,4 +417,71 @@ test('submitting a school website request sends a setup confirmation email to th
         return $mail->hasTo('anita@example.com')
             && $mail->websiteRequest->is($websiteRequest);
     });
+});
+
+test('approving a school website request sends a live website email with credentials and manual link', function () {
+    Mail::fake();
+    Http::fake([
+        'https://api.godaddy.com/v1/domains/available*' => Http::response([
+            'available' => true,
+        ]),
+    ]);
+    $this->withoutMiddleware(PermissionMiddleware::class);
+
+    $user = User::factory()->create([
+        'email_verified_at' => now(),
+    ]);
+
+    $plan = Plan::create([
+        'name' => 'Launch',
+        'slug' => 'launch-mail',
+        'price' => 49,
+        'description' => 'Starter plan',
+        'features' => ['Website'],
+    ]);
+
+    $websiteRequest = SchoolWebsiteRequest::create([
+        'requester_name' => 'Anita',
+        'requester_email' => 'anita@example.com',
+        'school_name' => 'Green Valley School',
+        'domain_request_type' => DomainRequestType::OWNED_DOMAIN,
+        'status' => 'pending',
+    ]);
+
+    $tenant = Tenant::createQuietly([
+        'id' => 'green-valley-school-mail',
+        'tenancy_db_name' => 'school_green-valley-school-mail',
+        'name' => 'Green Valley School',
+    ]);
+
+    $provisioner = Mockery::mock(TenantProvisioner::class);
+    $provisioner->shouldReceive('provision')->once()->andReturn($tenant);
+    $this->instance(TenantProvisioner::class, $provisioner);
+
+    $this->actingAs($user)->post(route('admin.school-website-requests.approve', $websiteRequest), [
+        'name' => 'Green Valley School',
+        'slug' => 'green-valley-school-mail',
+        'domain' => 'greenvalley.edu',
+        'plan_id' => $plan->id,
+        'theme_key' => 'ocean',
+        'tenant_admin_name' => 'Anita',
+        'tenant_admin_email' => 'admin@greenvalley.edu',
+        'tenant_admin_password' => 'Secret@123',
+    ])->assertRedirect(route('admin.school-website-requests.index'));
+
+    Mail::assertSent(SchoolWebsiteApprovedMail::class, function (SchoolWebsiteApprovedMail $mail) {
+        return $mail->hasTo('anita@example.com')
+            && $mail->hasCc('admin@greenvalley.edu')
+            && $mail->websiteUrl === 'http://greenvalley.edu'
+            && $mail->loginUrl === 'http://greenvalley.edu/login'
+            && $mail->adminEmail === 'admin@greenvalley.edu'
+            && $mail->adminPassword === 'Secret@123'
+            && str_ends_with($mail->manualUrl, '/admin-manual');
+    });
+});
+
+test('central admin user manual page renders', function () {
+    $this->get('/admin-manual')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('central-site/admin-manual'));
 });
