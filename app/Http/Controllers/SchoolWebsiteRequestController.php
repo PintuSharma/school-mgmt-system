@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\PlanFeature;
 use App\Http\Controllers\Concerns\HandlesStoredImages;
+use App\Mail\SchoolWebsiteRequestReceivedMail;
 use App\Models\Central\Domain;
 use App\Models\Central\Feature;
 use App\Models\Central\PaymentTransaction;
@@ -17,6 +18,8 @@ use App\Support\SchoolThemeCatalog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -194,6 +197,20 @@ class SchoolWebsiteRequestController extends Controller
                 'school-website-requests/logos'
             ),
         ]);
+
+        $websiteRequest->setRelation('plan', $plan);
+
+        try {
+            Mail::to($websiteRequest->requester_email)->send(
+                new SchoolWebsiteRequestReceivedMail($websiteRequest)
+            );
+        } catch (Throwable $exception) {
+            Log::warning('Failed to send school website request confirmation email.', [
+                'school_website_request_id' => $websiteRequest->id,
+                'requester_email' => $websiteRequest->requester_email,
+                'error' => $exception->getMessage(),
+            ]);
+        }
 
         if ($isFreePlan) {
             return Redirect::route('school-website-request.submitted', [

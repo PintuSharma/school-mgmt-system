@@ -1,5 +1,6 @@
 <?php
 
+use App\Mail\SchoolWebsiteRequestReceivedMail;
 use App\Models\Central\Plan;
 use App\Models\Central\SchoolWebsiteRequest;
 use App\Models\Central\Subscription;
@@ -10,6 +11,7 @@ use App\Support\DomainRequestType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 
@@ -381,4 +383,37 @@ test('an admin can approve a school website request through the provisioner', fu
         'domain_lookup_domain' => 'greenvalley.edu',
         'domain_status' => 'available',
     ]);
+});
+
+test('submitting a school website request sends a setup confirmation email to the requester', function () {
+    Mail::fake();
+
+    $plan = Plan::create([
+        'name' => 'Free Starter',
+        'slug' => 'free-starter',
+        'price' => 0,
+        'description' => 'Free plan',
+        'features' => ['Website'],
+        'is_active' => true,
+    ]);
+
+    $response = $this->post(route('school-website-request.store'), [
+        'requester_name' => 'Anita Verma',
+        'requester_email' => 'anita@example.com',
+        'school_name' => 'Lotus Valley School',
+        'desired_domain' => 'lotusvalley',
+        'domain_request_type' => DomainRequestType::SUBDOMAIN,
+        'plan_id' => $plan->id,
+    ]);
+
+    $websiteRequest = SchoolWebsiteRequest::query()->firstOrFail();
+
+    $response->assertRedirect(route('school-website-request.submitted', [
+        'schoolWebsiteRequest' => $websiteRequest->id,
+    ]));
+
+    Mail::assertSent(SchoolWebsiteRequestReceivedMail::class, function (SchoolWebsiteRequestReceivedMail $mail) use ($websiteRequest) {
+        return $mail->hasTo('anita@example.com')
+            && $mail->websiteRequest->is($websiteRequest);
+    });
 });
