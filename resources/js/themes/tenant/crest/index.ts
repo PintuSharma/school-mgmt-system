@@ -1,6 +1,7 @@
 import type { TenantThemeManifest, TenantThemeModule } from '../types';
 import HomeHero from './home-hero';
 import HomeSections from './home-sections';
+import HomeTestimonials from './home-testimonials';
 import Navigation from './navigation';
 import pages from './pages';
 import PreviewCard from './preview';
@@ -15,6 +16,7 @@ const theme: TenantThemeModule = {
     Navigation,
     HomeHero,
     HomeSections,
+    HomeTestimonials,
     PreviewCard,
     pages,
 };
