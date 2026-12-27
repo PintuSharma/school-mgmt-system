@@ -59,7 +59,7 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
     };
 
     return (
-        <div className="flex min-h-screen flex-col bg-white text-slate-900">
+        <div className="flex min-h-screen flex-col bg-white font-sans text-slate-900 antialiased">
             <Head
                 title={`${page.name} | ${schoolShortName(school, language)}`}
             />

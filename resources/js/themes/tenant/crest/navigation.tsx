@@ -107,6 +107,15 @@ export default function CrestThemeNavigation({
                 <nav className="hidden min-w-0 items-center justify-center gap-2 lg:flex xl:gap-5">
                     {page.nav.map((item) => {
                         const active = item.key === page.name;
+                        const navItem = item as typeof item & {
+                            children?: unknown[];
+                            submenu?: unknown[];
+                        };
+                        const hasSubmenu =
+                            (Array.isArray(navItem.children) &&
+                                navItem.children.length > 0) ||
+                            (Array.isArray(navItem.submenu) &&
+                                navItem.submenu.length > 0);
                         return (
                             <Link
                                 key={item.key}
@@ -120,7 +129,7 @@ export default function CrestThemeNavigation({
                                 )}
                             >
                                 <span>{translateWebsiteNavLabel(language, item.key)}</span>
-                                {item.key !== 'Home' && item.key !== 'Contact' && (
+                                {hasSubmenu && (
                                     <ChevronDown className="size-3 opacity-55" />
                                 )}
                             </Link>

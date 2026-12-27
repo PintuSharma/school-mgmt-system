@@ -3,7 +3,7 @@
 /*--------------------------------------------------------------
 # General
 --------------------------------------------------------------*/
-body {
+.shala-darpan-shell {
     font-family: 'Alice', serif;
     font-size: 18px;
     color: #000000;
@@ -12,17 +12,22 @@ html, body {
     height: 100%;
     margin: 0;
 }
-a {
+.shala-darpan-shell a {
     text-decoration: none;
     color: #088bd0;
 }
 
-    a:hover {
+    .shala-darpan-shell a:hover {
         color: #2b99f8;
         text-decoration: none;
     }
 
-h1, h2, h3, h4, h5, h6 {
+.shala-darpan-shell h1,
+.shala-darpan-shell h2,
+.shala-darpan-shell h3,
+.shala-darpan-shell h4,
+.shala-darpan-shell h5,
+.shala-darpan-shell h6 {
     font-family: 'Alice', serif;
     font-weight: bold;
     letter-spacing:1.5px;
@@ -4013,7 +4018,7 @@ span.btn__text-static i {
     text-transform: uppercase;
     position: relative;
 }
- h3:after {
+.shala-darpan-shell .tabcontent h3:after {
     position: absolute;
     top: 40px;
     left: 0;
@@ -4025,14 +4030,14 @@ span.btn__text-static i {
     background: linear-gradient(70deg,#0ebeff,#ffdd40,#ae63e4,#47cf73);
 }
 
-.badge {
+.shala-darpan-shell .badge {
     display: inline-block;
     padding: 5px 10px;
 }
-.bg-primary {
+.shala-darpan-shell .bg-primary {
     background-color: #383170 !important;
 }
-a:hover {
+.shala-darpan-shell a:hover {
     color: #383170;
     text-decoration: none;
 }
