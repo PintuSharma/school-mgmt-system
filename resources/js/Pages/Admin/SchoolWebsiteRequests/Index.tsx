@@ -83,19 +83,46 @@ export default function SchoolWebsiteRequestIndex({ requests }: Props) {
                                 {
                                     label: 'Preferred domain',
                                     key: 'desired_domain',
-                                    render: (request: WebsiteRequest) => (
-                                        <div>
-                                            <div className="font-medium text-[var(--dashboard-heading)]">
-                                                {request.desired_domain ??
-                                                    'Not provided'}
+                                    render: (request: WebsiteRequest) => {
+                                        const domain = request.desired_domain?.trim();
+                                        const href = domain
+                                            ? /^https?:\/\//i.test(domain)
+                                                ? domain
+                                                : `${
+                                                      domain.endsWith('.test') ||
+                                                      domain.endsWith('.local') ||
+                                                      (typeof window !== 'undefined' &&
+                                                          window.location.protocol === 'http:')
+                                                          ? 'http'
+                                                          : 'https'
+                                                  }://${domain}`
+                                            : null;
+
+                                        return (
+                                            <div>
+                                                {href && domain ? (
+                                                    <a
+                                                        href={href}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="inline-flex items-center gap-1 font-medium !text-violet-700 !no-underline transition hover:!underline dark:!text-violet-300"
+                                                    >
+                                                        <span>{domain}</span>
+                                                        <ExternalLink className="size-3 shrink-0" />
+                                                    </a>
+                                                ) : (
+                                                    <div className="font-medium text-[var(--dashboard-heading)]">
+                                                        Not provided
+                                                    </div>
+                                                )}
+                                                <div className="text-xs text-[var(--dashboard-muted)]">
+                                                    {
+                                                        request.domain_request_type_label
+                                                    }
+                                                </div>
                                             </div>
-                                            <div className="text-xs text-[var(--dashboard-muted)]">
-                                                {
-                                                    request.domain_request_type_label
-                                                }
-                                            </div>
-                                        </div>
-                                    ),
+                                        );
+                                    },
                                 },
                                 {
                                     label: 'Plan / payment',
