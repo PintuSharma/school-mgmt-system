@@ -5,6 +5,7 @@ return [
     'strict' => (bool) env('TENANT_VHOST_STRICT', false),
     'use_privileged_commands' => (bool) env('TENANT_VHOST_USE_PRIVILEGED_COMMANDS', false),
     'privileged_command_prefix' => (string) env('TENANT_VHOST_PRIVILEGED_COMMAND_PREFIX', 'sudo -n'),
+    'sync_hosts' => (bool) env('TENANT_VHOST_SYNC_HOSTS', false),
     'hosts_ip' => (string) env('TENANT_VHOST_HOSTS_IP', ''),
     'listen' => (string) env('TENANT_VHOST_LISTEN', '80'),
     'sites_available_path' => (string) env('TENANT_VHOST_SITES_AVAILABLE_PATH', '/etc/nginx/sites-available'),

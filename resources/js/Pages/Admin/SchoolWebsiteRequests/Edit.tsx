@@ -806,13 +806,13 @@ export default function SchoolWebsiteRequestEdit({
                         <div className="mt-5 space-y-2.5 border-t border-[var(--dashboard-line)] pt-4">
                             <button
                                 type="submit"
-                                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--dashboard-button)] px-5 py-3 text-xs font-bold text-[var(--dashboard-button-foreground)] shadow-md transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="inline-flex w-full items-center justify-center gap-2 !rounded-full bg-[var(--dashboard-button)] !px-5 !py-2.5 !text-xs !leading-tight !font-bold whitespace-nowrap !text-[var(--dashboard-button-foreground)] shadow-sm transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
                                 disabled={
                                     form.processing ||
                                     request.status === 'approved'
                                 }
                             >
-                                <Sparkles className="size-3.5" />
+                                <Sparkles className="size-3.5 shrink-0" />
                                 <span>
                                     {request.status === 'approved'
                                         ? 'Already approved'
@@ -831,7 +831,7 @@ export default function SchoolWebsiteRequestEdit({
                                         form.processing ||
                                         request.status === 'declined'
                                     }
-                                    className="inline-flex w-full items-center justify-center rounded-full border border-rose-300 bg-rose-50 px-5 py-2.5 text-xs font-bold text-rose-700 no-underline transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200"
+                                    className="inline-flex w-full items-center justify-center !rounded-full border border-rose-300 bg-rose-50 !px-5 !py-2.5 !text-xs !leading-tight !font-bold !text-rose-700 !no-underline transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:!text-rose-200"
                                 >
                                     {request.status === 'declined'
                                         ? 'Already declined'
@@ -840,7 +840,7 @@ export default function SchoolWebsiteRequestEdit({
                             ) : null}
                             <Link
                                 href="/admin/school-website-requests"
-                                className="inline-flex w-full items-center justify-center rounded-full border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-5 py-2.5 text-xs font-semibold text-[var(--dashboard-heading)] no-underline transition hover:opacity-85"
+                                className="inline-flex w-full items-center justify-center !rounded-full border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] !px-5 !py-2.5 !text-xs !leading-tight !font-semibold !text-[var(--dashboard-heading)] !no-underline transition hover:opacity-85"
                             >
                                 Cancel
                             </Link>
