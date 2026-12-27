@@ -243,7 +243,7 @@ export default function CrestThemeHomeSections({
 
             {/* 2. Admissions Open Banner */}
             <section
-                className="flex flex-col items-start justify-between gap-6 rounded-3xl p-8 text-white shadow-lg sm:flex-row sm:items-center sm:p-10"
+                className="flex flex-col items-start justify-between gap-6 rounded-3xl px-8 py-9 text-white shadow-lg transition-all duration-300 hover:shadow-xl sm:flex-row sm:items-center sm:px-12 sm:py-11"
                 style={{
                     background: `linear-gradient(135deg, ${palette.secondary} 0%, ${palette.primary} 100%)`,
                 }}
@@ -672,28 +672,24 @@ export default function CrestThemeHomeSections({
             {/* 9. Overlapping 3-Card Showcase above Footer (Screenshot 2 exact pattern) */}
             <section className="pb-6">
                 <div className="grid gap-8 md:grid-cols-3">
-                    {pillarCards.map((card) => (
+                    {pillarCards.map((card, idx) => (
                         <div
                             key={card.title}
-                            className="relative flex flex-col items-center pb-6"
+                            className="group relative flex flex-col items-center pb-6 transition-transform duration-300 hover:-translate-y-1.5"
                         >
                             <div className="w-full overflow-hidden rounded-3xl bg-slate-100">
-                                {card.image ? (
-                                    <img
-                                        src={card.image}
-                                        alt={card.title}
-                                        className="h-52 w-full object-cover"
-                                    />
-                                ) : (
-                                    <div
-                                        className="flex h-52 w-full items-center justify-center text-white"
-                                        style={{
-                                            background: `linear-gradient(135deg, ${palette.secondary}, ${palette.primary})`,
-                                        }}
-                                    >
-                                        <Building2 className="size-10 opacity-85" />
-                                    </div>
-                                )}
+                                <img
+                                    src={
+                                        card.image ||
+                                        [
+                                            '/images/central-home/campus-library.webp',
+                                            '/images/central-home/campus-smart-class.webp',
+                                            '/images/central-home/campus-classroom.webp',
+                                        ][idx % 3]
+                                    }
+                                    alt={card.title}
+                                    className="h-52 w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                />
                             </div>
 
                             <div className="relative z-10 -mt-10 mx-4 flex flex-1 flex-col items-center rounded-2xl bg-white px-6 pt-6 pb-10 text-center shadow-[0_14px_35px_-12px_rgba(15,23,42,0.12)]">

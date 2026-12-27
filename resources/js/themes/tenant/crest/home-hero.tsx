@@ -5,7 +5,6 @@ import {
     Award,
     Calendar,
     ClipboardList,
-    GraduationCap,
     UserCheck,
     Wifi,
 } from 'lucide-react';
@@ -202,27 +201,13 @@ export default function CrestThemeHomeHero({
                     </div>
 
                     {/* Right Framed Campus Photo with Curved Bottom-Left Corner */}
-                    <div className="relative">
-                        <div className="relative overflow-hidden rounded-tl-2xl rounded-tr-2xl rounded-br-2xl rounded-bl-[5.5rem] bg-slate-100 shadow-lg">
-                            {heroArtwork ? (
-                                <img
-                                    src={heroArtwork}
-                                    alt={rawTitle}
-                                    className="aspect-[16/10] w-full object-cover"
-                                />
-                            ) : (
-                                <div
-                                    className="flex aspect-[16/10] w-full flex-col items-center justify-center p-8 text-center text-white"
-                                    style={{
-                                        background: `linear-gradient(135deg, ${palette.secondary}, ${palette.primary})`,
-                                    }}
-                                >
-                                    <GraduationCap className="size-16 text-white/90" />
-                                    <div className="mt-3 text-xl font-extrabold">
-                                        {schoolName}
-                                    </div>
-                                </div>
-                            )}
+                    <div className="relative motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-6 motion-safe:duration-700">
+                        <div className="group relative overflow-hidden rounded-tl-2xl rounded-tr-2xl rounded-br-2xl rounded-bl-[5.5rem] bg-slate-100 shadow-lg">
+                            <img
+                                src={heroArtwork || '/images/central-home/campus-hero.webp'}
+                                alt={rawTitle}
+                                className="aspect-[16/10] w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                            />
 
                             {visibleSlides.length > 1 && (
                                 <div className="absolute right-4 bottom-4 flex items-center gap-2">
@@ -236,7 +221,7 @@ export default function CrestThemeHomeHero({
                                                     visibleSlides.length,
                                             )
                                         }
-                                        className="inline-flex size-9 items-center justify-center rounded-full bg-white/90 text-slate-900 shadow-md transition hover:bg-white"
+                                        className="inline-flex size-9 items-center justify-center rounded-full bg-white/90 text-slate-900 shadow-md transition hover:scale-105 hover:bg-white"
                                         aria-label="Previous"
                                     >
                                         <ArrowLeft className="size-4" />
@@ -249,7 +234,7 @@ export default function CrestThemeHomeHero({
                                                     visibleSlides.length,
                                             )
                                         }
-                                        className="inline-flex size-9 items-center justify-center rounded-full bg-white/90 text-slate-900 shadow-md transition hover:bg-white"
+                                        className="inline-flex size-9 items-center justify-center rounded-full bg-white/90 text-slate-900 shadow-md transition hover:scale-105 hover:bg-white"
                                         aria-label="Next"
                                     >
                                         <ArrowRight className="size-4" />
@@ -262,12 +247,13 @@ export default function CrestThemeHomeHero({
 
                 {/* 4-Card Feature Strip below Hero (Screenshot 1) */}
                 <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                    {featureCards.map((card) => {
+                    {featureCards.map((card, idx) => {
                         const Icon = card.icon;
                         return (
                             <div
                                 key={card.title}
-                                className="rounded-2xl border border-slate-100 bg-white p-6 shadow-[0_12px_36px_-14px_rgba(15,23,42,0.12)] transition hover:-translate-y-0.5"
+                                className="rounded-2xl border border-slate-100 bg-white p-6 shadow-[0_12px_36px_-14px_rgba(15,23,42,0.12)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4"
+                                style={{ animationDelay: `${idx * 80}ms` }}
                             >
                                 <span
                                     className="inline-flex size-10 items-center justify-center rounded-xl"

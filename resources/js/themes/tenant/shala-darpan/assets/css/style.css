@@ -2409,14 +2409,14 @@ html, body {
     color: #fff;
     font-size: 14px;
 }
-footer {
+.shala-darpan-shell footer {
     background: #0d173a;
     color: #fff;
     padding: 10px;
     font-size: 14px;
 }
 
-footer img {
+.shala-darpan-shell footer img {
     max-width: 100px;
 }
 

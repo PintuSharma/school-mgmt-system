@@ -188,7 +188,7 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
             {/* Full-Width Vibrant Orange Footer (Screenshot 2 style) */}
             <footer
                 className="relative text-white"
-                style={{ backgroundColor: palette.primary }}
+                style={{ background: palette.primary, backgroundColor: palette.primary }}
             >
                 <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.25fr_0.75fr_0.85fr_1.15fr]">
                     <div>
