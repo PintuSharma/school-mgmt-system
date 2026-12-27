@@ -1,7 +1,7 @@
 import { Link, useForm } from '@inertiajs/react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ImagePlus, Trash2, Upload, X } from 'lucide-react';
 import type { FormEvent} from 'react';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import RichTextEditor from '@/Components/OfficialLetters/RichTextEditor';
 
 export type BlogOption = {
@@ -23,6 +23,10 @@ export type BlogPostFormData = {
     content_en: string;
     content_hi: string;
     featured_image_path: string;
+    featured_image?: File | null;
+    gallery_images?: string[];
+    existing_images?: string[];
+    images?: File[];
     featured_image_alt_en: string;
     featured_image_alt_hi: string;
     meta_title_en: string;
@@ -71,7 +75,41 @@ export default function BlogPostForm({
     const form = useForm<BlogPostFormData>({
         ...post,
         tag_ids: (post.tag_ids ?? []).map(String),
+        featured_image: null,
+        existing_images: post.gallery_images ?? [],
+        images: [],
     });
+
+    const featuredPreviewUrl = useMemo(() => {
+        if (form.data.featured_image instanceof File) {
+            return URL.createObjectURL(form.data.featured_image);
+        }
+
+        return form.data.featured_image_path?.trim() || null;
+    }, [form.data.featured_image, form.data.featured_image_path]);
+
+    const newImagePreviews = useMemo(
+        () =>
+            (form.data.images ?? []).map((file) => ({
+                file,
+                url: URL.createObjectURL(file),
+            })),
+        [form.data.images],
+    );
+
+    useEffect(() => {
+        return () => {
+            if (form.data.featured_image instanceof File && featuredPreviewUrl) {
+                URL.revokeObjectURL(featuredPreviewUrl);
+            }
+        };
+    }, [featuredPreviewUrl, form.data.featured_image]);
+
+    useEffect(() => {
+        return () => {
+            newImagePreviews.forEach((item) => URL.revokeObjectURL(item.url));
+        };
+    }, [newImagePreviews]);
 
     const errors = form.errors as Record<string, string | undefined>;
 
@@ -79,12 +117,22 @@ export default function BlogPostForm({
         event.preventDefault();
 
         if (method === 'patch') {
-            form.patch(submitUrl, { preserveScroll: true });
+            form.transform((data) => ({
+                ...data,
+                _method: 'patch',
+            }));
+            form.post(submitUrl, {
+                preserveScroll: true,
+                forceFormData: true,
+            });
 
             return;
         }
 
-        form.post(submitUrl, { preserveScroll: true });
+        form.post(submitUrl, {
+            preserveScroll: true,
+            forceFormData: true,
+        });
     };
 
     const toggleTag = (tagValue: string) => {
@@ -378,6 +426,204 @@ export default function BlogPostForm({
                             />
                             Allow reader comments
                         </label>
+                    </div>
+                </div>
+            </div>
+
+            {/* Blog Cover & Multiple Gallery Images */}
+            <div className="border-b border-slate-100 px-6 py-5">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 className="text-xs font-bold tracking-wider text-slate-700 uppercase">
+                            Blog Images &amp; Gallery
+                        </h3>
+                        <p className="mt-0.5 text-xs text-slate-500">
+                            Upload a cover image and one or more gallery images
+                            for this blog post.
+                        </p>
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
+                    {/* Cover Image Upload */}
+                    <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                        <div className="mb-2 text-xs font-semibold text-slate-700">
+                            Cover / Featured Image
+                        </div>
+
+                        {featuredPreviewUrl ? (
+                            <div className="relative mb-3 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                                <img
+                                    src={featuredPreviewUrl}
+                                    alt="Featured preview"
+                                    className="h-36 w-full object-cover"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        form.setData('featured_image', null);
+                                        form.setData('featured_image_path', '');
+                                    }}
+                                    className="absolute top-2 right-2 inline-flex size-7 items-center justify-center !rounded-full bg-black/70 text-white transition hover:bg-black"
+                                    title="Remove cover image"
+                                >
+                                    <X className="size-3.5" />
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="mb-3 flex h-36 flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white text-slate-400">
+                                <ImagePlus className="size-6" />
+                                <span className="mt-1 text-[11px]">
+                                    No cover image selected
+                                </span>
+                            </div>
+                        )}
+
+                        <label className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100">
+                            <Upload className="size-3.5" />
+                            <span>Upload Cover Image</span>
+                            <input
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp,image/jpg"
+                                className="hidden"
+                                onChange={(e) => {
+                                    const file = e.target.files?.[0] ?? null;
+                                    form.setData('featured_image', file);
+                                }}
+                            />
+                        </label>
+                        {errors.featured_image ? (
+                            <p className="mt-1.5 text-xs text-rose-600">
+                                {errors.featured_image}
+                            </p>
+                        ) : null}
+                    </div>
+
+                    {/* Multiple Gallery Images Upload */}
+                    <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <div className="text-xs font-semibold text-slate-700">
+                                    Additional Gallery Images (Multiple)
+                                </div>
+                                <div className="text-[11px] text-slate-500">
+                                    JPG, PNG, or WEBP up to 5 MB each (max 20
+                                    images).
+                                </div>
+                            </div>
+
+                            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700">
+                                <ImagePlus className="size-3.5" />
+                                <span>Add Multiple Images</span>
+                                <input
+                                    type="file"
+                                    multiple
+                                    accept="image/jpeg,image/png,image/webp,image/jpg"
+                                    className="hidden"
+                                    onChange={(e) => {
+                                        const files = Array.from(
+                                            e.target.files ?? [],
+                                        );
+                                        if (files.length === 0) {
+                                            return;
+                                        }
+                                        form.setData('images', [
+                                            ...(form.data.images ?? []),
+                                            ...files,
+                                        ]);
+                                        e.target.value = '';
+                                    }}
+                                />
+                            </label>
+                        </div>
+
+                        {(form.data.existing_images?.length ?? 0) === 0 &&
+                        newImagePreviews.length === 0 ? (
+                            <div className="flex h-36 flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white text-center text-slate-400">
+                                <ImagePlus className="size-6" />
+                                <span className="mt-1 text-xs">
+                                    No gallery images added yet. Click &ldquo;Add
+                                    Multiple Images&rdquo; to upload.
+                                </span>
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+                                {(form.data.existing_images ?? []).map(
+                                    (url, index) => (
+                                        <div
+                                            key={`existing-${url}-${index}`}
+                                            className="group relative overflow-hidden rounded-xl border border-slate-200 bg-white"
+                                        >
+                                            <img
+                                                src={url}
+                                                alt={`Gallery ${index + 1}`}
+                                                className="h-24 w-full object-cover"
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    form.setData(
+                                                        'existing_images',
+                                                        (
+                                                            form.data
+                                                                .existing_images ??
+                                                            []
+                                                        ).filter(
+                                                            (_, idx) =>
+                                                                idx !== index,
+                                                        ),
+                                                    )
+                                                }
+                                                className="absolute top-1.5 right-1.5 inline-flex size-6 items-center justify-center !rounded-full bg-rose-600 text-white shadow-sm transition hover:bg-rose-700"
+                                                title="Remove image"
+                                            >
+                                                <Trash2 className="size-3" />
+                                            </button>
+                                        </div>
+                                    ),
+                                )}
+
+                                {newImagePreviews.map((item, index) => (
+                                    <div
+                                        key={`new-${item.url}-${index}`}
+                                        className="group relative overflow-hidden rounded-xl border border-indigo-200 bg-white"
+                                    >
+                                        <img
+                                            src={item.url}
+                                            alt={`New upload ${index + 1}`}
+                                            className="h-24 w-full object-cover"
+                                        />
+                                        <span className="absolute bottom-1 left-1 rounded bg-indigo-600/85 px-1.5 py-0.5 text-[9px] font-bold text-white uppercase">
+                                            New
+                                        </span>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                form.setData(
+                                                    'images',
+                                                    (
+                                                        form.data.images ?? []
+                                                    ).filter(
+                                                        (_, idx) =>
+                                                            idx !== index,
+                                                    ),
+                                                )
+                                            }
+                                            className="absolute top-1.5 right-1.5 inline-flex size-6 items-center justify-center !rounded-full bg-rose-600 text-white shadow-sm transition hover:bg-rose-700"
+                                            title="Remove upload"
+                                        >
+                                            <Trash2 className="size-3" />
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
+                        {errors.images || errors['images.0'] ? (
+                            <p className="mt-2 text-xs text-rose-600">
+                                {errors.images || errors['images.0']}
+                            </p>
+                        ) : null}
                     </div>
                 </div>
             </div>

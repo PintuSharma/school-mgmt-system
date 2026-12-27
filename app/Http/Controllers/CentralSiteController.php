@@ -160,6 +160,7 @@ class CentralSiteController extends Controller
                         'excerpt' => $post->excerpt_en ?? $post->excerpt ?? Str::limit(strip_tags($post->content_en ?? $post->content), 190),
                         'content' => $post->content_en ?? $post->content,
                         'image' => $post->featured_image_path,
+                        'gallery_images' => array_values(array_filter((array) ($post->gallery_images ?? []))),
                         'image_alt' => $post->featured_image_alt_en ?? $post->featured_image_alt ?? ($post->title_en ?? $post->title),
                         'date' => $post->published_at?->format('d M Y') ?? $post->created_at?->format('d M Y'),
                         'author' => $post->author?->name ?? 'SchoolMS Team',

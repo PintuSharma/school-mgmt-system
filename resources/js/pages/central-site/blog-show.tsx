@@ -27,6 +27,7 @@ type SingleBlogPost = {
     excerpt: string;
     content: string;
     image: string | null;
+    gallery_images?: string[];
     image_alt: string;
     date: string | null;
     author: string;
@@ -180,6 +181,34 @@ export default function CentralBlogShowPage({
                             dangerouslySetInnerHTML={{ __html: post.content }}
                         />
                     </div>
+
+                    {/* Photo Gallery */}
+                    {post.gallery_images && post.gallery_images.length > 0 ? (
+                        <div className="clear-both mt-10 border-t border-[#ece9f4] pt-8">
+                            <div className="ub-kicker">Photo Gallery</div>
+                            <h2 className="ub-section-title mt-2 !text-xl sm:!text-2xl">
+                                More photos from this story
+                            </h2>
+                            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                                {post.gallery_images.map((imgUrl, idx) => (
+                                    <a
+                                        key={`${imgUrl}-${idx}`}
+                                        href={imgUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="ub-media-frame group block aspect-[16/10] overflow-hidden rounded-2xl border border-[#ece9f4] bg-[#faf9fc]"
+                                    >
+                                        <img
+                                            src={imgUrl}
+                                            alt={`${post.title} — photo ${idx + 1}`}
+                                            loading="lazy"
+                                            className="size-full object-cover transition duration-300 group-hover:scale-105"
+                                        />
+                                    </a>
+                                ))}
+                            </div>
+                        </div>
+                    ) : null}
 
                     {/* Tags */}
                     {post.tags.length > 0 ? (

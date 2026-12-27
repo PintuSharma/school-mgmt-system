@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\HandlesStoredImages;
 use App\Http\Controllers\Controller;
 use App\Models\Central\BlogCategory;
 use App\Models\Central\BlogComment;
@@ -10,12 +11,14 @@ use App\Models\Central\BlogTag;
 use App\Support\BlogSupport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Redirect;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class BlogController extends Controller
 {
+    use HandlesStoredImages;
     public function index(): Response
     {
         $posts = BlogPost::query()
@@ -136,6 +139,8 @@ class BlogController extends Controller
             BlogSupport::postRules('blog_posts', 'blog_categories', 'blog_tags')
         );
 
+        $validated = $this->handleBlogImages($request, $validated);
+
         $post = BlogPost::create(BlogSupport::preparePostPayload($validated, (int) $request->user()->id));
         $post->tags()->sync(BlogSupport::normalizeTagIds($validated['tag_ids'] ?? []));
 
@@ -160,6 +165,7 @@ class BlogController extends Controller
                 'content_en' => $blogPost->content_en ?? $blogPost->content,
                 'content_hi' => $blogPost->content_hi ?? '',
                 'featured_image_path' => $blogPost->featured_image_path ?? '',
+                'gallery_images' => array_values(array_filter((array) ($blogPost->gallery_images ?? []))),
                 'featured_image_alt_en' => $blogPost->featured_image_alt_en ?? $blogPost->featured_image_alt ?? '',
                 'featured_image_alt_hi' => $blogPost->featured_image_alt_hi ?? '',
                 'meta_title_en' => $blogPost->meta_title_en ?? $blogPost->meta_title ?? '',
@@ -184,10 +190,50 @@ class BlogController extends Controller
             BlogSupport::postRules('blog_posts', 'blog_categories', 'blog_tags', $blogPost->id)
         );
 
+        $validated = $this->handleBlogImages($request, $validated, $blogPost);
+
         $blogPost->update(BlogSupport::preparePostPayload($validated, (int) ($blogPost->author_id ?: $request->user()->id)));
         $blogPost->tags()->sync(BlogSupport::normalizeTagIds($validated['tag_ids'] ?? []));
 
         return Redirect::route('admin.blogs.index')->with('success', 'Blog post updated.');
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    protected function handleBlogImages(Request $request, array $validated, ?BlogPost $existingPost = null): array
+    {
+        $featuredFile = $request->file('featured_image');
+        if ($featuredFile instanceof UploadedFile) {
+            $validated['featured_image_path'] = $this->replaceStoredImage(
+                $featuredFile,
+                $existingPost?->featured_image_path,
+                'blogs/featured'
+            );
+        }
+
+        $keptImages = collect($request->input('existing_images', $existingPost?->gallery_images ?? []))
+            ->filter(fn (mixed $path) => is_string($path) && trim($path) !== '')
+            ->map(fn (string $path) => trim($path))
+            ->values();
+
+        if ($existingPost) {
+            foreach ((array) ($existingPost->gallery_images ?? []) as $previousImage) {
+                if (is_string($previousImage) && ! $keptImages->contains($previousImage)) {
+                    $this->deleteStoredImage($previousImage);
+                }
+            }
+        }
+
+        $uploadedGallery = collect($request->file('images', []))
+            ->filter(fn (mixed $file) => $file instanceof UploadedFile)
+            ->map(fn (UploadedFile $file) => '/storage/'.$this->storeUploadedImage($file, 'blogs/gallery'))
+            ->values();
+
+        $validated['gallery_images'] = $keptImages->merge($uploadedGallery)->unique()->values()->all();
+
+        return $validated;
     }
 
     public function destroy(BlogPost $blogPost): RedirectResponse
@@ -320,6 +366,7 @@ class BlogController extends Controller
             'content_en' => '',
             'content_hi' => '',
             'featured_image_path' => '',
+            'gallery_images' => [],
             'featured_image_alt_en' => '',
             'featured_image_alt_hi' => '',
             'meta_title_en' => '',

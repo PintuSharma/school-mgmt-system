@@ -32,6 +32,7 @@ class BlogPost extends Model
         'content_en',
         'content_hi',
         'featured_image_path',
+        'gallery_images',
         'featured_image_alt',
         'featured_image_alt_en',
         'featured_image_alt_hi',
@@ -52,6 +53,7 @@ class BlogPost extends Model
     ];
 
     protected $casts = [
+        'gallery_images' => 'array',
         'is_featured' => 'boolean',
         'allow_comments' => 'boolean',
         'published_at' => 'datetime',
