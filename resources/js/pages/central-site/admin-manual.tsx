@@ -388,7 +388,7 @@ export default function AdminManualPage(props: SharedCentralPageProps) {
                     {/* Search & Print Bar */}
                     <div className="mb-8 flex flex-col gap-3 border-b border-[#ece9f4] pb-6 sm:flex-row sm:items-center sm:justify-between print:hidden">
                         <div className="relative w-full max-w-md">
-                            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#6d677e]" />
+                            <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[#6d677e]" />
                             <input
                                 type="search"
                                 value={query}
@@ -396,16 +396,16 @@ export default function AdminManualPage(props: SharedCentralPageProps) {
                                     setQuery(event.target.value)
                                 }
                                 placeholder="Search chapters, modules, or paths (e.g. ID cards, fees, timetable)..."
-                                className="w-full rounded-full border border-[#e2dced] bg-[#faf9fc] py-2.5 pr-4 pl-10 text-xs font-medium text-[#12101a] outline-none transition placeholder:text-[#7a748c] focus:border-[#6e00b3] focus:bg-white focus:ring-2 focus:ring-[#6e00b3]/15"
+                                className="w-full rounded-full border border-[#e2dced] bg-[#faf9fc] py-3 pr-4 pl-11 text-sm font-medium text-[#12101a] outline-none transition placeholder:text-[#7a748c] focus:border-[#6e00b3] focus:bg-white focus:ring-2 focus:ring-[#6e00b3]/15"
                             />
                         </div>
 
                         <button
                             type="button"
                             onClick={() => window.print()}
-                            className="ub-btn ub-btn-white ub-btn-pill border border-[#e2dced] !px-4 !py-2.5 !text-xs !font-semibold !text-[#12101a]"
+                            className="ub-btn ub-btn-white ub-btn-pill border border-[#e2dced] !px-5 !py-2.5 !text-sm !font-semibold !text-[#12101a]"
                         >
-                            <Printer className="size-3.5" />
+                            <Printer className="size-4" />
                             <span>Print / Save PDF</span>
                         </button>
                     </div>
@@ -413,19 +413,19 @@ export default function AdminManualPage(props: SharedCentralPageProps) {
                     <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
                         {/* Left Sticky Index */}
                         <aside className="lg:sticky lg:top-24 lg:col-span-4 print:hidden">
-                            <div className="rounded-[24px] border border-[#e6e2ee] bg-[#faf9fc] p-5">
-                                <div className="flex items-center justify-between border-b border-[#e6e2ee] pb-3">
-                                    <span className="ub-card-title !text-sm !tracking-normal">
+                            <div className="rounded-[24px] border border-[#e6e2ee] bg-[#faf9fc] p-5 sm:p-6">
+                                <div className="flex items-center justify-between border-b border-[#e6e2ee] pb-3.5">
+                                    <span className="ub-card-title !text-base !tracking-normal">
                                         Study Guide Index
                                     </span>
-                                    <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#6e00b3] border border-[#e3dcf2]">
+                                    <span className="rounded-full border border-[#e3dcf2] bg-white px-3 py-0.5 text-xs font-semibold text-[#6e00b3]">
                                         {filteredChapters.length} topics
                                     </span>
                                 </div>
 
                                 <nav
                                     aria-label="Admin manual index"
-                                    className="mt-3 flex flex-col gap-1"
+                                    className="mt-3.5 flex flex-col gap-1.5"
                                 >
                                     {filteredChapters.map((chapter) => {
                                         const isActive = activeId === chapter.id;
@@ -435,17 +435,17 @@ export default function AdminManualPage(props: SharedCentralPageProps) {
                                                 key={chapter.id}
                                                 href={`#${chapter.id}`}
                                                 onClick={() => setActiveId(chapter.id)}
-                                                className={`flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium !no-underline transition ${
+                                                className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium !no-underline transition ${
                                                     isActive
-                                                        ? 'bg-white font-semibold !text-[#6e00b3] shadow-sm border border-[#e3dcf2]'
+                                                        ? 'border border-[#e3dcf2] bg-white font-semibold !text-[#6e00b3] shadow-sm'
                                                         : '!text-[#4b455b] hover:bg-white/70 hover:!text-[#12101a]'
                                                 }`}
                                             >
                                                 <span
-                                                    className={`flex size-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold ${
+                                                    className={`flex size-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
                                                         isActive
                                                             ? 'bg-[#6e00b3] text-white'
-                                                            : 'bg-white text-[#6d677e] border border-[#e6e2ee]'
+                                                            : 'border border-[#e6e2ee] bg-white text-[#6d677e]'
                                                     }`}
                                                 >
                                                     {chapter.number}
@@ -458,7 +458,7 @@ export default function AdminManualPage(props: SharedCentralPageProps) {
                                     })}
                                 </nav>
 
-                                <div className="mt-4 border-t border-[#e6e2ee] pt-3.5 text-xs text-[#6d677e]">
+                                <div className="mt-4 border-t border-[#e6e2ee] pt-4 text-sm text-[#6d677e]">
                                     Need help from our team?{' '}
                                     <Link
                                         href="/contact"
@@ -474,17 +474,17 @@ export default function AdminManualPage(props: SharedCentralPageProps) {
                         <div className="space-y-6 lg:col-span-8">
                             {filteredChapters.length === 0 ? (
                                 <div className="rounded-[24px] border border-[#e6e2ee] bg-[#faf9fc] p-10 text-center">
-                                    <p className="ub-card-title !text-base">
+                                    <p className="ub-card-title !text-lg">
                                         No matching chapters found
                                     </p>
-                                    <p className="mt-1 text-xs text-[#6d677e]">
+                                    <p className="mt-1.5 text-sm text-[#6d677e]">
                                         Try clearing your search filter to view
                                         all 10 study guide chapters.
                                     </p>
                                     <button
                                         type="button"
                                         onClick={() => setQuery('')}
-                                        className="ub-btn ub-btn-black ub-btn-pill mt-4 !px-5 !py-2 !text-xs !font-semibold !text-white"
+                                        className="ub-btn ub-btn-black ub-btn-pill mt-4 !px-5 !py-2.5 !text-sm !font-semibold !text-white"
                                     >
                                         Show All Chapters
                                     </button>
@@ -502,7 +502,7 @@ export default function AdminManualPage(props: SharedCentralPageProps) {
                                                 {/* Chapter Header */}
                                                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#ece9f4] pb-5">
                                                     <div className="flex items-start gap-3.5">
-                                                        <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-[#e3dcf2] bg-[#f6f1fc] text-[#6e00b3]">
+                                                        <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-[#e3dcf2] bg-[#f6f1fc] text-[#6e00b3]">
                                                             <Icon className="size-5" />
                                                         </div>
                                                         <div>
@@ -513,14 +513,14 @@ export default function AdminManualPage(props: SharedCentralPageProps) {
                                                                         chapter.number
                                                                     }
                                                                 </span>
-                                                                <span className="text-[11px] font-medium text-[#6d677e]">
+                                                                <span className="text-xs font-medium text-[#6d677e]">
                                                                     ·{' '}
                                                                     {
                                                                         chapter.readTime
                                                                     }
                                                                 </span>
                                                             </div>
-                                                            <h2 className="ub-card-title mt-1 !text-xl sm:!text-[1.35rem]">
+                                                            <h2 className="ub-card-title mt-1.5 !text-2xl sm:!text-[1.6rem]">
                                                                 {chapter.title}
                                                             </h2>
                                                         </div>
@@ -531,7 +531,7 @@ export default function AdminManualPage(props: SharedCentralPageProps) {
                                                             (path) => (
                                                                 <code
                                                                     key={path}
-                                                                    className="rounded-full border border-[#ece9f4] bg-[#faf9fc] px-2.5 py-1 text-[11px] font-semibold text-[#4b455b]"
+                                                                    className="rounded-full border border-[#ece9f4] bg-[#faf9fc] px-3 py-1 text-xs font-semibold text-[#4b455b]"
                                                                 >
                                                                     {path}
                                                                 </code>
@@ -540,28 +540,28 @@ export default function AdminManualPage(props: SharedCentralPageProps) {
                                                     </div>
                                                 </div>
 
-                                                <p className="mt-4 text-[14.5px] leading-relaxed text-[#4b455b]">
+                                                <p className="mt-5 text-base leading-relaxed text-[#4b455b]">
                                                     {chapter.summary}
                                                 </p>
 
                                                 {/* Step-by-Step Instructions */}
-                                                <div className="mt-5 space-y-3.5">
+                                                <div className="mt-5 space-y-4">
                                                     {chapter.steps.map(
                                                         (step, idx) => (
                                                             <div
                                                                 key={step.heading}
-                                                                className="flex items-start gap-3 rounded-2xl border border-[#ece9f4] bg-[#faf9fc] p-4"
+                                                                className="flex items-start gap-3.5 rounded-2xl border border-[#ece9f4] bg-[#faf9fc] p-4 sm:p-5"
                                                             >
-                                                                <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-[#12101a] text-[11px] font-bold text-white">
+                                                                <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-[#12101a] text-xs font-bold text-white">
                                                                     {idx + 1}
                                                                 </span>
                                                                 <div>
-                                                                    <div className="text-[13.5px] font-bold text-[#12101a]">
+                                                                    <div className="text-base font-bold text-[#12101a]">
                                                                         {
                                                                             step.heading
                                                                         }
                                                                     </div>
-                                                                    <p className="mt-1 text-[13px] leading-relaxed text-[#52525b]">
+                                                                    <p className="mt-1.5 text-[15px] leading-relaxed text-[#52525b]">
                                                                         {
                                                                             step.detail
                                                                         }
@@ -573,9 +573,9 @@ export default function AdminManualPage(props: SharedCentralPageProps) {
                                                 </div>
 
                                                 {/* Pro Tip Callout */}
-                                                <div className="mt-5 flex items-start gap-3 rounded-2xl border border-emerald-200/80 bg-emerald-50/60 p-4">
-                                                    <Lightbulb className="mt-0.5 size-4 shrink-0 text-emerald-700" />
-                                                    <div className="text-[13px] leading-relaxed text-emerald-950">
+                                                <div className="mt-5 flex items-start gap-3 rounded-2xl border border-emerald-200/80 bg-emerald-50/60 p-4 sm:p-5">
+                                                    <Lightbulb className="mt-0.5 size-5 shrink-0 text-emerald-700" />
+                                                    <div className="text-[15px] leading-relaxed text-emerald-950">
                                                         <strong className="font-semibold">
                                                             Study Tip:{' '}
                                                         </strong>
@@ -583,9 +583,9 @@ export default function AdminManualPage(props: SharedCentralPageProps) {
                                                     </div>
                                                 </div>
 
-                                                <div className="mt-5 flex items-center justify-between border-t border-[#f0edf7] pt-3.5 text-xs print:hidden">
+                                                <div className="mt-5 flex items-center justify-between border-t border-[#f0edf7] pt-4 text-sm print:hidden">
                                                     <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700">
-                                                        <CheckCircle2 className="size-3.5" />
+                                                        <CheckCircle2 className="size-4" />
                                                         Included in your School
                                                         Admin Portal
                                                     </span>
@@ -601,7 +601,7 @@ export default function AdminManualPage(props: SharedCentralPageProps) {
                                                         }}
                                                         className="inline-flex items-center gap-1 font-semibold !text-[#6e00b3] !no-underline hover:!underline"
                                                     >
-                                                        <ArrowUp className="size-3" />
+                                                        <ArrowUp className="size-3.5" />
                                                         <span>Back to top</span>
                                                     </a>
                                                 </div>
