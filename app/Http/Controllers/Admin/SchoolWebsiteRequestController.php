@@ -12,8 +12,10 @@ use App\Models\Central\SchoolWebsiteRequest;
 use App\Models\Central\Tenant;
 use App\Services\Domains\GoDaddyDomainService;
 use App\Services\TenantProvisioner;
+use App\Services\TenantVirtualHostManager;
 use App\Support\DomainRequestType;
 use App\Support\SchoolThemeCatalog;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -30,6 +32,7 @@ class SchoolWebsiteRequestController extends Controller
     public function __construct(
         protected TenantProvisioner $tenantProvisioner,
         protected GoDaddyDomainService $goDaddyDomainService,
+        protected TenantVirtualHostManager $tenantVirtualHostManager,
     ) {}
 
     public function index(): Response
@@ -194,7 +197,7 @@ class SchoolWebsiteRequestController extends Controller
             $data,
             $schoolWebsiteRequest,
             $request->user()?->id,
-            createVirtualHost: ! $isCentralSubdomain,
+            createVirtualHost: false,
         );
 
         $schoolWebsiteRequest->paymentTransactions()
@@ -245,19 +248,71 @@ class SchoolWebsiteRequestController extends Controller
             ]);
         }
 
-        $redirect = Redirect::route('admin.school-website-requests.index')
+        return Redirect::route('admin.school-website-requests.index')
             ->with(
                 'success',
                 $isCentralSubdomain
                     ? 'School request approved and subdomain portal provisioned.'
-                    : 'School request approved, virtual host created, and tenant provisioned.'
+                    : 'School request approved and tenant provisioned.'
             );
+    }
 
-        if ($hostsWarning = $this->tenantProvisioner->consumeLastHostsSyncError()) {
-            $redirect->with('warning', $hostsWarning);
+    public function createVirtualHost(SchoolWebsiteRequest $schoolWebsiteRequest): RedirectResponse
+    {
+        if ($schoolWebsiteRequest->domain_request_type !== DomainRequestType::OWNED_DOMAIN) {
+            return Redirect::route('admin.school-website-requests.index')
+                ->with('error', 'Virtual host creation from this action is only for already purchased domains.');
         }
 
-        return $redirect;
+        $domain = strtolower(trim((string) (
+            $schoolWebsiteRequest->tenant?->domains()->first()?->domain
+            ?? $schoolWebsiteRequest->desired_domain
+            ?? ''
+        )));
+
+        if ($domain === '') {
+            return Redirect::route('admin.school-website-requests.index')
+                ->with('error', 'No domain is set on this school website request.');
+        }
+
+        try {
+            $this->tenantVirtualHostManager->syncForDomainOrFail($domain);
+
+            return Redirect::route('admin.school-website-requests.index')
+                ->with('success', "Virtual host created successfully for {$domain}.");
+        } catch (Throwable $exception) {
+            return Redirect::route('admin.school-website-requests.index')
+                ->with('error', $exception->getMessage());
+        }
+    }
+
+    public function addHostsEntry(SchoolWebsiteRequest $schoolWebsiteRequest): RedirectResponse
+    {
+        $domain = strtolower(trim((string) (
+            $schoolWebsiteRequest->tenant?->domains()->first()?->domain
+            ?? $schoolWebsiteRequest->desired_domain
+            ?? ''
+        )));
+
+        if ($domain === '') {
+            return Redirect::route('admin.school-website-requests.index')
+                ->with('error', 'No domain is set on this school website request.');
+        }
+
+        try {
+            $result = $this->tenantProvisioner->addLocalHostsEntry($domain);
+
+            return Redirect::route('admin.school-website-requests.index')
+                ->with(
+                    'success',
+                    $result['already_exists']
+                        ? "{$result['domain']} is already present in /etc/hosts."
+                        : "Added {$result['ip']} {$result['domain']} to /etc/hosts."
+                );
+        } catch (Throwable $exception) {
+            return Redirect::route('admin.school-website-requests.index')
+                ->with('error', $exception->getMessage());
+        }
     }
 
     public function decline(SchoolWebsiteRequest $schoolWebsiteRequest)

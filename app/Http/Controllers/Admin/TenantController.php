@@ -190,7 +190,7 @@ class TenantController extends Controller
             'tenant-assets/'.trim((string) $data['slug'], '/').'/logos'
         );
 
-        $this->tenantProvisioner->provision($data, createVirtualHost: $shouldCreateVirtualHost);
+        $this->tenantProvisioner->provision($data, createVirtualHost: false);
 
         return Redirect::route('admin.tenants.index')
             ->with('success', 'Tenant created and tenant database bootstrapped.');

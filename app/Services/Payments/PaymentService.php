@@ -341,7 +341,7 @@ class PaymentService
             'tenant_admin_password' => Str::password(12),
             'hero_title' => $request->school_name,
             'hero_description' => 'Official school website, admissions, academics, notices, and portal access.',
-        ], $request, createVirtualHost: ! $this->isCentralSubdomain($domain));
+        ], $request, createVirtualHost: false);
 
         $transaction->update([
             'tenant_id' => $tenant->id,

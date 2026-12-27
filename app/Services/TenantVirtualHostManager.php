@@ -69,6 +69,24 @@ class TenantVirtualHostManager
         return $this->writeConfig($resolvedDomain);
     }
 
+    public function syncForDomainOrFail(string $domain): string
+    {
+        if (! $this->isEnabled()) {
+            throw new RuntimeException('Tenant virtual host provisioning is disabled.');
+        }
+
+        $resolvedDomain = strtolower(trim($domain));
+        if ($resolvedDomain === '' || ! preg_match('/^[a-z0-9.-]+$/i', $resolvedDomain)) {
+            throw new RuntimeException('A valid domain is required to create a virtual host.');
+        }
+
+        if ($this->isCentralSubdomain($resolvedDomain)) {
+            throw new RuntimeException("Nginx virtual host is only created for custom domains. Subdomain [{$resolvedDomain}] is served by the central wildcard virtual host.");
+        }
+
+        return $this->writeConfig($resolvedDomain);
+    }
+
     protected function isCentralSubdomain(string $domain): bool
     {
         $normalized = strtolower(trim($domain));

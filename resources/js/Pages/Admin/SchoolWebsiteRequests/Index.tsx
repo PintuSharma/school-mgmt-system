@@ -1,5 +1,5 @@
 import { Link, router } from '@inertiajs/react';
-import { Eye, Trash2 } from 'lucide-react';
+import { Eye, Network, Server, Trash2 } from 'lucide-react';
 import React from 'react';
 import DataTable from '@/Components/DataTable';
 import AdminLayout from '@/Layouts/AdminLayout';
@@ -142,37 +142,87 @@ export default function SchoolWebsiteRequestIndex({ requests }: Props) {
                                 {
                                     label: 'Actions',
                                     key: 'actions',
-                                    render: (request: WebsiteRequest) => (
-                                        <div className="flex flex-nowrap items-center gap-2">
-                                            <Link
-                                                href={`/admin/school-website-requests/${request.id}/edit`}
-                                                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-1.5 text-xs font-semibold text-[var(--dashboard-heading)] no-underline transition hover:opacity-85"
-                                            >
-                                                <Eye className="size-3.5" />
-                                                <span>View</span>
-                                            </Link>
-                                            {!request.tenant_id ? (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                        if (
-                                                            window.confirm(
-                                                                `Delete request for "${request.school_name}"?`,
-                                                            )
-                                                        ) {
-                                                            router.delete(
-                                                                `/admin/school-website-requests/${request.id}`,
-                                                            );
-                                                        }
-                                                    }}
-                                                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-300/70 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200"
+                                    render: (request: WebsiteRequest) => {
+                                        const resolvedDomain =
+                                            request.tenant_domain ??
+                                            request.desired_domain;
+                                        const isOwnedDomain =
+                                            request.domain_request_type ===
+                                            'owned_domain';
+
+                                        return (
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <Link
+                                                    href={`/admin/school-website-requests/${request.id}/edit`}
+                                                    className="inline-flex items-center gap-1.5 !rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] !px-3 !py-1.5 !text-xs !font-semibold whitespace-nowrap !text-[var(--dashboard-heading)] !no-underline transition hover:opacity-85"
                                                 >
-                                                    <Trash2 className="size-3.5" />
-                                                    <span>Delete</span>
-                                                </button>
-                                            ) : null}
-                                        </div>
-                                    ),
+                                                    <Eye className="size-3.5" />
+                                                    <span>View</span>
+                                                </Link>
+                                                {isOwnedDomain &&
+                                                resolvedDomain ? (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            router.post(
+                                                                `/admin/school-website-requests/${request.id}/create-virtual-host`,
+                                                                {},
+                                                                {
+                                                                    preserveScroll: true,
+                                                                },
+                                                            )
+                                                        }
+                                                        className="inline-flex items-center gap-1.5 !rounded-xl border border-violet-300 bg-violet-50 !px-3 !py-1.5 !text-xs !font-semibold whitespace-nowrap !text-violet-700 transition hover:bg-violet-100 dark:border-violet-500/30 dark:bg-violet-500/10 dark:!text-violet-200"
+                                                    >
+                                                        <Server className="size-3.5" />
+                                                        <span>
+                                                            Create Virtual Host
+                                                        </span>
+                                                    </button>
+                                                ) : null}
+                                                {resolvedDomain ? (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            router.post(
+                                                                `/admin/school-website-requests/${request.id}/add-hosts-entry`,
+                                                                {},
+                                                                {
+                                                                    preserveScroll: true,
+                                                                },
+                                                            )
+                                                        }
+                                                        className="inline-flex items-center gap-1.5 !rounded-xl border border-sky-300 bg-sky-50 !px-3 !py-1.5 !text-xs !font-semibold whitespace-nowrap !text-sky-700 transition hover:bg-sky-100 dark:border-sky-500/30 dark:bg-sky-500/10 dark:!text-sky-200"
+                                                    >
+                                                        <Network className="size-3.5" />
+                                                        <span>
+                                                            Add to /etc/hosts
+                                                        </span>
+                                                    </button>
+                                                ) : null}
+                                                {!request.tenant_id ? (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            if (
+                                                                window.confirm(
+                                                                    `Delete request for "${request.school_name}"?`,
+                                                                )
+                                                            ) {
+                                                                router.delete(
+                                                                    `/admin/school-website-requests/${request.id}`,
+                                                                );
+                                                            }
+                                                        }}
+                                                        className="inline-flex items-center gap-1.5 !rounded-xl border border-rose-300/70 bg-rose-50 !px-3 !py-1.5 !text-xs !font-semibold whitespace-nowrap !text-rose-700 transition hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:!text-rose-200"
+                                                    >
+                                                        <Trash2 className="size-3.5" />
+                                                        <span>Delete</span>
+                                                    </button>
+                                                ) : null}
+                                            </div>
+                                        );
+                                    },
                                 },
                             ]}
                             rows={requests}

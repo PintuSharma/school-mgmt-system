@@ -485,3 +485,65 @@ test('central admin user manual page renders', function () {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('central-site/admin-manual'));
 });
+
+test('an admin can trigger virtual host creation for an owned domain website request', function () {
+    $this->withoutMiddleware(PermissionMiddleware::class);
+
+    $user = User::factory()->create([
+        'email_verified_at' => now(),
+    ]);
+
+    $websiteRequest = SchoolWebsiteRequest::create([
+        'requester_name' => 'Anita',
+        'requester_email' => 'anita@example.com',
+        'school_name' => 'Green Valley School',
+        'desired_domain' => 'greenvalley.edu',
+        'domain_request_type' => DomainRequestType::OWNED_DOMAIN,
+        'status' => 'approved',
+    ]);
+
+    $vhostManager = Mockery::mock(\App\Services\TenantVirtualHostManager::class);
+    $vhostManager->shouldReceive('syncForDomainOrFail')
+        ->once()
+        ->with('greenvalley.edu')
+        ->andReturn('/etc/nginx/sites-available/greenvalley.edu.conf');
+    $this->instance(\App\Services\TenantVirtualHostManager::class, $vhostManager);
+
+    $this->actingAs($user)
+        ->post(route('admin.school-website-requests.create-virtual-host', $websiteRequest))
+        ->assertRedirect(route('admin.school-website-requests.index'))
+        ->assertSessionHas('success', 'Virtual host created successfully for greenvalley.edu.');
+});
+
+test('an admin can add a school website request domain to etc hosts', function () {
+    $this->withoutMiddleware(PermissionMiddleware::class);
+
+    $user = User::factory()->create([
+        'email_verified_at' => now(),
+    ]);
+
+    $websiteRequest = SchoolWebsiteRequest::create([
+        'requester_name' => 'Anita',
+        'requester_email' => 'anita@example.com',
+        'school_name' => 'GGSS Mount',
+        'desired_domain' => 'ggssmount.schoolms.test',
+        'domain_request_type' => DomainRequestType::SUBDOMAIN,
+        'status' => 'approved',
+    ]);
+
+    $provisioner = Mockery::mock(TenantProvisioner::class);
+    $provisioner->shouldReceive('addLocalHostsEntry')
+        ->once()
+        ->with('ggssmount.schoolms.test')
+        ->andReturn([
+            'ip' => '127.0.0.16',
+            'domain' => 'ggssmount.schoolms.test',
+            'already_exists' => false,
+        ]);
+    $this->instance(TenantProvisioner::class, $provisioner);
+
+    $this->actingAs($user)
+        ->post(route('admin.school-website-requests.add-hosts-entry', $websiteRequest))
+        ->assertRedirect(route('admin.school-website-requests.index'))
+        ->assertSessionHas('success', 'Added 127.0.0.16 ggssmount.schoolms.test to /etc/hosts.');
+});

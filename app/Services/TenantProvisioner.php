@@ -79,12 +79,6 @@ class TenantProvisioner
                 'is_primary' => true,
             ]);
 
-            $this->ensureLocalHostsEntry($domain);
-
-            if ($createVirtualHost) {
-                $this->tenantWebsiteSetupManager->createVirtualHostOrFail($tenant);
-            }
-
             $this->ensureTenantDatabaseIsReady($tenant);
 
             $adminEmail = filled($data['tenant_admin_email'] ?? null)
@@ -214,72 +208,66 @@ class TenantProvisioner
         }
     }
 
-    protected ?string $lastHostsSyncError = null;
-
-    public function consumeLastHostsSyncError(): ?string
+    /**
+     * @return array{ip: string, domain: string, already_exists: bool}
+     */
+    public function addLocalHostsEntry(string $domain): array
     {
-        $error = $this->lastHostsSyncError;
-        $this->lastHostsSyncError = null;
-
-        return $error;
-    }
-
-    protected function ensureLocalHostsEntry(string $domain): void
-    {
-        $this->lastHostsSyncError = null;
-
-        if (! app()->environment(['local', 'testing']) && ! (bool) config('tenant_vhost.sync_hosts', false)) {
-            return;
-        }
-
         $cleanDomain = strtolower(trim($domain));
         if ($cleanDomain === '' || ! preg_match('/^[a-z0-9.-]+$/i', $cleanDomain)) {
-            return;
+            throw new RuntimeException('A valid domain name is required to update /etc/hosts.');
         }
 
         $hostsPath = '/etc/hosts';
+        $content = is_readable($hostsPath) ? (string) @file_get_contents($hostsPath) : '';
+        $ip = $this->resolveLocalHostsIp($content);
 
-        try {
-            $content = is_readable($hostsPath) ? (string) @file_get_contents($hostsPath) : '';
-            if ($content !== '' && preg_match('/(?:^|\s)'.preg_quote($cleanDomain, '/').'(?:\s|$)/m', $content)) {
-                return;
+        if ($content !== '' && preg_match('/(?:^|\s)'.preg_quote($cleanDomain, '/').'(?:\s|$)/m', $content)) {
+            return [
+                'ip' => $ip,
+                'domain' => $cleanDomain,
+                'already_exists' => true,
+            ];
+        }
+
+        $leadingNewline = ($content !== '' && ! str_ends_with($content, "\n")) ? "\n" : '';
+        $entry = "{$leadingNewline}{$ip} {$cleanDomain}\n";
+
+        if (is_writable($hostsPath)) {
+            if (@file_put_contents($hostsPath, $entry, FILE_APPEND | LOCK_EX) === false) {
+                throw new RuntimeException("Unable to write {$ip} {$cleanDomain} to /etc/hosts.");
             }
 
-            $ip = $this->resolveLocalHostsIp($content);
-            $leadingNewline = ($content !== '' && ! str_ends_with($content, "\n")) ? "\n" : '';
-            $entry = "{$leadingNewline}{$ip} {$cleanDomain}\n";
+            return [
+                'ip' => $ip,
+                'domain' => $cleanDomain,
+                'already_exists' => false,
+            ];
+        }
 
-            if (is_writable($hostsPath)) {
-                @file_put_contents($hostsPath, $entry, FILE_APPEND | LOCK_EX);
+        $prefix = trim((string) config('tenant_vhost.privileged_command_prefix', 'sudo -n'));
+        $command = ($prefix !== '' ? "{$prefix} " : '').'tee -a /etc/hosts >/dev/null';
+        $process = Process::fromShellCommandline($command);
+        $process->setInput($entry);
+        $process->setTimeout(10);
+        $process->run();
 
-                return;
-            }
-
-            $prefix = trim((string) config('tenant_vhost.privileged_command_prefix', 'sudo -n'));
-            $command = ($prefix !== '' ? "{$prefix} " : '').'tee -a /etc/hosts >/dev/null';
-            $process = Process::fromShellCommandline($command);
-            $process->setInput($entry);
-            $process->setTimeout(10);
-            $process->run();
-
-            if (! $process->isSuccessful()) {
-                $error = trim($process->getErrorOutput()) ?: 'Permission denied running tee -a /etc/hosts.';
-                $this->lastHostsSyncError = "Could not add {$ip} {$cleanDomain} to /etc/hosts automatically: {$error}";
-
-                Log::warning('Unable to append domain to /etc/hosts.', [
-                    'domain' => $cleanDomain,
-                    'ip' => $ip,
-                    'error' => $error,
-                ]);
-            }
-        } catch (Throwable $exception) {
-            $this->lastHostsSyncError = "Could not add {$cleanDomain} to /etc/hosts automatically: {$exception->getMessage()}";
-
+        if (! $process->isSuccessful()) {
+            $error = trim($process->getErrorOutput()) ?: 'Permission denied running tee -a /etc/hosts.';
             Log::warning('Unable to append domain to /etc/hosts.', [
                 'domain' => $cleanDomain,
-                'error' => $exception->getMessage(),
+                'ip' => $ip,
+                'error' => $error,
             ]);
+
+            throw new RuntimeException("Could not add {$ip} {$cleanDomain} to /etc/hosts: {$error}");
         }
+
+        return [
+            'ip' => $ip,
+            'domain' => $cleanDomain,
+            'already_exists' => false,
+        ];
     }
 
     protected function resolveLocalHostsIp(string $hostsContent): string
