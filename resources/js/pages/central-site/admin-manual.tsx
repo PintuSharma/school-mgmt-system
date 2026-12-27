@@ -1,9 +1,7 @@
 import { Link } from '@inertiajs/react';
 import {
-    ArrowRight,
     ArrowUp,
     BookOpen,
-    Building2,
     CalendarClock,
     CheckCircle2,
     ClipboardCheck,
@@ -13,7 +11,6 @@ import {
     GraduationCap,
     LayoutDashboard,
     Lightbulb,
-    Lock,
     Palette,
     Printer,
     Search,
@@ -22,6 +19,7 @@ import {
 } from 'lucide-react';
 import React from 'react';
 import { Reveal } from '@/components/central-site/motion-primitives';
+import PageHeroBanner from '@/components/central-site/page-hero-banner';
 import PremiumShell from '@/components/central-site/premium-shell';
 import type { SharedCentralPageProps } from '@/components/central-site/site-types';
 
@@ -354,79 +352,64 @@ export default function AdminManualPage(props: SharedCentralPageProps) {
             title="Admin User Manual & Study Guide — SchoolMS Platform"
             description="Complete step-by-step study guide and indexed manual for school administrators using the SchoolMS website and campus portal."
         >
-            {/* Header / Study Guide Hero */}
-            <section className="border-b border-[#ece9f4] bg-white pt-10 pb-10 sm:pt-14 sm:pb-12">
+            <PageHeroBanner
+                kicker="School Admin Study Guide"
+                titleLine1="Complete Admin"
+                titleAccent="User Manual."
+                description="A structured, chapter-by-chapter study guide for principals, school admins, and office staff—covering everything from first-time sign-in to ID cards, timetables, and exam results."
+                primaryCta={{
+                    label: 'Request School Website',
+                    href: '/school-website-request',
+                }}
+                secondaryCta={{
+                    label: 'Contact Onboarding Desk',
+                    href: '/contact',
+                }}
+                trustChips={[
+                    '10 structured chapters',
+                    'Print & PDF friendly',
+                    'For all school admins',
+                ]}
+                imageBase="campus-library"
+                imageAlt="School administrators and teachers studying in a modern campus library"
+                badgeLabel="10-Chapter Study Guide"
+                badgeIcon={BookOpen}
+                telemetryLabel="Admin Onboarding"
+                telemetryMeta="Step-by-Step"
+                telemetrySteps={['Sign In', 'Configure', 'Manage']}
+            />
+
+            {/* Study Guide Body: Search Toolbar + Sticky Index + Chapters */}
+            <section
+                id="study-guide-index"
+                className="border-t border-[#ece9f4] bg-white py-10 sm:py-14"
+            >
                 <div className="ub-container">
-                    <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-                        <div className="max-w-3xl">
-                            <div className="ub-kicker">
-                                <BookOpen className="mr-1.5 inline-block size-3.5" />
-                                School Admin Study Guide
-                            </div>
-                            <h1 className="ub-display mt-3 !text-[2rem] !leading-[1.08] sm:!text-[2.85rem]">
-                                Complete Admin{' '}
-                                <span className="bg-gradient-to-r from-[#6e00b3] to-[#ff4d00] bg-clip-text text-transparent">
-                                    User Manual
-                                </span>
-                            </h1>
-                            <p className="mt-3.5 max-w-2xl text-[15px] leading-relaxed text-[#52525b]">
-                                A structured, chapter-by-chapter study guide for
-                                principals, school admins, and office staff. Use
-                                the index to jump to any module—from first-time
-                                sign-in to student ID cards, timetables, and
-                                exam results.
-                            </p>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-3 print:hidden">
-                            <button
-                                type="button"
-                                onClick={() => window.print()}
-                                className="ub-btn ub-btn-white ub-btn-pill border border-[#e2dced] !px-4 !py-2.5 !text-xs !font-semibold !text-[#12101a]"
-                            >
-                                <Printer className="size-3.5" />
-                                <span>Print / Save PDF</span>
-                            </button>
-                            <Link
-                                href="/school-website-request"
-                                className="ub-btn ub-btn-black ub-btn-pill !px-5 !py-2.5 !text-xs !font-bold !text-white !no-underline"
-                            >
-                                <span>Request School Site</span>
-                                <ArrowRight className="size-3.5" />
-                            </Link>
-                        </div>
-                    </div>
-
-                    {/* Search & Quick Stats Bar */}
-                    <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between print:hidden">
+                    {/* Search & Print Bar */}
+                    <div className="mb-8 flex flex-col gap-3 border-b border-[#ece9f4] pb-6 sm:flex-row sm:items-center sm:justify-between print:hidden">
                         <div className="relative w-full max-w-md">
                             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#6d677e]" />
                             <input
                                 type="search"
                                 value={query}
-                                onChange={(event) => setQuery(event.target.value)}
+                                onChange={(event) =>
+                                    setQuery(event.target.value)
+                                }
                                 placeholder="Search chapters, modules, or paths (e.g. ID cards, fees, timetable)..."
                                 className="w-full rounded-full border border-[#e2dced] bg-[#faf9fc] py-2.5 pr-4 pl-10 text-xs font-medium text-[#12101a] outline-none transition placeholder:text-[#7a748c] focus:border-[#6e00b3] focus:bg-white focus:ring-2 focus:ring-[#6e00b3]/15"
                             />
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-[#6d677e]">
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ece9f4] bg-[#faf9fc] px-3 py-1 font-medium text-[#4b455b]">
-                                <Building2 className="size-3.5 text-[#6e00b3]" />
-                                {CHAPTERS.length} Chapters
-                            </span>
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ece9f4] bg-[#faf9fc] px-3 py-1 font-medium text-[#4b455b]">
-                                <Lock className="size-3.5 text-[#6e00b3]" />
-                                For All School Admins
-                            </span>
-                        </div>
+                        <button
+                            type="button"
+                            onClick={() => window.print()}
+                            className="ub-btn ub-btn-white ub-btn-pill border border-[#e2dced] !px-4 !py-2.5 !text-xs !font-semibold !text-[#12101a]"
+                        >
+                            <Printer className="size-3.5" />
+                            <span>Print / Save PDF</span>
+                        </button>
                     </div>
-                </div>
-            </section>
 
-            {/* Study Guide Body: Sticky Index + Chapters */}
-            <section className="bg-white py-10 sm:py-14">
-                <div className="ub-container">
                     <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
                         {/* Left Sticky Index */}
                         <aside className="lg:sticky lg:top-24 lg:col-span-4 print:hidden">
