@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import {
     ArrowLeft,
     ArrowRight,
+    BookOpen,
     Calendar,
     Clock,
     Eye,
@@ -63,63 +64,25 @@ export default function CentralBlogShowPage({
             title={`${post.meta_title || post.title} — SchoolMS Journal`}
             description={post.meta_description || post.excerpt}
         >
-            <article className="bg-white pt-8 pb-16 sm:pt-12 sm:pb-20">
+            <article className="ub-hero-canvas bg-white pt-8 pb-16 sm:pt-12 sm:pb-20">
                 <div className="ub-container">
-                    {/* Back Navigation */}
-                    <div className="mx-auto max-w-4xl">
+                    {/* Top Back Link */}
+                    <div className="mb-6">
                         <Link
                             href="/blog"
-                            className="inline-flex items-center gap-2 !rounded-full border border-[#e2dced] bg-[#faf9fc] px-4 py-2 text-xs font-semibold !text-[#12101a] !no-underline transition hover:border-[#c8bedd] hover:bg-white"
+                            className="inline-flex items-center gap-2 !rounded-full border border-[#e2dced] bg-white px-4 py-2 text-xs font-semibold !text-[#12101a] !no-underline shadow-sm transition hover:border-[#c8bedd] hover:bg-[#faf9fc]"
                         >
                             <ArrowLeft className="size-3.5" />
                             <span>Back to Journal</span>
                         </Link>
+                    </div>
 
-                        {/* Article Header */}
-                        <div className="mt-6">
-                            <div className="flex flex-wrap items-center gap-3">
-                                <span className="ub-kicker">
-                                    {post.category}
-                                </span>
-                                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6c6778]">
-                                    <Clock className="size-3.5 text-[#6e00b3]" />
-                                    {post.reading_time_minutes} min read
-                                </span>
-                                {post.views_count > 0 ? (
-                                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6c6778]">
-                                        <Eye className="size-3.5 text-[#6e00b3]" />
-                                        {post.views_count} views
-                                    </span>
-                                ) : null}
-                            </div>
-
-                            <h1 className="ub-display mt-4 !text-[2rem] !leading-[1.12] sm:!text-[2.75rem]">
-                                {post.title}
-                            </h1>
-
-                            {post.excerpt ? (
-                                <p className="mt-4 text-base leading-relaxed text-[#52525b] sm:text-lg">
-                                    {post.excerpt}
-                                </p>
-                            ) : null}
-
-                            <div className="mt-6 flex flex-wrap items-center gap-4 border-y border-[#ece9f4] py-4 text-sm text-[#52525b]">
-                                <span className="inline-flex items-center gap-2 font-semibold text-[#12101a]">
-                                    <User className="size-4 text-[#6e00b3]" />
-                                    {post.author}
-                                </span>
-                                {post.date ? (
-                                    <span className="inline-flex items-center gap-2">
-                                        <Calendar className="size-4 text-[#6e00b3]" />
-                                        {post.date}
-                                    </span>
-                                ) : null}
-                            </div>
-                        </div>
-
-                        {/* Featured Image */}
-                        <div className="mt-8 overflow-hidden rounded-[28px] border border-[#ece9f4] bg-[#faf9fc]">
-                            <div className="aspect-[16/9] w-full">
+                    {/* Editorial Float Layout: Right-side Hero Image + Left-to-Full-Width Flowing Content */}
+                    <div className="flow-root">
+                        {/* Right-side Layered Hero Image (floated on desktop so content flows left then full-width below) */}
+                        <div className="ub-hero-stage mb-8 lg:float-right lg:mt-1 lg:mb-6 lg:ml-12 lg:w-[46%]">
+                            <div className="ub-hero-plate" aria-hidden="true" />
+                            <div className="ub-hero-curtain">
                                 {showRemoteImage ? (
                                     <img
                                         src={cleanedImage}
@@ -131,64 +94,134 @@ export default function CentralBlogShowPage({
                                     <OptimizedPicture
                                         baseName={FALLBACK_BASES[0]}
                                         alt={post.image_alt || post.title}
-                                        width={1200}
-                                        height={675}
-                                        sizes="(max-width: 1024px) 100vw, 900px"
+                                        width={1152}
+                                        height={864}
+                                        sizes="(max-width: 1024px) 100vw, 46vw"
                                         priority
                                         className="size-full object-cover"
                                     />
                                 )}
                             </div>
+
+                            <div className="ub-hero-top-badge hidden items-center gap-2 sm:flex">
+                                <BookOpen className="size-3.5 text-[#6e00b3]" />
+                                <span>{post.category}</span>
+                            </div>
+
+                            <div className="ub-hero-trip-card">
+                                <div className="flex items-center justify-between gap-4">
+                                    <div className="flex items-center gap-2.5">
+                                        <span
+                                            className="ub-live-dot"
+                                            aria-hidden="true"
+                                        />
+                                        <span className="text-[11.5px] font-semibold tracking-[0.06em] text-white uppercase">
+                                            SchoolMS Journal
+                                        </span>
+                                    </div>
+                                    <span className="text-[12px] font-medium text-[#b8b3c4]">
+                                        {post.reading_time_minutes} min read
+                                    </span>
+                                </div>
+                                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] font-medium text-white">
+                                    <span className="inline-flex items-center gap-1.5">
+                                        <User className="size-3.5 text-[#d7a6ff]" />
+                                        {post.author}
+                                    </span>
+                                    {post.date ? (
+                                        <span className="inline-flex items-center gap-1.5 text-[#d6d1e3]">
+                                            <Calendar className="size-3.5 text-[#d7a6ff]" />
+                                            {post.date}
+                                        </span>
+                                    ) : null}
+                                    {post.views_count > 0 ? (
+                                        <span className="inline-flex items-center gap-1.5 text-[#3fd284]">
+                                            <Eye className="size-3.5" />
+                                            {post.views_count} views
+                                        </span>
+                                    ) : null}
+                                </div>
+                            </div>
                         </div>
 
-                        {/* Article Body */}
-                        <div
-                            className="mt-8 text-[16px] leading-8 text-[#27272a] [&_a]:font-semibold [&_a]:text-[#6e00b3] [&_a]:underline [&_blockquote]:my-6 [&_blockquote]:rounded-r-2xl [&_blockquote]:border-l-4 [&_blockquote]:border-[#6e00b3] [&_blockquote]:bg-[#faf9fc] [&_blockquote]:px-5 [&_blockquote]:py-3 [&_blockquote]:italic [&_h2]:mt-9 [&_h2]:mb-3 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-[#12101a] [&_h3]:mt-7 [&_h3]:mb-2.5 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-[#12101a] [&_img]:my-6 [&_img]:rounded-2xl [&_ol]:my-4 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-6 [&_p]:mt-4 [&_ul]:my-4 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6"
-                            dangerouslySetInnerHTML={{ __html: post.content }}
-                        />
+                        {/* Left-side Heading, Meta, Excerpt & Flowing Article Content */}
+                        <div className="ub-kicker mb-4">{post.category}</div>
 
-                        {/* Tags */}
-                        {post.tags.length > 0 ? (
-                            <div className="mt-10 flex flex-wrap items-center gap-2 border-t border-[#ece9f4] pt-6">
-                                <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#6c6778] uppercase">
-                                    <Tag className="size-3.5 text-[#6e00b3]" />
-                                    Tags:
+                        <h1 className="ub-display !text-[2.1rem] !leading-[1.08] sm:!text-[2.85rem] lg:!text-[3.1rem]">
+                            {post.title}
+                        </h1>
+
+                        <div className="mt-5 flex flex-wrap items-center gap-4 border-b border-[#ece9f4] pb-4 text-sm text-[#52525b]">
+                            <span className="inline-flex items-center gap-1.5 font-semibold text-[#12101a]">
+                                <User className="size-4 text-[#6e00b3]" />
+                                {post.author}
+                            </span>
+                            {post.date ? (
+                                <span className="inline-flex items-center gap-1.5">
+                                    <Calendar className="size-4 text-[#6e00b3]" />
+                                    {post.date}
                                 </span>
-                                {post.tags.map((tag) => (
-                                    <span
-                                        key={tag}
-                                        className="rounded-full border border-[#e6e2ee] bg-[#faf9fc] px-3 py-1 text-xs font-semibold text-[#4b455b]"
-                                    >
-                                        {tag}
-                                    </span>
-                                ))}
-                            </div>
+                            ) : null}
+                            <span className="inline-flex items-center gap-1.5">
+                                <Clock className="size-4 text-[#6e00b3]" />
+                                {post.reading_time_minutes} min read
+                            </span>
+                        </div>
+
+                        {post.excerpt ? (
+                            <p className="ub-body-lead mt-5 text-[17px] leading-relaxed text-[#4b455b]">
+                                {post.excerpt}
+                            </p>
                         ) : null}
 
-                        {/* Bottom CTA Card */}
-                        <div className="mt-12 rounded-[28px] border border-[#e6e2ee] bg-[#faf9fc] p-6 sm:p-8">
-                            <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
-                                <div>
-                                    <div className="ub-kicker">
-                                        Launch Your School Online
-                                    </div>
-                                    <h2 className="ub-card-title mt-2 !text-xl sm:!text-2xl">
-                                        Ready to set up your school website?
-                                    </h2>
-                                    <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-[#52525b]">
-                                        Get a custom-domain school website,
-                                        isolated database, and complete campus
-                                        admin portal in 3–5 days.
-                                    </p>
-                                </div>
-                                <Link
-                                    href="/school-website-request"
-                                    className="ub-btn ub-btn-brand !rounded-full shrink-0"
+                        {/* Article Body: flows beside image on left, then wraps full-width underneath */}
+                        <div
+                            className="mt-6 text-[16px] leading-8 text-[#27272a] [&_a]:font-semibold [&_a]:text-[#6e00b3] [&_a]:underline [&_blockquote]:my-6 [&_blockquote]:rounded-r-2xl [&_blockquote]:border-l-4 [&_blockquote]:border-[#6e00b3] [&_blockquote]:bg-[#faf9fc] [&_blockquote]:px-5 [&_blockquote]:py-3 [&_blockquote]:italic [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-[#12101a] [&_h3]:mt-6 [&_h3]:mb-2.5 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-[#12101a] [&_img]:my-6 [&_img]:rounded-2xl [&_ol]:my-4 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-6 [&_p]:mt-4 [&_ul]:my-4 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6"
+                            dangerouslySetInnerHTML={{ __html: post.content }}
+                        />
+                    </div>
+
+                    {/* Tags */}
+                    {post.tags.length > 0 ? (
+                        <div className="clear-both mt-10 flex flex-wrap items-center gap-2 border-t border-[#ece9f4] pt-6">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#6c6778] uppercase">
+                                <Tag className="size-3.5 text-[#6e00b3]" />
+                                Tags:
+                            </span>
+                            {post.tags.map((tag) => (
+                                <span
+                                    key={tag}
+                                    className="rounded-full border border-[#e6e2ee] bg-[#faf9fc] px-3 py-1 text-xs font-semibold text-[#4b455b]"
                                 >
-                                    <span>Request Website</span>
-                                    <ArrowRight className="size-4" />
-                                </Link>
+                                    {tag}
+                                </span>
+                            ))}
+                        </div>
+                    ) : null}
+
+                    {/* Bottom CTA Card */}
+                    <div className="clear-both mt-12 rounded-[28px] border border-[#e6e2ee] bg-[#faf9fc] p-6 sm:p-8">
+                        <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
+                            <div>
+                                <div className="ub-kicker">
+                                    Launch Your School Online
+                                </div>
+                                <h2 className="ub-card-title mt-2 !text-xl sm:!text-2xl">
+                                    Ready to set up your school website?
+                                </h2>
+                                <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-[#52525b]">
+                                    Get a custom-domain school website, isolated
+                                    database, and complete campus admin portal
+                                    in 3–5 days.
+                                </p>
                             </div>
+                            <Link
+                                href="/school-website-request"
+                                className="ub-btn ub-btn-brand shrink-0 !rounded-full"
+                            >
+                                <span>Request Website</span>
+                                <ArrowRight className="size-4" />
+                            </Link>
                         </div>
                     </div>
 
