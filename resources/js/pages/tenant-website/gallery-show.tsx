@@ -1,6 +1,7 @@
 import { Card } from '@/components/ui/card';
 import { translateWebsiteText } from '@/components/school/tenant-website-copy';
 import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
+import { resolveTenantTheme } from '@/themes/tenant/registry';
 import {
     useWebsiteLanguage,
     WebsiteLanguageProvider,
@@ -48,9 +49,16 @@ type Props = SchoolWebsiteProps & {
 };
 
 export default function TenantWebsiteGalleryShow(props: Props) {
+    const theme = resolveTenantTheme(props.school.theme.key);
+    const CustomPage = theme.pages?.GalleryShow;
+
     return (
         <WebsiteLanguageProvider>
-            <TenantWebsiteGalleryShowContent {...props} />
+            {CustomPage ? (
+                <CustomPage {...props} />
+            ) : (
+                <TenantWebsiteGalleryShowContent {...props} />
+            )}
         </WebsiteLanguageProvider>
     );
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Tenant\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\Tenant\Student;
 use App\Models\Tenant\User;
+use App\Support\SchoolWebsiteData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
@@ -13,9 +14,17 @@ use Inertia\Inertia;
 
 class AuthenticatedSessionController extends Controller
 {
-    public function create()
+    public function create(Request $request, SchoolWebsiteData $schoolWebsiteData)
     {
-        return Inertia::render('Tenant/Auth/Login');
+        $tenant = tenant();
+        $website = $tenant
+            ? $schoolWebsiteData->buildWebsite($request->getHost(), $tenant)
+            : [];
+
+        return Inertia::render('Tenant/Auth/Login', [
+            'school' => $website['school'] ?? null,
+            'sections' => $website['sections'] ?? null,
+        ]);
     }
 
     public function store(Request $request)

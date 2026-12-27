@@ -3,6 +3,7 @@ import { FileText, Filter, Search } from 'lucide-react';
 import React from 'react';
 import { translateWebsiteText } from '@/components/school/tenant-website-copy';
 import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
+import { resolveTenantTheme } from '@/themes/tenant/registry';
 import { WebsiteLanguageProvider } from '@/components/school/website-language';
 import { useWebsiteLanguage } from '@/components/school/website-language';
 import StudentLayout from '@/Layouts/StudentLayout';
@@ -34,9 +35,19 @@ type Props = SchoolWebsiteProps & {
 };
 
 export default function PreviousYearPapersPage(props: Props) {
+    const theme = resolveTenantTheme(props.school.theme.key);
+    const CustomPage =
+        props.portal_mode !== 'student'
+            ? theme.pages?.PreviousYearPapers
+            : undefined;
+
     return (
         <WebsiteLanguageProvider>
-            <PreviousYearPapersPageContent {...props} />
+            {CustomPage ? (
+                <CustomPage {...props} />
+            ) : (
+                <PreviousYearPapersPageContent {...props} />
+            )}
         </WebsiteLanguageProvider>
     );
 }

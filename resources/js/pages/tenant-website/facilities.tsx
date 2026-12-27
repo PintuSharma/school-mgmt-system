@@ -28,6 +28,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { resolveTenantTheme } from '@/themes/tenant/registry';
 import type { SchoolFacility, SchoolWebsiteProps } from '@/types/school';
 
 const iconMap = {
@@ -43,19 +44,26 @@ const iconMap = {
 };
 
 export default function TenantWebsiteFacilities(props: SchoolWebsiteProps) {
+    const theme = resolveTenantTheme(props.school.theme.key);
+    const CustomPage = theme.pages?.Facilities;
+
     return (
         <WebsiteLanguageProvider>
-            <TenantWebsiteLayout
-                {...props}
-                eyebrow="Facilities"
-                title="Campus Facilities"
-                intro="Walk through the spaces that define the school experience, from bright learning commons to high-energy labs and carefully designed student support zones."
-            >
-                <TenantWebsiteFacilitiesContent
-                    school={props.school}
-                    sections={props.sections}
-                />
-            </TenantWebsiteLayout>
+            {CustomPage ? (
+                <CustomPage {...props} />
+            ) : (
+                <TenantWebsiteLayout
+                    {...props}
+                    eyebrow="Facilities"
+                    title="Campus Facilities"
+                    intro="Walk through the spaces that define the school experience, from bright learning commons to high-energy labs and carefully designed student support zones."
+                >
+                    <TenantWebsiteFacilitiesContent
+                        school={props.school}
+                        sections={props.sections}
+                    />
+                </TenantWebsiteLayout>
+            )}
         </WebsiteLanguageProvider>
     );
 }

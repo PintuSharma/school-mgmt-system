@@ -7,12 +7,20 @@ import {
 } from '@/components/school/website-language';
 import { Card } from '@/components/ui/card';
 import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
+import { resolveTenantTheme } from '@/themes/tenant/registry';
 import type { SchoolWebsiteProps } from '@/types/school';
 
 export default function TenantWebsiteAdmissions(props: SchoolWebsiteProps) {
+    const theme = resolveTenantTheme(props.school.theme.key);
+    const CustomPage = theme.pages?.Admissions;
+
     return (
         <WebsiteLanguageProvider>
-            <TenantWebsiteAdmissionsContent {...props} />
+            {CustomPage ? (
+                <CustomPage {...props} />
+            ) : (
+                <TenantWebsiteAdmissionsContent {...props} />
+            )}
         </WebsiteLanguageProvider>
     );
 }

@@ -7,14 +7,22 @@ import {
 } from '@/components/school/website-language';
 import { Card } from '@/components/ui/card';
 import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
+import { resolveTenantTheme } from '@/themes/tenant/registry';
 import type { SchoolTestimonial, SchoolWebsiteProps } from '@/types/school';
 import { ArrowLeft, ArrowRight, Quote } from 'lucide-react';
 import * as React from 'react';
 
 export default function TenantWebsiteAbout(props: SchoolWebsiteProps) {
+    const theme = resolveTenantTheme(props.school.theme.key);
+    const CustomPage = theme.pages?.About;
+
     return (
         <WebsiteLanguageProvider>
-            <TenantWebsiteAboutContent {...props} />
+            {CustomPage ? (
+                <CustomPage {...props} />
+            ) : (
+                <TenantWebsiteAboutContent {...props} />
+            )}
         </WebsiteLanguageProvider>
     );
 }

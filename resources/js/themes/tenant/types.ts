@@ -71,6 +71,22 @@ export type TenantThemeHomeSectionsProps = {
     authenticated: boolean;
 };
 
+export type TenantThemePages = {
+    About?: React.ComponentType<SchoolWebsiteProps>;
+    Academics?: React.ComponentType<SchoolWebsiteProps>;
+    Admissions?: React.ComponentType<SchoolWebsiteProps>;
+    Facilities?: React.ComponentType<SchoolWebsiteProps>;
+    Contact?: React.ComponentType<SchoolWebsiteProps>;
+    Blogs?: React.ComponentType<SchoolWebsiteProps>;
+    BlogShow?: React.ComponentType<any>;
+    Gallery?: React.ComponentType<any>;
+    GalleryShow?: React.ComponentType<any>;
+    BoardResults?: React.ComponentType<any>;
+    PreviousYearPapers?: React.ComponentType<any>;
+    PreviousYearPaperShow?: React.ComponentType<any>;
+    Login?: React.ComponentType<any>;
+};
+
 export type TenantThemeModule = {
     manifest: TenantThemeManifest;
     Shell: React.ComponentType<TenantThemeLayoutProps>;
@@ -79,4 +95,5 @@ export type TenantThemeModule = {
     PreviewCard: React.ComponentType<TenantThemePreviewProps>;
     HomeSections?: React.ComponentType<TenantThemeHomeSectionsProps>;
     HomeTestimonials?: React.ComponentType<TenantThemeHomeSectionsProps>;
+    pages?: TenantThemePages;
 };

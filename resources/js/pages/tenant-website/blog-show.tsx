@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import * as React from 'react';
 import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
+import { resolveTenantTheme } from '@/themes/tenant/registry';
 import { translateWebsiteText } from '@/components/school/tenant-website-copy';
 import {
     useWebsiteLanguage,
@@ -41,9 +42,16 @@ type Props = SchoolWebsiteProps & {
 };
 
 export default function TenantWebsiteBlogShow(props: Props) {
+    const theme = resolveTenantTheme(props.school.theme.key);
+    const CustomPage = theme.pages?.BlogShow;
+
     return (
         <WebsiteLanguageProvider>
-            <TenantWebsiteBlogShowContent {...props} />
+            {CustomPage ? (
+                <CustomPage {...props} />
+            ) : (
+                <TenantWebsiteBlogShowContent {...props} />
+            )}
         </WebsiteLanguageProvider>
     );
 }

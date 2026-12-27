@@ -7,6 +7,7 @@ import {
 } from '@/components/school/website-language';
 import { Card } from '@/components/ui/card';
 import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
+import { resolveTenantTheme } from '@/themes/tenant/registry';
 import type { SchoolGalleryEvent, SchoolWebsiteProps } from '@/types/school';
 import { Link } from '@inertiajs/react';
 import { CalendarDays, Eye, Heart, ImageIcon, MapPin, MessageCircle, Play, Share2 } from 'lucide-react';
@@ -22,9 +23,16 @@ type Props = SchoolWebsiteProps & {
 };
 
 export default function TenantWebsiteGallery(props: Props) {
+    const theme = resolveTenantTheme(props.school.theme.key);
+    const CustomPage = theme.pages?.Gallery;
+
     return (
         <WebsiteLanguageProvider>
-            <TenantWebsiteGalleryContent {...props} />
+            {CustomPage ? (
+                <CustomPage {...props} />
+            ) : (
+                <TenantWebsiteGalleryContent {...props} />
+            )}
         </WebsiteLanguageProvider>
     );
 }

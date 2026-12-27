@@ -5,6 +5,7 @@ import HomeTestimonials from './home-testimonials';
 import Navigation from './navigation';
 import PreviewCard from './preview';
 import Shell from './shell';
+import pages from './pages';
 import manifest from './theme.json';
 import './assets/css/custom.css';
 
@@ -18,6 +19,7 @@ const theme: TenantThemeModule = {
     PreviewCard,
     HomeSections,
     HomeTestimonials,
+    pages,
 };
 
 export default theme;

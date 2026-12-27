@@ -15,6 +15,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import { resolveTenantTheme } from '@/themes/tenant/registry';
+import type { SchoolWebsiteProps } from '@/types/school';
 
 type ShowcaseSlide = {
     id: string;
@@ -26,10 +28,27 @@ type ShowcaseSlide = {
     role: string;
 };
 
-export default function TenantLogin() {
+type TenantLoginProps = {
+    name?: string;
+    school?: SchoolWebsiteProps['school'] | null;
+    sections?: SchoolWebsiteProps['sections'] | null;
+};
+
+export default function TenantLogin(props: TenantLoginProps) {
+    const theme = resolveTenantTheme(props.school?.theme?.key);
+    const CustomLogin = theme.pages?.Login;
+
+    if (CustomLogin) {
+        return <CustomLogin {...props} />;
+    }
+
+    return <DefaultTenantLogin {...props} />;
+}
+
+function DefaultTenantLogin(props: TenantLoginProps) {
     const form = useForm({ email: '', password: '', remember: false });
     const { name } = usePage().props as { name?: string };
-    const schoolName = name || 'School Portal';
+    const schoolName = props.school?.name || name || 'School Portal';
     const [activeIndex, setActiveIndex] = React.useState(0);
 
     const slides: ShowcaseSlide[] = [

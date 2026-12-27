@@ -7,12 +7,20 @@ import {
     WebsiteLanguageProvider,
 } from '@/components/school/website-language';
 import { Card } from '@/components/ui/card';
+import { resolveTenantTheme } from '@/themes/tenant/registry';
 import type { SchoolWebsiteProps } from '@/types/school';
 
 export default function TenantWebsiteBlogs(props: SchoolWebsiteProps) {
+    const theme = resolveTenantTheme(props.school.theme.key);
+    const CustomPage = theme.pages?.Blogs;
+
     return (
         <WebsiteLanguageProvider>
-            <TenantWebsiteBlogsContent {...props} />
+            {CustomPage ? (
+                <CustomPage {...props} />
+            ) : (
+                <TenantWebsiteBlogsContent {...props} />
+            )}
         </WebsiteLanguageProvider>
     );
 }

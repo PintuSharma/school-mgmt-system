@@ -3,6 +3,7 @@ import Shell from './shell';
 import Navigation from './navigation';
 import HomeHero from './home-hero';
 import PreviewCard from './preview';
+import pages from './pages';
 import './assets/css/custom.css';
 import './assets/js/custom.js';
 import type { TenantThemeManifest, TenantThemeModule } from '../types';
@@ -15,6 +16,7 @@ const theme: TenantThemeModule = {
     Navigation,
     HomeHero,
     PreviewCard,
+    pages,
 };
 
 export default theme;

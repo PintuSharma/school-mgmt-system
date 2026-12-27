@@ -4,6 +4,7 @@ import HomeSections from './home-sections';
 import Navigation from './navigation';
 import PreviewCard from './preview';
 import Shell from './shell';
+import pages from './pages';
 import './assets/css/animate.min.css';
 import './assets/css/aos.css';
 import './assets/css/bootstrap-icons.css';
@@ -25,6 +26,7 @@ const theme: TenantThemeModule = {
     HomeHero,
     HomeSections,
     PreviewCard,
+    pages,
 };
 
 export default theme;

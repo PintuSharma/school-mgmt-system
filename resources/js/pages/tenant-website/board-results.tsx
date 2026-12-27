@@ -1,5 +1,6 @@
 import { translateWebsiteText } from '@/components/school/tenant-website-copy';
 import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
+import { resolveTenantTheme } from '@/themes/tenant/registry';
 import {
     useWebsiteLanguage,
     WebsiteLanguageProvider,
@@ -91,9 +92,16 @@ const actionClassName =
 export default function TenantWebsiteBoardResults(
     props: BoardResultsPageProps,
 ) {
+    const theme = resolveTenantTheme(props.school.theme.key);
+    const CustomPage = theme.pages?.BoardResults;
+
     return (
         <WebsiteLanguageProvider>
-            <TenantWebsiteBoardResultsContent {...props} />
+            {CustomPage ? (
+                <CustomPage {...props} />
+            ) : (
+                <TenantWebsiteBoardResultsContent {...props} />
+            )}
         </WebsiteLanguageProvider>
     );
 }

@@ -16,6 +16,7 @@ import {
 import React from 'react';
 import { translateWebsiteText } from '@/components/school/tenant-website-copy';
 import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
+import { resolveTenantTheme } from '@/themes/tenant/registry';
 import { WebsiteLanguageProvider } from '@/components/school/website-language';
 import { useWebsiteLanguage } from '@/components/school/website-language';
 import { useClipboard } from '@/hooks/use-clipboard';
@@ -52,9 +53,19 @@ type ParsedQuestion = {
 };
 
 export default function PreviousYearPaperShow(props: Props) {
+    const theme = resolveTenantTheme(props.school.theme.key);
+    const CustomPage =
+        props.portal_mode !== 'student'
+            ? theme.pages?.PreviousYearPaperShow
+            : undefined;
+
     return (
         <WebsiteLanguageProvider>
-            <PreviousYearPaperShowContent {...props} />
+            {CustomPage ? (
+                <CustomPage {...props} />
+            ) : (
+                <PreviousYearPaperShowContent {...props} />
+            )}
         </WebsiteLanguageProvider>
     );
 }
