@@ -12,7 +12,7 @@ import {
     User,
 } from 'lucide-react';
 import React from 'react';
-import { PremiumShell } from '@/components/central/premium-shell';
+import PremiumShell from '@/components/central-site/premium-shell';
 
 type Props = {
     request: {
