@@ -1,13 +1,13 @@
 {
     "key": "crest",
     "name": "Scholar Crest",
-    "description": "A modern CBSE-inspired school theme with crimson and navy accents, interactive facility tabs, programme cards, parent testimonials, and FAQ sections.",
+    "description": "Clean white & vibrant orange-navy school theme with a two-tone hero, 4-card feature strip, overlapping showcase cards, and a full orange footer.",
     "access": "free",
     "palette": {
-        "primary": "#b91c1c",
-        "secondary": "#d97706",
-        "accent": "#fef3c7",
-        "surface": "#fff8f1",
-        "ink": "#0f172a"
+        "primary": "#ec6a21",
+        "secondary": "#263c6e",
+        "accent": "#fef1e8",
+        "surface": "#f8fafc",
+        "ink": "#263c6e"
     }
 }

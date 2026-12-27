@@ -1,7 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import {
     ArrowUp,
-    Clock3,
     GraduationCap,
     LockKeyhole,
     Mail,
@@ -65,78 +64,20 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
                 title={`${page.name} | ${schoolShortName(school, language)}`}
             />
 
-            {/* Top Utility Strip */}
-            <div
-                className="text-xs text-white"
-                style={{ backgroundColor: palette.primary }}
-            >
-                <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
-                    <div className="flex flex-wrap items-center gap-4">
-                        <span className="font-semibold">
-                            {translateWebsiteText(
-                                language,
-                                'Admissions Open • Holistic & Future-Ready Learning',
-                                'प्रवेश प्रारंभ • समग्र और आधुनिक शिक्षा',
-                            )}
-                        </span>
-                        {school.phone && (
-                            <span className="hidden items-center gap-1 text-white/90 sm:inline-flex">
-                                <Phone className="size-3" />
-                                {school.phone}
-                            </span>
-                        )}
-                        {school.email && (
-                            <span className="hidden items-center gap-1 text-white/90 md:inline-flex">
-                                <Mail className="size-3" />
-                                {school.email}
-                            </span>
-                        )}
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                        <div className="inline-flex overflow-hidden rounded-full bg-black/20 p-0.5">
-                            {(['en', 'hi'] as const).map((option) => (
-                                <button
-                                    key={option}
-                                    type="button"
-                                    onClick={() => setLanguage(option)}
-                                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition ${
-                                        language === option
-                                            ? 'bg-white text-slate-950'
-                                            : 'text-white/85 hover:text-white'
-                                    }`}
-                                >
-                                    {option === 'en' ? 'EN' : 'हिंदी'}
-                                </button>
-                            ))}
-                        </div>
-                        <Link
-                            href={authenticated ? links.dashboard : links.login}
-                            className="hidden items-center gap-1 font-semibold text-amber-200 hover:text-white sm:inline-flex"
-                        >
-                            <LockKeyhole className="size-3" />
-                            {authenticated
-                                ? translateWebsiteText(language, 'Dashboard', 'डैशबोर्ड')
-                                : translateWebsiteText(language, 'Portal Login', 'पोर्टल लॉगिन')}
-                        </Link>
-                    </div>
-                </div>
-            </div>
-
-            {/* Sticky Main Navbar */}
-            <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 shadow-xs backdrop-blur-md">
-                <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+            {/* Clean White Sticky Navbar (Screenshot 1 style) */}
+            <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur-md">
+                <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
                     <Link
                         href={pageNav[0]?.href ?? '/'}
                         className="flex min-w-0 items-center gap-3"
                     >
                         <span
-                            className="inline-flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 shadow-xs"
+                            className="inline-flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border-2"
                             style={{
-                                borderColor: palette.primary,
+                                borderColor: palette.secondary,
                                 backgroundColor: school.logo_url
                                     ? '#ffffff'
-                                    : palette.primary,
+                                    : palette.secondary,
                                 color: '#ffffff',
                             }}
                         >
@@ -151,11 +92,14 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
                             )}
                         </span>
                         <div className="min-w-0">
-                            <div className="truncate text-base font-extrabold tracking-tight text-slate-950 sm:text-lg">
+                            <div
+                                className="truncate text-base font-extrabold tracking-tight sm:text-lg"
+                                style={{ color: palette.secondary }}
+                            >
                                 {schoolShortName(school, language)}
                             </div>
-                            <div className="hidden truncate text-[11px] font-semibold text-slate-500 sm:block">
-                                {schoolBoard(school, language)}
+                            <div className="hidden truncate text-[11px] font-medium text-slate-500 sm:block">
+                                {schoolSlogan(school, language)}
                             </div>
                         </div>
                     </Link>
@@ -215,10 +159,7 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
                 {heroContent ? (
                     heroContent
                 ) : !hidePageHero ? (
-                    <section
-                        className="relative overflow-hidden border-b border-slate-200 py-12 sm:py-16"
-                        style={{ backgroundColor: palette.surface }}
-                    >
+                    <section className="border-b border-slate-100 bg-[#fff8f3] py-12 sm:py-16">
                         <div className="mx-auto max-w-7xl px-4 sm:px-6">
                             <span
                                 className="inline-flex rounded-full px-3.5 py-1 text-xs font-bold tracking-wider text-white uppercase"
@@ -226,7 +167,10 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
                             >
                                 {eyebrow ?? schoolBoard(school, language)}
                             </span>
-                            <h1 className="mt-4 max-w-3xl text-3xl font-extrabold tracking-tight text-slate-950 sm:text-5xl">
+                            <h1
+                                className="mt-4 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-5xl"
+                                style={{ color: palette.secondary }}
+                            >
                                 {title}
                             </h1>
                             <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
@@ -241,36 +185,44 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
                 </div>
             </main>
 
-            {/* 4-Column Dark Navy Footer (brigadepublicschool.com style) */}
+            {/* Full-Width Vibrant Orange Footer (Screenshot 2 style) */}
             <footer
                 className="relative text-white"
-                style={{ backgroundColor: palette.ink }}
+                style={{ backgroundColor: palette.primary }}
             >
-                <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.2fr_0.8fr_0.9fr_1.1fr]">
+                <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.25fr_0.75fr_0.85fr_1.15fr]">
                     <div>
                         <div className="flex items-center gap-3">
-                            <span
-                                className="inline-flex size-11 items-center justify-center rounded-full text-white"
-                                style={{ backgroundColor: palette.primary }}
-                            >
-                                <GraduationCap className="size-5" />
+                            <span className="inline-flex size-11 items-center justify-center rounded-full bg-white text-[#ec6a21]">
+                                <GraduationCap className="size-6" />
                             </span>
                             <div>
                                 <div className="text-lg font-extrabold">
                                     {schoolName(school, language)}
                                 </div>
-                                <div className="text-xs text-amber-300">
+                                <div className="text-xs text-white/85">
                                     {schoolBoard(school, language)}
                                 </div>
                             </div>
                         </div>
-                        <p className="mt-4 text-sm leading-6 text-slate-300">
+                        <p className="mt-4 max-w-xs text-sm leading-6 text-white/90">
                             {schoolSlogan(school, language)}
                         </p>
+                        <div className="mt-5 flex items-center gap-2.5">
+                            <Link
+                                href={authenticated ? links.dashboard : links.login}
+                                className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/30"
+                            >
+                                <LockKeyhole className="size-3.5" />
+                                {authenticated
+                                    ? translateWebsiteText(language, 'Dashboard', 'डैशबोर्ड')
+                                    : translateWebsiteText(language, 'Portal Login', 'पोर्टल लॉगिन')}
+                            </Link>
+                        </div>
                     </div>
 
                     <div>
-                        <h4 className="text-sm font-bold tracking-wider text-amber-300 uppercase">
+                        <h4 className="text-sm font-bold">
                             {translateWebsiteText(language, 'Quick Links', 'त्वरित लिंक')}
                         </h4>
                         <ul className="mt-4 space-y-2.5 text-sm">
@@ -278,7 +230,7 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
                                 <li key={item.key}>
                                     <Link
                                         href={item.href}
-                                        className="text-slate-300 transition hover:text-white"
+                                        className="text-white/90 transition hover:text-white hover:underline"
                                     >
                                         {translateWebsiteNavLabel(language, item.key)}
                                     </Link>
@@ -288,18 +240,15 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
                     </div>
 
                     <div>
-                        <h4 className="text-sm font-bold tracking-wider text-amber-300 uppercase">
+                        <h4 className="text-sm font-bold">
                             {translateWebsiteText(language, 'Working Hours', 'कार्य समय')}
                         </h4>
-                        <div className="mt-4 space-y-3 text-sm text-slate-300">
-                            <div className="flex items-start gap-2.5">
-                                <Clock3 className="mt-0.5 size-4 shrink-0 text-amber-300" />
-                                <span>{officeHours}</span>
-                            </div>
-                            <div className="text-xs text-slate-400">
+                        <div className="mt-4 space-y-2.5 text-sm text-white/90">
+                            <div>{officeHours}</div>
+                            <div>
                                 {translateWebsiteText(
                                     language,
-                                    'Sunday: Closed',
+                                    'Sun: Closed',
                                     'रविवार: अवकाश',
                                 )}
                             </div>
@@ -307,42 +256,56 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
                     </div>
 
                     <div>
-                        <h4 className="text-sm font-bold tracking-wider text-amber-300 uppercase">
+                        <h4 className="text-sm font-bold">
                             {translateWebsiteText(language, 'Contact Us', 'संपर्क करें')}
                         </h4>
-                        <div className="mt-4 space-y-3 text-sm text-slate-300">
+                        <div className="mt-4 space-y-3 text-sm text-white/90">
                             <div className="flex items-center gap-2.5">
-                                <Phone className="size-4 shrink-0 text-amber-300" />
+                                <Phone className="size-4 shrink-0" />
                                 <span>{school.phone}</span>
                             </div>
                             <div className="flex items-center gap-2.5">
-                                <Mail className="size-4 shrink-0 text-amber-300" />
+                                <Mail className="size-4 shrink-0" />
                                 <span className="break-all">{school.email}</span>
                             </div>
                             <div className="flex items-start gap-2.5">
-                                <MapPin className="mt-0.5 size-4 shrink-0 text-amber-300" />
+                                <MapPin className="mt-0.5 size-4 shrink-0" />
                                 <span>{schoolLocation(school, language)}</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div className="border-t border-white/10">
-                    <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-5 text-xs text-slate-400 sm:flex-row sm:px-6">
+                <div className="border-t border-white/25">
+                    <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-5 text-xs text-white/90 sm:px-6">
                         <span>
                             Copyrights © {new Date().getFullYear()}{' '}
                             {schoolName(school, language)}. All Rights Reserved.
                         </span>
-                        <button
-                            type="button"
-                            onClick={scrollToTop}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-white/10"
-                        >
-                            {translateWebsiteText(language, 'Scroll to Top', 'ऊपर जाएं')}
-                            <ArrowUp className="size-3.5" />
-                        </button>
+                        <div className="flex flex-wrap items-center gap-4">
+                            {pageNav.slice(1, 5).map((item) => (
+                                <Link
+                                    key={item.key}
+                                    href={item.href}
+                                    className="text-white/90 hover:text-white"
+                                >
+                                    {translateWebsiteNavLabel(language, item.key)}
+                                </Link>
+                            ))}
+                        </div>
                     </div>
                 </div>
+
+                {/* Floating Navy Scroll-to-Top Button (Screenshot 2 bottom-right) */}
+                <button
+                    type="button"
+                    onClick={scrollToTop}
+                    aria-label="Scroll to top"
+                    className="absolute right-5 bottom-5 inline-flex size-10 items-center justify-center rounded-full text-white shadow-lg transition hover:scale-105"
+                    style={{ backgroundColor: palette.secondary }}
+                >
+                    <ArrowUp className="size-4" />
+                </button>
             </footer>
         </div>
     );

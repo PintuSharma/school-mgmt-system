@@ -1,7 +1,6 @@
 import { Link } from '@inertiajs/react';
 import {
     ArrowRight,
-    Award,
     BookOpen,
     Building2,
     CalendarDays,
@@ -10,7 +9,6 @@ import {
     ImageIcon,
     Palette,
     Quote,
-    ShieldCheck,
     Sparkles,
     Star,
     Trophy,
@@ -46,10 +44,14 @@ export default function CrestThemeHomeSections({
     const [openFaqIdx, setOpenFaqIdx] = React.useState<number>(0);
 
     const pageNav = Array.isArray(page?.nav) ? page.nav : [];
+    const aboutHref =
+        pageNav.find((i) => i.key === 'About Us')?.href ?? '/about-us';
     const admissionsHref =
         pageNav.find((i) => i.key === 'Admissions')?.href ?? '/admissions';
     const academicsHref =
         pageNav.find((i) => i.key === 'Academics')?.href ?? '/academics';
+    const facilitiesHref =
+        pageNav.find((i) => i.key === 'Facilities')?.href ?? '/facilities';
     const blogsHref = pageNav.find((i) => i.key === 'Blogs')?.href ?? '/blogs';
     const galleryHref =
         pageNav.find((i) => i.key === 'Gallery')?.href ?? '/gallery';
@@ -89,6 +91,57 @@ export default function CrestThemeHomeSections({
         },
     ];
 
+    const pillarCards = [
+        {
+            title: translateWebsiteText(
+                language,
+                'Creative Expression',
+                'रचनात्मक अभिव्यक्ति',
+            ),
+            desc:
+                highlights[0] ||
+                translateWebsiteText(
+                    language,
+                    'Students are encouraged to express their ideas through art, craft, storytelling and creative activities that build imagination and confidence.',
+                    'छात्रों को कला, शिल्प, कहानी और रचनात्मक गतिविधियों के माध्यम से अपने विचार व्यक्त करने के लिए प्रोत्साहित किया जाता है।',
+                ),
+            image: sections.facilities[0]?.image_url ?? null,
+            href: facilitiesHref,
+        },
+        {
+            title: translateWebsiteText(
+                language,
+                'Leadership & Responsibility',
+                'नेतृत्व एवं जिम्मेदारी',
+            ),
+            desc:
+                highlights[1] ||
+                translateWebsiteText(
+                    language,
+                    'Age-appropriate opportunities help students develop leadership, teamwork and responsibility while learning to take initiative.',
+                    'आयु-उपयुक्त अवसर छात्रों में नेतृत्व, टीमवर्क और जिम्मेदारी की भावना विकसित करने में मदद करते हैं।',
+                ),
+            image: sections.facilities[1]?.image_url ?? null,
+            href: aboutHref,
+        },
+        {
+            title: translateWebsiteText(
+                language,
+                'Values & Character Building',
+                'मूल्य एवं चरित्र निर्माण',
+            ),
+            desc:
+                highlights[2] ||
+                translateWebsiteText(
+                    language,
+                    'Everyday learning experiences help children develop kindness, respect, discipline and empathy, creating a strong foundation.',
+                    'दैनिक शिक्षण अनुभव बच्चों में दयालुता, सम्मान, अनुशासन और सहानुभूति की मजबूत नींव रखते हैं।',
+                ),
+            image: sections.facilities[2]?.image_url ?? null,
+            href: academicsHref,
+        },
+    ];
+
     return (
         <div className="space-y-16">
             {/* 1. School Life Strip */}
@@ -100,7 +153,10 @@ export default function CrestThemeHomeSections({
                     >
                         {translateWebsiteText(language, 'SCHOOL LIFE', 'विद्यालय जीवन')}
                     </span>
-                    <h2 className="mt-2 text-2xl font-extrabold text-slate-950 sm:text-3xl">
+                    <h2
+                        className="mt-2 text-2xl font-extrabold sm:text-3xl"
+                        style={{ color: palette.secondary }}
+                    >
                         {translateWebsiteText(
                             language,
                             'Unforgettable Learning Experiences',
@@ -164,18 +220,21 @@ export default function CrestThemeHomeSections({
                         return (
                             <div
                                 key={item.label}
-                                className="flex flex-col items-center rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-2xs transition hover:-translate-y-0.5 hover:shadow-md"
+                                className="flex flex-col items-center rounded-2xl border border-slate-100 bg-white p-5 text-center shadow-[0_8px_24px_-12px_rgba(15,23,42,0.1)] transition hover:-translate-y-0.5"
                             >
                                 <span
                                     className="inline-flex size-11 items-center justify-center rounded-2xl"
                                     style={{
-                                        backgroundColor: palette.surface,
+                                        backgroundColor: palette.accent,
                                         color: palette.primary,
                                     }}
                                 >
                                     <Icon className="size-5" />
                                 </span>
-                                <span className="mt-3 text-xs font-bold text-slate-900">
+                                <span
+                                    className="mt-3 text-xs font-bold"
+                                    style={{ color: palette.secondary }}
+                                >
                                     {item.label}
                                 </span>
                             </div>
@@ -184,15 +243,15 @@ export default function CrestThemeHomeSections({
                 </div>
             </section>
 
-            {/* 2. Admissions Open Callout Banner */}
+            {/* 2. Admissions Open Banner */}
             <section
                 className="flex flex-col items-start justify-between gap-6 rounded-3xl p-8 text-white shadow-lg sm:flex-row sm:items-center sm:p-10"
                 style={{
-                    background: `linear-gradient(135deg, ${palette.primary} 0%, ${palette.ink} 100%)`,
+                    background: `linear-gradient(135deg, ${palette.secondary} 0%, ${palette.primary} 100%)`,
                 }}
             >
                 <div className="max-w-2xl">
-                    <div className="text-xs font-bold tracking-[0.2em] text-amber-300 uppercase">
+                    <div className="text-xs font-bold tracking-[0.2em] text-amber-200 uppercase">
                         {translateWebsiteText(
                             language,
                             'Admissions Open',
@@ -208,7 +267,8 @@ export default function CrestThemeHomeSections({
                 </div>
                 <Link
                     href={admissionsHref}
-                    className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-extrabold text-slate-950 shadow-md transition hover:bg-amber-50"
+                    className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-extrabold shadow-md transition hover:bg-orange-50"
+                    style={{ color: palette.secondary }}
                 >
                     {translateWebsiteText(language, 'Enrol Now', 'प्रवेश लें')}
                     <ArrowRight className="size-4" />
@@ -230,7 +290,10 @@ export default function CrestThemeHomeSections({
                                     'हमारे कार्यक्रम',
                                 )}
                             </span>
-                            <h2 className="mt-2 text-2xl font-extrabold text-slate-950 sm:text-3xl">
+                            <h2
+                                className="mt-2 text-2xl font-extrabold sm:text-3xl"
+                                style={{ color: palette.secondary }}
+                            >
                                 {translateWebsiteText(
                                     language,
                                     'Discover the Right Learning Journey',
@@ -252,7 +315,7 @@ export default function CrestThemeHomeSections({
                         {sections.programs.map((program, idx) => (
                             <div
                                 key={program.title_en}
-                                className="rounded-3xl border border-slate-200 bg-white p-7 shadow-xs transition hover:border-red-200 hover:shadow-md"
+                                className="rounded-3xl border border-slate-100 bg-white p-7 shadow-[0_10px_30px_-14px_rgba(15,23,42,0.1)]"
                             >
                                 <span
                                     className="inline-flex size-11 items-center justify-center rounded-2xl text-sm font-extrabold text-white"
@@ -260,12 +323,15 @@ export default function CrestThemeHomeSections({
                                         backgroundColor:
                                             idx % 2 === 0
                                                 ? palette.primary
-                                                : palette.ink,
+                                                : palette.secondary,
                                     }}
                                 >
                                     0{idx + 1}
                                 </span>
-                                <h3 className="mt-5 text-xl font-bold text-slate-950">
+                                <h3
+                                    className="mt-5 text-xl font-bold"
+                                    style={{ color: palette.secondary }}
+                                >
                                     {programTitle(program, language)}
                                 </h3>
                                 <p className="mt-2.5 text-sm leading-6 text-slate-600">
@@ -279,15 +345,12 @@ export default function CrestThemeHomeSections({
 
             {/* 4. Stats Band */}
             {sections.stats.length > 0 && (
-                <section
-                    className="rounded-3xl p-8 sm:p-10"
-                    style={{ backgroundColor: palette.surface }}
-                >
+                <section className="rounded-3xl bg-[#fff8f3] p-8 sm:p-10">
                     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                         {sections.stats.slice(0, 4).map((stat) => (
                             <div
                                 key={stat.label_en}
-                                className="rounded-2xl border border-white bg-white p-6 text-center shadow-2xs"
+                                className="rounded-2xl bg-white p-6 text-center shadow-2xs"
                             >
                                 <div
                                     className="text-3xl font-extrabold sm:text-4xl"
@@ -295,7 +358,10 @@ export default function CrestThemeHomeSections({
                                 >
                                     {stat.value}
                                 </div>
-                                <div className="mt-1.5 text-xs font-bold tracking-wider text-slate-500 uppercase">
+                                <div
+                                    className="mt-1.5 text-xs font-bold tracking-wider uppercase"
+                                    style={{ color: palette.secondary }}
+                                >
                                     {statLabel(stat, language)}
                                 </div>
                             </div>
@@ -318,7 +384,10 @@ export default function CrestThemeHomeSections({
                                 'कैंपस सुविधाएं',
                             )}
                         </span>
-                        <h2 className="mt-2 text-2xl font-extrabold text-slate-950 sm:text-3xl">
+                        <h2
+                            className="mt-2 text-2xl font-extrabold sm:text-3xl"
+                            style={{ color: palette.secondary }}
+                        >
                             {translateWebsiteText(
                                 language,
                                 'Learning Paths as Unique as Your Child',
@@ -353,7 +422,7 @@ export default function CrestThemeHomeSections({
                     </div>
 
                     {activeFacility && (
-                        <div className="mt-7 grid items-center gap-8 overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:grid-cols-[0.95fr_1.05fr]">
+                        <div className="mt-7 grid items-center gap-8 overflow-hidden rounded-3xl border border-slate-100 bg-white p-6 shadow-[0_12px_36px_-14px_rgba(15,23,42,0.1)] sm:p-8 lg:grid-cols-[0.95fr_1.05fr]">
                             <div className="overflow-hidden rounded-2xl bg-slate-100">
                                 {activeFacility.image_url ? (
                                     <img
@@ -364,9 +433,11 @@ export default function CrestThemeHomeSections({
                                 ) : (
                                     <div
                                         className="flex h-64 items-center justify-center text-white"
-                                        style={{ backgroundColor: palette.ink }}
+                                        style={{
+                                            backgroundColor: palette.secondary,
+                                        }}
                                     >
-                                        <Building2 className="size-12 text-amber-300" />
+                                        <Building2 className="size-12 text-white/90" />
                                     </div>
                                 )}
                             </div>
@@ -375,7 +446,7 @@ export default function CrestThemeHomeSections({
                                     <span
                                         className="inline-flex rounded-full px-3 py-1 text-xs font-bold"
                                         style={{
-                                            backgroundColor: palette.surface,
+                                            backgroundColor: palette.accent,
                                             color: palette.primary,
                                         }}
                                     >
@@ -385,7 +456,10 @@ export default function CrestThemeHomeSections({
                                             : activeFacility.category}
                                     </span>
                                 )}
-                                <h3 className="mt-3 text-2xl font-extrabold text-slate-950">
+                                <h3
+                                    className="mt-3 text-2xl font-extrabold"
+                                    style={{ color: palette.secondary }}
+                                >
                                     {language === 'hi' && activeFacility.title_hi
                                         ? activeFacility.title_hi
                                         : activeFacility.title}
@@ -402,81 +476,7 @@ export default function CrestThemeHomeSections({
                 </section>
             )}
 
-            {/* 6. Why Choose Us (3 Pillars) */}
-            <section>
-                <div className="grid gap-6 md:grid-cols-3">
-                    {[
-                        {
-                            icon: Award,
-                            title: translateWebsiteText(
-                                language,
-                                'World-Class Curriculum',
-                                'उत्कृष्ट पाठ्यक्रम',
-                            ),
-                            desc:
-                                highlights[0] ||
-                                translateWebsiteText(
-                                    language,
-                                    'Designed to develop critical thinking, creativity, and strong conceptual understanding.',
-                                    'आलोचनात्मक सोच, रचनात्मकता और मजबूत अवधारणात्मक समझ विकसित करने के लिए डिज़ाइन किया गया।',
-                                ),
-                        },
-                        {
-                            icon: Cpu,
-                            title: translateWebsiteText(
-                                language,
-                                'Future-Ready Learning',
-                                'भविष्य के लिए तैयार शिक्षा',
-                            ),
-                            desc:
-                                highlights[1] ||
-                                translateWebsiteText(
-                                    language,
-                                    'Smart classrooms supported by modern teaching methods, coding, and skill-based education.',
-                                    'आधुनिक शिक्षण विधियों, कोडिंग और कौशल-आधारित शिक्षा से युक्त स्मार्ट कक्षाएं।',
-                                ),
-                        },
-                        {
-                            icon: ShieldCheck,
-                            title: translateWebsiteText(
-                                language,
-                                'Holistic Development',
-                                'समग्र विकास',
-                            ),
-                            desc:
-                                highlights[2] ||
-                                translateWebsiteText(
-                                    language,
-                                    'Strong emphasis on academics, sports, arts, and leadership programmes.',
-                                    'शैक्षणिक, खेल, कला और नेतृत्व कार्यक्रमों पर विशेष ध्यान।',
-                                ),
-                        },
-                    ].map((pillar) => {
-                        const Icon = pillar.icon;
-                        return (
-                            <div
-                                key={pillar.title}
-                                className="rounded-3xl border border-slate-200 bg-white p-7 shadow-2xs"
-                            >
-                                <span
-                                    className="inline-flex size-11 items-center justify-center rounded-2xl text-white"
-                                    style={{ backgroundColor: palette.primary }}
-                                >
-                                    <Icon className="size-5" />
-                                </span>
-                                <h3 className="mt-4 text-lg font-extrabold text-slate-950">
-                                    {pillar.title}
-                                </h3>
-                                <p className="mt-2 text-sm leading-6 text-slate-600">
-                                    {pillar.desc}
-                                </p>
-                            </div>
-                        );
-                    })}
-                </div>
-            </section>
-
-            {/* 7. Testimonials */}
+            {/* 6. Testimonials */}
             {sections.staff_testimonials.length > 0 && (
                 <section>
                     <div className="text-center">
@@ -490,7 +490,10 @@ export default function CrestThemeHomeSections({
                                 'प्रशंसापत्र',
                             )}
                         </span>
-                        <h2 className="mt-2 text-2xl font-extrabold text-slate-950 sm:text-3xl">
+                        <h2
+                            className="mt-2 text-2xl font-extrabold sm:text-3xl"
+                            style={{ color: palette.secondary }}
+                        >
                             {translateWebsiteText(
                                 language,
                                 'Their Experience With Us',
@@ -503,7 +506,7 @@ export default function CrestThemeHomeSections({
                         {sections.staff_testimonials.slice(0, 3).map((item) => (
                             <div
                                 key={item.name}
-                                className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-7 shadow-xs"
+                                className="flex flex-col justify-between rounded-3xl border border-slate-100 bg-white p-7 shadow-[0_10px_30px_-14px_rgba(15,23,42,0.1)]"
                             >
                                 <div>
                                     <div className="flex items-center gap-1 text-amber-500">
@@ -525,7 +528,10 @@ export default function CrestThemeHomeSections({
                                     </p>
                                 </div>
                                 <div className="mt-5 border-t border-slate-100 pt-4">
-                                    <div className="text-sm font-bold text-slate-950">
+                                    <div
+                                        className="text-sm font-bold"
+                                        style={{ color: palette.secondary }}
+                                    >
                                         {item.name}
                                     </div>
                                     <div className="text-xs text-slate-500">
@@ -540,15 +546,18 @@ export default function CrestThemeHomeSections({
                 </section>
             )}
 
-            {/* 8. Blogs & Gallery */}
+            {/* 7. Blogs & Gallery */}
             {(sections.blog_posts.length > 0 ||
                 (sections.gallery_events &&
                     sections.gallery_events.length > 0)) && (
                 <section className="grid gap-8 lg:grid-cols-2">
                     {sections.blog_posts.length > 0 && (
-                        <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-xs">
+                        <div className="rounded-3xl border border-slate-100 bg-white p-7 shadow-[0_10px_30px_-14px_rgba(15,23,42,0.1)]">
                             <div className="flex items-center justify-between">
-                                <h3 className="text-xl font-extrabold text-slate-950">
+                                <h3
+                                    className="text-xl font-extrabold"
+                                    style={{ color: palette.secondary }}
+                                >
                                     {translateWebsiteText(
                                         language,
                                         'Our Blogs',
@@ -596,9 +605,12 @@ export default function CrestThemeHomeSections({
 
                     {sections.gallery_events &&
                         sections.gallery_events.length > 0 && (
-                            <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-xs">
+                            <div className="rounded-3xl border border-slate-100 bg-white p-7 shadow-[0_10px_30px_-14px_rgba(15,23,42,0.1)]">
                                 <div className="flex items-center justify-between">
-                                    <h3 className="text-xl font-extrabold text-slate-950">
+                                    <h3
+                                        className="text-xl font-extrabold"
+                                        style={{ color: palette.secondary }}
+                                    >
                                         {translateWebsiteText(
                                             language,
                                             'School Life in Pictures',
@@ -651,8 +663,8 @@ export default function CrestThemeHomeSections({
                 </section>
             )}
 
-            {/* 9. FAQs Accordion */}
-            <section className="rounded-3xl border border-slate-200 bg-white p-8 shadow-xs sm:p-10">
+            {/* 8. FAQs Accordion */}
+            <section className="rounded-3xl border border-slate-100 bg-white p-8 shadow-[0_10px_30px_-14px_rgba(15,23,42,0.1)] sm:p-10">
                 <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
                     <div>
                         <span
@@ -661,7 +673,10 @@ export default function CrestThemeHomeSections({
                         >
                             FAQs
                         </span>
-                        <h2 className="mt-2 text-2xl font-extrabold text-slate-950 sm:text-3xl">
+                        <h2
+                            className="mt-2 text-2xl font-extrabold sm:text-3xl"
+                            style={{ color: palette.secondary }}
+                        >
                             {translateWebsiteText(
                                 language,
                                 'Frequently Asked Questions',
@@ -701,7 +716,10 @@ export default function CrestThemeHomeSections({
                                         }
                                         className="flex w-full items-center justify-between gap-4 text-left"
                                     >
-                                        <span className="text-sm font-bold text-slate-950 sm:text-base">
+                                        <span
+                                            className="text-sm font-bold sm:text-base"
+                                            style={{ color: palette.secondary }}
+                                        >
                                             {faq.q}
                                         </span>
                                         <ChevronDown
@@ -720,6 +738,61 @@ export default function CrestThemeHomeSections({
                             );
                         })}
                     </div>
+                </div>
+            </section>
+
+            {/* 9. Overlapping 3-Card Showcase above Footer (Screenshot 2 exact pattern) */}
+            <section className="pb-6">
+                <div className="grid gap-8 md:grid-cols-3">
+                    {pillarCards.map((card) => (
+                        <div
+                            key={card.title}
+                            className="relative flex flex-col items-center pb-6"
+                        >
+                            <div className="w-full overflow-hidden rounded-3xl bg-slate-100">
+                                {card.image ? (
+                                    <img
+                                        src={card.image}
+                                        alt={card.title}
+                                        className="h-52 w-full object-cover"
+                                    />
+                                ) : (
+                                    <div
+                                        className="flex h-52 w-full items-center justify-center text-white"
+                                        style={{
+                                            background: `linear-gradient(135deg, ${palette.secondary}, ${palette.primary})`,
+                                        }}
+                                    >
+                                        <Building2 className="size-10 opacity-85" />
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="relative z-10 -mt-10 mx-4 flex flex-1 flex-col items-center rounded-2xl bg-white px-6 pt-6 pb-10 text-center shadow-[0_14px_35px_-12px_rgba(15,23,42,0.12)]">
+                                <h3
+                                    className="text-lg font-extrabold"
+                                    style={{ color: palette.primary }}
+                                >
+                                    {card.title}
+                                </h3>
+                                <p className="mt-3 text-xs leading-6 text-slate-600 sm:text-sm">
+                                    {card.desc}
+                                </p>
+                            </div>
+
+                            <Link
+                                href={card.href}
+                                className="relative z-20 -mt-5 inline-flex items-center justify-center rounded-xl px-7 py-2.5 text-xs font-bold text-white shadow-md transition hover:brightness-105"
+                                style={{ backgroundColor: palette.primary }}
+                            >
+                                {translateWebsiteText(
+                                    language,
+                                    'Learn More',
+                                    'और जानें',
+                                )}
+                            </Link>
+                        </div>
+                    ))}
                 </div>
             </section>
         </div>

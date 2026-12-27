@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { ArrowRight, Globe } from 'lucide-react';
+import { ChevronDown, Globe } from 'lucide-react';
 import {
     translatePortalLabel,
     translateWebsiteNavLabel,
@@ -65,11 +65,11 @@ export default function CrestThemeNavigation({
                                 'rounded-xl px-3.5 py-2.5 text-sm font-semibold transition',
                                 active
                                     ? 'text-white'
-                                    : 'text-slate-700 hover:bg-rose-50/70',
+                                    : 'text-slate-700 hover:bg-orange-50',
                             )}
                             style={
                                 active
-                                    ? { backgroundColor: palette.primary }
+                                    ? { backgroundColor: palette.secondary }
                                     : undefined
                             }
                         >
@@ -81,13 +81,14 @@ export default function CrestThemeNavigation({
                 <div className="mt-2 grid grid-cols-2 gap-2">
                     <Link
                         href={admissionsHref}
-                        className="flex items-center justify-center rounded-full border border-slate-300 px-4 py-2.5 text-xs font-bold text-slate-800"
+                        className="flex items-center justify-center rounded-lg px-4 py-2.5 text-xs font-bold text-white"
+                        style={{ backgroundColor: palette.secondary }}
                     >
                         {translateWebsiteText(language, 'Enrol Now', 'प्रवेश लें')}
                     </Link>
                     <Link
                         href={authenticated ? links.dashboard : links.login}
-                        className="flex items-center justify-center gap-1 rounded-full px-4 py-2.5 text-xs font-bold text-white"
+                        className="flex items-center justify-center rounded-lg px-4 py-2.5 text-xs font-bold text-white"
                         style={{ backgroundColor: palette.primary }}
                     >
                         {translatePortalLabel(language, authenticated)}
@@ -103,7 +104,7 @@ export default function CrestThemeNavigation({
     return (
         <>
             {showNav && (
-                <nav className="hidden min-w-0 items-center justify-center gap-1 lg:flex xl:gap-2">
+                <nav className="hidden min-w-0 items-center justify-center gap-2 lg:flex xl:gap-5">
                     {page.nav.map((item) => {
                         const active = item.key === page.name;
                         return (
@@ -111,19 +112,17 @@ export default function CrestThemeNavigation({
                                 key={item.key}
                                 href={item.href}
                                 className={cn(
-                                    'rounded-full px-3 py-2 text-[13px] font-semibold whitespace-nowrap transition',
+                                    'inline-flex items-center gap-1 py-2 text-[13px] font-semibold whitespace-nowrap transition',
                                     language === 'hi' && 'text-[14px]',
                                     active
-                                        ? 'text-white shadow-xs'
-                                        : 'text-slate-700 hover:bg-red-50 hover:text-red-800',
+                                        ? 'text-[#ec6a21]'
+                                        : 'text-slate-700 hover:text-[#ec6a21]',
                                 )}
-                                style={
-                                    active
-                                        ? { backgroundColor: palette.primary }
-                                        : undefined
-                                }
                             >
-                                {translateWebsiteNavLabel(language, item.key)}
+                                <span>{translateWebsiteNavLabel(language, item.key)}</span>
+                                {item.key !== 'Home' && item.key !== 'Contact' && (
+                                    <ChevronDown className="size-3 opacity-55" />
+                                )}
                             </Link>
                         );
                     })}
@@ -131,22 +130,37 @@ export default function CrestThemeNavigation({
             )}
 
             {showActions && (
-                <div className="hidden items-center gap-2 lg:flex">
+                <div className="hidden items-center gap-2.5 lg:flex">
+                    <div className="inline-flex overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+                        {(['en', 'hi'] as const).map((option) => (
+                            <button
+                                key={option}
+                                type="button"
+                                onClick={() => setLanguage(option)}
+                                className={cn(
+                                    'rounded-md px-2 py-1 text-[11px] font-bold transition',
+                                    language === option
+                                        ? 'bg-white text-[#263c6e] shadow-2xs'
+                                        : 'text-slate-500 hover:text-slate-900',
+                                )}
+                            >
+                                {option === 'en' ? 'EN' : 'हिंदी'}
+                            </button>
+                        ))}
+                    </div>
+
                     <Link
                         href={authenticated ? links.dashboard : admissionsHref}
-                        className="inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-bold tracking-wide text-white shadow-sm transition hover:brightness-110"
-                        style={{ backgroundColor: palette.primary }}
+                        className="inline-flex items-center justify-center rounded-lg px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:opacity-95"
+                        style={{ backgroundColor: palette.secondary }}
                     >
-                        <span>
-                            {authenticated
-                                ? translatePortalLabel(language, true)
-                                : translateWebsiteText(
-                                      language,
-                                      'Enrol Now',
-                                      'प्रवेश लें',
-                                  )}
-                        </span>
-                        <ArrowRight className="size-3.5" />
+                        {authenticated
+                            ? translatePortalLabel(language, true)
+                            : translateWebsiteText(
+                                  language,
+                                  'Enrol Now',
+                                  'प्रवेश लें',
+                              )}
                     </Link>
                 </div>
             )}

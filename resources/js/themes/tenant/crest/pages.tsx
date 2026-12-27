@@ -440,7 +440,10 @@ function Login(props: {
                             <ArrowLeft className="size-3.5" />
                             Back to website
                         </Link>
-                        <div className="mt-8 inline-flex size-12 items-center justify-center rounded-full bg-white text-red-800 shadow-md">
+                        <div
+                            className="mt-8 inline-flex size-12 items-center justify-center rounded-full bg-white shadow-md"
+                            style={{ color: palette.primary }}
+                        >
                             <GraduationCap className="size-6" />
                         </div>
                         <h1 className="mt-6 text-3xl font-extrabold">{schoolNameText}</h1>
