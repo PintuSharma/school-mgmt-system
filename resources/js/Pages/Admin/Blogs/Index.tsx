@@ -2,6 +2,7 @@ import { Link, router } from '@inertiajs/react';
 import {
     BookText,
     CheckCircle2,
+    ExternalLink,
     FilePenLine,
     MessageSquare,
     Pencil,
@@ -28,6 +29,7 @@ type PostRow = {
     reading_time_minutes: number;
     comments_count: number;
     tags: string[];
+    view_url: string | null;
     edit_url: string;
     delete_url: string;
 };
@@ -228,22 +230,22 @@ export default function AdminBlogIndex({
                     <div className="flex flex-wrap items-center gap-2">
                         <Link
                             href={routes.categories}
-                            className="inline-flex items-center rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline hover:opacity-90"
+                            className="inline-flex items-center !rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] !px-3 !py-2 !text-xs !font-semibold whitespace-nowrap !text-[var(--dashboard-heading)] !no-underline transition hover:opacity-90"
                         >
                             Categories
                         </Link>
                         <Link
                             href={routes.tags}
-                            className="inline-flex items-center rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] px-3 py-2 text-xs font-semibold text-[var(--dashboard-heading)] no-underline hover:opacity-90"
+                            className="inline-flex items-center !rounded-xl border border-[var(--dashboard-line)] bg-[var(--dashboard-chip)] !px-3 !py-2 !text-xs !font-semibold whitespace-nowrap !text-[var(--dashboard-heading)] !no-underline transition hover:opacity-90"
                         >
                             Tags
                         </Link>
                         <Link
                             href={routes.create}
-                            className="inline-flex items-center rounded-xl bg-[var(--dashboard-button)] px-4 py-2 text-xs font-semibold text-[var(--dashboard-button-foreground)] no-underline shadow-md"
+                            className="inline-flex items-center !rounded-xl bg-[var(--dashboard-button)] !px-4 !py-2 !text-xs !font-semibold whitespace-nowrap !text-[var(--dashboard-button-foreground)] !no-underline shadow-md transition hover:opacity-95"
                         >
                             <Plus className="mr-1.5 size-3.5" />
-                            Create blog post
+                            <span>Create blog post</span>
                         </Link>
                     </div>
                 </div>

@@ -145,10 +145,10 @@ function FeaturedStoryCard({ post }: { post: BlogPreview }) {
                     </p>
                     <div className="mt-6">
                         <Link
-                            href="/school-website-request"
+                            href={`/blog/${post.slug}`}
                             className="ub-btn ub-btn-brand !rounded-full"
                         >
-                            Request Website
+                            Read Article
                             <ArrowRight className="size-4" />
                         </Link>
                     </div>
@@ -170,8 +170,11 @@ function BlogCard({
     const showRemoteImage = cleanedImage !== '' && !imageFailed;
 
     return (
-        <article className="ub-story-card ub-media-hover">
-            <div className="ub-media-frame aspect-[16/10] rounded-none shadow-none">
+        <article className="ub-story-card ub-media-hover flex flex-col">
+            <Link
+                href={`/blog/${post.slug}`}
+                className="ub-media-frame block aspect-[16/10] rounded-none shadow-none"
+            >
                 {showRemoteImage ? (
                     <img
                         src={cleanedImage}
@@ -196,7 +199,7 @@ function BlogCard({
                 <span className="absolute top-3.5 left-3.5 rounded-full bg-black/75 px-3 py-1 text-[11px] font-semibold tracking-[0.06em] text-white uppercase backdrop-blur-md">
                     {post.category}
                 </span>
-            </div>
+            </Link>
 
             <div className="flex flex-1 flex-col p-5 sm:p-6">
                 <div className="text-[12px] font-medium text-[#6c6778]">
@@ -204,11 +207,25 @@ function BlogCard({
                     {post.author ? ` · ${post.author}` : ''}
                 </div>
                 <h3 className="ub-blog-title mt-2.5 line-clamp-2">
-                    {post.title}
+                    <Link
+                        href={`/blog/${post.slug}`}
+                        className="!text-[#12101a] !no-underline transition hover:!text-[#6e00b3]"
+                    >
+                        {post.title}
+                    </Link>
                 </h3>
                 <p className="mt-2.5 line-clamp-3 text-[14px] leading-relaxed text-[#52525b]">
                     {post.excerpt}
                 </p>
+                <div className="mt-auto pt-4">
+                    <Link
+                        href={`/blog/${post.slug}`}
+                        className="inline-flex items-center gap-1.5 text-xs font-bold !text-[#6e00b3] !no-underline transition hover:gap-2"
+                    >
+                        <span>Read article</span>
+                        <ArrowRight className="size-3.5" />
+                    </Link>
+                </div>
             </div>
         </article>
     );

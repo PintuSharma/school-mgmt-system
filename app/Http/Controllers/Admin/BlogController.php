@@ -356,6 +356,9 @@ class BlogController extends Controller
             'reading_time_minutes' => $post->reading_time_minutes,
             'comments_count' => $post->comments_count,
             'tags' => $post->tags->map(fn (BlogTag $tag) => $tag->name_en ?? $tag->name)->all(),
+            'view_url' => $post->status === 'published' && $post->visibility === 'public'
+                ? url('/blog/'.$post->slug)
+                : null,
             'edit_url' => route('admin.blogs.edit', $post),
             'delete_url' => route('admin.blogs.destroy', $post),
         ];

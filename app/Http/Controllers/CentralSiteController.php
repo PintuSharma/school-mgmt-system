@@ -117,6 +117,89 @@ class CentralSiteController extends Controller
         return Inertia::render('central-site/blog', $this->sharedProps($request));
     }
 
+    public function blogShow(Request $request, string $slug): Response
+    {
+        $post = BlogPost::query()
+            ->with(['category', 'author', 'tags'])
+            ->published()
+            ->publiclyVisible()
+            ->where('slug', $slug)
+            ->first();
+
+        if ($post) {
+            $post->increment('views_count');
+
+            $relatedPosts = BlogPost::query()
+                ->with(['category', 'author'])
+                ->published()
+                ->publiclyVisible()
+                ->where('id', '!=', $post->id)
+                ->latest('published_at')
+                ->limit(3)
+                ->get()
+                ->map(fn (BlogPost $item) => [
+                    'title' => $item->title_en ?? $item->title,
+                    'slug' => $item->slug,
+                    'category' => $item->category?->name_en ?? $item->category?->name ?? 'Platform Update',
+                    'excerpt' => $item->excerpt_en ?? $item->excerpt ?? Str::limit(strip_tags($item->content_en ?? $item->content), 160),
+                    'date' => $item->published_at?->format('d M Y') ?? $item->created_at?->format('d M Y'),
+                    'author' => $item->author?->name ?? 'SchoolMS Team',
+                    'image' => $item->featured_image_path,
+                ])
+                ->all();
+
+            return Inertia::render('central-site/blog-show', array_merge(
+                $this->sharedProps($request),
+                [
+                    'post' => [
+                        'title' => $post->title_en ?? $post->title,
+                        'slug' => $post->slug,
+                        'category' => $post->category?->name_en ?? $post->category?->name ?? 'Platform Update',
+                        'excerpt' => $post->excerpt_en ?? $post->excerpt ?? Str::limit(strip_tags($post->content_en ?? $post->content), 190),
+                        'content' => $post->content_en ?? $post->content,
+                        'image' => $post->featured_image_path,
+                        'image_alt' => $post->featured_image_alt_en ?? $post->featured_image_alt ?? ($post->title_en ?? $post->title),
+                        'date' => $post->published_at?->format('d M Y') ?? $post->created_at?->format('d M Y'),
+                        'author' => $post->author?->name ?? 'SchoolMS Team',
+                        'reading_time_minutes' => (int) ($post->reading_time_minutes ?: 3),
+                        'views_count' => (int) $post->views_count,
+                        'tags' => $post->tags->map(fn ($tag) => $tag->name_en ?? $tag->name)->all(),
+                        'meta_title' => $post->meta_title_en ?? $post->meta_title ?? ($post->title_en ?? $post->title),
+                        'meta_description' => $post->meta_description_en ?? $post->meta_description ?? ($post->excerpt_en ?? $post->excerpt),
+                    ],
+                    'relatedPosts' => $relatedPosts,
+                ]
+            ));
+        }
+
+        $fallbackPosts = collect($this->recentBlogs());
+        $fallback = $fallbackPosts->firstWhere('slug', $slug);
+        abort_unless($fallback !== null, 404);
+
+        return Inertia::render('central-site/blog-show', array_merge(
+            $this->sharedProps($request),
+            [
+                'post' => [
+                    'title' => $fallback['title'],
+                    'slug' => $fallback['slug'],
+                    'category' => $fallback['category'],
+                    'excerpt' => $fallback['excerpt'],
+                    'content' => '<p>'.$fallback['excerpt'].'</p><p>Launch a dedicated school website with isolated tenant databases, custom domain SSL, digital admissions, and parent communication tools—all managed from one intuitive SchoolMS portal.</p>',
+                    'image' => $fallback['image'],
+                    'image_alt' => $fallback['title'],
+                    'date' => $fallback['date'],
+                    'author' => $fallback['author'],
+                    'reading_time_minutes' => 3,
+                    'views_count' => 0,
+                    'tags' => [$fallback['category']],
+                    'meta_title' => $fallback['title'],
+                    'meta_description' => $fallback['excerpt'],
+                ],
+                'relatedPosts' => $fallbackPosts->where('slug', '!=', $slug)->take(3)->values()->all(),
+            ]
+        ));
+    }
+
     public function contact(Request $request): Response
     {
         return Inertia::render('central-site/contact', $this->sharedProps($request));
