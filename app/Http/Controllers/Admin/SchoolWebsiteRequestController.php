@@ -245,13 +245,19 @@ class SchoolWebsiteRequestController extends Controller
             ]);
         }
 
-        return Redirect::route('admin.school-website-requests.index')
+        $redirect = Redirect::route('admin.school-website-requests.index')
             ->with(
                 'success',
                 $isCentralSubdomain
                     ? 'School request approved and subdomain portal provisioned.'
                     : 'School request approved, virtual host created, and tenant provisioned.'
             );
+
+        if ($hostsWarning = $this->tenantProvisioner->consumeLastHostsSyncError()) {
+            $redirect->with('warning', $hostsWarning);
+        }
+
+        return $redirect;
     }
 
     public function decline(SchoolWebsiteRequest $schoolWebsiteRequest)

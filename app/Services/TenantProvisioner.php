@@ -214,8 +214,20 @@ class TenantProvisioner
         }
     }
 
+    protected ?string $lastHostsSyncError = null;
+
+    public function consumeLastHostsSyncError(): ?string
+    {
+        $error = $this->lastHostsSyncError;
+        $this->lastHostsSyncError = null;
+
+        return $error;
+    }
+
     protected function ensureLocalHostsEntry(string $domain): void
     {
+        $this->lastHostsSyncError = null;
+
         if (! app()->environment(['local', 'testing']) && ! (bool) config('tenant_vhost.sync_hosts', false)) {
             return;
         }
@@ -234,7 +246,8 @@ class TenantProvisioner
             }
 
             $ip = $this->resolveLocalHostsIp($content);
-            $entry = "{$ip} {$cleanDomain}\n";
+            $leadingNewline = ($content !== '' && ! str_ends_with($content, "\n")) ? "\n" : '';
+            $entry = "{$leadingNewline}{$ip} {$cleanDomain}\n";
 
             if (is_writable($hostsPath)) {
                 @file_put_contents($hostsPath, $entry, FILE_APPEND | LOCK_EX);
@@ -250,13 +263,18 @@ class TenantProvisioner
             $process->run();
 
             if (! $process->isSuccessful()) {
+                $error = trim($process->getErrorOutput()) ?: 'Permission denied running tee -a /etc/hosts.';
+                $this->lastHostsSyncError = "Could not add {$ip} {$cleanDomain} to /etc/hosts automatically: {$error}";
+
                 Log::warning('Unable to append domain to /etc/hosts.', [
                     'domain' => $cleanDomain,
                     'ip' => $ip,
-                    'error' => trim($process->getErrorOutput()),
+                    'error' => $error,
                 ]);
             }
         } catch (Throwable $exception) {
+            $this->lastHostsSyncError = "Could not add {$cleanDomain} to /etc/hosts automatically: {$exception->getMessage()}";
+
             Log::warning('Unable to append domain to /etc/hosts.', [
                 'domain' => $cleanDomain,
                 'error' => $exception->getMessage(),
