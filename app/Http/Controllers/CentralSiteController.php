@@ -117,8 +117,10 @@ class CentralSiteController extends Controller
         return Inertia::render('central-site/blog', $this->sharedProps($request));
     }
 
-    public function blogShow(Request $request, string $slug): Response
+    public function blogShow(Request $request): Response
     {
+        $slug = (string) $request->route('slug');
+
         $post = BlogPost::query()
             ->with(['category', 'author', 'tags'])
             ->published()
