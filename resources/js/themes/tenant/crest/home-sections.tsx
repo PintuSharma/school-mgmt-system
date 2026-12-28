@@ -25,6 +25,7 @@ import {
 } from '@/components/school/website-localized';
 import { cn } from '@/lib/utils';
 import type { TenantThemeHomeSectionsProps } from '../types';
+import { CrestThemeHomeTestimonialsSection } from './home-testimonials';
 import manifest from './theme.json';
 
 const palette = manifest.palette;
@@ -348,7 +349,7 @@ export default function CrestThemeHomeSections({
                         {sections.stats.slice(0, 4).map((stat) => (
                             <div
                                 key={stat.label_en}
-                                className="rounded-2xl bg-white p-6 text-center shadow-2xs"
+                                className="crest-card-lift rounded-2xl bg-white p-6 text-center"
                             >
                                 <div
                                     className="text-3xl font-extrabold sm:text-4xl"
@@ -474,13 +475,22 @@ export default function CrestThemeHomeSections({
                 </section>
             )}
 
+            {/* 6. Staff & Community Testimonials (moved up above Blogs & FAQs) */}
+            <CrestThemeHomeTestimonialsSection
+                school={school}
+                sections={sections}
+                page={page}
+                links={links}
+                authenticated={authenticated}
+            />
+
             {/* 7. Blogs & Gallery */}
             {(sections.blog_posts.length > 0 ||
                 (sections.gallery_events &&
                     sections.gallery_events.length > 0)) && (
                 <section className="grid gap-8 lg:grid-cols-2">
                     {sections.blog_posts.length > 0 && (
-                        <div className="rounded-3xl border border-slate-100 bg-white p-7 shadow-[0_10px_30px_-14px_rgba(15,23,42,0.1)]">
+                        <div className="crest-card-lift rounded-3xl border border-slate-100 bg-white p-7">
                             <div className="flex items-center justify-between">
                                 <h3
                                     className="text-xl font-extrabold"
@@ -692,7 +702,7 @@ export default function CrestThemeHomeSections({
                                 />
                             </div>
 
-                            <div className="relative z-10 -mt-10 mx-4 flex flex-1 flex-col items-center rounded-2xl bg-white px-6 pt-6 pb-10 text-center shadow-[0_14px_35px_-12px_rgba(15,23,42,0.12)]">
+                            <div className="crest-card-lift relative z-10 -mt-10 mx-4 flex flex-1 flex-col items-center rounded-2xl bg-white px-6 pt-6 pb-10 text-center">
                                 <h3
                                     className="text-lg font-extrabold"
                                     style={{ color: palette.primary }}
@@ -706,7 +716,7 @@ export default function CrestThemeHomeSections({
 
                             <Link
                                 href={card.href}
-                                className="relative z-20 -mt-5 inline-flex items-center justify-center rounded-xl px-7 py-2.5 text-xs font-bold text-white shadow-md transition hover:brightness-105"
+                                className="relative z-20 -mt-5 inline-flex items-center justify-center rounded-xl px-7 py-2.5 text-xs font-bold text-white shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:brightness-105"
                                 style={{ backgroundColor: palette.primary }}
                             >
                                 {translateWebsiteText(

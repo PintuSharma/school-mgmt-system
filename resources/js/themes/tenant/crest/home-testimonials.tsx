@@ -8,7 +8,11 @@ import manifest from './theme.json';
 
 const palette = manifest.palette;
 
-export default function CrestThemeHomeTestimonials({
+export default function CrestThemeHomeTestimonials() {
+    return null;
+}
+
+export function CrestThemeHomeTestimonialsSection({
     school,
     sections,
 }: TenantThemeHomeSectionsProps) {

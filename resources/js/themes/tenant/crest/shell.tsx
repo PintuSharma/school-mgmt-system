@@ -222,7 +222,7 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
                     </div>
 
                     <div>
-                        <h4 className="text-sm font-bold">
+                        <h4 className="text-sm font-bold text-white">
                             {translateWebsiteText(language, 'Quick Links', 'त्वरित लिंक')}
                         </h4>
                         <ul className="mt-4 space-y-2.5 text-sm">
@@ -230,7 +230,7 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
                                 <li key={item.key}>
                                     <Link
                                         href={item.href}
-                                        className="text-white/90 transition hover:translate-x-1 hover:text-white inline-block"
+                                        className="inline-block text-white/95 transition duration-200 hover:translate-x-1 hover:text-white"
                                     >
                                         {translateWebsiteNavLabel(language, item.key)}
                                     </Link>
@@ -240,7 +240,7 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
                     </div>
 
                     <div>
-                        <h4 className="text-sm font-bold">
+                        <h4 className="text-sm font-bold text-white">
                             {translateWebsiteText(language, 'Working Hours', 'कार्य समय')}
                         </h4>
                         <div className="mt-4 space-y-2.5 text-sm text-white/90">
@@ -256,7 +256,7 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
                     </div>
 
                     <div>
-                        <h4 className="text-sm font-bold">
+                        <h4 className="text-sm font-bold text-white">
                             {translateWebsiteText(language, 'Contact Us', 'संपर्क करें')}
                         </h4>
                         <div className="mt-4 space-y-3 text-sm text-white/90">
