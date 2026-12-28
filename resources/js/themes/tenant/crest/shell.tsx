@@ -59,7 +59,7 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
     };
 
     return (
-        <div className="flex min-h-screen flex-col bg-white font-sans text-slate-900 antialiased">
+        <div className="crest-shell flex min-h-screen flex-col bg-white font-sans text-slate-900 antialiased">
             <Head
                 title={`${page.name} | ${schoolShortName(school, language)}`}
             />
@@ -230,7 +230,7 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
                                 <li key={item.key}>
                                     <Link
                                         href={item.href}
-                                        className="text-white/90 transition hover:text-white hover:underline"
+                                        className="text-white/90 transition hover:translate-x-1 hover:text-white inline-block"
                                     >
                                         {translateWebsiteNavLabel(language, item.key)}
                                     </Link>

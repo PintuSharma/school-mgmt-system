@@ -61,7 +61,7 @@ export default function CrestThemeHomeTestimonials({
                                     (safeIdx - 1 + total) % total,
                                 )
                             }
-                            className="inline-flex size-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800 transition hover:border-slate-300 hover:bg-slate-50"
+                            className="inline-flex size-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800 transition-all duration-200 hover:scale-105 hover:border-slate-300 hover:bg-slate-50"
                             aria-label="Previous testimonial"
                         >
                             <ArrowLeft className="size-4" />
@@ -71,7 +71,7 @@ export default function CrestThemeHomeTestimonials({
                             onClick={() =>
                                 setActiveTestimonialIdx((safeIdx + 1) % total)
                             }
-                            className="inline-flex size-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800 transition hover:border-slate-300 hover:bg-slate-50"
+                            className="inline-flex size-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800 transition-all duration-200 hover:scale-105 hover:border-slate-300 hover:bg-slate-50"
                             aria-label="Next testimonial"
                         >
                             <ArrowRight className="size-4" />
@@ -79,7 +79,7 @@ export default function CrestThemeHomeTestimonials({
                     </div>
                 </div>
 
-                <div>
+                <div key={safeIdx} className="crest-fade-up">
                     <div
                         className="font-serif text-5xl leading-none font-bold select-none"
                         style={{ color: palette.secondary }}

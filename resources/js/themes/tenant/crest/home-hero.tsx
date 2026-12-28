@@ -158,7 +158,7 @@ export default function CrestThemeHomeHero({
         <section className="bg-white pt-10 pb-8 sm:pt-14 sm:pb-12">
             <div className="mx-auto max-w-7xl px-4 sm:px-6">
                 <div className="grid items-center gap-10 lg:grid-cols-[0.95fr_1.05fr]">
-                    <div>
+                    <div className="crest-fade-up">
                         <h1
                             className="text-4xl leading-[1.12] font-extrabold tracking-tight sm:text-5xl lg:text-[3.5rem]"
                             style={{ color: palette.secondary }}
@@ -181,7 +181,7 @@ export default function CrestThemeHomeHero({
                                     activeSlide?.secondary_href ||
                                     secondaryFallbackHref
                                 }
-                                className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:brightness-105"
+                                className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold text-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md hover:brightness-105"
                                 style={{ backgroundColor: palette.primary }}
                             >
                                 <span>{primaryLabel}</span>
@@ -192,7 +192,7 @@ export default function CrestThemeHomeHero({
                                     activeSlide?.primary_href ||
                                     primaryFallbackHref
                                 }
-                                className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-bold text-slate-800 transition hover:bg-slate-50"
+                                className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-bold text-slate-800 transition-all duration-300 hover:-translate-y-0.5 hover:bg-slate-50 hover:shadow-sm"
                             >
                                 <span>{secondaryLabel}</span>
                                 <Calendar className="size-4 text-slate-600" />
@@ -201,8 +201,8 @@ export default function CrestThemeHomeHero({
                     </div>
 
                     {/* Right Framed Campus Photo with Curved Bottom-Left Corner */}
-                    <div className="relative motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-6 motion-safe:duration-700">
-                        <div className="group relative overflow-hidden rounded-tl-2xl rounded-tr-2xl rounded-br-2xl rounded-bl-[5.5rem] bg-slate-100 shadow-lg">
+                    <div className="crest-fade-up relative" style={{ animationDelay: '120ms' }}>
+                        <div className="crest-float-slow group relative overflow-hidden rounded-tl-2xl rounded-tr-2xl rounded-br-2xl rounded-bl-[5.5rem] bg-slate-100 shadow-lg">
                             <img
                                 src={heroArtwork || '/images/central-home/campus-hero.webp'}
                                 alt={rawTitle}
@@ -252,8 +252,8 @@ export default function CrestThemeHomeHero({
                         return (
                             <div
                                 key={card.title}
-                                className="rounded-2xl border border-slate-100 bg-white p-6 shadow-[0_12px_36px_-14px_rgba(15,23,42,0.12)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4"
-                                style={{ animationDelay: `${idx * 80}ms` }}
+                                className="crest-fade-up crest-card-lift rounded-2xl border border-slate-100 bg-white p-6 shadow-[0_12px_36px_-14px_rgba(15,23,42,0.12)]"
+                                style={{ animationDelay: `${idx * 90}ms` }}
                             >
                                 <span
                                     className="inline-flex size-10 items-center justify-center rounded-xl"

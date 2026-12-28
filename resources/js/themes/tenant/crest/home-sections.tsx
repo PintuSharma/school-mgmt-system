@@ -218,10 +218,10 @@ export default function CrestThemeHomeSections({
                         return (
                             <div
                                 key={item.label}
-                                className="flex flex-col items-center rounded-2xl border border-slate-100 bg-white p-5 text-center shadow-[0_8px_24px_-12px_rgba(15,23,42,0.1)] transition hover:-translate-y-0.5"
+                                className="crest-card-lift group flex flex-col items-center rounded-2xl border border-slate-100 bg-white p-5 text-center shadow-[0_8px_24px_-12px_rgba(15,23,42,0.1)]"
                             >
                                 <span
-                                    className="inline-flex size-11 items-center justify-center rounded-2xl"
+                                    className="inline-flex size-11 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-110"
                                     style={{
                                         backgroundColor: palette.accent,
                                         color: palette.primary,
@@ -265,7 +265,7 @@ export default function CrestThemeHomeSections({
                 </div>
                 <Link
                     href={admissionsHref}
-                    className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-extrabold shadow-md transition hover:bg-orange-50"
+                    className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-extrabold shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-orange-50 hover:shadow-lg"
                     style={{ color: palette.secondary }}
                 >
                     {translateWebsiteText(language, 'Enrol Now', 'प्रवेश लें')}
@@ -301,7 +301,7 @@ export default function CrestThemeHomeSections({
                         </div>
                         <Link
                             href={academicsHref}
-                            className="inline-flex items-center gap-1.5 text-sm font-bold"
+                            className="inline-flex items-center gap-1.5 text-sm font-bold transition-transform duration-200 hover:translate-x-0.5"
                             style={{ color: palette.primary }}
                         >
                             {translateWebsiteText(language, 'Learn More', 'और जानें')}
@@ -313,10 +313,10 @@ export default function CrestThemeHomeSections({
                         {sections.programs.map((program, idx) => (
                             <div
                                 key={program.title_en}
-                                className="rounded-3xl border border-slate-100 bg-white p-7 shadow-[0_10px_30px_-14px_rgba(15,23,42,0.1)]"
+                                className="crest-card-lift group rounded-3xl border border-slate-100 bg-white p-7 shadow-[0_10px_30px_-14px_rgba(15,23,42,0.1)]"
                             >
                                 <span
-                                    className="inline-flex size-11 items-center justify-center rounded-2xl text-sm font-extrabold text-white"
+                                    className="inline-flex size-11 items-center justify-center rounded-2xl text-sm font-extrabold text-white transition-transform duration-300 group-hover:scale-110"
                                     style={{
                                         backgroundColor:
                                             idx % 2 === 0
@@ -515,7 +515,7 @@ export default function CrestThemeHomeSections({
                                             <div className="text-xs font-bold text-slate-400">
                                                 {post.category} • {post.date}
                                             </div>
-                                            <div className="mt-0.5 text-sm font-bold text-slate-900 group-hover:underline">
+                                            <div className="mt-0.5 text-sm font-bold text-slate-900 transition-colors group-hover:text-[#ec6221]">
                                                 {language === 'hi' && post.title_hi
                                                     ? post.title_hi
                                                     : post.title}

@@ -7,6 +7,7 @@ import pages from './pages';
 import PreviewCard from './preview';
 import Shell from './shell';
 import manifest from './theme.json';
+import './theme.css';
 
 const themeManifest = manifest as TenantThemeManifest;
 

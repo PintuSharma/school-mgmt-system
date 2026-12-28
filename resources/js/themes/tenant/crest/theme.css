@@ -1,0 +1,47 @@
+@keyframes crestFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes crestFloatSlow {
+    0%,
+    100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+.crest-shell a,
+.crest-shell a:hover,
+.crest-shell a:focus,
+.crest-shell a:visited {
+    text-decoration: none !important;
+}
+
+.crest-fade-up {
+    animation: crestFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.crest-float-slow {
+    animation: crestFloatSlow 5.5s ease-in-out infinite;
+}
+
+.crest-card-lift {
+    transition:
+        transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 0.3s ease,
+        border-color 0.3s ease;
+}
+
+.crest-card-lift:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 40px -18px rgba(46, 72, 128, 0.22);
+}
