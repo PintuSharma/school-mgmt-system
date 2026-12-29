@@ -360,100 +360,104 @@ export default function CrestThemeHomeSections({
                 </div>
             </section>
 
-            {/* 3. Our Programmes */}
+            {/* 3. Our Programmes (Full-bleed warm cream background) */}
             {sections.programs.length > 0 && (
-                <section className="rounded-[2rem] border border-[#eee7e1] bg-[#f6f2ef]/75 px-6 py-10 sm:px-10 sm:py-12">
-                    <div className="flex flex-wrap items-end justify-between gap-4">
-                        <div>
-                            <span
-                                className="text-xs font-bold tracking-[0.2em] uppercase"
-                                style={{ color: palette.primary }}
-                            >
-                                {translateWebsiteText(
-                                    language,
-                                    'OUR PROGRAMMES',
-                                    'हमारे कार्यक्रम',
-                                )}
-                            </span>
-                            <h2
-                                className="mt-2 text-2xl font-extrabold sm:text-3xl"
-                                style={{ color: palette.secondary }}
-                            >
-                                {translateWebsiteText(
-                                    language,
-                                    'Discover the Right Learning Journey',
-                                    'सही शिक्षण यात्रा की खोज करें',
-                                )}
-                            </h2>
-                        </div>
-                        <Link
-                            href={academicsHref}
-                            className="inline-flex items-center gap-1.5 text-sm font-bold transition-transform duration-200 hover:translate-x-0.5"
-                            style={{ color: palette.primary }}
-                        >
-                            {translateWebsiteText(language, 'Learn More', 'और जानें')}
-                            <ArrowRight className="size-4" />
-                        </Link>
-                    </div>
-
-                    <div className="mt-7 grid gap-6 md:grid-cols-3">
-                        {sections.programs.map((program, idx) => (
-                            <div
-                                key={program.title_en}
-                                className="crest-card-lift group rounded-3xl border border-slate-100 bg-white p-7"
-                            >
+                <section className="relative left-1/2 -ml-[50vw] w-screen border-y border-[#eee7e1] bg-[#f6f2ef]/80 py-12 sm:py-14">
+                    <div className="mx-auto max-w-7xl px-4 sm:px-6">
+                        <div className="flex flex-wrap items-end justify-between gap-4">
+                            <div>
                                 <span
-                                    className="inline-flex size-11 items-center justify-center rounded-2xl text-sm font-extrabold text-white transition-transform duration-300 group-hover:scale-110"
-                                    style={{
-                                        backgroundColor:
-                                            idx % 2 === 0
-                                                ? palette.primary
-                                                : palette.secondary,
-                                    }}
+                                    className="text-xs font-bold tracking-[0.2em] uppercase"
+                                    style={{ color: palette.primary }}
                                 >
-                                    0{idx + 1}
+                                    {translateWebsiteText(
+                                        language,
+                                        'OUR PROGRAMMES',
+                                        'हमारे कार्यक्रम',
+                                    )}
                                 </span>
-                                <h3
-                                    className="mt-5 text-xl font-bold"
+                                <h2
+                                    className="mt-2 text-2xl font-extrabold sm:text-3xl"
                                     style={{ color: palette.secondary }}
                                 >
-                                    {programTitle(program, language)}
-                                </h3>
-                                <p className="mt-2.5 text-sm leading-6 text-slate-600">
-                                    {programDescription(program, language)}
-                                </p>
+                                    {translateWebsiteText(
+                                        language,
+                                        'Discover the Right Learning Journey',
+                                        'सही शिक्षण यात्रा की खोज करें',
+                                    )}
+                                </h2>
                             </div>
-                        ))}
+                            <Link
+                                href={academicsHref}
+                                className="inline-flex items-center gap-1.5 text-sm font-bold transition-transform duration-200 hover:translate-x-0.5"
+                                style={{ color: palette.primary }}
+                            >
+                                {translateWebsiteText(language, 'Learn More', 'और जानें')}
+                                <ArrowRight className="size-4" />
+                            </Link>
+                        </div>
+
+                        <div className="mt-7 grid gap-6 md:grid-cols-3">
+                            {sections.programs.map((program, idx) => (
+                                <div
+                                    key={program.title_en}
+                                    className="crest-card-lift group rounded-3xl border border-slate-100 bg-white p-7"
+                                >
+                                    <span
+                                        className="inline-flex size-11 items-center justify-center rounded-2xl text-sm font-extrabold text-white transition-transform duration-300 group-hover:scale-110"
+                                        style={{
+                                            backgroundColor:
+                                                idx % 2 === 0
+                                                    ? palette.primary
+                                                    : palette.secondary,
+                                        }}
+                                    >
+                                        0{idx + 1}
+                                    </span>
+                                    <h3
+                                        className="mt-5 text-xl font-bold"
+                                        style={{ color: palette.secondary }}
+                                    >
+                                        {programTitle(program, language)}
+                                    </h3>
+                                    <p className="mt-2.5 text-sm leading-6 text-slate-600">
+                                        {programDescription(program, language)}
+                                    </p>
+                                </div>
+                            ))}
+                        </div>
                     </div>
                 </section>
             )}
 
-            {/* 4. Stats Band */}
+            {/* 4. Stats Band (Full-bleed deep navy background) */}
             {sections.stats.length > 0 && (
                 <section
-                    className="rounded-3xl p-8 sm:p-10"
+                    className="relative left-1/2 -ml-[50vw] w-screen py-10 sm:py-12"
                     style={{ backgroundColor: palette.secondary }}
                 >
-                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                        {sections.stats.slice(0, 4).map((stat) => (
-                            <div
-                                key={stat.label_en}
-                                className="crest-card-lift rounded-2xl bg-white p-6 text-center"
-                            >
+                    <div className="mx-auto max-w-7xl px-4 sm:px-6">
+                        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                            {sections.stats.slice(0, 4).map((stat) => (
                                 <div
-                                    className="text-3xl font-extrabold sm:text-4xl"
-                                    style={{ color: palette.primary }}
+                                    key={stat.label_en}
+                                    className="crest-card-lift rounded-2xl bg-white p-6 text-center"
                                 >
-                                    {stat.value}
+                                    <div
+                                        className="text-3xl font-extrabold sm:text-4xl"
+                                        style={{ color: palette.primary }}
+                                    >
+                                        {stat.value}
+                                    </div>
+                                    <div
+                                        className="mt-1.5 text-xs font-bold tracking-wider uppercase"
+                                        style={{ color: palette.secondary }}
+                                    >
+                                        {statLabel(stat, language)}
+                                    </div>
                                 </div>
-                                <div
-                                    className="mt-1.5 text-xs font-bold tracking-wider uppercase"
-                                    style={{ color: palette.secondary }}
-                                >
-                                    {statLabel(stat, language)}
-                                </div>
-                            </div>
-                        ))}
+                            ))}
+                        </div>
                     </div>
                 </section>
             )}
@@ -754,75 +758,77 @@ export default function CrestThemeHomeSections({
                 );
             })()}
 
-            {/* 8. School Life in Pictures (Gallery Band) */}
+            {/* 8. School Life in Pictures (Full-bleed Gallery Band) */}
             {sections.gallery_events && sections.gallery_events.length > 0 && (
-                <section className="rounded-[2rem] border border-[#eee7e1] bg-[#f6f2ef]/75 px-6 py-10 sm:px-10 sm:py-12">
-                    <div className="flex flex-wrap items-end justify-between gap-4">
-                        <div>
-                            <span
-                                className="text-xs font-bold tracking-[0.2em] uppercase"
+                <section className="relative left-1/2 -ml-[50vw] w-screen border-y border-[#eee7e1] bg-[#f6f2ef]/80 py-12 sm:py-14">
+                    <div className="mx-auto max-w-7xl px-4 sm:px-6">
+                        <div className="flex flex-wrap items-end justify-between gap-4">
+                            <div>
+                                <span
+                                    className="text-xs font-bold tracking-[0.2em] uppercase"
+                                    style={{ color: palette.primary }}
+                                >
+                                    {translateWebsiteText(language, 'GALLERY', 'गैलरी')}
+                                </span>
+                                <h2
+                                    className="mt-2 text-2xl font-extrabold sm:text-3xl"
+                                    style={{ color: palette.secondary }}
+                                >
+                                    {translateWebsiteText(
+                                        language,
+                                        'School Life in Pictures',
+                                        'तस्वीरों में स्कूल जीवन',
+                                    )}
+                                </h2>
+                            </div>
+                            <Link
+                                href={galleryHref}
+                                className="inline-flex items-center gap-1.5 text-sm font-bold transition-transform duration-200 hover:translate-x-0.5"
                                 style={{ color: palette.primary }}
-                            >
-                                {translateWebsiteText(language, 'GALLERY', 'गैलरी')}
-                            </span>
-                            <h2
-                                className="mt-2 text-2xl font-extrabold sm:text-3xl"
-                                style={{ color: palette.secondary }}
                             >
                                 {translateWebsiteText(
                                     language,
-                                    'School Life in Pictures',
-                                    'तस्वीरों में स्कूल जीवन',
+                                    'Explore Gallery',
+                                    'गैलरी देखें',
                                 )}
-                            </h2>
-                        </div>
-                        <Link
-                            href={galleryHref}
-                            className="inline-flex items-center gap-1.5 text-sm font-bold transition-transform duration-200 hover:translate-x-0.5"
-                            style={{ color: palette.primary }}
-                        >
-                            {translateWebsiteText(
-                                language,
-                                'Explore Gallery',
-                                'गैलरी देखें',
-                            )}
-                            <ArrowRight className="size-4" />
-                        </Link>
-                    </div>
-
-                    <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                        {sections.gallery_events.slice(0, 4).map((event) => (
-                            <Link
-                                key={event.slug}
-                                href={event.show_url}
-                                className="crest-card-lift group overflow-hidden rounded-3xl border border-slate-100 bg-white"
-                            >
-                                {event.cover_image_url ? (
-                                    <img
-                                        src={event.cover_image_url}
-                                        alt={event.title}
-                                        className="h-44 w-full object-cover transition duration-500 group-hover:scale-105"
-                                    />
-                                ) : (
-                                    <div
-                                        className="flex h-44 items-center justify-center text-white"
-                                        style={{
-                                            backgroundColor: palette.primary,
-                                        }}
-                                    >
-                                        <ImageIcon className="size-7" />
-                                    </div>
-                                )}
-                                <div className="p-4">
-                                    <div
-                                        className="truncate text-sm font-bold"
-                                        style={{ color: palette.secondary }}
-                                    >
-                                        {event.title}
-                                    </div>
-                                </div>
+                                <ArrowRight className="size-4" />
                             </Link>
-                        ))}
+                        </div>
+
+                        <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                            {sections.gallery_events.slice(0, 4).map((event) => (
+                                <Link
+                                    key={event.slug}
+                                    href={event.show_url}
+                                    className="crest-card-lift group overflow-hidden rounded-3xl border border-slate-100 bg-white"
+                                >
+                                    {event.cover_image_url ? (
+                                        <img
+                                            src={event.cover_image_url}
+                                            alt={event.title}
+                                            className="h-44 w-full object-cover transition duration-500 group-hover:scale-105"
+                                        />
+                                    ) : (
+                                        <div
+                                            className="flex h-44 items-center justify-center text-white"
+                                            style={{
+                                                backgroundColor: palette.primary,
+                                            }}
+                                        >
+                                            <ImageIcon className="size-7" />
+                                        </div>
+                                    )}
+                                    <div className="p-4">
+                                        <div
+                                            className="truncate text-sm font-bold"
+                                            style={{ color: palette.secondary }}
+                                        >
+                                            {event.title}
+                                        </div>
+                                    </div>
+                                </Link>
+                            ))}
+                        </div>
                     </div>
                 </section>
             )}

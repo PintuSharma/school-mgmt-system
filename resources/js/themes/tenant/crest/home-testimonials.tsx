@@ -36,13 +36,13 @@ export function CrestThemeHomeTestimonialsSection({
             : activeItem.role;
 
     return (
-        <section className="relative overflow-hidden rounded-[2rem] border border-[#eee7e1] bg-[#f6f2ef] px-6 py-10 shadow-[0_18px_40px_-20px_rgba(46,72,128,0.18)] sm:px-10 sm:py-14">
+        <section className="relative left-1/2 -ml-[50vw] w-screen overflow-hidden border-y border-[#eee7e1] bg-[#f6f2ef] py-12 sm:py-16">
             <div
-                className="pointer-events-none absolute -top-16 -right-16 size-56 rounded-full opacity-50 blur-3xl"
+                className="pointer-events-none absolute -top-16 right-8 size-56 rounded-full opacity-50 blur-3xl"
                 style={{ backgroundColor: palette.accent }}
             />
 
-            <div className="relative grid items-center gap-10 lg:grid-cols-[0.78fr_1.22fr]">
+            <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[0.78fr_1.22fr]">
                 <div>
                     <span
                         className="inline-flex rounded-full px-3.5 py-1 text-[11px] font-bold tracking-[0.2em] uppercase"
