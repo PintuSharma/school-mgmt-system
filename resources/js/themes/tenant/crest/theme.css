@@ -26,6 +26,15 @@
     text-decoration: none !important;
 }
 
+.crest-shell .crest-nav-link {
+    color: #111827 !important;
+}
+
+.crest-shell .crest-nav-link:hover,
+.crest-shell .crest-nav-link.is-active {
+    color: #ec6221 !important;
+}
+
 .crest-shell footer h4 {
     color: #ffffff !important;
 }
