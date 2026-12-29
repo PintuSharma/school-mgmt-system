@@ -5,6 +5,8 @@ import {
     Building2,
     CalendarDays,
     ChevronDown,
+    ChevronLeft,
+    ChevronRight,
     Cpu,
     ImageIcon,
     Palette,
@@ -40,6 +42,7 @@ export default function CrestThemeHomeSections({
     const { language } = useWebsiteLanguage();
     const highlights = schoolHighlights(sections, language);
     const [activeFacilityIdx, setActiveFacilityIdx] = React.useState(0);
+    const [blogOffset, setBlogOffset] = React.useState(0);
     const [openFaqIdx, setOpenFaqIdx] = React.useState<number>(0);
 
     const pageNav = Array.isArray(page?.nav) ? page.nav : [];
@@ -276,7 +279,7 @@ export default function CrestThemeHomeSections({
 
             {/* 3. Our Programmes */}
             {sections.programs.length > 0 && (
-                <section>
+                <section className="rounded-[2rem] border border-[#eee7e1] bg-[#f6f2ef]/75 px-6 py-10 sm:px-10 sm:py-12">
                     <div className="flex flex-wrap items-end justify-between gap-4">
                         <div>
                             <span
@@ -314,7 +317,7 @@ export default function CrestThemeHomeSections({
                         {sections.programs.map((program, idx) => (
                             <div
                                 key={program.title_en}
-                                className="crest-card-lift group rounded-3xl border border-slate-100 bg-white p-7 shadow-[0_10px_30px_-14px_rgba(15,23,42,0.1)]"
+                                className="crest-card-lift group rounded-3xl border border-slate-100 bg-white p-7"
                             >
                                 <span
                                     className="inline-flex size-11 items-center justify-center rounded-2xl text-sm font-extrabold text-white transition-transform duration-300 group-hover:scale-110"
@@ -344,7 +347,10 @@ export default function CrestThemeHomeSections({
 
             {/* 4. Stats Band */}
             {sections.stats.length > 0 && (
-                <section className="rounded-3xl bg-[#f6f2ef] p-8 sm:p-10">
+                <section
+                    className="rounded-3xl p-8 sm:p-10"
+                    style={{ backgroundColor: palette.secondary }}
+                >
                     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                         {sections.stats.slice(0, 4).map((stat) => (
                             <div
@@ -484,120 +490,220 @@ export default function CrestThemeHomeSections({
                 authenticated={authenticated}
             />
 
-            {/* 7. Blogs & Gallery */}
-            {(sections.blog_posts.length > 0 ||
-                (sections.gallery_events &&
-                    sections.gallery_events.length > 0)) && (
-                <section className="grid gap-8 lg:grid-cols-2">
-                    {sections.blog_posts.length > 0 && (
-                        <div className="crest-card-lift rounded-3xl border border-slate-100 bg-white p-7">
-                            <div className="flex items-center justify-between">
-                                <h3
-                                    className="text-xl font-extrabold"
-                                    style={{ color: palette.secondary }}
-                                >
-                                    {translateWebsiteText(
-                                        language,
-                                        'Our Blogs',
-                                        'हमारे ब्लॉग',
-                                    )}
-                                </h3>
-                                <Link
-                                    href={blogsHref}
-                                    className="text-xs font-bold uppercase"
-                                    style={{ color: palette.primary }}
-                                >
-                                    {translateWebsiteText(
-                                        language,
-                                        'View all',
-                                        'सभी देखें',
-                                    )}
-                                </Link>
-                            </div>
-                            <div className="mt-5 divide-y divide-slate-100">
-                                {sections.blog_posts.slice(0, 3).map((post) => (
-                                    <Link
-                                        key={post.slug}
-                                        href={`/blogs/${post.slug}`}
-                                        className="group flex items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0"
+            {/* 7. Our Blogs (Horizontal 2-up Carousel over 5 latest posts, matching screenshot) */}
+            {sections.blog_posts.length > 0 && (() => {
+                const latestFive = sections.blog_posts.slice(0, 5);
+                const total = latestFive.length;
+                const safeOffset = blogOffset % total;
+                const visiblePosts =
+                    total <= 2
+                        ? latestFive
+                        : [
+                              latestFive[safeOffset],
+                              latestFive[(safeOffset + 1) % total],
+                          ];
+                const fallbackImages = [
+                    '/images/central-home/campus-hero.webp',
+                    '/images/central-home/campus-smart-class.webp',
+                    '/images/central-home/campus-library.webp',
+                    '/images/central-home/campus-classroom.webp',
+                    '/images/central-home/campus-leadership.webp',
+                ];
+
+                return (
+                    <section className="relative pt-6 pb-5">
+                        {/* Orange L-shaped bottom-left accent bar */}
+                        <div
+                            className="pointer-events-none absolute bottom-0 left-0 h-32 w-48 rounded-bl-3xl sm:h-40 sm:w-64"
+                            style={{ backgroundColor: palette.primary }}
+                        />
+                        <div
+                            className="pointer-events-none absolute right-0 bottom-0 left-0 h-5 rounded-b-3xl"
+                            style={{ backgroundColor: palette.primary }}
+                        />
+
+                        {/* Main warm cream container */}
+                        <div className="relative ml-0 mb-4 rounded-3xl bg-[#f6f2ef] px-6 pt-12 pb-10 sm:ml-14 sm:px-10 sm:pt-14 sm:pb-12">
+                            {/* Top-left Navy "Our Blogs" Pill */}
+                            <Link
+                                href={blogsHref}
+                                className="absolute -top-5 left-6 inline-flex items-center rounded-xl px-6 py-2.5 text-xl font-extrabold text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5 sm:left-10 sm:text-2xl"
+                                style={{ backgroundColor: palette.secondary }}
+                            >
+                                {translateWebsiteText(
+                                    language,
+                                    'Our Blogs',
+                                    'हमारे ब्लॉग',
+                                )}
+                            </Link>
+
+                            {/* Top-right Circular Carousel Controls */}
+                            {total > 1 && (
+                                <div className="absolute top-4 right-6 flex items-center gap-2 sm:top-5 sm:right-10">
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setBlogOffset(
+                                                (safeOffset - 1 + total) %
+                                                    total,
+                                            )
+                                        }
+                                        className="inline-flex size-9 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-600 transition-all duration-200 hover:scale-105 hover:border-[#2e4880] hover:text-[#2e4880]"
+                                        aria-label="Previous blog"
                                     >
-                                        <div>
-                                            <div className="text-xs font-bold text-slate-400">
-                                                {post.category} • {post.date}
-                                            </div>
-                                            <div className="mt-0.5 text-sm font-bold text-slate-900 transition-colors group-hover:text-[#ec6221]">
-                                                {language === 'hi' && post.title_hi
-                                                    ? post.title_hi
-                                                    : post.title}
-                                            </div>
+                                        <ChevronLeft className="size-4" />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setBlogOffset(
+                                                (safeOffset + 1) % total,
+                                            )
+                                        }
+                                        className="inline-flex size-9 items-center justify-center rounded-full border border-[#2e4880] bg-white text-[#2e4880] transition-all duration-200 hover:scale-105 hover:bg-[#2e4880] hover:text-white"
+                                        aria-label="Next blog"
+                                    >
+                                        <ChevronRight className="size-4" />
+                                    </button>
+                                </div>
+                            )}
+
+                            {/* 2 Horizontal Image-Left Blog Cards */}
+                            <div
+                                key={safeOffset}
+                                className="crest-fade-up mt-3 grid gap-8 md:grid-cols-2"
+                            >
+                                {visiblePosts.map((post, idx) => (
+                                    <article
+                                        key={post.slug}
+                                        className="group flex flex-col items-start gap-5 sm:flex-row sm:items-center"
+                                    >
+                                        <Link
+                                            href={`/blogs/${post.slug}`}
+                                            className="shrink-0 overflow-hidden rounded-2xl bg-slate-200 shadow-sm"
+                                        >
+                                            <img
+                                                src={
+                                                    post.image ||
+                                                    fallbackImages[
+                                                        (safeOffset + idx) %
+                                                            fallbackImages.length
+                                                    ]
+                                                }
+                                                alt={
+                                                    language === 'hi' &&
+                                                    post.title_hi
+                                                        ? post.title_hi
+                                                        : post.title
+                                                }
+                                                className="h-44 w-full object-cover transition-transform duration-500 group-hover:scale-105 sm:h-48 sm:w-44"
+                                            />
+                                        </Link>
+
+                                        <div className="min-w-0 flex-1">
+                                            <Link href={`/blogs/${post.slug}`}>
+                                                <h3 className="line-clamp-3 text-base leading-snug font-extrabold text-slate-950 transition-colors group-hover:text-[#ec6221] sm:text-lg">
+                                                    {language === 'hi' &&
+                                                    post.title_hi
+                                                        ? post.title_hi
+                                                        : post.title}
+                                                </h3>
+                                            </Link>
+                                            <p className="mt-2 line-clamp-3 text-xs leading-5 text-slate-600 sm:text-sm sm:leading-6">
+                                                {language === 'hi' &&
+                                                post.excerpt_hi
+                                                    ? post.excerpt_hi
+                                                    : post.excerpt}
+                                            </p>
+                                            <Link
+                                                href={`/blogs/${post.slug}`}
+                                                className="mt-4 inline-flex items-center justify-center rounded-lg bg-[#facc15] px-4 py-2 text-xs font-bold text-slate-950 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#eab308]"
+                                            >
+                                                {translateWebsiteText(
+                                                    language,
+                                                    'Read More',
+                                                    'और पढ़ें',
+                                                )}
+                                            </Link>
                                         </div>
-                                        <ArrowRight
-                                            className="size-4 shrink-0"
-                                            style={{ color: palette.primary }}
-                                        />
-                                    </Link>
+                                    </article>
                                 ))}
                             </div>
                         </div>
-                    )}
+                    </section>
+                );
+            })()}
 
-                    {sections.gallery_events &&
-                        sections.gallery_events.length > 0 && (
-                            <div className="rounded-3xl border border-slate-100 bg-white p-7 shadow-[0_10px_30px_-14px_rgba(15,23,42,0.1)]">
-                                <div className="flex items-center justify-between">
-                                    <h3
-                                        className="text-xl font-extrabold"
+            {/* 8. School Life in Pictures (Gallery Band) */}
+            {sections.gallery_events && sections.gallery_events.length > 0 && (
+                <section className="rounded-[2rem] border border-[#eee7e1] bg-[#f6f2ef]/75 px-6 py-10 sm:px-10 sm:py-12">
+                    <div className="flex flex-wrap items-end justify-between gap-4">
+                        <div>
+                            <span
+                                className="text-xs font-bold tracking-[0.2em] uppercase"
+                                style={{ color: palette.primary }}
+                            >
+                                {translateWebsiteText(language, 'GALLERY', 'गैलरी')}
+                            </span>
+                            <h2
+                                className="mt-2 text-2xl font-extrabold sm:text-3xl"
+                                style={{ color: palette.secondary }}
+                            >
+                                {translateWebsiteText(
+                                    language,
+                                    'School Life in Pictures',
+                                    'तस्वीरों में स्कूल जीवन',
+                                )}
+                            </h2>
+                        </div>
+                        <Link
+                            href={galleryHref}
+                            className="inline-flex items-center gap-1.5 text-sm font-bold transition-transform duration-200 hover:translate-x-0.5"
+                            style={{ color: palette.primary }}
+                        >
+                            {translateWebsiteText(
+                                language,
+                                'Explore Gallery',
+                                'गैलरी देखें',
+                            )}
+                            <ArrowRight className="size-4" />
+                        </Link>
+                    </div>
+
+                    <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                        {sections.gallery_events.slice(0, 4).map((event) => (
+                            <Link
+                                key={event.slug}
+                                href={event.show_url}
+                                className="crest-card-lift group overflow-hidden rounded-3xl border border-slate-100 bg-white"
+                            >
+                                {event.cover_image_url ? (
+                                    <img
+                                        src={event.cover_image_url}
+                                        alt={event.title}
+                                        className="h-44 w-full object-cover transition duration-500 group-hover:scale-105"
+                                    />
+                                ) : (
+                                    <div
+                                        className="flex h-44 items-center justify-center text-white"
+                                        style={{
+                                            backgroundColor: palette.primary,
+                                        }}
+                                    >
+                                        <ImageIcon className="size-7" />
+                                    </div>
+                                )}
+                                <div className="p-4">
+                                    <div
+                                        className="truncate text-sm font-bold"
                                         style={{ color: palette.secondary }}
                                     >
-                                        {translateWebsiteText(
-                                            language,
-                                            'School Life in Pictures',
-                                            'तस्वीरों में स्कूल जीवन',
-                                        )}
-                                    </h3>
-                                    <Link
-                                        href={galleryHref}
-                                        className="text-xs font-bold uppercase"
-                                        style={{ color: palette.primary }}
-                                    >
-                                        {translateWebsiteText(
-                                            language,
-                                            'Explore Gallery',
-                                            'गैलरी देखें',
-                                        )}
-                                    </Link>
+                                        {event.title}
+                                    </div>
                                 </div>
-                                <div className="mt-5 grid grid-cols-3 gap-3">
-                                    {sections.gallery_events
-                                        .slice(0, 3)
-                                        .map((event) => (
-                                            <Link
-                                                key={event.slug}
-                                                href={event.show_url}
-                                                className="group overflow-hidden rounded-2xl bg-slate-100"
-                                            >
-                                                {event.cover_image_url ? (
-                                                    <img
-                                                        src={event.cover_image_url}
-                                                        alt={event.title}
-                                                        className="aspect-square w-full object-cover transition duration-500 group-hover:scale-105"
-                                                    />
-                                                ) : (
-                                                    <div
-                                                        className="flex aspect-square items-center justify-center text-white"
-                                                        style={{
-                                                            backgroundColor:
-                                                                palette.primary,
-                                                        }}
-                                                    >
-                                                        <ImageIcon className="size-6" />
-                                                    </div>
-                                                )}
-                                            </Link>
-                                        ))}
-                                </div>
-                            </div>
-                        )}
+                            </Link>
+                        ))}
+                    </div>
                 </section>
             )}
 

@@ -187,24 +187,13 @@ class PublicSiteController extends Controller
             ])
             ->all();
 
-        $previewThemeKey = $this->requestedPreviewThemeKey($request);
-        $website = $this->schoolWebsiteData()->buildWebsite(
-            $request->getHost(),
-            tenant(),
-            $previewThemeKey,
+        $page = $this->basePageProps(
+            $request,
+            'Blogs',
+            $post->excerpt_en ?? $post->excerpt ?? ($post->title_en ?? $post->title),
         );
 
-        return Inertia::render('tenant-website/blog-show', array_merge($website, [
-            'authenticated' => auth('tenant')->check(),
-            'links' => [
-                'login' => route('tenant.login'),
-                'dashboard' => route('tenant.dashboard'),
-            ],
-            'page' => [
-                'name' => 'Blogs',
-                'description' => $post->excerpt_en ?? $post->excerpt ?? ($post->title_en ?? $post->title),
-                'nav' => $this->websiteNav($previewThemeKey),
-            ],
+        return Inertia::render('tenant-website/blog-show', array_merge($page, [
             'post' => [
                 'title' => $post->title_en ?? $post->title,
                 'slug' => $post->slug,

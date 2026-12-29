@@ -36,7 +36,7 @@ export function CrestThemeHomeTestimonialsSection({
             : activeItem.role;
 
     return (
-        <section className="py-10 sm:py-14">
+        <section className="rounded-[2rem] border border-[#eee7e1] bg-[#f6f2ef]/80 px-6 py-10 sm:px-10 sm:py-14">
             <div className="grid items-start gap-10 lg:grid-cols-[0.82fr_1.18fr]">
                 <div>
                     <h2 className="text-3xl leading-[1.12] font-normal tracking-tight text-slate-950 sm:text-5xl">

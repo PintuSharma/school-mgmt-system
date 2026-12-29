@@ -104,7 +104,7 @@ export default function CrestThemeNavigation({
     return (
         <>
             {showNav && (
-                <nav className="hidden min-w-0 items-center justify-center gap-2 lg:flex xl:gap-5">
+                <nav className="hidden min-w-0 items-center justify-center gap-1 lg:flex xl:gap-2">
                     {page.nav.map((item) => {
                         const active = item.key === page.name;
                         const navItem = item as typeof item & {
@@ -121,16 +121,22 @@ export default function CrestThemeNavigation({
                                 key={item.key}
                                 href={item.href}
                                 className={cn(
-                                    'inline-flex items-center gap-1 py-2 text-[13px] font-semibold whitespace-nowrap transition',
+                                    'relative inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[13px] font-semibold whitespace-nowrap transition-all duration-200',
                                     language === 'hi' && 'text-[14px]',
                                     active
-                                        ? 'text-[#ec6221]'
-                                        : 'text-slate-700 hover:text-[#ec6221]',
+                                        ? 'bg-[#ffede5] font-bold text-[#ec6221]'
+                                        : 'text-slate-700 hover:-translate-y-0.5 hover:bg-[#ffede5]/60 hover:text-[#ec6221]',
                                 )}
                             >
                                 <span>{translateWebsiteNavLabel(language, item.key)}</span>
                                 {hasSubmenu && (
                                     <ChevronDown className="size-3 opacity-55" />
+                                )}
+                                {active && (
+                                    <span
+                                        className="absolute right-3 -bottom-0.5 left-3 h-0.5 rounded-full"
+                                        style={{ backgroundColor: palette.primary }}
+                                    />
                                 )}
                             </Link>
                         );
