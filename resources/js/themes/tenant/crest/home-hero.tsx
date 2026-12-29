@@ -245,38 +245,62 @@ export default function CrestThemeHomeHero({
                     </div>
                 </div>
 
-                {/* 4-Card Feature Strip below Hero (Screenshot 1) */}
-                <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {/* 4-Card Premium Feature Strip below Hero */}
+                <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     {featureCards.map((card, idx) => {
                         const Icon = card.icon;
+                        const accentColor = card.orange
+                            ? palette.primary
+                            : palette.secondary;
+                        const softBg = card.orange ? palette.accent : '#eef2ff';
                         return (
                             <div
                                 key={card.title}
-                                className="crest-fade-up crest-card-lift rounded-2xl border border-slate-100 bg-white p-6 shadow-[0_12px_36px_-14px_rgba(15,23,42,0.12)]"
+                                className="crest-fade-up crest-card-lift group relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white p-6"
                                 style={{ animationDelay: `${idx * 90}ms` }}
                             >
-                                <span
-                                    className="inline-flex size-10 items-center justify-center rounded-xl"
+                                {/* Top gradient accent bar */}
+                                <div
+                                    className="absolute inset-x-0 top-0 h-1 transition-all duration-300 group-hover:h-1.5"
                                     style={{
-                                        backgroundColor: card.orange
-                                            ? palette.accent
-                                            : '#eef2ff',
-                                        color: card.orange
-                                            ? palette.primary
-                                            : palette.secondary,
+                                        background: card.orange
+                                            ? `linear-gradient(90deg, ${palette.primary}, #f59e0b)`
+                                            : `linear-gradient(90deg, ${palette.secondary}, #3b82f6)`,
                                     }}
-                                >
-                                    <Icon className="size-5" />
-                                </span>
+                                />
+
+                                {/* Subtle corner glow */}
+                                <div
+                                    className="pointer-events-none absolute -top-10 -right-10 size-28 rounded-full opacity-40 blur-2xl transition-opacity duration-300 group-hover:opacity-80"
+                                    style={{ backgroundColor: softBg }}
+                                />
+
+                                <div className="relative flex items-center justify-between">
+                                    <span
+                                        className="inline-flex size-12 items-center justify-center rounded-2xl shadow-xs transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3"
+                                        style={{
+                                            backgroundColor: softBg,
+                                            color: accentColor,
+                                        }}
+                                    >
+                                        <Icon className="size-5" />
+                                    </span>
+                                    <span className="font-mono text-xs font-bold text-slate-300 transition-colors group-hover:text-slate-400">
+                                        0{idx + 1}
+                                    </span>
+                                </div>
+
                                 <h3
-                                    className="mt-4 text-base font-bold"
+                                    className="relative mt-5 text-base font-extrabold tracking-tight"
                                     style={{ color: palette.secondary }}
                                 >
                                     {card.title}
                                 </h3>
-                                <p className="mt-1 text-xs font-medium text-slate-500">
+                                <p className="relative mt-1.5 text-xs font-medium text-slate-500">
                                     {card.sub}
                                 </p>
+
+                                <div className="relative mt-4 h-0.5 w-8 rounded-full transition-all duration-300 group-hover:w-16" style={{ backgroundColor: accentColor }} />
                             </div>
                         );
                     })}

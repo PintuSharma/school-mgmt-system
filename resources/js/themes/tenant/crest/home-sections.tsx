@@ -146,17 +146,20 @@ export default function CrestThemeHomeSections({
 
     return (
         <div className="space-y-16">
-            {/* 1. School Life Strip */}
-            <section>
+            {/* 1. School Life Strip (Premium Showcase Cards) */}
+            <section className="py-2">
                 <div className="text-center">
                     <span
-                        className="text-xs font-bold tracking-[0.2em] uppercase"
-                        style={{ color: palette.primary }}
+                        className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[11px] font-bold tracking-[0.2em] uppercase"
+                        style={{
+                            backgroundColor: palette.accent,
+                            color: palette.primary,
+                        }}
                     >
                         {translateWebsiteText(language, 'SCHOOL LIFE', 'विद्यालय जीवन')}
                     </span>
                     <h2
-                        className="mt-2 text-2xl font-extrabold sm:text-3xl"
+                        className="mt-3 text-2xl font-extrabold tracking-tight sm:text-4xl"
                         style={{ color: palette.secondary }}
                     >
                         {translateWebsiteText(
@@ -167,54 +170,96 @@ export default function CrestThemeHomeSections({
                     </h2>
                 </div>
 
-                <div className="mt-7 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+                <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
                     {[
                         {
                             icon: Palette,
+                            bg: '#ffede5',
+                            color: '#ec6221',
                             label: translateWebsiteText(
                                 language,
                                 'Performing Arts',
                                 'प्रदर्शन कला',
                             ),
+                            sub: translateWebsiteText(
+                                language,
+                                'Music & Dance',
+                                'संगीत और नृत्य',
+                            ),
                         },
                         {
                             icon: CalendarDays,
+                            bg: '#eef2ff',
+                            color: '#2e4880',
                             label: translateWebsiteText(
                                 language,
                                 'School Events',
                                 'स्कूल कार्यक्रम',
                             ),
+                            sub: translateWebsiteText(
+                                language,
+                                'Annual Days',
+                                'वार्षिक उत्सव',
+                            ),
                         },
                         {
                             icon: BookOpen,
+                            bg: '#fef3c7',
+                            color: '#d97706',
                             label: translateWebsiteText(
                                 language,
                                 'Engaging Classrooms',
                                 'रोचक कक्षाएं',
                             ),
+                            sub: translateWebsiteText(
+                                language,
+                                'Active Learning',
+                                'सक्रिय शिक्षण',
+                            ),
                         },
                         {
                             icon: Sparkles,
+                            bg: '#ecfeff',
+                            color: '#0f766e',
                             label: translateWebsiteText(
                                 language,
                                 'Creative Arts',
                                 'रचनात्मक कला',
                             ),
+                            sub: translateWebsiteText(
+                                language,
+                                'Craft & Design',
+                                'शिल्प और कला',
+                            ),
                         },
                         {
                             icon: Cpu,
+                            bg: '#f3e8ff',
+                            color: '#7c3aed',
                             label: translateWebsiteText(
                                 language,
                                 'Innovation Labs',
                                 'नवाचार लैब',
                             ),
+                            sub: translateWebsiteText(
+                                language,
+                                'STEM & Coding',
+                                'विज्ञान व कोडिंग',
+                            ),
                         },
                         {
                             icon: Trophy,
+                            bg: '#f0fdf4',
+                            color: '#15803d',
                             label: translateWebsiteText(
                                 language,
                                 'Sports Excellence',
                                 'खेल उत्कृष्टता',
+                            ),
+                            sub: translateWebsiteText(
+                                language,
+                                'Team Spirit',
+                                'टीम भावना',
                             ),
                         },
                     ].map((item) => {
@@ -222,22 +267,29 @@ export default function CrestThemeHomeSections({
                         return (
                             <div
                                 key={item.label}
-                                className="crest-card-lift group flex flex-col items-center rounded-2xl border border-slate-100 bg-white p-5 text-center shadow-[0_8px_24px_-12px_rgba(15,23,42,0.1)]"
+                                className="crest-card-lift group relative flex flex-col items-center overflow-hidden rounded-3xl border border-slate-200/70 bg-white px-4 py-6 text-center"
                             >
+                                <div
+                                    className="pointer-events-none absolute inset-x-0 bottom-0 h-1 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                                    style={{ backgroundColor: item.color }}
+                                />
                                 <span
-                                    className="inline-flex size-11 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-110"
+                                    className="inline-flex size-14 items-center justify-center rounded-2xl ring-4 ring-white shadow-xs transition-all duration-300 group-hover:scale-110 group-hover:-rotate-3"
                                     style={{
-                                        backgroundColor: palette.accent,
-                                        color: palette.primary,
+                                        backgroundColor: item.bg,
+                                        color: item.color,
                                     }}
                                 >
-                                    <Icon className="size-5" />
+                                    <Icon className="size-6" />
                                 </span>
                                 <span
-                                    className="mt-3 text-xs font-bold"
+                                    className="mt-4 text-xs font-extrabold sm:text-sm"
                                     style={{ color: palette.secondary }}
                                 >
                                     {item.label}
+                                </span>
+                                <span className="mt-1 text-[11px] font-medium text-slate-500">
+                                    {item.sub}
                                 </span>
                             </div>
                         );
