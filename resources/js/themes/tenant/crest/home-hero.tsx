@@ -155,9 +155,9 @@ export default function CrestThemeHomeHero({
     ];
 
     return (
-        <section className="relative bg-white pt-10 sm:pt-14">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6">
-                <div className="grid items-center gap-10 lg:grid-cols-[0.95fr_1.05fr]">
+        <section className="relative flex min-h-[calc(100svh-4.5rem)] flex-col justify-between bg-white pt-8 sm:pt-12">
+            <div className="mx-auto flex w-full max-w-7xl flex-1 items-center px-4 sm:px-6">
+                <div className="grid w-full items-center gap-10 lg:grid-cols-[0.95fr_1.05fr]">
                     <div className="crest-fade-up">
                         <h1
                             className="text-4xl leading-[1.12] font-extrabold tracking-tight sm:text-5xl lg:text-[3.5rem]"
