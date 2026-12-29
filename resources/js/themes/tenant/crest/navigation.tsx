@@ -25,7 +25,7 @@ export default function CrestThemeNavigation({
 
     if (mobile) {
         return (
-            <div className="mt-3 grid gap-1.5 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl lg:hidden">
+            <div className="mt-3 grid gap-1.5 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl xl:hidden">
                 <div className="mb-2 flex items-center justify-between border-b border-slate-100 pb-3">
                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500">
                         <Globe className="size-3.5" />
@@ -104,7 +104,7 @@ export default function CrestThemeNavigation({
     return (
         <>
             {showNav && (
-                <nav className="hidden min-w-0 items-center justify-center gap-1 lg:flex xl:gap-2">
+                <nav className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 xl:flex 2xl:gap-1.5">
                     {page.nav.map((item) => {
                         const active = item.key === page.name;
                         const navItem = item as typeof item & {
@@ -121,8 +121,8 @@ export default function CrestThemeNavigation({
                                 key={item.key}
                                 href={item.href}
                                 className={cn(
-                                    'crest-nav-link relative inline-flex items-center gap-1 px-2.5 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors duration-200',
-                                    language === 'hi' && 'text-[14.5px]',
+                                    'crest-nav-link relative inline-flex shrink-0 items-center gap-1 px-2 py-2 text-[12.5px] font-medium whitespace-nowrap transition-colors duration-200 2xl:px-2.5 2xl:text-[13px]',
+                                    language === 'hi' && 'text-[13.5px]',
                                     active
                                         ? 'is-active font-semibold text-[#ec6221]'
                                         : 'text-[#111827] hover:text-[#ec6221]',
@@ -134,7 +134,7 @@ export default function CrestThemeNavigation({
                                 )}
                                 {active && (
                                     <span
-                                        className="absolute right-2.5 bottom-0 left-2.5 h-0.5 rounded-full"
+                                        className="absolute right-2 bottom-0 left-2 h-0.5 rounded-full"
                                         style={{ backgroundColor: palette.primary }}
                                     />
                                 )}
@@ -145,15 +145,15 @@ export default function CrestThemeNavigation({
             )}
 
             {showActions && (
-                <div className="hidden items-center gap-2.5 lg:flex">
-                    <div className="inline-flex overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+                <div className="hidden shrink-0 items-center gap-2 xl:flex">
+                    <div className="inline-flex shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-50 p-0.5">
                         {(['en', 'hi'] as const).map((option) => (
                             <button
                                 key={option}
                                 type="button"
                                 onClick={() => setLanguage(option)}
                                 className={cn(
-                                    'rounded-md px-2 py-1 text-[11px] font-bold transition',
+                                    'rounded-md px-2 py-1 text-[11px] font-bold whitespace-nowrap transition',
                                     language === option
                                         ? 'bg-white text-[#2e4880] shadow-2xs'
                                         : 'text-slate-500 hover:text-slate-900',
@@ -166,7 +166,7 @@ export default function CrestThemeNavigation({
 
                     <Link
                         href={authenticated ? links.dashboard : admissionsHref}
-                        className="inline-flex items-center justify-center rounded-lg px-5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:opacity-95"
+                        className="inline-flex shrink-0 items-center justify-center rounded-lg px-4 py-2 text-xs font-bold whitespace-nowrap text-white shadow-xs transition hover:opacity-95"
                         style={{ backgroundColor: palette.secondary }}
                     >
                         {authenticated

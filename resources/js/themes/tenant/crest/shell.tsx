@@ -69,13 +69,13 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
 
             {/* Clean White Sticky Navbar (Screenshot 1 style) */}
             <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur-md">
-                <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+                <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
                     <Link
                         href={pageNav[0]?.href ?? '/'}
-                        className="flex min-w-0 items-center gap-3"
+                        className="flex min-w-0 shrink-0 items-center gap-2.5"
                     >
                         <span
-                            className="inline-flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full border-2"
+                            className="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 sm:size-11"
                             style={{
                                 borderColor: palette.secondary,
                                 backgroundColor: school.logo_url
@@ -94,9 +94,9 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
                                 <GraduationCap className="size-5" />
                             )}
                         </span>
-                        <div className="min-w-0">
+                        <div className="min-w-0 max-w-[160px] sm:max-w-[185px]">
                             <div
-                                className="truncate text-base font-extrabold tracking-tight sm:text-lg"
+                                className="truncate text-sm font-extrabold tracking-tight sm:text-base"
                                 style={{ color: palette.secondary }}
                             >
                                 {schoolShortName(school, language)}
@@ -117,7 +117,7 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
                         mode="nav-only"
                     />
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-2">
                         <Navigation
                             page={page}
                             authenticated={authenticated}
@@ -130,7 +130,7 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
                         <button
                             type="button"
                             onClick={() => setMobileOpen((prev) => !prev)}
-                            className="inline-flex size-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 lg:hidden"
+                            className="inline-flex size-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 xl:hidden"
                             aria-label="Toggle Menu"
                         >
                             {mobileOpen ? (
@@ -143,7 +143,7 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
                 </div>
 
                 {mobileOpen && (
-                    <div className="mx-auto max-w-7xl px-4 pb-4 lg:hidden">
+                    <div className="mx-auto max-w-7xl px-4 pb-4 xl:hidden">
                         <Navigation
                             page={page}
                             authenticated={authenticated}
