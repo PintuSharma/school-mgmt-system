@@ -58,8 +58,9 @@
 
 .crest-card-lift {
     box-shadow:
-        0 14px 34px -14px rgba(46, 72, 128, 0.16),
-        0 4px 12px -4px rgba(15, 23, 42, 0.06);
+        0 18px 40px -14px rgba(46, 72, 128, 0.22),
+        0 8px 20px -6px rgba(15, 23, 42, 0.1),
+        0 0 0 1px rgba(15, 23, 42, 0.04);
     transition:
         transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
         box-shadow 0.32s ease,
@@ -67,10 +68,11 @@
 }
 
 .crest-card-lift:hover {
-    transform: translateY(-6px);
+    transform: translateY(-7px);
     box-shadow:
-        0 24px 48px -16px rgba(46, 72, 128, 0.24),
-        0 8px 20px -6px rgba(236, 98, 33, 0.14);
+        0 28px 56px -16px rgba(46, 72, 128, 0.3),
+        0 12px 26px -6px rgba(236, 98, 33, 0.2),
+        0 0 0 1px rgba(236, 98, 33, 0.14);
 }
 
 .crest-reveal {

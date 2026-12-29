@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Quote, Star } from 'lucide-react';
 import * as React from 'react';
 import { translateWebsiteText } from '@/components/school/tenant-website-copy';
 import { useWebsiteLanguage } from '@/components/school/website-language';
@@ -36,12 +36,33 @@ export function CrestThemeHomeTestimonialsSection({
             : activeItem.role;
 
     return (
-        <section className="rounded-[2rem] border border-[#eee7e1] bg-[#f6f2ef]/80 px-6 py-10 sm:px-10 sm:py-14">
-            <div className="grid items-start gap-10 lg:grid-cols-[0.82fr_1.18fr]">
+        <section className="relative overflow-hidden rounded-[2rem] border border-[#eee7e1] bg-[#f6f2ef] px-6 py-10 shadow-[0_18px_40px_-20px_rgba(46,72,128,0.18)] sm:px-10 sm:py-14">
+            <div
+                className="pointer-events-none absolute -top-16 -right-16 size-56 rounded-full opacity-50 blur-3xl"
+                style={{ backgroundColor: palette.accent }}
+            />
+
+            <div className="relative grid items-center gap-10 lg:grid-cols-[0.78fr_1.22fr]">
                 <div>
-                    <h2 className="text-3xl leading-[1.12] font-normal tracking-tight text-slate-950 sm:text-5xl">
+                    <span
+                        className="inline-flex rounded-full px-3.5 py-1 text-[11px] font-bold tracking-[0.2em] uppercase"
+                        style={{
+                            backgroundColor: '#ffffff',
+                            color: palette.primary,
+                        }}
+                    >
+                        {translateWebsiteText(
+                            language,
+                            'TESTIMONIALS',
+                            'प्रशंसापत्र',
+                        )}
+                    </span>
+                    <h2 className="mt-4 text-3xl leading-[1.12] font-normal tracking-tight text-slate-950 sm:text-5xl">
                         {translateWebsiteText(language, 'From our', 'हमारे')}
-                        <span className="block font-extrabold">
+                        <span
+                            className="block font-extrabold"
+                            style={{ color: palette.secondary }}
+                        >
                             {translateWebsiteText(
                                 language,
                                 'community.',
@@ -65,7 +86,8 @@ export function CrestThemeHomeTestimonialsSection({
                                     (safeIdx - 1 + total) % total,
                                 )
                             }
-                            className="inline-flex size-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800 transition-all duration-200 hover:scale-105 hover:border-slate-300 hover:bg-slate-50"
+                            style={{ borderRadius: '9999px' }}
+                            className="inline-flex size-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800 shadow-sm transition-all duration-200 hover:scale-105 hover:border-[#2e4880] hover:text-[#2e4880]"
                             aria-label="Previous testimonial"
                         >
                             <ArrowLeft className="size-4" />
@@ -75,35 +97,72 @@ export function CrestThemeHomeTestimonialsSection({
                             onClick={() =>
                                 setActiveTestimonialIdx((safeIdx + 1) % total)
                             }
-                            className="inline-flex size-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800 transition-all duration-200 hover:scale-105 hover:border-slate-300 hover:bg-slate-50"
+                            style={{
+                                borderRadius: '9999px',
+                                backgroundColor: palette.secondary,
+                            }}
+                            className="inline-flex size-11 items-center justify-center rounded-full text-white shadow-md transition-all duration-200 hover:scale-105 hover:brightness-110"
                             aria-label="Next testimonial"
                         >
                             <ArrowRight className="size-4" />
                         </button>
+
+                        <div className="ml-2 flex items-center gap-1.5">
+                            {sections.staff_testimonials.map((t, idx) => (
+                                <button
+                                    key={t.name + idx}
+                                    type="button"
+                                    onClick={() => setActiveTestimonialIdx(idx)}
+                                    aria-label={`Testimonial ${idx + 1}`}
+                                    className="h-2 rounded-full transition-all duration-300"
+                                    style={{
+                                        width: idx === safeIdx ? '24px' : '8px',
+                                        backgroundColor:
+                                            idx === safeIdx
+                                                ? palette.primary
+                                                : '#cbd5e1',
+                                    }}
+                                />
+                            ))}
+                        </div>
                     </div>
                 </div>
 
-                <div key={safeIdx} className="crest-fade-up">
-                    <div
-                        className="font-serif text-5xl leading-none font-bold select-none"
-                        style={{ color: palette.secondary }}
-                    >
-                        “
+                <div
+                    key={safeIdx}
+                    className="crest-fade-up crest-card-lift rounded-3xl border border-white bg-white p-7 sm:p-9"
+                >
+                    <div className="flex items-center justify-between gap-4">
+                        <span
+                            className="inline-flex size-11 items-center justify-center rounded-2xl"
+                            style={{
+                                backgroundColor: palette.accent,
+                                color: palette.primary,
+                            }}
+                        >
+                            <Quote className="size-5" />
+                        </span>
+                        <div className="flex items-center gap-1 text-amber-500">
+                            {[1, 2, 3, 4, 5].map((s) => (
+                                <Star key={s} className="size-4 fill-current" />
+                            ))}
+                        </div>
                     </div>
-                    <blockquote className="mt-2 text-2xl leading-snug font-normal tracking-tight text-slate-950 sm:text-[1.95rem]">
-                        {quoteText}”
+
+                    <blockquote className="mt-5 text-lg leading-relaxed font-medium tracking-tight text-slate-900 sm:text-2xl">
+                        “{quoteText}”
                     </blockquote>
 
-                    <div className="mt-7 flex items-center gap-3.5">
+                    <div className="mt-7 flex items-center gap-3.5 border-t border-slate-100 pt-5">
                         {activeItem.photo_url ? (
                             <img
                                 src={activeItem.photo_url}
                                 alt={activeItem.name}
-                                className="size-12 rounded-full object-cover"
+                                className="size-12 rounded-full object-cover ring-4 ring-[#ffede5]"
                             />
                         ) : (
                             <div
-                                className="inline-flex size-12 items-center justify-center rounded-full text-sm font-bold text-white"
+                                className="inline-flex size-12 items-center justify-center rounded-full text-sm font-bold text-white ring-4 ring-[#ffede5]"
                                 style={{ backgroundColor: palette.secondary }}
                             >
                                 {activeItem.name
@@ -115,10 +174,13 @@ export function CrestThemeHomeTestimonialsSection({
                             </div>
                         )}
                         <div>
-                            <div className="text-sm font-bold text-slate-950">
+                            <div
+                                className="text-sm font-extrabold"
+                                style={{ color: palette.secondary }}
+                            >
                                 {activeItem.name}
                             </div>
-                            <div className="text-xs text-slate-500">
+                            <div className="text-xs font-medium text-slate-500">
                                 {roleText}
                             </div>
                         </div>

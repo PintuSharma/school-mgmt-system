@@ -297,36 +297,67 @@ export default function CrestThemeHomeSections({
                 </div>
             </section>
 
-            {/* 2. Admissions Open Banner */}
+            {/* 2. Admissions Open Banner (Premium Redesign) */}
             <section
-                className="flex flex-col items-start justify-between gap-6 rounded-3xl px-8 py-9 text-white shadow-lg transition-all duration-300 hover:shadow-xl sm:flex-row sm:items-center sm:px-12 sm:py-11"
+                className="relative overflow-hidden rounded-3xl px-8 py-10 text-white shadow-[0_24px_54px_-18px_rgba(46,72,128,0.45)] transition-all duration-300 hover:shadow-[0_28px_60px_-16px_rgba(236,98,33,0.42)] sm:px-12 sm:py-12"
                 style={{
-                    background: `linear-gradient(135deg, ${palette.secondary} 0%, ${palette.primary} 100%)`,
+                    background: `linear-gradient(135deg, ${palette.secondary} 0%, #5b3b64 52%, ${palette.primary} 100%)`,
                 }}
             >
-                <div className="max-w-2xl">
-                    <div className="text-xs font-bold tracking-[0.2em] text-amber-200 uppercase">
-                        {translateWebsiteText(
-                            language,
-                            'Admissions Open',
-                            'प्रवेश प्रारंभ',
-                        )}
+                {/* Decorative background glow & dot pattern */}
+                <div
+                    className="pointer-events-none absolute inset-0 opacity-15"
+                    style={{
+                        backgroundImage:
+                            'radial-gradient(#ffffff 1px, transparent 1px)',
+                        backgroundSize: '22px 22px',
+                    }}
+                />
+                <div className="pointer-events-none absolute -top-20 -right-16 size-64 rounded-full bg-white/10 blur-3xl" />
+
+                <div className="relative flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
+                    <div className="max-w-2xl">
+                        <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3.5 py-1 text-[11px] font-bold tracking-[0.2em] text-amber-200 uppercase backdrop-blur-xs">
+                            <span className="size-2 animate-pulse rounded-full bg-amber-300" />
+                            {translateWebsiteText(
+                                language,
+                                'Admissions Open',
+                                'प्रवेश प्रारंभ',
+                            )}
+                        </span>
+                        <h3 className="mt-3.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
+                            {schoolName(school, language)}
+                        </h3>
+                        <p className="mt-2.5 text-sm leading-6 text-white/90 sm:text-base">
+                            {schoolAdmissionNote(school, language)}
+                        </p>
                     </div>
-                    <h3 className="mt-2 text-2xl font-extrabold sm:text-3xl">
-                        {schoolName(school, language)}
-                    </h3>
-                    <p className="mt-2 text-sm leading-6 text-white/85">
-                        {schoolAdmissionNote(school, language)}
-                    </p>
+
+                    <div className="flex shrink-0 flex-wrap items-center gap-3">
+                        <Link
+                            href={admissionsHref}
+                            className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-extrabold shadow-lg transition-all duration-300 hover:-translate-y-0.5 hover:bg-orange-50 hover:shadow-xl"
+                            style={{ color: palette.secondary }}
+                        >
+                            {translateWebsiteText(
+                                language,
+                                'Enrol Now',
+                                'प्रवेश लें',
+                            )}
+                            <ArrowRight className="size-4" />
+                        </Link>
+                        <Link
+                            href={contactHref}
+                            className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 py-3.5 text-sm font-bold text-white backdrop-blur-xs transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/20"
+                        >
+                            {translateWebsiteText(
+                                language,
+                                'Schedule Visit',
+                                'संपर्क करें',
+                            )}
+                        </Link>
+                    </div>
                 </div>
-                <Link
-                    href={admissionsHref}
-                    className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-extrabold shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-orange-50 hover:shadow-lg"
-                    style={{ color: palette.secondary }}
-                >
-                    {translateWebsiteText(language, 'Enrol Now', 'प्रवेश लें')}
-                    <ArrowRight className="size-4" />
-                </Link>
             </section>
 
             {/* 3. Our Programmes */}
