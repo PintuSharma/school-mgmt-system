@@ -1,7 +1,9 @@
 import { Head, Link } from '@inertiajs/react';
 import {
     ArrowUp,
+    ChevronRight,
     GraduationCap,
+    Home,
     LockKeyhole,
     Mail,
     MapPin,
@@ -23,6 +25,7 @@ import {
     schoolShortName,
     schoolSlogan,
 } from '@/components/school/website-localized';
+import { resolveTenantPageBanner } from '../page-banner-artwork';
 import type { TenantThemeLayoutProps } from '../types';
 import Navigation from './navigation';
 import manifest from './theme.json';
@@ -159,23 +162,52 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
                 {heroContent ? (
                     heroContent
                 ) : !hidePageHero ? (
-                    <section className="border-b border-[#eee7e1] bg-[#f6f2ef] py-12 sm:py-16">
-                        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-                            <span
-                                className="inline-flex rounded-full px-3.5 py-1 text-xs font-bold tracking-wider text-white uppercase"
-                                style={{ backgroundColor: palette.primary }}
-                            >
-                                {eyebrow ?? schoolBoard(school, language)}
-                            </span>
-                            <h1
-                                className="mt-4 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-5xl"
-                                style={{ color: palette.secondary }}
-                            >
-                                {title}
-                            </h1>
-                            <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
-                                {intro}
-                            </p>
+                    <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
+                        <div
+                            className="crest-fade-up grid items-center gap-8 rounded-[28px] p-6 text-white shadow-lg sm:p-10 lg:grid-cols-[1.05fr_0.95fr]"
+                            style={{ backgroundColor: palette.primary }}
+                        >
+                            <div>
+                                <div className="text-xs font-semibold tracking-[0.2em] text-white/90 uppercase">
+                                    {schoolName(school, language)}
+                                </div>
+                                <h1 className="mt-2.5 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+                                    {title || eyebrow}
+                                </h1>
+                                <div className="mt-5 inline-flex flex-wrap items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-xs font-semibold backdrop-blur-xs">
+                                    <Link
+                                        href={pageNav[0]?.href ?? '/'}
+                                        className="inline-flex items-center gap-1.5 text-white transition hover:text-amber-200"
+                                    >
+                                        <Home className="size-3.5 text-amber-300" />
+                                        <span>
+                                            {translateWebsiteText(
+                                                language,
+                                                'Home',
+                                                'होम',
+                                            )}
+                                        </span>
+                                    </Link>
+                                    <ChevronRight className="size-3.5 text-amber-300" />
+                                    <span className="text-amber-300">
+                                        {title || eyebrow}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div className="group overflow-hidden rounded-2xl bg-white/10 shadow-md">
+                                <img
+                                    src={
+                                        resolveTenantPageBanner(
+                                            page.name,
+                                            school,
+                                        ) ||
+                                        '/images/central-home/campus-hero.webp'
+                                    }
+                                    alt={title}
+                                    className="h-52 w-full object-cover transition-transform duration-500 group-hover:scale-105 sm:h-64"
+                                />
+                            </div>
                         </div>
                     </section>
                 ) : null}
