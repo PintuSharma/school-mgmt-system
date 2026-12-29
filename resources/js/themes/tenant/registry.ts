@@ -1,4 +1,5 @@
 import aura from './aura';
+import colourtrend from './colourtrend';
 import crest from './crest';
 import edura from './edura';
 import forest from './forest';
@@ -16,6 +17,7 @@ import type { TenantThemeManifest, TenantThemeModule } from './types';
 export const tenantThemes: TenantThemeModule[] = [
     ocean,
     crest,
+    colourtrend,
     shalaDarpan,
     sunrise,
     aura,

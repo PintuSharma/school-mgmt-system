@@ -291,6 +291,7 @@ class SchoolThemeCatalog
         return [
             'ocean',
             'crest',
+            'colourtrend',
             'shala-darpan',
             'sunrise',
             'aura',

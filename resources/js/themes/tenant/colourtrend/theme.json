@@ -1,0 +1,13 @@
+{
+    "key": "colourtrend",
+    "name": "Colourtrend",
+    "description": "Deep navy, warm gold, and studio-white editorial school theme inspired by Colourtrend — featuring a 3-tier navigation header, full-bleed hero carousel, interactive palette explorer, and multi-zone footer.",
+    "access": "free",
+    "palette": {
+        "primary": "#071D36",
+        "secondary": "#C5A46D",
+        "accent": "#0757A3",
+        "surface": "#F8FAFC",
+        "ink": "#182230"
+    }
+}
