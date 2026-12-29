@@ -511,123 +511,160 @@ export default function CrestThemeHomeSections({
                 ];
 
                 return (
-                    <section className="relative pt-6 pb-5">
-                        {/* Orange L-shaped bottom-left accent bar */}
-                        <div
-                            className="pointer-events-none absolute bottom-0 left-0 h-32 w-48 rounded-bl-3xl sm:h-40 sm:w-64"
-                            style={{ backgroundColor: palette.primary }}
-                        />
-                        <div
-                            className="pointer-events-none absolute right-0 bottom-0 left-0 h-5 rounded-b-3xl"
-                            style={{ backgroundColor: palette.primary }}
-                        />
-
-                        {/* Main warm cream container */}
-                        <div className="relative ml-0 mb-4 rounded-3xl bg-[#f6f2ef] px-6 pt-12 pb-10 sm:ml-14 sm:px-10 sm:pt-14 sm:pb-12">
-                            {/* Top-left Navy "Our Blogs" Pill */}
-                            <Link
-                                href={blogsHref}
-                                className="absolute -top-5 left-6 inline-flex items-center rounded-xl px-6 py-2.5 text-xl font-extrabold text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5 sm:left-10 sm:text-2xl"
-                                style={{ backgroundColor: palette.secondary }}
-                            >
-                                {translateWebsiteText(
-                                    language,
-                                    'Our Blogs',
-                                    'हमारे ब्लॉग',
-                                )}
-                            </Link>
-
-                            {/* Top-right Circular Carousel Controls */}
-                            {total > 1 && (
-                                <div className="absolute top-4 right-6 flex items-center gap-2 sm:top-5 sm:right-10">
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            setBlogOffset(
-                                                (safeOffset - 1 + total) %
-                                                    total,
-                                            )
-                                        }
-                                        className="inline-flex size-9 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-600 transition-all duration-200 hover:scale-105 hover:border-[#2e4880] hover:text-[#2e4880]"
-                                        aria-label="Previous blog"
-                                    >
-                                        <ChevronLeft className="size-4" />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            setBlogOffset(
-                                                (safeOffset + 1) % total,
-                                            )
-                                        }
-                                        className="inline-flex size-9 items-center justify-center rounded-full border border-[#2e4880] bg-white text-[#2e4880] transition-all duration-200 hover:scale-105 hover:bg-[#2e4880] hover:text-white"
-                                        aria-label="Next blog"
-                                    >
-                                        <ChevronRight className="size-4" />
-                                    </button>
-                                </div>
-                            )}
-
-                            {/* 2 Horizontal Image-Left Blog Cards */}
+                    <section className="relative pt-6 pb-2">
+                        {/* Full-bleed left-to-right orange L-shaped backdrop */}
+                        <div className="relative left-1/2 -ml-[50vw] w-screen">
                             <div
-                                key={safeOffset}
-                                className="crest-fade-up mt-3 grid gap-8 md:grid-cols-2"
-                            >
-                                {visiblePosts.map((post, idx) => (
-                                    <article
-                                        key={post.slug}
-                                        className="group flex flex-col items-start gap-5 sm:flex-row sm:items-center"
-                                    >
-                                        <Link
-                                            href={`/blogs/${post.slug}`}
-                                            className="shrink-0 overflow-hidden rounded-2xl bg-slate-200 shadow-sm"
-                                        >
-                                            <img
-                                                src={
-                                                    post.image ||
-                                                    fallbackImages[
-                                                        (safeOffset + idx) %
-                                                            fallbackImages.length
-                                                    ]
-                                                }
-                                                alt={
-                                                    language === 'hi' &&
-                                                    post.title_hi
-                                                        ? post.title_hi
-                                                        : post.title
-                                                }
-                                                className="h-44 w-full object-cover transition-transform duration-500 group-hover:scale-105 sm:h-48 sm:w-44"
-                                            />
-                                        </Link>
+                                className="pointer-events-none absolute bottom-0 left-0 h-44 w-[52%] sm:h-52 sm:w-[32%]"
+                                style={{ backgroundColor: palette.primary }}
+                            />
+                            <div
+                                className="pointer-events-none absolute right-0 bottom-0 left-0 h-5"
+                                style={{ backgroundColor: palette.primary }}
+                            />
 
-                                        <div className="min-w-0 flex-1">
-                                            <Link href={`/blogs/${post.slug}`}>
-                                                <h3 className="line-clamp-3 text-base leading-snug font-extrabold text-slate-950 transition-colors group-hover:text-[#ec6221] sm:text-lg">
-                                                    {language === 'hi' &&
-                                                    post.title_hi
-                                                        ? post.title_hi
-                                                        : post.title}
-                                                </h3>
-                                            </Link>
-                                            <p className="mt-2 line-clamp-3 text-xs leading-5 text-slate-600 sm:text-sm sm:leading-6">
-                                                {language === 'hi' &&
-                                                post.excerpt_hi
-                                                    ? post.excerpt_hi
-                                                    : post.excerpt}
-                                            </p>
-                                            <Link
-                                                href={`/blogs/${post.slug}`}
-                                                className="mt-4 inline-flex items-center justify-center rounded-lg bg-[#facc15] px-4 py-2 text-xs font-bold text-slate-950 shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#eab308]"
+                            <div className="relative mx-auto max-w-7xl px-4 pb-5 sm:px-6">
+                                {/* Main warm cream container */}
+                                <div className="relative ml-0 rounded-3xl bg-[#f6f2ef] px-5 pt-12 pb-8 sm:ml-14 sm:px-8 sm:pt-14 sm:pb-10">
+                                    {/* Top-left Navy "Our Blogs" Pill */}
+                                    <Link
+                                        href={blogsHref}
+                                        className="absolute -top-5 left-6 inline-flex items-center rounded-xl px-6 py-2.5 text-xl font-extrabold text-white shadow-md transition-transform duration-200 hover:-translate-y-0.5 sm:left-8 sm:text-2xl"
+                                        style={{
+                                            backgroundColor: palette.secondary,
+                                            color: '#ffffff',
+                                        }}
+                                    >
+                                        {translateWebsiteText(
+                                            language,
+                                            'Our Blogs',
+                                            'हमारे ब्लॉग',
+                                        )}
+                                    </Link>
+
+                                    {/* Top-right Circular Carousel Controls */}
+                                    {total > 1 && (
+                                        <div className="absolute top-4 right-6 flex items-center gap-2 sm:top-5 sm:right-8">
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setBlogOffset(
+                                                        (safeOffset - 1 + total) %
+                                                            total,
+                                                    )
+                                                }
+                                                className="inline-flex size-9 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-600 transition-all duration-200 hover:scale-105 hover:border-[#2e4880] hover:text-[#2e4880]"
+                                                aria-label="Previous blog"
                                             >
-                                                {translateWebsiteText(
-                                                    language,
-                                                    'Read More',
-                                                    'और पढ़ें',
-                                                )}
-                                            </Link>
+                                                <ChevronLeft className="size-4" />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setBlogOffset(
+                                                        (safeOffset + 1) % total,
+                                                    )
+                                                }
+                                                className="inline-flex size-9 items-center justify-center rounded-full border border-[#2e4880] bg-white text-[#2e4880] transition-all duration-200 hover:scale-105 hover:bg-[#2e4880] hover:text-white"
+                                                aria-label="Next blog"
+                                            >
+                                                <ChevronRight className="size-4" />
+                                            </button>
                                         </div>
-                                    </article>
-                                ))}
+                                    )}
+
+                                    {/* 2 Separated Shadowed Horizontal Blog Cards */}
+                                    <div
+                                        key={safeOffset}
+                                        className="crest-fade-up mt-3 grid gap-6 md:grid-cols-2"
+                                    >
+                                        {visiblePosts.map((post, idx) => {
+                                            const fallbackImg =
+                                                fallbackImages[
+                                                    (safeOffset + idx) %
+                                                        fallbackImages.length
+                                                ];
+                                            return (
+                                                <article
+                                                    key={post.slug}
+                                                    className="crest-card-lift group flex flex-col items-start gap-5 rounded-2xl border border-slate-100 bg-white p-5 sm:flex-row sm:items-center"
+                                                >
+                                                    <Link
+                                                        href={`/blogs/${post.slug}`}
+                                                        className="w-full shrink-0 overflow-hidden rounded-2xl bg-slate-100 shadow-xs sm:w-44"
+                                                    >
+                                                        <img
+                                                            src={
+                                                                post.image ||
+                                                                fallbackImg
+                                                            }
+                                                            onError={(e) => {
+                                                                const img =
+                                                                    e.currentTarget;
+                                                                if (
+                                                                    img.src !==
+                                                                    window
+                                                                        .location
+                                                                        .origin +
+                                                                        fallbackImg
+                                                                ) {
+                                                                    img.src =
+                                                                        fallbackImg;
+                                                                }
+                                                            }}
+                                                            alt={
+                                                                language ===
+                                                                    'hi' &&
+                                                                post.title_hi
+                                                                    ? post.title_hi
+                                                                    : post.title
+                                                            }
+                                                            className="h-44 w-full object-cover transition-transform duration-500 group-hover:scale-105 sm:h-48 sm:w-44"
+                                                        />
+                                                    </Link>
+
+                                                    <div className="min-w-0 flex-1">
+                                                        <Link
+                                                            href={`/blogs/${post.slug}`}
+                                                        >
+                                                            <h3
+                                                                className="line-clamp-3 text-base leading-snug font-extrabold transition-colors group-hover:text-[#ec6221] sm:text-lg"
+                                                                style={{
+                                                                    color: palette.secondary,
+                                                                }}
+                                                            >
+                                                                {language ===
+                                                                    'hi' &&
+                                                                post.title_hi
+                                                                    ? post.title_hi
+                                                                    : post.title}
+                                                            </h3>
+                                                        </Link>
+                                                        <p className="mt-2 line-clamp-3 text-xs leading-5 text-slate-600 sm:text-sm sm:leading-6">
+                                                            {language === 'hi' &&
+                                                            post.excerpt_hi
+                                                                ? post.excerpt_hi
+                                                                : post.excerpt}
+                                                        </p>
+                                                        <Link
+                                                            href={`/blogs/${post.slug}`}
+                                                            className="mt-4 inline-flex items-center justify-center rounded-lg bg-[#facc15] px-4 py-2 text-xs font-bold shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#eab308]"
+                                                            style={{
+                                                                color: '#111827',
+                                                            }}
+                                                        >
+                                                            {translateWebsiteText(
+                                                                language,
+                                                                'Read More',
+                                                                'और पढ़ें',
+                                                            )}
+                                                        </Link>
+                                                    </div>
+                                                </article>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </section>
