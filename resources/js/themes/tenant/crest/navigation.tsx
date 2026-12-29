@@ -11,6 +11,19 @@ import manifest from './theme.json';
 
 const palette = manifest.palette;
 
+const CREST_NAV_ORDER = [
+    'Home',
+    'Admissions',
+    'Academics',
+    'Facilities',
+    'Blogs',
+    'Gallery',
+    'About Us',
+    'Board Results',
+    'Previous Papers',
+    'Contact',
+];
+
 export default function CrestThemeNavigation({
     page,
     authenticated,
@@ -20,8 +33,16 @@ export default function CrestThemeNavigation({
     mobile = false,
     mode = 'full',
 }: TenantThemeNavigationProps) {
+    const orderedNav = [...page.nav].sort((a, b) => {
+        const idxA = CREST_NAV_ORDER.indexOf(a.key);
+        const idxB = CREST_NAV_ORDER.indexOf(b.key);
+        const orderA = idxA === -1 ? CREST_NAV_ORDER.length : idxA;
+        const orderB = idxB === -1 ? CREST_NAV_ORDER.length : idxB;
+        return orderA - orderB;
+    });
+
     const admissionsHref =
-        page.nav.find((item) => item.key === 'Admissions')?.href ?? links.login;
+        orderedNav.find((item) => item.key === 'Admissions')?.href ?? links.login;
 
     if (mobile) {
         return (
@@ -55,7 +76,7 @@ export default function CrestThemeNavigation({
                     </div>
                 </div>
 
-                {page.nav.map((item) => {
+                {orderedNav.map((item) => {
                     const active = item.key === page.name;
                     return (
                         <Link
@@ -105,7 +126,7 @@ export default function CrestThemeNavigation({
         <>
             {showNav && (
                 <nav className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 xl:flex 2xl:gap-1.5">
-                    {page.nav.map((item) => {
+                    {orderedNav.map((item) => {
                         const active = item.key === page.name;
                         const navItem = item as typeof item & {
                             children?: unknown[];
