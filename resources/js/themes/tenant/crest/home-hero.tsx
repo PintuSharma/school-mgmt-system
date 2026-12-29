@@ -260,15 +260,26 @@ export default function CrestThemeHomeHero({
                                 ? palette.primary
                                 : palette.secondary;
                             const softBg = card.orange ? palette.accent : '#eef2ff';
+                            const iconGradient = card.orange
+                                ? 'linear-gradient(145deg, #fb923c 0%, #ec6221 55%, #c2410c 100%)'
+                                : 'linear-gradient(145deg, #4f73b8 0%, #2e4880 55%, #1e325c 100%)';
+                            const iconGlow = card.orange
+                                ? 'rgba(236, 98, 33, 0.38)'
+                                : 'rgba(46, 72, 128, 0.36)';
                             return (
                                 <div
                                     key={card.title}
-                                    className="crest-fade-up crest-card-lift group relative overflow-hidden rounded-2xl border border-slate-200/70 bg-white p-6"
-                                    style={{ animationDelay: `${idx * 90}ms` }}
+                                    className="crest-fade-up crest-card-lift group relative flex min-h-[250px] flex-col items-center justify-center overflow-hidden rounded-3xl border border-slate-200/80 border-b-4 bg-white px-6 py-8 text-center sm:min-h-[265px]"
+                                    style={{
+                                        animationDelay: `${idx * 90}ms`,
+                                        borderBottomColor: accentColor,
+                                        boxShadow:
+                                            '0 22px 44px -14px rgba(15, 23, 42, 0.16), 0 10px 20px -10px rgba(46, 72, 128, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95)',
+                                    }}
                                 >
                                     {/* Top gradient accent bar */}
                                     <div
-                                        className="absolute inset-x-0 top-0 h-1 transition-all duration-300 group-hover:h-1.5"
+                                        className="absolute inset-x-0 top-0 h-1.5 transition-all duration-300 group-hover:h-2"
                                         style={{
                                             background: card.orange
                                                 ? `linear-gradient(90deg, ${palette.primary}, #f59e0b)`
@@ -276,39 +287,47 @@ export default function CrestThemeHomeHero({
                                         }}
                                     />
 
-                                    {/* Subtle corner glow */}
+                                    {/* Subtle ambient glow */}
                                     <div
-                                        className="pointer-events-none absolute -top-10 -right-10 size-28 rounded-full opacity-40 blur-2xl transition-opacity duration-300 group-hover:opacity-80"
+                                        className="pointer-events-none absolute -top-12 left-1/2 size-36 -translate-x-1/2 rounded-full opacity-55 blur-2xl transition-opacity duration-300 group-hover:opacity-90"
                                         style={{ backgroundColor: softBg }}
                                     />
 
-                                    <div className="relative flex items-center justify-between">
-                                        <span
-                                            className="inline-flex size-12 items-center justify-center rounded-2xl shadow-xs transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3"
+                                    {/* Top-right subtle index */}
+                                    <span className="absolute top-4 right-5 font-mono text-xs font-bold text-slate-300 transition-colors group-hover:text-slate-400">
+                                        0{idx + 1}
+                                    </span>
+
+                                    {/* 3D Premium Icon Medallion */}
+                                    <div className="relative flex flex-col items-center">
+                                        <div
+                                            className="relative inline-flex size-16 items-center justify-center rounded-2xl text-white transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:scale-105"
                                             style={{
-                                                backgroundColor: softBg,
-                                                color: accentColor,
+                                                background: iconGradient,
+                                                boxShadow: `0 14px 24px -8px ${iconGlow}, inset 0 2px 3px rgba(255,255,255,0.55), inset 0 -4px 6px rgba(0,0,0,0.2)`,
                                             }}
                                         >
-                                            <Icon className="size-5" />
-                                        </span>
-                                        <span className="font-mono text-xs font-bold text-slate-300 transition-colors group-hover:text-slate-400">
-                                            0{idx + 1}
-                                        </span>
+                                            <div className="pointer-events-none absolute inset-x-2 top-1 h-2.5 rounded-full bg-white/30 blur-[1px]" />
+                                            <Icon className="relative size-7 drop-shadow-sm" />
+                                        </div>
+                                        <div
+                                            className="mt-1.5 h-2 w-10 rounded-full opacity-55 blur-xs transition-all duration-300 group-hover:w-12 group-hover:opacity-75"
+                                            style={{ backgroundColor: accentColor }}
+                                        />
                                     </div>
 
                                     <h3
-                                        className="relative mt-5 text-base font-extrabold tracking-tight"
+                                        className="relative mt-4 text-lg font-extrabold tracking-tight"
                                         style={{ color: palette.secondary }}
                                     >
                                         {card.title}
                                     </h3>
-                                    <p className="relative mt-1.5 text-xs font-medium text-slate-500">
+                                    <p className="relative mt-1.5 text-xs font-medium text-slate-500 sm:text-sm">
                                         {card.sub}
                                     </p>
 
                                     <div
-                                        className="relative mt-4 h-0.5 w-8 rounded-full transition-all duration-300 group-hover:w-16"
+                                        className="relative mx-auto mt-4 h-1 w-10 rounded-full transition-all duration-300 group-hover:w-16"
                                         style={{ backgroundColor: accentColor }}
                                     />
                                 </div>
