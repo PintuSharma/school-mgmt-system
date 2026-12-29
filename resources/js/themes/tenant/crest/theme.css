@@ -72,3 +72,25 @@
         0 24px 48px -16px rgba(46, 72, 128, 0.24),
         0 8px 20px -6px rgba(236, 98, 33, 0.14);
 }
+
+.crest-reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+        opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+}
+
+.crest-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .crest-reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+}

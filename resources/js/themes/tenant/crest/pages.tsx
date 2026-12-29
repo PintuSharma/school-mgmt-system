@@ -94,7 +94,7 @@ function About(props: SchoolWebsiteProps) {
                         {highlights.map((item, idx) => (
                             <div
                                 key={item}
-                                className="flex items-start gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs"
+                                className="flex items-start gap-4 rounded-3xl border border-slate-200/80 bg-white p-6 crest-card-lift"
                             >
                                 <span
                                     className="inline-flex size-9 shrink-0 items-center justify-center rounded-2xl text-xs font-extrabold text-white"
@@ -194,7 +194,7 @@ function Admissions(props: SchoolWebsiteProps) {
         >
             <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
                 {sections.admission_steps.map((step, idx) => (
-                    <div key={step.title_en} className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs">
+                    <div key={step.title_en} className="rounded-3xl border border-slate-200/80 bg-white p-6 crest-card-lift">
                         <span
                             className="inline-flex size-10 items-center justify-center rounded-full text-sm font-extrabold text-white"
                             style={{ backgroundColor: palette.primary }}
@@ -300,7 +300,7 @@ function Contact(props: SchoolWebsiteProps) {
                 ].map((c) => {
                     const Icon = c.icon;
                     return (
-                        <div key={c.label} className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs">
+                        <div key={c.label} className="rounded-3xl border border-slate-200/80 bg-white p-6 crest-card-lift">
                             <span
                                 className="inline-flex size-11 items-center justify-center rounded-2xl text-white"
                                 style={{ backgroundColor: palette.primary }}

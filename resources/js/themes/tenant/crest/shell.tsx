@@ -48,6 +48,8 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
     } = props;
     const { language, setLanguage } = useWebsiteLanguage();
     const [mobileOpen, setMobileOpen] = React.useState(false);
+    const [scrollProgress, setScrollProgress] = React.useState(0);
+    const mainRef = React.useRef<HTMLElement>(null);
     const pageNav = Array.isArray(page?.nav) ? page.nav : [];
     const officeHours =
         Object.values(schoolContactHours(sections, language)).find(Boolean) ??
@@ -56,6 +58,70 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
             'Mon - Sat: 08:30 AM - 05:00 PM',
             'सोम - शनि: सुबह 08:30 - शाम 05:00',
         );
+
+    React.useEffect(() => {
+        const updateProgress = () => {
+            const scrollTop = window.scrollY;
+            const docHeight =
+                document.documentElement.scrollHeight - window.innerHeight;
+            setScrollProgress(
+                docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0,
+            );
+        };
+
+        updateProgress();
+        window.addEventListener('scroll', updateProgress, { passive: true });
+        return () => window.removeEventListener('scroll', updateProgress);
+    }, []);
+
+    React.useEffect(() => {
+        const container = mainRef.current;
+        if (!container) return;
+
+        const targets = Array.from(
+            container.querySelectorAll<HTMLElement>('section, footer'),
+        );
+        if (targets.length === 0) return;
+
+        // Keep the first above-the-fold hero section visible immediately
+        targets.forEach((el, index) => {
+            if (index === 0) {
+                el.classList.remove('crest-reveal');
+                el.classList.add('is-visible');
+                return;
+            }
+            const rect = el.getBoundingClientRect();
+            el.classList.add('crest-reveal');
+            if (rect.top < window.innerHeight * 0.92) {
+                el.classList.add('is-visible');
+            }
+        });
+
+        if (typeof IntersectionObserver === 'undefined') {
+            targets.forEach((el) => el.classList.add('is-visible'));
+            return;
+        }
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            },
+            { threshold: 0.08, rootMargin: '0px 0px -30px 0px' },
+        );
+
+        targets.forEach((el, index) => {
+            if (index > 0 && !el.classList.contains('is-visible')) {
+                observer.observe(el);
+            }
+        });
+
+        return () => observer.disconnect();
+    }, [page.name]);
 
     const scrollToTop = () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -67,8 +133,15 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
                 title={`${page.name} | ${schoolShortName(school, language)}`}
             />
 
-            {/* Clean White Sticky Navbar (Screenshot 1 style) */}
+            {/* Clean White Sticky Navbar with Top Scroll Progress Bar */}
             <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur-md">
+                <div
+                    className="h-0.5 transition-[width] duration-150 ease-out"
+                    style={{
+                        width: `${scrollProgress}%`,
+                        background: `linear-gradient(90deg, ${palette.secondary}, ${palette.primary})`,
+                    }}
+                />
                 <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
                     <Link
                         href={pageNav[0]?.href ?? '/'}
@@ -158,7 +231,7 @@ export default function CrestThemeShell(props: TenantThemeLayoutProps) {
             </header>
 
             {/* Main Content */}
-            <main className="flex-1">
+            <main ref={mainRef} className="flex-1">
                 {heroContent ? (
                     heroContent
                 ) : !hidePageHero ? (
