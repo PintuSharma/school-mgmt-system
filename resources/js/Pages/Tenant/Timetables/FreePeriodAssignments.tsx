@@ -15,7 +15,7 @@ import {
 import React from 'react';
 import {
     DashboardSection,
-    StatCard,
+    MetricCard,
 } from '@/Components/DashboardPrimitives';
 import DataTable from '@/Components/DataTable';
 import TenantLayout from '@/Layouts/TenantLayout';
@@ -270,24 +270,28 @@ export default function FreePeriodAssignments({
 
             {/* Summary Stats */}
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <StatCard
-                    title="Teachers on Leave"
+                <MetricCard
+                    label="Teachers on Leave"
                     value={absent_teacher_ids.length}
+                    helper="Marked absent for this date"
                     icon={UserMinus}
                 />
-                <StatCard
-                    title="Affected Periods"
+                <MetricCard
+                    label="Affected Periods"
                     value={affected_periods.length}
+                    helper="Scheduled classes needing cover"
                     icon={Clock}
                 />
-                <StatCard
-                    title="Assigned / Covered"
+                <MetricCard
+                    label="Assigned / Covered"
                     value={coveredCount}
+                    helper="Covered by free teachers"
                     icon={UserCheck}
                 />
-                <StatCard
-                    title="Needs Substitute"
+                <MetricCard
+                    label="Needs Substitute"
                     value={uncoveredCount}
+                    helper="Awaiting free-teacher assignment"
                     icon={AlertCircle}
                 />
             </div>
