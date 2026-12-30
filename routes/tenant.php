@@ -216,6 +216,7 @@ Route::middleware([
             Route::get('free-period-assignments', [TeacherSubstitutionController::class, 'index'])->middleware('permission:tenant.timetables.view,tenant')->name('tenant.free-period-assignments.index');
             Route::post('free-period-assignments', [TeacherSubstitutionController::class, 'store'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.free-period-assignments.store');
             Route::post('free-period-assignments/auto-assign', [TeacherSubstitutionController::class, 'autoAssign'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.free-period-assignments.auto-assign');
+            Route::post('free-period-assignments/{teacherSubstitution}/notify-whatsapp', [TeacherSubstitutionController::class, 'notifyWhatsapp'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.free-period-assignments.notify-whatsapp');
             Route::delete('free-period-assignments/{teacherSubstitution}', [TeacherSubstitutionController::class, 'destroy'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.free-period-assignments.destroy');
             Route::get('timetables', [TimetableController::class, 'index'])->middleware('permission:tenant.timetables.view,tenant')->name('tenant.timetables.index');
             Route::get('timetables/create', [TimetableController::class, 'create'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.timetables.create');

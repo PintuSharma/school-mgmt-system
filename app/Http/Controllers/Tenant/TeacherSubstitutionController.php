@@ -8,6 +8,8 @@ use App\Models\Tenant\Subject;
 use App\Models\Tenant\TeacherSubstitution;
 use App\Models\Tenant\Timetable;
 use App\Models\Tenant\TimetableEntry;
+use App\Services\Tenant\AnnouncementSender;
+use App\Support\SchoolCommunicationSettings;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,6 +24,7 @@ class TeacherSubstitutionController extends Controller
     {
         $canManage = $request->user()?->can('tenant.timetables.manage') ?? false;
         $date = $this->normalizeDate($request->query('date'));
+        $month = $this->normalizeMonth($request->query('month'), $date);
         $timetables = Timetable::query()
             ->latest('effective_date')
             ->latest('id')
@@ -31,6 +34,7 @@ class TeacherSubstitutionController extends Controller
         $timetable = $timetables->firstWhere('id', $selectedTimetableId) ?? $timetables->first();
 
         $tableReady = Schema::connection('tenant')->hasTable('teacher_substitutions');
+        $whatsappConfigured = $this->isWhatsappConfigured();
 
         $staffList = Staff::query()
             ->orderBy('name')
@@ -74,10 +78,6 @@ class TeacherSubstitutionController extends Controller
                 ? $defaultDayKey
                 : (string) ($days->first()['key'] ?? $defaultDayKey));
 
-        $periods = collect($timetable?->periods ?? [])
-            ->sortBy('number')
-            ->values();
-
         $dayEntries = $timetable
             ? TimetableEntry::query()
                 ->where('timetable_id', $timetable->id)
@@ -94,7 +94,6 @@ class TeacherSubstitutionController extends Controller
 
         $staffById = $staffList->keyBy('id');
 
-        // Build busy map: [period_number => [teacher_id => true]]
         $busyRegularByPeriod = [];
         $regularCountByTeacher = [];
 
@@ -108,7 +107,6 @@ class TeacherSubstitutionController extends Controller
             $regularCountByTeacher[$tid] = ($regularCountByTeacher[$tid] ?? 0) + 1;
         }
 
-        // Build substitution busy map: [period_number => [substitute_teacher_id => entry_id]]
         $busySubByPeriod = [];
         $subCountByTeacher = [];
         $subByEntryId = [];
@@ -170,11 +168,8 @@ class TeacherSubstitutionController extends Controller
                     return [
                         'id' => $tid,
                         'name' => $teacher->name,
-                        'post' => $teacher->post,
                         'subject' => $teacher->subject,
                         'mobile_no' => $teacher->mobile_no,
-                        'regular_periods' => $reg,
-                        'substitution_periods' => $sub,
                         'total_load' => $reg + $sub,
                         'subject_match' => $subjectMatch,
                     ];
@@ -188,7 +183,6 @@ class TeacherSubstitutionController extends Controller
                 ->all();
         };
 
-        // Affected periods for teachers on leave
         $affectedPeriods = $dayEntries
             ->filter(fn (TimetableEntry $entry): bool => $entry->teacher_id && isset($absentLookup[(int) $entry->teacher_id]))
             ->map(function (TimetableEntry $entry) use ($subjectsById, $staffById, $subByEntryId, $freeTeachersForPeriod): array {
@@ -201,6 +195,7 @@ class TeacherSubstitutionController extends Controller
                 $classLabel = $entry->class_label_en ?: $entry->class_label ?: 'Class';
                 $periodLabel = $entry->period_label_en ?: "Period {$entry->period_number}";
                 $assigned = $subByEntryId[$entry->id] ?? null;
+                $assignedTeacher = $assigned ? $staffById->get((int) $assigned->substitute_teacher_id) : null;
 
                 return [
                     'entry_id' => $entry->id,
@@ -208,9 +203,7 @@ class TeacherSubstitutionController extends Controller
                     'class_label' => $classLabel,
                     'period_number' => (int) $entry->period_number,
                     'period_label' => $periodLabel,
-                    'start_time' => $entry->start_time,
-                    'end_time' => $entry->end_time,
-                    'subject_id' => $entry->subject_id,
+                    'time_range' => trim(($entry->start_time ?? '').(($entry->start_time && $entry->end_time) ? ' - ' : '').($entry->end_time ?? '')),
                     'subject_label' => $subjectLabel,
                     'absent_teacher_id' => (int) $entry->teacher_id,
                     'absent_teacher_label' => $absentLabel,
@@ -218,7 +211,9 @@ class TeacherSubstitutionController extends Controller
                         'id' => $assigned->id,
                         'substitute_teacher_id' => (int) $assigned->substitute_teacher_id,
                         'substitute_teacher_label' => $assigned->substitute_teacher_label,
-                        'reason' => $assigned->reason,
+                        'substitute_mobile' => $assignedTeacher?->mobile_no,
+                        'whatsapp_url' => $this->buildWhatsappUrl($assignedTeacher?->mobile_no, $assigned),
+                        'notify_url' => route('tenant.free-period-assignments.notify-whatsapp', $assigned),
                         'delete_url' => route('tenant.free-period-assignments.destroy', $assigned),
                     ] : null,
                     'free_teachers' => $freeTeachersForPeriod(
@@ -231,36 +226,56 @@ class TeacherSubstitutionController extends Controller
             ->values()
             ->all();
 
-        // Period-wise free teachers overview across the whole day
-        $periodFreeOverview = $periods->map(function (array $period) use ($freeTeachersForPeriod): array {
-            $num = (int) ($period['number'] ?? 0);
+        // Monthly report data (all assignments in selected YYYY-MM)
+        [$yearNum, $monthNum] = explode('-', $month);
+        $monthlyRows = $tableReady
+            ? TeacherSubstitution::query()
+                ->whereYear('substitution_date', (int) $yearNum)
+                ->whereMonth('substitution_date', (int) $monthNum)
+                ->orderByDesc('substitution_date')
+                ->orderBy('period_number')
+                ->get()
+            : collect();
+
+        $monthlySubstitutions = $monthlyRows->map(function (TeacherSubstitution $sub) use ($staffById): array {
+            $subTeacher = $staffById->get((int) $sub->substitute_teacher_id);
 
             return [
-                'number' => $num,
-                'label' => $period['label_en'] ?? $period['label'] ?? "Period {$num}",
-                'start_time' => $period['start_time'] ?? null,
-                'end_time' => $period['end_time'] ?? null,
-                'free_teachers' => $freeTeachersForPeriod($num),
+                'id' => $sub->id,
+                'substitution_date' => $sub->substitution_date?->format('d M Y') ?? '',
+                'raw_date' => $sub->substitution_date?->format('Y-m-d') ?? '',
+                'period_number' => $sub->period_number,
+                'period_label' => $sub->period_label ?: "Period {$sub->period_number}",
+                'class_label' => $sub->class_label ?? '-',
+                'subject_label' => $sub->subject_label ?? '-',
+                'absent_teacher_label' => $sub->absent_teacher_label ?? '-',
+                'substitute_teacher_label' => $sub->substitute_teacher_label ?? '-',
+                'reason' => $sub->reason ?: 'On Leave',
+                'whatsapp_url' => $this->buildWhatsappUrl($subTeacher?->mobile_no, $sub),
+                'notify_url' => route('tenant.free-period-assignments.notify-whatsapp', $sub),
+                'delete_url' => route('tenant.free-period-assignments.destroy', $sub),
             ];
         })->values()->all();
 
-        $savedSubstitutions = $existingSubstitutions->map(fn (TeacherSubstitution $sub): array => [
-            'id' => $sub->id,
-            'substitution_date' => $sub->substitution_date?->format('d M Y'),
-            'period_number' => $sub->period_number,
-            'period_label' => $sub->period_label ?: "Period {$sub->period_number}",
-            'start_time' => $sub->start_time,
-            'end_time' => $sub->end_time,
-            'class_label' => $sub->class_label,
-            'subject_label' => $sub->subject_label,
-            'absent_teacher_label' => $sub->absent_teacher_label,
-            'substitute_teacher_label' => $sub->substitute_teacher_label,
-            'reason' => $sub->reason,
-            'delete_url' => route('tenant.free-period-assignments.destroy', $sub),
-        ])->values()->all();
+        $monthlyTeacherSummary = $monthlyRows
+            ->groupBy('substitute_teacher_id')
+            ->map(function ($items): array {
+                $first = $items->first();
+
+                return [
+                    'teacher_name' => $first->substitute_teacher_label ?: 'Teacher',
+                    'count' => $items->count(),
+                ];
+            })
+            ->sortByDesc('count')
+            ->values()
+            ->all();
 
         return Inertia::render('Tenant/Timetables/FreePeriodAssignments', [
+            'school_name' => tenant()?->name ?? 'School',
             'date' => $date,
+            'month' => $month,
+            'month_label' => Carbon::createFromFormat('Y-m', $month)->format('F Y'),
             'day_key' => $dayKey,
             'timetable_id' => $timetable?->id,
             'timetables' => $timetables->map(fn (Timetable $t): array => [
@@ -275,14 +290,15 @@ class TeacherSubstitutionController extends Controller
             'teachers' => $staffList->map(fn (Staff $s): array => [
                 'id' => $s->id,
                 'name' => $s->name,
-                'post' => $s->post,
                 'subject' => $s->subject,
+                'mobile_no' => $s->mobile_no,
                 'regular_periods' => $regularCountByTeacher[$s->id] ?? 0,
             ])->values()->all(),
             'absent_teacher_ids' => $absentTeacherIds,
             'affected_periods' => $affectedPeriods,
-            'period_free_overview' => $periodFreeOverview,
-            'saved_substitutions' => $savedSubstitutions,
+            'monthly_substitutions' => $monthlySubstitutions,
+            'monthly_teacher_summary' => $monthlyTeacherSummary,
+            'whatsapp_configured' => $whatsappConfigured,
             'can_manage' => $canManage,
             'table_ready' => $tableReady,
             'routes' => [
@@ -294,7 +310,7 @@ class TeacherSubstitutionController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, AnnouncementSender $sender): RedirectResponse
     {
         $validated = $request->validate([
             'substitution_date' => ['required', 'date'],
@@ -302,7 +318,7 @@ class TeacherSubstitutionController extends Controller
             'timetable_entry_id' => ['required', 'integer', 'exists:tenant.timetable_entries,id'],
             'substitute_teacher_id' => ['required', 'integer', 'exists:tenant.staff,id'],
             'reason' => ['nullable', 'string', 'max:120'],
-            'notes' => ['nullable', 'string', 'max:500'],
+            'send_whatsapp' => ['nullable', 'boolean'],
         ]);
 
         $entry = TimetableEntry::query()
@@ -317,7 +333,6 @@ class TeacherSubstitutionController extends Controller
             ]);
         }
 
-        // Check if substitute teacher has a regular class in this period on this day
         $hasRegularClass = TimetableEntry::query()
             ->where('timetable_id', $validated['timetable_id'])
             ->where('day_key', $entry->day_key)
@@ -331,7 +346,6 @@ class TeacherSubstitutionController extends Controller
             ]);
         }
 
-        // Check if substitute teacher already has another substitution in this period on this date
         $hasOtherSub = TeacherSubstitution::query()
             ->whereDate('substitution_date', $validated['substitution_date'])
             ->where('period_number', $entry->period_number)
@@ -348,7 +362,7 @@ class TeacherSubstitutionController extends Controller
         $absentTeacher = $entry->teacher_id ? Staff::query()->find($entry->teacher_id) : null;
         $subject = $entry->subject_id ? Subject::query()->find($entry->subject_id) : null;
 
-        TeacherSubstitution::query()->updateOrCreate(
+        $substitution = TeacherSubstitution::query()->updateOrCreate(
             [
                 'substitution_date' => $validated['substitution_date'],
                 'timetable_id' => $validated['timetable_id'],
@@ -369,15 +383,25 @@ class TeacherSubstitutionController extends Controller
                 'substitute_teacher_id' => $subTeacher->id,
                 'substitute_teacher_label' => $subTeacher->name,
                 'reason' => $validated['reason'] ?? 'On Leave',
-                'notes' => $validated['notes'] ?? null,
                 'created_by' => $request->user()?->id,
             ],
         );
 
-        return Redirect::back()->with('success', "Assigned {$subTeacher->name} to Period {$entry->period_number} ({$entry->class_label_en}).");
+        $whatsappNote = '';
+        if (($validated['send_whatsapp'] ?? true) && $this->isWhatsappConfigured() && filled($subTeacher->mobile_no)) {
+            $sent = $this->sendWhatsappToTeacher($sender, $subTeacher, $substitution);
+            $whatsappNote = $sent
+                ? ' WhatsApp notification sent.'
+                : ' (WhatsApp API delivery failed — use the WhatsApp button to send manually.)';
+        }
+
+        return Redirect::back()->with(
+            'success',
+            "Assigned {$subTeacher->name} to Period {$entry->period_number} ({$entry->class_label_en}).{$whatsappNote}",
+        );
     }
 
-    public function autoAssign(Request $request): RedirectResponse
+    public function autoAssign(Request $request, AnnouncementSender $sender): RedirectResponse
     {
         $validated = $request->validate([
             'substitution_date' => ['required', 'date'],
@@ -386,6 +410,7 @@ class TeacherSubstitutionController extends Controller
             'absent_teacher_ids' => ['required', 'array', 'min:1'],
             'absent_teacher_ids.*' => ['integer', 'exists:tenant.staff,id'],
             'reason' => ['nullable', 'string', 'max:120'],
+            'send_whatsapp' => ['nullable', 'boolean'],
         ]);
 
         $date = $validated['substitution_date'];
@@ -400,7 +425,7 @@ class TeacherSubstitutionController extends Controller
             ->orderBy('period_number')
             ->get();
 
-        $staffList = Staff::query()->orderBy('name')->get(['id', 'name', 'subject']);
+        $staffList = Staff::query()->orderBy('name')->get(['id', 'name', 'subject', 'mobile_no']);
         $staffById = $staffList->keyBy('id');
         $subjectsById = Subject::query()
             ->whereIn('id', $dayEntries->pluck('subject_id')->filter()->unique())
@@ -432,6 +457,8 @@ class TeacherSubstitutionController extends Controller
         }
 
         $assignedCount = 0;
+        $whatsappSentCount = 0;
+        $shouldNotify = ($validated['send_whatsapp'] ?? true) && $this->isWhatsappConfigured();
 
         foreach ($dayEntries as $entry) {
             if (! $entry->teacher_id || ! isset($absentLookup[(int) $entry->teacher_id])) {
@@ -473,7 +500,7 @@ class TeacherSubstitutionController extends Controller
 
             $absentTeacher = $staffById->get((int) $entry->teacher_id);
 
-            TeacherSubstitution::query()->create([
+            $substitution = TeacherSubstitution::query()->create([
                 'substitution_date' => $date,
                 'timetable_id' => $timetableId,
                 'timetable_entry_id' => $entry->id,
@@ -494,24 +521,126 @@ class TeacherSubstitutionController extends Controller
                 'created_by' => $request->user()?->id,
             ]);
 
+            if ($shouldNotify && filled($candidate->mobile_no)) {
+                if ($this->sendWhatsappToTeacher($sender, $candidate, $substitution)) {
+                    $whatsappSentCount++;
+                }
+            }
+
             $busySubByPeriod[$pNum][$candidate->id] = true;
             $loadByTeacher[$candidate->id] = ($loadByTeacher[$candidate->id] ?? 0) + 1;
             $assignedCount++;
         }
 
-        return Redirect::back()->with(
-            'success',
-            $assignedCount > 0
-                ? "Auto-assigned {$assignedCount} free period(s) successfully."
-                : 'No uncovered periods could be auto-assigned.',
-        );
+        if ($assignedCount === 0) {
+            return Redirect::back()->with('success', 'No uncovered periods could be auto-assigned.');
+        }
+
+        $msg = "Auto-assigned {$assignedCount} free period(s).";
+        if ($whatsappSentCount > 0) {
+            $msg .= " Sent {$whatsappSentCount} WhatsApp notification(s).";
+        }
+
+        return Redirect::back()->with('success', $msg);
+    }
+
+    public function notifyWhatsapp(TeacherSubstitution $teacherSubstitution, AnnouncementSender $sender): RedirectResponse
+    {
+        $teacher = Staff::query()->find($teacherSubstitution->substitute_teacher_id);
+
+        if (! $teacher || blank($teacher->mobile_no)) {
+            return Redirect::back()->withErrors([
+                'whatsapp' => 'No mobile number found for the assigned teacher.',
+            ]);
+        }
+
+        if (! $this->isWhatsappConfigured()) {
+            return Redirect::back()->withErrors([
+                'whatsapp' => 'WhatsApp API is not enabled in school settings. Use the WhatsApp link to send directly.',
+            ]);
+        }
+
+        $sent = $this->sendWhatsappToTeacher($sender, $teacher, $teacherSubstitution);
+
+        if (! $sent) {
+            return Redirect::back()->withErrors([
+                'whatsapp' => 'WhatsApp API delivery failed. Please check communication settings.',
+            ]);
+        }
+
+        return Redirect::back()->with('success', "WhatsApp notification sent to {$teacher->name}.");
     }
 
     public function destroy(TeacherSubstitution $teacherSubstitution): RedirectResponse
     {
         $teacherSubstitution->delete();
 
-        return Redirect::back()->with('success', 'Substitution assignment removed.');
+        return Redirect::back()->with('success', 'Assignment removed.');
+    }
+
+    protected function sendWhatsappToTeacher(
+        AnnouncementSender $sender,
+        Staff $teacher,
+        TeacherSubstitution $sub,
+    ): bool {
+        try {
+            $communication = SchoolCommunicationSettings::forTenant(tenant());
+            $message = $this->buildWhatsappMessage($sub);
+            $result = $sender->send(
+                $communication,
+                [
+                    'title' => 'Free Period Assignment',
+                    'message' => $message,
+                    'channel' => 'whatsapp',
+                    'sender_name' => $communication['sender_name'] ?: (tenant()?->name ?? 'School Office'),
+                ],
+                collect([[
+                    'recipient_key' => 'staff-'.$teacher->id,
+                    'name' => $teacher->name,
+                    'phone' => $teacher->mobile_no,
+                    'whatsapp_phone' => $teacher->mobile_no,
+                ]]),
+            );
+
+            return ($result['results'][0]['status'] ?? null) === 'sent';
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    protected function isWhatsappConfigured(): bool
+    {
+        $communication = SchoolCommunicationSettings::forTenant(tenant());
+
+        return (bool) (
+            ($communication['whatsapp']['enabled'] ?? false)
+            || (($communication['twilio']['enabled'] ?? false) && filled($communication['twilio']['whatsapp_from_number'] ?? null))
+        );
+    }
+
+    protected function buildWhatsappMessage(TeacherSubstitution $sub): string
+    {
+        $dateText = $sub->substitution_date?->format('d M Y') ?? '';
+        $timeText = ($sub->start_time && $sub->end_time) ? " ({$sub->start_time} - {$sub->end_time})" : '';
+        $period = $sub->period_label ?: "Period {$sub->period_number}";
+        $class = $sub->class_label ?: 'Class';
+        $subject = $sub->subject_label ?: 'Subject';
+        $absent = $sub->absent_teacher_label ?: 'Teacher';
+
+        return "Hello {$sub->substitute_teacher_label}, you have been assigned a free-period class on {$dateText}: {$period}{$timeText}, Class: {$class}, Subject: {$subject} (covering for {$absent}).";
+    }
+
+    protected function buildWhatsappUrl(?string $mobile, TeacherSubstitution $sub): ?string
+    {
+        $digits = preg_replace('/\D+/', '', (string) $mobile);
+        if (! $digits) {
+            return null;
+        }
+        if (strlen($digits) === 10) {
+            $digits = '91'.$digits;
+        }
+
+        return 'https://wa.me/'.$digits.'?text='.rawurlencode($this->buildWhatsappMessage($sub));
     }
 
     protected function normalizeDate(mixed $value): string
@@ -525,5 +654,14 @@ class TeacherSubstitutionController extends Controller
         }
 
         return now()->toDateString();
+    }
+
+    protected function normalizeMonth(mixed $value, string $fallbackDate): string
+    {
+        if (is_string($value) && preg_match('/^\d{4}-\d{2}$/', trim($value))) {
+            return trim($value);
+        }
+
+        return Carbon::parse($fallbackDate)->format('Y-m');
     }
 }
