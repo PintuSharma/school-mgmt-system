@@ -23,6 +23,7 @@ import {
     Settings2,
     Star,
     Trophy,
+    UserCheck,
 } from 'lucide-react';
 import React from 'react';
 import '../../css/custom/school-backend.css';
@@ -275,6 +276,13 @@ const navLinks = [
                 href: '/teacher-timetable-entries',
                 label: 'Teacher-wise Entries',
                 icon: BriefcaseBusiness,
+                permissions: ['tenant.timetables.view'],
+                feature: 'timetable-generator',
+            },
+            {
+                href: '/free-period-assignments',
+                label: 'Free Period Assignment',
+                icon: UserCheck,
                 permissions: ['tenant.timetables.view'],
                 feature: 'timetable-generator',
             },

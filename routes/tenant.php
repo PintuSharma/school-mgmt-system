@@ -32,6 +32,7 @@ use App\Http\Controllers\Tenant\StudentStudyAssistantController;
 use App\Http\Controllers\Tenant\StudentVocabularyController;
 use App\Http\Controllers\Tenant\SubjectController;
 use App\Http\Controllers\Tenant\SuperAdminAccessController;
+use App\Http\Controllers\Tenant\TeacherSubstitutionController;
 use App\Http\Controllers\Tenant\TimetableController;
 use App\Http\Controllers\Tenant\UdiseController;
 use App\Http\Controllers\Tenant\WebsiteSettingsController;
@@ -212,6 +213,10 @@ Route::middleware([
             Route::get('teacher-timetable-entries', [TimetableController::class, 'teacherIndex'])->middleware('permission:tenant.timetables.view,tenant')->name('tenant.teacher-timetable-entries.index');
             Route::get('teacher-timetable-entries/create', [TimetableController::class, 'teacherCreate'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.teacher-timetable-entries.create');
             Route::post('teacher-timetable-entries', [TimetableController::class, 'teacherStore'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.teacher-timetable-entries.store');
+            Route::get('free-period-assignments', [TeacherSubstitutionController::class, 'index'])->middleware('permission:tenant.timetables.view,tenant')->name('tenant.free-period-assignments.index');
+            Route::post('free-period-assignments', [TeacherSubstitutionController::class, 'store'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.free-period-assignments.store');
+            Route::post('free-period-assignments/auto-assign', [TeacherSubstitutionController::class, 'autoAssign'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.free-period-assignments.auto-assign');
+            Route::delete('free-period-assignments/{teacherSubstitution}', [TeacherSubstitutionController::class, 'destroy'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.free-period-assignments.destroy');
             Route::get('timetables', [TimetableController::class, 'index'])->middleware('permission:tenant.timetables.view,tenant')->name('tenant.timetables.index');
             Route::get('timetables/create', [TimetableController::class, 'create'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.timetables.create');
             Route::get('timetables/automatic-create', [TimetableController::class, 'automaticCreate'])->middleware('permission:tenant.timetables.manage,tenant')->name('tenant.timetables.automatic.create');
