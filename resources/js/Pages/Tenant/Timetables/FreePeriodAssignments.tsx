@@ -244,6 +244,100 @@ export default function FreePeriodAssignments({
         router.delete(deleteUrl, { preserveScroll: true });
     };
 
+    const handlePrintMonthlyReport = () => {
+        const escapeHtml = (value: string) =>
+            value
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+
+        const summaryHtml = monthly_teacher_summary
+            .map(
+                (item) =>
+                    `<span class="chip">${escapeHtml(item.teacher_name)}: <b>${item.count}</b></span>`,
+            )
+            .join('');
+
+        const rowsHtml =
+            monthly_substitutions.length === 0
+                ? `<tr><td colspan="8" style="text-align:center;padding:8px;color:#64748b;">No assignments recorded for ${escapeHtml(month_label)}.</td></tr>`
+                : monthly_substitutions
+                      .map(
+                          (row, index) => `<tr>
+                            <td class="c">${index + 1}</td>
+                            <td class="nw">${escapeHtml(row.substitution_date)}</td>
+                            <td class="nw">${escapeHtml(row.period_label.replace('Period ', 'P'))}</td>
+                            <td class="nw">${escapeHtml(row.class_label)}</td>
+                            <td>${escapeHtml(row.subject_label)}</td>
+                            <td>${escapeHtml(row.absent_teacher_label)}</td>
+                            <td><b>${escapeHtml(row.substitute_teacher_label)}</b></td>
+                            <td class="nw">${escapeHtml(row.reason)}</td>
+                        </tr>`,
+                      )
+                      .join('');
+
+        const html = `<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>${escapeHtml(school_name)} - ${escapeHtml(month_label)}</title>
+<style>
+  @page { size: A4 portrait; margin: 7mm 8mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #0f172a; font-size: 10px; line-height: 1.25; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1.5px solid #0f172a; padding-bottom: 4px; margin-bottom: 5px; }
+  .head h1 { margin: 0; font-size: 13px; font-weight: 800; text-transform: uppercase; }
+  .head .sub { font-size: 10px; font-weight: 700; color: #334155; }
+  .summary { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+  .chip { border: 1px solid #cbd5e1; border-radius: 3px; padding: 1px 5px; font-size: 9px; background: #f8fafc; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5px; }
+  th, td { border: 1px solid #cbd5e1; padding: 2.5px 5px; text-align: left; vertical-align: middle; }
+  th { background: #f1f5f9; font-weight: 700; font-size: 9px; text-transform: uppercase; }
+  tr:nth-child(even) td { background: #fafafa; }
+  .nw { white-space: nowrap; }
+  .c { text-align: center; width: 22px; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <h1>${escapeHtml(school_name)}</h1>
+    <div class="sub">Free Period Register — ${escapeHtml(month_label)} (${monthly_substitutions.length})</div>
+  </div>
+  ${summaryHtml ? `<div class="summary">${summaryHtml}</div>` : ''}
+  <table>
+    <thead>
+      <tr>
+        <th class="c">#</th>
+        <th>Date</th>
+        <th>Per.</th>
+        <th>Class</th>
+        <th>Subject</th>
+        <th>On Leave</th>
+        <th>Assigned Teacher</th>
+        <th>Reason</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+</body>
+</html>`;
+
+        const win = window.open('', '_blank', 'width=960,height=720');
+        if (!win) {
+            window.print();
+            return;
+        }
+        win.document.open();
+        win.document.write(html);
+        win.document.close();
+        win.focus();
+        setTimeout(() => {
+            win.print();
+            win.close();
+        }, 250);
+    };
+
     const uncoveredCount = affected_periods.filter(
         (p) => p.assigned_substitution === null,
     ).length;
@@ -551,7 +645,7 @@ export default function FreePeriodAssignments({
                             />
                             <button
                                 type="button"
-                                onClick={() => window.print()}
+                                onClick={handlePrintMonthlyReport}
                                 className="inline-flex h-10 items-center rounded-xl bg-[var(--dashboard-button)] px-4 text-sm font-semibold text-[var(--dashboard-button-foreground)] shadow-sm"
                             >
                                 <Printer className="mr-2 size-4" />
