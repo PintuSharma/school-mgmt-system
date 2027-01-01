@@ -486,6 +486,12 @@ test('central admin user manual page renders', function () {
         ->assertInertia(fn (Assert $page) => $page->component('central-site/admin-manual'));
 });
 
+test('central help center page renders', function () {
+    $this->get('/help')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('central-site/help'));
+});
+
 test('an admin can trigger virtual host creation for an owned domain website request', function () {
     $this->withoutMiddleware(PermissionMiddleware::class);
 

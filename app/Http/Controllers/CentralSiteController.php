@@ -41,6 +41,11 @@ class CentralSiteController extends Controller
         return Inertia::render('central-site/admin-manual', $this->sharedProps($request));
     }
 
+    public function help(Request $request): Response
+    {
+        return Inertia::render('central-site/help', $this->sharedProps($request));
+    }
+
     public function themePreview(Request $request): Response
     {
         $themeKey = (string) $request->route('themeKey');

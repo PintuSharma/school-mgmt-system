@@ -26,6 +26,7 @@ Route::domain('{central_domain}')
             Route::get('/blog', 'blog')->name('central.blog');
             Route::get('/blog/{slug}', 'blogShow')->name('central.blog.show');
             Route::get('/contact', 'contact')->name('central.contact');
+            Route::get('/help', 'help')->name('central.help');
             Route::get('/admin-manual', 'adminManual')->name('central.admin-manual');
         });
     });

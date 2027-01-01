@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { ArrowRight, GraduationCap, Menu } from 'lucide-react';
+import { ArrowRight, GraduationCap, HelpCircle, Menu } from 'lucide-react';
 import * as React from 'react';
 import {
     Sheet,
@@ -117,14 +117,27 @@ export default function CentralNavbar({
                     })}
                 </nav>
 
-                {/* Right: Login + Primary CTA Pill */}
+                {/* Right: Help + Primary CTA Pill */}
                 <div className="hidden items-center justify-end gap-2 justify-self-end lg:flex">
                     <Link
-                        id="header-login-btn"
-                        href="/admin/login"
-                        className="ub-header-login"
+                        id="header-help-btn"
+                        href="/help"
+                        aria-current={
+                            isActivePath(currentPath, '/help')
+                                ? 'page'
+                                : undefined
+                        }
+                        className={cn(
+                            'ub-header-login gap-1.5',
+                            isActivePath(currentPath, '/help') &&
+                                'bg-white/15 text-white',
+                        )}
                     >
-                        Login
+                        <HelpCircle
+                            className="size-3.5 opacity-85"
+                            aria-hidden="true"
+                        />
+                        <span>Help</span>
                     </Link>
                     <Link
                         id="header-request-btn"
@@ -226,11 +239,12 @@ export default function CentralNavbar({
                                         <ArrowRight className="size-4" />
                                     </Link>
                                     <Link
-                                        href="/admin/login"
+                                        href="/help"
                                         onClick={() => setMobileOpen(false)}
                                         className="ub-btn ub-btn-dark w-full !rounded-full"
                                     >
-                                        Login to Admin
+                                        <HelpCircle className="size-4" />
+                                        Help
                                     </Link>
                                 </div>
                             </div>
