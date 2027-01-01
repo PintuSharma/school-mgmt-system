@@ -1,4 +1,43 @@
-/* Ocean (Campus Classic) theme custom overrides */
+/* Ocean (Campus Classic) theme custom overrides & unified typography */
+.ocean-theme {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+.ocean-theme h1,
+.ocean-theme h2,
+.ocean-theme h3,
+.ocean-theme h4,
+.ocean-theme .font-serif {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif !important;
+}
+
+.ocean-theme .ocean-page-title {
+    font-size: clamp(1.85rem, 3.2vw, 2.75rem) !important;
+    line-height: 1.15 !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.025em !important;
+}
+
+.ocean-theme .ocean-page-intro {
+    font-size: 1rem !important;
+    line-height: 1.65 !important;
+}
+
+.ocean-theme main h2 {
+    font-size: clamp(1.45rem, 2.2vw, 1.875rem) !important;
+    line-height: 1.2 !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.02em !important;
+}
+
+.ocean-theme main h3 {
+    font-size: 1.125rem !important;
+    line-height: 1.35 !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.01em !important;
+}
+
 .ocean-theme a,
 .ocean-theme a:hover {
     text-decoration: none !important;

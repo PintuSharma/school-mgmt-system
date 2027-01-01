@@ -137,18 +137,19 @@ export default function OceanThemeHomeHero({
                 src={campusHeroImg}
                 alt=""
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20 mix-blend-luminosity"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover"
             />
             <div
                 className="pointer-events-none absolute inset-0"
                 style={{
-                    background: `radial-gradient(circle at 82% 18%, rgba(245, 158, 11, 0.16), transparent 36%), linear-gradient(135deg, rgba(7, 21, 34, 0.88) 0%, rgba(11, 44, 61, 0.78) 52%, rgba(15, 118, 110, 0.82) 100%)`,
+                    background:
+                        'linear-gradient(100deg, rgba(7, 21, 34, 0.84) 0%, rgba(11, 44, 61, 0.62) 52%, rgba(15, 118, 110, 0.48) 100%)',
                 }}
                 aria-hidden="true"
             />
             {/* Subtle Architectural Dot Grid */}
             <div
-                className="pointer-events-none absolute inset-0 opacity-[0.07]"
+                className="pointer-events-none absolute inset-0 opacity-[0.06]"
                 style={{
                     backgroundImage:
                         'radial-gradient(#ffffff 1px, transparent 1px)',
@@ -159,17 +160,17 @@ export default function OceanThemeHomeHero({
             <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.04fr_0.96fr] lg:gap-12 lg:py-20">
                 {/* Left Editorial Column */}
                 <div>
-                    <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-white/[0.06] px-3.5 py-1.5 text-[11px] font-bold tracking-[0.18em] text-amber-200 uppercase backdrop-blur-sm">
+                    <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/35 bg-slate-950/35 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.18em] text-amber-200 uppercase backdrop-blur-sm">
                         <GraduationCap className="size-3.5 text-amber-300" />
                         <span>{slideBadge}</span>
                     </div>
 
-                    <h1 className="mt-5 font-serif text-4xl leading-[1.08] font-bold tracking-tight text-white sm:text-5xl lg:text-[3.5rem]">
+                    <h1 className="ocean-page-title mt-5 text-white drop-shadow-sm">
                         {slideTitle}
                     </h1>
 
                     {renderList ? (
-                        <ul className="mt-6 space-y-2.5 text-sm text-white/85 sm:text-base">
+                        <ul className="mt-6 space-y-2.5 text-sm text-white/90 sm:text-base">
                             {bullets.slice(0, 4).map((item) => (
                                 <li
                                     key={item}
@@ -184,7 +185,7 @@ export default function OceanThemeHomeHero({
                             ))}
                         </ul>
                     ) : (
-                        <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-white/80 sm:text-[17px]">
+                        <p className="ocean-page-intro mt-5 max-w-xl text-white/90">
                             {slideDescription}
                         </p>
                     )}

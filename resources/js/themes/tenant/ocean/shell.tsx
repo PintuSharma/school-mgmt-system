@@ -254,18 +254,18 @@ export default function OceanThemeShell(props: TenantThemeLayoutProps) {
                             src={resolveHeaderArtwork(page.name)}
                             alt=""
                             aria-hidden="true"
-                            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40"
+                            className="pointer-events-none absolute inset-0 h-full w-full object-cover"
                         />
                         <div
                             className="pointer-events-none absolute inset-0"
                             style={{
                                 background:
-                                    'linear-gradient(135deg, rgba(16, 42, 67, 0.80) 0%, rgba(15, 76, 92, 0.68) 65%, rgba(15, 118, 110, 0.74) 100%)',
+                                    'linear-gradient(95deg, rgba(7, 21, 34, 0.82) 0%, rgba(11, 44, 61, 0.52) 52%, rgba(15, 118, 110, 0.34) 100%)',
                             }}
                             aria-hidden="true"
                         />
                         <div
-                            className="pointer-events-none absolute inset-0 opacity-10"
+                            className="pointer-events-none absolute inset-0 opacity-[0.06]"
                             style={{
                                 backgroundImage:
                                     'radial-gradient(#ffffff 1px, transparent 1px)',
@@ -276,15 +276,15 @@ export default function OceanThemeShell(props: TenantThemeLayoutProps) {
                             <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
                                 <div className="max-w-3xl">
                                     <div
-                                        className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-bold tracking-[0.2em] uppercase"
+                                        className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-slate-950/35 px-3.5 py-1 text-xs font-bold tracking-[0.2em] uppercase backdrop-blur-sm"
                                         style={{ color: palette.accent }}
                                     >
                                         {eyebrow ?? schoolBoard(school, language)}
                                     </div>
-                                    <h1 className="mt-4 font-serif text-3xl font-bold tracking-tight sm:text-5xl">
+                                    <h1 className="ocean-page-title mt-4 text-white drop-shadow-sm">
                                         {title}
                                     </h1>
-                                    <p className="mt-4 max-w-2xl text-sm leading-7 text-white/80 sm:text-base">
+                                    <p className="ocean-page-intro mt-3.5 max-w-2xl text-white/90">
                                         {intro}
                                     </p>
                                 </div>
