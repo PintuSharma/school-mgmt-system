@@ -11,6 +11,8 @@ import {
 import { translateWebsiteText } from '@/components/school/tenant-website-copy';
 import { useWebsiteLanguage } from '@/components/school/website-language';
 import {
+    facilityShortDescription,
+    facilityTitle,
     programDescription,
     programTitle,
     schoolAdmissionNote,
@@ -19,9 +21,10 @@ import {
     schoolOverview,
     schoolPrincipal,
     statLabel,
+    stepDescription,
+    stepTitle,
 } from '@/components/school/website-localized';
 import type { TenantThemeHomeSectionsProps } from '../types';
-import OrbitalTestimonials from './orbital-testimonials';
 import manifest from './theme.json';
 
 const palette = manifest.palette;
@@ -250,14 +253,16 @@ export default function OceanThemeHomeSections({
                                             className="font-semibold"
                                             style={{ color: palette.ink }}
                                         >
-                                            {language === 'hi' && facility.title_hi
-                                                ? facility.title_hi
-                                                : facility.title}
+                                            {facilityTitle(
+                                                facility,
+                                                language,
+                                            ) || facility.title}
                                         </div>
                                         <p className="mt-1 text-xs leading-5 text-slate-600">
-                                            {language === 'hi' && facility.short_description_hi
-                                                ? facility.short_description_hi
-                                                : facility.short_description}
+                                            {facilityShortDescription(
+                                                facility,
+                                                language,
+                                            ) || facility.short_description}
                                         </p>
                                     </div>
                                 </div>
@@ -281,7 +286,7 @@ export default function OceanThemeHomeSections({
                             </h3>
                             <Link
                                 href={admissionsHref}
-                                className="text-xs font-bold text-amber-300 uppercase"
+                                className="text-xs font-bold text-amber-300 no-underline uppercase"
                             >
                                 {translateWebsiteText(language, 'Details', 'विवरण')}
                             </Link>
@@ -292,7 +297,7 @@ export default function OceanThemeHomeSections({
                         <div className="mt-6 space-y-3.5">
                             {sections.admission_steps.slice(0, 4).map((step, idx) => (
                                 <div
-                                    key={step.title_en}
+                                    key={step.title_en || idx}
                                     className="flex items-start gap-3.5 rounded-2xl border border-white/10 bg-white/5 p-3.5"
                                 >
                                     <span
@@ -302,15 +307,13 @@ export default function OceanThemeHomeSections({
                                         {idx + 1}
                                     </span>
                                     <div>
-                                        <div className="text-sm font-semibold">
-                                            {language === 'hi' && step.title_hi
-                                                ? step.title_hi
-                                                : step.title}
+                                        <div className="text-sm font-semibold text-white">
+                                            {stepTitle(step, language) ||
+                                                step.title}
                                         </div>
-                                        <div className="mt-0.5 text-xs text-white/70">
-                                            {language === 'hi' && step.description_hi
-                                                ? step.description_hi
-                                                : step.description}
+                                        <div className="mt-0.5 text-xs text-white/75">
+                                            {stepDescription(step, language) ||
+                                                step.description}
                                         </div>
                                     </div>
                                 </div>
@@ -320,13 +323,7 @@ export default function OceanThemeHomeSections({
                 )}
             </section>
 
-            {/* 5. Orbital Staff Testimonials */}
-            <OrbitalTestimonials
-                items={sections.staff_testimonials}
-                language={language}
-            />
-
-            {/* 6. Latest Campus News */}
+            {/* 5. Latest Campus News */}
             {sections.blog_posts.length > 0 && (
                 <section className="rounded-3xl border border-slate-200 bg-white p-8 shadow-xs">
                     <div className="flex items-center justify-between">

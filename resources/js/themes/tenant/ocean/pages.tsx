@@ -25,6 +25,8 @@ import { translateWebsiteText } from '@/components/school/tenant-website-copy';
 import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
 import { useWebsiteLanguage } from '@/components/school/website-language';
 import {
+    facilityShortDescription,
+    facilityTitle,
     programDescription,
     programTitle,
     schoolAdmissionNote,
@@ -35,6 +37,8 @@ import {
     schoolOverview,
     schoolPrincipal,
     schoolSlogan,
+    stepDescription,
+    stepTitle,
 } from '@/components/school/website-localized';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -43,6 +47,9 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import type { SchoolGalleryEvent, SchoolWebsiteProps } from '@/types/school';
 import type { TenantThemePages } from '../types';
+import academicsClassroomImg from './assets/images/academics-classroom.jpg';
+import campusHeroImg from './assets/images/campus-hero.jpg';
+import libraryStudyImg from './assets/images/library-study.jpg';
 import manifest from './theme.json';
 
 const palette = manifest.palette;
@@ -124,7 +131,7 @@ function About(props: SchoolWebsiteProps) {
                 <div className="grid items-center gap-8 overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8 lg:grid-cols-[0.95fr_1.05fr]">
                     <div className="overflow-hidden rounded-2xl">
                         <img
-                            src="/images/themes/ocean/campus-hero.jpg"
+                            src={campusHeroImg}
                             alt={schoolName(school, language)}
                             className="aspect-[16/10] w-full object-cover"
                         />
@@ -389,14 +396,11 @@ function Admissions(props: SchoolWebsiteProps) {
                                     className="font-serif text-lg font-bold"
                                     style={{ color: palette.ink }}
                                 >
-                                    {language === 'hi' && step.title_hi
-                                        ? step.title_hi
-                                        : step.title}
+                                    {stepTitle(step, language) || step.title}
                                 </h3>
                                 <p className="mt-1.5 text-sm leading-6 text-slate-600">
-                                    {language === 'hi' && step.description_hi
-                                        ? step.description_hi
-                                        : step.description}
+                                    {stepDescription(step, language) ||
+                                        step.description}
                                 </p>
                             </div>
                         </div>
@@ -406,7 +410,7 @@ function Admissions(props: SchoolWebsiteProps) {
                 <div className="space-y-6">
                     <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs">
                         <img
-                            src="/images/themes/ocean/campus-hero.jpg"
+                            src={campusHeroImg}
                             alt={translateWebsiteText(
                                 language,
                                 'Campus admissions desk',
@@ -566,7 +570,7 @@ function Facilities(props: SchoolWebsiteProps) {
                             <img
                                 src={
                                     facility.image_url ||
-                                    '/images/themes/ocean/library-study.jpg'
+                                    libraryStudyImg
                                 }
                                 alt={facility.title}
                                 className="h-44 w-full object-cover"
@@ -587,15 +591,14 @@ function Facilities(props: SchoolWebsiteProps) {
                                     className="mt-1.5 font-serif text-lg font-bold"
                                     style={{ color: palette.ink }}
                                 >
-                                    {language === 'hi' && facility.title_hi
-                                        ? facility.title_hi
-                                        : facility.title}
+                                    {facilityTitle(facility, language) ||
+                                        facility.title}
                                 </h3>
                                 <p className="mt-2 text-sm leading-6 text-slate-600">
-                                    {language === 'hi' &&
-                                    facility.short_description_hi
-                                        ? facility.short_description_hi
-                                        : facility.short_description}
+                                    {facilityShortDescription(
+                                        facility,
+                                        language,
+                                    ) || facility.short_description}
                                 </p>
                             </div>
                         </div>
@@ -702,7 +705,7 @@ function Contact(props: SchoolWebsiteProps) {
                     </div>
                     <div className="overflow-hidden rounded-2xl">
                         <img
-                            src="/images/themes/ocean/campus-hero.jpg"
+                            src={campusHeroImg}
                             alt={schoolName(school, language)}
                             className="aspect-[16/9] w-full object-cover"
                         />
@@ -741,7 +744,7 @@ function Blogs(props: SchoolWebsiteProps) {
                         <img
                             src={
                                 post.image ||
-                                '/images/themes/ocean/academics-classroom.jpg'
+                                academicsClassroomImg
                             }
                             alt={post.title}
                             className="h-44 w-full object-cover"
@@ -815,7 +818,7 @@ function Gallery(
                         <img
                             src={
                                 event.cover_image_url ||
-                                '/images/themes/ocean/library-study.jpg'
+                                libraryStudyImg
                             }
                             alt={event.title}
                             className="h-48 w-full object-cover"

@@ -15,6 +15,7 @@ import {
 } from '@/components/school/website-language';
 import { cn } from '@/lib/utils';
 import type { TenantThemeHomeHeroProps } from '../types';
+import campusHeroImg from './assets/images/campus-hero.jpg';
 import manifest from './theme.json';
 
 const palette = manifest.palette;
@@ -58,7 +59,7 @@ export default function OceanThemeHomeHero({
     const heroArtwork =
         activeImage?.image_url ||
         activeSlide?.image_url ||
-        '/images/themes/ocean/campus-hero.jpg';
+        campusHeroImg;
 
     React.useEffect(() => {
         if (activeImages.length <= 1) {
@@ -128,12 +129,26 @@ export default function OceanThemeHomeHero({
         <section
             className="relative overflow-hidden border-b border-slate-200/80 text-white"
             style={{
-                background: `radial-gradient(circle at 82% 18%, rgba(245, 158, 11, 0.14), transparent 36%), radial-gradient(circle at 14% 85%, rgba(15, 118, 110, 0.34), transparent 45%), linear-gradient(135deg, #071522 0%, #0b2c3d 52%, ${palette.primary} 100%)`,
+                background: `linear-gradient(135deg, #071522 0%, #0b2c3d 52%, ${palette.primary} 100%)`,
             }}
         >
+            {/* School Building Architectural Backdrop */}
+            <img
+                src={campusHeroImg}
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20 mix-blend-luminosity"
+            />
+            <div
+                className="pointer-events-none absolute inset-0"
+                style={{
+                    background: `radial-gradient(circle at 82% 18%, rgba(245, 158, 11, 0.16), transparent 36%), linear-gradient(135deg, rgba(7, 21, 34, 0.88) 0%, rgba(11, 44, 61, 0.78) 52%, rgba(15, 118, 110, 0.82) 100%)`,
+                }}
+                aria-hidden="true"
+            />
             {/* Subtle Architectural Dot Grid */}
             <div
-                className="pointer-events-none absolute inset-0 opacity-[0.08]"
+                className="pointer-events-none absolute inset-0 opacity-[0.07]"
                 style={{
                     backgroundImage:
                         'radial-gradient(#ffffff 1px, transparent 1px)',

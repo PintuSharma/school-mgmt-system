@@ -68,10 +68,6 @@ export default function OceanThemeNavigation({
         ? page.nav.filter((item) => !ACADEMICS_SUBMENU_KEYS.has(item.key))
         : page.nav;
 
-    const dropdownItems = academicsOverview
-        ? [academicsOverview, ...academicsSubItems]
-        : academicsSubItems;
-
     const isAcademicsGroupActive =
         page.name === 'Academics' || ACADEMICS_SUBMENU_KEYS.has(page.name);
 
@@ -115,14 +111,32 @@ export default function OceanThemeNavigation({
                     if (isAcademics) {
                         return (
                             <div key={item.key} className="space-y-1">
-                                <div className="px-3.5 pt-2 pb-1 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-                                    {translateWebsiteNavLabel(
-                                        language,
-                                        item.key,
+                                <Link
+                                    href={item.href}
+                                    className={cn(
+                                        'flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium no-underline transition',
+                                        active
+                                            ? 'font-semibold text-white'
+                                            : 'text-slate-700 hover:bg-slate-50',
                                     )}
-                                </div>
+                                    style={
+                                        active
+                                            ? { backgroundColor: palette.ink }
+                                            : undefined
+                                    }
+                                >
+                                    <span>
+                                        {translateWebsiteNavLabel(
+                                            language,
+                                            item.key,
+                                        )}
+                                    </span>
+                                    {active && (
+                                        <ArrowUpRight className="size-4 opacity-80" />
+                                    )}
+                                </Link>
                                 <div className="space-y-1 border-l-2 border-slate-200 pl-3">
-                                    {dropdownItems.map((subItem) => {
+                                    {academicsSubItems.map((subItem) => {
                                         const subActive =
                                             subItem.key === page.name;
 
@@ -223,19 +237,16 @@ export default function OceanThemeNavigation({
                                     onMouseEnter={() => setAcademicsOpen(true)}
                                     onMouseLeave={() => setAcademicsOpen(false)}
                                 >
-                                    <button
-                                        type="button"
+                                    <Link
+                                        href={item.href}
                                         aria-expanded={academicsOpen}
-                                        onClick={() =>
-                                            setAcademicsOpen((prev) => !prev)
-                                        }
                                         className={cn(
-                                            'relative inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[13px] font-semibold tracking-wide whitespace-nowrap transition',
-                                            language === 'hi' && 'text-[14px]',
+                                            'ocean-nav-link relative inline-flex items-center gap-1 rounded-full px-3 py-1.5 tracking-wide whitespace-nowrap transition',
+                                            language === 'hi' && '!text-[14px]',
                                             isAcademicsGroupActive ||
                                                 academicsOpen
-                                                ? 'bg-slate-100 text-slate-950'
-                                                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950',
+                                                ? 'is-active bg-slate-100'
+                                                : 'hover:bg-slate-50',
                                         )}
                                     >
                                         <span>
@@ -259,12 +270,12 @@ export default function OceanThemeNavigation({
                                                 }}
                                             />
                                         )}
-                                    </button>
+                                    </Link>
 
                                     {academicsOpen && (
                                         <div className="absolute left-0 z-50 pt-1.5">
                                             <div className="w-56 overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-1.5 shadow-[0_18px_40px_-16px_rgba(15,23,42,0.28)]">
-                                                {dropdownItems.map(
+                                                {academicsSubItems.map(
                                                     (subItem) => {
                                                         const subActive =
                                                             subItem.key ===
@@ -323,11 +334,11 @@ export default function OceanThemeNavigation({
                                 key={item.key}
                                 href={item.href}
                                 className={cn(
-                                    'relative rounded-full px-3 py-1.5 text-[13px] font-semibold tracking-wide whitespace-nowrap no-underline transition',
-                                    language === 'hi' && 'text-[14px]',
+                                    'ocean-nav-link relative rounded-full px-3 py-1.5 tracking-wide whitespace-nowrap transition',
+                                    language === 'hi' && '!text-[14px]',
                                     active
-                                        ? 'bg-slate-100 text-slate-950'
-                                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950',
+                                        ? 'is-active bg-slate-100'
+                                        : 'hover:bg-slate-50',
                                 )}
                             >
                                 <span>

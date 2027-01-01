@@ -3,6 +3,7 @@ import Shell from './shell';
 import Navigation from './navigation';
 import HomeHero from './home-hero';
 import HomeSections from './home-sections';
+import HomeTestimonials from './home-testimonials';
 import PreviewCard from './preview';
 import pages from './pages';
 import './assets/css/custom.css';
@@ -17,6 +18,7 @@ const theme: TenantThemeModule = {
     Navigation,
     HomeHero,
     HomeSections,
+    HomeTestimonials,
     PreviewCard,
     pages,
 };

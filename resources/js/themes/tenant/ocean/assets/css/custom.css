@@ -1,8 +1,18 @@
 /* Ocean (Campus Classic) theme custom overrides */
-.ocean-theme a {
+.ocean-theme a,
+.ocean-theme a:hover {
     text-decoration: none !important;
 }
 
-.ocean-theme a:hover {
+.ocean-theme .ocean-nav-link {
+    color: #334155 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    line-height: 1.25 !important;
     text-decoration: none !important;
+}
+
+.ocean-theme .ocean-nav-link:hover,
+.ocean-theme .ocean-nav-link.is-active {
+    color: #0f172a !important;
 }

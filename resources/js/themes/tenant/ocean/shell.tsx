@@ -25,10 +25,33 @@ import {
     schoolSlogan,
 } from '@/components/school/website-localized';
 import type { TenantThemeLayoutProps } from '../types';
+import academicsClassroomImg from './assets/images/academics-classroom.jpg';
+import campusHeroImg from './assets/images/campus-hero.jpg';
+import libraryStudyImg from './assets/images/library-study.jpg';
 import Navigation from './navigation';
 import manifest from './theme.json';
 
 const palette = manifest.palette;
+
+function resolveHeaderArtwork(pageName: string): string {
+    const normalized = pageName.trim().toLowerCase();
+
+    if (normalized === 'academics' || normalized === 'blogs') {
+        return academicsClassroomImg;
+    }
+
+    if (
+        normalized === 'facilities' ||
+        normalized === 'gallery' ||
+        normalized === 'board results' ||
+        normalized === 'previous papers' ||
+        normalized === 'previous year papers'
+    ) {
+        return libraryStudyImg;
+    }
+
+    return campusHeroImg;
+}
 
 export default function OceanThemeShell(props: TenantThemeLayoutProps) {
     const {
@@ -221,6 +244,20 @@ export default function OceanThemeShell(props: TenantThemeLayoutProps) {
                             background: `linear-gradient(135deg, ${palette.ink} 0%, #0f4c5c 65%, ${palette.primary} 100%)`,
                         }}
                     >
+                        <img
+                            src={resolveHeaderArtwork(page.name)}
+                            alt=""
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20 mix-blend-luminosity"
+                        />
+                        <div
+                            className="pointer-events-none absolute inset-0"
+                            style={{
+                                background:
+                                    'linear-gradient(135deg, rgba(16, 42, 67, 0.88) 0%, rgba(15, 76, 92, 0.78) 65%, rgba(15, 118, 110, 0.82) 100%)',
+                            }}
+                            aria-hidden="true"
+                        />
                         <div
                             className="pointer-events-none absolute inset-0 opacity-10"
                             style={{

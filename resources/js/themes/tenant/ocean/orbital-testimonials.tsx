@@ -199,30 +199,20 @@ export default function OrbitalTestimonials({
 
     return (
         <section
-            className="relative overflow-hidden rounded-[2rem] bg-[#0a0c10] px-4 py-14 text-white shadow-[0_28px_64px_-24px_rgba(9,25,40,0.6)] sm:px-8 sm:py-16"
+            className="relative overflow-hidden py-10 text-slate-900 sm:py-12"
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
         >
-            {/* Subtle Ambient Glow */}
-            <div
-                className="pointer-events-none absolute inset-0 opacity-60"
-                style={{
-                    background:
-                        'radial-gradient(circle at 50% 38%, rgba(15, 118, 110, 0.22), transparent 58%)',
-                }}
-                aria-hidden="true"
-            />
-
             <div className="relative mx-auto max-w-5xl">
                 <div className="text-center">
-                    <div className="text-xs font-bold tracking-[0.22em] text-amber-300 uppercase">
+                    <div className="text-xs font-bold tracking-[0.22em] text-[#0f766e] uppercase">
                         {translateWebsiteText(
                             language,
                             'Faculty & Staff Voices',
                             'शिक्षक एवं स्टाफ के विचार',
                         )}
                     </div>
-                    <h2 className="mt-2.5 font-serif text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                    <h2 className="mt-2.5 font-serif text-3xl font-bold tracking-tight text-[#102a43] sm:text-4xl">
                         {translateWebsiteText(
                             language,
                             'Educators shaping every milestone',
@@ -263,8 +253,8 @@ export default function OrbitalTestimonials({
                             absOffset === 0
                                 ? 1
                                 : absOffset === 1
-                                  ? 0.88
-                                  : 0.62;
+                                  ? 0.9
+                                  : 0.65;
 
                         return (
                             <article
@@ -280,10 +270,10 @@ export default function OrbitalTestimonials({
                                     opacity,
                                 }}
                                 className={cn(
-                                    'absolute top-1/2 left-1/2 flex h-[310px] w-[88%] max-w-[390px] flex-col justify-between rounded-[22px] p-6 transition-all duration-500 ease-out sm:h-[300px] sm:p-7',
+                                    'absolute top-1/2 left-1/2 flex h-[310px] w-[88%] max-w-[390px] flex-col justify-between rounded-[22px] border p-6 transition-all duration-500 ease-out sm:h-[300px] sm:p-7',
                                     isCenter
-                                        ? 'bg-white text-slate-900 shadow-[0_28px_60px_-14px_rgba(0,0,0,0.75)]'
-                                        : 'cursor-pointer bg-[#d4d4d8] text-slate-800 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.65)] hover:bg-[#e4e4e7]',
+                                        ? 'border-slate-200 bg-white text-slate-900 shadow-[0_24px_54px_-18px_rgba(15,23,42,0.18)]'
+                                        : 'cursor-pointer border-slate-200/80 bg-slate-100 text-slate-700 shadow-[0_14px_34px_-18px_rgba(15,23,42,0.14)] hover:bg-slate-200/80',
                                 )}
                             >
                                 <div>
@@ -337,7 +327,7 @@ export default function OrbitalTestimonials({
                         type="button"
                         onClick={goPrev}
                         aria-label="Previous testimonial"
-                        className="inline-flex size-10 items-center justify-center rounded-full bg-white text-slate-900 shadow-md transition hover:scale-105 hover:bg-slate-100"
+                        className="inline-flex size-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-900 shadow-sm transition hover:scale-105 hover:bg-slate-50"
                     >
                         <ChevronLeft className="size-4" />
                     </button>
@@ -352,8 +342,8 @@ export default function OrbitalTestimonials({
                                 className={cn(
                                     'size-2 rounded-full transition-all duration-300',
                                     idx === activeIndex
-                                        ? 'scale-110 bg-amber-400'
-                                        : 'bg-white/35 hover:bg-white/60',
+                                        ? 'scale-110 bg-[#0f766e]'
+                                        : 'bg-slate-300 hover:bg-slate-400',
                                 )}
                             />
                         ))}
@@ -363,7 +353,7 @@ export default function OrbitalTestimonials({
                         type="button"
                         onClick={goNext}
                         aria-label="Next testimonial"
-                        className="inline-flex size-10 items-center justify-center rounded-full bg-white text-slate-900 shadow-md transition hover:scale-105 hover:bg-slate-100"
+                        className="inline-flex size-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-900 shadow-sm transition hover:scale-105 hover:bg-slate-50"
                     >
                         <ChevronRight className="size-4" />
                     </button>
