@@ -429,20 +429,20 @@ export default function SchoolWebsiteRequestCreate({
             title="Request Your School Website — SchoolMS"
             description="Choose your plan, pick a theme, enter school details, verify your domain, and launch your school website."
         >
-            {/* Single-Viewport Full-Width Request Form */}
+            {/* Request Form Section */}
             <section
                 id="request-form"
-                className="flex scroll-mt-16 flex-col justify-center bg-[#f8f7fb] py-4 lg:h-[calc(100vh-4.5rem)]"
+                className="scroll-mt-16 bg-white py-10 md:py-14"
             >
-                <div className="ub-container flex h-full w-full flex-col">
+                <div className="ub-container flex w-full flex-col">
                     {/* Compact Combined Header + Stepper */}
-                    <div className="mb-3 flex shrink-0 flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="mb-5 flex shrink-0 flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                         <div className="flex flex-wrap items-center gap-3">
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e3dcf2] bg-white px-3 py-1 text-[11px] font-semibold text-[#6e00b3]">
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e4e4e7] bg-[#fafafa] px-3 py-1 text-[11px] font-semibold text-[#6e00b3]">
                                 <Sparkles className="size-3" />
                                 3–5 Day Launch
                             </span>
-                            <h1 className="text-xl font-bold tracking-tight text-[#12101a] sm:text-2xl">
+                            <h1 className="text-xl font-bold tracking-tight text-[#09090b] sm:text-2xl">
                                 Launch your school{' '}
                                 <span className="bg-gradient-to-r from-[#6e00b3] to-[#ff4d00] bg-clip-text text-transparent">
                                     website &amp; portal
@@ -467,10 +467,10 @@ export default function SchoolWebsiteRequestCreate({
                                         className={cn(
                                             'inline-flex shrink-0 items-center gap-1.5 !rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition',
                                             isActive
-                                                ? 'border-[#6e00b3] bg-[#6e00b3] text-white shadow-sm'
+                                                ? 'border-black bg-black text-white shadow-sm'
                                                 : isDone
                                                   ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                                                  : 'border-[#e6e2ee] bg-white text-[#4b455b] hover:border-[#c8bedd]',
+                                                  : 'border-[#e4e4e7] bg-white text-[#3f3f46] hover:border-black',
                                         )}
                                     >
                                         <span
@@ -480,7 +480,7 @@ export default function SchoolWebsiteRequestCreate({
                                                     ? 'bg-white/20 text-white'
                                                     : isDone
                                                       ? 'bg-emerald-600 text-white'
-                                                      : 'bg-[#f4f1fb] text-[#4b455b]',
+                                                      : 'bg-[#f4f4f5] text-[#3f3f46]',
                                             )}
                                         >
                                             {isDone ? (
@@ -502,8 +502,8 @@ export default function SchoolWebsiteRequestCreate({
                         </nav>
                     </div>
 
-                    {/* Full-Width Wizard Card */}
-                    <div className="flex min-h-0 min-w-0 flex-1 flex-col rounded-3xl border border-[#e6e2ee] bg-white p-4 shadow-[0_20px_54px_-30px_rgba(18,16,26,0.12)] sm:p-5">
+                    {/* Full-Width Wizard Container */}
+                    <div className="flex min-h-0 min-w-0 flex-1 flex-col rounded-3xl border border-[#e4e4e7] bg-[#fafafa] p-5 shadow-[0_14px_34px_-24px_rgba(0,0,0,0.14)] sm:p-7">
                         {flash?.success ? (
                             <div className="mb-3 shrink-0 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-medium text-emerald-800">
                                 {flash.success}
