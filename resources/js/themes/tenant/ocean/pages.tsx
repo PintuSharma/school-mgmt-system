@@ -195,7 +195,7 @@ function About(props: SchoolWebsiteProps) {
                 </div>
 
                 {sections.staff_testimonials.length > 0 && (
-                    <div className="grid gap-6 md:grid-cols-3">
+                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                         {sections.staff_testimonials.slice(0, 3).map((item) => (
                             <div
                                 key={item.name}
@@ -325,7 +325,7 @@ function Academics(props: SchoolWebsiteProps) {
                     </div>
                 </div>
 
-                <div className="grid gap-6 md:grid-cols-3">
+                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     {sections.programs.map((program, idx) => (
                         <div
                             key={program.title_en}
@@ -735,7 +735,7 @@ function Blogs(props: SchoolWebsiteProps) {
                 'कहानियां, सूचनाएं और शैक्षणिक घोषणाएं।',
             )}
         >
-            <div className="grid gap-6 md:grid-cols-3">
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {sections.blog_posts.map((post) => (
                     <div
                         key={post.slug}
@@ -809,7 +809,7 @@ function Gallery(
                 'समारोह, सांस्कृतिक कार्यक्रम और छात्र उपलब्धियां देखें।',
             )}
         >
-            <div className="grid gap-6 md:grid-cols-3">
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {gallery.events.map((event) => (
                     <div
                         key={event.slug}

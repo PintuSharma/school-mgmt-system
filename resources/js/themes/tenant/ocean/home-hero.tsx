@@ -160,15 +160,15 @@ export default function OceanThemeHomeHero({
                 aria-hidden="true"
             />
 
-            <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pt-12 pb-20 sm:px-6 sm:pt-16 sm:pb-24 lg:grid-cols-[1.02fr_0.98fr] lg:gap-12 lg:pt-20 lg:pb-28">
+            <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-4 pt-10 pb-16 sm:gap-10 sm:px-6 sm:pt-16 sm:pb-24 lg:grid-cols-[1.02fr_0.98fr] lg:gap-12 lg:pt-20 lg:pb-28">
                 {/* Left Editorial Column */}
-                <div>
-                    <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/65 bg-[#062736]/60 px-4 py-1.5 text-[11px] font-bold tracking-[0.18em] text-white uppercase backdrop-blur-sm">
-                        <Megaphone className="size-3.5 text-amber-400" />
-                        <span>{slideBadge}</span>
+                <div className="min-w-0">
+                    <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-amber-400/65 bg-[#062736]/60 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.16em] text-white uppercase backdrop-blur-sm sm:px-4 sm:tracking-[0.18em]">
+                        <Megaphone className="size-3.5 shrink-0 text-amber-400" />
+                        <span className="truncate">{slideBadge}</span>
                     </div>
 
-                    <h1 className="ocean-page-title mt-5 text-white drop-shadow-sm sm:!text-[2.85rem] lg:!text-[3.35rem]">
+                    <h1 className="ocean-page-title mt-4 text-white drop-shadow-sm sm:mt-5 sm:!text-[2.85rem] lg:!text-[3.35rem]">
                         <span>{titleLead}</span>
                         {titleAccent ? (
                             <>
@@ -201,12 +201,12 @@ export default function OceanThemeHomeHero({
                         </p>
                     )}
 
-                    <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                    <div className="mt-7 flex flex-wrap items-center gap-3 sm:mt-8 sm:gap-3.5">
                         <Link
                             href={
                                 activeSlide?.primary_href || primaryFallbackHref
                             }
-                            className="ocean-btn-text group inline-flex items-center gap-2 rounded-full bg-[#facc15] px-6 py-3 text-[#072536] no-underline shadow-[0_14px_28px_-10px_rgba(250,204,21,0.55)] transition hover:-translate-y-0.5 hover:bg-[#fde047]"
+                            className="ocean-btn-text group inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#facc15] px-5 py-2.5 text-[#072536] no-underline shadow-[0_14px_28px_-10px_rgba(250,204,21,0.55)] transition hover:-translate-y-0.5 hover:bg-[#fde047] sm:w-auto sm:px-6 sm:py-3"
                         >
                             <span>{primaryLabel}</span>
                             <ArrowUpRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -216,7 +216,7 @@ export default function OceanThemeHomeHero({
                                 activeSlide?.secondary_href ||
                                 secondaryFallbackHref
                             }
-                            className="ocean-btn-text inline-flex items-center gap-2 rounded-full border border-white/45 bg-[#062736]/45 px-6 py-3 text-white no-underline backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-[#062736]/65"
+                            className="ocean-btn-text inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/45 bg-[#062736]/45 px-5 py-2.5 text-white no-underline backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-[#062736]/65 sm:w-auto sm:px-6 sm:py-3"
                         >
                             <Play className="size-3.5 fill-amber-400 text-amber-400" />
                             <span>{secondaryLabel}</span>
@@ -224,7 +224,7 @@ export default function OceanThemeHomeHero({
                     </div>
 
                     {visibleSlides.length > 1 && (
-                        <div className="mt-8 flex items-center gap-4">
+                        <div className="mt-7 flex items-center gap-4 sm:mt-8">
                             <div className="flex items-center gap-2">
                                 {visibleSlides.map((slide, idx) => (
                                     <button
@@ -250,7 +250,7 @@ export default function OceanThemeHomeHero({
                 </div>
 
                 {/* Right Editorial Showcase Frame */}
-                <div className="relative">
+                <div className="relative min-w-0">
                     <div className="relative overflow-hidden rounded-[22px] border-2 border-white/90 bg-slate-950/40 shadow-[0_28px_60px_-20px_rgba(0,0,0,0.68)]">
                         <img
                             src={heroArtwork}
@@ -258,10 +258,10 @@ export default function OceanThemeHomeHero({
                             className="aspect-[16/10] w-full object-cover transition duration-700"
                         />
 
-                        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#051822]/90 via-[#051822]/40 to-transparent" />
+                        <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-28 bg-gradient-to-t from-[#051822]/90 via-[#051822]/40 to-transparent sm:block" />
 
                         {/* Integrated Glass Campus Bar & Slide Controls */}
-                        <div className="absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/20 bg-[#051822]/75 px-4 py-2.5 backdrop-blur-md">
+                        <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-white/15 bg-[#051822]/90 px-3.5 py-2.5 backdrop-blur-md sm:absolute sm:inset-x-3 sm:bottom-3 sm:gap-3 sm:rounded-xl sm:border sm:border-white/20 sm:bg-[#051822]/75 sm:px-4">
                             <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-xs text-white/95">
                                 {schoolLocation && (
                                     <span className="inline-flex min-w-0 items-center gap-1.5">

@@ -58,7 +58,7 @@ export default function OceanThemeShell(props: TenantThemeLayoutProps) {
         );
 
     return (
-        <div className="ocean-theme flex min-h-screen flex-col bg-[#f3f8fa] text-slate-900">
+        <div className="ocean-theme flex min-h-screen flex-col overflow-x-hidden bg-[#f3f8fa] text-slate-900">
             <Head
                 title={`${page.name} | ${schoolShortName(school, language)}`}
             />
@@ -95,13 +95,17 @@ export default function OceanThemeShell(props: TenantThemeLayoutProps) {
                     </div>
 
                     <div className="flex items-center gap-3">
-                        <div className="inline-flex overflow-hidden rounded-full border border-white/15 bg-white/5 p-0.5">
+                        <div
+                            className="inline-flex items-center overflow-hidden rounded-full border border-white/20 bg-white/5 p-0"
+                            style={{ borderRadius: '9999px' }}
+                        >
                             {(['en', 'hi'] as const).map((option) => (
                                 <button
                                     key={option}
                                     type="button"
                                     onClick={() => setLanguage(option)}
-                                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition ${
+                                    style={{ borderRadius: '9999px' }}
+                                    className={`rounded-full px-3 py-1 text-[11px] leading-none font-semibold transition ${
                                         language === option
                                             ? 'bg-white text-slate-950 shadow-xs'
                                             : 'text-white/75 hover:text-white'

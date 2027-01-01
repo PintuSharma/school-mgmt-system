@@ -98,8 +98,8 @@ export default function OceanThemeHomeSections({
         <div className="space-y-14 pb-10">
             {/* 1. Floating 4-Column Stats Bar */}
             {sections.stats.length > 0 && (
-                <section className="relative z-10 -mt-14 sm:-mt-16">
-                    <div className="grid divide-y divide-slate-100 rounded-2xl border border-slate-200/80 bg-white shadow-[0_20px_50px_-22px_rgba(7,37,54,0.22)] sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
+                <section className="relative z-10 -mt-10 sm:-mt-14 lg:-mt-16">
+                    <div className="grid grid-cols-1 divide-y divide-slate-100 rounded-2xl border border-slate-200/80 bg-white shadow-[0_20px_50px_-22px_rgba(7,37,54,0.22)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
                         {sections.stats.slice(0, 4).map((stat, idx) => {
                             const Icon = STAT_ICONS[idx % STAT_ICONS.length];
                             const iconColor =
@@ -108,7 +108,7 @@ export default function OceanThemeHomeSections({
                             return (
                                 <div
                                     key={stat.label_en || idx}
-                                    className="flex items-center gap-4 px-6 py-5 sm:justify-center"
+                                    className="flex items-center gap-4 px-5 py-4 sm:justify-center sm:px-6 sm:py-5 sm:[&:nth-child(odd)]:border-r sm:[&:nth-child(odd)]:border-slate-100 sm:[&:nth-child(n+3)]:border-t sm:[&:nth-child(n+3)]:border-slate-100 lg:[&:nth-child(n+3)]:border-t-0"
                                 >
                                     <Icon
                                         className="size-8 shrink-0 stroke-[1.75]"
@@ -132,7 +132,7 @@ export default function OceanThemeHomeSections({
             {/* 2. Institutional Heritage Card + 01 / 02 / 03 Highlights */}
             <section className="grid items-stretch gap-6 lg:grid-cols-[1.15fr_0.85fr]">
                 {/* Left Dark Teal-Navy Heritage Card */}
-                <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl bg-[#072e3f] p-7 text-white shadow-[0_20px_48px_-24px_rgba(7,37,54,0.55)] sm:p-9">
+                <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl bg-[#072e3f] p-6 text-white shadow-[0_20px_48px_-24px_rgba(7,37,54,0.55)] sm:p-8 lg:p-9">
                     <img
                         src={campusHeroImg}
                         alt=""
@@ -177,9 +177,9 @@ export default function OceanThemeHomeSections({
                         </p>
                     </div>
 
-                    <div className="relative z-10 mt-8 flex flex-wrap items-center gap-6 border-t border-white/15 pt-5">
+                    <div className="relative z-10 mt-7 flex flex-col items-start gap-4 border-t border-white/15 pt-5 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6">
                         <div className="flex items-center gap-3">
-                            <span className="inline-flex size-10 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white">
+                            <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white">
                                 <UserCheck className="size-4" />
                             </span>
                             <div>
@@ -198,7 +198,7 @@ export default function OceanThemeHomeSections({
 
                         <Link
                             href={aboutHref}
-                            className="ocean-btn-text inline-flex items-center gap-1.5 border-l border-white/20 pl-6 text-amber-300 no-underline transition hover:text-amber-200"
+                            className="ocean-btn-text inline-flex items-center gap-1.5 text-amber-300 no-underline transition hover:text-amber-200 sm:border-l sm:border-white/20 sm:pl-6"
                         >
                             <span>
                                 {translateWebsiteText(
@@ -238,10 +238,10 @@ export default function OceanThemeHomeSections({
                         return (
                             <div
                                 key={`${idx}-${item}`}
-                                className="relative flex flex-1 items-center gap-4 overflow-hidden rounded-2xl border border-slate-200/80 bg-white px-5 py-4 shadow-[0_10px_28px_-18px_rgba(7,37,54,0.16)] transition hover:-translate-y-0.5 hover:shadow-md"
+                                className="relative flex flex-1 items-center gap-3 overflow-hidden rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5 shadow-[0_10px_28px_-18px_rgba(7,37,54,0.16)] transition hover:-translate-y-0.5 hover:shadow-md sm:gap-4 sm:px-5 sm:py-4"
                             >
                                 <span
-                                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl"
+                                    className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl sm:size-11"
                                     style={{
                                         backgroundColor: meta.bg,
                                         color: meta.color,
@@ -250,7 +250,7 @@ export default function OceanThemeHomeSections({
                                     <Icon className="size-5" />
                                 </span>
 
-                                <div className="border-r border-slate-200 pr-4 text-xl font-extrabold text-[#072536] tabular-nums">
+                                <div className="border-r border-slate-200 pr-3 text-lg font-extrabold text-[#072536] tabular-nums sm:pr-4 sm:text-xl">
                                     0{idx + 1}
                                 </div>
 
@@ -309,7 +309,7 @@ export default function OceanThemeHomeSections({
                         </Link>
                     </div>
 
-                    <div className="mt-7 grid gap-6 md:grid-cols-3">
+                    <div className="mt-7 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                         {sections.programs.slice(0, 3).map((program, idx) => {
                             const isAmber = idx === 1;
                             const topColor = isAmber ? '#f59e0b' : '#0f766e';
@@ -372,9 +372,9 @@ export default function OceanThemeHomeSections({
             {/* 4. Campus Facilities + Admissions Roadmap */}
             <section className="grid gap-6 lg:grid-cols-2">
                 {sections.facilities.length > 0 && (
-                    <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_16px_40px_-24px_rgba(7,37,54,0.16)] sm:p-8">
-                        <div className="flex items-center justify-between gap-4">
-                            <div className="flex flex-1 items-center gap-3">
+                    <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_16px_40px_-24px_rgba(7,37,54,0.16)] sm:p-8">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex min-w-0 flex-1 items-center gap-3">
                                 <Layers className="size-5 shrink-0 text-[#0f766e]" />
                                 <h2 className="sub-section-title text-[#072536]">
                                     {translateWebsiteText(
@@ -418,7 +418,7 @@ export default function OceanThemeHomeSections({
                                     return (
                                         <div
                                             key={facility.title_en || idx}
-                                            className="flex items-center justify-between gap-4 overflow-hidden rounded-2xl border border-slate-100 bg-[#f8fbfc] pl-4 transition hover:border-slate-200 hover:bg-white hover:shadow-xs"
+                                            className="flex items-center justify-between gap-4 overflow-hidden rounded-2xl border border-slate-100 bg-[#f8fbfc] px-4 transition hover:border-slate-200 hover:bg-white hover:shadow-xs sm:pr-0 sm:pl-4"
                                         >
                                             <div className="flex min-w-0 items-start gap-3.5 py-4">
                                                 <span
@@ -468,7 +468,7 @@ export default function OceanThemeHomeSections({
                 )}
 
                 {sections.admission_steps.length > 0 && (
-                    <div className="relative overflow-hidden rounded-3xl bg-[#072e3f] p-6 text-white shadow-[0_20px_48px_-24px_rgba(7,37,54,0.55)] sm:p-8">
+                    <div className="relative overflow-hidden rounded-3xl bg-[#072e3f] p-5 text-white shadow-[0_20px_48px_-24px_rgba(7,37,54,0.55)] sm:p-8">
                         {/* Top-Right & Bottom-Right Gold Wave Accents */}
                         <svg
                             viewBox="0 0 320 90"
@@ -488,9 +488,9 @@ export default function OceanThemeHomeSections({
                             />
                         </svg>
 
-                        <div className="relative z-10 flex items-center justify-between gap-4">
+                        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
                             <div className="flex items-center gap-2.5">
-                                <GraduationCap className="size-6 text-amber-400" />
+                                <GraduationCap className="size-6 shrink-0 text-amber-400" />
                                 <h2 className="sub-section-title text-white">
                                     {translateWebsiteText(
                                         language,
@@ -534,7 +534,7 @@ export default function OceanThemeHomeSections({
                                     return (
                                         <div
                                             key={step.title_en || idx}
-                                            className="relative flex items-center gap-3.5"
+                                            className="relative flex items-center gap-2.5 sm:gap-3.5"
                                         >
                                             <span
                                                 className="relative z-10 inline-flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-[#072e3f] text-xs font-extrabold text-slate-950 shadow-sm"
@@ -545,9 +545,9 @@ export default function OceanThemeHomeSections({
                                             >
                                                 0{idx + 1}
                                             </span>
-                                            <div className="flex flex-1 items-start gap-3 rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3 backdrop-blur-sm">
+                                            <div className="flex flex-1 items-start gap-3 rounded-2xl border border-white/15 bg-white/[0.06] px-3.5 py-3 backdrop-blur-sm sm:px-4">
                                                 <Icon className="mt-1 size-5 shrink-0 text-white/75" />
-                                                <div>
+                                                <div className="min-w-0">
                                                     <h3 className="compact-card-title text-white">
                                                         {stepTitle(
                                                             step,
@@ -572,9 +572,9 @@ export default function OceanThemeHomeSections({
 
             {/* 5. Latest Campus News */}
             {sections.blog_posts.length > 0 && (
-                <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_16px_40px_-24px_rgba(7,37,54,0.16)] sm:p-8">
-                    <div className="flex items-center justify-between gap-4">
-                        <div className="flex flex-1 items-center gap-3">
+                <section className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_16px_40px_-24px_rgba(7,37,54,0.16)] sm:p-8">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex min-w-0 flex-1 items-center gap-3">
                             <FileText className="size-5 shrink-0 text-[#0f766e]" />
                             <h2 className="sub-section-title text-[#072536]">
                                 {translateWebsiteText(
@@ -600,7 +600,7 @@ export default function OceanThemeHomeSections({
                         </Link>
                     </div>
 
-                    <div className="mt-6 grid gap-5 md:grid-cols-3">
+                    <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                         {sections.blog_posts.slice(0, 3).map((post, idx) => {
                             const accent =
                                 NEWS_ACCENTS[idx % NEWS_ACCENTS.length];
@@ -623,7 +623,7 @@ export default function OceanThemeHomeSections({
                                     <img
                                         src={post.image || fallbackImg}
                                         alt={post.title}
-                                        className="ml-1.5 h-24 w-24 shrink-0 rounded-xl object-cover"
+                                        className="ml-1.5 h-20 w-20 shrink-0 rounded-xl object-cover sm:h-24 sm:w-24"
                                     />
                                     <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">
                                         <div>
@@ -675,7 +675,7 @@ export default function OceanThemeHomeSections({
             {/* 6. Gallery Highlights (kept intact if gallery items exist) */}
             {sections.gallery_events && sections.gallery_events.length > 0 && (
                 <section>
-                    <div className="flex items-end justify-between">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                         <div>
                             <div
                                 className="ocean-badge-label tracking-[0.2em] uppercase"

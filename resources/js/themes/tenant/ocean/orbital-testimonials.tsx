@@ -230,7 +230,7 @@ export default function OrbitalTestimonials({
                 </div>
 
                 {/* 3D Orbital Stacked Card Stage */}
-                <div className="relative mx-auto mt-10 h-[420px] w-full max-w-[1020px] sm:h-[400px]">
+                <div className="relative mx-auto mt-8 h-[430px] w-full max-w-[1020px] sm:mt-10 sm:h-[400px]">
                     {cards.map((card, index) => {
                         const offset = getCircularOffset(index);
                         const absOffset = Math.abs(offset);
@@ -278,7 +278,8 @@ export default function OrbitalTestimonials({
                                     opacity,
                                 }}
                                 className={cn(
-                                    'absolute top-1/2 left-1/2 flex min-h-[340px] w-[92%] max-w-[460px] flex-col justify-between overflow-hidden rounded-[24px] border p-7 transition-all duration-500 ease-out sm:min-h-[340px] sm:p-8',
+                                    'absolute top-1/2 left-1/2 flex min-h-[320px] w-[calc(100vw-2.5rem)] max-w-[460px] flex-col justify-between overflow-hidden rounded-[24px] border p-5 transition-all duration-500 ease-out sm:min-h-[340px] sm:w-[92%] sm:p-8',
+                                    absOffset === 2 && 'hidden sm:flex',
                                     isCenter
                                         ? 'border-slate-200 bg-white text-slate-900 shadow-[0_24px_54px_-18px_rgba(7,37,54,0.22)]'
                                         : 'cursor-pointer border-slate-200/80 bg-[#f8fbfc] text-slate-700 shadow-[0_14px_34px_-18px_rgba(7,37,54,0.14)] hover:bg-white',
