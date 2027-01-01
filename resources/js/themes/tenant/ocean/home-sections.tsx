@@ -376,7 +376,7 @@ export default function OceanThemeHomeSections({
                         <div className="flex items-center justify-between gap-4">
                             <div className="flex flex-1 items-center gap-3">
                                 <Layers className="size-5 shrink-0 text-[#0f766e]" />
-                                <h2 className="text-[24px] font-extrabold tracking-tight text-[#072536] sm:text-[28px]">
+                                <h2 className="sub-section-title text-[#072536]">
                                     {translateWebsiteText(
                                         language,
                                         'Campus Facilities',
@@ -431,13 +431,13 @@ export default function OceanThemeHomeSections({
                                                     <Icon className="size-5" />
                                                 </span>
                                                 <div className="min-w-0">
-                                                    <h3 className="card-title text-[#072536]">
+                                                    <h3 className="compact-card-title text-[#072536]">
                                                         {facilityTitle(
                                                             facility,
                                                             language,
                                                         ) || facility.title}
                                                     </h3>
-                                                    <p className="card-description mt-1.5 line-clamp-3 text-slate-600">
+                                                    <p className="compact-card-description mt-1 line-clamp-3 text-slate-600">
                                                         {facilityShortDescription(
                                                             facility,
                                                             language,
@@ -491,7 +491,7 @@ export default function OceanThemeHomeSections({
                         <div className="relative z-10 flex items-center justify-between gap-4">
                             <div className="flex items-center gap-2.5">
                                 <GraduationCap className="size-6 text-amber-400" />
-                                <h2 className="text-[24px] font-extrabold tracking-tight text-white sm:text-[28px]">
+                                <h2 className="sub-section-title text-white">
                                     {translateWebsiteText(
                                         language,
                                         'Admissions Roadmap',
@@ -514,7 +514,7 @@ export default function OceanThemeHomeSections({
                             </Link>
                         </div>
 
-                        <p className="card-description relative z-10 mt-2 text-white/80">
+                        <p className="compact-card-description relative z-10 mt-2 text-white/80">
                             {schoolAdmissionNote(school, language)}
                         </p>
 
@@ -548,13 +548,13 @@ export default function OceanThemeHomeSections({
                                             <div className="flex flex-1 items-start gap-3 rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3 backdrop-blur-sm">
                                                 <Icon className="mt-1 size-5 shrink-0 text-white/75" />
                                                 <div>
-                                                    <h3 className="card-title text-white">
+                                                    <h3 className="compact-card-title text-white">
                                                         {stepTitle(
                                                             step,
                                                             language,
                                                         ) || step.title}
                                                     </h3>
-                                                    <p className="card-description mt-1 text-white/75">
+                                                    <p className="compact-card-description mt-0.5 text-white/75">
                                                         {stepDescription(
                                                             step,
                                                             language,
@@ -576,7 +576,7 @@ export default function OceanThemeHomeSections({
                     <div className="flex items-center justify-between gap-4">
                         <div className="flex flex-1 items-center gap-3">
                             <FileText className="size-5 shrink-0 text-[#0f766e]" />
-                            <h2 className="section-title text-[#072536]">
+                            <h2 className="sub-section-title text-[#072536]">
                                 {translateWebsiteText(
                                     language,
                                     'Latest Campus News',
@@ -643,7 +643,7 @@ export default function OceanThemeHomeSections({
                                                     {post.date}
                                                 </span>
                                             </div>
-                                            <h3 className="card-title mt-2 line-clamp-2 text-[#072536]">
+                                            <h3 className="compact-card-title mt-2 line-clamp-2 text-[#072536]">
                                                 {language === 'hi' &&
                                                 post.title_hi
                                                     ? post.title_hi
@@ -734,7 +734,7 @@ export default function OceanThemeHomeSections({
                                         </div>
                                     )}
                                     <div className="p-4">
-                                        <h3 className="card-title line-clamp-1 text-[#072536]">
+                                        <h3 className="compact-card-title line-clamp-1 text-[#072536]">
                                             {event.title}
                                         </h3>
                                         {event.event_date && (
@@ -764,7 +764,7 @@ export default function OceanThemeHomeSections({
                                 'स्कूल पोर्टल',
                             )}
                         </div>
-                        <h3 className="card-title mt-0.5 text-white">
+                        <h3 className="compact-card-title mt-0.5 text-white">
                             {translateWebsiteText(
                                 language,
                                 'Connected Academics, Attendance & Results',

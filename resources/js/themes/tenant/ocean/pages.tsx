@@ -75,7 +75,7 @@ function About(props: SchoolWebsiteProps) {
                         >
                             {translateWebsiteText(language, 'School Overview', 'विद्यालय परिचय')}
                         </div>
-                        <p className="card-description mt-4 text-slate-700">
+                        <p className="compact-card-description mt-4 text-slate-700">
                             {schoolOverview(school, language)}
                         </p>
 
@@ -91,7 +91,7 @@ function About(props: SchoolWebsiteProps) {
                                         {item.k}
                                     </div>
                                     <div
-                                        className="mt-1 text-base font-bold"
+                                        className="mt-1 text-[15px] font-bold"
                                         style={{ color: palette.ink }}
                                     >
                                         {item.v}
@@ -120,7 +120,7 @@ function About(props: SchoolWebsiteProps) {
                                     >
                                         0{idx + 1}
                                     </span>
-                                    <p className="card-description text-white/85">{item}</p>
+                                    <p className="compact-card-description text-white/85">{item}</p>
                                 </div>
                             ))}
                         </div>
@@ -179,14 +179,14 @@ function About(props: SchoolWebsiteProps) {
                                 key={pillar.title}
                                 className="rounded-2xl border border-slate-100 bg-slate-50/80 p-5"
                             >
-                                <div className="card-title flex items-center gap-2 text-slate-900">
+                                <div className="compact-card-title flex items-center gap-2 text-slate-900">
                                     <Award
                                         className="size-5 shrink-0"
                                         style={{ color: palette.primary }}
                                     />
                                     <span>{pillar.title}</span>
                                 </div>
-                                <p className="card-description mt-1.5 text-slate-600">
+                                <p className="compact-card-description mt-1.5 text-slate-600">
                                     {pillar.body}
                                 </p>
                             </div>
@@ -206,14 +206,14 @@ function About(props: SchoolWebsiteProps) {
                                         className="size-6"
                                         style={{ color: palette.secondary }}
                                     />
-                                    <p className="card-description mt-3 text-slate-700">
+                                    <p className="compact-card-description mt-3 text-slate-700">
                                         {language === 'hi' && item.quote_hi
                                             ? item.quote_hi
                                             : item.quote}
                                     </p>
                                 </div>
                                 <div className="mt-5 border-t border-slate-100 pt-4">
-                                    <div className="ocean-principal-name" style={{ color: palette.ink }}>
+                                    <div className="compact-card-title" style={{ color: palette.ink }}>
                                         {item.name}
                                     </div>
                                     <div className="ocean-principal-label mt-0.5 text-slate-500">
@@ -267,7 +267,7 @@ function Academics(props: SchoolWebsiteProps) {
                             )}
                         </span>
                         <h2
-                            className="section-title mt-4"
+                            className="sub-section-title mt-4"
                             style={{ color: palette.ink }}
                         >
                             {translateWebsiteText(
@@ -301,7 +301,7 @@ function Academics(props: SchoolWebsiteProps) {
                             ].map((point) => (
                                 <div
                                     key={point}
-                                    className="card-description flex items-start gap-2.5 rounded-xl border border-slate-100 bg-slate-50/80 p-3.5 text-slate-700"
+                                    className="compact-card-description flex items-start gap-2.5 rounded-xl border border-slate-100 bg-slate-50/80 p-3.5 text-slate-700"
                                 >
                                     <CheckCircle2
                                         className="mt-1 size-4 shrink-0"
@@ -393,12 +393,12 @@ function Admissions(props: SchoolWebsiteProps) {
                             </div>
                             <div>
                                 <h3
-                                    className="card-title"
+                                    className="compact-card-title"
                                     style={{ color: palette.ink }}
                                 >
                                     {stepTitle(step, language) || step.title}
                                 </h3>
-                                <p className="card-description mt-1.5 text-slate-600">
+                                <p className="compact-card-description mt-1.5 text-slate-600">
                                     {stepDescription(step, language) ||
                                         step.description}
                                 </p>
@@ -420,7 +420,7 @@ function Admissions(props: SchoolWebsiteProps) {
                         />
                         <div className="p-6">
                             <h3
-                                className="card-title"
+                                className="compact-card-title"
                                 style={{ color: palette.ink }}
                             >
                                 {translateWebsiteText(
@@ -429,7 +429,7 @@ function Admissions(props: SchoolWebsiteProps) {
                                     'आवश्यक दस्तावेज़ सूची',
                                 )}
                             </h3>
-                            <ul className="card-description mt-4 space-y-2.5 text-slate-600">
+                            <ul className="compact-card-description mt-4 space-y-2.5 text-slate-600">
                                 {[
                                     translateWebsiteText(
                                         language,
@@ -547,14 +547,14 @@ function Facilities(props: SchoolWebsiteProps) {
                             key={item.title}
                             className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
                         >
-                            <div className="card-title flex items-center gap-2 text-slate-900">
+                            <div className="compact-card-title flex items-center gap-2 text-slate-900">
                                 <Building2
                                     className="size-5 shrink-0"
                                     style={{ color: palette.primary }}
                                 />
                                 <span>{item.title}</span>
                             </div>
-                            <p className="card-description mt-1.5 text-slate-600">
+                            <p className="compact-card-description mt-1.5 text-slate-600">
                                 {item.detail}
                             </p>
                         </div>
@@ -588,13 +588,13 @@ function Facilities(props: SchoolWebsiteProps) {
                                     </span>
                                 )}
                                 <h3
-                                    className="card-title mt-1.5"
+                                    className="compact-card-title mt-1.5"
                                     style={{ color: palette.ink }}
                                 >
                                     {facilityTitle(facility, language) ||
                                         facility.title}
                                 </h3>
-                                <p className="card-description mt-2 text-slate-600">
+                                <p className="compact-card-description mt-2 text-slate-600">
                                     {facilityShortDescription(
                                         facility,
                                         language,
@@ -663,7 +663,7 @@ function Contact(props: SchoolWebsiteProps) {
                                     {c.label}
                                 </div>
                                 <div
-                                    className="mt-1 text-base font-bold break-words"
+                                    className="mt-1 text-[15px] font-bold break-words"
                                     style={{ color: palette.ink }}
                                 >
                                     {c.value}
@@ -686,7 +686,7 @@ function Contact(props: SchoolWebsiteProps) {
                             )}
                         </div>
                         <h2
-                            className="section-title mt-2"
+                            className="sub-section-title mt-2"
                             style={{ color: palette.ink }}
                         >
                             {translateWebsiteText(
@@ -695,7 +695,7 @@ function Contact(props: SchoolWebsiteProps) {
                                 'प्रवेश एवं शिक्षक कार्यालय से मिलने के लिए कैंपस पधारें',
                             )}
                         </h2>
-                        <p className="card-description mt-3 text-slate-600">
+                        <p className="compact-card-description mt-3 text-slate-600">
                             {translateWebsiteText(
                                 language,
                                 'Parents are welcome during school office hours for admission enquiries, document verification, and campus tours.',
@@ -760,14 +760,14 @@ function Blogs(props: SchoolWebsiteProps) {
                                 <span>{post.date}</span>
                             </div>
                             <h3
-                                className="card-title mt-2.5"
+                                className="compact-card-title mt-2.5"
                                 style={{ color: palette.ink }}
                             >
                                 {language === 'hi' && post.title_hi
                                     ? post.title_hi
                                     : post.title}
                             </h3>
-                            <p className="card-description mt-2 flex-1 text-slate-600">
+                            <p className="compact-card-description mt-2 flex-1 text-slate-600">
                                 {language === 'hi' && post.excerpt_hi
                                     ? post.excerpt_hi
                                     : post.excerpt}
@@ -831,7 +831,7 @@ function Gallery(
                                 </div>
                             )}
                             <h3
-                                className="card-title mt-2"
+                                className="compact-card-title mt-2"
                                 style={{ color: palette.ink }}
                             >
                                 {event.title}

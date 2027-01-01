@@ -319,30 +319,30 @@ export default function OceanThemeShell(props: TenantThemeLayoutProps) {
                                 <GraduationCap className="size-6" />
                             </span>
                             <div>
-                                <div className="text-lg leading-snug font-bold text-white">
+                                <div className="compact-card-title text-white">
                                     {schoolName(school, language)}
                                 </div>
-                                <div className="mt-0.5 text-xs font-semibold text-amber-300">
+                                <div className="ocean-badge-label mt-0.5 text-amber-300">
                                     {schoolBoard(school, language)}
                                 </div>
                             </div>
                         </div>
-                        <p className="mt-4 max-w-md text-sm leading-6 text-white/75">
+                        <p className="compact-card-description mt-4 max-w-md text-white/75">
                             {schoolOverview(school, language)}
                         </p>
                     </div>
 
                     <div className="lg:border-l lg:border-white/10 lg:pl-8">
-                        <div className="text-xs font-bold tracking-[0.2em] text-white uppercase">
+                        <div className="ocean-badge-label tracking-[0.2em] text-white uppercase">
                             {translateWebsiteText(language, 'Explore', 'अन्वेषण करें')}
                         </div>
                         <div className="mt-2 h-0.5 w-10 rounded-full bg-amber-400/80" />
-                        <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
+                        <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-2.5 text-[14.5px]">
                             {pageNav.map((item) => (
                                 <Link
                                     key={item.key}
                                     href={item.href}
-                                    className="inline-flex items-center gap-1.5 text-white/80 no-underline transition hover:text-amber-300"
+                                    className="ocean-footer-link inline-flex items-center gap-1.5 text-white/85 no-underline transition hover:text-amber-300"
                                 >
                                     <span className="text-amber-400">›</span>
                                     <span>
@@ -357,7 +357,7 @@ export default function OceanThemeShell(props: TenantThemeLayoutProps) {
                     </div>
 
                     <div className="lg:border-l lg:border-white/10 lg:pl-8">
-                        <div className="text-xs font-bold tracking-[0.2em] text-white uppercase">
+                        <div className="ocean-badge-label tracking-[0.2em] text-white uppercase">
                             {translateWebsiteText(
                                 language,
                                 'Campus Office',
@@ -365,9 +365,9 @@ export default function OceanThemeShell(props: TenantThemeLayoutProps) {
                             )}
                         </div>
                         <div className="mt-2 h-0.5 w-10 rounded-full bg-amber-400/80" />
-                        <div className="mt-5 space-y-3 text-sm text-white/80">
+                        <div className="compact-card-description mt-5 space-y-3 text-white/80">
                             <div className="flex items-start gap-2.5">
-                                <MapPin className="mt-0.5 size-4 shrink-0 text-amber-300" />
+                                <MapPin className="mt-1 size-4 shrink-0 text-amber-300" />
                                 <span>{schoolLocation(school, language)}</span>
                             </div>
                             <div className="flex items-center gap-2.5">
@@ -387,7 +387,7 @@ export default function OceanThemeShell(props: TenantThemeLayoutProps) {
                 </div>
 
                 <div className="relative border-t border-white/10 bg-[#05212e]">
-                    <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-white/65 sm:flex-row sm:px-6">
+                    <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-[13px] text-white/70 sm:flex-row sm:px-6">
                         <span>
                             © {new Date().getFullYear()}{' '}
                             {schoolName(school, language)}. All rights reserved.
