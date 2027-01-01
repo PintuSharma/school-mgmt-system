@@ -27,30 +27,36 @@ import {
 import type { TenantThemeLayoutProps } from '../types';
 import academicsClassroomImg from './assets/images/academics-classroom.jpg';
 import campusHeroImg from './assets/images/campus-hero.jpg';
+import headerAdmissionsImg from './assets/images/header-admissions.jpg';
+import headerBlogsImg from './assets/images/header-blogs.jpg';
+import headerContactImg from './assets/images/header-contact.jpg';
+import headerGalleryImg from './assets/images/header-gallery.jpg';
+import headerPapersImg from './assets/images/header-papers.jpg';
+import headerResultsImg from './assets/images/header-results.jpg';
 import libraryStudyImg from './assets/images/library-study.jpg';
 import Navigation from './navigation';
 import manifest from './theme.json';
 
 const palette = manifest.palette;
 
+const PAGE_HEADER_ARTWORK: Record<string, string> = {
+    'about us': campusHeroImg,
+    about: campusHeroImg,
+    academics: academicsClassroomImg,
+    admissions: headerAdmissionsImg,
+    'board results': headerResultsImg,
+    'previous papers': headerPapersImg,
+    'previous year papers': headerPapersImg,
+    facilities: libraryStudyImg,
+    gallery: headerGalleryImg,
+    blogs: headerBlogsImg,
+    contact: headerContactImg,
+};
+
 function resolveHeaderArtwork(pageName: string): string {
     const normalized = pageName.trim().toLowerCase();
 
-    if (normalized === 'academics' || normalized === 'blogs') {
-        return academicsClassroomImg;
-    }
-
-    if (
-        normalized === 'facilities' ||
-        normalized === 'gallery' ||
-        normalized === 'board results' ||
-        normalized === 'previous papers' ||
-        normalized === 'previous year papers'
-    ) {
-        return libraryStudyImg;
-    }
-
-    return campusHeroImg;
+    return PAGE_HEADER_ARTWORK[normalized] ?? campusHeroImg;
 }
 
 export default function OceanThemeShell(props: TenantThemeLayoutProps) {
@@ -248,13 +254,13 @@ export default function OceanThemeShell(props: TenantThemeLayoutProps) {
                             src={resolveHeaderArtwork(page.name)}
                             alt=""
                             aria-hidden="true"
-                            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20 mix-blend-luminosity"
+                            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40"
                         />
                         <div
                             className="pointer-events-none absolute inset-0"
                             style={{
                                 background:
-                                    'linear-gradient(135deg, rgba(16, 42, 67, 0.88) 0%, rgba(15, 76, 92, 0.78) 65%, rgba(15, 118, 110, 0.82) 100%)',
+                                    'linear-gradient(135deg, rgba(16, 42, 67, 0.80) 0%, rgba(15, 76, 92, 0.68) 65%, rgba(15, 118, 110, 0.74) 100%)',
                             }}
                             aria-hidden="true"
                         />
