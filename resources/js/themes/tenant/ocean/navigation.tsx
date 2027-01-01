@@ -145,10 +145,10 @@ export default function OceanThemeNavigation({
                                                 key={subItem.key}
                                                 href={subItem.href}
                                                 className={cn(
-                                                    'flex items-center justify-between rounded-xl px-3.5 py-2 text-sm font-medium no-underline transition',
+                                                    'ocean-nav-link flex items-center justify-between rounded-xl px-3.5 py-2 no-underline transition',
                                                     subActive
-                                                        ? 'font-semibold text-white'
-                                                        : 'text-slate-700 hover:bg-slate-50',
+                                                        ? 'is-active font-semibold'
+                                                        : 'hover:bg-slate-50',
                                                 )}
                                                 style={
                                                     subActive
@@ -296,10 +296,10 @@ export default function OceanThemeNavigation({
                                                                     )
                                                                 }
                                                                 className={cn(
-                                                                    'flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[13px] font-semibold no-underline transition',
+                                                                    'ocean-nav-link flex items-center justify-between rounded-xl px-3.5 py-2.5 no-underline transition',
                                                                     subActive
-                                                                        ? 'bg-[#073b4c] text-white'
-                                                                        : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950',
+                                                                        ? 'is-active bg-[#073b4c]'
+                                                                        : 'hover:bg-slate-100',
                                                                 )}
                                                             >
                                                                 <span>

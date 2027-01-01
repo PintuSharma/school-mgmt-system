@@ -67,15 +67,22 @@ function About(props: SchoolWebsiteProps) {
             intro={schoolSlogan(school, language)}
         >
             <div className="space-y-10">
-                <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr]">
-                    <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-xs sm:p-10">
-                        <div
-                            className="ocean-badge-label tracking-[0.2em] uppercase"
-                            style={{ color: palette.primary }}
-                        >
-                            {translateWebsiteText(language, 'School Overview', 'विद्यालय परिचय')}
+                <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+                    <div className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_16px_40px_-24px_rgba(7,37,54,0.16)] sm:p-8 lg:p-10">
+                        <div className="flex items-center gap-3">
+                            <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#e6f7f5] text-[#0f766e]">
+                                <BookOpen className="size-4" />
+                            </span>
+                            <div
+                                className="ocean-badge-label tracking-[0.2em] uppercase"
+                                style={{ color: palette.primary }}
+                            >
+                                {translateWebsiteText(language, 'School Overview', 'विद्यालय परिचय')}
+                            </div>
+                            <span className="hidden h-px flex-1 bg-gradient-to-r from-amber-400/70 to-transparent sm:block" />
                         </div>
-                        <p className="compact-card-description mt-4 text-slate-700">
+
+                        <p className="compact-card-description mt-5 text-slate-700">
                             {schoolOverview(school, language)}
                         </p>
 
@@ -86,7 +93,10 @@ function About(props: SchoolWebsiteProps) {
                                 { k: translateWebsiteText(language, 'Principal', 'प्रधानाचार्य'), v: schoolPrincipal(school, language) },
                                 { k: translateWebsiteText(language, 'Campus', 'स्थान'), v: schoolLocation(school, language) },
                             ].map((item) => (
-                                <div key={item.k}>
+                                <div
+                                    key={item.k}
+                                    className="rounded-xl border border-slate-100 bg-[#f8fbfc] p-3.5"
+                                >
                                     <div className="ocean-badge-label tracking-wider text-slate-400 uppercase">
                                         {item.k}
                                     </div>
@@ -101,21 +111,36 @@ function About(props: SchoolWebsiteProps) {
                         </div>
                     </div>
 
-                    <div
-                        className="rounded-3xl p-8 text-white shadow-sm"
-                        style={{ backgroundColor: palette.ink }}
-                    >
-                        <div className="ocean-badge-label tracking-[0.2em] text-amber-300 uppercase">
+                    <div className="relative overflow-hidden rounded-3xl bg-[#072e3f] p-6 text-white shadow-[0_20px_48px_-24px_rgba(7,37,54,0.55)] sm:p-8">
+                        <svg
+                            viewBox="0 0 320 90"
+                            fill="none"
+                            xmlns="http://www.w3.org/2000/svg"
+                            aria-hidden="true"
+                            className="pointer-events-none absolute top-0 right-0 h-20 w-72 opacity-80"
+                        >
+                            <path
+                                d="M40 0C120 55 210 20 320 45V0H40Z"
+                                fill="#0c4d5e"
+                            />
+                            <path
+                                d="M40 0C120 55 210 20 320 45"
+                                stroke="#f59e0b"
+                                strokeWidth="2.5"
+                            />
+                        </svg>
+
+                        <div className="ocean-badge-label relative z-10 inline-flex items-center gap-2 rounded-full border border-amber-400/60 bg-[#062332]/60 px-3.5 py-1 tracking-[0.18em] text-amber-300 uppercase">
                             {translateWebsiteText(language, 'Core Values', 'मुख्य मूल्य')}
                         </div>
-                        <div className="mt-6 space-y-5">
+                        <div className="relative z-10 mt-6 space-y-3.5">
                             {highlights.map((item, idx) => (
                                 <div
                                     key={item}
-                                    className="flex items-start gap-3.5 border-b border-white/10 pb-4 last:border-b-0 last:pb-0"
+                                    className="flex items-start gap-3.5 rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3.5 backdrop-blur-sm"
                                 >
                                     <span
-                                        className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-slate-950"
+                                        className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold text-slate-950"
                                         style={{ backgroundColor: palette.secondary }}
                                     >
                                         0{idx + 1}
@@ -128,8 +153,8 @@ function About(props: SchoolWebsiteProps) {
                 </div>
 
                 {/* Modern Campus Visual Banner & Institutional Pillars */}
-                <div className="grid items-center gap-8 overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8 lg:grid-cols-[0.95fr_1.05fr]">
-                    <div className="overflow-hidden rounded-2xl">
+                <div className="grid items-center gap-8 overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_16px_40px_-24px_rgba(7,37,54,0.16)] sm:p-8 lg:grid-cols-[0.95fr_1.05fr]">
+                    <div className="overflow-hidden rounded-2xl border border-slate-200/70">
                         <img
                             src={campusHeroImg}
                             alt={schoolName(school, language)}
@@ -149,6 +174,9 @@ function About(props: SchoolWebsiteProps) {
                                     'Structured daily timetables, concept-first instruction, and regular parent feedback.',
                                     'व्यवस्थित दैनिक समय-सारिणी, संकल्पनात्मक शिक्षण और नियमित अभिभावक संवाद।',
                                 ),
+                                bg: '#e6f7f5',
+                                color: '#0f766e',
+                                corner: '#cceee9',
                             },
                             {
                                 title: translateWebsiteText(
@@ -161,6 +189,9 @@ function About(props: SchoolWebsiteProps) {
                                     'Equal focus on sports, cultural clubs, science exhibitions, and leadership.',
                                     'खेल, सांस्कृतिक क्लब, विज्ञान प्रदर्शनी और नेतृत्व कौशल पर समान ध्यान।',
                                 ),
+                                bg: '#fef3c7',
+                                color: '#d97706',
+                                corner: '#fde68a',
                             },
                             {
                                 title: translateWebsiteText(
@@ -173,22 +204,44 @@ function About(props: SchoolWebsiteProps) {
                                     'Verified staff, disciplined campus environment, and transparent communication.',
                                     'सत्यापित शिक्षक, अनुशासित परिसर वातावरण और पारदर्शी सूचना प्रणाली।',
                                 ),
+                                bg: '#ede9fe',
+                                color: '#6d28d9',
+                                corner: '#ddd6fe',
                             },
-                        ].map((pillar) => (
+                        ].map((pillar, idx) => (
                             <div
                                 key={pillar.title}
-                                className="rounded-2xl border border-slate-100 bg-slate-50/80 p-5"
+                                className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-[#fbfdfe] p-5 shadow-[0_10px_28px_-18px_rgba(7,37,54,0.14)] transition hover:-translate-y-0.5 hover:bg-white hover:shadow-md"
                             >
-                                <div className="compact-card-title flex items-center gap-2 text-slate-900">
-                                    <Award
-                                        className="size-5 shrink-0"
-                                        style={{ color: palette.primary }}
-                                    />
-                                    <span>{pillar.title}</span>
+                                <div className="relative z-10 flex items-start gap-3.5">
+                                    <span
+                                        className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl"
+                                        style={{
+                                            backgroundColor: pillar.bg,
+                                            color: pillar.color,
+                                        }}
+                                    >
+                                        <Award className="size-5" />
+                                    </span>
+                                    <div className="min-w-0">
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-sm font-extrabold text-slate-400 tabular-nums">
+                                                0{idx + 1}
+                                            </span>
+                                            <div className="compact-card-title text-slate-900">
+                                                {pillar.title}
+                                            </div>
+                                        </div>
+                                        <p className="compact-card-description mt-1 text-slate-600">
+                                            {pillar.body}
+                                        </p>
+                                    </div>
                                 </div>
-                                <p className="compact-card-description mt-1.5 text-slate-600">
-                                    {pillar.body}
-                                </p>
+                                <span
+                                    className="pointer-events-none absolute right-0 bottom-0 h-9 w-12 rounded-tl-[1.75rem] opacity-70"
+                                    style={{ backgroundColor: pillar.corner }}
+                                    aria-hidden="true"
+                                />
                             </div>
                         ))}
                     </div>
@@ -196,34 +249,50 @@ function About(props: SchoolWebsiteProps) {
 
                 {sections.staff_testimonials.length > 0 && (
                     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        {sections.staff_testimonials.slice(0, 3).map((item) => (
-                            <div
-                                key={item.name}
-                                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-7 shadow-xs"
-                            >
-                                <div>
-                                    <Quote
-                                        className="size-6"
-                                        style={{ color: palette.secondary }}
+                        {sections.staff_testimonials.slice(0, 3).map((item, idx) => {
+                            const topColor = idx === 1 ? '#f59e0b' : '#0f766e';
+
+                            return (
+                                <div
+                                    key={item.name}
+                                    className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_14px_34px_-20px_rgba(7,37,54,0.18)] transition hover:-translate-y-0.5 hover:shadow-md"
+                                >
+                                    <div
+                                        className="h-1.5 w-full"
+                                        style={{ backgroundColor: topColor }}
                                     />
-                                    <p className="compact-card-description mt-3 text-slate-700">
-                                        {language === 'hi' && item.quote_hi
-                                            ? item.quote_hi
-                                            : item.quote}
-                                    </p>
-                                </div>
-                                <div className="mt-5 border-t border-slate-100 pt-4">
-                                    <div className="compact-card-title" style={{ color: palette.ink }}>
-                                        {item.name}
+                                    <span
+                                        className="absolute top-1.5 right-6 inline-flex h-9 w-8 items-center justify-center rounded-b-xl bg-[#facc15] text-lg font-black text-white shadow-xs"
+                                        aria-hidden="true"
+                                    >
+                                        ”
+                                    </span>
+                                    <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
+                                        <div>
+                                            <Quote
+                                                className="size-5"
+                                                style={{ color: palette.secondary }}
+                                            />
+                                            <p className="compact-card-description mt-3 text-slate-700">
+                                                {language === 'hi' && item.quote_hi
+                                                    ? item.quote_hi
+                                                    : item.quote}
+                                            </p>
+                                        </div>
+                                        <div className="mt-5 border-t border-slate-100 pt-4">
+                                            <div className="compact-card-title" style={{ color: palette.ink }}>
+                                                {item.name}
+                                            </div>
+                                            <div className="ocean-principal-label mt-0.5 text-slate-500">
+                                                {language === 'hi' && item.role_hi
+                                                    ? item.role_hi
+                                                    : item.role}
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div className="ocean-principal-label mt-0.5 text-slate-500">
-                                        {language === 'hi' && item.role_hi
-                                            ? item.role_hi
-                                            : item.role}
-                                    </div>
                                 </div>
-                            </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 )}
             </div>
@@ -491,8 +560,8 @@ function Facilities(props: SchoolWebsiteProps) {
                 'सुसज्जित प्रयोगशालाएं, पुस्तकालय और सुरक्षित छात्र क्षेत्र।',
             )}
         >
-            <div className="space-y-8">
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="space-y-10">
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     {[
                         {
                             title: translateWebsiteText(
@@ -505,6 +574,9 @@ function Facilities(props: SchoolWebsiteProps) {
                                 'Digital boards & airy seating',
                                 'डिजिटल बोर्ड और हवादार कक्षाएं',
                             ),
+                            top: '#0f766e',
+                            bg: '#e6f7f5',
+                            color: '#0f766e',
                         },
                         {
                             title: translateWebsiteText(
@@ -517,6 +589,9 @@ function Facilities(props: SchoolWebsiteProps) {
                                 'Hands-on practical workstations',
                                 'प्रायोगिक अभ्यास के लिए आधुनिक लैब',
                             ),
+                            top: '#f59e0b',
+                            bg: '#fef3c7',
+                            color: '#d97706',
                         },
                         {
                             title: translateWebsiteText(
@@ -529,6 +604,9 @@ function Facilities(props: SchoolWebsiteProps) {
                                 'Curated books & quiet reading',
                                 'समृद्ध पुस्तक संग्रह व शांत पठन क्षेत्र',
                             ),
+                            top: '#0f766e',
+                            bg: '#e6f7f5',
+                            color: '#0f766e',
                         },
                         {
                             title: translateWebsiteText(
@@ -541,68 +619,110 @@ function Facilities(props: SchoolWebsiteProps) {
                                 'Clean drinking water & supervision',
                                 'स्वच्छ पेयजल व सुरक्षित निगरानी',
                             ),
+                            top: '#f59e0b',
+                            bg: '#fef3c7',
+                            color: '#d97706',
                         },
                     ].map((item) => (
                         <div
                             key={item.title}
-                            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+                            className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_14px_34px_-20px_rgba(7,37,54,0.18)] transition hover:-translate-y-0.5 hover:shadow-md"
                         >
-                            <div className="compact-card-title flex items-center gap-2 text-slate-900">
-                                <Building2
-                                    className="size-5 shrink-0"
-                                    style={{ color: palette.primary }}
-                                />
-                                <span>{item.title}</span>
-                            </div>
-                            <p className="compact-card-description mt-1.5 text-slate-600">
-                                {item.detail}
-                            </p>
-                        </div>
-                    ))}
-                </div>
-
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                    {sections.facilities.map((facility) => (
-                        <div
-                            key={facility.title_en}
-                            className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
-                        >
-                            <img
-                                src={
-                                    facility.image_url ||
-                                    libraryStudyImg
-                                }
-                                alt={facility.title}
-                                className="h-44 w-full object-cover"
+                            <div
+                                className="h-1.5 w-full"
+                                style={{ backgroundColor: item.top }}
                             />
-                            <div className="p-6">
-                                {facility.category && (
-                                    <span
-                                        className="ocean-badge-label tracking-wider uppercase"
-                                        style={{ color: palette.primary }}
-                                    >
-                                        {language === 'hi' &&
-                                        facility.category_hi
-                                            ? facility.category_hi
-                                            : facility.category}
-                                    </span>
-                                )}
-                                <h3
-                                    className="compact-card-title mt-1.5"
-                                    style={{ color: palette.ink }}
+                            <div className="p-5">
+                                <span
+                                    className="inline-flex size-10 items-center justify-center rounded-xl"
+                                    style={{
+                                        backgroundColor: item.bg,
+                                        color: item.color,
+                                    }}
                                 >
-                                    {facilityTitle(facility, language) ||
-                                        facility.title}
-                                </h3>
-                                <p className="compact-card-description mt-2 text-slate-600">
-                                    {facilityShortDescription(
-                                        facility,
-                                        language,
-                                    ) || facility.short_description}
+                                    <Building2 className="size-5" />
+                                </span>
+                                <div className="compact-card-title mt-3.5 text-slate-900">
+                                    {item.title}
+                                </div>
+                                <p className="compact-card-description mt-1 text-slate-600">
+                                    {item.detail}
                                 </p>
                             </div>
                         </div>
                     ))}
+                </div>
+
+                <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_16px_40px_-24px_rgba(7,37,54,0.16)] sm:p-8">
+                    <div className="flex items-center gap-3">
+                        <Building2 className="size-5 shrink-0 text-[#0f766e]" />
+                        <h2 className="sub-section-title text-[#072536]">
+                            {translateWebsiteText(
+                                language,
+                                'Campus Facilities',
+                                'कैंपस सुविधाएं',
+                            )}
+                        </h2>
+                        <span className="hidden h-px flex-1 bg-gradient-to-r from-amber-400/70 to-transparent sm:block" />
+                    </div>
+
+                    <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                        {sections.facilities.map((facility, idx) => {
+                            const isAmber = idx % 2 === 1;
+                            const topColor = isAmber ? '#f59e0b' : '#0f766e';
+                            const pillBg = isAmber ? '#fef3c7' : '#e6f7f5';
+                            const pillText = isAmber ? '#b45309' : '#0f766e';
+
+                            return (
+                                <div
+                                    key={facility.title_en}
+                                    className="overflow-hidden rounded-2xl border border-slate-200/80 bg-[#fbfdfe] shadow-[0_14px_34px_-20px_rgba(7,37,54,0.18)] transition hover:-translate-y-0.5 hover:bg-white hover:shadow-md"
+                                >
+                                    <div
+                                        className="h-1.5 w-full"
+                                        style={{ backgroundColor: topColor }}
+                                    />
+                                    <img
+                                        src={
+                                            facility.image_url ||
+                                            libraryStudyImg
+                                        }
+                                        alt={facility.title}
+                                        className="h-44 w-full object-cover"
+                                    />
+                                    <div className="p-6">
+                                        {facility.category && (
+                                            <span
+                                                className="ocean-badge-label inline-block rounded-full px-2.5 py-0.5 tracking-wider uppercase"
+                                                style={{
+                                                    backgroundColor: pillBg,
+                                                    color: pillText,
+                                                }}
+                                            >
+                                                {language === 'hi' &&
+                                                facility.category_hi
+                                                    ? facility.category_hi
+                                                    : facility.category}
+                                            </span>
+                                        )}
+                                        <h3
+                                            className="compact-card-title mt-2.5"
+                                            style={{ color: palette.ink }}
+                                        >
+                                            {facilityTitle(facility, language) ||
+                                                facility.title}
+                                        </h3>
+                                        <p className="compact-card-description mt-2 text-slate-600">
+                                            {facilityShortDescription(
+                                                facility,
+                                                language,
+                                            ) || facility.short_description}
+                                        </p>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
                 </div>
             </div>
         </TenantWebsiteLayout>
@@ -629,14 +749,31 @@ function Contact(props: SchoolWebsiteProps) {
             )}
         >
             <div className="space-y-8">
-                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     {[
-                        { icon: Phone, label: 'Phone', value: school.phone },
-                        { icon: Mail, label: 'Email', value: school.email },
+                        {
+                            icon: Phone,
+                            label: 'Phone',
+                            value: school.phone,
+                            top: '#0f766e',
+                            bg: '#e6f7f5',
+                            color: '#0f766e',
+                        },
+                        {
+                            icon: Mail,
+                            label: 'Email',
+                            value: school.email,
+                            top: '#f59e0b',
+                            bg: '#fef3c7',
+                            color: '#d97706',
+                        },
                         {
                             icon: MapPin,
                             label: 'Address',
                             value: schoolLocation(school, language),
+                            top: '#0f766e',
+                            bg: '#e6f7f5',
+                            color: '#0f766e',
                         },
                         {
                             icon: Clock3,
@@ -644,6 +781,9 @@ function Contact(props: SchoolWebsiteProps) {
                             value:
                                 Object.values(sections.contact_hours || {})[0] ||
                                 'Mon - Sat, 8 AM - 3 PM',
+                            top: '#f59e0b',
+                            bg: '#fef3c7',
+                            color: '#d97706',
                         },
                     ].map((c) => {
                         const Icon = c.icon;
@@ -651,51 +791,72 @@ function Contact(props: SchoolWebsiteProps) {
                         return (
                             <div
                                 key={c.label}
-                                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
+                                className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_14px_34px_-20px_rgba(7,37,54,0.18)] transition hover:-translate-y-0.5 hover:shadow-md"
                             >
                                 <div
-                                    className="inline-flex size-10 items-center justify-center rounded-xl text-white"
-                                    style={{ backgroundColor: palette.ink }}
-                                >
-                                    <Icon className="size-5 text-amber-300" />
-                                </div>
-                                <div className="ocean-badge-label mt-4 tracking-wider text-slate-400 uppercase">
-                                    {c.label}
-                                </div>
-                                <div
-                                    className="mt-1 text-[15px] font-bold break-words"
-                                    style={{ color: palette.ink }}
-                                >
-                                    {c.value}
+                                    className="h-1.5 w-full"
+                                    style={{ backgroundColor: c.top }}
+                                />
+                                <div className="p-6">
+                                    <div
+                                        className="inline-flex size-10 items-center justify-center rounded-xl"
+                                        style={{
+                                            backgroundColor: c.bg,
+                                            color: c.color,
+                                        }}
+                                    >
+                                        <Icon className="size-5" />
+                                    </div>
+                                    <div className="ocean-badge-label mt-4 tracking-wider text-slate-400 uppercase">
+                                        {c.label}
+                                    </div>
+                                    <div
+                                        className="mt-1 text-[15px] font-bold break-words"
+                                        style={{ color: palette.ink }}
+                                    >
+                                        {c.value}
+                                    </div>
                                 </div>
                             </div>
                         );
                     })}
                 </div>
 
-                <div className="grid items-center gap-8 overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8 lg:grid-cols-[1.05fr_0.95fr]">
-                    <div>
-                        <div
-                            className="ocean-badge-label tracking-[0.2em] uppercase"
-                            style={{ color: palette.primary }}
-                        >
+                <div className="relative grid items-center gap-8 overflow-hidden rounded-3xl bg-[#072e3f] p-6 text-white shadow-[0_20px_48px_-24px_rgba(7,37,54,0.55)] sm:p-8 lg:grid-cols-[1.05fr_0.95fr]">
+                    <svg
+                        viewBox="0 0 320 90"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-0 right-0 h-20 w-72 opacity-80"
+                    >
+                        <path
+                            d="M40 0C120 55 210 20 320 45V0H40Z"
+                            fill="#0c4d5e"
+                        />
+                        <path
+                            d="M40 0C120 55 210 20 320 45"
+                            stroke="#f59e0b"
+                            strokeWidth="2.5"
+                        />
+                    </svg>
+
+                    <div className="relative z-10">
+                        <div className="ocean-badge-label inline-flex items-center gap-2 rounded-full border border-amber-400/60 bg-[#062332]/60 px-3.5 py-1 tracking-[0.18em] text-amber-300 uppercase">
                             {translateWebsiteText(
                                 language,
                                 'Campus Visits & Parent Desk',
                                 'कैंपस विज़िट एवं अभिभावक डेस्क',
                             )}
                         </div>
-                        <h2
-                            className="sub-section-title mt-2"
-                            style={{ color: palette.ink }}
-                        >
+                        <h2 className="sub-section-title mt-4 text-white">
                             {translateWebsiteText(
                                 language,
                                 'Plan a visit to meet our admissions & faculty office',
                                 'प्रवेश एवं शिक्षक कार्यालय से मिलने के लिए कैंपस पधारें',
                             )}
                         </h2>
-                        <p className="compact-card-description mt-3 text-slate-600">
+                        <p className="compact-card-description mt-3 text-white/85">
                             {translateWebsiteText(
                                 language,
                                 'Parents are welcome during school office hours for admission enquiries, document verification, and campus tours.',
@@ -703,7 +864,7 @@ function Contact(props: SchoolWebsiteProps) {
                             )}
                         </p>
                     </div>
-                    <div className="overflow-hidden rounded-2xl">
+                    <div className="relative z-10 overflow-hidden rounded-2xl border-2 border-white/25 shadow-lg">
                         <img
                             src={campusHeroImg}
                             alt={schoolName(school, language)}
@@ -735,54 +896,89 @@ function Blogs(props: SchoolWebsiteProps) {
                 'कहानियां, सूचनाएं और शैक्षणिक घोषणाएं।',
             )}
         >
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {sections.blog_posts.map((post) => (
-                    <div
-                        key={post.slug}
-                        className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
-                    >
-                        <img
-                            src={
-                                post.image ||
-                                academicsClassroomImg
-                            }
-                            alt={post.title}
-                            className="h-44 w-full object-cover"
-                        />
-                        <div className="flex flex-1 flex-col p-6">
-                            <div className="flex items-center justify-between text-xs text-slate-500">
-                                <span
-                                    className="ocean-badge-label uppercase"
-                                    style={{ color: palette.primary }}
-                                >
-                                    {post.category}
-                                </span>
-                                <span>{post.date}</span>
+            <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-[0_16px_40px_-24px_rgba(7,37,54,0.16)] sm:p-8">
+                <div className="flex items-center gap-3">
+                    <BookOpen className="size-5 shrink-0 text-[#0f766e]" />
+                    <h2 className="sub-section-title text-[#072536]">
+                        {translateWebsiteText(
+                            language,
+                            'Latest Campus News',
+                            'ताज़ा कैंपस समाचार',
+                        )}
+                    </h2>
+                    <span className="hidden h-px flex-1 bg-gradient-to-r from-amber-400/70 to-transparent sm:block" />
+                </div>
+
+                <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {sections.blog_posts.map((post, idx) => {
+                        const accents = [
+                            { bar: '#0f766e', pillBg: '#e6f7f5', pillText: '#0f766e' },
+                            { bar: '#f59e0b', pillBg: '#fef3c7', pillText: '#b45309' },
+                            { bar: '#6366f1', pillBg: '#e0e7ff', pillText: '#4338ca' },
+                        ];
+                        const accent = accents[idx % accents.length];
+
+                        return (
+                            <div
+                                key={post.slug}
+                                className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-[#fbfdfe] shadow-[0_14px_34px_-20px_rgba(7,37,54,0.18)] transition hover:-translate-y-0.5 hover:bg-white hover:shadow-md"
+                            >
+                                <div
+                                    className="h-1.5 w-full"
+                                    style={{ backgroundColor: accent.bar }}
+                                />
+                                <img
+                                    src={
+                                        post.image ||
+                                        academicsClassroomImg
+                                    }
+                                    alt={post.title}
+                                    className="h-44 w-full object-cover"
+                                />
+                                <div className="flex flex-1 flex-col p-6">
+                                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                                        <span
+                                            className="ocean-badge-label rounded-full px-2.5 py-0.5 uppercase"
+                                            style={{
+                                                backgroundColor: accent.pillBg,
+                                                color: accent.pillText,
+                                            }}
+                                        >
+                                            {post.category}
+                                        </span>
+                                        <span className="inline-flex items-center gap-1 text-slate-400">
+                                            <CalendarDays className="size-3.5" />
+                                            {post.date}
+                                        </span>
+                                    </div>
+                                    <h3
+                                        className="compact-card-title mt-3"
+                                        style={{ color: palette.ink }}
+                                    >
+                                        {language === 'hi' && post.title_hi
+                                            ? post.title_hi
+                                            : post.title}
+                                    </h3>
+                                    <p className="compact-card-description mt-2 flex-1 text-slate-600">
+                                        {language === 'hi' && post.excerpt_hi
+                                            ? post.excerpt_hi
+                                            : post.excerpt}
+                                    </p>
+                                    <Link
+                                        href={`/blogs/${post.slug}`}
+                                        className="ocean-badge-label mt-4 inline-flex items-center gap-1.5 no-underline"
+                                        style={{ color: palette.primary }}
+                                    >
+                                        <span>
+                                            {translateWebsiteText(language, 'Read article', 'लेख पढ़ें')}
+                                        </span>
+                                        <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
+                                    </Link>
+                                </div>
                             </div>
-                            <h3
-                                className="compact-card-title mt-2.5"
-                                style={{ color: palette.ink }}
-                            >
-                                {language === 'hi' && post.title_hi
-                                    ? post.title_hi
-                                    : post.title}
-                            </h3>
-                            <p className="compact-card-description mt-2 flex-1 text-slate-600">
-                                {language === 'hi' && post.excerpt_hi
-                                    ? post.excerpt_hi
-                                    : post.excerpt}
-                            </p>
-                            <Link
-                                href={`/blogs/${post.slug}`}
-                                className="ocean-badge-label mt-4 inline-flex items-center gap-1.5 no-underline"
-                                style={{ color: palette.primary }}
-                            >
-                                {translateWebsiteText(language, 'Read article', 'लेख पढ़ें')}
-                                <ArrowRight className="size-4" />
-                            </Link>
-                        </div>
-                    </div>
-                ))}
+                        );
+                    })}
+                </div>
             </div>
         </TenantWebsiteLayout>
     );
