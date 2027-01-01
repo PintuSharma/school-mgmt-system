@@ -2,10 +2,12 @@ import { Link } from '@inertiajs/react';
 import {
     ArrowLeft,
     ArrowRight,
+    ArrowUpRight,
     CheckCircle2,
-    GraduationCap,
     MapPin,
+    Megaphone,
     Phone,
+    Play,
 } from 'lucide-react';
 import * as React from 'react';
 import { translateWebsiteText } from '@/components/school/tenant-website-copy';
@@ -19,6 +21,21 @@ import campusHeroImg from './assets/images/campus-hero.jpg';
 import manifest from './theme.json';
 
 const palette = manifest.palette;
+
+function splitAccentTitle(title: string): { lead: string; accent: string } {
+    const words = title.trim().split(/\s+/).filter(Boolean);
+
+    if (words.length <= 1) {
+        return { lead: title, accent: '' };
+    }
+
+    const accent = words.pop() ?? '';
+
+    return {
+        lead: words.join(' '),
+        accent,
+    };
+}
 
 export default function OceanThemeHomeHero({
     slides,
@@ -57,9 +74,7 @@ export default function OceanThemeHomeHero({
     const activeImages = activeSlide?.images ?? [];
     const activeImage = activeImages[activeImageIndex] ?? null;
     const heroArtwork =
-        activeImage?.image_url ||
-        activeSlide?.image_url ||
-        campusHeroImg;
+        activeImage?.image_url || activeSlide?.image_url || campusHeroImg;
 
     React.useEffect(() => {
         if (activeImages.length <= 1) {
@@ -89,6 +104,8 @@ export default function OceanThemeHomeHero({
         ) ||
         schoolHeroTitle ||
         schoolName;
+    const { lead: titleLead, accent: titleAccent } =
+        splitAccentTitle(slideTitle);
     const slideDescription =
         pickLocalizedValue(
             language,
@@ -126,51 +143,45 @@ export default function OceanThemeHomeHero({
         bullets.length > 1 || lines.some((l) => /^[-*•]\s+/.test(l));
 
     return (
-        <section
-            className="relative overflow-hidden border-b border-slate-200/80 text-white"
-            style={{
-                background: `linear-gradient(135deg, #071522 0%, #0b2c3d 52%, ${palette.primary} 100%)`,
-            }}
-        >
+        <section className="relative overflow-hidden bg-[#062736] text-white">
             {/* School Building Architectural Backdrop */}
             <img
                 src={campusHeroImg}
                 alt=""
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
             />
             <div
                 className="pointer-events-none absolute inset-0"
                 style={{
                     background:
-                        'linear-gradient(100deg, rgba(7, 21, 34, 0.84) 0%, rgba(11, 44, 61, 0.62) 52%, rgba(15, 118, 110, 0.48) 100%)',
+                        'linear-gradient(96deg, rgba(6, 39, 54, 0.92) 0%, rgba(7, 56, 72, 0.72) 44%, rgba(15, 118, 110, 0.25) 100%)',
                 }}
                 aria-hidden="true"
             />
-            {/* Subtle Architectural Dot Grid */}
-            <div
-                className="pointer-events-none absolute inset-0 opacity-[0.06]"
-                style={{
-                    backgroundImage:
-                        'radial-gradient(#ffffff 1px, transparent 1px)',
-                    backgroundSize: '28px 28px',
-                }}
-            />
 
-            <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.04fr_0.96fr] lg:gap-12 lg:py-20">
+            <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pt-12 pb-20 sm:px-6 sm:pt-16 sm:pb-24 lg:grid-cols-[1.02fr_0.98fr] lg:gap-12 lg:pt-20 lg:pb-28">
                 {/* Left Editorial Column */}
                 <div>
-                    <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/35 bg-slate-950/35 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.18em] text-amber-200 uppercase backdrop-blur-sm">
-                        <GraduationCap className="size-3.5 text-amber-300" />
+                    <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/65 bg-[#062736]/60 px-4 py-1.5 text-[11px] font-bold tracking-[0.18em] text-white uppercase backdrop-blur-sm">
+                        <Megaphone className="size-3.5 text-amber-400" />
                         <span>{slideBadge}</span>
                     </div>
 
-                    <h1 className="ocean-page-title mt-5 text-white drop-shadow-sm">
-                        {slideTitle}
+                    <h1 className="ocean-page-title mt-5 text-white drop-shadow-sm sm:!text-[2.85rem] lg:!text-[3.35rem]">
+                        <span>{titleLead}</span>
+                        {titleAccent ? (
+                            <>
+                                {' '}
+                                <span className="text-[#fbbf24]">
+                                    {titleAccent}
+                                </span>
+                            </>
+                        ) : null}
                     </h1>
 
                     {renderList ? (
-                        <ul className="mt-6 space-y-2.5 text-sm text-white/90 sm:text-base">
+                        <ul className="mt-5 space-y-2.5 text-sm text-white/90 sm:text-base">
                             {bullets.slice(0, 4).map((item) => (
                                 <li
                                     key={item}
@@ -185,7 +196,7 @@ export default function OceanThemeHomeHero({
                             ))}
                         </ul>
                     ) : (
-                        <p className="ocean-page-intro mt-5 max-w-xl text-white/90">
+                        <p className="ocean-page-intro mt-4 max-w-lg text-white/90">
                             {slideDescription}
                         </p>
                     )}
@@ -195,25 +206,25 @@ export default function OceanThemeHomeHero({
                             href={
                                 activeSlide?.primary_href || primaryFallbackHref
                             }
-                            className="group inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold text-slate-950 no-underline shadow-[0_14px_30px_-10px_rgba(245,158,11,0.55)] transition hover:-translate-y-0.5 hover:brightness-105"
-                            style={{ backgroundColor: palette.secondary }}
+                            className="group inline-flex items-center gap-2 rounded-full bg-[#facc15] px-6 py-3 text-sm font-bold text-[#072536] no-underline shadow-[0_14px_28px_-10px_rgba(250,204,21,0.55)] transition hover:-translate-y-0.5 hover:bg-[#fde047]"
                         >
                             <span>{primaryLabel}</span>
-                            <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                            <ArrowUpRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                         </Link>
                         <Link
                             href={
                                 activeSlide?.secondary_href ||
                                 secondaryFallbackHref
                             }
-                            className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white no-underline backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white/20"
+                            className="inline-flex items-center gap-2 rounded-full border border-white/45 bg-[#062736]/45 px-6 py-3 text-sm font-semibold text-white no-underline backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-[#062736]/65"
                         >
+                            <Play className="size-3.5 fill-amber-400 text-amber-400" />
                             <span>{secondaryLabel}</span>
                         </Link>
                     </div>
 
                     {visibleSlides.length > 1 && (
-                        <div className="mt-9 flex items-center gap-4">
+                        <div className="mt-8 flex items-center gap-4">
                             <div className="flex items-center gap-2">
                                 {visibleSlides.map((slide, idx) => (
                                     <button
@@ -224,13 +235,13 @@ export default function OceanThemeHomeHero({
                                         className={cn(
                                             'h-1.5 rounded-full transition-all duration-300',
                                             idx === activeIndex
-                                                ? 'w-9 bg-amber-400'
-                                                : 'w-4 bg-white/25 hover:bg-white/45',
+                                                ? 'w-9 bg-[#facc15]'
+                                                : 'w-4 bg-white/30 hover:bg-white/50',
                                         )}
                                     />
                                 ))}
                             </div>
-                            <span className="text-xs font-semibold tracking-wider text-white/60 tabular-nums">
+                            <span className="text-xs font-semibold tracking-wider text-white/80 tabular-nums">
                                 {String(activeIndex + 1).padStart(2, '0')} /{' '}
                                 {String(visibleSlides.length).padStart(2, '0')}
                             </span>
@@ -240,39 +251,21 @@ export default function OceanThemeHomeHero({
 
                 {/* Right Editorial Showcase Frame */}
                 <div className="relative">
-                    <div
-                        className="pointer-events-none absolute -inset-3 rounded-[2rem] bg-gradient-to-tr from-teal-400/15 via-transparent to-amber-300/15 blur-xl"
-                        aria-hidden="true"
-                    />
-                    <div className="relative overflow-hidden rounded-[1.75rem] border border-white/20 bg-slate-950/40 shadow-[0_28px_60px_-20px_rgba(0,0,0,0.65)] ring-1 ring-white/10">
-                        {heroArtwork ? (
-                            <img
-                                src={heroArtwork}
-                                alt={slideTitle}
-                                className="aspect-[4/3] w-full object-cover transition duration-700"
-                            />
-                        ) : (
-                            <div
-                                className="flex aspect-[4/3] w-full flex-col items-center justify-center p-8 text-center"
-                                style={{
-                                    background: `linear-gradient(135deg, ${palette.primary}, #071522)`,
-                                }}
-                            >
-                                <GraduationCap className="size-16 text-amber-300/80" />
-                                <div className="mt-4 font-serif text-2xl font-bold">
-                                    {schoolName}
-                                </div>
-                            </div>
-                        )}
+                    <div className="relative overflow-hidden rounded-[22px] border-2 border-white/90 bg-slate-950/40 shadow-[0_28px_60px_-20px_rgba(0,0,0,0.68)]">
+                        <img
+                            src={heroArtwork}
+                            alt={slideTitle}
+                            className="aspect-[16/10] w-full object-cover transition duration-700"
+                        />
 
-                        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-transparent" />
+                        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#051822]/90 via-[#051822]/40 to-transparent" />
 
                         {/* Integrated Glass Campus Bar & Slide Controls */}
-                        <div className="absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/15 bg-slate-950/60 px-4 py-2.5 backdrop-blur-md">
-                            <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-xs text-white/90">
+                        <div className="absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/20 bg-[#051822]/75 px-4 py-2.5 backdrop-blur-md">
+                            <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-xs text-white/95">
                                 {schoolLocation && (
                                     <span className="inline-flex min-w-0 items-center gap-1.5">
-                                        <MapPin className="size-3.5 shrink-0 text-amber-300" />
+                                        <MapPin className="size-3.5 shrink-0 text-amber-400" />
                                         <span className="truncate font-medium">
                                             {schoolLocation}
                                         </span>
@@ -280,7 +273,7 @@ export default function OceanThemeHomeHero({
                                 )}
                                 {schoolPhone && (
                                     <span className="inline-flex items-center gap-1.5">
-                                        <Phone className="size-3.5 shrink-0 text-amber-300" />
+                                        <Phone className="size-3.5 shrink-0 text-amber-400" />
                                         <span className="font-medium tabular-nums">
                                             {schoolPhone}
                                         </span>
@@ -300,7 +293,7 @@ export default function OceanThemeHomeHero({
                                                     visibleSlides.length,
                                             )
                                         }
-                                        className="inline-flex size-8 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition hover:bg-white/20"
+                                        className="inline-flex size-7 items-center justify-center rounded-md border border-white/25 bg-white/10 text-white transition hover:bg-white/20"
                                         aria-label="Previous slide"
                                     >
                                         <ArrowLeft className="size-3.5" />
@@ -313,7 +306,7 @@ export default function OceanThemeHomeHero({
                                                     visibleSlides.length,
                                             )
                                         }
-                                        className="inline-flex size-8 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition hover:bg-white/20"
+                                        className="inline-flex size-7 items-center justify-center rounded-md border border-white/25 bg-white/10 text-white transition hover:bg-white/20"
                                         aria-label="Next slide"
                                     >
                                         <ArrowRight className="size-3.5" />
@@ -323,6 +316,28 @@ export default function OceanThemeHomeHero({
                         </div>
                     </div>
                 </div>
+            </div>
+
+            {/* Bottom Curved Teal + Gold Wave Transition */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 leading-none">
+                <svg
+                    viewBox="0 0 1440 68"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    preserveAspectRatio="none"
+                    className="h-10 w-full sm:h-14"
+                >
+                    <path
+                        d="M0 30C320 68 740 -8 1120 26C1280 40 1380 44 1440 34V68H0V30Z"
+                        fill="#f3f8fa"
+                    />
+                    <path
+                        d="M0 30C320 68 740 -8 1120 26C1280 40 1380 44 1440 34"
+                        stroke="#f59e0b"
+                        strokeWidth="2.5"
+                        strokeOpacity="0.9"
+                    />
+                </svg>
             </div>
         </section>
     );

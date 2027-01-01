@@ -44,14 +44,17 @@
 }
 
 .ocean-theme .ocean-nav-link {
-    color: #334155 !important;
-    font-size: 13px !important;
+    color: #1e293b !important;
+    font-size: 13.5px !important;
     font-weight: 600 !important;
     line-height: 1.25 !important;
     text-decoration: none !important;
 }
 
-.ocean-theme .ocean-nav-link:hover,
+.ocean-theme .ocean-nav-link:hover {
+    color: #073b4c !important;
+}
+
 .ocean-theme .ocean-nav-link.is-active {
-    color: #0f172a !important;
+    color: #ffffff !important;
 }

@@ -199,30 +199,38 @@ export default function OrbitalTestimonials({
 
     return (
         <section
-            className="relative overflow-hidden py-10 text-slate-900 sm:py-12"
+            className="relative overflow-hidden py-8 text-slate-900 sm:py-10"
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
         >
             <div className="relative mx-auto max-w-5xl">
                 <div className="text-center">
-                    <div className="text-xs font-bold tracking-[0.22em] text-[#0f766e] uppercase">
-                        {translateWebsiteText(
-                            language,
-                            'Faculty & Staff Voices',
-                            'शिक्षक एवं स्टाफ के विचार',
-                        )}
+                    <div className="inline-flex items-center gap-3 text-xs font-bold tracking-[0.22em] text-[#0f766e] uppercase">
+                        <span className="h-px w-10 bg-gradient-to-l from-amber-400 to-transparent" />
+                        <span>
+                            {translateWebsiteText(
+                                language,
+                                'Faculty & Staff Voices',
+                                'शिक्षक एवं स्टाफ के विचार',
+                            )}
+                        </span>
+                        <span className="h-px w-10 bg-gradient-to-r from-amber-400 to-transparent" />
                     </div>
-                    <h2 className="mt-2.5 font-serif text-3xl font-bold tracking-tight text-[#102a43] sm:text-4xl">
+                    <h2 className="mt-2.5 text-3xl font-bold tracking-tight text-[#072536] sm:text-4xl">
                         {translateWebsiteText(
                             language,
                             'Educators shaping every milestone',
                             'हर उपलब्धि को आकार देने वाले शिक्षक',
                         )}
                     </h2>
+                    <div
+                        className="mx-auto mt-2 h-1 w-28 rounded-full bg-gradient-to-r from-transparent via-amber-400 to-transparent"
+                        aria-hidden="true"
+                    />
                 </div>
 
                 {/* 3D Orbital Stacked Card Stage */}
-                <div className="relative mx-auto mt-10 h-[430px] w-full max-w-[1020px] sm:h-[420px]">
+                <div className="relative mx-auto mt-10 h-[420px] w-full max-w-[1020px] sm:h-[400px]">
                     {cards.map((card, index) => {
                         const offset = getCircularOffset(index);
                         const absOffset = Math.abs(offset);
@@ -253,8 +261,8 @@ export default function OrbitalTestimonials({
                             absOffset === 0
                                 ? 1
                                 : absOffset === 1
-                                  ? 0.9
-                                  : 0.65;
+                                  ? 0.92
+                                  : 0.7;
 
                         return (
                             <article
@@ -270,13 +278,23 @@ export default function OrbitalTestimonials({
                                     opacity,
                                 }}
                                 className={cn(
-                                    'absolute top-1/2 left-1/2 flex min-h-[360px] w-[92%] max-w-[460px] flex-col justify-between overflow-hidden rounded-[24px] border p-7 transition-all duration-500 ease-out sm:min-h-[360px] sm:p-8',
+                                    'absolute top-1/2 left-1/2 flex min-h-[340px] w-[92%] max-w-[460px] flex-col justify-between overflow-hidden rounded-[24px] border p-7 transition-all duration-500 ease-out sm:min-h-[340px] sm:p-8',
                                     isCenter
-                                        ? 'border-slate-200 bg-white text-slate-900 shadow-[0_24px_54px_-18px_rgba(15,23,42,0.18)]'
-                                        : 'cursor-pointer border-slate-200/80 bg-slate-100 text-slate-700 shadow-[0_14px_34px_-18px_rgba(15,23,42,0.14)] hover:bg-slate-200/80',
+                                        ? 'border-slate-200 bg-white text-slate-900 shadow-[0_24px_54px_-18px_rgba(7,37,54,0.22)]'
+                                        : 'cursor-pointer border-slate-200/80 bg-[#f8fbfc] text-slate-700 shadow-[0_14px_34px_-18px_rgba(7,37,54,0.14)] hover:bg-white',
                                 )}
                             >
-                                <div>
+                                {/* Top-Right Gold Quote Badge (Center Card) */}
+                                {isCenter && (
+                                    <span
+                                        className="absolute top-0 right-6 inline-flex h-10 w-9 items-center justify-center rounded-b-xl bg-[#facc15] text-xl font-black text-white shadow-sm"
+                                        aria-hidden="true"
+                                    >
+                                        ”
+                                    </span>
+                                )}
+
+                                <div className="relative z-10">
                                     {/* 5-Star Rating */}
                                     <div className="flex items-center gap-1">
                                         {Array.from({
@@ -289,18 +307,14 @@ export default function OrbitalTestimonials({
                                         ))}
                                     </div>
 
-                                    <h3 className="mt-4 line-clamp-2 text-[17px] leading-snug font-bold text-slate-900">
-                                        “{card.headline}”
-                                    </h3>
-
-                                    <p className="mt-3 line-clamp-5 text-[14.5px] leading-relaxed text-slate-600">
-                                        {card.quote}
+                                    <p className="mt-4 line-clamp-5 text-[16px] leading-relaxed font-bold text-[#072536]">
+                                        “{card.quote}”
                                     </p>
                                 </div>
 
-                                <div className="mt-5 flex items-center gap-4 border-t border-slate-200/80 pt-4">
+                                <div className="relative z-10 mt-5 flex items-center gap-4 border-t border-slate-200/80 pt-4">
                                     <span
-                                        className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-base font-bold text-white shadow-sm"
+                                        className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-white text-base font-bold text-white shadow-sm ring-1 ring-slate-200"
                                         style={{
                                             backgroundColor: card.avatarBg,
                                         }}
@@ -308,7 +322,7 @@ export default function OrbitalTestimonials({
                                         {card.initials}
                                     </span>
                                     <div className="min-w-0">
-                                        <div className="truncate text-[15px] font-bold text-slate-900">
+                                        <div className="truncate text-sm font-extrabold tracking-wide text-[#072536] uppercase">
                                             {card.name}
                                         </div>
                                         <div className="truncate text-[13px] text-slate-500">
@@ -316,6 +330,26 @@ export default function OrbitalTestimonials({
                                         </div>
                                     </div>
                                 </div>
+
+                                {/* Subtle Bottom-Right Gold Wave Accent */}
+                                {isCenter && (
+                                    <svg
+                                        viewBox="0 0 200 44"
+                                        fill="none"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        aria-hidden="true"
+                                        className="pointer-events-none absolute right-0 bottom-0 h-11 w-48 opacity-85"
+                                    >
+                                        <path
+                                            d="M10 44C70 42 130 16 200 4V44H10Z"
+                                            fill="#fef3c7"
+                                        />
+                                        <path
+                                            d="M40 44C100 40 150 22 200 14V44H40Z"
+                                            fill="#fde68a"
+                                        />
+                                    </svg>
+                                )}
                             </article>
                         );
                     })}

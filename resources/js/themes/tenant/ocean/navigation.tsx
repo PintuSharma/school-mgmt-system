@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { ArrowUpRight, ChevronDown, Globe } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Globe, GraduationCap } from 'lucide-react';
 import * as React from 'react';
 import {
     translatePortalLabel,
@@ -241,12 +241,13 @@ export default function OceanThemeNavigation({
                                         href={item.href}
                                         aria-expanded={academicsOpen}
                                         className={cn(
-                                            'ocean-nav-link relative inline-flex items-center gap-1 rounded-full px-3 py-1.5 tracking-wide whitespace-nowrap transition',
+                                            'ocean-nav-link relative inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 tracking-wide whitespace-nowrap transition',
                                             language === 'hi' && '!text-[14px]',
-                                            isAcademicsGroupActive ||
-                                                academicsOpen
-                                                ? 'is-active bg-slate-100'
-                                                : 'hover:bg-slate-50',
+                                            isAcademicsGroupActive
+                                                ? 'is-active bg-[#073b4c] shadow-xs'
+                                                : academicsOpen
+                                                  ? 'bg-slate-100'
+                                                  : 'hover:bg-slate-100/80',
                                         )}
                                     >
                                         <span>
@@ -263,7 +264,7 @@ export default function OceanThemeNavigation({
                                         />
                                         {isAcademicsGroupActive && (
                                             <span
-                                                className="absolute right-3 bottom-0.5 left-3 h-0.5 rounded-full"
+                                                className="absolute right-3.5 bottom-0.5 left-3.5 h-0.5 rounded-full"
                                                 style={{
                                                     backgroundColor:
                                                         palette.secondary,
@@ -297,7 +298,7 @@ export default function OceanThemeNavigation({
                                                                 className={cn(
                                                                     'flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[13px] font-semibold no-underline transition',
                                                                     subActive
-                                                                        ? 'bg-slate-900 text-white'
+                                                                        ? 'bg-[#073b4c] text-white'
                                                                         : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950',
                                                                 )}
                                                             >
@@ -334,11 +335,11 @@ export default function OceanThemeNavigation({
                                 key={item.key}
                                 href={item.href}
                                 className={cn(
-                                    'ocean-nav-link relative rounded-full px-3 py-1.5 tracking-wide whitespace-nowrap transition',
+                                    'ocean-nav-link relative rounded-full px-3.5 py-1.5 tracking-wide whitespace-nowrap transition',
                                     language === 'hi' && '!text-[14px]',
                                     active
-                                        ? 'is-active bg-slate-100'
-                                        : 'hover:bg-slate-50',
+                                        ? 'is-active bg-[#073b4c] shadow-xs'
+                                        : 'hover:bg-slate-100/80',
                                 )}
                             >
                                 <span>
@@ -349,7 +350,7 @@ export default function OceanThemeNavigation({
                                 </span>
                                 {active && (
                                     <span
-                                        className="absolute right-3 bottom-0.5 left-3 h-0.5 rounded-full"
+                                        className="absolute right-3.5 bottom-0.5 left-3.5 h-0.5 rounded-full"
                                         style={{
                                             backgroundColor: palette.secondary,
                                         }}
@@ -365,13 +366,13 @@ export default function OceanThemeNavigation({
                 <div className="hidden items-center gap-2.5 lg:flex">
                     <Link
                         href={authenticated ? links.dashboard : links.login}
-                        className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold tracking-wider text-white uppercase no-underline shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-                        style={{ backgroundColor: palette.primary }}
+                        className="inline-flex items-center gap-2 rounded-full border border-amber-400/70 bg-[#073b4c] px-4 py-2 text-xs font-bold tracking-wider text-white uppercase no-underline shadow-sm transition hover:-translate-y-0.5 hover:bg-[#094a5e] hover:shadow-md"
                     >
+                        <GraduationCap className="size-4 text-amber-300" />
                         <span>
                             {translatePortalLabel(language, authenticated)}
                         </span>
-                        <ArrowUpRight className="size-3.5" />
+                        <ArrowUpRight className="size-3.5 text-amber-300" />
                     </Link>
                 </div>
             )}

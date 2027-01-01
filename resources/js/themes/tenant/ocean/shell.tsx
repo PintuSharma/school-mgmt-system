@@ -25,39 +25,12 @@ import {
     schoolSlogan,
 } from '@/components/school/website-localized';
 import type { TenantThemeLayoutProps } from '../types';
-import academicsClassroomImg from './assets/images/academics-classroom.jpg';
 import campusHeroImg from './assets/images/campus-hero.jpg';
-import headerAdmissionsImg from './assets/images/header-admissions.jpg';
-import headerBlogsImg from './assets/images/header-blogs.jpg';
-import headerContactImg from './assets/images/header-contact.jpg';
-import headerGalleryImg from './assets/images/header-gallery.jpg';
-import headerPapersImg from './assets/images/header-papers.jpg';
-import headerResultsImg from './assets/images/header-results.jpg';
-import libraryStudyImg from './assets/images/library-study.jpg';
 import Navigation from './navigation';
+import { resolveOceanPageBanner } from './page-banner-artwork';
 import manifest from './theme.json';
 
 const palette = manifest.palette;
-
-const PAGE_HEADER_ARTWORK: Record<string, string> = {
-    'about us': campusHeroImg,
-    about: campusHeroImg,
-    academics: academicsClassroomImg,
-    admissions: headerAdmissionsImg,
-    'board results': headerResultsImg,
-    'previous papers': headerPapersImg,
-    'previous year papers': headerPapersImg,
-    facilities: libraryStudyImg,
-    gallery: headerGalleryImg,
-    blogs: headerBlogsImg,
-    contact: headerContactImg,
-};
-
-function resolveHeaderArtwork(pageName: string): string {
-    const normalized = pageName.trim().toLowerCase();
-
-    return PAGE_HEADER_ARTWORK[normalized] ?? campusHeroImg;
-}
 
 export default function OceanThemeShell(props: TenantThemeLayoutProps) {
     const {
@@ -85,7 +58,7 @@ export default function OceanThemeShell(props: TenantThemeLayoutProps) {
         );
 
     return (
-        <div className="ocean-theme flex min-h-screen flex-col bg-[#fafaf8] text-slate-900">
+        <div className="ocean-theme flex min-h-screen flex-col bg-[#f3f8fa] text-slate-900">
             <Head
                 title={`${page.name} | ${schoolShortName(school, language)}`}
             />
@@ -251,7 +224,7 @@ export default function OceanThemeShell(props: TenantThemeLayoutProps) {
                         }}
                     >
                         <img
-                            src={resolveHeaderArtwork(page.name)}
+                            src={resolveOceanPageBanner(page.name, school)}
                             alt=""
                             aria-hidden="true"
                             className="pointer-events-none absolute inset-0 h-full w-full object-cover"
@@ -307,56 +280,92 @@ export default function OceanThemeShell(props: TenantThemeLayoutProps) {
                 </div>
             </main>
 
-            {/* Architectural Campus Footer */}
-            <footer
-                className="border-t border-white/10 text-white"
-                style={{ backgroundColor: palette.ink }}
-            >
-                <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.2fr_0.8fr_1fr]">
+            {/* Architectural Campus Footer with Curved Teal + Gold Wave */}
+            <footer className="relative mt-4 bg-[#072a3a] text-white">
+                {/* Top Curved Wave Transition */}
+                <div className="pointer-events-none -mt-12 w-full overflow-hidden leading-none">
+                    <svg
+                        viewBox="0 0 1440 72"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                        preserveAspectRatio="none"
+                        className="h-12 w-full sm:h-16"
+                    >
+                        <path
+                            d="M0 44C260 10 520 64 780 42C1040 20 1260 4 1440 26V72H0V44Z"
+                            fill="#072a3a"
+                        />
+                        <path
+                            d="M0 44C260 10 520 64 780 42C1040 20 1260 4 1440 26"
+                            stroke="#f59e0b"
+                            strokeWidth="2.5"
+                            strokeOpacity="0.85"
+                        />
+                    </svg>
+                </div>
+
+                {/* Subtle Campus Building Silhouette on Bottom Right */}
+                <img
+                    src={campusHeroImg}
+                    alt=""
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-0 bottom-10 hidden h-48 w-96 object-cover opacity-15 mix-blend-luminosity [mask-image:radial-gradient(ellipse_at_bottom_right,black,transparent_75%)] lg:block"
+                />
+
+                <div className="relative mx-auto grid max-w-7xl gap-10 px-4 pt-6 pb-12 sm:px-6 lg:grid-cols-[1.25fr_0.9fr_1fr]">
                     <div>
-                        <div className="flex items-center gap-3">
-                            <span
-                                className="inline-flex size-10 items-center justify-center rounded-xl text-white"
-                                style={{ backgroundColor: palette.primary }}
-                            >
-                                <GraduationCap className="size-5" />
+                        <div className="flex items-start gap-3.5">
+                            <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-amber-400/50 bg-[#0b3b4e] text-amber-300 shadow-sm">
+                                <GraduationCap className="size-6" />
                             </span>
                             <div>
-                                <div className="font-serif text-lg font-bold">
+                                <div className="text-lg leading-snug font-bold text-white">
                                     {schoolName(school, language)}
                                 </div>
-                                <div className="text-xs text-amber-300">
+                                <div className="mt-0.5 text-xs font-semibold text-amber-300">
                                     {schoolBoard(school, language)}
                                 </div>
                             </div>
                         </div>
-                        <p className="mt-4 max-w-md text-sm leading-6 text-white/70">
+                        <p className="mt-4 max-w-md text-sm leading-6 text-white/75">
                             {schoolOverview(school, language)}
                         </p>
                     </div>
 
-                    <div>
-                        <div className="text-xs font-bold tracking-[0.2em] text-amber-300 uppercase">
+                    <div className="lg:border-l lg:border-white/10 lg:pl-8">
+                        <div className="text-xs font-bold tracking-[0.2em] text-white uppercase">
                             {translateWebsiteText(language, 'Explore', 'अन्वेषण करें')}
                         </div>
-                        <div className="mt-4 grid grid-cols-2 gap-2.5 text-sm">
+                        <div className="mt-2 h-0.5 w-10 rounded-full bg-amber-400/80" />
+                        <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
                             {pageNav.map((item) => (
                                 <Link
                                     key={item.key}
                                     href={item.href}
-                                    className="text-white/75 transition hover:text-white"
+                                    className="inline-flex items-center gap-1.5 text-white/80 no-underline transition hover:text-amber-300"
                                 >
-                                    {translateWebsiteNavLabel(language, item.key)}
+                                    <span className="text-amber-400">›</span>
+                                    <span>
+                                        {translateWebsiteNavLabel(
+                                            language,
+                                            item.key,
+                                        )}
+                                    </span>
                                 </Link>
                             ))}
                         </div>
                     </div>
 
-                    <div>
-                        <div className="text-xs font-bold tracking-[0.2em] text-amber-300 uppercase">
-                            {translateWebsiteText(language, 'Campus Office', 'कैंपस कार्यालय')}
+                    <div className="lg:border-l lg:border-white/10 lg:pl-8">
+                        <div className="text-xs font-bold tracking-[0.2em] text-white uppercase">
+                            {translateWebsiteText(
+                                language,
+                                'Campus Office',
+                                'कैंपस कार्यालय',
+                            )}
                         </div>
-                        <div className="mt-4 space-y-2.5 text-sm text-white/75">
+                        <div className="mt-2 h-0.5 w-10 rounded-full bg-amber-400/80" />
+                        <div className="mt-5 space-y-3 text-sm text-white/80">
                             <div className="flex items-start gap-2.5">
                                 <MapPin className="mt-0.5 size-4 shrink-0 text-amber-300" />
                                 <span>{schoolLocation(school, language)}</span>
@@ -377,12 +386,16 @@ export default function OceanThemeShell(props: TenantThemeLayoutProps) {
                     </div>
                 </div>
 
-                <div className="border-t border-white/10">
-                    <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-white/60 sm:flex-row sm:px-6">
+                <div className="relative border-t border-white/10 bg-[#05212e]">
+                    <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-white/65 sm:flex-row sm:px-6">
                         <span>
-                            © {new Date().getFullYear()} {schoolName(school, language)}
+                            © {new Date().getFullYear()}{' '}
+                            {schoolName(school, language)}. All rights reserved.
                         </span>
-                        <span>Campus Classic Theme</span>
+                        <span className="inline-flex items-center gap-2 text-white/80">
+                            <span>Campus Classic Theme</span>
+                            <GraduationCap className="size-4 text-amber-400" />
+                        </span>
                     </div>
                 </div>
             </footer>

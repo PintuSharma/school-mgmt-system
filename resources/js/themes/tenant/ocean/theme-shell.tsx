@@ -38,7 +38,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import { resolveTenantPageBanner } from '../page-banner-artwork';
+import { resolveOceanPageBanner as resolveTenantPageBanner } from './page-banner-artwork';
 import type {
     TenantThemeLayoutProps,
     TenantThemeNavigationProps,
