@@ -377,7 +377,7 @@ export default function HelpPage({
                                                 className="group flex items-center justify-between gap-4 rounded-xl border border-[#e4e4e7] bg-white p-4 transition hover:border-black hover:shadow-[0_10px_24px_-18px_rgba(0,0,0,0.25)]"
                                             >
                                                 <div className="flex items-start gap-3.5">
-                                                    <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#f4f4f5] text-black transition group-hover:bg-black group-hover:text-white">
+                                                    <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#f4f4f5] text-[#09090b] transition group-hover:bg-[#f3e8ff] group-hover:text-[#6e00b3]">
                                                         <Icon className="size-4" />
                                                     </span>
                                                     <div>
