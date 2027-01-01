@@ -6,15 +6,58 @@ import {
     Rocket,
     ShieldCheck,
 } from 'lucide-react';
+import React from 'react';
 import { Reveal, TiltCard } from '@/components/central-site/motion-primitives';
 import PageHeroBanner from '@/components/central-site/page-hero-banner';
 import PremiumShell from '@/components/central-site/premium-shell';
 import { milestones, values } from '@/components/central-site/site-content';
 import type { SharedCentralPageProps } from '@/components/central-site/site-types';
+import { ActiveSchoolsMap } from '@/components/school/active-schools-map';
+
+type ActiveSchool = {
+    id: string;
+    name: string;
+    domain: string | null;
+    location: string | null;
+    lat: number | null;
+    lng: number | null;
+    logo_url: string | null;
+    website_url: string | null;
+    created_at: string | null;
+};
+
+type MappableActiveSchool = ActiveSchool & {
+    lat: number;
+    lng: number;
+    website_url: string;
+};
+
+type AboutPageProps = SharedCentralPageProps & {
+    activeSchools?: ActiveSchool[];
+};
+
+function hasActiveSchoolMapEntry(
+    school: ActiveSchool,
+): school is MappableActiveSchool {
+    return (
+        school.lat !== null &&
+        school.lng !== null &&
+        typeof school.website_url === 'string' &&
+        school.website_url.trim() !== ''
+    );
+}
 
 const VALUE_ICONS = [ShieldCheck, Compass, Layers3];
 
-export default function AboutPage(props: SharedCentralPageProps) {
+export default function AboutPage({
+    activeSchools = [],
+    ...props
+}: AboutPageProps) {
+    const mappableActiveSchools = React.useMemo(
+        () => activeSchools.filter(hasActiveSchoolMapEntry),
+        [activeSchools],
+    );
+
     return (
         <PremiumShell
             currentPath={props.currentPath}
@@ -180,6 +223,14 @@ export default function AboutPage(props: SharedCentralPageProps) {
                     </div>
                 </div>
             </section>
+
+            {/* Full-Viewport Active Schools Map */}
+            <ActiveSchoolsMap
+                schools={mappableActiveSchools}
+                fullViewport
+                ctaHref="/school-website-request"
+                ctaLabel="Request School Website"
+            />
         </PremiumShell>
     );
 }

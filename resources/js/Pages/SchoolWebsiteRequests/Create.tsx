@@ -17,7 +17,6 @@ import {
 import React from 'react';
 import PremiumShell from '@/components/central-site/premium-shell';
 import { DomainStatusCard } from '@/components/domain/domain-status-card';
-import { ActiveSchoolsMap } from '@/components/school/active-schools-map';
 import { useDomainCheck } from '@/hooks/use-domain-check';
 import { cn } from '@/lib/utils';
 
@@ -50,24 +49,6 @@ type ThemeOption = {
     accent: string;
 };
 
-type ActiveSchool = {
-    id: string;
-    name: string;
-    domain: string | null;
-    location: string | null;
-    lat: number | null;
-    lng: number | null;
-    logo_url: string | null;
-    website_url: string | null;
-    created_at: string | null;
-};
-
-type MappableActiveSchool = ActiveSchool & {
-    lat: number;
-    lng: number;
-    website_url: string;
-};
-
 type Props = {
     plans: Plan[];
     gateway: {
@@ -81,7 +62,6 @@ type Props = {
     centralDomain?: string;
     existingDomains?: string[];
     themes: ThemeOption[];
-    activeSchools: ActiveSchool[];
 };
 
 const STEPS = [
@@ -152,7 +132,6 @@ export default function SchoolWebsiteRequestCreate({
     centralDomain = 'schoolms.test',
     existingDomains = [],
     themes,
-    activeSchools,
 }: Props) {
     const { flash } = usePage<FlashProps>().props;
     const [step, setStep] = React.useState<number>(1);
@@ -194,10 +173,6 @@ export default function SchoolWebsiteRequestCreate({
         selectedTheme ??
         visibleThemes[0] ??
         null;
-    const mappableActiveSchools = React.useMemo(
-        () => activeSchools.filter(hasActiveSchoolMapEntry),
-        [activeSchools],
-    );
     const isSubdomainMode = form.data.domain_request_type === 'subdomain';
 
     const subdomainSlug = React.useMemo(() => {
@@ -1520,26 +1495,7 @@ export default function SchoolWebsiteRequestCreate({
                     </div>
                 </div>
             </section>
-
-            {/* Full-Viewport Active Schools Map */}
-            <ActiveSchoolsMap
-                schools={mappableActiveSchools}
-                fullViewport
-                ctaHref="#request-form"
-                ctaLabel="Request School Website"
-            />
         </PremiumShell>
-    );
-}
-
-function hasActiveSchoolMapEntry(
-    school: ActiveSchool,
-): school is MappableActiveSchool {
-    return (
-        school.lat !== null &&
-        school.lng !== null &&
-        typeof school.website_url === 'string' &&
-        school.website_url.trim() !== ''
     );
 }
 

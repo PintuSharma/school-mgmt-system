@@ -131,7 +131,12 @@ class CentralSiteController extends Controller
 
     public function about(Request $request): Response
     {
-        return Inertia::render('central-site/about', $this->sharedProps($request));
+        return Inertia::render('central-site/about', array_merge(
+            $this->sharedProps($request),
+            [
+                'activeSchools' => $this->activeSchoolsForMap(),
+            ],
+        ));
     }
 
     public function pricing(Request $request): Response
@@ -583,5 +588,54 @@ class CentralSiteController extends Controller
                 'rating' => 5,
             ],
         ];
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    protected function activeSchoolsForMap(): array
+    {
+        return Tenant::query()
+            ->whereHas('subscriptions', function ($query) {
+                $query->where('status', 'active')
+                    ->where('is_active', true);
+            })
+            ->with('domains')
+            ->orderBy('name')
+            ->get()
+            ->map(function (Tenant $tenant): array {
+                $primaryDomain = $tenant->domains->firstWhere('is_primary', true)?->domain
+                    ?? $tenant->domains->first()?->domain;
+
+                $lat = $tenant->latitude ?? data_get($tenant->data, 'latitude');
+                $lng = $tenant->longitude ?? data_get($tenant->data, 'longitude');
+
+                $websiteUrl = null;
+                if (filled($primaryDomain)) {
+                    $scheme = app()->environment(['local', 'testing'])
+                        || str_ends_with($primaryDomain, '.test')
+                        || str_ends_with($primaryDomain, '.local')
+                        ? 'http'
+                        : 'https';
+                    $websiteUrl = $scheme.'://'.$primaryDomain;
+                }
+
+                return [
+                    'id' => $tenant->id,
+                    'name' => $tenant->name ?? data_get($tenant->data, 'name') ?? $tenant->id,
+                    'domain' => $primaryDomain,
+                    'location' => $tenant->address
+                        ?? data_get($tenant->data, 'address')
+                        ?? $tenant->location
+                        ?? data_get($tenant->data, 'location'),
+                    'lat' => is_numeric($lat) ? (float) $lat : null,
+                    'lng' => is_numeric($lng) ? (float) $lng : null,
+                    'logo_url' => $tenant->logo_url,
+                    'website_url' => $websiteUrl,
+                    'created_at' => $tenant->created_at?->toDateString(),
+                ];
+            })
+            ->values()
+            ->all();
     }
 }
