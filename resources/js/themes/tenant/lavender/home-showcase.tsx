@@ -88,7 +88,7 @@ export default function LavenderHomeShowcase({ school, sections, nav }: Props) {
                               }))
                         ).map((item, index) => (
                             <div
-                                key={item.title}
+                                key={`${item.title}-${index}`}
                                 className="rounded-[2rem] border border-[#e6e3ff] bg-white/92 p-5 shadow-[0_20px_40px_-30px_rgba(24,19,79,0.42)]"
                             >
                                 <div
@@ -157,9 +157,9 @@ export default function LavenderHomeShowcase({ school, sections, nav }: Props) {
                                               : 'Contact school for timings',
                                       ],
                                   ]
-                            ).map(([label, value]) => (
+                            ).map(([label, value], index) => (
                                 <div
-                                    key={label}
+                                    key={`${label}-${index}`}
                                     className="flex items-center justify-between gap-4 rounded-[1.4rem] border border-[#ebe8ff] bg-white px-4 py-3 text-sm shadow-sm"
                                 >
                                     <span className="text-[#7b76a6]">
@@ -207,8 +207,8 @@ export default function LavenderHomeShowcase({ school, sections, nav }: Props) {
                                                       : 'Use homepage stories for notices, academic wins, and parent-facing updates.',
                                           },
                                       ]
-                                ).map((post) => (
-                                    <div key={post.title}>
+                                ).map((post, index) => (
+                                    <div key={`story-${index}-${post.title}`}>
                                         <div className="text-base font-semibold text-[#2d2a46]">
                                             {post.title}
                                         </div>
@@ -249,9 +249,9 @@ export default function LavenderHomeShowcase({ school, sections, nav }: Props) {
                                               images_count: 0,
                                           },
                                       ]
-                                ).map((event) => (
+                                ).map((event, index) => (
                                     <div
-                                        key={event.title}
+                                        key={`gallery-${index}-${event.title}`}
                                         className="rounded-[1.35rem] border border-[#ebe8ff] bg-white px-4 py-3"
                                     >
                                     <div className="text-base font-semibold text-[#2d2a46]">

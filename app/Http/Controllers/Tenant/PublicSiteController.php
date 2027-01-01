@@ -7,6 +7,7 @@ use App\Models\Central\PreviousYearPaper;
 use App\Models\Tenant\GalleryEvent;
 use App\Models\Tenant\GalleryEventComment;
 use App\Models\Tenant\GalleryEventLike;
+use App\Support\BlogSupport;
 use App\Support\SchoolThemeCatalog;
 use App\Support\SchoolWebsiteData;
 use Illuminate\Http\Request;
@@ -182,7 +183,7 @@ class PublicSiteController extends Controller
                 'excerpt' => $item->excerpt_en ?? $item->excerpt ?? \Illuminate\Support\Str::limit(strip_tags($item->content_en ?? $item->content), 160),
                 'date' => $item->published_at?->format('d M Y') ?? $item->created_at?->format('d M Y'),
                 'author' => $item->author?->name ?? 'School Team',
-                'image' => $item->featured_image_path,
+                'image' => BlogSupport::resolveImageUrl($item->featured_image_path),
                 'tags' => $item->tags->map(fn ($tag) => $tag->name_en ?? $tag->name)->all(),
             ])
             ->all();
@@ -200,7 +201,7 @@ class PublicSiteController extends Controller
                 'category' => $post->category?->name_en ?? $post->category?->name ?? 'General',
                 'excerpt' => $post->excerpt_en ?? $post->excerpt ?? '',
                 'content' => $post->content_en ?? $post->content,
-                'image' => $post->featured_image_path,
+                'image' => BlogSupport::resolveImageUrl($post->featured_image_path),
                 'gallery_images' => array_values(array_filter((array) ($post->gallery_images ?? []))),
                 'image_alt' => $post->featured_image_alt_en ?? $post->featured_image_alt ?? ($post->title_en ?? $post->title),
                 'date' => $post->published_at?->format('d M Y') ?? $post->created_at?->format('d M Y'),

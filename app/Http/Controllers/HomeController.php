@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Central\BlogPost as CentralBlogPost;
+use App\Support\BlogSupport;
 use App\Support\SchoolWebsiteData;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -75,7 +76,7 @@ class HomeController
                 'excerpt' => $post->excerpt_en ?? $post->excerpt ?? Str::limit(strip_tags($post->content_en ?? $post->content), 180),
                 'date' => $post->published_at?->format('d M Y') ?? $post->created_at?->format('d M Y'),
                 'author' => $post->author?->name ?? 'School MS Team',
-                'image' => $post->featured_image_path,
+                'image' => BlogSupport::resolveImageUrl($post->featured_image_path),
             ])
             ->all();
 

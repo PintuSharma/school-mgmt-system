@@ -492,6 +492,20 @@ test('central help center page renders', function () {
         ->assertInertia(fn (Assert $page) => $page->component('central-site/help'));
 });
 
+test('central help contact form validates and accepts inquiries', function () {
+    $this->from('/help')
+        ->post('/help/contact', [
+            'name' => 'Rajesh Sharma',
+            'school_name' => 'Sunrise Public School',
+            'email' => 'rajesh@sunrise.edu.in',
+            'phone' => '+91 98290 12345',
+            'topic' => 'Website & Domain Setup',
+            'message' => 'We would like to connect our custom domain and launch our school portal.',
+        ])
+        ->assertRedirect('/help')
+        ->assertSessionHas('contact_submitted', true);
+});
+
 test('an admin can trigger virtual host creation for an owned domain website request', function () {
     $this->withoutMiddleware(PermissionMiddleware::class);
 

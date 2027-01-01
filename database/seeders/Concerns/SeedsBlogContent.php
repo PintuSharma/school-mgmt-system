@@ -107,7 +107,7 @@ trait SeedsBlogContent
 <p>Each week begins with a short coordination meeting. Teachers review the previous week, compare assessment signals, and adjust pacing where necessary. Because the process is lightweight, it supports consistency without creating extra paperwork.</p>
 <p>We also use the planning meeting to coordinate homework load, event schedules, and cross-subject projects. That has made the student experience more balanced and helped parents understand what matters most in each learning cycle.</p>
 HTML,
-                'featured_image_path' => 'seeders/blogs/weekly-planning.jpg',
+                'featured_image_path' => '/images/central-home/campus-leadership.jpg',
                 'featured_image_alt' => 'Teachers reviewing a weekly academic plan together.',
                 'meta_title' => 'Weekly Planning for Better School Execution',
                 'meta_description' => 'See how a weekly planning rhythm improves class coordination, visibility, and student support.',
@@ -139,7 +139,7 @@ HTML,
 <p>The strongest reactions came from parents who said they finally understood how classroom activities connect to confidence, collaboration, and communication skills. That clarity builds trust in the school’s day-to-day work.</p>
 <p>We now treat exhibitions as more than events. They are part of our communication strategy because they show progress in a form that families can immediately see and celebrate.</p>
 HTML,
-                'featured_image_path' => 'seeders/blogs/exhibition-day.jpg',
+                'featured_image_path' => '/images/central-home/campus-smart-class.jpg',
                 'featured_image_alt' => 'Students presenting projects during exhibition day.',
                 'meta_title' => 'Why Exhibition Day Matters for Parent Communication',
                 'meta_description' => 'Project showcases can strengthen family engagement and make student learning more visible.',
@@ -177,7 +177,7 @@ HTML,
 <p>Families usually ask about academic expectations, transport, fee timelines, school timings, and how the school supports first-time joiners. When those answers are available early, the admission conversation becomes calmer and more productive.</p>
 <p>We also learned that transparency matters more than volume. A short, direct FAQ is more useful than a long brochure that hides practical details families need to make decisions.</p>
 HTML,
-                'featured_image_path' => 'seeders/blogs/admissions-faq.jpg',
+                'featured_image_path' => '/images/central-home/story-desk.jpg',
                 'featured_image_alt' => 'Parents speaking with school admissions staff.',
                 'meta_title' => 'Admission FAQs Families Ask Most Often',
                 'meta_description' => 'A concise guide to the most common admission questions before the school session begins.',

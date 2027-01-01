@@ -9,9 +9,12 @@ use App\Models\Central\Feature;
 use App\Models\Central\Plan;
 use App\Models\Central\SchoolTestimonial;
 use App\Models\Central\Tenant;
+use App\Support\BlogSupport;
 use App\Support\SchoolThemeCatalog;
 use App\Support\SchoolWebsiteData;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -43,7 +46,36 @@ class CentralSiteController extends Controller
 
     public function help(Request $request): Response
     {
-        return Inertia::render('central-site/help', $this->sharedProps($request));
+        return Inertia::render('central-site/help', array_merge(
+            $this->sharedProps($request),
+            [
+                'contactSubmitted' => (bool) $request->session()->get('contact_submitted', false),
+            ],
+        ));
+    }
+
+    public function submitHelpContact(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'school_name' => ['nullable', 'string', 'max:180'],
+            'email' => ['required', 'email', 'max:180'],
+            'phone' => ['nullable', 'string', 'max:32'],
+            'topic' => ['required', 'string', 'max:80'],
+            'message' => ['required', 'string', 'min:10', 'max:2000'],
+        ]);
+
+        Log::info('Central help contact inquiry submitted', [
+            'name' => $validated['name'],
+            'school_name' => $validated['school_name'] ?? null,
+            'email' => $validated['email'],
+            'phone' => $validated['phone'] ?? null,
+            'topic' => $validated['topic'],
+            'message' => $validated['message'],
+            'ip' => $request->ip(),
+        ]);
+
+        return back()->with('contact_submitted', true);
     }
 
     public function themePreview(Request $request): Response
@@ -151,7 +183,7 @@ class CentralSiteController extends Controller
                     'excerpt' => $item->excerpt_en ?? $item->excerpt ?? Str::limit(strip_tags($item->content_en ?? $item->content), 160),
                     'date' => $item->published_at?->format('d M Y') ?? $item->created_at?->format('d M Y'),
                     'author' => $item->author?->name ?? 'SchoolMS Team',
-                    'image' => $item->featured_image_path,
+                    'image' => BlogSupport::resolveImageUrl($item->featured_image_path),
                 ])
                 ->all();
 
@@ -164,7 +196,7 @@ class CentralSiteController extends Controller
                         'category' => $post->category?->name_en ?? $post->category?->name ?? 'Platform Update',
                         'excerpt' => $post->excerpt_en ?? $post->excerpt ?? Str::limit(strip_tags($post->content_en ?? $post->content), 190),
                         'content' => $post->content_en ?? $post->content,
-                        'image' => $post->featured_image_path,
+                        'image' => BlogSupport::resolveImageUrl($post->featured_image_path),
                         'gallery_images' => array_values(array_filter((array) ($post->gallery_images ?? []))),
                         'image_alt' => $post->featured_image_alt_en ?? $post->featured_image_alt ?? ($post->title_en ?? $post->title),
                         'date' => $post->published_at?->format('d M Y') ?? $post->created_at?->format('d M Y'),
@@ -329,7 +361,7 @@ class CentralSiteController extends Controller
                 'excerpt' => $post->excerpt_en ?? $post->excerpt ?? Str::limit(strip_tags($post->content_en ?? $post->content), 190),
                 'date' => $post->published_at?->format('d M Y') ?? $post->created_at?->format('d M Y'),
                 'author' => $post->author?->name ?? 'SchoolMS Team',
-                'image' => $post->featured_image_path,
+                'image' => BlogSupport::resolveImageUrl($post->featured_image_path),
             ])
             ->all();
 

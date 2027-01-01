@@ -7,6 +7,39 @@ use Illuminate\Support\Str;
 
 class BlogSupport
 {
+    public static function resolveImageUrl(?string $path): ?string
+    {
+        if (! is_string($path)) {
+            return null;
+        }
+
+        $trimmed = trim($path);
+        if ($trimmed === '') {
+            return null;
+        }
+
+        $legacySeederFallbacks = [
+            'seeders/blogs/weekly-planning.jpg' => '/images/central-home/campus-leadership.jpg',
+            'seeders/blogs/exhibition-day.jpg' => '/images/central-home/campus-smart-class.jpg',
+            'seeders/blogs/admissions-faq.jpg' => '/images/central-home/story-desk.jpg',
+        ];
+
+        $normalized = ltrim($trimmed, '/');
+        if (isset($legacySeederFallbacks[$normalized])) {
+            return $legacySeederFallbacks[$normalized];
+        }
+
+        if (Str::startsWith($trimmed, ['http://', 'https://', 'data:', '/'])) {
+            return $trimmed;
+        }
+
+        if (file_exists(public_path($normalized))) {
+            return '/'.$normalized;
+        }
+
+        return '/storage/'.ltrim(Str::after($normalized, 'storage/'), '/');
+    }
+
     /**
      * @return array<string, mixed>
      */
