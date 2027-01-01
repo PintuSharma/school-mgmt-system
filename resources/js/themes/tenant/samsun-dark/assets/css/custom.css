@@ -82,6 +82,30 @@
     color: #000000 !important;
 }
 
+.samsun-dark-theme .sd-nav-link.is-scrolled {
+    color: #27272a !important;
+}
+
+.samsun-dark-theme .sd-nav-link.is-scrolled:hover {
+    color: #000000 !important;
+}
+
+.samsun-dark-theme .sd-nav-link.is-scrolled.is-active {
+    color: #ffffff !important;
+}
+
+.samsun-dark-theme .sd-scroll-morph {
+    transition:
+        max-width 550ms var(--sd-ease),
+        padding 550ms var(--sd-ease),
+        margin 550ms var(--sd-ease),
+        border-radius 550ms var(--sd-ease),
+        background-color 450ms var(--sd-ease),
+        color 350ms ease,
+        box-shadow 500ms var(--sd-ease),
+        border-color 450ms ease;
+}
+
 .samsun-dark-theme .sd-sub-link {
     color: rgba(255, 255, 255, 0.84) !important;
     font-family: var(--sd-font-body) !important;

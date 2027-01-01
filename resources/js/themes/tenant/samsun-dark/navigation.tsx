@@ -25,7 +25,8 @@ export default function SamsunDarkNavigation({
     setLanguage,
     mobile = false,
     mode = 'full',
-}: TenantThemeNavigationProps) {
+    scrolled = false,
+}: TenantThemeNavigationProps & { scrolled?: boolean }) {
     const [academicsOpen, setAcademicsOpen] = React.useState(false);
     const academicsRef = React.useRef<HTMLDivElement | null>(null);
 
@@ -218,11 +219,18 @@ export default function SamsunDarkNavigation({
                                         aria-expanded={academicsOpen}
                                         className={cn(
                                             'sd-nav-link relative inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 whitespace-nowrap transition',
+                                            scrolled && 'is-scrolled',
                                             isAcademicsGroupActive
-                                                ? 'is-active bg-white shadow-xs'
+                                                ? scrolled
+                                                    ? 'is-active bg-black shadow-xs'
+                                                    : 'is-active bg-white shadow-xs'
                                                 : academicsOpen
-                                                  ? 'bg-white/10'
-                                                  : 'hover:bg-white/10',
+                                                  ? scrolled
+                                                      ? 'bg-black/5'
+                                                      : 'bg-white/10'
+                                                  : scrolled
+                                                    ? 'hover:bg-black/5'
+                                                    : 'hover:bg-white/10',
                                         )}
                                     >
                                         <span>
@@ -275,9 +283,7 @@ export default function SamsunDarkNavigation({
                                                                     )}
                                                                 </span>
                                                                 {subActive && (
-                                                                    <span
-                                                                        className="size-1.5 rounded-full bg-white"
-                                                                    />
+                                                                    <span className="size-1.5 rounded-full bg-white" />
                                                                 )}
                                                             </Link>
                                                         );
@@ -296,9 +302,14 @@ export default function SamsunDarkNavigation({
                                 href={item.href}
                                 className={cn(
                                     'sd-nav-link relative rounded-full px-3.5 py-1.5 whitespace-nowrap transition',
+                                    scrolled && 'is-scrolled',
                                     active
-                                        ? 'is-active bg-white shadow-xs'
-                                        : 'hover:bg-white/10',
+                                        ? scrolled
+                                            ? 'is-active bg-black shadow-xs'
+                                            : 'is-active bg-white shadow-xs'
+                                        : scrolled
+                                          ? 'hover:bg-black/5'
+                                          : 'hover:bg-white/10',
                                 )}
                             >
                                 {translateWebsiteNavLabel(language, item.key)}
@@ -311,7 +322,12 @@ export default function SamsunDarkNavigation({
             {showActions && (
                 <Link
                     href={authenticated ? links.dashboard : links.login}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-bold whitespace-nowrap text-black no-underline transition hover:bg-[#2189ff] hover:text-white"
+                    className={cn(
+                        'inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold whitespace-nowrap no-underline transition',
+                        scrolled
+                            ? 'bg-black text-white hover:bg-[#1428a0]'
+                            : 'bg-white text-black hover:bg-[#2189ff] hover:text-white',
+                    )}
                     style={{
                         boxShadow: `0 8px 24px -10px ${palette.primary}`,
                     }}
