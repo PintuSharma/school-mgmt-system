@@ -56,7 +56,7 @@ export default function OceanThemeShell(props: TenantThemeLayoutProps) {
         );
 
     return (
-        <div className="flex min-h-screen flex-col bg-[#fafaf8] text-slate-900">
+        <div className="ocean-theme flex min-h-screen flex-col bg-[#fafaf8] text-slate-900">
             <Head
                 title={`${page.name} | ${schoolShortName(school, language)}`}
             />
@@ -64,11 +64,11 @@ export default function OceanThemeShell(props: TenantThemeLayoutProps) {
             {/* Top Institutional Utility Bar */}
             <div
                 className="border-b border-white/10 text-xs text-white/85"
-                style={{ backgroundColor: palette.ink }}
+                style={{ backgroundColor: '#091928' }}
             >
                 <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
                     <div className="flex flex-wrap items-center gap-4">
-                        <span className="inline-flex items-center gap-1.5 font-medium">
+                        <span className="inline-flex items-center gap-2 font-medium text-white/90">
                             <span
                                 className="size-1.5 rounded-full"
                                 style={{ backgroundColor: palette.secondary }}
@@ -76,7 +76,7 @@ export default function OceanThemeShell(props: TenantThemeLayoutProps) {
                             {schoolBoard(school, language)}
                         </span>
                         {school.established && (
-                            <span className="hidden text-white/65 sm:inline">
+                            <span className="hidden text-white/60 sm:inline">
                                 {translateWebsiteText(
                                     language,
                                     `Est. ${school.established}`,
@@ -85,23 +85,23 @@ export default function OceanThemeShell(props: TenantThemeLayoutProps) {
                             </span>
                         )}
                         {school.phone && (
-                            <span className="hidden items-center gap-1 text-white/75 md:inline-flex">
-                                <Phone className="size-3" />
+                            <span className="hidden items-center gap-1.5 text-white/75 md:inline-flex">
+                                <Phone className="size-3 text-amber-300/80" />
                                 {school.phone}
                             </span>
                         )}
                     </div>
 
                     <div className="flex items-center gap-3">
-                        <div className="inline-flex overflow-hidden rounded-md border border-white/15 bg-white/5 p-0.5">
+                        <div className="inline-flex overflow-hidden rounded-full border border-white/15 bg-white/5 p-0.5">
                             {(['en', 'hi'] as const).map((option) => (
                                 <button
                                     key={option}
                                     type="button"
                                     onClick={() => setLanguage(option)}
-                                    className={`rounded px-2 py-0.5 text-[11px] font-semibold transition ${
+                                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition ${
                                         language === option
-                                            ? 'bg-white text-slate-950'
+                                            ? 'bg-white text-slate-950 shadow-xs'
                                             : 'text-white/75 hover:text-white'
                                     }`}
                                 >
@@ -111,7 +111,7 @@ export default function OceanThemeShell(props: TenantThemeLayoutProps) {
                         </div>
                         <Link
                             href={authenticated ? links.dashboard : links.login}
-                            className="hidden items-center gap-1 font-semibold text-amber-300 transition hover:text-amber-200 sm:inline-flex"
+                            className="hidden items-center gap-1 font-semibold text-amber-300 no-underline transition hover:text-amber-200 sm:inline-flex"
                         >
                             {authenticated
                                 ? translateWebsiteText(language, 'Dashboard', 'डैशबोर्ड')
@@ -123,14 +123,14 @@ export default function OceanThemeShell(props: TenantThemeLayoutProps) {
             </div>
 
             {/* Main Sticky Header */}
-            <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
-                <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+            <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 shadow-[0_6px_24px_-18px_rgba(15,23,42,0.28)] backdrop-blur-md">
+                <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
                     <Link
                         href={pageNav[0]?.href ?? '/'}
-                        className="flex min-w-0 items-center gap-3"
+                        className="flex min-w-0 shrink-0 items-center gap-3 no-underline"
                     >
                         <span
-                            className="inline-flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs"
+                            className="inline-flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-xs"
                             style={
                                 !school.logo_url
                                     ? {
@@ -151,10 +151,10 @@ export default function OceanThemeShell(props: TenantThemeLayoutProps) {
                             )}
                         </span>
                         <div className="min-w-0">
-                            <div className="truncate font-serif text-lg font-bold tracking-tight text-slate-950 sm:text-xl">
+                            <div className="max-w-[190px] truncate font-serif text-[17px] font-bold tracking-tight text-slate-950 sm:max-w-[260px] sm:text-xl">
                                 {schoolShortName(school, language)}
                             </div>
-                            <div className="hidden truncate text-[11px] font-medium tracking-wider text-slate-500 uppercase sm:block">
+                            <div className="hidden max-w-[240px] truncate text-[11px] font-semibold tracking-wider text-slate-500 uppercase sm:block">
                                 {schoolLocation(school, language)}
                             </div>
                         </div>
@@ -170,7 +170,7 @@ export default function OceanThemeShell(props: TenantThemeLayoutProps) {
                         mode="nav-only"
                     />
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex shrink-0 items-center gap-2">
                         <Navigation
                             page={page}
                             authenticated={authenticated}

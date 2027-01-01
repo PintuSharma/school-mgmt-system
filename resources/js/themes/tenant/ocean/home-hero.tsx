@@ -37,10 +37,14 @@ export default function OceanThemeHomeHero({
     const [activeImageIndex, setActiveImageIndex] = React.useState(0);
 
     React.useEffect(() => {
-        if (visibleSlides.length <= 1) return;
+        if (visibleSlides.length <= 1) {
+            return;
+        }
+
         const interval = window.setInterval(() => {
             setActiveIndex((c) => (c + 1) % visibleSlides.length);
         }, 5500);
+
         return () => window.clearInterval(interval);
     }, [visibleSlides.length]);
 
@@ -55,19 +59,31 @@ export default function OceanThemeHomeHero({
         activeImage?.image_url || activeSlide?.image_url || null;
 
     React.useEffect(() => {
-        if (activeImages.length <= 1) return;
+        if (activeImages.length <= 1) {
+            return;
+        }
+
         const interval = window.setInterval(() => {
             setActiveImageIndex((c) => (c + 1) % activeImages.length);
         }, 3200);
+
         return () => window.clearInterval(interval);
     }, [activeImages.length]);
 
     const slideBadge =
-        pickLocalizedValue(language, activeSlide?.badge_en, activeSlide?.badge_hi) ||
+        pickLocalizedValue(
+            language,
+            activeSlide?.badge_en,
+            activeSlide?.badge_hi,
+        ) ||
         schoolBoard ||
         translateWebsiteText(language, 'Campus Classic', 'कैंपस क्लासिक');
     const slideTitle =
-        pickLocalizedValue(language, activeSlide?.title_en, activeSlide?.title_hi) ||
+        pickLocalizedValue(
+            language,
+            activeSlide?.title_en,
+            activeSlide?.title_hi,
+        ) ||
         schoolHeroTitle ||
         schoolName;
     const slideDescription =
@@ -100,43 +116,48 @@ export default function OceanThemeHomeHero({
         .split('\n')
         .map((l) => l.trim())
         .filter(Boolean);
-    const bullets = lines.map((l) => l.replace(/^[-*•]\s*/, '')).filter(Boolean);
+    const bullets = lines
+        .map((l) => l.replace(/^[-*•]\s*/, ''))
+        .filter(Boolean);
     const renderList =
         bullets.length > 1 || lines.some((l) => /^[-*•]\s+/.test(l));
 
     return (
         <section
-            className="relative overflow-hidden border-b border-slate-200 text-white"
+            className="relative overflow-hidden border-b border-slate-200/80 text-white"
             style={{
-                background: `linear-gradient(135deg, ${palette.ink} 0%, #0d3b4c 55%, ${palette.primary} 100%)`,
+                background: `radial-gradient(circle at 82% 18%, rgba(245, 158, 11, 0.14), transparent 36%), radial-gradient(circle at 14% 85%, rgba(15, 118, 110, 0.34), transparent 45%), linear-gradient(135deg, #071522 0%, #0b2c3d 52%, ${palette.primary} 100%)`,
             }}
         >
+            {/* Subtle Architectural Dot Grid */}
             <div
-                className="pointer-events-none absolute inset-0 opacity-10"
+                className="pointer-events-none absolute inset-0 opacity-[0.08]"
                 style={{
-                    backgroundImage: 'radial-gradient(#ffffff 1px, transparent 1px)',
-                    backgroundSize: '26px 26px',
+                    backgroundImage:
+                        'radial-gradient(#ffffff 1px, transparent 1px)',
+                    backgroundSize: '28px 28px',
                 }}
             />
 
-            <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.08fr_0.92fr] lg:py-20">
+            <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.04fr_0.96fr] lg:gap-12 lg:py-20">
+                {/* Left Editorial Column */}
                 <div>
-                    <div
-                        className="inline-flex items-center gap-2 rounded-full border border-amber-300/35 bg-amber-300/10 px-3.5 py-1.5 text-xs font-bold tracking-[0.18em] uppercase"
-                        style={{ color: palette.accent }}
-                    >
-                        <GraduationCap className="size-3.5" />
-                        {slideBadge}
+                    <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-white/[0.06] px-3.5 py-1.5 text-[11px] font-bold tracking-[0.18em] text-amber-200 uppercase backdrop-blur-sm">
+                        <GraduationCap className="size-3.5 text-amber-300" />
+                        <span>{slideBadge}</span>
                     </div>
 
-                    <h1 className="mt-5 font-serif text-3xl leading-tight font-bold tracking-tight sm:text-5xl lg:text-[3.35rem]">
+                    <h1 className="mt-5 font-serif text-4xl leading-[1.08] font-bold tracking-tight text-white sm:text-5xl lg:text-[3.5rem]">
                         {slideTitle}
                     </h1>
 
                     {renderList ? (
-                        <ul className="mt-5 space-y-2.5 text-sm text-white/85 sm:text-base">
+                        <ul className="mt-6 space-y-2.5 text-sm text-white/85 sm:text-base">
                             {bullets.slice(0, 4).map((item) => (
-                                <li key={item} className="flex items-start gap-2.5">
+                                <li
+                                    key={item}
+                                    className="flex items-start gap-2.5"
+                                >
                                     <CheckCircle2
                                         className="mt-0.5 size-4 shrink-0"
                                         style={{ color: palette.secondary }}
@@ -146,51 +167,66 @@ export default function OceanThemeHomeHero({
                             ))}
                         </ul>
                     ) : (
-                        <p className="mt-5 max-w-xl text-sm leading-7 text-white/80 sm:text-base">
+                        <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-white/80 sm:text-[17px]">
                             {slideDescription}
                         </p>
                     )}
 
                     <div className="mt-8 flex flex-wrap items-center gap-3.5">
                         <Link
-                            href={activeSlide?.primary_href || primaryFallbackHref}
-                            className="inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-bold text-slate-950 shadow-lg transition hover:brightness-105"
+                            href={
+                                activeSlide?.primary_href || primaryFallbackHref
+                            }
+                            className="group inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-bold text-slate-950 no-underline shadow-[0_14px_30px_-10px_rgba(245,158,11,0.55)] transition hover:-translate-y-0.5 hover:brightness-105"
                             style={{ backgroundColor: palette.secondary }}
                         >
-                            {primaryLabel}
-                            <ArrowRight className="size-4" />
+                            <span>{primaryLabel}</span>
+                            <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                         </Link>
                         <Link
-                            href={activeSlide?.secondary_href || secondaryFallbackHref}
-                            className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/15"
+                            href={
+                                activeSlide?.secondary_href ||
+                                secondaryFallbackHref
+                            }
+                            className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white no-underline backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white/20"
                         >
-                            {secondaryLabel}
+                            <span>{secondaryLabel}</span>
                         </Link>
                     </div>
 
                     {visibleSlides.length > 1 && (
-                        <div className="mt-8 flex flex-wrap items-center gap-2">
-                            {visibleSlides.map((slide, idx) => (
-                                <button
-                                    key={slide.id || idx}
-                                    type="button"
-                                    onClick={() => setActiveIndex(idx)}
-                                    className={cn(
-                                        'rounded-lg border px-3 py-1.5 text-xs font-semibold transition',
-                                        idx === activeIndex
-                                            ? 'border-amber-300 bg-amber-300/20 text-amber-200'
-                                            : 'border-white/15 bg-white/5 text-white/65 hover:text-white',
-                                    )}
-                                >
-                                    0{idx + 1}
-                                </button>
-                            ))}
+                        <div className="mt-9 flex items-center gap-4">
+                            <div className="flex items-center gap-2">
+                                {visibleSlides.map((slide, idx) => (
+                                    <button
+                                        key={slide.id || idx}
+                                        type="button"
+                                        onClick={() => setActiveIndex(idx)}
+                                        aria-label={`Go to slide ${idx + 1}`}
+                                        className={cn(
+                                            'h-1.5 rounded-full transition-all duration-300',
+                                            idx === activeIndex
+                                                ? 'w-9 bg-amber-400'
+                                                : 'w-4 bg-white/25 hover:bg-white/45',
+                                        )}
+                                    />
+                                ))}
+                            </div>
+                            <span className="text-xs font-semibold tracking-wider text-white/60 tabular-nums">
+                                {String(activeIndex + 1).padStart(2, '0')} /{' '}
+                                {String(visibleSlides.length).padStart(2, '0')}
+                            </span>
                         </div>
                     )}
                 </div>
 
+                {/* Right Editorial Showcase Frame */}
                 <div className="relative">
-                    <div className="relative overflow-hidden rounded-3xl border border-white/20 bg-slate-900/40 shadow-2xl">
+                    <div
+                        className="pointer-events-none absolute -inset-3 rounded-[2rem] bg-gradient-to-tr from-teal-400/15 via-transparent to-amber-300/15 blur-xl"
+                        aria-hidden="true"
+                    />
+                    <div className="relative overflow-hidden rounded-[1.75rem] border border-white/20 bg-slate-950/40 shadow-[0_28px_60px_-20px_rgba(0,0,0,0.65)] ring-1 ring-white/10">
                         {heroArtwork ? (
                             <img
                                 src={heroArtwork}
@@ -201,7 +237,7 @@ export default function OceanThemeHomeHero({
                             <div
                                 className="flex aspect-[4/3] w-full flex-col items-center justify-center p-8 text-center"
                                 style={{
-                                    background: `linear-gradient(135deg, ${palette.primary}, ${palette.ink})`,
+                                    background: `linear-gradient(135deg, ${palette.primary}, #071522)`,
                                 }}
                             >
                                 <GraduationCap className="size-16 text-amber-300/80" />
@@ -211,53 +247,62 @@ export default function OceanThemeHomeHero({
                             </div>
                         )}
 
-                        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-slate-950/80 to-transparent" />
+                        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-transparent" />
 
-                        {visibleSlides.length > 1 && (
-                            <div className="absolute right-4 bottom-4 flex items-center gap-2">
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        setActiveIndex(
-                                            (activeIndex - 1 + visibleSlides.length) %
-                                                visibleSlides.length,
-                                        )
-                                    }
-                                    className="inline-flex size-9 items-center justify-center rounded-full border border-white/25 bg-slate-950/60 text-white backdrop-blur transition hover:bg-slate-950"
-                                    aria-label="Previous slide"
-                                >
-                                    <ArrowLeft className="size-4" />
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        setActiveIndex(
-                                            (activeIndex + 1) % visibleSlides.length,
-                                        )
-                                    }
-                                    className="inline-flex size-9 items-center justify-center rounded-full border border-white/25 bg-slate-950/60 text-white backdrop-blur transition hover:bg-slate-950"
-                                    aria-label="Next slide"
-                                >
-                                    <ArrowRight className="size-4" />
-                                </button>
+                        {/* Integrated Glass Campus Bar & Slide Controls */}
+                        <div className="absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/15 bg-slate-950/60 px-4 py-2.5 backdrop-blur-md">
+                            <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-xs text-white/90">
+                                {schoolLocation && (
+                                    <span className="inline-flex min-w-0 items-center gap-1.5">
+                                        <MapPin className="size-3.5 shrink-0 text-amber-300" />
+                                        <span className="truncate font-medium">
+                                            {schoolLocation}
+                                        </span>
+                                    </span>
+                                )}
+                                {schoolPhone && (
+                                    <span className="inline-flex items-center gap-1.5">
+                                        <Phone className="size-3.5 shrink-0 text-amber-300" />
+                                        <span className="font-medium tabular-nums">
+                                            {schoolPhone}
+                                        </span>
+                                    </span>
+                                )}
                             </div>
-                        )}
-                    </div>
 
-                    {/* Floating Campus Card */}
-                    <div className="mt-4 grid gap-3 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md sm:grid-cols-2">
-                        {schoolLocation && (
-                            <div className="flex items-center gap-2.5 text-xs text-white/90">
-                                <MapPin className="size-4 shrink-0 text-amber-300" />
-                                <span className="truncate">{schoolLocation}</span>
-                            </div>
-                        )}
-                        {schoolPhone && (
-                            <div className="flex items-center gap-2.5 text-xs text-white/90">
-                                <Phone className="size-4 shrink-0 text-amber-300" />
-                                <span className="truncate">{schoolPhone}</span>
-                            </div>
-                        )}
+                            {visibleSlides.length > 1 && (
+                                <div className="flex shrink-0 items-center gap-1.5">
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setActiveIndex(
+                                                (activeIndex -
+                                                    1 +
+                                                    visibleSlides.length) %
+                                                    visibleSlides.length,
+                                            )
+                                        }
+                                        className="inline-flex size-8 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition hover:bg-white/20"
+                                        aria-label="Previous slide"
+                                    >
+                                        <ArrowLeft className="size-3.5" />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setActiveIndex(
+                                                (activeIndex + 1) %
+                                                    visibleSlides.length,
+                                            )
+                                        }
+                                        className="inline-flex size-8 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition hover:bg-white/20"
+                                        aria-label="Next slide"
+                                    >
+                                        <ArrowRight className="size-3.5" />
+                                    </button>
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </div>
             </div>

@@ -1,1 +1,8 @@
-/* Ocean theme custom overrides live here. */
+/* Ocean (Campus Classic) theme custom overrides */
+.ocean-theme a {
+    text-decoration: none !important;
+}
+
+.ocean-theme a:hover {
+    text-decoration: none !important;
+}
