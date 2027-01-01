@@ -1,7 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import {
     ArrowUpRight,
-    GraduationCap,
     Mail,
     MapPin,
     ShieldCheck,
@@ -10,6 +9,7 @@ import type { PropsWithChildren } from 'react';
 import '../../../css/custom/superadmin-frontend.css';
 import CentralNavbar from './central-navbar';
 import { footerGroups } from './site-content';
+import VidhyaleLogoMark from './vidhyale-logo';
 
 type PremiumShellProps = PropsWithChildren<{
     title: string;
@@ -46,14 +46,14 @@ export default function PremiumShell({
                                         className="ub-brand-mark"
                                         aria-hidden="true"
                                     >
-                                        <GraduationCap className="size-5 stroke-[2.2]" />
+                                        <VidhyaleLogoMark className="size-5" />
                                     </span>
                                     <span className="flex min-w-0 flex-col">
                                         <span className="ub-brand-eyebrow">
-                                            School MS
+                                            vidhyale.in
                                         </span>
                                         <span className="ub-brand-name">
-                                            School Platform
+                                            Vidhyale
                                         </span>
                                     </span>
                                 </Link>
@@ -133,8 +133,8 @@ export default function PremiumShell({
                         <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-5 text-[12px] text-[#9b96aa] sm:flex-row sm:items-center md:mt-12 md:pt-7 md:text-[12.5px]">
                             <div className="flex flex-wrap items-center gap-4">
                                 <span>
-                                    © {new Date().getFullYear()} SchoolMS
-                                    Platform.
+                                    © {new Date().getFullYear()} Vidhyale
+                                    (vidhyale.in).
                                 </span>
                                 <span className="hidden text-white/20 sm:inline">
                                     |

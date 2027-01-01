@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { ArrowRight, GraduationCap, HelpCircle, Menu } from 'lucide-react';
+import { ArrowRight, HelpCircle, Menu } from 'lucide-react';
 import * as React from 'react';
 import {
     Sheet,
@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import { siteLinks } from './site-content';
+import VidhyaleLogoMark from './vidhyale-logo';
 
 type CentralNavbarProps = {
     currentPath: string;
@@ -82,13 +83,13 @@ export default function CentralNavbar({
                         className="ub-brand-lockup group"
                     >
                         <span className="ub-brand-mark" aria-hidden="true">
-                            <GraduationCap className="size-5 stroke-[2.2]" />
+                            <VidhyaleLogoMark className="size-5" />
                         </span>
                         <span className="flex min-w-0 flex-col">
-                            <span className="ub-brand-eyebrow">School MS</span>
-                            <span className="ub-brand-name">
-                                School Platform
+                            <span className="ub-brand-eyebrow">
+                                vidhyale.in
                             </span>
+                            <span className="ub-brand-name">Vidhyale</span>
                         </span>
                     </Link>
                 </div>
@@ -181,14 +182,14 @@ export default function CentralNavbar({
                                         className="ub-brand-mark size-9"
                                         aria-hidden="true"
                                     >
-                                        <GraduationCap className="size-[18px] stroke-[2.2]" />
+                                        <VidhyaleLogoMark className="size-[18px]" />
                                     </span>
                                     <span className="flex min-w-0 flex-col">
                                         <span className="ub-brand-eyebrow">
-                                            School MS
+                                            vidhyale.in
                                         </span>
                                         <span className="ub-brand-name">
-                                            School Platform
+                                            Vidhyale
                                         </span>
                                     </span>
                                 </SheetTitle>
