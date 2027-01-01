@@ -99,7 +99,7 @@ export default function OceanThemeHomeSections({
             {/* 1. Floating 4-Column Stats Bar */}
             {sections.stats.length > 0 && (
                 <section className="relative z-10 -mt-10 sm:-mt-14 lg:-mt-16">
-                    <div className="grid grid-cols-1 divide-y divide-slate-100 rounded-2xl border border-slate-200/80 bg-white shadow-[0_20px_50px_-22px_rgba(7,37,54,0.22)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+                    <div className="grid grid-cols-2 rounded-2xl border border-slate-200/80 bg-white shadow-[0_20px_50px_-22px_rgba(7,37,54,0.22)] lg:grid-cols-4 lg:divide-x lg:divide-slate-100">
                         {sections.stats.slice(0, 4).map((stat, idx) => {
                             const Icon = STAT_ICONS[idx % STAT_ICONS.length];
                             const iconColor =
@@ -108,17 +108,17 @@ export default function OceanThemeHomeSections({
                             return (
                                 <div
                                     key={stat.label_en || idx}
-                                    className="flex items-center gap-4 px-5 py-4 sm:justify-center sm:px-6 sm:py-5 sm:[&:nth-child(odd)]:border-r sm:[&:nth-child(odd)]:border-slate-100 sm:[&:nth-child(n+3)]:border-t sm:[&:nth-child(n+3)]:border-slate-100 lg:[&:nth-child(n+3)]:border-t-0"
+                                    className="flex items-center gap-3 px-4 py-4 [&:nth-child(odd)]:border-r [&:nth-child(odd)]:border-slate-100 [&:nth-child(n+3)]:border-t [&:nth-child(n+3)]:border-slate-100 sm:justify-center sm:gap-4 sm:px-6 sm:py-5 lg:[&:nth-child(odd)]:border-r-0 lg:[&:nth-child(n+3)]:border-t-0"
                                 >
                                     <Icon
-                                        className="size-8 shrink-0 stroke-[1.75]"
+                                        className="size-7 shrink-0 stroke-[1.75] sm:size-8"
                                         style={{ color: iconColor }}
                                     />
-                                    <div>
-                                        <div className="text-2xl leading-none font-extrabold tracking-tight text-[#072536] sm:text-[1.7rem]">
+                                    <div className="min-w-0">
+                                        <div className="text-xl leading-none font-extrabold tracking-tight text-[#072536] sm:text-[1.7rem]">
                                             {stat.value}
                                         </div>
-                                        <div className="mt-1.5 text-[11px] font-bold tracking-[0.14em] text-slate-500 uppercase">
+                                        <div className="mt-1 text-[10px] font-bold tracking-[0.12em] text-slate-500 uppercase sm:mt-1.5 sm:text-[11px] sm:tracking-[0.14em]">
                                             {statLabel(stat, language)}
                                         </div>
                                     </div>
