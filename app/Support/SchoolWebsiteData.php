@@ -4,9 +4,11 @@ namespace App\Support;
 
 use App\Models\Central\Tenant;
 use App\Models\Tenant\BlogPost;
+use App\Models\Tenant\BoardResult;
 use App\Models\Tenant\Facility;
 use App\Models\Tenant\GalleryEvent;
 use App\Models\Tenant\Staff;
+use App\Models\Tenant\Student;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
@@ -199,14 +201,24 @@ class SchoolWebsiteData
      */
     protected function resolveStats(array $profile, array $tenantData): array
     {
-        $defaultStats = [
-            ['label_en' => 'Students', 'label_hi' => 'छात्र', 'value' => '1,250+'],
-            ['label_en' => 'Faculty', 'label_hi' => 'शिक्षक', 'value' => '62'],
-            ['label_en' => 'Board Results', 'label_hi' => 'बोर्ड परिणाम', 'value' => '96%'],
-            ['label_en' => 'Clubs', 'label_hi' => 'क्लब', 'value' => '12'],
-        ];
+        $configuredStats = Arr::get($tenantData, 'stats');
 
-        return collect(Arr::get($tenantData, 'stats', $defaultStats))
+        if (is_array($configuredStats) && $configuredStats !== []) {
+            $stats = $configuredStats;
+        } else {
+            $studentsValue = $this->resolveLiveStudentsStat() ?? '1,250+';
+            $facultyValue = $this->resolveLiveFacultyStat() ?? '62';
+            $boardResultsValue = $this->resolveLiveBoardResultsStat() ?? '96%';
+
+            $stats = [
+                ['label_en' => 'Students', 'label_hi' => 'छात्र', 'value' => $studentsValue],
+                ['label_en' => 'Faculty', 'label_hi' => 'शिक्षक', 'value' => $facultyValue],
+                ['label_en' => 'Board Results', 'label_hi' => 'बोर्ड परिणाम', 'value' => $boardResultsValue],
+                ['label_en' => 'Clubs', 'label_hi' => 'क्लब', 'value' => '12'],
+            ];
+        }
+
+        return collect($stats)
             ->map(function ($stat): array {
                 if (! is_array($stat)) {
                     return [
@@ -230,6 +242,79 @@ class SchoolWebsiteData
             ->filter(fn (array $stat): bool => filled($stat['label_en']) || filled($stat['value']))
             ->values()
             ->all();
+    }
+
+    protected function resolveLiveStudentsStat(): ?string
+    {
+        try {
+            if (! Student::query()->getModel()->getConnection()->getSchemaBuilder()->hasTable('students')) {
+                return null;
+            }
+
+            $count = Student::query()->where('is_active', true)->count();
+
+            if ($count === 0) {
+                $count = Student::query()->count();
+            }
+
+            return $count > 0 ? number_format($count) : null;
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    protected function resolveLiveFacultyStat(): ?string
+    {
+        try {
+            if (! $this->tenantStaffAvailable()) {
+                return null;
+            }
+
+            $count = Staff::query()->count();
+
+            return $count > 0 ? number_format($count) : null;
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    protected function resolveLiveBoardResultsStat(): ?string
+    {
+        try {
+            if (! BoardResult::query()->getModel()->getConnection()->getSchemaBuilder()->hasTable('board_results')) {
+                return null;
+            }
+
+            $latestYear = BoardResult::query()->max('result_year');
+
+            if (! $latestYear) {
+                return null;
+            }
+
+            $results = BoardResult::query()
+                ->where('result_year', $latestYear)
+                ->get(['result_status', 'division']);
+
+            $total = $results->count();
+
+            if ($total === 0) {
+                return null;
+            }
+
+            $passed = $results->filter(function (BoardResult $result): bool {
+                $status = Str::lower(trim((string) ($result->result_status ?? '')));
+
+                if ($status === '') {
+                    return filled($result->division);
+                }
+
+                return ! Str::contains($status, ['fail', 'compartment', 'supplementary', 'absent']);
+            })->count();
+
+            return round(($passed / $total) * 100).'%';
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     /**

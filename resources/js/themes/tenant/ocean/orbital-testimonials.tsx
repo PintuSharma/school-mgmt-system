@@ -216,7 +216,7 @@ export default function OrbitalTestimonials({
                         </span>
                         <span className="h-px w-10 bg-gradient-to-r from-amber-400 to-transparent" />
                     </div>
-                    <h2 className="mt-2.5 text-3xl font-bold tracking-tight text-[#072536] sm:text-4xl">
+                    <h2 className="section-title mt-2.5 text-[#072536]">
                         {translateWebsiteText(
                             language,
                             'Educators shaping every milestone',

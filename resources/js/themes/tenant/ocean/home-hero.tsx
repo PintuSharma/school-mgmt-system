@@ -206,7 +206,7 @@ export default function OceanThemeHomeHero({
                             href={
                                 activeSlide?.primary_href || primaryFallbackHref
                             }
-                            className="group inline-flex items-center gap-2 rounded-full bg-[#facc15] px-6 py-3 text-sm font-bold text-[#072536] no-underline shadow-[0_14px_28px_-10px_rgba(250,204,21,0.55)] transition hover:-translate-y-0.5 hover:bg-[#fde047]"
+                            className="ocean-btn-text group inline-flex items-center gap-2 rounded-full bg-[#facc15] px-6 py-3 text-[#072536] no-underline shadow-[0_14px_28px_-10px_rgba(250,204,21,0.55)] transition hover:-translate-y-0.5 hover:bg-[#fde047]"
                         >
                             <span>{primaryLabel}</span>
                             <ArrowUpRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -216,7 +216,7 @@ export default function OceanThemeHomeHero({
                                 activeSlide?.secondary_href ||
                                 secondaryFallbackHref
                             }
-                            className="inline-flex items-center gap-2 rounded-full border border-white/45 bg-[#062736]/45 px-6 py-3 text-sm font-semibold text-white no-underline backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-[#062736]/65"
+                            className="ocean-btn-text inline-flex items-center gap-2 rounded-full border border-white/45 bg-[#062736]/45 px-6 py-3 text-white no-underline backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-[#062736]/65"
                         >
                             <Play className="size-3.5 fill-amber-400 text-amber-400" />
                             <span>{secondaryLabel}</span>

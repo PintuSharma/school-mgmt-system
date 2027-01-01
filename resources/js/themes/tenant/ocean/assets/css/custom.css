@@ -1,41 +1,146 @@
-/* Ocean (Campus Classic) theme custom overrides & unified typography */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap');
+
+/* Ocean (Campus Classic) theme typography & overrides */
 .ocean-theme {
-    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-heading: 'Playfair Display', 'Noto Sans Devanagari', serif;
+    --font-body: 'DM Sans', 'Noto Sans Devanagari', sans-serif;
+    --font-hindi: 'Noto Sans Devanagari', 'DM Sans', sans-serif;
+
+    font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
 }
 
-.ocean-theme h1,
-.ocean-theme h2,
-.ocean-theme h3,
-.ocean-theme h4,
-.ocean-theme .font-serif {
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif !important;
+.ocean-theme .font-serif,
+.ocean-theme .heritage-title {
+    font-family: var(--font-heading) !important;
+}
+
+.ocean-theme .heritage-title {
+    font-size: 27px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+}
+
+.ocean-theme .section-title {
+    font-family: var(--font-body) !important;
+    font-size: 29px !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.025em !important;
+    line-height: 1.15 !important;
+}
+
+.ocean-theme .card-title {
+    font-family: var(--font-body) !important;
+    font-size: 20px !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+}
+
+.ocean-theme .card-description {
+    font-family: var(--font-body) !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    line-height: 1.5 !important;
+}
+
+.ocean-theme .feature-description {
+    font-family: var(--font-body) !important;
+    font-size: 14px !important;
+    font-weight: 400 !important;
+    line-height: 1.5 !important;
+}
+
+.ocean-theme .ocean-badge-label,
+.ocean-theme .ocean-principal-label {
+    font-family: var(--font-body) !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+}
+
+.ocean-theme .ocean-principal-name {
+    font-family: var(--font-body) !important;
+    font-size: 20px !important;
+    font-weight: 700 !important;
+}
+
+.ocean-theme .ocean-btn-text {
+    font-family: var(--font-body) !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+}
+
+.ocean-theme .hindi-content {
+    font-family: var(--font-hindi) !important;
+    font-size: 16px !important;
+    font-weight: 400 !important;
+    line-height: 1.7 !important;
+}
+
+/* Tablet breakpoint */
+@media (min-width: 640px) {
+    .ocean-theme .heritage-title {
+        font-size: 32px !important;
+    }
+
+    .ocean-theme .section-title {
+        font-size: 36px !important;
+        letter-spacing: -0.03em !important;
+    }
+
+    .ocean-theme .card-title {
+        font-size: 22px !important;
+    }
+
+    .ocean-theme .card-description,
+    .ocean-theme .feature-description {
+        font-size: 16px !important;
+    }
+
+    .ocean-theme .hindi-content {
+        font-size: 18px !important;
+    }
+}
+
+/* Desktop breakpoint */
+@media (min-width: 1024px) {
+    .ocean-theme .heritage-title {
+        font-size: 38px !important;
+    }
+
+    .ocean-theme .section-title {
+        font-size: 44px !important;
+        letter-spacing: -1.5px !important;
+    }
+
+    .ocean-theme .card-title {
+        font-size: 25px !important;
+    }
+
+    .ocean-theme .card-description {
+        font-size: 18px !important;
+    }
+
+    .ocean-theme .feature-description {
+        font-size: 19px !important;
+    }
+
+    .ocean-theme .hindi-content {
+        font-size: 20px !important;
+    }
 }
 
 .ocean-theme .ocean-page-title {
-    font-size: clamp(1.85rem, 3.2vw, 2.75rem) !important;
+    font-family: var(--font-heading) !important;
+    font-size: clamp(1.85rem, 3.2vw, 2.85rem) !important;
     line-height: 1.15 !important;
-    font-weight: 700 !important;
-    letter-spacing: -0.025em !important;
-}
-
-.ocean-theme .ocean-page-intro {
-    font-size: 1rem !important;
-    line-height: 1.65 !important;
-}
-
-.ocean-theme main h2 {
-    font-size: clamp(1.45rem, 2.2vw, 1.875rem) !important;
-    line-height: 1.2 !important;
     font-weight: 700 !important;
     letter-spacing: -0.02em !important;
 }
 
-.ocean-theme main h3 {
-    font-size: 1.125rem !important;
-    line-height: 1.35 !important;
-    font-weight: 700 !important;
-    letter-spacing: -0.01em !important;
+.ocean-theme .ocean-page-intro {
+    font-family: var(--font-body) !important;
+    font-size: 1rem !important;
+    line-height: 1.65 !important;
 }
 
 .ocean-theme a,
@@ -45,6 +150,7 @@
 
 .ocean-theme .ocean-nav-link {
     color: #1e293b !important;
+    font-family: var(--font-body) !important;
     font-size: 13.5px !important;
     font-weight: 600 !important;
     line-height: 1.25 !important;

@@ -148,8 +148,8 @@ export default function OceanThemeHomeSections({
                         aria-hidden="true"
                     />
 
-                    <div className="relative z-10 max-w-md">
-                        <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/60 bg-[#062332]/60 px-3.5 py-1 text-[10.5px] font-bold tracking-[0.18em] text-white uppercase backdrop-blur-sm">
+                    <div className="relative z-10 max-w-lg">
+                        <div className="ocean-badge-label inline-flex items-center gap-2 rounded-full border border-amber-400/60 bg-[#062332]/60 px-3.5 py-1 tracking-[0.16em] text-white uppercase backdrop-blur-sm">
                             <Landmark className="size-3.5 text-amber-400" />
                             <span>
                                 {translateWebsiteText(
@@ -160,13 +160,19 @@ export default function OceanThemeHomeSections({
                             </span>
                         </div>
 
-                        <h2 className="mt-4 text-2xl leading-snug font-bold text-white sm:text-[1.85rem]">
+                        <h2 className="heritage-title mt-4 text-white">
                             {schoolName(school, language)}
                         </h2>
 
                         <div className="mt-3 h-0.5 w-24 rounded-full bg-amber-400/85" />
 
-                        <p className="mt-4 text-sm leading-6 text-white/85">
+                        <p
+                            className={
+                                language === 'hi'
+                                    ? 'hindi-content mt-4 text-white/85'
+                                    : 'card-description mt-4 text-white/85'
+                            }
+                        >
                             {schoolOverview(school, language)}
                         </p>
                     </div>
@@ -177,14 +183,14 @@ export default function OceanThemeHomeSections({
                                 <UserCheck className="size-4" />
                             </span>
                             <div>
-                                <div className="text-[10px] font-bold tracking-[0.16em] text-amber-300 uppercase">
+                                <div className="ocean-principal-label tracking-[0.14em] text-amber-300 uppercase">
                                     {translateWebsiteText(
                                         language,
                                         'Principal',
                                         'प्रधानाचार्य',
                                     )}
                                 </div>
-                                <div className="text-sm font-bold text-white">
+                                <div className="ocean-principal-name text-white">
                                     {schoolPrincipal(school, language)}
                                 </div>
                             </div>
@@ -192,7 +198,7 @@ export default function OceanThemeHomeSections({
 
                         <Link
                             href={aboutHref}
-                            className="inline-flex items-center gap-1.5 border-l border-white/20 pl-6 text-sm font-bold text-amber-300 no-underline transition hover:text-amber-200"
+                            className="ocean-btn-text inline-flex items-center gap-1.5 border-l border-white/20 pl-6 text-amber-300 no-underline transition hover:text-amber-200"
                         >
                             <span>
                                 {translateWebsiteText(
@@ -248,7 +254,7 @@ export default function OceanThemeHomeSections({
                                     0{idx + 1}
                                 </div>
 
-                                <p className="relative z-10 text-sm leading-relaxed font-medium text-slate-700">
+                                <p className="feature-description relative z-10 text-slate-700">
                                     {item}
                                 </p>
 
@@ -268,7 +274,7 @@ export default function OceanThemeHomeSections({
                 <section>
                     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                         <div>
-                            <div className="flex items-center gap-2.5 text-xs font-bold tracking-[0.2em] text-[#072536] uppercase">
+                            <div className="ocean-badge-label flex items-center gap-2.5 tracking-[0.18em] text-[#072536] uppercase">
                                 <BookOpen className="size-4 text-[#0f766e]" />
                                 <span>
                                     {translateWebsiteText(
@@ -279,7 +285,7 @@ export default function OceanThemeHomeSections({
                                 </span>
                                 <span className="h-px w-16 bg-gradient-to-r from-amber-400 to-transparent" />
                             </div>
-                            <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#072536]">
+                            <h2 className="section-title mt-2 text-[#072536]">
                                 {translateWebsiteText(
                                     language,
                                     'Academic Pathways',
@@ -290,7 +296,7 @@ export default function OceanThemeHomeSections({
 
                         <Link
                             href={academicsHref}
-                            className="inline-flex w-fit items-center gap-2 rounded-full border border-amber-400/70 bg-[#073b4c] px-5 py-2.5 text-xs font-bold text-white no-underline shadow-sm transition hover:-translate-y-0.5 hover:bg-[#094a5e]"
+                            className="ocean-btn-text inline-flex w-fit items-center gap-2 rounded-full border border-amber-400/70 bg-[#073b4c] px-5 py-2.5 text-white no-underline shadow-sm transition hover:-translate-y-0.5 hover:bg-[#094a5e]"
                         >
                             <span>
                                 {translateWebsiteText(
@@ -299,7 +305,7 @@ export default function OceanThemeHomeSections({
                                     'पाठ्यक्रम देखें',
                                 )}
                             </span>
-                            <ArrowRight className="size-3.5 text-amber-300" />
+                            <ArrowRight className="size-4 text-amber-300" />
                         </Link>
                     </div>
 
@@ -331,13 +337,13 @@ export default function OceanThemeHomeSections({
                                             >
                                                 <BookOpen className="size-4" />
                                             </span>
-                                            <h3 className="mt-3.5 text-lg font-bold text-[#072536]">
+                                            <h3 className="card-title mt-3.5 text-[#072536]">
                                                 {programTitle(
                                                     program,
                                                     language,
                                                 )}
                                             </h3>
-                                            <p className="mt-2 text-xs leading-relaxed text-slate-600 sm:text-[13px]">
+                                            <p className="card-description mt-2 text-slate-600">
                                                 {programDescription(
                                                     program,
                                                     language,
