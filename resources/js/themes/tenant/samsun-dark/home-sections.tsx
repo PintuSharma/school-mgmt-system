@@ -225,7 +225,7 @@ export default function SamsunDarkHomeSections({
                                 'कैंपस मुख्य आकर्षण',
                             )}
                         </div>
-                        <h2 className="sd-section-title mt-2 text-white">
+                        <h2 className="sd-section-title mt-2">
                             {translateWebsiteText(
                                 language,
                                 'Explore Our Ecosystem',
@@ -620,7 +620,7 @@ export default function SamsunDarkHomeSections({
                                     'गैलरी',
                                 )}
                             </div>
-                            <h2 className="sd-section-title mt-1.5 text-white">
+                            <h2 className="sd-section-title mt-1.5">
                                 {translateWebsiteText(
                                     language,
                                     'Moments from Campus Life',
@@ -630,7 +630,7 @@ export default function SamsunDarkHomeSections({
                         </div>
                         <Link
                             href={galleryHref}
-                            className="sd-underline-link inline-flex w-fit items-center gap-1.5 text-xs font-bold tracking-wider text-white uppercase no-underline"
+                            className="sd-underline-link inline-flex w-fit items-center gap-1.5 text-xs font-bold tracking-wider uppercase no-underline"
                         >
                             {translateWebsiteText(
                                 language,

@@ -27,9 +27,6 @@ import campusHeroImg from '../ocean/assets/images/campus-hero.jpg';
 import { resolveOceanPageBanner } from '../ocean/page-banner-artwork';
 import type { TenantThemeLayoutProps } from '../types';
 import Navigation from './navigation';
-import manifest from './theme.json';
-
-const palette = manifest.palette;
 
 export default function SamsunDarkShell({
     page,
@@ -69,64 +66,61 @@ export default function SamsunDarkShell({
         );
 
     return (
-        <div className="samsun-dark-theme flex min-h-screen flex-col overflow-x-hidden bg-black text-zinc-100">
+        <div
+            className={`samsun-dark-theme flex min-h-screen flex-col overflow-x-hidden transition-colors duration-500 ${
+                scrolled ? 'bg-white text-black' : 'bg-black text-zinc-100'
+            }`}
+        >
             <Head
                 title={`${page.name} | ${schoolShortName(school, language)}`}
             />
 
-            {/* Top Utility Bar */}
-            <div className="border-b border-white/10 bg-[#050507] text-xs text-zinc-400">
-                <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
-                    <div className="flex flex-wrap items-center gap-4">
-                        <span className="inline-flex items-center gap-2 font-medium text-zinc-200">
-                            <span
-                                className="size-1.5 rounded-full"
-                                style={{ backgroundColor: palette.primary }}
-                            />
-                            {schoolBoard(school, language)}
-                        </span>
-                        {school.established && (
-                            <span className="hidden text-zinc-500 sm:inline">
-                                {translateWebsiteText(
-                                    language,
-                                    `Est. ${school.established}`,
-                                    `स्थापना ${school.established}`,
-                                )}
-                            </span>
-                        )}
-                        {school.phone && (
-                            <span className="hidden items-center gap-1.5 text-zinc-400 md:inline-flex">
-                                <Phone className="size-3 text-[#2189ff]" />
-                                {school.phone}
-                            </span>
-                        )}
+            {/* Minimal Right-Aligned Utility Bar (Samsung Support / Portal style) */}
+            <div
+                className={`text-[11px] transition-colors duration-500 ${
+                    scrolled
+                        ? 'bg-white text-zinc-700'
+                        : 'bg-black text-zinc-300'
+                }`}
+            >
+                <div className="mx-auto flex max-w-7xl items-center justify-end gap-5 px-4 pt-2.5 pb-1 sm:px-8">
+                    <div
+                        className={`inline-flex items-center overflow-hidden rounded-full border p-0 ${
+                            scrolled
+                                ? 'border-black/15 bg-zinc-100'
+                                : 'border-white/20 bg-white/5'
+                        }`}
+                        style={{ borderRadius: '9999px' }}
+                    >
+                        {(['en', 'hi'] as const).map((option) => (
+                            <button
+                                key={option}
+                                type="button"
+                                onClick={() => setLanguage(option)}
+                                style={{ borderRadius: '9999px' }}
+                                className={`rounded-full px-2.5 py-0.5 text-[10px] leading-none font-semibold transition ${
+                                    language === option
+                                        ? scrolled
+                                            ? 'bg-black text-white'
+                                            : 'bg-white text-black'
+                                        : scrolled
+                                          ? 'text-zinc-600 hover:text-black'
+                                          : 'text-zinc-400 hover:text-white'
+                                }`}
+                            >
+                                {option === 'en' ? 'EN' : 'हिंदी'}
+                            </button>
+                        ))}
                     </div>
-
-                    <div className="flex items-center gap-3">
-                        <div
-                            className="inline-flex items-center overflow-hidden rounded-full border border-white/15 bg-white/5 p-0"
-                            style={{ borderRadius: '9999px' }}
-                        >
-                            {(['en', 'hi'] as const).map((option) => (
-                                <button
-                                    key={option}
-                                    type="button"
-                                    onClick={() => setLanguage(option)}
-                                    style={{ borderRadius: '9999px' }}
-                                    className={`rounded-full px-3 py-1 text-[11px] leading-none font-semibold transition ${
-                                        language === option
-                                            ? 'bg-white text-black'
-                                            : 'text-zinc-400 hover:text-white'
-                                    }`}
-                                >
-                                    {option === 'en' ? 'EN' : 'हिंदी'}
-                                </button>
-                            ))}
-                        </div>
-                        <Link
-                            href={authenticated ? links.dashboard : links.login}
-                            className="hidden items-center gap-1 font-semibold text-[#2189ff] no-underline transition hover:text-white sm:inline-flex"
-                        >
+                    <Link
+                        href={authenticated ? links.dashboard : links.login}
+                        className={`inline-flex items-center gap-1 font-semibold no-underline transition ${
+                            scrolled
+                                ? 'text-black hover:text-[#1428a0]'
+                                : 'text-white/90 hover:text-white'
+                        }`}
+                    >
+                        <span>
                             {authenticated
                                 ? translateWebsiteText(
                                       language,
@@ -135,77 +129,60 @@ export default function SamsunDarkShell({
                                   )
                                 : translateWebsiteText(
                                       language,
-                                      'Portal Login',
+                                      'For Portal',
                                       'पोर्टल लॉगिन',
                                   )}
-                            <ArrowUpRight className="size-3" />
-                        </Link>
-                    </div>
+                        </span>
+                        <ArrowUpRight className="size-3" />
+                    </Link>
                 </div>
             </div>
 
-            {/* Sticky Morphing Header: Full-Width Black -> Centered White Container on Scroll */}
+            {/* Sticky Morphing Header: Seamless Full-Width Black -> Centered White Container on Scroll */}
             <header
                 className={`sd-scroll-morph sticky top-0 z-40 ${
-                    scrolled ? 'px-4 pt-3 sm:px-6' : 'px-0 pt-0'
+                    scrolled ? 'px-4 pt-2 sm:px-6' : 'px-0 pt-0'
                 }`}
             >
                 <div
-                    className={`sd-scroll-morph mx-auto flex items-center justify-between gap-4 backdrop-blur-xl ${
+                    className={`sd-scroll-morph mx-auto flex items-center justify-between gap-6 backdrop-blur-xl ${
                         scrolled
-                            ? 'max-w-6xl rounded-full border border-black/10 bg-white/95 px-5 py-2.5 text-black shadow-[0_20px_50px_-15px_rgba(0,0,0,0.45)]'
-                            : 'max-w-none rounded-none border-b border-white/10 bg-black/95 px-4 py-3 text-white sm:px-8'
+                            ? 'max-w-7xl rounded-full border border-black/10 bg-white/95 px-5 py-2.5 text-black shadow-[0_18px_44px_-16px_rgba(0,0,0,0.22)]'
+                            : 'max-w-7xl rounded-none bg-black/95 px-4 py-3 text-white sm:px-8'
                     }`}
                 >
-                    <Link
-                        href={pageNav[0]?.href ?? '/'}
-                        className="flex min-w-0 shrink-0 items-center gap-3 no-underline"
-                    >
-                        <span
-                            className={`sd-scroll-morph inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border ${
-                                scrolled
-                                    ? 'border-black/10 bg-zinc-100'
-                                    : 'border-white/15 bg-[#0d0d10]'
-                            }`}
+                    <div className="flex min-w-0 items-center gap-8">
+                        <Link
+                            href={pageNav[0]?.href ?? '/'}
+                            className="flex min-w-0 shrink-0 items-center gap-2.5 no-underline"
                         >
-                            {school.logo_url ? (
+                            {school.logo_url && (
                                 <img
                                     src={school.logo_url}
                                     alt={schoolShortName(school, language)}
-                                    className="h-full w-full object-contain p-1"
+                                    className="size-7 shrink-0 rounded-md object-contain"
                                 />
-                            ) : (
-                                <GraduationCap className="size-5 text-[#2189ff]" />
                             )}
-                        </span>
-                        <div className="min-w-0">
-                            <div
-                                className={`sd-display max-w-[175px] truncate text-[17px] font-extrabold tracking-tight transition-colors duration-300 sm:max-w-[250px] sm:text-xl ${
+                            <span
+                                className={`sd-display max-w-[175px] truncate text-[17px] font-extrabold tracking-[0.06em] uppercase transition-colors duration-300 sm:max-w-[230px] sm:text-lg ${
                                     scrolled ? 'text-black' : 'text-white'
                                 }`}
                             >
                                 {schoolShortName(school, language)}
-                            </div>
-                            <div
-                                className={`hidden max-w-[240px] truncate text-[10px] font-semibold tracking-[0.18em] uppercase transition-colors duration-300 sm:block ${
-                                    scrolled ? 'text-zinc-500' : 'text-zinc-400'
-                                }`}
-                            >
-                                {schoolLocation(school, language)}
-                            </div>
-                        </div>
-                    </Link>
+                            </span>
+                        </Link>
 
-                    <Navigation
-                        page={page}
-                        authenticated={authenticated}
-                        links={links}
-                        school={school}
-                        language={language}
-                        setLanguage={setLanguage}
-                        mode="nav-only"
-                        scrolled={scrolled}
-                    />
+                        <Navigation
+                            page={page}
+                            authenticated={authenticated}
+                            links={links}
+                            school={school}
+                            language={language}
+                            setLanguage={setLanguage}
+                            mode="nav-only"
+                            scrolled={scrolled}
+                        />
+                    </div>
 
                     <div className="flex shrink-0 items-center gap-2">
                         <Navigation
@@ -221,17 +198,17 @@ export default function SamsunDarkShell({
                         <button
                             type="button"
                             onClick={() => setMobileOpen((prev) => !prev)}
-                            className={`inline-flex size-10 items-center justify-center rounded-xl border transition lg:hidden ${
+                            className={`inline-flex size-9 items-center justify-center rounded-full border transition lg:hidden ${
                                 scrolled
                                     ? 'border-black/15 bg-zinc-100 text-black'
-                                    : 'border-white/15 bg-[#0d0d10] text-white'
+                                    : 'border-white/20 bg-white/5 text-white'
                             }`}
                             aria-label="Toggle Menu"
                         >
                             {mobileOpen ? (
-                                <X className="size-5" />
+                                <X className="size-4" />
                             ) : (
-                                <Menu className="size-5" />
+                                <Menu className="size-4" />
                             )}
                         </button>
                     </div>
@@ -261,29 +238,26 @@ export default function SamsunDarkShell({
                     <div
                         className={`sd-scroll-morph ${
                             scrolled
-                                ? 'mx-auto max-w-7xl px-4 pt-6 sm:px-6'
+                                ? 'mx-auto max-w-7xl px-4 pt-4 sm:px-6'
                                 : 'w-full px-0 pt-0'
                         }`}
                     >
                         <section
-                            className={`sd-scroll-morph relative overflow-hidden ${
+                            className={`sd-scroll-morph relative overflow-hidden bg-black text-white ${
                                 scrolled
-                                    ? 'rounded-[28px] border border-black/10 bg-white text-black shadow-[0_24px_60px_-24px_rgba(0,0,0,0.4)]'
-                                    : 'rounded-none border-b border-white/10 bg-black text-white'
+                                    ? 'rounded-2xl shadow-[0_24px_60px_-24px_rgba(0,0,0,0.4)]'
+                                    : 'rounded-none border-b border-white/10'
                             }`}
                         >
                             <img
                                 src={resolveOceanPageBanner(page.name, school)}
                                 alt=""
                                 aria-hidden="true"
-                                className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
-                                    scrolled ? 'opacity-10' : 'opacity-35'
-                                }`}
+                                className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
                             />
                             <div
-                                className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+                                className="pointer-events-none absolute inset-0"
                                 style={{
-                                    opacity: scrolled ? 0 : 1,
                                     background:
                                         'radial-gradient(circle at 80% 20%, rgba(33, 137, 255, 0.22), transparent 45%), linear-gradient(95deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.72) 60%, rgba(0, 0, 0, 0.55) 100%)',
                                 }}
@@ -292,59 +266,23 @@ export default function SamsunDarkShell({
                             <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
                                 <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
                                     <div className="max-w-3xl">
-                                        <div
-                                            className={`sd-fade-up inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-xs font-bold tracking-[0.2em] uppercase transition-colors duration-300 ${
-                                                scrolled
-                                                    ? 'border-[#1428a0]/25 bg-[#1428a0]/10 text-[#1428a0]'
-                                                    : 'border-[#2189ff]/40 bg-[#2189ff]/10 text-[#60a5fa]'
-                                            }`}
-                                        >
+                                        <div className="sd-fade-up inline-flex items-center gap-2 rounded-full border border-[#2189ff]/40 bg-[#2189ff]/10 px-3.5 py-1 text-xs font-bold tracking-[0.2em] text-[#60a5fa] uppercase">
                                             {eyebrow ??
                                                 schoolBoard(school, language)}
                                         </div>
-                                        <h1
-                                            className={`sd-hero-title sd-fade-up-delay-1 mt-4 transition-colors duration-300 ${
-                                                scrolled
-                                                    ? 'text-black'
-                                                    : 'text-white'
-                                            }`}
-                                        >
+                                        <h1 className="sd-hero-title sd-fade-up-delay-1 mt-4 text-white">
                                             {title}
                                         </h1>
-                                        <p
-                                            className={`sd-body sd-fade-up-delay-2 mt-3.5 max-w-2xl transition-colors duration-300 ${
-                                                scrolled
-                                                    ? 'text-zinc-600'
-                                                    : 'text-zinc-300'
-                                            }`}
-                                        >
+                                        <p className="sd-body sd-fade-up-delay-2 mt-3.5 max-w-2xl text-zinc-300">
                                             {intro}
                                         </p>
                                     </div>
 
-                                    <div
-                                        className={`sd-fade-up-delay-2 shrink-0 rounded-2xl border px-5 py-4 backdrop-blur-md transition-colors duration-300 ${
-                                            scrolled
-                                                ? 'border-black/10 bg-zinc-100/90 text-black'
-                                                : 'border-white/10 bg-white/[0.04] text-white'
-                                        }`}
-                                    >
-                                        <div
-                                            className={`text-[11px] font-bold tracking-wider uppercase ${
-                                                scrolled
-                                                    ? 'text-[#1428a0]'
-                                                    : 'text-[#2189ff]'
-                                            }`}
-                                        >
+                                    <div className="sd-fade-up-delay-2 shrink-0 rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-4 text-white backdrop-blur-md">
+                                        <div className="text-[11px] font-bold tracking-wider text-[#2189ff] uppercase">
                                             {schoolName(school, language)}
                                         </div>
-                                        <div
-                                            className={`mt-1 text-xs ${
-                                                scrolled
-                                                    ? 'text-zinc-600'
-                                                    : 'text-zinc-300'
-                                            }`}
-                                        >
+                                        <div className="mt-1 text-xs text-zinc-300">
                                             {schoolSlogan(school, language)}
                                         </div>
                                     </div>

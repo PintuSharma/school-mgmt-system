@@ -28,7 +28,7 @@ export default function SamsunDarkHomeTestimonials({
                             'शिक्षक विचार',
                         )}
                     </div>
-                    <h2 className="sd-section-title mt-1.5 text-white">
+                    <h2 className="sd-section-title mt-1.5">
                         {translateWebsiteText(
                             language,
                             'Faculty & Leadership Voices',
