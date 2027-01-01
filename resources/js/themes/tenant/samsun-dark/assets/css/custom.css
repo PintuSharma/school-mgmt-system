@@ -1,0 +1,210 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+
+/* Samsun Dark — Flagship OLED-Black Theme */
+.samsun-dark-theme {
+    --sd-bg: #000000;
+    --sd-surface: #0d0d10;
+    --sd-surface-2: #16161b;
+    --sd-border: rgba(255, 255, 255, 0.11);
+    --sd-border-hover: rgba(33, 137, 255, 0.45);
+    --sd-blue: #2189ff;
+    --sd-deep-blue: #1428a0;
+    --sd-font-display: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
+    --sd-font-body: 'Inter', 'Noto Sans Devanagari', sans-serif;
+    --sd-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    background-color: var(--sd-bg);
+    color: #f4f4f5;
+    font-family: var(--sd-font-body);
+    -webkit-font-smoothing: antialiased;
+}
+
+.samsun-dark-theme .sd-display {
+    font-family: var(--sd-font-display) !important;
+    letter-spacing: -0.03em;
+}
+
+.samsun-dark-theme .sd-hero-title {
+    font-family: var(--sd-font-display) !important;
+    font-size: clamp(2rem, 4.4vw, 3.6rem) !important;
+    font-weight: 800 !important;
+    line-height: 1.08 !important;
+    letter-spacing: -0.035em !important;
+}
+
+.samsun-dark-theme .sd-section-title {
+    font-family: var(--sd-font-display) !important;
+    font-size: clamp(1.65rem, 3vw, 2.5rem) !important;
+    font-weight: 800 !important;
+    line-height: 1.12 !important;
+    letter-spacing: -0.03em !important;
+}
+
+.samsun-dark-theme .sd-card-title {
+    font-family: var(--sd-font-display) !important;
+    font-size: clamp(1.125rem, 1.5vw, 1.375rem) !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+    letter-spacing: -0.02em !important;
+}
+
+.samsun-dark-theme .sd-body {
+    font-family: var(--sd-font-body) !important;
+    font-size: 0.9375rem !important;
+    line-height: 1.6 !important;
+}
+
+@media (min-width: 640px) {
+    .samsun-dark-theme .sd-body {
+        font-size: 1rem !important;
+    }
+}
+
+.samsun-dark-theme a,
+.samsun-dark-theme a:hover {
+    text-decoration: none !important;
+}
+
+.samsun-dark-theme .sd-nav-link {
+    color: rgba(255, 255, 255, 0.82) !important;
+    font-family: var(--sd-font-body) !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.25 !important;
+    transition: color 220ms ease, background-color 220ms ease;
+}
+
+.samsun-dark-theme .sd-nav-link:hover {
+    color: #ffffff !important;
+}
+
+.samsun-dark-theme .sd-nav-link.is-active {
+    color: #000000 !important;
+}
+
+.samsun-dark-theme .sd-sub-link {
+    color: rgba(255, 255, 255, 0.84) !important;
+    font-family: var(--sd-font-body) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+}
+
+.samsun-dark-theme .sd-sub-link:hover {
+    color: #ffffff !important;
+}
+
+.samsun-dark-theme .sd-sub-link.is-active {
+    color: #ffffff !important;
+}
+
+.samsun-dark-theme footer a,
+.samsun-dark-theme footer .sd-footer-link {
+    color: rgba(255, 255, 255, 0.72) !important;
+    font-family: var(--sd-font-body) !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    transition: color 220ms ease;
+}
+
+.samsun-dark-theme footer a:hover,
+.samsun-dark-theme footer .sd-footer-link:hover {
+    color: #2189ff !important;
+}
+
+/* Samsung-inspired Keyframes & Interactive Motion */
+@keyframes sdFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes sdKenBurns {
+    0% {
+        transform: scale(1);
+    }
+    100% {
+        transform: scale(1.06);
+    }
+}
+
+@keyframes sdSlideProgress {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+.samsun-dark-theme .sd-fade-up {
+    animation: sdFadeUp 650ms var(--sd-ease) both;
+}
+
+.samsun-dark-theme .sd-fade-up-delay-1 {
+    animation: sdFadeUp 650ms var(--sd-ease) 90ms both;
+}
+
+.samsun-dark-theme .sd-fade-up-delay-2 {
+    animation: sdFadeUp 650ms var(--sd-ease) 180ms both;
+}
+
+.samsun-dark-theme .sd-fade-up-delay-3 {
+    animation: sdFadeUp 650ms var(--sd-ease) 260ms both;
+}
+
+.samsun-dark-theme .sd-ken-burns {
+    animation: sdKenBurns 7s ease-out forwards;
+}
+
+.samsun-dark-theme .sd-slide-progress {
+    transform-origin: left center;
+    animation: sdSlideProgress 5.5s linear forwards;
+}
+
+.samsun-dark-theme .sd-card-hover {
+    transition:
+        transform 420ms var(--sd-ease),
+        border-color 300ms ease,
+        box-shadow 420ms var(--sd-ease);
+}
+
+.samsun-dark-theme .sd-card-hover:hover {
+    transform: translateY(-4px);
+    border-color: var(--sd-border-hover);
+    box-shadow: 0 24px 60px -28px rgba(33, 137, 255, 0.35);
+}
+
+.samsun-dark-theme .sd-card-hover .sd-card-img {
+    transition: transform 650ms var(--sd-ease);
+}
+
+.samsun-dark-theme .sd-card-hover:hover .sd-card-img {
+    transform: scale(1.05);
+}
+
+.samsun-dark-theme .sd-underline-link {
+    position: relative;
+}
+
+.samsun-dark-theme .sd-underline-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 1.5px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 320ms var(--sd-ease);
+}
+
+.samsun-dark-theme .sd-underline-link:hover::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+}

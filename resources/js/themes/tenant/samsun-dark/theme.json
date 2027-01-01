@@ -1,0 +1,13 @@
+{
+    "key": "samsun-dark",
+    "name": "Samsun Dark",
+    "description": "Flagship OLED-black theme inspired by Samsung India with geometric typography, animated progress hero, interactive bento grids, and electric-blue accents.",
+    "access": "free",
+    "palette": {
+        "primary": "#2189ff",
+        "secondary": "#1428a0",
+        "accent": "#38bdf8",
+        "surface": "#0d0d10",
+        "ink": "#000000"
+    }
+}

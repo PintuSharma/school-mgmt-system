@@ -290,6 +290,7 @@ class SchoolThemeCatalog
     {
         return [
             'ocean',
+            'samsun-dark',
             'crest',
             'colourtrend',
             'shala-darpan',
