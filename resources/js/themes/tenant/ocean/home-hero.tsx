@@ -56,7 +56,9 @@ export default function OceanThemeHomeHero({
     const activeImages = activeSlide?.images ?? [];
     const activeImage = activeImages[activeImageIndex] ?? null;
     const heroArtwork =
-        activeImage?.image_url || activeSlide?.image_url || null;
+        activeImage?.image_url ||
+        activeSlide?.image_url ||
+        '/images/themes/ocean/campus-hero.jpg';
 
     React.useEffect(() => {
         if (activeImages.length <= 1) {

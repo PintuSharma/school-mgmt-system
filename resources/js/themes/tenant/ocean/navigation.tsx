@@ -4,13 +4,19 @@ import * as React from 'react';
 import {
     translatePortalLabel,
     translateWebsiteNavLabel,
-    translateWebsiteText,
 } from '@/components/school/tenant-website-copy';
 import { cn } from '@/lib/utils';
 import type { TenantThemeNavigationProps } from '../types';
 import manifest from './theme.json';
 
 const palette = manifest.palette;
+
+const ACADEMICS_SUBMENU_KEYS = new Set([
+    'Admissions',
+    'Board Results',
+    'Previous Papers',
+    'Previous Year Papers',
+]);
 
 export default function OceanThemeNavigation({
     page,
@@ -21,22 +27,22 @@ export default function OceanThemeNavigation({
     mobile = false,
     mode = 'full',
 }: TenantThemeNavigationProps) {
-    const [moreOpen, setMoreOpen] = React.useState(false);
-    const moreRef = React.useRef<HTMLDivElement | null>(null);
+    const [academicsOpen, setAcademicsOpen] = React.useState(false);
+    const academicsRef = React.useRef<HTMLDivElement | null>(null);
 
     React.useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             if (
-                moreRef.current &&
-                !moreRef.current.contains(event.target as Node)
+                academicsRef.current &&
+                !academicsRef.current.contains(event.target as Node)
             ) {
-                setMoreOpen(false);
+                setAcademicsOpen(false);
             }
         };
 
         const handleEscape = (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
-                setMoreOpen(false);
+                setAcademicsOpen(false);
             }
         };
 
@@ -48,6 +54,26 @@ export default function OceanThemeNavigation({
             document.removeEventListener('keydown', handleEscape);
         };
     }, []);
+
+    const academicsOverview = page.nav.find(
+        (item) => item.key === 'Academics',
+    );
+    const academicsSubItems = page.nav.filter((item) =>
+        ACADEMICS_SUBMENU_KEYS.has(item.key),
+    );
+    const hasAcademicsDropdown =
+        Boolean(academicsOverview) && academicsSubItems.length > 0;
+
+    const topLevelItems = hasAcademicsDropdown
+        ? page.nav.filter((item) => !ACADEMICS_SUBMENU_KEYS.has(item.key))
+        : page.nav;
+
+    const dropdownItems = academicsOverview
+        ? [academicsOverview, ...academicsSubItems]
+        : academicsSubItems;
+
+    const isAcademicsGroupActive =
+        page.name === 'Academics' || ACADEMICS_SUBMENU_KEYS.has(page.name);
 
     if (mobile) {
         return (
@@ -81,8 +107,60 @@ export default function OceanThemeNavigation({
                     </div>
                 </div>
 
-                {page.nav.map((item) => {
+                {topLevelItems.map((item) => {
                     const active = item.key === page.name;
+                    const isAcademics =
+                        hasAcademicsDropdown && item.key === 'Academics';
+
+                    if (isAcademics) {
+                        return (
+                            <div key={item.key} className="space-y-1">
+                                <div className="px-3.5 pt-2 pb-1 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+                                    {translateWebsiteNavLabel(
+                                        language,
+                                        item.key,
+                                    )}
+                                </div>
+                                <div className="space-y-1 border-l-2 border-slate-200 pl-3">
+                                    {dropdownItems.map((subItem) => {
+                                        const subActive =
+                                            subItem.key === page.name;
+
+                                        return (
+                                            <Link
+                                                key={subItem.key}
+                                                href={subItem.href}
+                                                className={cn(
+                                                    'flex items-center justify-between rounded-xl px-3.5 py-2 text-sm font-medium no-underline transition',
+                                                    subActive
+                                                        ? 'font-semibold text-white'
+                                                        : 'text-slate-700 hover:bg-slate-50',
+                                                )}
+                                                style={
+                                                    subActive
+                                                        ? {
+                                                              backgroundColor:
+                                                                  palette.ink,
+                                                          }
+                                                        : undefined
+                                                }
+                                            >
+                                                <span>
+                                                    {translateWebsiteNavLabel(
+                                                        language,
+                                                        subItem.key,
+                                                    )}
+                                                </span>
+                                                {subActive && (
+                                                    <ArrowUpRight className="size-4 opacity-80" />
+                                                )}
+                                            </Link>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        );
+                    }
 
                     return (
                         <Link
@@ -124,23 +202,120 @@ export default function OceanThemeNavigation({
 
     const showNav = mode !== 'actions-only';
     const showActions = mode !== 'nav-only';
-    const maxInline = 6;
-    const primaryLinks =
-        page.nav.length > maxInline ? page.nav.slice(0, maxInline) : page.nav;
-    const overflowLinks =
-        page.nav.length > maxInline ? page.nav.slice(maxInline) : [];
-    const hasActiveOverflow = overflowLinks.some(
-        (item) => item.key === page.name,
-    );
 
     return (
         <>
             {showNav && (
                 <nav
                     aria-label="Primary navigation"
-                    className="hidden min-w-0 items-center justify-center gap-1 lg:flex xl:gap-1.5"
+                    className="hidden min-w-0 items-center justify-center gap-0.5 lg:flex xl:gap-1"
                 >
-                    {primaryLinks.map((item) => {
+                    {topLevelItems.map((item) => {
+                        const isAcademics =
+                            hasAcademicsDropdown && item.key === 'Academics';
+
+                        if (isAcademics) {
+                            return (
+                                <div
+                                    key={item.key}
+                                    ref={academicsRef}
+                                    className="relative"
+                                    onMouseEnter={() => setAcademicsOpen(true)}
+                                    onMouseLeave={() => setAcademicsOpen(false)}
+                                >
+                                    <button
+                                        type="button"
+                                        aria-expanded={academicsOpen}
+                                        onClick={() =>
+                                            setAcademicsOpen((prev) => !prev)
+                                        }
+                                        className={cn(
+                                            'relative inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[13px] font-semibold tracking-wide whitespace-nowrap transition',
+                                            language === 'hi' && 'text-[14px]',
+                                            isAcademicsGroupActive ||
+                                                academicsOpen
+                                                ? 'bg-slate-100 text-slate-950'
+                                                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950',
+                                        )}
+                                    >
+                                        <span>
+                                            {translateWebsiteNavLabel(
+                                                language,
+                                                item.key,
+                                            )}
+                                        </span>
+                                        <ChevronDown
+                                            className={cn(
+                                                'size-3.5 transition-transform duration-200',
+                                                academicsOpen && 'rotate-180',
+                                            )}
+                                        />
+                                        {isAcademicsGroupActive && (
+                                            <span
+                                                className="absolute right-3 bottom-0.5 left-3 h-0.5 rounded-full"
+                                                style={{
+                                                    backgroundColor:
+                                                        palette.secondary,
+                                                }}
+                                            />
+                                        )}
+                                    </button>
+
+                                    {academicsOpen && (
+                                        <div className="absolute left-0 z-50 pt-1.5">
+                                            <div className="w-56 overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-1.5 shadow-[0_18px_40px_-16px_rgba(15,23,42,0.28)]">
+                                                {dropdownItems.map(
+                                                    (subItem) => {
+                                                        const subActive =
+                                                            subItem.key ===
+                                                            page.name;
+
+                                                        return (
+                                                            <Link
+                                                                key={
+                                                                    subItem.key
+                                                                }
+                                                                href={
+                                                                    subItem.href
+                                                                }
+                                                                onClick={() =>
+                                                                    setAcademicsOpen(
+                                                                        false,
+                                                                    )
+                                                                }
+                                                                className={cn(
+                                                                    'flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[13px] font-semibold no-underline transition',
+                                                                    subActive
+                                                                        ? 'bg-slate-900 text-white'
+                                                                        : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950',
+                                                                )}
+                                                            >
+                                                                <span>
+                                                                    {translateWebsiteNavLabel(
+                                                                        language,
+                                                                        subItem.key,
+                                                                    )}
+                                                                </span>
+                                                                {subActive && (
+                                                                    <span
+                                                                        className="size-1.5 rounded-full"
+                                                                        style={{
+                                                                            backgroundColor:
+                                                                                palette.secondary,
+                                                                        }}
+                                                                    />
+                                                                )}
+                                                            </Link>
+                                                        );
+                                                    },
+                                                )}
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        }
+
                         const active = item.key === page.name;
 
                         return (
@@ -172,76 +347,6 @@ export default function OceanThemeNavigation({
                             </Link>
                         );
                     })}
-
-                    {overflowLinks.length > 0 && (
-                        <div ref={moreRef} className="relative">
-                            <button
-                                type="button"
-                                aria-expanded={moreOpen}
-                                onClick={() => setMoreOpen((prev) => !prev)}
-                                className={cn(
-                                    'inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[13px] font-semibold tracking-wide whitespace-nowrap transition',
-                                    hasActiveOverflow || moreOpen
-                                        ? 'bg-slate-100 text-slate-950'
-                                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950',
-                                )}
-                            >
-                                <span>
-                                    {translateWebsiteText(
-                                        language,
-                                        'More',
-                                        'अधिक',
-                                    )}
-                                </span>
-                                <ChevronDown
-                                    className={cn(
-                                        'size-3.5 transition-transform duration-200',
-                                        moreOpen && 'rotate-180',
-                                    )}
-                                />
-                            </button>
-
-                            {moreOpen && (
-                                <div className="absolute right-0 z-50 mt-2 w-52 overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-1.5 shadow-[0_18px_40px_-16px_rgba(15,23,42,0.28)]">
-                                    {overflowLinks.map((item) => {
-                                        const active = item.key === page.name;
-
-                                        return (
-                                            <Link
-                                                key={item.key}
-                                                href={item.href}
-                                                onClick={() =>
-                                                    setMoreOpen(false)
-                                                }
-                                                className={cn(
-                                                    'flex items-center justify-between rounded-xl px-3 py-2 text-[13px] font-semibold no-underline transition',
-                                                    active
-                                                        ? 'bg-slate-900 text-white'
-                                                        : 'text-slate-700 hover:bg-slate-100 hover:text-slate-950',
-                                                )}
-                                            >
-                                                <span>
-                                                    {translateWebsiteNavLabel(
-                                                        language,
-                                                        item.key,
-                                                    )}
-                                                </span>
-                                                {active && (
-                                                    <span
-                                                        className="size-1.5 rounded-full"
-                                                        style={{
-                                                            backgroundColor:
-                                                                palette.secondary,
-                                                        }}
-                                                    />
-                                                )}
-                                            </Link>
-                                        );
-                                    })}
-                                </div>
-                            )}
-                        </div>
-                    )}
                 </nav>
             )}
 
@@ -252,7 +357,9 @@ export default function OceanThemeNavigation({
                         className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold tracking-wider text-white uppercase no-underline shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
                         style={{ backgroundColor: palette.primary }}
                     >
-                        <span>{translatePortalLabel(language, authenticated)}</span>
+                        <span>
+                            {translatePortalLabel(language, authenticated)}
+                        </span>
                         <ArrowUpRight className="size-3.5" />
                     </Link>
                 </div>

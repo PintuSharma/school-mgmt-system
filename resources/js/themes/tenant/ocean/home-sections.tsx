@@ -6,7 +6,6 @@ import {
     CalendarDays,
     GraduationCap,
     ImageIcon,
-    Quote,
     Sparkles,
 } from 'lucide-react';
 import { translateWebsiteText } from '@/components/school/tenant-website-copy';
@@ -22,6 +21,7 @@ import {
     statLabel,
 } from '@/components/school/website-localized';
 import type { TenantThemeHomeSectionsProps } from '../types';
+import OrbitalTestimonials from './orbital-testimonials';
 import manifest from './theme.json';
 
 const palette = manifest.palette;
@@ -320,93 +320,71 @@ export default function OceanThemeHomeSections({
                 )}
             </section>
 
-            {/* 5. Staff Voices & Latest Updates */}
-            {(sections.staff_testimonials.length > 0 ||
-                sections.blog_posts.length > 0) && (
-                <section className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-                    {sections.staff_testimonials[0] && (
-                        <div
-                            className="flex flex-col justify-between rounded-3xl border border-slate-200 p-8"
-                            style={{ backgroundColor: palette.surface }}
-                        >
-                            <div>
-                                <Quote
-                                    className="size-8"
-                                    style={{ color: palette.primary }}
-                                />
-                                <p className="mt-4 font-serif text-lg leading-8 text-slate-800">
-                                    “
-                                    {language === 'hi' &&
-                                    sections.staff_testimonials[0].quote_hi
-                                        ? sections.staff_testimonials[0].quote_hi
-                                        : sections.staff_testimonials[0].quote}
-                                    ”
-                                </p>
-                            </div>
-                            <div className="mt-6 border-t border-slate-200/80 pt-4">
-                                <div
-                                    className="font-bold"
-                                    style={{ color: palette.ink }}
-                                >
-                                    {sections.staff_testimonials[0].name}
-                                </div>
-                                <div className="text-xs text-slate-600">
-                                    {language === 'hi' &&
-                                    sections.staff_testimonials[0].role_hi
-                                        ? sections.staff_testimonials[0].role_hi
-                                        : sections.staff_testimonials[0].role}
-                                </div>
-                            </div>
-                        </div>
-                    )}
+            {/* 5. Orbital Staff Testimonials */}
+            <OrbitalTestimonials
+                items={sections.staff_testimonials}
+                language={language}
+            />
 
-                    {sections.blog_posts.length > 0 && (
-                        <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-xs">
-                            <div className="flex items-center justify-between">
-                                <h3
-                                    className="font-serif text-2xl font-bold"
-                                    style={{ color: palette.ink }}
-                                >
-                                    {translateWebsiteText(
-                                        language,
-                                        'Latest Campus News',
-                                        'ताज़ा कैंपस समाचार',
-                                    )}
-                                </h3>
-                                <Link
-                                    href={blogsHref}
-                                    className="text-xs font-bold uppercase"
+            {/* 6. Latest Campus News */}
+            {sections.blog_posts.length > 0 && (
+                <section className="rounded-3xl border border-slate-200 bg-white p-8 shadow-xs">
+                    <div className="flex items-center justify-between">
+                        <h3
+                            className="font-serif text-2xl font-bold"
+                            style={{ color: palette.ink }}
+                        >
+                            {translateWebsiteText(
+                                language,
+                                'Latest Campus News',
+                                'ताज़ा कैंपस समाचार',
+                            )}
+                        </h3>
+                        <Link
+                            href={blogsHref}
+                            className="text-xs font-bold uppercase no-underline"
+                            style={{ color: palette.primary }}
+                        >
+                            {translateWebsiteText(
+                                language,
+                                'All posts',
+                                'सभी लेख',
+                            )}
+                        </Link>
+                    </div>
+                    <div className="mt-6 grid gap-6 md:grid-cols-3">
+                        {sections.blog_posts.slice(0, 3).map((post) => (
+                            <Link
+                                key={post.slug}
+                                href={`/blogs/${post.slug}`}
+                                className="group flex flex-col justify-between rounded-2xl border border-slate-100 bg-slate-50/70 p-5 no-underline transition hover:-translate-y-0.5 hover:border-slate-200 hover:bg-white hover:shadow-sm"
+                            >
+                                <div>
+                                    <div className="text-xs font-semibold text-slate-400">
+                                        {post.category} • {post.date}
+                                    </div>
+                                    <div className="mt-2 font-serif text-base font-bold text-slate-900">
+                                        {language === 'hi' && post.title_hi
+                                            ? post.title_hi
+                                            : post.title}
+                                    </div>
+                                </div>
+                                <div
+                                    className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold"
                                     style={{ color: palette.primary }}
                                 >
-                                    {translateWebsiteText(language, 'All posts', 'सभी लेख')}
-                                </Link>
-                            </div>
-                            <div className="mt-5 divide-y divide-slate-100">
-                                {sections.blog_posts.slice(0, 3).map((post) => (
-                                    <Link
-                                        key={post.slug}
-                                        href={`/blogs/${post.slug}`}
-                                        className="group flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0"
-                                    >
-                                        <div>
-                                            <div className="text-xs font-semibold text-slate-400">
-                                                {post.category} • {post.date}
-                                            </div>
-                                            <div className="mt-1 font-semibold text-slate-900 group-hover:underline">
-                                                {language === 'hi' && post.title_hi
-                                                    ? post.title_hi
-                                                    : post.title}
-                                            </div>
-                                        </div>
-                                        <ArrowRight
-                                            className="size-4 shrink-0 transition group-hover:translate-x-1"
-                                            style={{ color: palette.primary }}
-                                        />
-                                    </Link>
-                                ))}
-                            </div>
-                        </div>
-                    )}
+                                    <span>
+                                        {translateWebsiteText(
+                                            language,
+                                            'Read article',
+                                            'लेख पढ़ें',
+                                        )}
+                                    </span>
+                                    <ArrowRight className="size-3.5 transition group-hover:translate-x-1" />
+                                </div>
+                            </Link>
+                        ))}
+                    </div>
                 </section>
             )}
 

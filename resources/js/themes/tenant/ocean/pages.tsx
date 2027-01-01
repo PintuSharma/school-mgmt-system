@@ -2,14 +2,15 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import {
     ArrowLeft,
     ArrowRight,
+    Award,
     BookOpen,
     Building2,
     CalendarDays,
+    CheckCircle2,
     Clock3,
     Eye,
     GraduationCap,
     Heart,
-    ImageIcon,
     LockKeyhole,
     Mail,
     MapPin,
@@ -119,6 +120,73 @@ function About(props: SchoolWebsiteProps) {
                     </div>
                 </div>
 
+                {/* Modern Campus Visual Banner & Institutional Pillars */}
+                <div className="grid items-center gap-8 overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8 lg:grid-cols-[0.95fr_1.05fr]">
+                    <div className="overflow-hidden rounded-2xl">
+                        <img
+                            src="/images/themes/ocean/campus-hero.jpg"
+                            alt={schoolName(school, language)}
+                            className="aspect-[16/10] w-full object-cover"
+                        />
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
+                        {[
+                            {
+                                title: translateWebsiteText(
+                                    language,
+                                    'Academic Discipline',
+                                    'शैक्षणिक अनुशासन',
+                                ),
+                                body: translateWebsiteText(
+                                    language,
+                                    'Structured daily timetables, concept-first instruction, and regular parent feedback.',
+                                    'व्यवस्थित दैनिक समय-सारिणी, संकल्पनात्मक शिक्षण और नियमित अभिभावक संवाद।',
+                                ),
+                            },
+                            {
+                                title: translateWebsiteText(
+                                    language,
+                                    'Holistic Development',
+                                    'सर्वांगीण विकास',
+                                ),
+                                body: translateWebsiteText(
+                                    language,
+                                    'Equal focus on sports, cultural clubs, science exhibitions, and leadership.',
+                                    'खेल, सांस्कृतिक क्लब, विज्ञान प्रदर्शनी और नेतृत्व कौशल पर समान ध्यान।',
+                                ),
+                            },
+                            {
+                                title: translateWebsiteText(
+                                    language,
+                                    'Safe & Inclusive Campus',
+                                    'सुरक्षित और समावेशी परिसर',
+                                ),
+                                body: translateWebsiteText(
+                                    language,
+                                    'Verified staff, disciplined campus environment, and transparent communication.',
+                                    'सत्यापित शिक्षक, अनुशासित परिसर वातावरण और पारदर्शी सूचना प्रणाली।',
+                                ),
+                            },
+                        ].map((pillar) => (
+                            <div
+                                key={pillar.title}
+                                className="rounded-2xl border border-slate-100 bg-slate-50/80 p-4"
+                            >
+                                <div className="flex items-center gap-2 font-serif text-sm font-bold text-slate-900">
+                                    <Award
+                                        className="size-4 shrink-0"
+                                        style={{ color: palette.primary }}
+                                    />
+                                    <span>{pillar.title}</span>
+                                </div>
+                                <p className="mt-1.5 text-xs leading-5 text-slate-600">
+                                    {pillar.body}
+                                </p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
                 {sections.staff_testimonials.length > 0 && (
                     <div className="grid gap-6 md:grid-cols-3">
                         {sections.staff_testimonials.slice(0, 3).map((item) => (
@@ -175,33 +243,114 @@ function Academics(props: SchoolWebsiteProps) {
                 'संकल्पनात्मक स्पष्टता और बोर्ड उत्कृष्टता के लिए संतुलित शिक्षण स्तर।',
             )}
         >
-            <div className="grid gap-6 md:grid-cols-3">
-                {sections.programs.map((program, idx) => (
-                    <div
-                        key={program.title_en}
-                        className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs"
-                    >
-                        <div
-                            className="h-1.5 w-full"
+            <div className="space-y-10">
+                <div className="grid items-center gap-8 overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8 lg:grid-cols-[1.05fr_0.95fr]">
+                    <div>
+                        <span
+                            className="inline-flex items-center rounded-full px-3 py-1 text-[11px] font-bold tracking-wider uppercase"
                             style={{
-                                backgroundColor:
-                                    idx === 1 ? palette.secondary : palette.primary,
+                                backgroundColor: palette.accent,
+                                color: palette.ink,
                             }}
-                        />
-                        <div className="p-7">
-                            <BookOpen className="size-6" style={{ color: palette.primary }} />
-                            <h3
-                                className="mt-4 font-serif text-xl font-bold"
-                                style={{ color: palette.ink }}
-                            >
-                                {programTitle(program, language)}
-                            </h3>
-                            <p className="mt-2.5 text-sm leading-6 text-slate-600">
-                                {programDescription(program, language)}
-                            </p>
+                        >
+                            {translateWebsiteText(
+                                language,
+                                'Pedagogy & Assessment',
+                                'शिक्षण पद्धति और मूल्यांकन',
+                            )}
+                        </span>
+                        <h2
+                            className="mt-4 font-serif text-2xl font-bold sm:text-3xl"
+                            style={{ color: palette.ink }}
+                        >
+                            {translateWebsiteText(
+                                language,
+                                'Concept-first classrooms with continuous board readiness',
+                                'संकल्पनात्मक कक्षाएं और निरंतर बोर्ड परीक्षा तैयारी',
+                            )}
+                        </h2>
+                        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                            {[
+                                translateWebsiteText(
+                                    language,
+                                    'Weekly planning & doubt-clearing sessions',
+                                    'साप्ताहिक योजना और शंका-समाधान सत्र',
+                                ),
+                                translateWebsiteText(
+                                    language,
+                                    'Practical science & computer lab hours',
+                                    'प्रायोगिक विज्ञान और कंप्यूटर लैब अभ्यास',
+                                ),
+                                translateWebsiteText(
+                                    language,
+                                    'Previous-year paper & mock test practice',
+                                    'पिछले वर्षों के प्रश्नपत्र और मॉक टेस्ट अभ्यास',
+                                ),
+                                translateWebsiteText(
+                                    language,
+                                    'Bilingual academic support (EN / हिंदी)',
+                                    'द्विभाषी शैक्षणिक सहायता (EN / हिंदी)',
+                                ),
+                            ].map((point) => (
+                                <div
+                                    key={point}
+                                    className="flex items-start gap-2 rounded-xl border border-slate-100 bg-slate-50/80 p-3 text-xs font-medium text-slate-700"
+                                >
+                                    <CheckCircle2
+                                        className="mt-0.5 size-4 shrink-0"
+                                        style={{ color: palette.primary }}
+                                    />
+                                    <span>{point}</span>
+                                </div>
+                            ))}
                         </div>
                     </div>
-                ))}
+                    <div className="overflow-hidden rounded-2xl">
+                        <img
+                            src="/images/themes/ocean/academics-classroom.jpg"
+                            alt={translateWebsiteText(
+                                language,
+                                'Smart classroom and science instruction',
+                                'स्मार्ट कक्षा और विज्ञान शिक्षण',
+                            )}
+                            className="aspect-[16/10] w-full object-cover"
+                        />
+                    </div>
+                </div>
+
+                <div className="grid gap-6 md:grid-cols-3">
+                    {sections.programs.map((program, idx) => (
+                        <div
+                            key={program.title_en}
+                            className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
+                        >
+                            <div
+                                className="h-1.5 w-full"
+                                style={{
+                                    backgroundColor:
+                                        idx === 1
+                                            ? palette.secondary
+                                            : palette.primary,
+                                }}
+                            />
+                            <div className="p-7">
+                                <BookOpen
+                                    className="size-6"
+                                    style={{ color: palette.primary }}
+                                />
+                                <h3
+                                    className="mt-4 font-serif text-xl font-bold"
+                                    style={{ color: palette.ink }}
+                                >
+                                    {programTitle(program, language)}
+                                </h3>
+                                <p className="mt-2.5 text-sm leading-6 text-slate-600">
+                                    {programDescription(program, language)}
+                                </p>
+                            </div>
+                        </div>
+                    ))}
+                </div>
             </div>
         </TenantWebsiteLayout>
     );
@@ -222,35 +371,98 @@ function Admissions(props: SchoolWebsiteProps) {
             )}
             intro={schoolAdmissionNote(school, language)}
         >
-            <div className="divide-y divide-slate-200 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs">
-                {sections.admission_steps.map((step, idx) => (
-                    <div
-                        key={step.title_en}
-                        className="grid gap-4 p-7 sm:grid-cols-[90px_1fr] sm:items-center"
-                    >
+            <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
+                <div className="divide-y divide-slate-200 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs">
+                    {sections.admission_steps.map((step, idx) => (
                         <div
-                            className="font-serif text-3xl font-bold"
-                            style={{ color: palette.primary }}
+                            key={step.title_en}
+                            className="grid gap-4 p-7 sm:grid-cols-[90px_1fr] sm:items-center"
                         >
-                            0{idx + 1}
+                            <div
+                                className="font-serif text-3xl font-bold"
+                                style={{ color: palette.primary }}
+                            >
+                                0{idx + 1}
+                            </div>
+                            <div>
+                                <h3
+                                    className="font-serif text-lg font-bold"
+                                    style={{ color: palette.ink }}
+                                >
+                                    {language === 'hi' && step.title_hi
+                                        ? step.title_hi
+                                        : step.title}
+                                </h3>
+                                <p className="mt-1.5 text-sm leading-6 text-slate-600">
+                                    {language === 'hi' && step.description_hi
+                                        ? step.description_hi
+                                        : step.description}
+                                </p>
+                            </div>
                         </div>
-                        <div>
+                    ))}
+                </div>
+
+                <div className="space-y-6">
+                    <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs">
+                        <img
+                            src="/images/themes/ocean/campus-hero.jpg"
+                            alt={translateWebsiteText(
+                                language,
+                                'Campus admissions desk',
+                                'कैंपस प्रवेश कार्यालय',
+                            )}
+                            className="aspect-[16/9] w-full object-cover"
+                        />
+                        <div className="p-6">
                             <h3
                                 className="font-serif text-lg font-bold"
                                 style={{ color: palette.ink }}
                             >
-                                {language === 'hi' && step.title_hi
-                                    ? step.title_hi
-                                    : step.title}
+                                {translateWebsiteText(
+                                    language,
+                                    'Required Documents Checklist',
+                                    'आवश्यक दस्तावेज़ सूची',
+                                )}
                             </h3>
-                            <p className="mt-1.5 text-sm leading-6 text-slate-600">
-                                {language === 'hi' && step.description_hi
-                                    ? step.description_hi
-                                    : step.description}
-                            </p>
+                            <ul className="mt-4 space-y-2.5 text-sm text-slate-600">
+                                {[
+                                    translateWebsiteText(
+                                        language,
+                                        'Birth Certificate & Aadhaar / ID Proof',
+                                        'जन्म प्रमाण पत्र एवं आधार / पहचान पत्र',
+                                    ),
+                                    translateWebsiteText(
+                                        language,
+                                        'Original Transfer Certificate (TC)',
+                                        'मूल स्थानांतरण प्रमाण पत्र (TC)',
+                                    ),
+                                    translateWebsiteText(
+                                        language,
+                                        'Previous Class Report Card / Marksheet',
+                                        'पिछली कक्षा की अंकतालिका',
+                                    ),
+                                    translateWebsiteText(
+                                        language,
+                                        '4 Passport-Size Student Photographs',
+                                        'छात्र के 4 पासपोर्ट साइज फोटो',
+                                    ),
+                                ].map((doc) => (
+                                    <li
+                                        key={doc}
+                                        className="flex items-start gap-2.5"
+                                    >
+                                        <CheckCircle2
+                                            className="mt-0.5 size-4 shrink-0"
+                                            style={{ color: palette.primary }}
+                                        />
+                                        <span>{doc}</span>
+                                    </li>
+                                ))}
+                            </ul>
                         </div>
                     </div>
-                ))}
+                </div>
             </div>
         </TenantWebsiteLayout>
     );
@@ -275,53 +487,120 @@ function Facilities(props: SchoolWebsiteProps) {
                 'सुसज्जित प्रयोगशालाएं, पुस्तकालय और सुरक्षित छात्र क्षेत्र।',
             )}
         >
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {sections.facilities.map((facility) => (
-                    <div
-                        key={facility.title_en}
-                        className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs"
-                    >
-                        {facility.image_url ? (
+            <div className="space-y-8">
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    {[
+                        {
+                            title: translateWebsiteText(
+                                language,
+                                'Smart Classrooms',
+                                'स्मार्ट कक्षाएं',
+                            ),
+                            detail: translateWebsiteText(
+                                language,
+                                'Digital boards & airy seating',
+                                'डिजिटल बोर्ड और हवादार कक्षाएं',
+                            ),
+                        },
+                        {
+                            title: translateWebsiteText(
+                                language,
+                                'Science & IT Labs',
+                                'विज्ञान व कंप्यूटर लैब',
+                            ),
+                            detail: translateWebsiteText(
+                                language,
+                                'Hands-on practical workstations',
+                                'प्रायोगिक अभ्यास के लिए आधुनिक लैब',
+                            ),
+                        },
+                        {
+                            title: translateWebsiteText(
+                                language,
+                                'Library & Study Hall',
+                                'पुस्तकालय व अध्ययन कक्ष',
+                            ),
+                            detail: translateWebsiteText(
+                                language,
+                                'Curated books & quiet reading',
+                                'समृद्ध पुस्तक संग्रह व शांत पठन क्षेत्र',
+                            ),
+                        },
+                        {
+                            title: translateWebsiteText(
+                                language,
+                                'Safe Campus',
+                                'सुरक्षित परिसर',
+                            ),
+                            detail: translateWebsiteText(
+                                language,
+                                'Clean drinking water & supervision',
+                                'स्वच्छ पेयजल व सुरक्षित निगरानी',
+                            ),
+                        },
+                    ].map((item) => (
+                        <div
+                            key={item.title}
+                            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+                        >
+                            <div className="flex items-center gap-2 font-serif text-base font-bold text-slate-900">
+                                <Building2
+                                    className="size-4 shrink-0"
+                                    style={{ color: palette.primary }}
+                                />
+                                <span>{item.title}</span>
+                            </div>
+                            <p className="mt-1.5 text-xs text-slate-600">
+                                {item.detail}
+                            </p>
+                        </div>
+                    ))}
+                </div>
+
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {sections.facilities.map((facility) => (
+                        <div
+                            key={facility.title_en}
+                            className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
+                        >
                             <img
-                                src={facility.image_url}
+                                src={
+                                    facility.image_url ||
+                                    '/images/themes/ocean/library-study.jpg'
+                                }
                                 alt={facility.title}
                                 className="h-44 w-full object-cover"
                             />
-                        ) : (
-                            <div
-                                className="flex h-32 items-center justify-center text-white"
-                                style={{ backgroundColor: palette.ink }}
-                            >
-                                <Building2 className="size-7 text-amber-300" />
-                            </div>
-                        )}
-                        <div className="p-6">
-                            {facility.category && (
-                                <span
-                                    className="text-[11px] font-bold tracking-wider uppercase"
-                                    style={{ color: palette.primary }}
+                            <div className="p-6">
+                                {facility.category && (
+                                    <span
+                                        className="text-[11px] font-bold tracking-wider uppercase"
+                                        style={{ color: palette.primary }}
+                                    >
+                                        {language === 'hi' &&
+                                        facility.category_hi
+                                            ? facility.category_hi
+                                            : facility.category}
+                                    </span>
+                                )}
+                                <h3
+                                    className="mt-1.5 font-serif text-lg font-bold"
+                                    style={{ color: palette.ink }}
                                 >
-                                    {language === 'hi' && facility.category_hi
-                                        ? facility.category_hi
-                                        : facility.category}
-                                </span>
-                            )}
-                            <h3
-                                className="mt-1.5 font-serif text-lg font-bold"
-                                style={{ color: palette.ink }}
-                            >
-                                {language === 'hi' && facility.title_hi
-                                    ? facility.title_hi
-                                    : facility.title}
-                            </h3>
-                            <p className="mt-2 text-sm leading-6 text-slate-600">
-                                {language === 'hi' && facility.short_description_hi
-                                    ? facility.short_description_hi
-                                    : facility.short_description}
-                            </p>
+                                    {language === 'hi' && facility.title_hi
+                                        ? facility.title_hi
+                                        : facility.title}
+                                </h3>
+                                <p className="mt-2 text-sm leading-6 text-slate-600">
+                                    {language === 'hi' &&
+                                    facility.short_description_hi
+                                        ? facility.short_description_hi
+                                        : facility.short_description}
+                                </p>
+                            </div>
                         </div>
-                    </div>
-                ))}
+                    ))}
+                </div>
             </div>
         </TenantWebsiteLayout>
     );
@@ -346,47 +625,89 @@ function Contact(props: SchoolWebsiteProps) {
                 'हम अभिभावक पूछताछ, कैंपस विज़िट और शैक्षणिक सहायता अनुरोधों का स्वागत करते हैं।',
             )}
         >
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                {[
-                    { icon: Phone, label: 'Phone', value: school.phone },
-                    { icon: Mail, label: 'Email', value: school.email },
-                    {
-                        icon: MapPin,
-                        label: 'Address',
-                        value: schoolLocation(school, language),
-                    },
-                    {
-                        icon: Clock3,
-                        label: 'Office Hours',
-                        value:
-                            Object.values(sections.contact_hours || {})[0] ||
-                            'Mon - Sat, 8 AM - 3 PM',
-                    },
-                ].map((c) => {
-                    const Icon = c.icon;
-                    return (
+            <div className="space-y-8">
+                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                    {[
+                        { icon: Phone, label: 'Phone', value: school.phone },
+                        { icon: Mail, label: 'Email', value: school.email },
+                        {
+                            icon: MapPin,
+                            label: 'Address',
+                            value: schoolLocation(school, language),
+                        },
+                        {
+                            icon: Clock3,
+                            label: 'Office Hours',
+                            value:
+                                Object.values(sections.contact_hours || {})[0] ||
+                                'Mon - Sat, 8 AM - 3 PM',
+                        },
+                    ].map((c) => {
+                        const Icon = c.icon;
+
+                        return (
+                            <div
+                                key={c.label}
+                                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
+                            >
+                                <div
+                                    className="inline-flex size-10 items-center justify-center rounded-xl text-white"
+                                    style={{ backgroundColor: palette.ink }}
+                                >
+                                    <Icon className="size-5 text-amber-300" />
+                                </div>
+                                <div className="mt-4 text-xs font-bold tracking-wider text-slate-400 uppercase">
+                                    {c.label}
+                                </div>
+                                <div
+                                    className="mt-1 font-serif text-sm font-bold break-words"
+                                    style={{ color: palette.ink }}
+                                >
+                                    {c.value}
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+
+                <div className="grid items-center gap-8 overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8 lg:grid-cols-[1.05fr_0.95fr]">
+                    <div>
                         <div
-                            key={c.label}
-                            className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
+                            className="text-xs font-bold tracking-[0.2em] uppercase"
+                            style={{ color: palette.primary }}
                         >
-                            <div
-                                className="inline-flex size-10 items-center justify-center rounded-xl text-white"
-                                style={{ backgroundColor: palette.ink }}
-                            >
-                                <Icon className="size-5 text-amber-300" />
-                            </div>
-                            <div className="mt-4 text-xs font-bold tracking-wider text-slate-400 uppercase">
-                                {c.label}
-                            </div>
-                            <div
-                                className="mt-1 font-serif text-sm font-bold break-words"
-                                style={{ color: palette.ink }}
-                            >
-                                {c.value}
-                            </div>
+                            {translateWebsiteText(
+                                language,
+                                'Campus Visits & Parent Desk',
+                                'कैंपस विज़िट एवं अभिभावक डेस्क',
+                            )}
                         </div>
-                    );
-                })}
+                        <h2
+                            className="mt-2 font-serif text-2xl font-bold"
+                            style={{ color: palette.ink }}
+                        >
+                            {translateWebsiteText(
+                                language,
+                                'Plan a visit to meet our admissions & faculty office',
+                                'प्रवेश एवं शिक्षक कार्यालय से मिलने के लिए कैंपस पधारें',
+                            )}
+                        </h2>
+                        <p className="mt-3 text-sm leading-6 text-slate-600">
+                            {translateWebsiteText(
+                                language,
+                                'Parents are welcome during school office hours for admission enquiries, document verification, and campus tours.',
+                                'अभिभावक प्रवेश पूछताछ, दस्तावेज़ सत्यापन और कैंपस भ्रमण के लिए कार्यालय समय में विद्यालय आ सकते हैं।',
+                            )}
+                        </p>
+                    </div>
+                    <div className="overflow-hidden rounded-2xl">
+                        <img
+                            src="/images/themes/ocean/campus-hero.jpg"
+                            alt={schoolName(school, language)}
+                            className="aspect-[16/9] w-full object-cover"
+                        />
+                    </div>
+                </div>
             </div>
         </TenantWebsiteLayout>
     );
@@ -415,20 +736,16 @@ function Blogs(props: SchoolWebsiteProps) {
                 {sections.blog_posts.map((post) => (
                     <div
                         key={post.slug}
-                        className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs"
+                        className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
                     >
-                        {post.image ? (
-                            <img
-                                src={post.image}
-                                alt={post.title}
-                                className="h-44 w-full object-cover"
-                            />
-                        ) : (
-                            <div
-                                className="h-2 w-full"
-                                style={{ backgroundColor: palette.primary }}
-                            />
-                        )}
+                        <img
+                            src={
+                                post.image ||
+                                '/images/themes/ocean/academics-classroom.jpg'
+                            }
+                            alt={post.title}
+                            className="h-44 w-full object-cover"
+                        />
                         <div className="flex flex-1 flex-col p-6">
                             <div className="flex items-center justify-between text-xs text-slate-500">
                                 <span
@@ -454,7 +771,7 @@ function Blogs(props: SchoolWebsiteProps) {
                             </p>
                             <Link
                                 href={`/blogs/${post.slug}`}
-                                className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold"
+                                className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold no-underline"
                                 style={{ color: palette.primary }}
                             >
                                 {translateWebsiteText(language, 'Read article', 'लेख पढ़ें')}
@@ -493,22 +810,16 @@ function Gallery(
                 {gallery.events.map((event) => (
                     <div
                         key={event.slug}
-                        className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs"
+                        className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
                     >
-                        {event.cover_image_url ? (
-                            <img
-                                src={event.cover_image_url}
-                                alt={event.title}
-                                className="h-48 w-full object-cover"
-                            />
-                        ) : (
-                            <div
-                                className="flex h-48 items-center justify-center text-white"
-                                style={{ backgroundColor: palette.ink }}
-                            >
-                                <ImageIcon className="size-8 text-amber-300" />
-                            </div>
-                        )}
+                        <img
+                            src={
+                                event.cover_image_url ||
+                                '/images/themes/ocean/library-study.jpg'
+                            }
+                            alt={event.title}
+                            className="h-48 w-full object-cover"
+                        />
                         <div className="p-6">
                             {event.event_date && (
                                 <div className="flex items-center gap-1.5 text-xs text-slate-500">
