@@ -222,7 +222,7 @@ export default function OrbitalTestimonials({
                 </div>
 
                 {/* 3D Orbital Stacked Card Stage */}
-                <div className="relative mx-auto mt-10 h-[360px] w-full max-w-[920px] sm:h-[340px]">
+                <div className="relative mx-auto mt-10 h-[430px] w-full max-w-[1020px] sm:h-[420px]">
                     {cards.map((card, index) => {
                         const offset = getCircularOffset(index);
                         const absOffset = Math.abs(offset);
@@ -270,7 +270,7 @@ export default function OrbitalTestimonials({
                                     opacity,
                                 }}
                                 className={cn(
-                                    'absolute top-1/2 left-1/2 flex h-[310px] w-[88%] max-w-[390px] flex-col justify-between rounded-[22px] border p-6 transition-all duration-500 ease-out sm:h-[300px] sm:p-7',
+                                    'absolute top-1/2 left-1/2 flex min-h-[360px] w-[92%] max-w-[460px] flex-col justify-between overflow-hidden rounded-[24px] border p-7 transition-all duration-500 ease-out sm:min-h-[360px] sm:p-8',
                                     isCenter
                                         ? 'border-slate-200 bg-white text-slate-900 shadow-[0_24px_54px_-18px_rgba(15,23,42,0.18)]'
                                         : 'cursor-pointer border-slate-200/80 bg-slate-100 text-slate-700 shadow-[0_14px_34px_-18px_rgba(15,23,42,0.14)] hover:bg-slate-200/80',
@@ -289,18 +289,18 @@ export default function OrbitalTestimonials({
                                         ))}
                                     </div>
 
-                                    <h3 className="mt-3.5 text-[15.5px] leading-snug font-bold text-slate-900">
+                                    <h3 className="mt-4 line-clamp-2 text-[17px] leading-snug font-bold text-slate-900">
                                         “{card.headline}”
                                     </h3>
 
-                                    <p className="mt-2.5 line-clamp-4 text-[13.5px] leading-relaxed text-slate-600">
+                                    <p className="mt-3 line-clamp-5 text-[14.5px] leading-relaxed text-slate-600">
                                         {card.quote}
                                     </p>
                                 </div>
 
-                                <div className="mt-4 flex items-center gap-3 border-t border-slate-200/80 pt-4">
+                                <div className="mt-5 flex items-center gap-4 border-t border-slate-200/80 pt-4">
                                     <span
-                                        className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white shadow-xs"
+                                        className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-base font-bold text-white shadow-sm"
                                         style={{
                                             backgroundColor: card.avatarBg,
                                         }}
@@ -308,10 +308,10 @@ export default function OrbitalTestimonials({
                                         {card.initials}
                                     </span>
                                     <div className="min-w-0">
-                                        <div className="truncate text-sm font-bold text-slate-900">
+                                        <div className="truncate text-[15px] font-bold text-slate-900">
                                             {card.name}
                                         </div>
-                                        <div className="truncate text-xs text-slate-500">
+                                        <div className="truncate text-[13px] text-slate-500">
                                             {card.role}
                                         </div>
                                     </div>

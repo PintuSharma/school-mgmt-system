@@ -876,59 +876,159 @@ function Login(props: {
 
     return (
         <div
-            className="flex min-h-screen items-center justify-center px-4 py-10"
+            className="ocean-theme relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10"
             style={{
-                background: `linear-gradient(135deg, ${palette.ink} 0%, #0d3b4c 55%, ${palette.primary} 100%)`,
+                background:
+                    'radial-gradient(circle at 84% 22%, rgba(20, 184, 166, 0.34), transparent 44%), radial-gradient(circle at 12% 84%, rgba(13, 148, 136, 0.25), transparent 48%), linear-gradient(135deg, #03111c 0%, #062536 48%, #0a4b56 82%, #051c2c 100%)',
             }}
         >
             <Head title={`Login | ${schoolNameText}`} />
-            <div className="mx-auto grid w-full max-w-5xl overflow-hidden rounded-3xl border border-white/15 bg-white shadow-2xl lg:grid-cols-[1.05fr_0.95fr]">
+
+            {/* Subtle Luminous Wave Curves */}
+            <svg
+                viewBox="0 0 1440 900"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
+            >
+                <path
+                    d="M-120 740C240 520 520 690 880 480C1150 320 1320 140 1560 120"
+                    stroke="url(#ocean-wave-1)"
+                    strokeWidth="2.5"
+                />
+                <path
+                    d="M-80 820C290 610 610 770 960 560C1210 410 1360 220 1560 200"
+                    stroke="url(#ocean-wave-2)"
+                    strokeWidth="1.5"
+                />
+                <defs>
+                    <linearGradient
+                        id="ocean-wave-1"
+                        x1="0"
+                        y1="740"
+                        x2="1440"
+                        y2="120"
+                        gradientUnits="userSpaceOnUse"
+                    >
+                        <stop stopColor="#0f766e" stopOpacity="0.1" />
+                        <stop offset="0.5" stopColor="#2dd4bf" stopOpacity="0.65" />
+                        <stop offset="1" stopColor="#0f766e" stopOpacity="0.1" />
+                    </linearGradient>
+                    <linearGradient
+                        id="ocean-wave-2"
+                        x1="0"
+                        y1="820"
+                        x2="1440"
+                        y2="200"
+                        gradientUnits="userSpaceOnUse"
+                    >
+                        <stop stopColor="#0f766e" stopOpacity="0.05" />
+                        <stop offset="0.5" stopColor="#5eead4" stopOpacity="0.4" />
+                        <stop offset="1" stopColor="#0f766e" stopOpacity="0.05" />
+                    </linearGradient>
+                </defs>
+            </svg>
+
+            <div className="relative z-10 mx-auto grid w-full max-w-[920px] overflow-hidden rounded-[24px] border border-white/25 bg-[#fcfaf5] shadow-[0_32px_80px_-20px_rgba(0,0,0,0.78)] lg:grid-cols-[1.04fr_0.96fr]">
+                {/* Left Deep Navy Institutional Panel */}
                 <div
-                    className="flex flex-col justify-between p-8 text-white sm:p-10"
-                    style={{ backgroundColor: palette.ink }}
+                    className="relative flex flex-col justify-between overflow-hidden px-8 py-8 text-white sm:px-10 sm:py-9"
+                    style={{ backgroundColor: '#071e36' }}
                 >
-                    <div>
+                    <div className="relative z-10">
                         <Link
                             href="/"
-                            className="inline-flex items-center gap-2 rounded-full border border-white/20 px-3.5 py-1.5 text-xs font-semibold text-white/90 transition hover:bg-white/10"
+                            className="inline-flex items-center gap-2 rounded-full border border-amber-400/60 bg-white/[0.04] px-4 py-1.5 text-xs font-medium text-white/95 no-underline transition hover:bg-white/10"
                         >
-                            <ArrowLeft className="size-3.5" />
-                            Back to website
+                            <ArrowLeft className="size-3.5 text-amber-300" />
+                            <span>Back to website</span>
                         </Link>
-                        <div
-                            className="mt-8 inline-flex size-12 items-center justify-center rounded-2xl text-slate-950"
-                            style={{ backgroundColor: palette.secondary }}
-                        >
-                            <GraduationCap className="size-6" />
+                    </div>
+
+                    <div className="relative z-10 my-10 flex flex-col items-center text-center">
+                        <div className="relative inline-flex items-center justify-center">
+                            <span
+                                className="pointer-events-none absolute -inset-3 rounded-full bg-amber-400/15 blur-md"
+                                aria-hidden="true"
+                            />
+                            <GraduationCap className="relative size-12 text-[#f5b942] stroke-[1.75]" />
                         </div>
-                        <h1 className="mt-6 font-serif text-3xl font-bold tracking-tight">
+
+                        <h1 className="mt-5 font-serif text-2xl leading-snug font-bold tracking-tight text-white sm:text-[1.75rem]">
                             {schoolNameText}
                         </h1>
-                        <p className="mt-3 text-sm leading-6 text-white/75">
+
+                        <p className="mt-3 max-w-xs text-sm leading-relaxed italic text-white/85">
                             {props.school?.slogan ||
                                 'Sign in to access academics, attendance, results, and school administration.'}
                         </p>
+
+                        <div
+                            className="mt-6 h-px w-28 bg-gradient-to-r from-transparent via-amber-400/75 to-transparent"
+                            aria-hidden="true"
+                        />
                     </div>
-                    <div className="mt-8 flex items-center gap-2 text-xs text-amber-300/90">
-                        <ShieldCheck className="size-4" />
+
+                    <div className="relative z-10 flex items-center justify-center gap-2 text-xs text-white/85 lg:justify-start">
+                        <ShieldCheck className="size-4 text-[#f5b942]" />
                         <span>Campus Classic Institutional Portal</span>
                     </div>
+
+                    {/* Bottom Golden Wave Accent */}
+                    <svg
+                        viewBox="0 0 480 96"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 bottom-0 w-full opacity-75"
+                    >
+                        <path
+                            d="M0 72C110 88 220 42 330 28C395 20 445 14 480 6V96H0V72Z"
+                            fill="url(#ocean-panel-glow)"
+                            fillOpacity="0.24"
+                        />
+                        <path
+                            d="M0 72C110 88 220 42 330 28C395 20 445 14 480 6"
+                            stroke="#f5b942"
+                            strokeOpacity="0.55"
+                            strokeWidth="1.25"
+                        />
+                        <defs>
+                            <linearGradient
+                                id="ocean-panel-glow"
+                                x1="0"
+                                y1="96"
+                                x2="480"
+                                y2="0"
+                                gradientUnits="userSpaceOnUse"
+                            >
+                                <stop stopColor="#0f766e" />
+                                <stop offset="1" stopColor="#2dd4bf" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
                 </div>
 
-                <div className="p-8 sm:p-10">
-                    <div
-                        className="text-xs font-bold tracking-[0.2em] uppercase"
-                        style={{ color: palette.primary }}
-                    >
-                        Portal Sign In
+                {/* Right Warm Off-White Form Panel */}
+                <div className="bg-[#fcfaf5] p-8 sm:p-10">
+                    <div className="flex items-center gap-3">
+                        <span
+                            className="text-[11px] font-bold tracking-[0.2em] uppercase"
+                            style={{ color: palette.primary }}
+                        >
+                            Portal Sign In
+                        </span>
+                        <span
+                            className="h-px flex-1 bg-gradient-to-r from-amber-400/70 to-transparent"
+                            aria-hidden="true"
+                        />
                     </div>
-                    <h2
-                        className="mt-2 font-serif text-2xl font-bold"
-                        style={{ color: palette.ink }}
-                    >
+
+                    <h2 className="mt-2.5 font-serif text-3xl font-bold tracking-tight text-[#071e36]">
                         Welcome back
                     </h2>
-                    <p className="mt-1 text-sm text-slate-600">
+                    <p className="mt-1.5 text-sm text-slate-600">
                         Enter your school credentials to continue.
                     </p>
 
@@ -940,7 +1040,13 @@ function Login(props: {
                         }}
                     >
                         <div className="space-y-1.5">
-                            <Label htmlFor="email">Email address</Label>
+                            <Label
+                                htmlFor="email"
+                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#071e36]"
+                            >
+                                <Mail className="size-3.5 text-[#071e36]" />
+                                <span>Email address</span>
+                            </Label>
                             <Input
                                 id="email"
                                 type="email"
@@ -948,19 +1054,27 @@ function Login(props: {
                                 onChange={(e) =>
                                     form.setData('email', e.target.value)
                                 }
+                                className="h-11 rounded-lg border-slate-300 bg-white text-slate-900 focus-visible:border-[#0f766e] focus-visible:ring-[#0f766e]/20"
                                 required
                                 autoFocus
                             />
                             <InputError message={form.errors.email} />
                         </div>
                         <div className="space-y-1.5">
-                            <Label htmlFor="password">Password</Label>
+                            <Label
+                                htmlFor="password"
+                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#071e36]"
+                            >
+                                <LockKeyhole className="size-3.5 text-[#071e36]" />
+                                <span>Password</span>
+                            </Label>
                             <PasswordInput
                                 id="password"
                                 value={form.data.password}
                                 onChange={(e) =>
                                     form.setData('password', e.target.value)
                                 }
+                                className="h-11 rounded-lg border-slate-300 bg-white text-slate-900 focus-visible:border-[#0f766e] focus-visible:ring-[#0f766e]/20"
                                 required
                             />
                             <InputError message={form.errors.password} />
@@ -975,7 +1089,7 @@ function Login(props: {
                             />
                             <Label
                                 htmlFor="remember"
-                                className="text-sm font-normal"
+                                className="text-sm font-normal text-slate-700"
                             >
                                 Keep me signed in
                             </Label>
@@ -983,15 +1097,14 @@ function Login(props: {
                         <Button
                             type="submit"
                             disabled={form.processing}
-                            className="w-full text-white"
-                            style={{ backgroundColor: palette.primary }}
+                            className="h-12 w-full rounded-full border border-amber-400/60 bg-[#071e36] text-sm font-bold text-white shadow-[0_12px_28px_-10px_rgba(7,30,54,0.65)] transition hover:bg-[#0c2d4d]"
                         >
                             {form.processing ? (
                                 <Spinner className="mr-2 size-4" />
                             ) : (
-                                <LockKeyhole className="mr-2 size-4" />
+                                <LockKeyhole className="mr-2 size-4 text-[#f5b942]" />
                             )}
-                            Sign in
+                            <span>Sign in</span>
                         </Button>
                     </form>
                 </div>
