@@ -23,13 +23,28 @@ export default function SamsunDarkHomeTestimonials({
     const { language } = useWebsiteLanguage();
     const items = sections.staff_testimonials ?? [];
     const [activeIndex, setActiveIndex] = React.useState(0);
+    const [paused, setPaused] = React.useState(false);
+    const total = items.length;
 
-    if (items.length === 0) {
+    React.useEffect(() => {
+        if (total <= 1 || paused) {
+            return;
+        }
+
+        const timer = window.setInterval(() => {
+            setActiveIndex((prev) => (prev + 1) % total);
+        }, 5000);
+
+        return () => window.clearInterval(timer);
+    }, [total, paused]);
+
+    if (total === 0) {
         return null;
     }
 
-    const total = items.length;
     const current = items[activeIndex % total];
+    const roleLabel = testimonialRole(current, language) || current.role;
+    const quoteText = testimonialQuote(current, language) || current.quote;
     const portraitSrc =
         current.photo_url ||
         FALLBACK_PORTRAITS[activeIndex % FALLBACK_PORTRAITS.length];
@@ -59,7 +74,11 @@ export default function SamsunDarkHomeTestimonials({
                 </div>
             </div>
 
-            <div className="relative mx-auto max-w-6xl">
+            <div
+                className="relative mx-auto max-w-6xl"
+                onMouseEnter={() => setPaused(true)}
+                onMouseLeave={() => setPaused(false)}
+            >
                 {/* Main Portrait Frame + Vertical 01 / 0N Index */}
                 <div className="flex items-start gap-3 sm:gap-4">
                     <div className="relative h-[260px] w-full overflow-hidden bg-zinc-200 sm:h-[360px] lg:h-[440px] lg:w-[70%]">
@@ -105,9 +124,11 @@ export default function SamsunDarkHomeTestimonials({
                                 <div className="text-base font-bold text-white sm:text-lg">
                                     {current.name}
                                 </div>
-                                <div className="mt-0.5 text-xs text-zinc-400 sm:text-[13px]">
-                                    {testimonialRole(current, language)}
-                                </div>
+                                {roleLabel && (
+                                    <div className="mt-0.5 text-xs text-zinc-400 sm:text-[13px]">
+                                        {roleLabel}
+                                    </div>
+                                )}
                             </div>
                             <GraduationCap
                                 className="size-6 shrink-0 text-white/90"
@@ -116,7 +137,7 @@ export default function SamsunDarkHomeTestimonials({
                         </div>
 
                         <p className="mt-6 text-base leading-relaxed font-medium text-zinc-100 sm:mt-8 sm:text-lg">
-                            “{testimonialQuote(current, language)}”
+                            “{quoteText}”
                         </p>
                     </div>
                 </div>
