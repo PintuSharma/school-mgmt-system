@@ -998,7 +998,10 @@ function Login(props: {
         form.data.email.trim() !== '' && form.data.password.trim() !== '';
 
     return (
-        <div className="samsun-dark-theme flex min-h-screen flex-col bg-[#f2f2f2] text-zinc-900">
+        <div
+            className="samsun-dark-theme sd-login-page flex min-h-screen flex-col bg-[#f2f2f2] text-zinc-900"
+            style={{ backgroundColor: '#f2f2f2', color: '#18181b' }}
+        >
             {/* Top Samsung Account Style White Header */}
             <header className="border-b border-zinc-200/80 bg-white px-4 py-4 sm:px-10">
                 <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">

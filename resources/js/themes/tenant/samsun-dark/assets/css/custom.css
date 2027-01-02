@@ -13,10 +13,13 @@
     --sd-font-body: 'Inter', 'Noto Sans Devanagari', sans-serif;
     --sd-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-    background-color: var(--sd-bg);
-    color: #f4f4f5;
     font-family: var(--sd-font-body);
     -webkit-font-smoothing: antialiased;
+}
+
+.samsun-dark-theme.sd-login-page {
+    background-color: #f2f2f2 !important;
+    color: #18181b !important;
 }
 
 .samsun-dark-theme .sd-display {

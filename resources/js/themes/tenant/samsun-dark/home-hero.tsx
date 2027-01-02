@@ -188,7 +188,7 @@ export default function SamsunDarkHomeHero({
                                     activeSlide?.primary_href ||
                                     primaryFallbackHref
                                 }
-                                className="rounded-full border border-white/70 px-5 py-2 text-xs font-semibold text-white no-underline transition hover:bg-white hover:text-black sm:text-sm"
+                                className="rounded-full border border-white/70 px-5 py-2 text-xs font-semibold text-white no-underline transition hover:border-white hover:bg-white/15 hover:text-white sm:text-sm"
                             >
                                 {primaryLabel}
                             </Link>
