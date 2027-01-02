@@ -123,16 +123,17 @@
 
 .samsun-dark-theme footer a,
 .samsun-dark-theme footer .sd-footer-link {
-    color: rgba(255, 255, 255, 0.72) !important;
+    color: #3f3f46 !important;
     font-family: var(--sd-font-body) !important;
-    font-size: 14px !important;
-    font-weight: 500 !important;
-    transition: color 220ms ease;
+    font-size: 12.5px !important;
+    font-weight: 400 !important;
+    transition: color 180ms ease;
 }
 
 .samsun-dark-theme footer a:hover,
 .samsun-dark-theme footer .sd-footer-link:hover {
-    color: #2189ff !important;
+    color: #000000 !important;
+    text-decoration: underline !important;
 }
 
 /* Samsung-inspired Keyframes & Interactive Motion */

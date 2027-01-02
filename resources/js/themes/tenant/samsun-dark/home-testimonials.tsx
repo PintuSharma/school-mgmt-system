@@ -38,11 +38,11 @@ export default function SamsunDarkHomeTestimonials({
                 </div>
             </div>
 
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {items.slice(0, 3).map((item) => (
                     <div
                         key={item.name}
-                        className="sd-card-hover flex flex-col justify-between rounded-[24px] border border-white/10 bg-[#0d0d10] p-6 sm:p-7"
+                        className="flex flex-col justify-between bg-[#f7f7f7] p-6 transition duration-300 hover:bg-[#efefef] sm:p-7"
                     >
                         <div>
                             <div className="flex items-center justify-between">
@@ -50,22 +50,22 @@ export default function SamsunDarkHomeTestimonials({
                                     {Array.from({ length: 5 }).map((_, i) => (
                                         <Star
                                             key={i}
-                                            className="size-4 fill-[#2189ff] text-[#2189ff]"
+                                            className="size-4 fill-[#1428a0] text-[#1428a0]"
                                         />
                                     ))}
                                 </div>
-                                <Quote className="size-5 text-zinc-600" />
+                                <Quote className="size-5 text-zinc-400" />
                             </div>
-                            <p className="mt-4 text-sm leading-relaxed text-zinc-200 sm:text-[15px]">
+                            <p className="mt-4 text-sm leading-relaxed text-zinc-700 sm:text-[15px]">
                                 “{testimonialQuote(item, language)}”
                             </p>
                         </div>
 
-                        <div className="mt-6 border-t border-white/10 pt-4">
-                            <div className="text-sm font-bold text-white">
+                        <div className="mt-6 border-t border-zinc-200 pt-4">
+                            <div className="text-sm font-bold text-black">
                                 {item.name}
                             </div>
-                            <div className="mt-0.5 text-xs text-[#60a5fa]">
+                            <div className="mt-0.5 text-xs font-semibold text-[#1428a0]">
                                 {testimonialRole(item, language)}
                             </div>
                         </div>

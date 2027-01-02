@@ -9,14 +9,13 @@ import {
     FlaskConical,
     GraduationCap,
     ImageIcon,
-    Landmark,
     Laptop,
     Layers,
     Megaphone,
     Microscope,
     Monitor,
+    Sparkles,
     Trophy,
-    UserCheck,
     Users,
 } from 'lucide-react';
 import * as React from 'react';
@@ -82,29 +81,27 @@ export default function SamsunDarkHomeSections({
     const blogsHref = pageNav.find((i) => i.key === 'Blogs')?.href ?? '/blogs';
 
     return (
-        <div className="space-y-16 pb-10">
-            {/* 1. Flagship Stats Strip (2x2 mobile, 4-col desktop) */}
+        <div className="space-y-12 pb-12">
+            {/* 1. Samsung 4-Column Light Cards (Stats Strip) */}
             {sections.stats.length > 0 && (
                 <section>
-                    <div className="grid grid-cols-2 rounded-[24px] border border-white/10 bg-[#0d0d10] shadow-[0_24px_60px_-30px_rgba(33,137,255,0.28)] lg:grid-cols-4 lg:divide-x lg:divide-white/10">
+                    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                         {sections.stats.slice(0, 4).map((stat, idx) => {
                             const Icon = STAT_ICONS[idx % STAT_ICONS.length];
 
                             return (
                                 <div
                                     key={stat.label_en || idx}
-                                    className="flex items-center gap-3 px-4 py-5 [&:nth-child(odd)]:border-r [&:nth-child(odd)]:border-white/10 [&:nth-child(n+3)]:border-t [&:nth-child(n+3)]:border-white/10 sm:justify-center sm:gap-4 sm:px-6 sm:py-6 lg:[&:nth-child(odd)]:border-r-0 lg:[&:nth-child(n+3)]:border-t-0"
+                                    className="group flex flex-col items-center justify-between bg-[#f7f7f7] px-5 py-7 text-center transition duration-300 hover:-translate-y-1 hover:bg-[#efefef]"
                                 >
-                                    <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-2xl border border-[#2189ff]/30 bg-[#2189ff]/10 text-[#2189ff] sm:size-11">
-                                        <Icon className="size-5" />
-                                    </span>
-                                    <div className="min-w-0">
-                                        <div className="sd-display text-xl leading-none font-extrabold text-white sm:text-2xl">
-                                            {stat.value}
-                                        </div>
-                                        <div className="mt-1.5 text-[10px] font-bold tracking-[0.14em] text-zinc-400 uppercase sm:text-[11px]">
-                                            {statLabel(stat, language)}
-                                        </div>
+                                    <div className="text-xs font-bold tracking-[0.12em] text-zinc-900 uppercase sm:text-sm">
+                                        {statLabel(stat, language)}
+                                    </div>
+                                    <div className="my-5 inline-flex size-14 items-center justify-center rounded-2xl bg-white text-[#1428a0] shadow-xs transition duration-300 group-hover:scale-105">
+                                        <Icon className="size-7 stroke-[1.75]" />
+                                    </div>
+                                    <div className="sd-display text-2xl font-extrabold text-black sm:text-3xl">
+                                        {stat.value}
                                     </div>
                                 </div>
                             );
@@ -113,27 +110,32 @@ export default function SamsunDarkHomeSections({
                 </section>
             )}
 
-            {/* 2. Institutional Heritage Bento + 01 / 02 / 03 Highlights */}
-            <section className="grid items-stretch gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-                <div className="sd-card-hover relative flex flex-col justify-between overflow-hidden rounded-[24px] border border-white/10 bg-[#0d0d10] p-6 sm:p-8 lg:p-9">
-                    <img
-                        src={campusHeroImg}
-                        alt=""
-                        aria-hidden="true"
-                        className="sd-card-img pointer-events-none absolute inset-y-0 right-0 h-full w-3/4 object-cover opacity-30"
-                    />
-                    <div
-                        className="pointer-events-none absolute inset-0"
-                        style={{
-                            background:
-                                'linear-gradient(95deg, rgba(10, 10, 12, 0.98) 0%, rgba(10, 10, 12, 0.85) 55%, rgba(20, 40, 160, 0.25) 100%)',
-                        }}
-                        aria-hidden="true"
-                    />
+            {/* 2. Samsung "Bespoke AI" Style Full-Container Editorial Feature Banner */}
+            <section
+                className="relative overflow-hidden text-black"
+                style={{
+                    background:
+                        'linear-gradient(125deg, #d7e3ef 0%, #b3c9de 48%, #83a3c2 100%)',
+                }}
+            >
+                <img
+                    src={campusHeroImg}
+                    alt={schoolName(school, language)}
+                    className="pointer-events-none absolute inset-y-0 right-0 h-full w-full object-cover opacity-35 mix-blend-multiply lg:w-3/5 lg:opacity-85 lg:mix-blend-normal"
+                />
+                <div
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                        background:
+                            'linear-gradient(95deg, rgba(215, 227, 239, 0.96) 0%, rgba(196, 214, 232, 0.88) 44%, rgba(131, 163, 194, 0.15) 100%)',
+                    }}
+                    aria-hidden="true"
+                />
 
-                    <div className="relative z-10 max-w-lg">
-                        <div className="inline-flex items-center gap-2 rounded-full border border-[#2189ff]/40 bg-[#2189ff]/10 px-3.5 py-1 text-xs font-bold tracking-[0.16em] text-[#60a5fa] uppercase">
-                            <Landmark className="size-3.5" />
+                <div className="relative z-10 flex min-h-[360px] flex-col justify-end px-6 py-10 sm:min-h-[420px] sm:px-12 sm:py-14">
+                    <div className="max-w-xl">
+                        <div className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.16em] text-[#1428a0] uppercase">
+                            <Sparkles className="size-4 text-[#2189ff]" />
                             <span>
                                 {translateWebsiteText(
                                     language,
@@ -143,51 +145,52 @@ export default function SamsunDarkHomeSections({
                             </span>
                         </div>
 
-                        <h2 className="sd-section-title mt-4 text-white">
-                            {schoolName(school, language)}
+                        <h2 className="sd-section-title mt-3 flex flex-wrap items-center gap-2.5 text-black">
+                            <span>{schoolName(school, language)}</span>
                         </h2>
 
-                        <p className="sd-body mt-4 text-zinc-300">
+                        <p className="mt-3 line-clamp-3 text-sm leading-relaxed font-medium text-zinc-800 sm:text-base">
                             {schoolOverview(school, language)}
                         </p>
-                    </div>
 
-                    <div className="relative z-10 mt-8 flex flex-col items-start gap-4 border-t border-white/10 pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6">
-                        <div className="flex items-center gap-3">
-                            <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-[#2189ff]">
-                                <UserCheck className="size-4" />
-                            </span>
-                            <div>
-                                <div className="text-[11px] font-bold tracking-[0.14em] text-[#2189ff] uppercase">
-                                    {translateWebsiteText(
-                                        language,
-                                        'Principal',
-                                        'प्रधानाचार्य',
-                                    )}
-                                </div>
-                                <div className="text-base font-bold text-white">
-                                    {schoolPrincipal(school, language)}
-                                </div>
-                            </div>
+                        <div className="mt-2 text-xs font-bold text-zinc-700">
+                            {translateWebsiteText(
+                                language,
+                                'Principal',
+                                'प्रधानाचार्य',
+                            )}
+                            : {schoolPrincipal(school, language)}
                         </div>
 
-                        <Link
-                            href={aboutHref}
-                            className="sd-underline-link inline-flex items-center gap-1.5 text-sm font-bold text-white no-underline transition hover:text-[#2189ff] sm:border-l sm:border-white/15 sm:pl-6"
-                        >
-                            <span>
+                        <div className="mt-6 flex flex-wrap items-center gap-5">
+                            <Link
+                                href={aboutHref}
+                                className="border-b border-black pb-0.5 text-xs font-bold text-black no-underline transition hover:opacity-70 sm:text-sm"
+                            >
                                 {translateWebsiteText(
                                     language,
-                                    'Read full story',
-                                    'पूरा परिचय पढ़ें',
+                                    'Learn more',
+                                    'अधिक जानें',
                                 )}
-                            </span>
-                            <ArrowRight className="size-4" />
-                        </Link>
+                            </Link>
+                            <Link
+                                href={academicsHref}
+                                className="rounded-full border border-black/80 px-5 py-1.5 text-xs font-bold text-black no-underline transition hover:bg-black hover:text-white sm:text-sm"
+                            >
+                                {translateWebsiteText(
+                                    language,
+                                    'View all',
+                                    'सभी देखें',
+                                )}
+                            </Link>
+                        </div>
                     </div>
                 </div>
+            </section>
 
-                <div className="flex flex-col justify-between gap-4">
+            {/* 3. Key Campus Highlights (3-Column #f7f7f7 Cards) */}
+            {highlights.length > 0 && (
+                <section className="grid gap-4 md:grid-cols-3">
                     {highlights.slice(0, 3).map((item, idx) => {
                         const Icon =
                             HIGHLIGHT_ICONS[idx % HIGHLIGHT_ICONS.length];
@@ -195,37 +198,37 @@ export default function SamsunDarkHomeSections({
                         return (
                             <div
                                 key={`${idx}-${item}`}
-                                className="sd-card-hover flex flex-1 items-center gap-4 rounded-[22px] border border-white/10 bg-[#0d0d10] px-5 py-4"
+                                className="flex items-start gap-4 bg-[#f7f7f7] p-6 transition duration-300 hover:bg-[#efefef]"
                             >
-                                <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-2xl border border-[#2189ff]/30 bg-[#2189ff]/10 text-[#2189ff]">
+                                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#1428a0] shadow-xs">
                                     <Icon className="size-5" />
                                 </span>
-
-                                <div className="border-r border-white/10 pr-4 text-lg font-extrabold text-zinc-500 tabular-nums">
-                                    0{idx + 1}
+                                <div className="min-w-0">
+                                    <div className="text-xs font-extrabold tracking-wider text-zinc-400 tabular-nums">
+                                        0{idx + 1}
+                                    </div>
+                                    <p className="mt-1 text-sm leading-relaxed font-medium text-zinc-800">
+                                        {item}
+                                    </p>
                                 </div>
-
-                                <p className="text-sm leading-relaxed text-zinc-200 sm:text-[15px]">
-                                    {item}
-                                </p>
                             </div>
                         );
                     })}
-                </div>
-            </section>
+                </section>
+            )}
 
-            {/* 3. Samsung-Style Interactive Tabbed Showcase */}
-            <section className="space-y-8">
+            {/* 4. Interactive Tabbed Showcase (Samsung Category Switcher + #f7f7f7 Cards) */}
+            <section className="space-y-6">
                 <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
                     <div>
-                        <div className="text-xs font-bold tracking-[0.2em] text-[#2189ff] uppercase">
+                        <div className="text-xs font-bold tracking-[0.18em] text-[#2189ff] uppercase">
                             {translateWebsiteText(
                                 language,
                                 'Campus Highlights',
                                 'कैंपस मुख्य आकर्षण',
                             )}
                         </div>
-                        <h2 className="sd-section-title mt-2">
+                        <h2 className="sd-section-title mt-1.5">
                             {translateWebsiteText(
                                 language,
                                 'Explore Our Ecosystem',
@@ -234,7 +237,7 @@ export default function SamsunDarkHomeSections({
                         </h2>
                     </div>
 
-                    <div className="inline-flex flex-wrap gap-1.5 rounded-full border border-white/10 bg-[#0d0d10] p-1.5">
+                    <div className="inline-flex flex-wrap gap-1.5 rounded-full bg-[#f2f2f4] p-1">
                         {(
                             [
                                 {
@@ -270,8 +273,8 @@ export default function SamsunDarkHomeSections({
                                 className={cn(
                                     'rounded-full px-4 py-1.5 text-xs font-bold transition duration-200 sm:text-sm',
                                     activeTab === tab.id
-                                        ? 'bg-white text-black shadow-sm'
-                                        : 'text-zinc-400 hover:text-white',
+                                        ? 'bg-black text-white shadow-xs'
+                                        : 'text-zinc-600 hover:text-black',
                                 )}
                             >
                                 {tab.label}
@@ -283,7 +286,7 @@ export default function SamsunDarkHomeSections({
                 {activeTab === 'academics' && (
                     <div
                         key="tab-academics"
-                        className="sd-fade-up grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+                        className="sd-fade-up grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
                     >
                         {sections.programs.slice(0, 3).map((program, idx) => {
                             const Icon =
@@ -292,35 +295,34 @@ export default function SamsunDarkHomeSections({
                             return (
                                 <div
                                     key={program.title_en || idx}
-                                    className="sd-card-hover flex flex-col justify-between rounded-[24px] border border-white/10 bg-[#0d0d10] p-7"
+                                    className="flex flex-col justify-between bg-[#f7f7f7] p-7 transition duration-300 hover:-translate-y-1 hover:bg-[#efefef]"
                                 >
                                     <div>
-                                        <span className="inline-flex size-11 items-center justify-center rounded-2xl border border-[#2189ff]/30 bg-[#2189ff]/10 text-[#2189ff]">
+                                        <span className="inline-flex size-11 items-center justify-center rounded-xl bg-white text-[#1428a0] shadow-xs">
                                             <Icon className="size-5" />
                                         </span>
-                                        <h3 className="sd-card-title mt-5 text-white">
+                                        <h3 className="sd-card-title mt-5 text-black">
                                             {programTitle(program, language)}
                                         </h3>
-                                        <p className="sd-body mt-2.5 text-zinc-400">
+                                        <p className="mt-2.5 text-sm leading-relaxed text-zinc-600">
                                             {programDescription(
                                                 program,
                                                 language,
                                             )}
                                         </p>
                                     </div>
-                                    <Link
-                                        href={academicsHref}
-                                        className="sd-underline-link mt-6 inline-flex w-fit items-center gap-1.5 text-xs font-bold tracking-wider text-[#2189ff] uppercase no-underline"
-                                    >
-                                        <span>
+                                    <div className="mt-6 flex items-center gap-4">
+                                        <Link
+                                            href={academicsHref}
+                                            className="border-b border-black pb-0.5 text-xs font-bold text-black no-underline transition hover:opacity-70"
+                                        >
                                             {translateWebsiteText(
                                                 language,
                                                 'Learn more',
                                                 'अधिक जानें',
                                             )}
-                                        </span>
-                                        <ArrowRight className="size-3.5" />
-                                    </Link>
+                                        </Link>
+                                    </div>
                                 </div>
                             );
                         })}
@@ -330,7 +332,7 @@ export default function SamsunDarkHomeSections({
                 {activeTab === 'facilities' && (
                     <div
                         key="tab-facilities"
-                        className="sd-fade-up grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+                        className="sd-fade-up grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
                     >
                         {sections.facilities.slice(0, 3).map((facility, idx) => {
                             const Icon =
@@ -345,9 +347,17 @@ export default function SamsunDarkHomeSections({
                             return (
                                 <div
                                     key={facility.title_en || idx}
-                                    className="sd-card-hover flex flex-col overflow-hidden rounded-[24px] border border-white/10 bg-[#0d0d10]"
+                                    className="group flex flex-col overflow-hidden bg-[#f7f7f7] transition duration-300 hover:-translate-y-1 hover:bg-[#efefef]"
                                 >
-                                    <div className="overflow-hidden">
+                                    <div className="px-6 pt-6 text-center">
+                                        <h3 className="sd-card-title text-black">
+                                            {facilityTitle(
+                                                facility,
+                                                language,
+                                            ) || facility.title}
+                                        </h3>
+                                    </div>
+                                    <div className="mx-6 mt-4 overflow-hidden rounded-lg bg-white">
                                         <img
                                             src={
                                                 facility.image_url ||
@@ -359,43 +369,28 @@ export default function SamsunDarkHomeSections({
                                                     language,
                                                 ) || facility.title
                                             }
-                                            className="sd-card-img h-44 w-full object-cover"
+                                            className="h-44 w-full object-cover transition duration-500 group-hover:scale-105"
                                         />
                                     </div>
                                     <div className="flex flex-1 flex-col justify-between p-6">
-                                        <div>
-                                            <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-[#2189ff] uppercase">
-                                                <Icon className="size-4" />
-                                                <span>
-                                                    {facility.category ||
-                                                        'Campus'}
-                                                </span>
-                                            </div>
-                                            <h3 className="sd-card-title mt-2.5 text-white">
-                                                {facilityTitle(
-                                                    facility,
-                                                    language,
-                                                ) || facility.title}
-                                            </h3>
-                                            <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-zinc-400">
-                                                {facilityShortDescription(
-                                                    facility,
-                                                    language,
-                                                ) || facility.short_description}
-                                            </p>
-                                        </div>
+                                        <p className="line-clamp-3 text-sm leading-relaxed text-zinc-600">
+                                            <Icon className="mr-1.5 inline size-4 text-[#1428a0]" />
+                                            {facilityShortDescription(
+                                                facility,
+                                                language,
+                                            ) || facility.short_description}
+                                        </p>
                                         <Link
                                             href={facilitiesHref}
-                                            className="sd-underline-link mt-5 inline-flex w-fit items-center gap-1.5 text-xs font-bold tracking-wider text-white uppercase no-underline"
+                                            className="mt-4 inline-flex w-fit items-center gap-1 border-b border-black pb-0.5 text-xs font-bold text-black no-underline transition hover:opacity-70"
                                         >
                                             <span>
                                                 {translateWebsiteText(
                                                     language,
-                                                    'View facility',
-                                                    'सुविधा देखें',
+                                                    'Learn more',
+                                                    'अधिक जानें',
                                                 )}
                                             </span>
-                                            <ArrowRight className="size-3.5" />
                                         </Link>
                                     </div>
                                 </div>
@@ -407,7 +402,7 @@ export default function SamsunDarkHomeSections({
                 {activeTab === 'admissions' && (
                     <div
                         key="tab-admissions"
-                        className="sd-fade-up grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
+                        className="sd-fade-up grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
                     >
                         {sections.admission_steps
                             .slice(0, 4)
@@ -418,22 +413,22 @@ export default function SamsunDarkHomeSections({
                                 return (
                                     <div
                                         key={step.title_en || idx}
-                                        className="sd-card-hover flex flex-col justify-between rounded-[24px] border border-white/10 bg-[#0d0d10] p-6"
+                                        className="flex flex-col justify-between bg-[#f7f7f7] p-6 transition duration-300 hover:-translate-y-1 hover:bg-[#efefef]"
                                     >
                                         <div>
                                             <div className="flex items-center justify-between">
-                                                <span className="inline-flex size-10 items-center justify-center rounded-2xl border border-[#2189ff]/30 bg-[#2189ff]/10 text-[#2189ff]">
+                                                <span className="inline-flex size-10 items-center justify-center rounded-xl bg-white text-[#1428a0] shadow-xs">
                                                     <Icon className="size-5" />
                                                 </span>
-                                                <span className="text-lg font-extrabold text-zinc-600 tabular-nums">
+                                                <span className="text-lg font-extrabold text-zinc-400 tabular-nums">
                                                     0{idx + 1}
                                                 </span>
                                             </div>
-                                            <h3 className="sd-card-title mt-5 text-white">
+                                            <h3 className="sd-card-title mt-5 text-black">
                                                 {stepTitle(step, language) ||
                                                     step.title}
                                             </h3>
-                                            <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+                                            <p className="mt-2 text-sm leading-relaxed text-zinc-600">
                                                 {stepDescription(
                                                     step,
                                                     language,
@@ -442,16 +437,13 @@ export default function SamsunDarkHomeSections({
                                         </div>
                                         <Link
                                             href={admissionsHref}
-                                            className="sd-underline-link mt-5 inline-flex w-fit items-center gap-1.5 text-xs font-bold tracking-wider text-[#2189ff] uppercase no-underline"
+                                            className="mt-5 inline-flex w-fit border-b border-black pb-0.5 text-xs font-bold text-black no-underline transition hover:opacity-70"
                                         >
-                                            <span>
-                                                {translateWebsiteText(
-                                                    language,
-                                                    'Details',
-                                                    'विवरण',
-                                                )}
-                                            </span>
-                                            <ArrowRight className="size-3.5" />
+                                            {translateWebsiteText(
+                                                language,
+                                                'Learn more',
+                                                'अधिक जानें',
+                                            )}
                                         </Link>
                                     </div>
                                 );
@@ -460,10 +452,10 @@ export default function SamsunDarkHomeSections({
                 )}
             </section>
 
-            {/* 4. Admissions Roadmap + Latest Campus News Bento */}
+            {/* 5. Admissions Roadmap + Latest Campus News (Samsung Split Panels) */}
             <section className="grid gap-6 lg:grid-cols-2">
                 {sections.admission_steps.length > 0 && (
-                    <div className="rounded-[24px] border border-white/10 bg-[#0d0d10] p-6 sm:p-8">
+                    <div className="bg-[#f7f7f7] p-6 sm:p-8">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <div className="text-xs font-bold tracking-[0.18em] text-[#2189ff] uppercase">
@@ -473,7 +465,7 @@ export default function SamsunDarkHomeSections({
                                         'प्रवेश',
                                     )}
                                 </div>
-                                <h2 className="sd-card-title mt-1 text-white">
+                                <h2 className="sd-card-title mt-1 text-black">
                                     {translateWebsiteText(
                                         language,
                                         'Admissions Roadmap',
@@ -483,20 +475,17 @@ export default function SamsunDarkHomeSections({
                             </div>
                             <Link
                                 href={admissionsHref}
-                                className="inline-flex items-center gap-1 rounded-full border border-white/20 px-3.5 py-1.5 text-xs font-bold text-white no-underline transition hover:bg-white hover:text-black"
+                                className="rounded-full border border-black/75 px-4 py-1.5 text-xs font-bold text-black no-underline transition hover:bg-black hover:text-white"
                             >
-                                <span>
-                                    {translateWebsiteText(
-                                        language,
-                                        'Details',
-                                        'विवरण',
-                                    )}
-                                </span>
-                                <ArrowRight className="size-3.5" />
+                                {translateWebsiteText(
+                                    language,
+                                    'View all',
+                                    'सभी देखें',
+                                )}
                             </Link>
                         </div>
 
-                        <p className="mt-2.5 text-sm leading-relaxed text-zinc-400">
+                        <p className="mt-2.5 text-sm leading-relaxed text-zinc-600">
                             {schoolAdmissionNote(school, language)}
                         </p>
 
@@ -506,17 +495,17 @@ export default function SamsunDarkHomeSections({
                                 .map((step, idx) => (
                                     <div
                                         key={step.title_en || idx}
-                                        className="flex items-start gap-3.5 rounded-2xl border border-white/10 bg-black/50 p-4 transition hover:border-[#2189ff]/40"
+                                        className="flex items-start gap-3.5 bg-white p-4 shadow-2xs"
                                     >
-                                        <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-[#2189ff] text-xs font-extrabold text-white">
+                                        <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-black text-xs font-extrabold text-white">
                                             0{idx + 1}
                                         </span>
                                         <div className="min-w-0">
-                                            <div className="text-sm font-bold text-white">
+                                            <div className="text-sm font-bold text-black">
                                                 {stepTitle(step, language) ||
                                                     step.title}
                                             </div>
-                                            <p className="mt-0.5 text-xs leading-relaxed text-zinc-400">
+                                            <p className="mt-0.5 text-xs leading-relaxed text-zinc-600">
                                                 {stepDescription(
                                                     step,
                                                     language,
@@ -530,7 +519,7 @@ export default function SamsunDarkHomeSections({
                 )}
 
                 {sections.blog_posts.length > 0 && (
-                    <div className="rounded-[24px] border border-white/10 bg-[#0d0d10] p-6 sm:p-8">
+                    <div className="bg-[#f7f7f7] p-6 sm:p-8">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <div className="text-xs font-bold tracking-[0.18em] text-[#2189ff] uppercase">
@@ -540,7 +529,7 @@ export default function SamsunDarkHomeSections({
                                         'समाचार',
                                     )}
                                 </div>
-                                <h2 className="sd-card-title mt-1 text-white">
+                                <h2 className="sd-card-title mt-1 text-black">
                                     {translateWebsiteText(
                                         language,
                                         'Latest Campus News',
@@ -550,16 +539,13 @@ export default function SamsunDarkHomeSections({
                             </div>
                             <Link
                                 href={blogsHref}
-                                className="inline-flex items-center gap-1 rounded-full border border-white/20 px-3.5 py-1.5 text-xs font-bold text-white no-underline transition hover:bg-white hover:text-black"
+                                className="rounded-full border border-black/75 px-4 py-1.5 text-xs font-bold text-black no-underline transition hover:bg-black hover:text-white"
                             >
-                                <span>
-                                    {translateWebsiteText(
-                                        language,
-                                        'All posts',
-                                        'सभी लेख',
-                                    )}
-                                </span>
-                                <ArrowRight className="size-3.5" />
+                                {translateWebsiteText(
+                                    language,
+                                    'View all',
+                                    'सभी देखें',
+                                )}
                             </Link>
                         </div>
 
@@ -570,7 +556,7 @@ export default function SamsunDarkHomeSections({
                                     <Link
                                         key={post.slug}
                                         href={`/blogs/${post.slug}`}
-                                        className="sd-card-hover group flex items-center gap-4 rounded-2xl border border-white/10 bg-black/50 p-3.5 no-underline"
+                                        className="group flex items-center gap-4 bg-white p-3.5 no-underline shadow-2xs transition hover:shadow-sm"
                                     >
                                         <img
                                             src={
@@ -581,26 +567,26 @@ export default function SamsunDarkHomeSections({
                                                 ]
                                             }
                                             alt={post.title}
-                                            className="sd-card-img h-20 w-20 shrink-0 rounded-xl object-cover"
+                                            className="h-20 w-20 shrink-0 object-cover"
                                         />
                                         <div className="min-w-0 flex-1">
                                             <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                                                <span className="rounded-full bg-[#2189ff]/15 px-2.5 py-0.5 font-bold text-[#60a5fa]">
+                                                <span className="font-bold text-[#1428a0] uppercase">
                                                     {post.category}
                                                 </span>
-                                                <span className="inline-flex items-center gap-1 text-zinc-500">
+                                                <span className="inline-flex items-center gap-1 text-zinc-400">
                                                     <CalendarDays className="size-3" />
                                                     {post.date}
                                                 </span>
                                             </div>
-                                            <div className="mt-1.5 line-clamp-2 text-sm font-bold text-white group-hover:text-[#60a5fa]">
+                                            <div className="mt-1 line-clamp-2 text-sm font-bold text-black group-hover:text-[#1428a0]">
                                                 {language === 'hi' &&
                                                 post.title_hi
                                                     ? post.title_hi
                                                     : post.title}
                                             </div>
                                         </div>
-                                        <ArrowRight className="size-4 shrink-0 text-zinc-500 transition group-hover:translate-x-0.5 group-hover:text-white" />
+                                        <ArrowRight className="size-4 shrink-0 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-black" />
                                     </Link>
                                 ))}
                         </div>
@@ -608,7 +594,7 @@ export default function SamsunDarkHomeSections({
                 )}
             </section>
 
-            {/* 5. Gallery Highlights */}
+            {/* 6. Gallery Highlights (4-Column #f7f7f7 Cards matching screenshot) */}
             {sections.gallery_events && sections.gallery_events.length > 0 && (
                 <section>
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -630,46 +616,39 @@ export default function SamsunDarkHomeSections({
                         </div>
                         <Link
                             href={galleryHref}
-                            className="sd-underline-link inline-flex w-fit items-center gap-1.5 text-xs font-bold tracking-wider uppercase no-underline"
+                            className="inline-flex w-fit items-center gap-1.5 rounded-full border border-black/75 px-4 py-1.5 text-xs font-bold text-inherit no-underline transition hover:bg-black hover:text-white"
                         >
                             {translateWebsiteText(
                                 language,
-                                'Open gallery',
-                                'गैलरी खोलें',
+                                'View all',
+                                'सभी देखें',
                             )}
-                            <ArrowRight className="size-3.5" />
                         </Link>
                     </div>
-                    <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                         {sections.gallery_events
                             .slice(0, 4)
                             .map((event: any) => (
                                 <Link
                                     key={event.slug}
                                     href={event.show_url}
-                                    className="sd-card-hover group overflow-hidden rounded-[22px] border border-white/10 bg-[#0d0d10] no-underline"
+                                    className="group flex flex-col overflow-hidden bg-[#f7f7f7] no-underline transition duration-300 hover:-translate-y-1 hover:bg-[#efefef]"
                                 >
-                                    {event.cover_image_url ? (
-                                        <div className="overflow-hidden">
+                                    <div className="px-5 pt-5 text-center">
+                                        <div className="line-clamp-1 text-base font-bold text-black">
+                                            {event.title}
+                                        </div>
+                                    </div>
+                                    <div className="m-5 overflow-hidden bg-white">
+                                        {event.cover_image_url ? (
                                             <img
                                                 src={event.cover_image_url}
                                                 alt={event.title}
-                                                className="sd-card-img h-44 w-full object-cover"
+                                                className="h-44 w-full object-cover transition duration-500 group-hover:scale-105"
                                             />
-                                        </div>
-                                    ) : (
-                                        <div className="flex h-44 items-center justify-center bg-black text-[#2189ff]">
-                                            <ImageIcon className="size-8" />
-                                        </div>
-                                    )}
-                                    <div className="p-4">
-                                        <div className="line-clamp-1 font-bold text-white">
-                                            {event.title}
-                                        </div>
-                                        {event.event_date && (
-                                            <div className="mt-1.5 flex items-center gap-1.5 text-xs text-zinc-400">
-                                                <CalendarDays className="size-3" />
-                                                {event.event_date}
+                                        ) : (
+                                            <div className="flex h-44 items-center justify-center bg-zinc-200 text-zinc-600">
+                                                <ImageIcon className="size-8" />
                                             </div>
                                         )}
                                     </div>
@@ -679,20 +658,14 @@ export default function SamsunDarkHomeSections({
                 </section>
             )}
 
-            {/* 6. Flagship Portal CTA Banner */}
-            <section
-                className="relative flex flex-col justify-between gap-6 overflow-hidden rounded-[24px] border border-white/15 px-6 py-8 text-white sm:flex-row sm:items-center sm:px-10"
-                style={{
-                    background:
-                        'linear-gradient(125deg, #09090b 0%, #1428a0 65%, #2189ff 100%)',
-                }}
-            >
+            {/* 7. School Portal CTA Banner */}
+            <section className="relative flex flex-col justify-between gap-6 overflow-hidden bg-black px-6 py-9 text-white sm:flex-row sm:items-center sm:px-10">
                 <div className="relative z-10 flex items-center gap-4">
-                    <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-black/30 text-white backdrop-blur-md">
+                    <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/10 text-[#2189ff]">
                         <Laptop className="size-6" />
                     </span>
                     <div>
-                        <div className="text-[11px] font-bold tracking-[0.2em] text-blue-200 uppercase">
+                        <div className="text-[11px] font-bold tracking-[0.2em] text-[#2189ff] uppercase">
                             {translateWebsiteText(
                                 language,
                                 'School Portal',
@@ -711,7 +684,7 @@ export default function SamsunDarkHomeSections({
 
                 <Link
                     href={authenticated ? links.dashboard : links.login}
-                    className="relative z-10 inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-black no-underline shadow-lg transition hover:-translate-y-0.5 hover:bg-black hover:text-white"
+                    className="relative z-10 inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-black no-underline transition hover:bg-[#2189ff] hover:text-white"
                 >
                     <span>
                         {authenticated
