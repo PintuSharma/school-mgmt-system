@@ -156,23 +156,23 @@ export default function SamsunDarkHomeHero({
                     aria-hidden="true"
                 />
 
-                {/* Centered Monumental Headline + Right-of-Center Subcopy & CTAs */}
+                {/* Centered Monumental Headline + Centered Subcopy & CTAs */}
                 <div
                     key={`hero-copy-${activeIndex}`}
-                    className="relative z-10 mx-auto w-full max-w-6xl px-4 py-16 sm:px-8"
+                    className="relative z-10 mx-auto w-full max-w-6xl px-4 py-16 text-center sm:px-8"
                 >
                     <h1 className="sd-display sd-fade-up text-center text-[clamp(2.5rem,7vw,5.5rem)] leading-[1.04] font-extrabold tracking-[-0.03em] text-white">
                         {slideTitle}
                     </h1>
 
-                    <div className="sd-fade-up-delay-1 mx-auto mt-6 max-w-4xl text-center sm:pl-[46%] sm:text-left">
+                    <div className="sd-fade-up-delay-1 mx-auto mt-6 max-w-2xl text-center">
                         {subtitleLine && (
                             <p className="text-base leading-snug font-medium text-zinc-200 sm:text-[19px]">
                                 {subtitleLine}
                             </p>
                         )}
 
-                        <div className="mt-5 flex flex-wrap items-center justify-center gap-6 sm:justify-start">
+                        <div className="mt-6 flex flex-wrap items-center justify-center gap-6">
                             <Link
                                 href={
                                     activeSlide?.secondary_href ||

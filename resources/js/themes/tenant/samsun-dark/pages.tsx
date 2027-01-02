@@ -8,16 +8,13 @@ import {
     CheckCircle2,
     Clock3,
     Eye,
-    GraduationCap,
     Heart,
     Loader2,
-    LockKeyhole,
     Mail,
     MapPin,
     MessageCircle,
     Phone,
     Quote,
-    ShieldCheck,
 } from 'lucide-react';
 import { translateWebsiteText } from '@/components/school/tenant-website-copy';
 import TenantWebsiteLayout from '@/components/school/tenant-website-layout';
@@ -995,64 +992,44 @@ function Login(props: {
     school?: SchoolWebsiteProps['school'] | null;
 }) {
     const form = useForm({ email: '', password: '', remember: false });
-    const schoolNameText = props.school?.name || props.name || 'School Portal';
+    const schoolNameText =
+        props.school?.short_name || props.school?.name || props.name || 'School';
+    const canSubmit =
+        form.data.email.trim() !== '' && form.data.password.trim() !== '';
 
     return (
-        <div className="samsun-dark-theme relative flex min-h-screen items-center justify-center overflow-hidden bg-black px-4 py-10 text-white">
-            <div
-                className="pointer-events-none absolute inset-0"
-                style={{
-                    background:
-                        'radial-gradient(circle at 25% 20%, rgba(33, 137, 255, 0.18), transparent 45%), radial-gradient(circle at 80% 80%, rgba(20, 40, 160, 0.25), transparent 50%)',
-                }}
-                aria-hidden="true"
-            />
+        <div className="samsun-dark-theme flex min-h-screen flex-col bg-[#f2f2f2] text-zinc-900">
+            {/* Top Samsung Account Style White Header */}
+            <header className="border-b border-zinc-200/80 bg-white px-4 py-4 sm:px-10">
+                <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
+                    <Link
+                        href="/"
+                        className="sd-display text-lg font-extrabold tracking-tight text-black no-underline sm:text-xl"
+                    >
+                        {schoolNameText} Account
+                    </Link>
+                    <Link
+                        href="/"
+                        className="text-xs font-semibold text-zinc-600 no-underline transition hover:text-black"
+                    >
+                        ← Back to website
+                    </Link>
+                </div>
+            </header>
 
-            <div className="relative z-10 grid w-full max-w-[920px] overflow-hidden rounded-[28px] border border-white/15 bg-[#0d0d10] shadow-[0_36px_90px_-24px_rgba(0,0,0,0.9)] lg:grid-cols-[0.92fr_1.08fr]">
-                <div
-                    className="relative flex flex-col justify-between p-8 text-white sm:p-10"
-                    style={{
-                        background:
-                            'linear-gradient(155deg, #050507 0%, #0f172a 55%, #1428a0 100%)',
-                    }}
-                >
-                    <div>
-                        <Link
-                            href="/"
-                            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-1.5 text-xs font-medium text-white no-underline transition hover:bg-white/15"
-                        >
-                            <span>←</span>
-                            <span>Back to website</span>
-                        </Link>
-                        <div className="mt-6 inline-flex size-12 items-center justify-center rounded-2xl border border-[#2189ff]/40 bg-[#2189ff]/15 text-[#2189ff]">
-                            <GraduationCap className="size-6" />
-                        </div>
-                        <h1 className="sd-display mt-5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-                            {schoolNameText}
+            {/* Centered Rounded Card on #f2f2f2 Canvas */}
+            <main className="flex flex-1 items-center justify-center px-4 py-10 sm:py-14">
+                <div className="w-full max-w-[460px] rounded-[28px] bg-white px-7 py-10 shadow-[0_4px_24px_rgba(0,0,0,0.03)] sm:px-12 sm:py-14">
+                    <div className="text-center">
+                        <h1 className="sd-display text-[26px] leading-[1.22] font-bold tracking-tight text-zinc-900 sm:text-[28px]">
+                            One account. Any device.
+                            <br />
+                            Just for you.
                         </h1>
-                        <p className="mt-3 text-sm leading-relaxed text-zinc-300">
-                            Connected Academics, Attendance, Fees &amp; Results
-                            in one unified school portal.
+                        <p className="mt-2.5 text-sm text-zinc-600">
+                            Sign in to get started
                         </p>
                     </div>
-
-                    <div className="mt-8 flex items-center gap-2 text-xs text-zinc-300">
-                        <ShieldCheck className="size-4 text-[#2189ff]" />
-                        <span>Secure School Account Sign-In</span>
-                    </div>
-                </div>
-
-                <div className="flex flex-col justify-center bg-[#0d0d10] p-8 sm:p-10">
-                    <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[#2189ff]/40 bg-[#2189ff]/10 px-3 py-1 text-[10px] font-bold tracking-[0.18em] text-[#60a5fa] uppercase">
-                        <LockKeyhole className="size-3" />
-                        <span>Portal Access</span>
-                    </div>
-                    <h2 className="sd-display mt-3 text-2xl font-extrabold text-white">
-                        Sign in to your account
-                    </h2>
-                    <p className="mt-1.5 text-sm text-zinc-400">
-                        Enter your registered school email and password.
-                    </p>
 
                     <form
                         onSubmit={(e) => {
@@ -1061,15 +1038,11 @@ function Login(props: {
                                 onFinish: () => form.reset('password'),
                             });
                         }}
-                        className="mt-6 space-y-5"
+                        className="mt-10 space-y-6"
                     >
-                        <div className="space-y-2">
-                            <Label
-                                htmlFor="sd-email"
-                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-300"
-                            >
-                                <Mail className="size-3.5 text-[#2189ff]" />
-                                <span>Email address</span>
+                        <div>
+                            <Label htmlFor="sd-email" className="sr-only">
+                                Email address
                             </Label>
                             <Input
                                 id="sd-email"
@@ -1080,23 +1053,19 @@ function Login(props: {
                                 onChange={(e) =>
                                     form.setData('email', e.target.value)
                                 }
-                                placeholder="name@school.edu.in"
-                                className="h-12 rounded-xl border-white/15 bg-black text-sm text-white placeholder:text-zinc-500 focus:border-[#2189ff]"
+                                placeholder="Email address"
+                                className="h-11 rounded-none border-0 border-b border-zinc-300 bg-transparent px-0 text-[15px] text-zinc-900 shadow-none placeholder:text-zinc-500 focus-visible:border-[#0070f3] focus-visible:ring-0"
                             />
                             {form.errors.email && (
-                                <div className="text-xs font-medium text-red-400">
+                                <div className="mt-1.5 text-xs font-medium text-red-600">
                                     {form.errors.email}
                                 </div>
                             )}
                         </div>
 
-                        <div className="space-y-2">
-                            <Label
-                                htmlFor="sd-password"
-                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-300"
-                            >
-                                <LockKeyhole className="size-3.5 text-[#2189ff]" />
-                                <span>Password</span>
+                        <div>
+                            <Label htmlFor="sd-password" className="sr-only">
+                                Password
                             </Label>
                             <Input
                                 id="sd-password"
@@ -1106,48 +1075,101 @@ function Login(props: {
                                 onChange={(e) =>
                                     form.setData('password', e.target.value)
                                 }
-                                placeholder="••••••••"
-                                className="h-12 rounded-xl border-white/15 bg-black text-sm text-white placeholder:text-zinc-500 focus:border-[#2189ff]"
+                                placeholder="Password"
+                                className="h-11 rounded-none border-0 border-b border-zinc-300 bg-transparent px-0 text-[15px] text-zinc-900 shadow-none placeholder:text-zinc-500 focus-visible:border-[#0070f3] focus-visible:ring-0"
                             />
                             {form.errors.password && (
-                                <div className="text-xs font-medium text-red-400">
+                                <div className="mt-1.5 text-xs font-medium text-red-600">
                                     {form.errors.password}
                                 </div>
                             )}
                         </div>
 
-                        <div className="flex items-center space-x-2.5">
+                        <div className="flex items-center space-x-2.5 pt-1">
                             <Checkbox
                                 id="sd-remember"
                                 checked={form.data.remember}
                                 onCheckedChange={(v) =>
                                     form.setData('remember', Boolean(v))
                                 }
-                                className="border-white/30 data-[state=checked]:border-[#2189ff] data-[state=checked]:bg-[#2189ff]"
+                                className="size-[18px] rounded-full border-zinc-400 data-[state=checked]:border-[#0070f3] data-[state=checked]:bg-[#0070f3]"
                             />
                             <Label
                                 htmlFor="sd-remember"
-                                className="text-sm font-normal text-zinc-300"
+                                className="cursor-pointer text-[13px] font-normal text-zinc-700"
                             >
-                                Remember me on this device
+                                Remember my ID
                             </Label>
                         </div>
 
                         <Button
                             type="submit"
-                            className="h-12 w-full rounded-full bg-white text-sm font-bold text-black transition hover:bg-[#2189ff] hover:text-white"
                             disabled={form.processing}
+                            className={`h-11 w-full rounded-full text-sm font-semibold text-white shadow-none transition ${
+                                canSubmit
+                                    ? 'bg-[#0070f3] hover:bg-[#005ad1]'
+                                    : 'bg-[#9bc0f9] hover:bg-[#7faef8]'
+                            }`}
                         >
-                            {form.processing ? (
+                            {form.processing && (
                                 <Loader2 className="mr-2 size-4 animate-spin" />
-                            ) : (
-                                <LockKeyhole className="mr-2 size-4" />
                             )}
                             <span>Sign in</span>
                         </Button>
                     </form>
+
+                    <div className="mt-6 flex flex-col items-start space-y-2.5 text-[13px]">
+                        <Link
+                            href="/"
+                            className="font-medium text-zinc-700 underline underline-offset-4 transition hover:text-black"
+                        >
+                            Back to school website
+                        </Link>
+                        <Link
+                            href="/contact-us"
+                            className="font-medium text-zinc-700 underline underline-offset-4 transition hover:text-black"
+                        >
+                            Contact campus office
+                        </Link>
+                    </div>
                 </div>
-            </div>
+            </main>
+
+            {/* Bottom Samsung Account Footer Strip */}
+            <footer className="px-4 py-5 text-[11px] text-zinc-500 sm:px-10">
+                <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 sm:flex-row">
+                    <div className="flex flex-wrap items-center gap-4">
+                        <Link
+                            href="/about-us"
+                            className="text-zinc-600 underline-offset-2 hover:underline"
+                        >
+                            About School
+                        </Link>
+                        <Link
+                            href="/admissions"
+                            className="text-zinc-600 underline-offset-2 hover:underline"
+                        >
+                            Admissions
+                        </Link>
+                        <Link
+                            href="/contact-us"
+                            className="text-zinc-600 underline-offset-2 hover:underline"
+                        >
+                            Contact us
+                        </Link>
+                    </div>
+                    <div className="text-center sm:text-right">
+                        <div className="text-sm font-bold text-zinc-700">
+                            {schoolNameText} Account
+                        </div>
+                        <div className="mt-0.5 text-[10.5px] text-zinc-500">
+                            Copyright © {new Date().getFullYear()}{' '}
+                            {props.school?.name || schoolNameText}. All Rights
+                            Reserved.
+                        </div>
+                    </div>
+                </div>
+            </footer>
         </div>
     );
 }
